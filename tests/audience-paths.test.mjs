@@ -8,11 +8,7 @@ import { pedestal } from '../src/sculpture.ts'
 
 const world = new Bounds()
 hallBounds(world)
-// Exterior supports of the two theatre canopies and the six ring piers.
-for (const u of [8, 17, 26, 35, 40]) {
-  world.disc(...hall(u, 1.3), 0.68)
-  world.disc(...hall(1.3, u), 0.68)
-}
+// Theatre piers are part of hallBounds. Add the six ring piers.
 for (let i = 0; i < 6; i++) {
   const a = ((157.5 + i * 60) * Math.PI) / 180
   world.box(Math.cos(a) * 18.67, Math.sin(a) * 18.67, 1.32, 1.04, -a)
@@ -21,7 +17,7 @@ world.box(pedestal.x, pedestal.z, pedestal.width, pedestal.depth, pedestal.yaw)
 world.disc(0, 0, 5.24)
 
 test('観客は劇場奥から両方の自動ドアを使い、広場の異なる場所へ分散する', () => {
-  const doors = [hall(door, 3.08), hall(3.08, door)]
+  const doors = [hall(door, 1.08), hall(1.08, door)]
   const uses = [0, 0]
   const destinations = []
   for (const path of audiencePaths) {

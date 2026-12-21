@@ -20,7 +20,8 @@ import {
 import { crossings } from './traffic/network'
 import { crosswalks } from './crosswalks.ts'
 import { accessCovers, refugeTiles, tactile } from './tactile.ts'
-import { well } from './district'
+import { angle, hall, well } from './district'
+import { courtCentre, pitch, pier, pierInset, sideCovers } from './theatreCourt'
 import { elevation } from './pavement'
 import * as T from 'three'
 import type { World } from './world'
@@ -57,16 +58,6 @@ function surface(
   }
   p.fillStyle = '#a19f9b'
   p.fillRect(-124, -175, 284, 284)
-  // Fan of granite bands in front of the glass atrium.
-  for (let j = 0; j < 10; j++) {
-    p.beginPath()
-    p.arc(-49.7, -9.1, 23.1 - j * 1.56, 0, Math.PI * 2)
-    p.fillStyle = j % 2 ? '#b5b3b1' : '#aba9a5'
-    p.fill()
-    p.lineWidth = 0.09
-    p.strokeStyle = '#767678'
-    p.stroke()
-  }
   const arc = (r: number, w: number, color: string) => {
     p.beginPath()
     p.arc(0, 0, r, 0, Math.PI * 2)
@@ -583,6 +574,25 @@ export function ground(w: World, city: any) {
       grid.x+=.5*mod(floor(grid.y),2.);
       if(paving.r-paving.b<.10)paving*=vec3(.87,.91,.96);
    }
+   // Flush inlays, not meshes above the ground. Both stones receive
+   // the same rain reflection, except under the cantilever.
+   vec2 toCorner = pt-vec2(${hall(0, 0)});
+   vec2 theatre = mat2(-${Math.cos(angle)},-${Math.sin(angle)},${Math.sin(angle)},-${Math.cos(angle)}) * toCorner;
+   float along=max(theatre.x,theatre.y), recess=min(theatre.x,theatre.y);
+   float porch=smoothstep(-.82,.50,recess)*(1.-smoothstep(41.4,41.62,along));
+   vec2 delta=theatre-vec2(${courtCentre});
+   float distanceToHub=length(delta);
+   if(distanceToHub<16.6){
+     float ring=abs(mod(distanceToHub+${pitch / 2},${pitch})-${pitch / 2});
+     float ringAA=min(.6,max(deriv.x,deriv.y)*.49);
+     float band=1.-smoothstep(.344-ringAA,.354+ringAA,ring);
+     float ink=1.-smoothstep(.005,.021+aa,abs(ring-.349));
+     float grout=1.-smoothstep(.01,.026+aa,abs(fract(distanceToHub*2.47678)-.5));
+     float sweep=atan(delta.y,delta.x)/6.2831853+.5;
+     float count=12.*max(1.,floor((distanceToHub+.4)/1.42));
+     grid=vec2(count*sweep, distanceToHub*(8./${pitch}));
+     paving=mix(vec3(.557,.514,.464),vec3(.156,.164,.177),band)*(1.-.43*ink*(1.-smoothstep(.03,.14,aa))-.075*(1.-smoothstep(.025,.13,aa))*grout);
+   } else if(recess> -4. && along>0. && along<41.5) grid=theatre*vec2(2.4,2.4);
    // The small square setts share the anti-aliased joints and rain detail.
    if(mapped.a<.75) grid=mat2(.821,.571,-.571,.821)*pt*8.6;
    float detail=1.-smoothstep(.095,.66,aa*mix(4.,6.4,step(17.42,radial)*step(radial,31.)));
@@ -642,7 +652,14 @@ export function ground(w: World, city: any) {
    shade*=.69+.31*smoothstep(-.1,.74,min(rows,curb));
    if(ws>0.&&ws<25.&&us> -19.&&us<44.)paving*=vec3(1.031,1.014,.998);
 
-   float wet=rain*(1.-roof)*(1.-canopy)*(1.-taxiRoof);
+   if(porch>.0){
+     float pierDist=length(vec2(along-${pier},recess-${pierInset}));
+     shade*=1.-porch*(.11+.32*smoothstep(.2,3.2,recess)+.42*(1.-smoothstep(.98,1.62,pierDist)));
+   }
+   if(pt.x< -35.){
+     ${sideCovers.map(([l, r, b, t]) => 'porch=max(porch,1.-smoothstep(-.13,.13,max(abs(theatre.x-' + ((l + r) / 2).toFixed(3) + ')-' + ((r - l) / 2).toFixed(3) + ',abs(theatre.y-(' + ((b + t) / 2).toFixed(3) + '))-' + ((t - b) / 2).toFixed(3) + ')));').join('\n')}
+   }
+   float wet=rain*(1.-porch)*(1.-roof)*(1.-canopy)*(1.-taxiRoof);
    diffuseColor.rgb=paving*shade*gravel*(1.-.58*wet);
   `,
         )
@@ -659,6 +676,11 @@ export function ground(w: World, city: any) {
      float garageLight=exp(-.4*length(vec2(us-11.,ws-32.65)));
      float lamp=exp(-.47*min(distance(vec2(us,ws),vec2(40.30,20.00)),distance(vec2(us,ws),vec2(35.94,28.3))));
      outgoingLight+=night*gravel*(stand*vec3(.117,.093,.07)+lamp*vec3(.22,.145,.064)+garageLight*vec3(.108,.125,.206));
+   }
+   if(along> -4.&&along<41.5&&recess> -6.&&recess<3.25) {
+      float spill=exp(-.29*abs(recess-1.8))*(1.-smoothstep(9.,17.,along));
+      float lamps=porch*exp(-2.*abs(recess-1.))*(.5+.5*cos(1.96*(along-2.2)));
+      outgoingLight+=night*vec3(.47,.318,.168)*shade*gravel*(.68*spill+.32*lamps);
    }
    float pool=exp(-abs(r-17.)*.45);
    float light=parkLights.z*exp(-length(pt-vec2(17.,1.))*.28)+exp(-length(pt-vec2(-10.,15.))*.2);
@@ -722,7 +744,7 @@ export function ground(w: World, city: any) {
      vec2 ripple=q*(1.-smoothstep(.01,.043,abs(dp)))*sin(dp*90.)*(1.-tm)*step(.5,stone.b)*detail;
      vec2 warp=(med.xy-.5)*vec2(.014,.073)*(1.-.85*puddle)+(fine.rg-.5)*vec2(.012,.033)+ripple*.062;
      vec3 reflected=texture2D(refMap,clamp(uv+warp,.001,.999)).rgb;
-     outgoingLight+=reflected*wet*(.21+.43*puddle)*gravel*shade*smoothstep(.0,.035,min(bound.x,bound.y))*(1.-smoothstep(.04,.27,abs(plaza.y-.19*smoothstep(42.,80.,-pt.y))));
+     outgoingLight+=reflected*wet*(.21+(.43-.153*(1.-smoothstep(6.,18.,distanceToHub)))*puddle)*gravel*shade*smoothstep(.0,.035,min(bound.x,bound.y))*(1.-smoothstep(.04,.27,abs(plaza.y-.19*smoothstep(42.,80.,-pt.y))));
    }
    #include <opaque_fragment>
   `,

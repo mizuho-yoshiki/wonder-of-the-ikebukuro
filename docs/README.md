@@ -6,8 +6,9 @@
 
 [制作手順](../design/workflow.md) に調査、役割、確認基準をまとめています。[資料台帳](../design/sources.md) は使用箇所と保留事項、[地理データ](../design/data.md) は対象範囲と座標、[店舗設計](../design/shops.md) は建物の作り方を確認する資料です。
 
+- [劇場の変更前後と外周の6地点（PDF・2ページ）](guides/v1.2.22.pdf)
 - [南の街時計と北のビルの変更前後を見比べる（PDF・2ページ）](guides/v1.2.21.pdf)
-- [街路の点検表](../design/output/walks.md) では17経路・121区間を両方向から、昼・雨の夜で確認できます。[西口公園の配置図](../design/output/park.svg) の矢印は新しい2視点です。
+- [街路の点検表](../design/output/walks.md) では21経路・157区間を両方向から、昼・雨の夜で確認できます。[西口公園の配置図](../design/output/park.svg) の矢印は新しい2視点です。
 - [実景照合マップ](../design/output/survey.html) をダウンロードしてブラウザで開くと、各地点の評価や根拠を確認できます。「写真5の目印9点」では版を切り替えられます。
 - [比較表](../design/output/photo5.md) は配置変更とカメラ変更の効果を分けて示しています。調整時の参考写真は同梱していません。
 - [西池袋の写真索引](photo-index.csv) は豊島区の公開ページへのリンク集です。収集時の確認状況を残しています。出典と採用範囲については [ゲームのクレジット](../public/credits.html) を確認してください。
@@ -22,6 +23,7 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
+| [v1.2.22](../design/reviews/v1.2.22.md) | 東京芸術劇場の正面、北側の店舗と東西の歩道 | [正面](https://wonder-of-the-ikebukuro.vercel.app/?spot=geigeki&sky=day&season=autumn&people=off) ・ [テラス](https://wonder-of-the-ikebukuro.vercel.app/?spot=belgaube&sky=dusk&season=autumn&people=off) ・ [比較ガイド](guides/v1.2.22.pdf) |
 | [v1.2.21.1](../design/reviews/v1.2.21.1.md) | エソラ池袋の店先、北の横断歩道撤去、創作4店の移設 | [店先](https://wonder-of-the-ikebukuro.vercel.app/?spot=esola&sky=day) ・ [バス通り](https://wonder-of-the-ikebukuro.vercel.app/?spot=northrow&sky=day) ・ [2経路の図](../design/output/approach.svg) |
 | [v1.2.21](../design/reviews/v1.2.21.md) | 沿道4棟、赤い鉄骨と縦看板、焼鳥店、バス停と横断口 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=northrow&sky=day) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=northrow&sky=rain) |
 | [v1.2.20](../design/reviews/v1.2.20.md) | 二灯と鐘、石鳥の花壇、2方向の横断、エソラとプラザ側の格子屋根 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=rain) |

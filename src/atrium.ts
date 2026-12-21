@@ -43,10 +43,14 @@ export function atrium(w: World) {
   // Terrazzo with brass perimeter inlay, pools of reflected overhead light,
   // and an actual aperture down to the non-playable concourse.
   const base = new T.Shape()
-  base.moveTo(3.13, -3.13)
+  base.moveTo(1.16, -1.16)
+  base.lineTo(7.96, -1.16)
+  base.lineTo(7.96, -3.13)
   base.lineTo(41.46, -3.13)
   base.lineTo(41.46, -41.46)
   base.lineTo(3.13, -41.46)
+  base.lineTo(3.13, -7.96)
+  base.lineTo(1.16, -7.96)
   base.closePath()
   const hole = new T.Path()
   hole.absarc(23.5, -15, 7.79, 0, pi * 2, false)
@@ -90,6 +94,8 @@ bright*=.60+.4*joint;
  marble+=vec3(.124,.095,.064)*exp(-dot(lamps,lamps)*1.9);
  float sun=exp(-.055*pow(abs(min(p.x,p.y)-3.2),2.));
  marble+=mix(vec3(.38,.46,.49),vec3(.083,.114,.152),dusk)*sun;
+ float entry=1.-smoothstep(4.,12.,max(p.x,p.y));
+ marble+=dusk*entry*vec3(.49,.324,.16)*(.8+.2*cos(p.x*4.));
  diffuseColor.rgb=marble;`,
       )
   }
@@ -248,10 +254,10 @@ bright*=.60+.4*joint;
       if (side) b.sign(uv, z, y, x, l, h, -pi / 2)
       else b.sign(uv, x, y, z, l, h, pi)
     }
-    wall(21, 2.71, 37.71, 36.4, 5.42, 4.91, stone, tile)
-    wall(21, 2.77, 34.97, 36, 1.3, 0.39, iron, metal)
-    wall(21, 4.91, 35.03, 36, 0.082, 0.45, glow, light)
-    wall(21, 2.36, 35.13, 36, 4.49, 0.21, oak, wood)
+    wall(21.3, 2.71, 37.71, 35.8, 5.42, 4.91, stone, tile)
+    wall(21.2, 2.77, 34.97, 35.6, 1.3, 0.39, iron, metal)
+    wall(21.2, 4.91, 35.03, 35.6, 0.082, 0.45, glow, light)
+    wall(21.2, 2.36, 35.13, 35.6, 4.49, 0.21, oak, wood)
     for (let i = 0; i < 5; i++) {
       const x = 6.95 + i * 6.75
       wall(x, 1.74, 34.93, 6.19, 3.35, 0.23, 0x302622)
@@ -283,9 +289,9 @@ bright*=.60+.4*joint;
       else b.sign(bill((i + 2) % 5), x, 1.69, 7.47, 1.31, 1.99)
     }
     wall(27, 3.43, 7.296, 16, 0.11, 0.36, glow, light)
-    wall(door, 3.11, 3.33, 3.52, 0.688, 0.1, iron)
-    if (side) b.sign(plaque(3), 3.39, 3.11, door, 3.47, 0.625, pi / 2)
-    else b.sign(plaque(3), door, 3.11, 3.39, 3.47, 0.625)
+    wall(door, 3.11, 1.33, 3.52, 0.688, 0.1, iron)
+    if (side) b.sign(plaque(3), 1.39, 3.11, door, 3.47, 0.625, pi / 2)
+    else b.sign(plaque(3), door, 3.11, 1.39, 3.47, 0.625)
   }
   for (const x of [11.4, 28.5]) {
     box(oak, x, 0.518, 33, 3.82, 0.106, 0.62, wood)

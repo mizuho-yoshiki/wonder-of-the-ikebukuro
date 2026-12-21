@@ -11,7 +11,7 @@ const boards = [
   ['東京芸術劇場', 'TOKYO METROPOLITAN THEATRE'],
   ['総合案内　 i', 'INFORMATION'],
   ['↑ コンサートホール', '5F    CONCERT HALL'],
-  ['← 公園口　｜　出口', 'EXIT    WEST GATE PARK'],
+  ['公園側　｜　出口', 'EXIT    WEST GATE PARK'],
   ['チケット売場', 'BOX OFFICE  /  1F'],
   ['↓ 地下通路　B1F', 'SUBWAY  /  THEATRES'],
   ['芸術劇場 郵便局', 'POST OFFICE'],

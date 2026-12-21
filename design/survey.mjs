@@ -1,3 +1,4 @@
+import { hall } from '../src/district.ts'
 import { timepiece, atDial, clockAxis } from '../src/clockWalk.ts'
 import { metroWalk } from '../src/metroWalk.ts'
 import { troughs } from '../src/approachLayout.ts'
@@ -31,6 +32,25 @@ import { curve, wayfinder } from '../src/parkCorner.ts'
 import { comparison, average } from './photo5.mjs'
 const city = JSON.parse(readFileSync(new URL('../public/city.json', import.meta.url)))
 export const sources = {
+  theatreFront: ['東京芸術劇場｜正面全景', 'https://www.geigeki.jp/about/'],
+  theatreDiagram: ['東京芸術劇場｜1階案内図', 'https://www.geigeki.jp/facilities/floor_map/'],
+  theatreWest: [
+    '東武ビルマネジメント｜劇場通りと駐車場',
+    'https://tobu-p.com/tokyo-geijutsu/access.html',
+  ],
+  theatreEast: [
+    'Wikimedia Commons｜Wei-Te Wong 2014年',
+    'https://commons.wikimedia.org/wiki/File:Wongwt_%E6%9D%B1%E4%BA%AC%E8%97%9D%E8%A1%93%E5%8A%87%E5%A0%B4_(17076815207).jpg',
+  ],
+  theatreCases: [
+    'Wikimedia Commons｜Real Estate Japan 2019年',
+    'https://commons.wikimedia.org/wiki/File:Ikebukuro_tokyo_metropolitan_theatre_(48978401922).jpg',
+  ],
+  theatreTerrace: ['ベル・オーブ｜池袋芸術劇場', 'https://www.belgaube.com/ikebukuro.html'],
+  theatrePark: [
+    'GLOBAL RING｜公園配置図',
+    'https://globalring-theatre.com/news/wp-content/uploads/2025/02/zumen_250207.pdf',
+  ],
   northView: [
     '街並み写真｜池袋134・135・138（2011年10月）',
     'https://townphoto.net/tokyo/ikebukuro.html#no2',
@@ -966,6 +986,104 @@ add(
   '基壇の寸法、標識の本文、横断帯端の位置を広場側の側面から再確認。',
   undefined,
   'line',
+)
+// The theatre uses a rotated grid. Convert features into the station
+// frame only when exporting to the district atlas.
+const stage = (u0, u1, v0, v1) =>
+  [hall(u0, v0), hall(u1, v0), hall(u1, v1), hall(u0, v1)].map(toLocal)
+add(
+  'glass-roof',
+  '東京芸術劇場の大屋根',
+  'A',
+  'geigeki',
+  stage(0, 41.5, 0, 41.5),
+  'plate town theatreFront',
+  'V字先端と両端、青い壁の丸い排気口と白壁の館名。',
+  '屋根の両辺を同じ長さに近似。ガラスの反射と内部の光は推定。',
+  'c99df6f4',
+)
+add(
+  'vestibule',
+  '劇場の柱と風除室',
+  'B',
+  'windlobby',
+  stage(1.2, 7.96, 1.2, 7.96),
+  'theatreDiagram theatreFront theatreCases town',
+  '太柱の間に張り出す風除室。公園側2面を一般入口として開放。',
+  '柱径、扉の幅、奥行き、床の納まりは写真からの推定。',
+)
+add(
+  'playbills',
+  '円形広場と掲示板',
+  'B',
+  'playbills',
+  stage(-2.7, 2.44, 14.85, 17.12),
+  'town theatreFront theatreCases',
+  '同心円に沿って四つの掲示が並ぶ。',
+  '掲示の間隔と石の幅は推定。内容はゲーム用。',
+)
+add(
+  'drum',
+  '劇場北側の曲面壁',
+  'A',
+  'playbills',
+  parcel('77aafc1c'),
+  'plate theatreFront theatreCases',
+  '窓のない低い円弧。北側の広告面を兼ねる。',
+  '裏側の用途と現在の掲示期間は未確認。',
+  '77aafc1c',
+)
+add(
+  'terrace-north',
+  'ベル・オーブのテラス',
+  'B',
+  'belgaube',
+  stage(-6, 3.16, 32.85, 41.45),
+  'theatreTerrace theatreFront theatreDiagram',
+  '曲面と白い壁の間。黒い柵、三つのパラソルと木床。',
+  '席の並びと店内は推定。営業時間の連動と入店は対象外。',
+)
+add(
+  'dropoff',
+  '劇場通りのガラス庇',
+  'A',
+  'marquise',
+  stage(12.4, 25.2, 47, 55),
+  'plate theatreWest theatreDiagram',
+  '車寄せと三角トラスの屋根、壁側と車道側の植え込み。',
+  '戸の細部、柵と点字の終端。西面の入館経路は未接続。',
+  'b81b6dfb',
+)
+add(
+  'east-gallery',
+  '東京芸術劇場東側の回廊',
+  'B',
+  'eastwing',
+  stage(33, 48.9, -18.6, -13.9),
+  'plate theatreEast town',
+  '上部の張り出しと外階段、踊り場、植え込み側の手すり。',
+  '下段の折り返し方、通用扉の用途と細部を確認。',
+  '98b7ddab',
+)
+add(
+  'east-marker',
+  '銀の造形と案内板',
+  'B',
+  'eastwing',
+  stage(25, 28.6, -10.2, -8.2),
+  'theatrePark town theatreEast',
+  '公園の配置図と写真027、東側の低木を照合。',
+  '折れ方と高さ、案内の位置・本文は推定。',
+)
+add(
+  'south-rear',
+  '南西の裏手（歩行範囲外）',
+  'C',
+  'wingreturn',
+  stage(105.5, 133.75, -5, 49.6),
+  'plate theatreDiagram theatreWest',
+  '劇場通りから南へ回った先に駐車場の入口。位置のみ記録。',
+  '新しい写真で南側の段差と歩道を確認。現行版の歩行範囲外。',
 )
 export const records = rows
 export function mapData() {

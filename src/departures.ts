@@ -42,7 +42,8 @@ export function exitRoute(w: Bounds, id: Person, start: Point) {
           ? hall(d, door + (id === 26 ? 0.32 : -0.26))
           : hall(door + (id === 23 ? 0.32 : id === 29 ? -0.33 : 0), d)
       if (Math.min(u, v) > 5.14) add(frame(5))
-      add(side ? hall(1.96, door) : hall(door, 1.96))
+      add(frame(2.48))
+      add(side ? hall(-.72, door) : hall(door, -.72))
     }
     if (side) {
       add([-48.51, -21.25])

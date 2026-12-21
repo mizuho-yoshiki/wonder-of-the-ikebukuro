@@ -446,7 +446,7 @@ async function check(mobile) {
       travel('west gate / park', [...walk].reverse())
       routes.forEach((line, i) => travel('commuter' + i, line))
       for (const s of pointsToCheck) if (!w.clear(s.x, s.z)) failed.push(s.name)
-      travel('foyer', [hall(9.15, -1.9), hall(9.15, 9.15), hall(0.05, 9.15)])
+      travel('foyer', [hall(4.77, -1.9), hall(4.77, 4.77), hall(-1.9, 4.77)])
       travel('cafe', [
         bar(17, -4.67),
         bar(19.5, -4.67),
@@ -662,6 +662,15 @@ async function check(mobile) {
     'northbend',
     'northway',
     'esola',
+    'geigeki',
+    'windlobby',
+    'playbills',
+    'belgaube',
+    'marquise',
+    'eastwing',
+    'wingreturn',
+    'foyerout',
+
   ]) {
     await step(2)
     assert.equal(new URL(page.url()).searchParams.get('spot'), label)

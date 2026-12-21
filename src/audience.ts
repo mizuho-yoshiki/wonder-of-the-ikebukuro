@@ -56,7 +56,7 @@ export function theatreGuest(id: number, flow: Flow) {
   const start =
     flow === 'arriving'
       ? [-1.7, 1.3, 4.25, 8.5, 12.6, 15.3, 20.4, 24][column]
-      : [6.9, 4.1, 1.8, -0.72, -3.22, -5.65, -8.6, -10.4][column]
+      : [6.9, 4.1, 1.8, -0.72, -3.22, -4.66, -8.6, -10.4][column]
   let progress = Math.max(min, Math.min(max, start + (id % 2 ? 0.68 : 0)))
   let clock = 0,
     paused = 0

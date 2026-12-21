@@ -2,7 +2,7 @@ import { PersonalSpace, shoulderTurn } from './passing.ts'
 import { afterParkStop, parkWalk, readerId, shelterInRain } from './parkWalk.ts'
 import { rainViews, rainStops, type RainScene } from './rainStops.ts'
 import { carriesUmbrella } from './umbrella.ts'
-import { covered, hall } from './district.ts'
+import { covered, door, hall } from './district.ts'
 import { appointment, customerId, friendId } from './appointment.ts'
 import type { Weather } from './calendar.ts'
 import type { Bounds, Point } from './bounds.ts'
@@ -318,11 +318,13 @@ export const districtWalks: Tour[] = [
     stops: [
       [-31.42, -6.72, 2],
       [-40.32, -4.39],
-      inside(9.15, 2.08),
+      inside(door, -1.2),
+      inside(door, 2.36),
       inside(9.15, 7.51, 2),
       inside(10.51, 13.9, 5),
       inside(9.15, 6.8),
-      inside(9.15, 1.94),
+      inside(door, 2.36),
+      inside(door, -1.2),
       [-37.2, -6.97],
     ],
   },
@@ -415,8 +417,7 @@ const extras: Tour[] = [
 ]
 export function footfall(id: number, m: number) {
   const hour = m / 60
-  const between = (a: number, b: number) =>
-    Number(a < b ? hour >= a && hour < b : hour >= a || hour < b)
+  const between = (a: number, b: number) => Number(a < b ? hour >= a && hour < b : hour >= a || hour < b)
   switch (id) {
     case 51:
     case 55:
@@ -482,11 +483,7 @@ export function route(w: Bounds, from: Point, to: Point): Point[] {
         const p: Point = [best.p[0] + x * 0.75, best.p[1] + z * 0.75]
         const key = Math.round((p[0] * 4) / 3) * 512 + Math.round((p[1] * 4) / 3)
         const cost = best.cost + (x * z === 0 ? 0.75 : 1.061)
-        if (
-          (visited.get(key) ?? Infinity) <= cost ||
-          !w.clear(...p, 0.42) ||
-          !clearLine(w, best.p, p)
-        )
+        if ((visited.get(key) ?? Infinity) <= cost || !w.clear(...p, 0.42) || !clearLine(w, best.p, p))
           continue
         visited.set(key, cost)
         open.push({ p, cost, estimate: cost + distance(p, to), back: best })
@@ -560,11 +557,7 @@ export function procession(world: Bounds, mobile: boolean) {
     // Otherwise a shopper takes one step out, then waits a second time.
     const stop = a.stops[a.index]
     const visited =
-      a.sheltering &&
-      a.refuge &&
-      stop.wait &&
-      distance(a.p, stop.p) < 1.8 &&
-      clearLine(w, a.p, stop.p)
+      a.sheltering && a.refuge && stop.wait && distance(a.p, stop.p) < 1.8 && clearLine(w, a.p, stop.p)
     a.refuge = undefined
     a.sheltering = false
     a.wait = 0

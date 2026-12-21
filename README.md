@@ -1,10 +1,10 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.21.1
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.22
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
-[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [エソラ池袋](https://wonder-of-the-ikebukuro.vercel.app/?spot=esola&sky=day) ・ [画面とレビュー記録](design/reviews/v1.2.21.1.md)
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [東京芸術劇場](https://wonder-of-the-ikebukuro.vercel.app/?spot=geigeki&sky=day&season=autumn&people=off) ・ [画面とレビュー記録](design/reviews/v1.2.22.md)
 
-![エソラ池袋と3番出入口](design/views/1.2.21.1.jpg)
+![公園から見上げる東京芸術劇場の大屋根と円形広場](design/views/1.2.22.jpg)
 
 ## 開発資料を探す
 
@@ -18,6 +18,12 @@
 | 開発環境、テスト、本番配信 | [開発と検証](#開発と検証) ・ [Vercel連携](docs/deployment.md) |
 
 GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.19.pdf) から各地点を直接開けます。
+
+## v1.2.22　東京芸術劇場の正面と両側
+
+[変更前後と散策ガイド（PDF）](docs/guides/v1.2.22.pdf) ・ [写真026と比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=4&sky=dusk&season=autumn&people=off&compare=1) ・ [雨の入口](https://wonder-of-the-ikebukuro.vercel.app/?spot=windlobby&sky=rain&season=autumn&people=off) ・ [テラス](https://wonder-of-the-ikebukuro.vercel.app/?spot=belgaube&sky=dusk&season=autumn&people=off) ・ [西の車寄せ](https://wonder-of-the-ikebukuro.vercel.app/?spot=marquise&sky=day&season=autumn&people=off) ・ [東の回廊](https://wonder-of-the-ikebukuro.vercel.app/?spot=eastwing&sky=day&season=autumn&people=off)
+
+公園側の石柱の間に、二面から出入りできるガラスの風除室を作りました。円形の舗装に沿って右へ進むと、掲示板と曲面壁の先にベル・オーブのテラスがあります。反対側は金色の格子、銀の造形、外階段を目印に歩けます。テラスと車寄せは外観のみで、南西の駐車場側は散策範囲外です。
 
 ## v1.2.21.1　エソラ池袋と公園北のバス通り
 

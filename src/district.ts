@@ -1,3 +1,4 @@
+import { courtBounds, theatreCover, theatreEast, vestibule, porchEnd } from './theatreCourt.ts'
 import { deckBounds, parasolCover, terraceAt } from './cafeDeck.ts'
 import { extraRoof } from './shelterRoofs.ts'
 import { arcadeHeight, underArcadeRoof } from './arcadeSteps.ts'
@@ -13,16 +14,13 @@ import { elevation } from './pavement.ts'
 export const angle = Math.atan2(303, 122)
 const c = Math.cos(angle),
   s = Math.sin(angle)
-export const hall = (u: number, v: number): Point => [
-  -41.88 - c * u - s * v,
-  -11.97 + s * u - c * v,
-]
+export const hall = (u: number, v: number): Point => [-41.88 - c * u - s * v, -11.97 + s * u - c * v]
 export const foyer = (x: number, z: number): Point => [
   -(x + 41.88) * c + (z + 11.97) * s,
   -(x + 41.88) * s - (z + 11.97) * c,
 ]
 export const bar = terraceAt
-export const door = 3.2 + 5 * 1.19
+export const door = vestibule + 3 * 1.19
 export const well = hall(23.5, 15)
 export const columns: Point[] = [
   [13.2, 6.61],
@@ -32,9 +30,10 @@ export const columns: Point[] = [
 ]
 export const booth = hall(11.4, 21.8)
 export function inHall(x: number, z: number, margin = 3.2) {
-  if (x > -41) return false
+  if (x > theatreEast) return false
   const [u, v] = foyer(x, z)
-  return u >= margin && v >= margin && u < 41.5 && v < 41.5
+  const sill = Math.max(u, v) <= porchEnd ? margin - (3.2 - vestibule) : margin
+  return Math.min(u, v) >= Math.max(0, sill) && u < 41.5 && v < 41.5
 }
 export function inCafe(x: number, z: number) {
   if (x < 16 || x > 26) return false
@@ -48,7 +47,7 @@ export function covered(x: number, z: number) {
     underShelter(x, z) ||
     !!squareStair(x, z) ||
     (x > 86 && z < -65 && inCabin(...atStation(x, z))) ||
-    inHall(x, z, 0) ||
+    (x <= theatreEast && theatreCover(...foyer(x, z))) ||
     inCafe(x, z) ||
     underArcadeRoof(x, z) ||
     underCanopy(x, z) ||
@@ -60,7 +59,22 @@ export function floorHeight(x: number, z: number) {
   if (insideGame(x, z)) return arcadeFloor - elevation(x, z)
   if (x >= 109) return stationHeight(x, z)
   if (x > 55 && x < 65 && z < -64) return arcadeHeight(x, z)
-  if (inHall(x, z, 2.86)) return 0.074
+  if (x <= theatreEast) {
+    const [u, v] = foyer(x, z)
+    const d = Math.min(u, v),
+      along = Math.max(u, v)
+    if (d >= 3.12 && along < 41.5) return 0.074
+    if (along <= porchEnd && d >= vestibule - 0.04) return 0.074
+    // The two long sloped sills taper off past the fixed frames, so
+    // approaching the door diagonally cannot cause a 74 mm camera pop.
+    if (d > vestibule - 0.84 && d < vestibule - 0.04)
+      return (
+        0.074 *
+        ((d - vestibule + 0.84) / 0.8) *
+        Math.max(0, Math.min(1, (1.57 - Math.abs(along - door)) / 0.4))
+      )
+    return 0
+  }
   if (x < 12 || x > 26) return 0
   const a = Math.atan2(z, x),
     r = Math.hypot(x, z)
@@ -70,16 +84,22 @@ export function floorHeight(x: number, z: number) {
   return 0
 }
 export function hallBounds(w: Bounds) {
+  courtBounds(w, hall, angle)
   const box = (u: number, v: number, width: number, depth: number) =>
     w.box(...hall(u, v), width, depth, angle)
   // Openings in both walls, no invisible box across the foyer.
   for (const [lo, hi] of [
-    [3.15, door - 1.19],
-    [door + 1.19, 41.6],
+    [vestibule, door - 1.19],
+    [door + 1.19, porchEnd],
   ]) {
-    box((lo + hi) / 2, 3.2, hi - lo, 0.19)
-    box(3.2, (lo + hi) / 2, 0.19, hi - lo)
+    box((lo + hi) / 2, vestibule, hi - lo, 0.19)
+    box(vestibule, (lo + hi) / 2, 0.19, hi - lo)
   }
+  const width = 41.5 - porchEnd
+  box(porchEnd + width / 2, 3.2, width, 0.18)
+  box(3.2, porchEnd + width / 2, 0.18, width)
+  box(porchEnd, 2.2, 0.16, 2)
+  box(2.2, porchEnd, 2, 0.16)
   box(38.36, 22.2, 6.5, 38.6)
   box(22.2, 38.36, 38.6, 6.5)
   box(27, 5.57, 15.9, 3.95)

@@ -2,7 +2,7 @@
 
 [本番で歩く](https://wonder-of-the-ikebukuro.vercel.app/) ・ [各版のガイド](docs/README.md) ・ [実景の制作手順](design/workflow.md) ・ [配信手順](docs/deployment.md)
 
-**公開版は v1.2.21.1。フェーズ2-Aの次の作業は、v1.2.22 の東京芸術劇場周辺です。** 公園から入口までの見え方と通りやすさを整えます。街の仕上げを優先し、人物の追加とエリア拡張はその後に進めます。
+**公開版は v1.2.22。フェーズ2-Aの次は、v1.2.23 の池袋駅西口です。** 階段上から広場、タクシー乗り場までの位置と足元を確認します。街の仕上げを優先し、人物の追加とエリア拡張はその後に進めます。
 
 [再開時の手順](#次に西口で確かめること) ・ [フェーズ2の予定](#フェーズ2の進行案) ・ [池袋全域と物語](#フェーズ3以降の進め方) ・ [公開履歴](#どこまで歩けるか)
 
@@ -10,32 +10,33 @@
 
 地上の対象範囲は東西228m・南北210mの矩形です。建物内に入れる範囲は限られます。駅中央の地下と広場側の地下通路はまだつながっていません。季節は東京の暦に合わせ、[自動進行](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&cycle=1)では朝・昼・夕・夜・雨が約3分で一巡します。
 
-| v1.2.21.1 時点の記録 | 確認できたこと | 残る確認 |
+| v1.2.22 時点の記録 | 確認できたこと | 残る確認 |
 | --- | --- | --- |
-| [エソラの再照合](design/reviews/v1.2.21.1.md) | [公園側の庇と店舗](https://wonder-of-the-ikebukuro.vercel.app/?spot=esola&sky=day)、南面、北の横断歩道撤去。創作4店を移し平面店舗は33軒 | 駅3番出入口の地下接続、館内、南面各区画の正確な幅 |
+| [劇場外周の再照合](design/reviews/v1.2.22.md) | [公園からの眺め](https://wonder-of-the-ikebukuro.vercel.app/?spot=geigeki&sky=day&season=autumn&people=off)、二つの入口、北のテラス、西の車寄せ、東の回廊。平面店舗は32軒 | 西の扉と足元、東の階段の下段、歩行範囲外の南西面 |
+| [エソラの再照合](design/reviews/v1.2.21.1.md) | [公園側の庇と店舗](https://wonder-of-the-ikebukuro.vercel.app/?spot=esola&sky=day)、南面、北の横断歩道撤去。創作4店を移し当時の平面店舗は33軒 | 駅3番出入口の地下接続、館内、南面各区画の正確な幅 |
 | [南北の変更前後を比較する PDF](docs/guides/v1.2.21.pdf) | [南の街時計と横断口](design/reviews/v1.2.20.md)、[北の4棟とバス停](design/reviews/v1.2.21.md)を更新 | 南の高層部、北の店舗と広告の現況。一部の店は創作 |
-| [実景照合マップ](design/output/survey.html) | 建物や設備など83件に根拠と未確認点を記録。[路面の立体店舗](design/shops.md)は34軒 | 外観・内部・地下の確度を分けて更新。S〜Dは資料の充実度を示す |
-| [街路の点検表](design/output/walks.md) | 自動テスト168件合格。PC・スマホ相当のChromiumで17経路124区間を往復。横断歩道10か所、誘導路77区間を検査 | 全経路の昼夜の目視、スマホ実機での操作・発熱・描画負荷 |
+| [実景照合マップ](design/output/survey.html) | 建物や設備など92件に根拠と未確認点を記録。[路面の立体店舗](design/shops.md)は34軒 | 外観・内部・地下の確度を分けて更新。S〜Dは資料の充実度を示す |
+| [街路の点検表](design/output/walks.md) | 自動テスト172件合格。PC・スマホ相当のChromiumで21経路157区間を往復。横断歩道10か所、誘導路77区間を検査 | 全経路の昼夜の目視、スマホ実機での操作・発熱・描画負荷 |
 
 ## 次に西口で確かめること
 
-### v1.2.22　東京芸術劇場の外周
+### v1.2.22　東京芸術劇場の外周（現行の歩行範囲を確認済み）
 
-**最初の一区間は、公園側の正面から劇場の入口までです。** [劇場正面の夕方](https://wonder-of-the-ikebukuro.vercel.app/?spot=4&sky=dusk&people=off)と[木陰からの昼景](https://wonder-of-the-ikebukuro.vercel.app/?spot=5&sky=day&people=off)で、変更前の画面と向きを保存します。[写真026と比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=4&sky=dusk&people=off&compare=1) ・ [写真027と比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=5&sky=day&people=off&compare=1)
+[新旧画面と散策ガイド](docs/guides/v1.2.22.pdf) ・ [独立レビューと未確認箇所](design/reviews/v1.2.22.md) ・ [写真026と比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=4&sky=dusk&season=autumn&people=off&compare=1) ・ [写真027と比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=5&sky=day&season=autumn&people=off&compare=1)
 
-- [ ] **資料をそろえる**　豊島区の記録写真[026](https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090026)・[027](https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090027)、劇場の公開図面、PLATEAUを照合。撮影時期と利用条件を確認し、正面・側面・裏手で分かる範囲を分ける。
-- [ ] **公園から入口へ**　ガラス壁の傾きと枠、柱、庇、入口の奥行きを合わせる。[劇場と広場の境界](design/output/walks.md#劇場と広場の境界)から[既存のアトリウム](https://wonder-of-the-ikebukuro.vercel.app/?spot=atrium&sky=day)までの段差、扉、雨天の反射を往復で確認する。
-- [ ] **角を曲がって裏手へ**　[劇場側の並木](design/output/walks.md#劇場側の並木から案内板へ)を起点に、側壁、通用口、植栽、歩道の幅、柵と点字の切れ目を調べる。写真で見えない面は台帳に残す。一般公開されていない区画への入口は作らない。
-- [ ] **仕上げを確認する**　昼と[雨の夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=4&sky=rain&people=off)に両方向から比較。入口で柱や扉に引っ掛からず、外周では歩道を外れずに戻れることを検査する。既存の公園側から見た輪郭も再確認する。
+- [x] **資料**　豊島区の写真、劇場公式図、店舗・駐車場の写真、PLATEAUと公園図を照合。[台帳](design/sources.md)に年月と利用範囲を記録。
+- [x] **公園から入口へ**　大屋根、石柱と風除室、同心円の舗装、掲示を更新。[公園から両扉を通る](design/output/walks.md#公園から劇場の両扉を通って並木へ)。
+- [x] **角を曲がった先**　北の曲面壁からテラスと西の車寄せへ。東は銀の造形、植栽と外階段の下を通り、歩行範囲の端から公園まで往復。
+- [x] **仕上げ**　昼・夕方・雨の夜を撮影。PC・スマホ相当のブラウザで4経路33区間を追加検査。
 
-正面だけで区切る場合は、比較画面、未確認箇所、メニューの「この場所のリンクをコピー」で取得した再開位置を記録します。側面と裏手は同じ版の残作業として扱います。
+写真を補いたいのは、[西の車寄せ](https://wonder-of-the-ikebukuro.vercel.app/?spot=marquise&sky=day&season=autumn&people=off)のスロープ・点字・柵の端と、[東の外階段](https://wonder-of-the-ikebukuro.vercel.app/?spot=wingreturn&sky=day&season=autumn&people=off)の下段・踊り場。南西の駐車場側は現在の移動範囲外のため、地図拡張時に確認する。
 
 ### v1.2.23〜v1.2.24　駅前から街区全体へ
 
 | 予定 | 取り組む範囲 | 完了の目安 |
 | --- | --- | --- |
 | v1.2.23　西口駅前 | [階段上の柱](https://wonder-of-the-ikebukuro.vercel.app/?spot=piers&sky=day&people=off)から昇降機、花壇、[階段の裏](design/output/walks.md#駅前の花壇から階段の裏へ)、タクシー乗り場、駐車場入口へ。エソラの奥の高層部も高さ別に確認 | [写真5の目印9点](design/output/photo5.md)と反対側の視点を併用。柱の列と右の通路を保ち、点字・舗装・白線が同じ横断口に通じる。地上で見える部分と地下の推定を分ける |
-| v1.2.24　西口の通し点検 | [公園を一周](design/output/walks.md#西口公園を一周)し、[メトロポリタン通り](design/output/walks.md#メトロポリタン通りから西口中央へ)と[バス通り側](design/output/walks.md#公園から西口中央へ)を行き帰りで使い分ける。南北の店先と劇場周りも点検 | 既存17経路と追加経路を両方向に通れ、角での重なりや歩道の途切れを解消。昼夜の見え方、スマホ実機の結果と未測定項目を記録し、次の修正順を決める |
+| v1.2.24　西口の通し点検 | [公園を一周](design/output/walks.md#西口公園を一周)し、[メトロポリタン通り](design/output/walks.md#メトロポリタン通りから西口中央へ)と[バス通り側](design/output/walks.md#公園から西口中央へ)を行き帰りで使い分ける。南北の店先と劇場周りも点検 | 既存21経路と追加経路を両方向に通れ、角での重なりや歩道の途切れを解消。昼夜の見え方、スマホ実機の結果と未測定項目を記録し、次の修正順を決める |
 
 ### 資料待ちと継続確認
 
@@ -47,7 +48,7 @@
 
 | 区切り | 作業順 | 次に進む目安 |
 | --- | --- | --- |
-| **2-A　v1.2.20〜v1.2.24** | 南側・北側まで公開済み。劇場外周 → 駅前 → 街区全体 | 重点区間の写真比較と往復検査がそろい、残る推定箇所を地図からたどれる |
+| **2-A　v1.2.20〜v1.2.24** | 南側・北側・劇場外周まで公開済み。駅前 → 街区全体 | 重点区間の写真比較と往復検査がそろい、残る推定箇所を地図からたどれる |
 | 2-B　v1.3系 | ① 建物のガラス・金属・石材と舗装の補修跡　② 四季の樹冠・植え込み・落ち葉　③ 夕暮れの灯り・雨の反射・雨上がり | 同じ場所で時間帯・天気・季節を変えて比較。屋根の下と路上の濡れ方、閉店後の明るさ、遠近の植栽が自然につながる |
 | 2-C　v1.4系 | ① 顔・髪・体格・季節の服　② 歩き出しと狭い路地のすれ違い　③ 通勤・仕事・待ち合わせ・観劇・乗り換えを一日につなぐ | 一人の住人を追って、雨や閉館で行き先が変わる理由が分かる。駅前と公園で人出に差があり、退店や乗車の途中で人が消えない |
 | 2-D　v1.5系 | ① 端末別の描画負荷を計測　② 街区単位の読み込みと解放、遠近の切り替え　③ 拡張前の総点検 | 街区境界を繰り返し往復しても建物が抜けず、時間・天候・人・車の移動が続く。PCとスマホの測定結果を次の街区の比較基準にする |
@@ -117,9 +118,10 @@
 | v1.2.20 | 二灯と鐘、石鳥の花壇、2方向の横断、エソラとプラザ側の格子屋根 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day) ・ [画面と記録](design/reviews/v1.2.20.md) |
 | v1.2.21 | 沿道4棟、赤い鉄骨と縦看板、焼鳥店、バス停と横断口 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=northrow&sky=day) ・ [画面と記録](design/reviews/v1.2.21.md) |
 | v1.2.21.1 | エソラ1階、3番出入口、北西の4店、ハウスメイト前の横断歩道撤去 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=esola&sky=day) ・ [照合と記録](design/reviews/v1.2.21.1.md) |
+| v1.2.22 | 東京芸術劇場、円形広場、テラス、車寄せと外階段 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=geigeki&sky=day&season=autumn&people=off) ・ [照合と記録](design/reviews/v1.2.22.md) |
 
 <details>
-<summary>西口で完了した作業の詳細（v1.2.21.1まで）</summary>
+<summary>西口で完了した作業の詳細（v1.2.22まで）</summary>
 
 - [x] **店の外観と営業時間**　[第一西池ビル](https://wonder-of-the-ikebukuro.vercel.app/?spot=taito&sky=day)の1階は10時から24時まで入店できる。閉店時は客が出るまでシャッターを下ろさない。内装は写真がないため創作。地下や上階には入れない。
 - [x] **通勤と寄り道**　[駅前の横断歩道](https://wonder-of-the-ikebukuro.vercel.app/?spot=rush&sky=morning)を渡る2人は朝夕で向きが変わる。別の2人は[夕方の店先](https://wonder-of-the-ikebukuro.vercel.app/?spot=games&sky=dusk)で合流し、雨なら庇の下で待つ。左側の台で遊び、帰りは別の方向へ歩く。
@@ -142,6 +144,7 @@
 - [x] **南側の街時計と横断口**　写真をもとに時計の両側の鎖と歩道を整え、点字を店側につなぎました。針はゲーム内時刻に連動します。創作の自転車店は後に北西へ移設しました。 [記録](design/reviews/v1.2.20.md)
 - [x] **公園北のバス通り**　公園側と店先の両方から、屋根の高さ、窓や看板、歩道設備を見直しました。焼鳥店と一部の広告は創作です。 [記録](design/reviews/v1.2.21.md)
 - [x] **公園南東とバス通りの再照合**　エソラの庇と外壁を別に扱い、創作店を移設。ハウスメイト前から横断設備を撤去し、駅への案内を劇場側の既存横断に変更しました。 [記録](design/reviews/v1.2.21.1.md)
+- [x] **東京芸術劇場の外周**　公園側の入口、北の曲面とテラス、東西の庇と歩道に8視点を追加。[記録](design/reviews/v1.2.22.md)
 - [x] **駅から横断歩道まで**　[広場から見た3本の柱](https://wonder-of-the-ikebukuro.vercel.app/?spot=piers&sky=day&people=off)を同じ面に揃え、中央・右の2本を階段側の列と揃えた。右の壁までの幅は模型上で約1.6m。[昇降機脇](https://wonder-of-the-ikebukuro.vercel.app/?spot=square&sky=day)から茶色の帯、点字の分岐と横断歩道への経路を確認。隠れた部分は推定。
 - [x] **車道側から広場へ**　[駅前信号](https://wonder-of-the-ikebukuro.vercel.app/?spot=rotaryapproach&sky=day)と[駐車場入口](https://wonder-of-the-ikebukuro.vercel.app/?spot=parking&sky=day)から確認。タクシー専用帯と横断歩道を残し、出庫路に張り出していた分離帯の形状と白線・矢印・標識を修正。[照合メモ](design/rotary-check.md)
 - [x] **一人の過ごし方**　16人から橙のリュックの人を選び、[晴れの昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=appointment&sky=day)は噴水側、[雨の夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=appointment&sky=rain)はパラソルの下で友人と会うようにした。カフェに寄って公園北側に戻るまでをPCとスマホ相当のChromiumで確認。スマホ実機での確認はこれから。

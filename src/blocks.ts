@@ -991,7 +991,12 @@ export function blocks(
     far = new Walls()
   for (const parcel of city.buildings) {
     const id = parcel.id.slice(5, 13)
-    if (['c99df6f4', '98b7ddab', 'b3a249ef', '95f29087'].includes(id)) continue
+    // Model the theatre and its canopies together. A parcel extrusion would
+    // turn the empty space under the western drop-off roof into a solid wall.
+    if (
+      ['c99df6f4', '98b7ddab', 'b81b6dfb', '9de1668d', '77aafc1c', 'b3a249ef', '95f29087'].includes(id)
+    )
+      continue
     if (entrances.has(id)) continue
     if (id === walkway || id === nishiike || id === glassesCorner) roofElements(near, id, parcel.p)
     if (id === walkway) continue

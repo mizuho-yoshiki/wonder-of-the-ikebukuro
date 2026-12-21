@@ -2,10 +2,9 @@ import { CatmullRomCurve3, Vector3 } from 'three'
 import type { Point } from './bounds.ts'
 import { door, hall } from './district.ts'
 
-// Angle through the openings to clear the round canopy columns at (8, 1.3)
-// and (1.3, 8). The audience can then fan out without a turn on the sill.
-const park = [hall(8.92, 5.1), hall(door + 0.12, 3.2), hall(door + 0.82, 0.65)]
-const north = [hall(5.1, 8.92), hall(3.2, door + 0.12), hall(1.1, door + 0.66)]
+// Carry the tangent through each opening before turning towards the park.
+const park = [hall(5.3, 4.3), hall(door, 1.2), hall(5.46, -1.74)]
+const north = [hall(4.3, 5.3), hall(1.2, door), hall(-1.74, 5.46)]
 
 // Sample once at half-metre intervals. Both directions use the same polyline.
 function path(...points: Point[]): Point[] {
@@ -17,9 +16,8 @@ export const audiencePaths: Point[][] = [
   // Café approach, skirting the north side of the fountain.
   path(
     hall(7.4, 10.18),
-    hall(8.55, 7.7),
+    hall(6.4, 7.7),
     ...park,
-    [-42.5, -1.8],
     [-32.1, -0.7],
     [-22.1, 0.85],
     [-15.8, -1.5],
@@ -31,9 +29,8 @@ export const audiencePaths: Point[][] = [
   // Station-bound, along the north promenade.
   path(
     hall(11.4, 9.8),
-    hall(8.52, 8.9),
+    hall(8.52, 7.4),
     ...north,
-    [-49.52, -18.42],
     [-41.5, -25.54],
     [-27.1, -31.15],
     [-22.5, -34.4],
@@ -43,11 +40,10 @@ export const audiencePaths: Point[][] = [
   ),
   // South side of the fountain, between the stage and the water.
   path(
-    hall(10.3, 17.75),
-    hall(10.36, 13.72),
-    hall(9, 8.78),
+    hall(10.3, 15.35),
+    hall(9.22, 12.12),
+    hall(7, 8.78),
     ...park,
-    [-42.75, -1.43],
     [-32.85, 1.46],
     [-22.79, 2.76],
     [-13.5, 4.8],
@@ -57,9 +53,8 @@ export const audiencePaths: Point[][] = [
   // Trees outside the north arc of the ring.
   path(
     hall(14.3, 10.56),
-    hall(9.64, 9.44),
+    hall(9.64, 8.44),
     ...north,
-    [-50.22, -17.4],
     [-44.47, -23.08],
     [-33.4, -25.08],
     [-24.56, -24.12],
@@ -71,9 +66,8 @@ export const audiencePaths: Point[][] = [
   path(
     hall(13.9, 13.02),
     hall(10.85, 10.61),
-    hall(9.14, 7.71),
+    hall(7.14, 7.71),
     ...park,
-    [-43.31, -0.58],
     [-37.49, 8.2],
     [-32.56, 17.08],
     [-24.9, 25.16],
@@ -82,11 +76,10 @@ export const audiencePaths: Point[][] = [
   path(
     hall(13.4, 17.9),
     hall(10.51, 13.2),
-    hall(7.54, 9.49),
+    hall(7.64, 8.09),
     ...north,
-    [-50.4, -16.9],
-    [-47.92, -18.89],
-    [-42.3, -19.15],
+    [-44.7, -17.96],
+    [-39.2, -18.63],
     [-30.1, -15.25],
     [-22.72, -14.4],
     [-15.64, -14.1],

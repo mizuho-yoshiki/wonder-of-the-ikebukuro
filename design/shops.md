@@ -214,3 +214,9 @@ PLATEAU の建物 294e5da5 の北面を3区画に分け、営業時間と店名�
 | [カプセル横丁](https://wonder-of-the-ikebukuro.vercel.app/?spot=capsule&sky=day) | 24c06550 | c8b7bd1b の 2 |
 
 [光映カメラ](https://wonder-of-the-ikebukuro.vercel.app/?spot=film&sky=day)は向かいの 418d6d1d のまま。4店の元のリンクは移設先を開く。店員は[新しい歩道](../src/shops/southSites.ts)を使う。これら5店の実在を示すものではない。[検査](../tests/shops.test.mjs)では店員の通路と入口、背面の敷地内への収まり、角の外壁の隙間、花壇との衝突を確認する。
+
+## v1.2.22　劇場北側のベル・オーブ
+
+[北の木製テラス](https://wonder-of-the-ikebukuro.vercel.app/?spot=belgaube&sky=dusk&people=off)は劇場の壁の後退に合わせて専用に配置。黒い網柵、刈り込み、木床、16席とパラソル3本を立体で作り、窓越しの店内は視点に応じて壁の見える範囲が変わる。席の正確な配置と営業演出、店内への移動は未確認。黒い柵の外を歩く。
+
+劇場の曲面壁と無壁の庇・回廊を通常ビル扱いから外した。自動生成の平面店は33→32、壁などの区画は434→421、設備は106→103。路面の共通立体店は34軒のまま。劇場専用のテラスはこの34軒に含めない。

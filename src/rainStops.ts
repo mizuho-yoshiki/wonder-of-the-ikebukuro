@@ -27,7 +27,7 @@ export const rainStops: Record<
     gaze: 3.06,
     range: 13,
   },
-  10: { places: [hall(13, 1.4)], seconds: 12.5, gaze: 1.27, range: 29 },
+  10: { places: [hall(14, 1.4)], seconds: 12.5, gaze: 1.27, range: 29 },
   52: { places: [[66.28, -17.9]], seconds: 8.6, gaze: -2.87, range: 16 },
   54: {
     places: [

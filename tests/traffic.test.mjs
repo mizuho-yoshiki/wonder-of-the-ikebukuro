@@ -9,8 +9,8 @@ import { physique } from '../src/avatar/physique.ts'
 
 test('劇場両側とカフェは閉店中に入れず、退館はできる', () => {
   const pairs = [
-    ['desk', hall(door, 2.94), hall(door, 3.3), 540],
-    ['desk', hall(2.8, door), hall(3.21, door), 540],
+    ['desk', hall(door, 0.94), hall(door, 1.3), 540],
+    ['desk', hall(0.8, door), hall(1.21, door), 540],
     ['cafe', bar(18.13, -4.11), bar(18.85, -4.11), 420],
     ['cafe', stationAt(11.23, -8.88), stationAt(10.96, -8.88), 420],
   ]

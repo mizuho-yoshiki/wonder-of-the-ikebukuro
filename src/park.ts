@@ -1,3 +1,4 @@
+import { hall } from './district'
 import { northTrees } from './northStreet.ts'
 import { planeTrees } from './clockWalk.ts'
 import { troughs } from './approachLayout.ts'
@@ -458,6 +459,18 @@ export function park(w: World) {
     tree(x * 11.27 + 860.5, z * 11.27 + 486.5, 5.46 + random() * 0.9, true)
   for (const [x, z] of northTrees)
     tree(x * 11.27 + 860.5, z * 11.27 + 486.5, 6.34 + random() * 1.45, true)
+  // Beyond the park drawing, rows framing the west drop-off and the
+  // east gallery. These are estimates from ground-level street views.
+  for (const [u, v, h] of [
+    [9.1, 56.05, 7.45],
+    [18.6, 56.05, 7.66],
+    [26, 56.05, 7.8],
+    [35, -5.85, 8.24],
+    [39.82, -9.75, 7.18],
+  ]) {
+    const [x, z] = hall(u, v)
+    tree(x * 11.27 + 860.5, z * 11.27 + 486.5, h, true)
+  }
   // Cool blue seasonal lights in the district's winter photographs 019/020.
   const stringGeo = new T.BufferGeometry()
   stringGeo.setAttribute('position', new T.Float32BufferAttribute(diodes, 3))

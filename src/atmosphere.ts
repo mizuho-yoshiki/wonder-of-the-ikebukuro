@@ -1,3 +1,5 @@
+import { canopyRain } from './theatreCourt'
+import { angle } from './district'
 import { cafeRoof, parasolGLSL } from './cafeDeck.ts'
 import { extraRoofGLSL } from './shelterRoofs.ts'
 import { arcadeAt, arcadeLength, arcadeYaw, roofHalf } from './arcadeSteps.ts'
@@ -107,7 +109,7 @@ export function atmosphere(w: World, renderer: T.WebGLRenderer, camera: T.Perspe
  void main(){vec3 p=position;p.y=mod(p.y-time*11.,18.)-1.;p.x+=1.1*sin(time*.91);
  vec4 world=modelMatrix*vec4(p,1.);
  vec2 q=world.xz-vec2(-41.88,-11.97);
- vec2 local=vec2(dot(q,vec2(-.3735,.9276)),dot(q,vec2(-.9276,-.3735)));
+ vec2 local=vec2(dot(q,vec2(-${Math.cos(angle)},${Math.sin(angle)})),dot(q,vec2(-${Math.sin(angle)},-${Math.cos(angle)})));
  float r=length(world.xz);
  float a=atan(world.z,world.x);
  vec2 sf=world.xz-vec2(115.08,-107.31);
@@ -123,6 +125,7 @@ export function atmosphere(w: World, renderer: T.WebGLRenderer, camera: T.Perspe
    (u> -5.68&&u<41.42&&v<2.2&&v> -41.&&world.y<4.1)||(min(local.x,local.y)>0.&&max(local.x,local.y)<41.5)||
    (r>18.74&&r<25.2&&a>-.251&&a<.515&&world.y<${cafeRoof})||
    (r>25.1&&r<25.84&&a>-.263&&a<.527&&world.y<2.64)||
+   ${canopyRain}||
    ${parasolGLSL}||
    ${extraRoofGLSL};
  vec4 pos=modelViewMatrix*vec4(p,1.);

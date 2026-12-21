@@ -40,7 +40,7 @@ test('劇場の2方向の入口を歩いて通過し、吹き抜けと案内所�
   openPassage(w, [hall(door, -1), entrance, hall(door, 14.67), entrance, hall(-1, door)])
   assert.ok(!w.clear(...well))
   assert.ok(!w.clear(...hall(11.4, 21.8)))
-  assert.ok(!w.clear(...hall(5, 3.2)))
+  assert.ok(!w.clear(...hall(2, 1.2)))
   assert.ok(!inHall(...hall(door, 0.25)))
   assert.ok(inHall(...entrance) && covered(...entrance))
   assert.ok(route(w, entrance, hall(32.4, 26.6)).length > 1)
@@ -56,13 +56,12 @@ test('カフェ北寄りの自動扉からカウンターと窓際を往復で�
   openPassage(w, walk)
   openPassage(w, walk.slice().reverse())
   assert.ok(!inCafe(...walk[0]))
-  for (const p of walk.slice(1))
-    assert.ok(inCafe(...p) && covered(...p) && floorHeight(...p) > 0.205)
+  for (const p of walk.slice(1)) assert.ok(inCafe(...p) && covered(...p) && floorHeight(...p) > 0.205)
   assert.ok(!w.clear(...bar(20.48, -1.7)))
 })
 test('全散策地点のURLは一意で、拡張した歩行範囲の内側にある', () => {
   const codes = spots.map((_, j) => spotKey(j))
-  assert.equal(new Set(codes).size, 145)
+  assert.equal(new Set(codes).size, 153)
   for (const [j, slug] of codes.entries()) {
     const { x, z } = spots[j]
     assert.equal(start('https://example.test/?spot=' + slug).i, j)
