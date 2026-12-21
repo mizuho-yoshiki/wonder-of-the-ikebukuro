@@ -11,6 +11,8 @@
 
 ## 初回連携
 
+このリポジトリは個人所有です。[Vercel の接続条件](https://vercel.com/docs/git/vercel-for-github#personal-account-repositories)により、初回接続や再接続には所有者の GitHub アカウントが必要です。候補にリポジトリが出ない場合は、Vercel の [Authentication](https://vercel.com/account/settings/authentication) で GitHub の接続先が `mizuho-yoshiki` か確認します。
+
 Vercel の既存プロジェクトの Settings → Git で、上記リポジトリを接続します。GitHub の Vercel アプリが対象リポジトリを読み取れ、連携を操作するアカウントに GitHub と Vercel 双方の権限が必要です。Production の追跡ブランチを `main` とし、ルートディレクトリはリポジトリ直下にします。既存の本番ドメインとプレビュー認証は維持します。
 
 [vercel.json](../vercel.json) はビルド設定です。Vercel 側のリポジトリ接続は別途必要です。通常の配信に GitHub Actions 用トークンや Vercel の認証情報をコミットする必要はありません。
@@ -21,6 +23,7 @@ Vercel の既存プロジェクトの Settings → Git で、上記リポジト�
 2. 地図を変更した場合は `npm run survey` を実行し、[照合マップ](../design/output/survey.html) と [比較表](../design/output/photo5.md) も確認します。歩行の検査は `npm run test:browser` です。
 3. 変更をコミットし、`main` に push するかプルリクエストをマージします。Git 連携後は Vercel が自動でビルドし、成功した成果物が本番に反映されます。バージョン番号を据え置いた変更も対象です。
 4. Deployments で対象が Production、ブランチが `main`、コミットが `git rev-parse HEAD` と同じで READY になったことを確認します。[西口の俯瞰](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) と版番号を開きます。同じ版のコミットを区別するには SHA を使います。
+5. 自動デプロイの確認時は、手動配信や Redeploy を行わず、push 後に GitHub から作成されたデプロイが本番ドメインに割り当てられたことを確認します。`npm run deploy:verify` の出力に `main@` と対象のコミット SHA が表示されれば、そのコミットと本番の配信内容を照合できています。
 
 ## 照合と復旧
 
