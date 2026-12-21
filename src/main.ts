@@ -1,0 +1,1145 @@
+import { booth, PlazaLift, squareStair } from './square'
+import {
+  inPorch,
+  inRoastery,
+  coffee,
+  west,
+  overlook,
+  stationAt,
+  localEntry,
+  gateYaw,
+  foot,
+  stair,
+  belt,
+  stairGrade,
+} from './west'
+import { station } from './station'
+import { railings } from './traffic/rails'
+import { closedEntry, closedText } from './daylight.ts'
+import {
+  trading,
+  clockAt,
+  formatMinute,
+  readMinute,
+  fountainAt,
+  fountainLabel,
+  parkDate,
+  preset,
+  skyAt,
+} from './timetable'
+import { ambience } from './sound'
+import { cartography, directory } from './guide'
+import { streetlife } from './streetlife'
+import { inCafe, inHall, hall, bar, door, covered, floorHeight } from './district'
+import { edgeDistance } from './bounds'
+import './style.css'
+import { cycleAt, seasonChoice, tokyoSeason, japanese, seasons } from './calendar'
+import { streets } from './life'
+import * as T from 'three'
+import {
+  Sun,
+  Sunset,
+  Moon,
+  CloudRain,
+  Menu,
+  Landmark,
+  Armchair,
+  TrafficCone,
+  BusFront,
+  LampWallUp,
+  Signpost,
+  Map,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Maximize,
+  Minimize,
+  Mouse,
+  Eye,
+  PersonStanding,
+  GalleryHorizontalEnd,
+  ScanLine,
+  Columns2,
+  Footprints,
+  Users,
+  Flame,
+  Wheat,
+  Flower2,
+  Beer,
+  Coffee,
+  Store,
+  Soup,
+  Expand,
+  createElement,
+} from 'lucide'
+import { World } from './world'
+import { ring } from './ring'
+import { theatre } from './theatre'
+import { stage } from './stage'
+import { park } from './park'
+import { blocks } from './blocks'
+import { pavement, elevation } from './pavement'
+import { ground } from './ground'
+import { actor } from './avatar/people'
+import { skinReady } from './avatar/complexion'
+import { atmosphere, type Weather } from './atmosphere'
+import {
+  references,
+  shots,
+  spots,
+  skies,
+  start,
+  nearby,
+  adjacent,
+  spotKey,
+  meetIndex,
+  isStore,
+} from './shots'
+
+const $ = <A extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id)! as A
+const icons = {
+  sun: Sun,
+  sunset: Sunset,
+  moon: Moon,
+  rain: CloudRain,
+  menu: Menu,
+  hall: Landmark,
+  seat: Armchair,
+  cross: TrafficCone,
+  bus: BusFront,
+  lane: LampWallUp,
+  sign: Signpost,
+  map: Map,
+  close: X,
+  prev: ChevronLeft,
+  next: ChevronRight,
+  expand: Maximize,
+  shrink: Minimize,
+  mouse: Mouse,
+  eye: Eye,
+  person: PersonStanding,
+  compare: Columns2,
+  run: Footprints,
+  gallery: GalleryHorizontalEnd,
+  reset: ScanLine,
+  screen: Expand,
+  coffee: Coffee,
+  users: Users,
+  flame: Flame,
+  wheat: Wheat,
+  flower: Flower2,
+  beer: Beer,
+  store: Store,
+  soup: Soup,
+}
+function drawIcons() {
+  document.querySelectorAll<HTMLElement>('[data-icon]').forEach((el) => {
+    el.replaceChildren()
+    const k = el.dataset.icon as keyof typeof icons
+    el.append(createElement(icons[k]))
+    if (el.title) el.setAttribute('aria-label', el.title)
+  })
+}
+const clamp = T.MathUtils.clamp
+const show = (txt: string) => {
+  const el = $('toast')
+  el.textContent = txt
+  el.classList.add('visible')
+  clearTimeout(toast)
+  toast = window.setTimeout(() => el.classList.remove('visible'), 1650)
+}
+let toast: number
+const progress = async (n: number, txt: string) => {
+  $<HTMLProgressElement>('load').value = n
+  $('status').textContent = txt
+  await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
+}
+async function run() {
+  drawIcons()
+  const canvas = $<HTMLCanvasElement>('city')
+  const mobile = matchMedia('(pointer:coarse)').matches || innerWidth < 700
+  const w = new World(mobile),
+    cam = new T.PerspectiveCamera(60, 1, 0.055, 515)
+  const renderer = new T.WebGLRenderer({
+    canvas,
+    antialias: true,
+    powerPreference: 'high-performance',
+    alpha: false,
+  })
+  renderer.setClearColor(0x0d1219)
+  const city = await fetch('./city.json').then((r) => r.json())
+  await progress(2, '西池袋の街区を配置しています')
+  const mood = atmosphere(w, renderer, cam)
+  w.detailedShops = new URL(location.href).searchParams.get('detail') !== 'flat'
+  blocks(w, city, cam)
+  streetlife(w)
+  const mirror = ground(w, city)
+  await progress(4, '西口公園を組み立てています')
+  stage(w)
+  ring(w)
+  theatre(w)
+  await progress(6, '木々とベンチを配置しています')
+  const foliage = park(w)
+  const args = new URL(location.href).searchParams
+  let chosen = seasonChoice(args.get('season') ?? (args.get('spot') === 'lights' ? 'winter' : null))
+  const current = tokyoSeason()
+  let date = parkDate(chosen)
+  const changeSeason = () => {
+    date = parkDate(chosen)
+    w.season = chosen === 'local' ? current : chosen
+    foliage(w.season)
+    renderer.shadowMap.needsUpdate = true
+  }
+  changeSeason()
+  pavement(w)
+  railings(w)
+  const lift = station(w)
+  const floorAt = (ax: number, az: number) => floorHeight(ax, az) + lift.floor(ax, az)
+  const liftButton = $<HTMLButtonElement>('lift')
+  const avatar = actor(w.scene, true, w.season)
+  const life = await streets(w, cam, progress)
+  let populated = args.get('people') !== 'off'
+  let automatic = args.get('cycle') === '1',
+    elapsed = 0
+  await skinReady.catch(() => {})
+  const scene = w.scene
+  const sheet = $<HTMLDialogElement>('sheet'),
+    area = $('hud'),
+    frame = $('frame'),
+    real = $<HTMLImageElement>('real'),
+    compare = $('split')
+  let { i, weather, third, compare: initialSplit } = start(location.href)
+  const initialMinute = readMinute(args.get('at'))
+  if (initialMinute !== null && !automatic) weather = skyAt(initialMinute, weather === 'rain')
+  w.minute = initialMinute ?? preset[weather]
+  let origin = weather
+  let x = 0,
+    z = 0,
+    yaw = 0,
+    pitch = 0,
+    face = 0,
+    zoom = 0,
+    speed = 0,
+    side = 0,
+    phase = 0,
+    power = 0,
+    running = 0,
+    arm = 0
+  let sx = 0,
+    sz = 0,
+    dash = false,
+    stick = -1,
+    drag = -1,
+    px = 0,
+    py = 0,
+    split = false,
+    hidden = false,
+    quality = 1
+  let tick = 0,
+    then = 0,
+    walking = false,
+    riding = false,
+    aerial = 0,
+    edgeTime = -10
+  const keys = new Set<string>()
+  function resetInput() {
+    keys.clear()
+    drag = stick = -1
+    sx = sz = 0
+    $('joystick').firstElementChild!.removeAttribute('style')
+  }
+  function resize() {
+    let W = innerWidth,
+      H = innerHeight
+    if (split) {
+      W = Math.min(W, H * 1.5)
+      H = W / 1.5
+      frame.style.width = W + 'px'
+      frame.style.height = H + 'px'
+    }
+    const dpr =
+      Math.min(
+        devicePixelRatio,
+        Math.sqrt((mobile ? 880000 : 2230000) / (W * H)),
+        mobile ? 1.75 : 1.5,
+      ) * quality
+    renderer.setPixelRatio(dpr)
+    renderer.setSize(W, H, false)
+    canvas.style.width = W + 'px'
+    canvas.style.height = H + 'px'
+    canvas.style.margin = 'auto'
+    cam.aspect = W / H
+    projection()
+  }
+  function projection() {
+    const f = spots[i].fov
+    cam.fov = split
+      ? f
+      : clamp(
+          (walking
+            ? cam.aspect < 0.85
+              ? 77
+              : 64
+            : Math.min(
+                (isStore(i) || ['landing', 'roastery', 'takeout'].includes(spotKey(i))) &&
+                  cam.aspect < 0.65
+                  ? 94
+                  : 88,
+                (2 *
+                  Math.atan((Math.tan((f * Math.PI) / 360) * 1.5) / Math.min(1.58, cam.aspect)) *
+                  180) /
+                  Math.PI,
+              )) + zoom,
+          16,
+          98,
+        )
+    cam.updateProjectionMatrix()
+  }
+  function updateUrl() {
+    const u = new URL(location.href)
+    u.searchParams.set('spot', spotKey(i))
+    u.searchParams.delete('demo')
+    u.searchParams.set('sky', weather)
+    if (w.detailedShops) u.searchParams.delete('detail')
+    else u.searchParams.set('detail', 'flat')
+    if (chosen === 'local') u.searchParams.delete('season')
+    else u.searchParams.set('season', chosen)
+    if (automatic) u.searchParams.set('cycle', '1')
+    else u.searchParams.delete('cycle')
+    if (!automatic && Math.floor(w.minute) !== preset[weather])
+      u.searchParams.set('at', formatMinute(w.minute))
+    else u.searchParams.delete('at')
+    if (populated) u.searchParams.delete('people')
+    else u.searchParams.set('people', 'off')
+    if (third) u.searchParams.set('view', 'third')
+    else u.searchParams.delete('view')
+    if (split) u.searchParams.set('compare', '1')
+    else u.searchParams.delete('compare')
+    history.replaceState(null, '', u)
+  }
+  function replayStore(opening: boolean) {
+    automatic = false
+    populated = true
+    third = false
+    setWeather(opening ? 'morning' : 'night', opening ? 540 : 1260)
+    sheet.close()
+    position(
+      spots.findIndex((_, n) => spotKey(n) === 'records'),
+      weather,
+    )
+    w.business.replay('records', opening)
+    life.replayShop(opening)
+    updateUrl()
+  }
+
+  let closingIn = 0
+  function replayClosing(cafe: boolean) {
+    automatic = false
+    populated = true
+    third = false
+    sheet.close()
+    setWeather('night', 1319)
+    position(
+      spots.findIndex((_, n) => spotKey(n) === (cafe ? 'counter' : 'atrium')),
+      'night',
+    )
+    ;[x, z] = cafe ? bar(19.67, -1.18) : hall(8.07, 11.97)
+    const [u, v] = cafe ? bar(20.21, -4.54) : hall(10.32, 20.43)
+    yaw = face = Math.atan2(u - x, z - v)
+    pitch = -0.061
+    for (const key of ['desk', 'cafe']) w.business.replay(key, false)
+    life.restartClosing()
+    closingIn = 2.7
+  }
+  function setWeather(k: Weather, m = preset[k]) {
+    closingIn = 0
+    w.minute = m
+    weather = k
+    mood(k)
+    markWeather()
+  }
+  function markWeather() {
+    document
+      .querySelectorAll<HTMLElement>('[data-time]')
+      .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.time === weather)))
+  }
+  function view() {
+    const b = $('view')
+    b.dataset.icon = third ? 'eye' : 'person'
+    b.title = third ? '一人称へ' : '三人称へ'
+    arm = third ? 3.6 : 0
+    drawIcons()
+  }
+  function position(j: number, sky?: Weather) {
+    turnInCar = undefined
+    lift.reset()
+    liftButton.hidden = true
+    resetInput()
+    i = j
+    const s = spots[i]
+    w.winterView = split && s.ref === '029'
+    $('count').hidden = $('compare').hidden = !s.ref
+    // Keep the whole shop name in frame on tall phones. This street faces west.
+    const portraitStreet = isStore(i) && cam.aspect < 0.65 && !third
+    ;[x, z] = w.land(portraitStreet ? Math.min(38.05, s.x) : s.x, s.z)
+    const portraitService = spotKey(i) === 'service' && cam.aspect < 0.75 && !third
+    // Centre the machine and bins together on tall phones.
+    yaw = face = portraitService ? s.yaw - 0.207 : portraitStreet && s.x > 38 ? Math.PI / 2 : s.yaw
+    // Portrait framing from the stair landing keeps both the column and cafe door visible.
+    if (!third && cam.aspect < 0.65) {
+      if (spotKey(i) === 'takeout') {
+        ;[x, z] = w.land(...stationAt(6.892, 3.905))
+        yaw = face = -gateYaw + Math.atan2(1.44, 6.15)
+      }
+      if (spotKey(i) === 'westexit') yaw = face = s.yaw + 0.032
+      if (spotKey(i) === 'viewplaza') {
+        ;[x, z] = w.land(...stationAt(-2.33, 4.713))
+      }
+      if (spotKey(i) === 'plazafront') yaw = face = s.yaw + 0.157
+      if (spotKey(i) === 'square') yaw = face = s.yaw - 0.383
+      if (spotKey(i) === 'landing') yaw = face = s.yaw + 0.421
+      // Step back from the sign and look past the near column at the door.
+      if (spotKey(i) === 'roastery') {
+        const u = 18.83,
+          d = -11.32
+        ;[x, z] = w.land(...stationAt(u, d))
+        yaw = face = -gateYaw - Math.PI / 2 - Math.atan2(coffee.door - d, u - coffee.right)
+      }
+    }
+    aerial = s.overlook ? 1 : 0
+    pitch = s.pitch
+    if (aerial && cam.aspect < 0.84) pitch = -0.092
+    if (!third && cam.aspect < 0.65) {
+      if (spotKey(i) === 'taxi') yaw = face = s.yaw - 0.08
+      if (spotKey(i) === 'parking') {
+        ;[x, z] = w.land(...west(19.48, 24.17))
+        yaw = face = s.yaw + 0.017
+      }
+    }
+    if (!third && cam.aspect < 0.65 && spotKey(i) === 'forecourt') {
+      ;[x, z] = w.land(...stationAt(19.19, 16))
+      yaw = face = -gateYaw
+      pitch = 0.117
+    }
+    if (!split && !third && cam.aspect < 0.65 && spotKey(i) === 'owls') {
+      ;[x, z] = w.land(...stationAt(-11.7, 11.92))
+      pitch = -0.019
+    }
+    speed = side = power = running = 0
+    zoom = 0
+    walking = false
+    riding = false
+    $('number').textContent = String(references.indexOf(s) + 1).padStart(2, '0')
+    $('name').textContent = s.name
+    $('english').textContent = s.caption
+    if (!automatic || split) setWeather(sky ?? s.weather, sky === weather ? w.minute : undefined)
+    else advanceTime(0)
+    if (inHall(x, z) && !trading('desk', w.minute)) {
+      ;[x, z] = w.land(...hall(door, -1.75))
+      yaw = face = -Math.atan2(303, 122)
+      pitch = 0.025
+      show(closedText.desk)
+    }
+    if (inRoastery(x, z) && !trading('cafe', w.minute)) {
+      ;[x, z] = stationAt(16.68, -9.22)
+      yaw = face = -gateYaw - Math.PI / 2
+      pitch = 0
+      show(closedText.cafe)
+    }
+    if (inCafe(x, z) && !trading('cafe', w.minute)) {
+      ;[x, z] = w.land(15.22, -1.89)
+      yaw = face = Math.PI / 2 - 0.12
+      pitch = 0
+      show(closedText.cafe)
+    }
+    view()
+    updateUrl()
+    projection()
+    if (split) {
+      real.src = './refs/' + s.ref + '.jpg'
+      real.alt = s.name
+      $('photoCredit').textContent = '写真 © 豊島区 西池袋 ' + s.ref + ' · CC BY 4.0　｜　' + s.name
+    }
+  }
+  function advanceTime(dt: number) {
+    elapsed = (elapsed + dt) % 180
+    const { from, to, blend } = cycleAt(origin, elapsed)
+    w.minute = clockAt(origin, elapsed)
+    mood(from, to, blend)
+    const next = blend < 0.5 ? from : to
+    if (weather !== next) {
+      weather = next
+      markWeather()
+      updateUrl()
+    }
+  }
+  function weatherButton(el: HTMLElement) {
+    el.onclick = () => {
+      const k = el.dataset.time as Weather
+      automatic = false
+      setWeather(k)
+      updateUrl()
+      show(skies[k])
+    }
+  }
+  document.querySelectorAll<HTMLElement>('[data-time]').forEach(weatherButton)
+  const slider = $<HTMLInputElement>('slider')
+  slider.oninput = () => frame.style.setProperty('--part', slider.value + '%')
+  let before:
+    | undefined
+    | {
+        i: number
+        x: number
+        z: number
+        yaw: number
+        pitch: number
+        face: number
+        third: boolean
+        minute: number
+        weather: Weather
+        walking: boolean
+        lift: PlazaLift
+        zoom: number
+      }
+  function toggleComparison() {
+    if (!spots[i].ref) return
+    if (!split) {
+      before = {
+        lift: Object.assign(new PlazaLift(), lift),
+        minute: w.minute,
+        i,
+        x,
+        z,
+        yaw,
+        pitch,
+        face,
+        third,
+        weather,
+        walking,
+        zoom,
+      }
+      split = true
+      third = false
+      position(i)
+      slider.value = '50'
+      frame.style.setProperty('--part', '50%')
+    } else {
+      split = false
+      if (before && before.i === i) {
+        const state = before
+        third = state.third
+        weather = state.weather
+        w.minute = state.minute
+        position(i, state.weather)
+        Object.assign(lift, state.lift)
+        ;({ x, z, yaw, pitch, face, walking, zoom } = state)
+      } else {
+        third = before?.third ?? false
+        position(i)
+      }
+    }
+    area.hidden = $('shade').hidden = split
+    compare.hidden = !split
+    resize()
+  }
+  const plan = cartography(city)
+  let audio: ReturnType<typeof ambience> | undefined
+  const gallery = () => {
+    resetInput()
+    $('sheetTitle').textContent = '散策マップ'
+    $('contents').innerHTML =
+      plan(x, z, yaw) +
+      directory(i) +
+      '<h3>実景と比較できる地点</h3><div class="list">' +
+      references
+        .map(
+          (s, j) =>
+            '<button data-photo data-place="' +
+            spots.indexOf(s) +
+            '" class="' +
+            (spots[i] === s ? 'current' : '') +
+            '"><img alt="" src="./refs/' +
+            s.ref +
+            '.jpg"><b><span>' +
+            String(j + 1).padStart(2, '0') +
+            '</span>' +
+            s.name +
+            '</b></button>',
+        )
+        .join('') +
+      '</div><p>「噴水で待ち合わせ」を選ぶと、二人が出会う少し前から見られます。劇場とカフェは公園側の自動扉から入れます。公園沿いと路地の店は外からご覧ください。</p><small>写真 © 豊島区「まち歩きアルバム 西池袋」 CC BY 4.0</small>'
+    $('contents')
+      .querySelectorAll<HTMLElement>('[data-place],[data-pin],[data-photo]')
+      .forEach(
+        (el) =>
+          (el.onclick = () => {
+            sheet.close()
+            const j = Number(el.dataset.place ?? el.dataset.pin ?? el.dataset.photo)
+            if (j === meetIndex) {
+              populated = true
+              life.meet()
+            }
+            const focus = el.hasAttribute('data-photo') || spotKey(j) === 'lights'
+            if (focus) {
+              automatic = false
+              if (spotKey(j) === 'lights') {
+                chosen = 'winter'
+                changeSeason()
+                avatar.dress(w.season)
+              }
+              setWeather(spots[j].weather)
+            }
+            position(j, !focus && j >= shots.length ? weather : undefined)
+          }),
+      )
+    drawIcons()
+    if (!sheet.open) sheet.showModal()
+    sheet.scrollTop = 0
+  }
+  function hide() {
+    hidden = !hidden
+    area.hidden = $('shade').hidden = hidden
+    if (hidden) show('タップまたは H で表示を戻す')
+  }
+  const help = () => {
+    resetInput()
+    $('sheetTitle').textContent = '池袋駅と西口公園を歩く'
+    $('contents').innerHTML =
+      `<button class="line" id="places"><i data-icon="map"></i>散策マップを開く</button>
+ <button class="line" id="align"><i data-icon="reset"></i>この地点の構図に戻す</button>
+ <button class="line" id="hide"><i data-icon="screen"></i>画面の表示を隠す</button>
+ <p>${mobile ? '左のスティックで歩き、スワイプした方向を見ます。足あとのボタンで走りに切り替えます。' : 'W A S D・矢印キーで移動、Shift で走ります。ドラッグした方向を見て、ホイールでズーム、V で視点を切り替えます。'}<br>「実景と比較」で写真と同じ構図に戻り、境界線を動かして見比べられます。</p>
+ <section class="climate">
+  <h3>散歩の設定</h3>
+  <label>街の時刻<input type="time" id="gameTime" value="${formatMinute(w.minute)}"></label>
+  <p id="schedule">噴水　${fountainLabel(date, w.minute)}</p>
+  <div class="clockSettings">
+   <button id="applyTime">時刻を決定</button>
+   <button id="jetTest">春の噴水を見る</button>
+  </div>
+  <div class="clockSettings">
+   <button id="morning" aria-pressed="${!automatic && weather === 'morning'}">朝の光</button>
+   <button id="cycle" aria-pressed="${automatic}">${automatic ? '今の時間で止める' : '時間と天気を動かす'}</button>
+  </div>
+  <p>自動で約3分の一日。時刻や天気を選ぶと固定します。劇場は9時、カフェは7時に開き、どちらも22時に閉まります。噴水は通常8〜20時の毎時00・20・40分から約11分間です。</p>
+  <label>季節<select id="season">${(['local', ...seasons] as const).map((k) => `<option value="${k}" ${chosen === k ? 'selected' : ''}>${japanese[k]}${k === 'local' ? '（' + japanese[current] + '）' : ''}</option>`).join('')}</select></label>
+ </section>
+ <section class="climate">
+  <h3>開店と店じまい</h3>
+  <p>珈琲 栞の店先で、出勤と店じまいを見られます。店員を目で追うと、通りを歩いて帰る様子も見られます。</p>
+  <div class="clockSettings"><button id="openDemo">9時の開店</button><button id="closeDemo">21時の閉店</button></div>
+  <p>22時に館内や店内にいる人が出口へ向かいます。どちらも閉まる少し前から始まります。</p>
+  <div class="clockSettings"><button id="cafeExit">カフェの閉店</button><button id="hallExit">劇場の閉館</button></div>
+ </section>
+ <button class="line" id="audio"  aria-pressed="${!!audio?.on}">環境音・足音　${audio?.on ? 'オン　／　消す' : 'オフ　／　鳴らす'}</button>
+ <button class="line" id="population">歩行者と店員　${populated ? '表示中　／　隠す' : '非表示　／　表示する'}</button>
+ <section class="climate">
+  <h3>東の路地　店先の比較</h3>
+  <p>古書店・パン屋・酒店を同じ位置から見比べられます。3店とも開いているのは11時から19時前です。</p>
+  <div class="clockSettings">
+    <button id="tryShops">店の前へ</button>
+    <button id="detail" aria-pressed="${w.detailedShops}">${w.detailedShops ? '立体 → 平面にする' : '平面 → 立体にする'}</button>
+  </div>
+  <p>直前の描画　${renderer.info.render.triangles.toLocaleString('ja-JP')} 三角形 ／ ${renderer.info.render.calls} 回</p>
+ </section>
+ <button id="quality" class="line">画質　${quality === 1 ? '標準　／　軽量にする' : '軽量　／　標準に戻す'}</button>
+ <p>西口公園と池袋駅西口（中央）を歩く散策版です。中央階段を上がり、黄色い案内板を抜けると屋外広場です。右手の花壇を回り、平屋根の階段から地下1階へ下りると、短い通路の奥にエレベーターがあります。中に入って行き先をタップするか、Eキーを押すと乗れます。カフェは7時から22時、隣のびゅうプラザは9時から19時まで入れます。寸法や内装には推定が含まれます。資料写真は2021〜2022年の風景です。<br><a href="./credits.html" target="_blank" rel="noopener">地図・写真の出典と再現範囲 ↗</a></p>
+ <small>Wonder of the Ikebukuro　v1.2.8</small>`
+    const clock = $<HTMLInputElement>('gameTime')
+    clock.oninput = () => {
+      const m = readMinute(clock.value)
+      $('schedule').textContent =
+        m === null ? '時刻を指定してください' : '噴水　' + fountainLabel(date, m)
+    }
+    $('applyTime').onclick = () => {
+      const m = readMinute(clock.value)
+      if (m === null) return
+      automatic = false
+      setWeather(skyAt(m, weather === 'rain'), m)
+      sheet.close()
+      updateUrl()
+      show(formatMinute(m) + '　噴水 ' + fountainLabel(date, m))
+    }
+    $('jetTest').onclick = () => {
+      automatic = false
+      chosen = 'spring'
+      changeSeason()
+      avatar.dress(w.season)
+      setWeather('night')
+      sheet.close()
+      position(1, 'night')
+      show('5月　19時44分　噴水の運転中')
+    }
+    $('openDemo').onclick = () => replayStore(true)
+    $('closeDemo').onclick = () => replayStore(false)
+    $('cafeExit').onclick = () => replayClosing(true)
+    $('hallExit').onclick = () => replayClosing(false)
+
+    $('places').onclick = gallery
+    $('align').onclick = () => {
+      position(i, weather)
+      sheet.close()
+    }
+    $('hide').onclick = () => {
+      sheet.close()
+      hide()
+    }
+    $('cycle').onclick = () => {
+      automatic = !automatic
+      elapsed = 0
+      origin = weather
+      setWeather(weather, automatic ? preset[weather] : w.minute)
+      sheet.close()
+      updateUrl()
+      show(automatic ? '時間と天気が変わります' : '光と天気を固定しました')
+    }
+    $('morning').onclick = () => {
+      automatic = false
+      setWeather('morning')
+      sheet.close()
+      updateUrl()
+      show('朝の光')
+    }
+    $('season').onchange = (e) => {
+      chosen = seasonChoice((e.target as HTMLSelectElement).value)
+      changeSeason()
+      avatar.dress(w.season)
+      updateUrl()
+      sheet.close()
+      show(japanese[chosen === 'local' ? current : chosen])
+    }
+    $('audio').onclick = async () => {
+      sheet.close()
+      try {
+        audio ??= ambience()
+        const active = await audio.toggle()
+        show(active ? '環境音をオンにしました' : '環境音をオフにしました')
+      } catch {
+        show('このブラウザでは音を再生できません')
+      }
+    }
+    $('population').onclick = () => {
+      populated = !populated
+      sheet.close()
+      updateUrl()
+    }
+    $('tryShops').onclick = () => {
+      automatic = false
+      setWeather('day', 15 * 60)
+      sheet.close()
+      position(
+        spots.findIndex((_, n) => spotKey(n) === 'books'),
+        'day',
+      )
+    }
+    $('detail').onclick = () => {
+      w.detailedShops = !w.detailedShops
+      updateUrl()
+      sheet.close()
+      show('路地の3店　' + (w.detailedShops ? '立体' : '平面'))
+    }
+    $('quality').onclick = () => {
+      quality = quality === 1 ? 0.68 : 1
+      resize()
+      sheet.close()
+      show(quality === 1 ? '標準画質' : '軽量画質')
+    }
+    drawIcons()
+    sheet.showModal()
+    sheet.scrollTop = 0
+  }
+  $('how').onclick = help
+  $('gallery').onclick = gallery
+  $('close').onclick = () => sheet.close()
+  sheet.onclick = (e) => {
+    if (e.target === sheet) {
+      const a = sheet.getBoundingClientRect()
+      if (e.clientX < a.left || e.clientX > a.right || e.clientY < a.top || e.clientY > a.bottom)
+        sheet.close()
+    }
+  }
+  function moveStop(direction: 1 | -1) {
+    if (split) {
+      const ref =
+        references[
+          (references.indexOf(spots[i]) + direction + references.length) % references.length
+        ]
+      position(spots.indexOf(ref))
+      return
+    }
+    const next = adjacent(i, direction)
+    if (spotKey(next) === 'lights') {
+      automatic = false
+      chosen = 'winter'
+      changeSeason()
+      avatar.dress(w.season)
+      setWeather('night')
+    }
+    position(next, i > shots.length ? weather : undefined)
+  }
+  $('prev').onclick = $('backShot').onclick = () => moveStop(-1)
+  $('next').onclick = $('nextShot').onclick = () => moveStop(1)
+  $('compare').onclick = $('back').onclick = toggleComparison
+  $('view').onclick = () => {
+    third = !third
+    view()
+    if (!third) projection()
+    updateUrl()
+    show(third ? '三人称視点' : '一人称視点')
+  }
+  $('expand').hidden = !document.fullscreenEnabled
+  $('expand').onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await $('game').requestFullscreen()
+    } catch {
+      show('全画面に切り替えられません')
+    }
+  }
+  document.onfullscreenchange = () => {
+    const b = $('expand')
+    b.dataset.icon = document.fullscreenElement ? 'shrink' : 'expand'
+    b.title = document.fullscreenElement ? '全画面を終了' : '全画面'
+    drawIcons()
+    resize()
+  }
+  const joy = $('joystick')
+  const stickMove = (e: PointerEvent) => {
+    const b = joy.getBoundingClientRect(),
+      scale = b.width * 0.34
+    const a = (e.clientX - b.x - b.width / 2) / scale,
+      c = (e.clientY - b.y - b.height / 2) / scale,
+      h = Math.max(1, Math.hypot(a, c))
+    sx = a / h
+    sz = -c / h
+    ;(joy.firstElementChild as HTMLElement).style.transform =
+      'translate(' + sx * scale + 'px,' + -sz * scale + 'px)'
+  }
+  joy.onpointerdown = (e) => {
+    if (stick < 0) {
+      stick = e.pointerId
+      joy.setPointerCapture(stick)
+      stickMove(e)
+    }
+  }
+  joy.onpointermove = (e) => {
+    if (stick === e.pointerId) stickMove(e)
+  }
+  joy.onlostpointercapture = (e) => {
+    if (e.pointerId === stick) {
+      stick = -1
+      sx = sz = 0
+      joy.firstElementChild!.removeAttribute('style')
+    }
+  }
+  $('dash').onclick = () => {
+    dash = !dash
+    $('dash').setAttribute('aria-pressed', String(dash))
+    show(dash ? '走る' : '歩く')
+  }
+  canvas.onpointerdown = (e) => {
+    if (hidden) {
+      hide()
+      return
+    }
+    if (drag < 0) {
+      drag = e.pointerId
+      px = e.clientX
+      py = e.clientY
+      canvas.setPointerCapture(drag)
+    }
+  }
+  canvas.onpointermove = (e) => {
+    if (e.pointerId !== drag) return
+    // Same direction and base touch response as TOKYO SHIFT. Reduce travel when zoomed in.
+    const gain = Math.min(1, cam.fov / 60)
+    turnInCar = undefined
+    yaw += (e.clientX - px) * 0.0055 * gain
+    pitch = clamp(pitch - (e.clientY - py) * 0.0034 * gain, -1.17, 1.39)
+    px = e.clientX
+    py = e.clientY
+  }
+  canvas.onlostpointercapture = (e) => {
+    if (e.pointerId === drag) drag = -1
+  }
+  canvas.onwheel = (e) => {
+    e.preventDefault()
+    zoom = clamp(zoom + e.deltaY * 0.04, -36, 46)
+    projection()
+  }
+  window.onkeydown = (e) => {
+    if (sheet.open || e.altKey || e.ctrlKey || e.metaKey) return
+    const c = e.code
+    if (e.key === 'Escape' && (split || hidden)) {
+      if (split) toggleComparison()
+      else hide()
+      return
+    }
+    if (split) return
+    if (/^Arrow/.test(c)) e.preventDefault()
+    if (!e.repeat) {
+      if (c === 'KeyE') takeLift()
+      if (c === 'KeyH') hide()
+      if (c === 'KeyV') $('view').click()
+      if (c === 'KeyR') position(i, weather)
+      if (c === 'KeyC' && !hidden) toggleComparison()
+      if (c === 'KeyM' && !hidden) gallery()
+    }
+    keys.add(c)
+  }
+  window.onkeyup = (e) => keys.delete(e.code)
+  window.onblur = resetInput
+  window.onresize = resize
+  // Face the door on arrival. Touching the view leaves control with the player.
+  let turnInCar: { start: number; angle: number; pitch: number; time: number } | undefined
+  function takeLift() {
+    if (!lift.canRide(x, z)) return
+    lift.ride(x, z)
+    const diff = -gateYaw - (lift.basement ? Math.PI : Math.PI / 2) - yaw
+    turnInCar = { start: yaw, angle: Math.atan2(Math.sin(diff), Math.cos(diff)), pitch, time: 0 }
+    liftButton.hidden = true
+    resetInput()
+    speed = side = power = running = 0
+    show(lift.basement ? '地上へ上がります' : '地下1階へ下ります')
+  }
+  liftButton.onclick = takeLift
+  function simulate(dt: number) {
+    const waiting = lift.moving
+    const insideLift = lift.transport
+    lift.update(x, z, dt)
+    // Settle in the middle of the car so either perpendicular exit stays accessible.
+    if (insideLift) {
+      const [cx, cz] = stationAt(booth.u, booth.d)
+      const a = 1 - Math.exp(-dt * 2.25)
+      x += (cx - x) * a
+      z += (cz - z) * a
+    }
+    if (turnInCar && insideLift) {
+      const t = clamp(((turnInCar.time += dt) - 0.64) / 2.83, 0, 1)
+      const f = t * t * (3 - 2 * t)
+      yaw = face = turnInCar.start + turnInCar.angle * f
+      pitch = turnInCar.pitch * (1 - f)
+      if (t === 1 || !lift.transport) turnInCar = undefined
+    }
+    if (lift.transport) return
+    if (!waiting && lift.moving) show('エレベーターを呼びました')
+    if (insideLift)
+      show(
+        lift.basement ? '地下1階です。扉の先は広場への階段です' : '地上です。扉の先は西口広場です',
+      )
+    const ready = lift.canRide(x, z)
+    if (liftButton.hidden === ready) {
+      liftButton.hidden = !ready
+      if (ready)
+        liftButton.textContent = (lift.basement ? '地上へ' : '地下1階へ') + (mobile ? '' : '　E')
+    }
+    const input = (p: string, q: string) => Number(keys.has(p) || keys.has(q))
+    const forward = sz + input('KeyW', 'ArrowUp') - input('KeyS', 'ArrowDown')
+    const right = sx + input('KeyD', 'ArrowRight') - input('KeyA', 'ArrowLeft')
+    const len = Math.hypot(forward, right)
+    // The overview is a camera on a fixed sidewalk point. First movement
+    // lowers the camera there, without walking the player into a live lane.
+    if (aerial > 0) {
+      if (len > 0.05) walking = true
+      if (walking) aerial = Math.max(0, aerial - dt / 1.45)
+      if (aerial > 0) return
+    }
+    const [u, d] = inPorch(x, z) ? localEntry(x, z) : [0, 10]
+    const descending = d < stair.lip + 0.55 && d > foot - 0.55 && u > stair.left && u < stair.right
+    const inLane = u > belt.left && u < belt.right
+    riding = inLane && d > foot - 0.26 && d < (riding ? stair.lip + 1.1 : stair.lip - 0.09)
+    const pace =
+      descending || squareStair(x, z)
+        ? 1.46
+        : dash || keys.has('ShiftLeft') || keys.has('ShiftRight')
+          ? 4.9
+          : 2.25
+    const factor = pace / Math.max(1, len),
+      a = 1 - Math.exp(-dt * (len > 0.05 ? 10 : 15))
+    speed += (forward * factor - speed) * a
+    side += (right * factor - side) * a
+    const dx = (speed * Math.sin(yaw) + side * Math.cos(yaw)) * dt,
+      dz = (-speed * Math.cos(yaw) + side * Math.sin(yaw)) * dt
+    // The up escalator only boards at B1. Leave it at the top without
+    // having to press forward. Holding back cannot drive it down.
+    const along = dx * Math.sin(gateYaw) + dz * Math.cos(gateYaw)
+    const climb = Math.max(belt.speed * dt, along)
+    const stop =
+      inLane && !riding && d > stair.lip - 0.1 ? Math.min(0, d + along - stair.lip - 0.08) : 0
+    const [nx, nz] = riding
+      ? w.move(x, z, Math.sin(gateYaw) * climb, Math.cos(gateYaw) * climb)
+      : lift.move(w, x, z, dx - stop * Math.sin(gateYaw), dz - stop * Math.cos(gateYaw))
+    if (!lift.basement && !squareStair(nx, nz) && life.blocks(x, z, nx, nz)) {
+      speed = side = power = 0
+      return
+    }
+    const locked = closedEntry(w.minute, x, z, nx, nz)
+    if (locked) {
+      if (tick - edgeTime > 4) {
+        edgeTime = tick
+        show(closedText[locked])
+      }
+      speed = side = power = 0
+      return
+    }
+    const step = Math.hypot(nx - x, nz - z)
+    if (len > 0.05 && !walking) {
+      walking = true
+      zoom = 0
+    }
+    if (len > 0.3 && edgeDistance(nx, nz) < 0.11 && tick - edgeTime > 4) {
+      edgeTime = tick
+      show(
+        floorHeight(nx, nz) < -4
+          ? 'ここまでが西口の散策範囲です。階段か上りエスカレーターで広場へ戻れます。'
+          : '散策エリアの端です',
+      )
+    }
+    if (step > 0.0001) {
+      const angle = Math.atan2(nx - x, z - nz) - face
+      face += Math.atan2(Math.sin(angle), Math.cos(angle)) * (1 - Math.exp(-dt * 14))
+    }
+    x = nx
+    z = nz
+    const v = Math.max(0, step / Math.max(dt, 0.001) - (riding ? belt.speed : 0))
+    power += (Math.min(1, v / 1.8) - power) * (1 - Math.exp(-dt * 15))
+    running += (clamp((v - 2.4) / 2.45, 0, 1) - running) * (1 - Math.exp(-dt * 10))
+    phase += v * dt * (4.1 + 10.6 * (squareStair(x, z) ? 0.6 : stairGrade(x, z)) - 1.56 * running)
+  }
+  const overviewShift = overlook.eye.map((v, j) => v - overlook.foot[j])
+  function camera(dt: number) {
+    const flight = squareStair(x, z)
+    const floor = elevation(x, z) + floorAt(x, z)
+    w.walker.set(x, floor, z)
+    let reach = 0
+    if (third) {
+      const dirX = -Math.sin(yaw),
+        dirZ = Math.cos(yaw)
+      const indoor =
+        inPorch(x, z) || lift.basement || !!flight || lift.transport || lift.canRide(x, z)
+      let target = indoor ? 2.8 : 3.8
+      for (let d = 0.16; d <= target + 0.07; d += 0.12) {
+        const ax = x + dirX * d,
+          az = z + dirZ * d
+        const height = indoor ? floorAt(ax, az) - floorAt(x, z) : 0
+        // Stay under the sloping soffit when looking uphill, and above
+        // the stair nosings when the camera trails a descending player.
+        const h = 1.61 + d * (0.143 - 0.29 * Math.sin(pitch)) - height
+        if (!lift.clear(w, ax, az, 0.16) || (indoor && (h > 2.19 || h < 0.88))) {
+          target = d - 0.14
+          break
+        }
+      }
+      arm = Math.min(target, arm + (target - arm) * (1 - Math.exp(-dt * 8)))
+      reach = arm * Math.cos(clamp(pitch, -1, 1))
+    }
+    avatar.root.visible = third && reach > 1
+    if (avatar.root.visible) {
+      avatar.root.position.set(x, floor, z)
+      avatar.root.rotation.y = -face
+      const grade = flight ? 0.6 : stairGrade(x, z)
+      avatar.pose(
+        phase,
+        power,
+        running,
+        tick,
+        0,
+        weather === 'rain' && !lift.basement && !covered(x, z),
+        0,
+        1,
+        1,
+        grade,
+        grade *
+          (flight ? flight.f.direction * Math.sin(face + gateYaw) : Math.cos(-face - gateYaw)),
+      )
+    }
+    const high = aerial * aerial * (3 - 2 * aerial)
+    cam.position.set(
+      x - Math.sin(yaw) * reach * (1 - high) + high * overviewShift[0],
+      floor +
+        high * (spots[i].overlook ?? 0) +
+        (1 - high) *
+          Math.max(0.45, (split ? 1.56 : 1.61) + reach * (0.143 - 0.29 * Math.sin(pitch))),
+      z + Math.cos(yaw) * reach * (1 - high) + high * overviewShift[1],
+    )
+    // A level gaze follows the slope as the stairs enter view. Deliberate
+    // upward or downward swipes and fixed photo angles take precedence.
+    let tilt = 0
+    if (walking && !split && inPorch(x, z)) {
+      const [u, d] = localEntry(x, z)
+      const path = clamp((u + 2) * 1.4, 0, 1) * clamp((7.2 - u) * 1.4, 0, 1)
+      const slope = clamp((stair.lip + 3 - d) / 3, 0, 1) * clamp((d - foot + 2) / 3, 0, 1)
+      tilt =
+        -0.38 * path * slope * Math.cos(gateYaw + yaw) * clamp((0.36 - Math.abs(pitch)) / 0.2, 0, 1)
+    }
+    if (walking && !split && flight) {
+      const t = clamp((flight.along + 0.48) / 1.7, 0, 1) * clamp((7.5 - flight.along) / 1.5, 0, 1)
+      tilt =
+        -0.46 *
+        t *
+        flight.f.direction *
+        Math.sin(gateYaw + yaw) *
+        clamp((0.38 - Math.abs(pitch)) / 0.23, 0, 1)
+    }
+    cam.rotation.set(pitch + tilt - (0.285 * reach * (1 - high)) / 3.8, -yaw, 0, 'YXZ')
+    if ((walking || (third && !aerial)) && !split)
+      cam.fov +=
+        (clamp((cam.aspect < 0.85 ? 77 : 64) + zoom, 16, 98) - cam.fov) * (1 - Math.exp(-dt * 8))
+    cam.updateProjectionMatrix()
+    cam.updateMatrixWorld()
+  }
+  let pause = false,
+    first = true
+  function loop(now: number) {
+    if (pause) return
+    const dt = clamp((now - then) * 0.001, 0.001, 0.07)
+    then = now
+    if (!sheet.open && !split) {
+      simulate(dt)
+      if (automatic) advanceTime(dt)
+      else if (closingIn > 0 && (closingIn -= dt) <= 0) {
+        setWeather('night', 1320)
+        updateUrl()
+        show('22:00　閉館・閉店の時間です')
+      }
+    }
+    const pump = fountainAt(date, w.minute)
+    const change = first ? 1 : dt * 0.84
+    w.flow += clamp(Number(pump.active) - w.flow, -change, change)
+    w.flood += clamp(Number(pump.summer) - w.flood, -change * 0.55, change * 0.55)
+    if (first) w.flood = Number(pump.summer)
+    first = false
+    w.business.step(w.minute, sheet.open || split ? 0 : dt)
+    tick += dt
+    camera(dt)
+    life.update(sheet.open || split ? 0 : dt, x, z, populated && !split, weather, split)
+    w.frame(tick, dt)
+    audio?.update(x, z, yaw, phase, power, w.wetness, sheet.open || split, w.flow)
+    mirror(renderer, cam, tick)
+    renderer.render(scene, cam)
+    requestAnimationFrame(loop)
+  }
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault()
+    pause = true
+    show('描画を復旧しています')
+  })
+  canvas.addEventListener('webglcontextrestored', () => location.reload())
+  resize()
+  position(i, weather)
+  const demo = args.get('demo')
+  if (spotKey(i) === 'records' && (demo === 'open' || demo === 'close'))
+    replayStore(demo === 'open')
+  if (demo === 'exit' && ['counter', 'atrium'].includes(spotKey(i)))
+    replayClosing(spotKey(i) === 'counter')
+  if (initialSplit) toggleComparison()
+  await progress(9, '光と影を整えています')
+  loop(performance.now())
+  await progress(10, '池袋西口公園')
+  $('boot').hidden = true
+}
+run().catch((e) => {
+  console.error(e)
+  $('status').innerHTML =
+    '街を読み込めませんでした。<br>WebGL 2 対応のブラウザでお試しください。<button onclick="location.reload()">再読み込み</button>'
+})

@@ -1,0 +1,138 @@
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.8
+
+現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
+
+## v1.2.8　写真5による再照合
+
+- [西口広場を見渡す](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) で銀色の壁、JRの駅名標、3本の黄色い柱と、植栽付きの屋根3つ、ガラスの昇降機を見比べられます。歩き始めると地上の視点になります。
+- [中央出口と広場](https://wonder-of-the-ikebukuro.vercel.app/?spot=plazafront&sky=day) から、曲面屋根の横の点字ブロックをたどれます。茶色のタイル帯は道路の縁まで続きます。歩行経路・開始位置・街灯も調整しました。
+- [車の地下駐車場](https://wonder-of-the-ikebukuro.vercel.app/?spot=parking&sky=day) では、入口を示す白線と矢印、赤いタクシー専用帯、分離帯上のP標識を調整。タクシーは専用帯を通って戻ります。実際の回送経路や地下への走行は再現対象外です。
+- [西口の実景照合マップ](design/output/survey.html) と [目印の計算表](design/output/photo5.md) は開発用の別ファイルです。Node.js 24 と npm で `npm ci` の後、`npm run survey` で更新できます。[手順と役割](design/workflow.md)・[使用資料と追加調査](design/sources.md) も参照してください。写真に写らない区間、寸法、看板の一部は推定です。
+
+## v1.2.7　西口広場と地下駐輪場
+
+[写真5に合わせた俯瞰](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) では、JRと東武の看板から広場の縁に向かって屋根の位置を見比べられます。移動を始めると歩道に降ります。駅ビルは北側の高層棟、ガラスの中央棟、通りに沿って折れる低層棟を作り分けました。
+
+- [北側](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-north&sky=day) と [公園側](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-south&sky=day) の緑の案内が地下駐輪場です。正面に歩くと階段下の柵まで下りられます。駐輪区画内には入れません。
+- [タクシー乗り場](https://wonder-of-the-ikebukuro.vercel.app/?spot=taxi&sky=day) は濃い色の屋根の1か所です。車線間の島は中央分離帯とし、短い横断歩道、歩行者の経路、乗車用設備を撤去しました。地下駐車場入口の視点は広場側になりました。
+- 地点は全64か所、実景比較は10か所です。提供された写真は位置合わせにのみ使い、配布物には収録していません。広告、店の細部、地下の意匠は創作です。寸法は実測値ではありません。
+
+## v1.2.6　池袋駅西口のロータリー（旧配置）
+
+[写真5に近い俯瞰でスタート](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) すると、駅を正面に、右手前の横断歩道から左手の駐車場まで見渡せます。ドラッグやスワイプで周囲を見回せます。移動操作で視点が歩道の高さまで下がります。画面左下の地名から「ロータリーとタクシー乗り場」を開くと、各地点へ直接移れます。
+
+- [乗り場](https://wonder-of-the-ikebukuro.vercel.app/?spot=taxi&sky=day) では、先頭のタクシーが発車すると後ろの車が順に進みます。PCは5台、スマホは4台が専用の車線を周回します。
+- [地下駐車場の入口](https://wonder-of-the-ikebukuro.vercel.app/?spot=parking&sky=day) は当時の短い横断歩道を渡った安全地帯から見られます。青い看板の下を通る車両用スロープ、壁の赤い帯、六角形の換気口を再現しました。駐車場内部やタクシーの乗車機能はありません。
+- [駅前広場の角](https://wonder-of-the-ikebukuro.vercel.app/?spot=zebra&sky=day) には二方向の横断歩道があります。[大通り側](https://wonder-of-the-ikebukuro.vercel.app/?spot=westview&sky=day) からは横断する人と車列、[雨の夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=rain) には濡れた舗装と街灯が見えます。
+- 全62地点、実景写真との比較は10地点。提供写真は作品や配布資料には収録していません。写真から読み切れない寸法や交通の流れは散策用に調整しました。
+
+## v1.2.5　中央出口とJR側の店舗
+
+- [駅前広場の正面](https://wonder-of-the-ikebukuro.vercel.app/?spot=plazafront&sky=day) から見ると中央出口の右手がガラス張りの [エレベーター](https://wonder-of-the-ikebukuro.vercel.app/?spot=lift&sky=day) です。左手の平屋根の手前に花壇があり、JR側に回ると [地下への階段](https://wonder-of-the-ikebukuro.vercel.app/?spot=hope&sky=day) を下りられます。エレベーターは行き先をタップ、またはEキーで乗降できます。地下での接続は短い再現区間です。
+- [階段を上がったところ](https://wonder-of-the-ikebukuro.vercel.app/?spot=westexit&sky=day) は吊り下げの案内板、太い柱、横梁の広告と奥の柱を区別しました。[テイクアウト窓口](https://wonder-of-the-ikebukuro.vercel.app/?spot=takeout&sky=day) の右手を奥に下げました。
+- [JRの駅名看板と店舗](https://wonder-of-the-ikebukuro.vercel.app/?spot=jrfront&sky=day) を見て、緑の [びゅうプラザ](https://wonder-of-the-ikebukuro.vercel.app/?spot=viewplaza&sky=day) に入れます。ゲーム内は9〜19時営業。閉店後も店内からは退出できます。実際の営業状況を示すものではありません。
+- 全57地点、写真比較は10地点。今回提供された6枚は形状と並びの照合に使い、配布物には収録していません。
+
+## v1.2.4　カフェの先の屋外広場
+
+- [駅の黄色い案内板](https://wonder-of-the-ikebukuro.vercel.app/?spot=westexit&sky=day)を抜けると、[屋外広場](https://wonder-of-the-ikebukuro.vercel.app/?spot=square&sky=day)の右手にガラスの曲面屋根、左手に赤い看板のある平屋根が見えます。3つの屋外階段はすべて下りられます。
+- [公園側の階段](https://wonder-of-the-ikebukuro.vercel.app/?spot=hope&sky=day)から地下1階へ下り、短い通路を直進します。扉が開いたら中に入り、画面の「地上へ」かPCのEキーを押してください。反対に[エレベーター](https://wonder-of-the-ikebukuro.vercel.app/?spot=lift&sky=day)から下りて階段で戻ることもできます。移動中に視点を操作すると自動の振り向きが解除されます。残りの階段は地下のシャッターまで、駅中央の地下とは未接続です。
+- JR側に[ふくろう親子の花壇](https://wonder-of-the-ikebukuro.vercel.app/?spot=owls&compare=1)、ロータリー沿いに[季節の花壇](https://wonder-of-the-ikebukuro.vercel.app/?spot=beds&sky=day)を作りました。豊島区の写真040を追加し、全54地点のうち10地点で写真比較ができます。
+- 公開写真・地図と推定箇所を [資料メモ](design/data.md) と [出典ページ](https://wonder-of-the-ikebukuro.vercel.app/credits.html) にまとめました。地下通路の形、エレベーターの扉、花壇の厳密な位置は未確認です。
+
+## v1.2.3　東武の看板の下と、階段を上って右の店
+
+- [西口駅前広場](https://wonder-of-the-ikebukuro.vercel.app/?spot=forecourt&sky=day) から東武の駅名看板を目印に進むと中央階段です。公園側に約16.5 m、駅の奥に7.5 m移し、上ったところの広場を広げました。移動量はゲーム内の値です。
+- [階段の上](https://wonder-of-the-ikebukuro.vercel.app/?spot=landing&sky=day) から[黄色い案内板](https://wonder-of-the-ikebukuro.vercel.app/?spot=westexit&sky=day) の手前で右へ。スターバックスをモデルにした [角の店](https://wonder-of-the-ikebukuro.vercel.app/?spot=roastery&sky=dusk) には階段側の自動ドアから入れます。[入口からカウンターを見る](https://wonder-of-the-ikebukuro.vercel.app/?spot=coffeebar&sky=day) と、ガラスケースの焼き菓子やドリンクの機材が見えます。散策用で、注文機能はありません。
+- [テイクアウト窓口](https://wonder-of-the-ikebukuro.vercel.app/?spot=takeout&sky=day) は広場側です。ご提供の写真から赤茶色の壁、折り畳まれた日よけ、ガラスの引き戸、カップ、案内用ポール、立て看板、格子照明を作りました。写真そのものは同梱していません。
+- 散策地点は49か所、写真比較は9地点です。柱の間隔、店内の配置は推定です。マークやメニューは独自に制作しました。ゲーム内では7時から22時まで入れます。閉店後も店内から外に出られます。
+
+## v1.2.2　池袋駅西口（中央）の地上と地下
+
+- [駅前広場](https://wonder-of-the-ikebukuro.vercel.app/?spot=forecourt&sky=day) から西口の駅名看板へ進み、[下り階段](https://wonder-of-the-ikebukuro.vercel.app/?spot=steps&sky=day) を下りてください。地下1階で振り返ると、向かって右の上りエスカレーターで広場に戻れます。乗り口から先は操作を離しても進みます。この時点では屋外の地下入口は景観用でした。
+- [地下から見上げる西口](https://wonder-of-the-ikebukuro.vercel.app/?spot=concourse&compare=1) で豊島区の写真050と比較できます。散策マップの「西口公園から池袋駅へ」に3地点を追加しました。全44地点、実景比較は9地点です。
+- 2021〜2022年の記録写真に、2026年3月の駅前写真と鉄道各社の案内図を突き合わせた再現です。確認した箇所と推定した箇所は [出典と再現範囲](public/credits.html) にまとめています。
+
+## v1.2.1　通りの店と働く人
+
+- 散策地点は41か所です。画面左下の地名から「路地と大通りの店」を開くと、新しい6軒に移動できます。カフェを除いた路面の立体店舗は16軒から22軒、通常表示の平面店舗は119区画から53区画になりました。建物ごとに道路に面した正面を選び、立体店舗のある建物に平面の店先は割り当てません。店内は通りから見える範囲を再現しています。
+- [炭焼き 梢](https://wonder-of-the-ikebukuro.vercel.app/?spot=skewers&sky=night) と [町中華 双葉](https://wonder-of-the-ikebukuro.vercel.app/?spot=wok&sky=night) は東の路地で向かい合っています。[洋菓子 ミモザ](https://wonder-of-the-ikebukuro.vercel.app/?spot=patisserie&sky=day) と [うつわ 土と音](https://wonder-of-the-ikebukuro.vercel.app/?spot=pottery&sky=day) は昼間のショーケース、[みどり薬局](https://wonder-of-the-ikebukuro.vercel.app/?spot=pharmacy&sky=dusk) と [カレー食堂 太陽](https://wonder-of-the-ikebukuro.vercel.app/?spot=curry&sky=dusk) は夕方の大通りから眺められます。屋号、品ぞろえや営業時間は架空です。
+- [裏通りの自販機](https://wonder-of-the-ikebukuro.vercel.app/?spot=service&sky=day) には立体の缶とボトル、温冷と価格表示、決済端末を加えました。近くの壁際に事業ごみの袋や分別箱、空き瓶のケース、段ボール、電力量計を分散配置しました。小物は景観用です。
+- [9時の出勤](https://wonder-of-the-ikebukuro.vercel.app/?spot=records&demo=open) と [21時の退勤](https://wonder-of-the-ikebukuro.vercel.app/?spot=records&demo=close) を再生できます。開店時は店員が画面の外から入口まで歩く時間が加わります。左右の経路がすべてカメラに収まる場合は、閉まったシャッターの内側から営業を始めます。閉店後はカメラに映っている間は姿を保ち、歩道の経路の端に着くと立ち止まります。劇場・カフェでも退出後の消去を画面外まで待ちます。
+- [劇場の天井](https://wonder-of-the-ikebukuro.vercel.app/?spot=4&sky=night) の梁と照明をガラス屋根に収め、西口や・茶の香の上階に自動で付いていた看板を取り除きました。
+
+## v1.2.0　公園から池袋駅西口（中央）へ
+
+- [公園北側の横断歩道](https://wonder-of-the-ikebukuro.vercel.app/?spot=towest&sky=day) から、駅入口のひさしの下まで約170m歩けます。左下の地名をタップすると、散策マップに現在地と道順が表示されます。金色の点線をたどるか、地名を選んで直接移動してください。散策地点は6か所増えて35地点です。
+- [西口の大通り](https://wonder-of-the-ikebukuro.vercel.app/?spot=avenue&sky=dusk) と [駅前のバス乗り場](https://wonder-of-the-ikebukuro.vercel.app/?spot=rotary&sky=day) に停車中のバス、シェルター、歩道の防護柵を追加しました。信号付き横断歩道は合計6か所。運転中の車両は自転車を含めてPC16台、スマホ14台です。
+- [駅のひさしの下](https://wonder-of-the-ikebukuro.vercel.app/?spot=porch&at=08:00) で待ち合わせをする人、バスを待つ人がいます。駅前専用の12経路に、朝夕のピーク時にはPCで最大21人、スマホで最大12人が加わります。v1.2.0 時点では地下道・改札内・百貨店の各階は範囲外でした。
+- 豊島区の [駅前の写真042](https://wonder-of-the-ikebukuro.vercel.app/?spot=station&compare=1) と [冬の写真029](https://wonder-of-the-ikebukuro.vercel.app/?spot=lights&compare=1) を追加し、実景比較は8地点になりました。冬季の16時30分から日付が変わるまでイルミネーションが点灯します。「西口のイルミネーション」を選ぶと冬の夜が始まります。[雨の夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=lights&sky=rain&season=winter) では、路面に映る看板や照明も見られます。
+
+## v1.1.1　バス通りと閉館の風景
+
+- [北側のバス停](https://wonder-of-the-ikebukuro.vercel.app/?spot=bus&sky=day) で車輪のバルブや印を見てください。停車時は回転を止め、発進すると前後輪が走行距離に応じて回ります。車内のつり革、運転席、乗客、窓の映り込みを加えました。[横断歩道](https://wonder-of-the-ikebukuro.vercel.app/?spot=crossing&sky=day) ではセダンとワゴンの屋根や窓、座席の違いが見えます。
+- [豊島区のまち歩きアルバム](https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html) の西池袋 002・004・006・042 を参照し、西口周辺の角枠、横桟、チェーンの意匠を取り入れました。防護柵は19区間です。現地での位置や延長を測量したものではありません。バス乗降口、横断歩道、点字ブロックの経路に合わせて調整しました。
+- [鮨 よし野と茶の香](https://wonder-of-the-ikebukuro.vercel.app/?spot=sushi&at=15:00)、[青果まるみ](https://wonder-of-the-ikebukuro.vercel.app/?spot=produce&at=15:00)、[立喰いそば 坂道](https://wonder-of-the-ikebukuro.vercel.app/?spot=soba&at=20:00) が増えました。屋号、業種、内装、営業時間は架空です。平面の店先を減らし、[裏通り](https://wonder-of-the-ikebukuro.vercel.app/?spot=service&sky=day) には自販機、分別ごみ箱、室外機や壁だけの区画があります。
+- 閉館時の動きは [劇場の案内所](https://wonder-of-the-ikebukuro.vercel.app/?spot=atrium&demo=exit) と [カフェのカウンター](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&demo=exit) から再生できます。「≡」の「開店と店じまい」からも再生できます。21時59分から数秒で22時に切り替わります。時刻変更や散策地点の移動で実演は終了します。退館中は自動扉が開き、外からの新規入館はできません。営業再開時は逆の経路で持ち場に戻ります。
+
+## v1.1.0　街の一日と交通
+
+- [公園東の横断歩道](https://wonder-of-the-ikebukuro.vercel.app/?spot=crossing&sky=day) で10秒ほど待つと、車両信号の青から黄、赤を経て歩行者信号が青に変わります。車が残れば待ち時間が延びます。東側は左側通行、北側はバスと乗用車の周回路です。4か所の横断歩道で歩行者は青の間に渡り始め、青の点滅中に新たな横断は始めません。車と自転車は雨で減速し、前車、横断待ちの信号や車道にいるプレイヤーに応じて停止します。
+- [公園北のバス停](https://wonder-of-the-ikebukuro.vercel.app/?spot=bus&sky=morning) では、バスが約7秒停車してから発車します。PCは14台、スマホは12台で、自転車を含みます。車両は街を行き交う演出です。プレイヤーは徒歩で散策します。信号の位置と周期、交通量、カーブの形状やバスのダイヤはゲーム用の推定と創作です。
+- [9時の開店](https://wonder-of-the-ikebukuro.vercel.app/?spot=records&demo=open) と [21時の閉店](https://wonder-of-the-ikebukuro.vercel.app/?spot=records&demo=close) は「≡」の「開店と店じまい」からも繰り返し再生できます。路面の立体店舗では消灯、店員の退店、シャッターの下降までが約12秒です。開店時は逆順です。時刻が戻るとその位置から折り返します。平面の店は照明とシャッターの変化のみ、24時間営業のコンビニは常時点灯です。
+- [閉館後の東京芸術劇場](https://wonder-of-the-ikebukuro.vercel.app/?spot=atrium&at=23:00) は両入口、[閉店後のカフェ](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&at=23:00) は公園側の自動ドアが施錠されます。劇場は9時〜22時、カフェは7時〜22時の設定で、閉館後も中から退出できます。実際の施設の営業案内とは異なります。
+- 12通りの体型をベースに肩、腕、腰、身長、厚み、前傾姿勢を調整しました。近景と遠景の人物モデルは約17〜24mで同じ骨格を使って滑らかに切り替えます。小物類は距離に合わせて変化します。通勤、昼食、夕食の各時間帯でバス停、路面店、東の路地の人出が変わります。
+
+## 時刻と店舗
+
+- [東の路地の古書店](https://wonder-of-the-ikebukuro.vercel.app/?spot=books&at=15:00)の両隣は酒店とパン屋です。「≡」の「東の路地　店先の比較」で同じ位置と向きから3店の平面版と立体版を切り替えます。「店の前へ」は3店すべてが営業している15時に移動します。`detail=flat` で平面版から始まります。立体版は窓、奥行きのある棚、商品、カウンター、庇などを描き、離れると商品から順に省略します。切替は表示の比較用で、平面版でも立体モデルを保持します。
+- 「≡」で街の時刻を1分単位で選択できます。`at=HH:MM` で指定した時刻が優先され、自動進行中は朝から夜まで約3分で一巡します。設定画面の三角形数と描画回数は直前のメイン描画での値です。影や反射用の別描画、端末のフレームレートは含みません。
+- [5月の噴水](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&season=spring&at=19:44)は19時51分に停止します。[夏限定の水盤](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&season=summer&at=12:16)は通常の休止時間にも水面が広がります。公園公式の[2026年の案内](https://globalring-theatre.com/news/)を年間モデルとし、4月28日〜12月7日の8時から20時まで、毎時00・20・40分から11分間、8月3日〜9月30日の12時から17時は特別演出を連続運転として表現しています。冬季は停止します。催事、臨時点検、翌年の再開日は連動しません。手動の季節は5月15日・8月18日・10月15日・1月15日を使います。
+- 道沿いの立体店舗は店ごとに開閉し、通りの平面店舗も業種別に開閉します。コンビニは終日営業です。カフェはゲーム内で7時〜22時の営業とし、閉店時も中からは出られます。営業時間と店員の動きは創作です。店舗のない建物や上階の広告は個別の営業を表しません。
+- PLATEAUの建物と道路を使い、壁面区画の5点で正面の空きと接道を調べます。3.5m以内に別の外壁がある面や間口の狭い面、道路のない中庭は一般店舗の割り当てから除きます。点字ブロックの位置は映像と通行の整合のために推定した経路です。現地のバリアフリー案内には使えません。
+
+## 散策コース
+
+- [昼のアトリウム](https://wonder-of-the-ikebukuro.vercel.app/?spot=atrium&sky=day) から円形の吹き抜けを回り、ガラス屋根の方向へ戻ります。公園側の2か所に自動扉があります。エスカレーターと階段は眺める範囲です。
+- [カフェの窓辺](https://wonder-of-the-ikebukuro.vercel.app/?spot=window&sky=rain) からは、雨の広場が見えます。テラスから入る場合は、店を正面に見て左手の自動扉からカウンター沿いを進んでください。
+- [東の路地](https://wonder-of-the-ikebukuro.vercel.app/?spot=alley&sky=rain) は中華そば 梟と餃子酒場 池ふくの間から東へ抜けられます。立ち飲み屋、喫茶店、ラーメン屋を追加しました。提灯と濡れた路面を見比べられます。
+- [バス停](https://wonder-of-the-ikebukuro.vercel.app/?spot=bus&sky=dusk) は公園の北側にあります。乗車機能はありません。
+- 左下の地名か M キーで散策マップを開きます。水色の矢印が現在地と向きです。地図の地名、下の地点一覧、比較写真を押して移動できます。移動先の地名は歩き出した後も最後に選んだ地点を表します。
+- 「≡」の「環境音・足音」で音をオンにできます。噴水や道路からの距離、屋内外、雨や歩行に応じてブラウザで音を合成します。初期設定はオフです。
+- [噴水で待ち合わせ](https://wonder-of-the-ikebukuro.vercel.app/?spot=meet&sky=morning&cycle=1) から始めると、先に着いた一人が相手を待ち、二人で劇場方面へ向かいます。左下の散策地点から「噴水で待ち合わせ」を選ぶと、二人の待ち合わせをもう一度見られます。
+- 「≡」の「時間と天気を動かす」で、朝、昼、夕暮れ、夜、雨の夜を約3分で一周します。上部の天気ボタンと設定内の「朝の光」は固定表示です。散策地点や設定を開いたときと写真比較中は自動進行が止まります。比較中は人物が非表示になり、資料に合わせた天気になります。
+- 季節の標準設定は東京の暦です。設定から四季を指定して、木陰のベンチ付近の葉の量や色を比較できます。通行人と店員の表示も切り替えられます。
+- カフェを含めて計17店に立体の内装があります。路面の16店は歩道から眺める形式です。コンビニの傘は雨の夜に少なくなります。建物の位置と向きは PLATEAU に基づき、路面店の業種、屋号、内装は創作です。買い物や注文はできません。
+- 写真04「東京芸術劇場」で、手前の黒いオブジェの輪郭、背景のひさし、ガラス屋根の位置を比較できます。写真05「木陰のベンチ」で同じオブジェを別方向から確認できます。
+- 一人称・三人称のどちらでも、スワイプ・ドラッグした方向にカメラが向きます。
+
+## まず試すこと
+
+1. 広場を見渡してから、左下の地点名で撮影地点を選びます。地点ごとに推定した向き・画角・光の条件に移動します。
+2. 「実景と比較」で中央の境界線を左右に動かします。撮影時の縦横比に合わせるため、スマホは横向きがおすすめです。地点を変えずに「散歩に戻る」を押すと移動前の視点と天候に戻ります。
+3. 散歩中に右上の太陽・夕日・月・雨雲を切り替え、路面の照り返しや劇場のガラスを見比べます。「≡」で画質を軽量にできます。
+
+スマホは左スティックで移動、空いた場所をスワイプして視点移動。足跡で歩く・走る、人型または目のアイコンで三人称・一人称を変更します。
+
+PC は WASD または矢印で移動、Shift で走り、ドラッグで視点移動、ホイールでズーム。V で視点切り替え、M で地点一覧、R で構図をリセット、C で実景比較、Esc で比較を終了、H で表示を切り替えます。
+
+URL の spot は 1〜6 または cafe / meet / izakaya / mart / ramen / gyoza / rice / flowers / atrium / gallery / counter / window / alley / bus / charcoal / records / noodles / books / crossing / sushi / produce / soba / service / station / lights / porch / rotary / avenue / towest / skewers / wok / patisserie / pottery / pharmacy / curry / forecourt / steps / concourse / landing / roastery / coffeebar / takeout / westexit、sky は morning / day / dusk / night / rain、view=third は三人称、compare=1 は比較開始です。cycle=1 で自動進行、season=spring / summer / autumn / winter で季節指定、people=off で通行人・店員非表示です。比較時は写真の光の条件を使います。URL は地点単位で、散歩中の座標は保存しません。
+
+## 再現範囲
+
+水盤を基準に東西228m・南北210mの地上区画に加え、西口の階段から地下1階の一部まで歩けます。劇場1階とカフェの一部にも入れます。区画寸法は地上の外接矩形です。出典と推定範囲は [ゲーム内資料](public/credits.html)、地理データの処理方法と配置図の照合値は [地理データ](design/data.md) に記載しました。写真と3Dではレンズ、撮影位置、舗装や外装、照明が異なります。記録写真に写る通行人、催事、雨の日の実測記録は含んでいません。
+
+人物には新たに生成した架空の成人16人の顔素材を使用し、既存の歩行用骨格に輪郭や鼻筋、髪色、眼鏡を組み合わせています。春のシャツ、夏の半袖、秋の重ね着、冬の防寒着を季節に合わせて変更します。横断歩道を渡る人を含めて通行人は最大PC46人、スマホ30人です。うち16人には朝、昼、夕方、夜で変わる行き先を設定しました。店舗・案内所の人が18人、ベンチで冊子を読む人が2人います。同時に見える人数は場所や距離で変化します。個々の住人の丸一日の生活、全域の地上と主要な地下道、他の施設の屋内、昭和と未来、物語は今後の開発範囲です。
+
+## 開発と検証
+
+Node.js 24 と npm を使います。地理データと資料写真を同梱しており、通常の起動時に再取得する必要はありません。
+
+- npm ci で依存を復元し、npm run dev で開発用サーバーを起動します。
+- npm run deploy:check でテスト、型検査、本番ビルド、配布ファイルの検査を行います。外部への配信はありません。
+- npm run preview でビルドした dist を配信します。直接ファイルを開くと地図の読み込みが制限されるため HTTP で開きます。
+- ビルド後の npm run test:browser で Chromium による PC とスマホの操作・遷移を検査します。CHROME 環境変数で実行ファイルを指定できます。既定では描画命令を省略します。npm run test:browser -- --render で描画結果も保存できます。OUT で出力先を指定できます。
+- 本番URLは https://wonder-of-the-ikebukuro.vercel.app/ です。現在は本番ドメインを公開し、プレビューにはVercel認証を使用します。初回は npm run vercel:connect -- wonder-of-the-ikebukuro チーム名 production で既存プロジェクトに接続します。端末の接続設定は配布しません。
+- npm version patch、minor、major でバージョンを更新すると、postversion が自動的に npm run deploy を実行します。配信前後にプロジェクト、本番URL、公開設定を確認します。Vercelの公開設定自体は変更しません。
+- 本番を変更せず認証付きで確認する場合は、ビルド後に node tools/vercel.mjs private-preview を実行します。既存の本番があり、プレビューに認証が必要で、チームが本人のみのときに配信できます。
+- npm run deploy は検査済みの静的ファイルを本番配信し、配信完了とファイルの一致を検証します。npm run deploy:verify は照合のみです。同じバージョンで配信を再試行するときは npm run deploy を使います。

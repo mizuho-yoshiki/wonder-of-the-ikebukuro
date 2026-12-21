@@ -1,0 +1,467 @@
+import * as T from 'three'
+import type { World } from './world'
+import { Batch, light, metal, tile } from './shops/mesh'
+import { gateYaw, lower, stationAt } from './west'
+import {
+  PlazaLift,
+  booth,
+  stairs,
+  steps,
+  tread,
+  run,
+  squareBounds,
+  transition,
+  parkFlight,
+} from './square'
+import {
+  brick,
+  brushed,
+  inside,
+  paving,
+  panelSign,
+  plaque,
+  placard,
+  squareMaterial,
+} from './squareArt'
+import { garden } from './squareGarden'
+
+const steel = 0xb7b9b8,
+  charcoal = 0x384042,
+  milk = 0xf4eeda,
+  gold = 0xffefc8,
+  blue = 0x354859
+const turn = Math.PI / 2
+
+// A short, closed view into the rack area below the square. The separator
+// matches the end collider so ground-level pedestrians can still cross above.
+function cycleLanding(b: Batch, end: number, z: number, s: number) {
+  const box = b.box.bind(b)
+  const mid = end + s * 1.37
+  box(0x7a8079, mid, lower - 0.071, z, 2.8, 0.14, 3.14, paving)
+  box(0xbabcb2, mid, -1.08, z, 2.88, 0.44, 3.14, inside)
+  box(0x424e50, end + s * 2.76, -2.73, z, 0.14, 3.27, 3.18)
+  box(0xebe7ce, mid, -1.34, z, 0.27, 0.062, 2.38, light)
+  box(0x006858, end + s * 2.66, -2.14, z, 0.077, 0.61, 3.12)
+  b.sign(placard(1), end + s * 2.61, -2.14, z, 2.79, 0.485, -s * turn)
+  for (const a of [-1, 1]) {
+    box(0x969994, mid, -2.73, z + a * 1.51, 2.88, 3.27, 0.17, tile)
+    box(0x175947, mid, -3.09, z + a * 1.41, 2.88, 0.23, 0.042)
+    b.pot(steel, end, lower + 0.45, z + a * 1.21, 0.047, 0.9, 1, metal)
+  }
+  for (const y of [0.43, 0.84])
+    b.rod(steel, [end, lower + y, z - 1.23], [end, lower + y, z + 1.23], 0.033, metal)
+  for (let j = 0; j < 3; j++) {
+    const u = end + s * (0.618 + j * 0.82),
+      d = z + 0.29 * (j - 1)
+    type Pair = [number, number]
+    const point = ([t, y]: Pair): [number, number, number] => [u, lower + y, d + t]
+    const rod = (a: Pair, bp: Pair, col: number, r = 0.021) => b.rod(col, point(a), point(bp), r)
+    for (const wheel of [-0.535, 0.535]) {
+      const at = (k: number): Pair => [
+        wheel + 0.326 * Math.cos((k * Math.PI) / 8),
+        0.346 + 0.326 * Math.sin((k * Math.PI) / 8),
+      ]
+      for (let i = 0; i < 16; i++) {
+        rod(at(i), at(i + 1), 0x23262b, 0.024)
+        if (!(i % 2)) rod([wheel, 0.346], at(i), steel, 0.006)
+      }
+    }
+    const frame = [0xb7c3ca, 0xbc5635, 0x315975][j]
+    rod([-0.535, 0.346], [-0.125, 0.755], frame)
+    rod([-0.535, 0.346], [-0.028, 0.321], steel)
+    rod([-0.13, 0.87], [-0.028, 0.321], frame)
+    rod([-0.028, 0.321], [0.36, 0.704], frame)
+    rod([0.535, 0.346], [0.278, 1.096], steel)
+    box(0x22252a, u, lower + 0.886, d - 0.154, 0.168, 0.085, 0.252)
+    box(0x252b29, u, lower + 1.096, d + 0.278, 0.54, 0.046, 0.062)
+    box(0x5e6264, u, lower + 0.865, d + 0.57, 0.346, 0.193, 0.345, metal)
+    box(charcoal, u, lower + 0.965, d + 0.57, 0.29, 0.009, 0.296)
+  }
+}
+function stairhouses(b: Batch, g: Batch) {
+  const box = b.box.bind(b)
+  for (const f of stairs) {
+    const { direction: s, lip, z, x, index } = f
+    const parkSide = index === 1
+    const cap = 0xe5dcbe
+    // The treads run from each open end. Low tiled cheek walls, lights and
+    // parallel rails follow the slope down to the public landing.
+    for (const side of [-1, 1]) {
+      const d = z + side * 1.54
+      box(0xdbd5bc, x, -1.715, d, 8.04, 5.06, 0.196, tile)
+      box(0xbab59c, x, 0.79, d, 8.084, 0.116, 0.259, brushed)
+      box(0xdadad0, x, 0.863, d, 8.13, 0.057, 0.29)
+      box(0xc5c1ad, x, -0.076, d + side * 0.099, 8.09, 0.303, 0.038)
+      for (const dy of [0.66, 0.934]) {
+        const q = z + side * 1.253
+        b.rod(steel, [lip - 0.17 * s, dy, q], [lip + 0.023 * s, dy, q], 0.033, brushed)
+        b.rod(steel, [lip, dy, q], [lip + 7.12 * s, dy + lower, q], 0.035, brushed)
+        b.rod(
+          steel,
+          [lip + 7.12 * s, dy + lower, q],
+          [lip + 7.59 * s, dy + lower, q],
+          0.036,
+          brushed,
+        )
+        for (let j = 0; j <= 6; j++) {
+          const a = lip + j * 1.15 * s,
+            y = dy - 0.69 * j
+          b.rod(charcoal, [a, y, q], [a, y - 0.122, d], 0.019)
+        }
+      }
+      box(cap, x, 2.868, d, 8.183, 0.14, 0.119, metal)
+      box(0xfff4d9, x, 2.779, d - side * 0.212, 7.679, 0.043, 0.111, light)
+      const count = 2
+      for (let j = 0; j <= count; j++) {
+        const u = x - 3.893 + (7.786 * j) / count
+        box(cap, u, 1.836, d, 0.092, 2.07, 0.107, brushed)
+        box(steel, u, 1.279, d + side * 0.062, 0.043, 0.706, 0.033)
+      }
+      box(0xf5edd6, x, 3.016, z + side * 1.78, 8.49, 0.185, 0.143)
+      box(0xbcb59c, x, 2.935, z + side * 1.773, 8.46, 0.068, 0.158)
+    }
+    box(0xbcbfbb, x, 2.989, z, 8.369, 0.161, 3.574)
+    box(0xd5c9ac, x, 3.114, z, 8.48, 0.093, 3.658, metal)
+    for (let j = -12; j <= 12; j++) box(0x777770, x + j * 0.326, 2.9, z, 0.016, 0.021, 3.469)
+    for (const side of [-1, 1]) {
+      if (side === s) continue
+      const y = 2.637
+      const edge = x + 3.91 * side
+      box(0x463931, edge, y, z, 0.103, 0.574, 2.49, metal)
+      b.sign(placard(f.cycle ? 1 : 0), edge + side * 0.063, y, z, 2.441, 0.54, turn * side)
+      box(steel, edge, 2.318, z, 0.137, 0.052, 2.58, metal)
+    }
+    const end = x + 3.93 * s
+    box(0xb0ada4, end, 0.345, z, 0.141, 0.86, 3.051, tile)
+    box(steel, end, 0.798, z, 0.203, 0.067, 3.11, metal)
+    g.box(0x95b2ae, end, 1.56, z, 0.037, 1.5, 2.922)
+    for (const dz of [-0.73, 0.73]) box(cap, end, 1.55, z + dz, 0.068, 1.51, 0.062, metal)
+    box(0x464341, end, -0.458, z, 0.205, 0.823, 3.196)
+    b.sign(placard(f.cycle ? 1 : 0), end - s * 0.114, -0.46, z, 2.822, 0.664, -turn * s)
+    for (let j = 0; j < steps; j++) {
+      const u = lip + s * (j + 0.5) * tread,
+        y = (lower * (j + 1)) / steps
+      box(0xb5b2a9, u, y - 0.105, z, tread + 0.006, 0.21, 2.963)
+      box(0x494943, u - s * tread * 0.37, y + 0.004, z, 0.042, 0.015, 2.899)
+      for (const k of [-1, 1]) box(0xddd7bc, u + k * 0.086, y + 0.007, z, 0.011, 0.014, 2.93)
+      if (j % 4 === 0)
+        for (const sign of [-1, 1])
+          box(0xffebbd, u, y + 0.235, z + sign * 1.435, 0.184, 0.053, 0.043, light)
+    }
+    box(0x928a72, lip - s * 0.263, 0.003, z, 0.443, 0.01, 2.848)
+    for (let i = 0; i < 6; i++)
+      for (let j = 0; j < 34; j++)
+        b.pot(
+          0xc9a346,
+          lip - s * (0.083 + i * 0.071),
+          0.012,
+          z - 1.31 + j * 0.079,
+          0.014,
+          0.012,
+          1,
+          0,
+          5,
+        )
+    box(0xbfb5a5, end - 0.231 * s, lower - 0.069, z, 1.156, 0.131, 3.061, paving)
+    if (f.cycle) {
+      // The channel follows the stair noses. Its two raised lips guide a tyre.
+      const span = Math.hypot(run, lower),
+        angle = Math.atan2(s * lower, run)
+      for (const a of [-1, 1]) {
+        const track = z + a * 1.028
+        box(
+          0x868e91,
+          lip + (s * run) / 2,
+          lower / 2 + 0.019,
+          track,
+          span,
+          0.048,
+          0.193,
+          brushed,
+          0,
+          0,
+          angle,
+        )
+        for (const k of [-1, 1])
+          box(
+            0xd5d9da,
+            lip + (s * run) / 2,
+            lower / 2 + 0.053,
+            track + k * 0.087,
+            span,
+            0.075,
+            0.016,
+            brushed,
+            0,
+            0,
+            angle,
+          )
+        box(0x5a6360, x, 2.584, z + a * 1.54, 3.71, 0.504, 0.096)
+        b.sign(placard(1), x, 2.584, z + a * 1.6, 3.62, 0.443, a > 0 ? 0 : Math.PI)
+      }
+      for (let j = -6; j <= 6; j++) box(0xa8abac, x, 3.17, z + j * 0.271, 8.45, 0.044, 0.038, metal)
+      box(0xbfc3c3, x, 3.153, z, 8.45, 0.034, 3.615, brushed)
+      cycleLanding(b, end, z, s)
+    } else if (!parkSide) {
+      // Only the park-side Hope entrance connects to the lift.
+      box(0x22252b, end, -2.57, z, 0.154, 3.44, 3.052)
+      for (let i = 0; i < 28; i++)
+        box(
+          i % 2 ? 0x797773 : 0x96948e,
+          end - 0.096 * s,
+          -4.143 + i * 0.102,
+          z,
+          0.066,
+          0.096,
+          2.855,
+          metal,
+        )
+      b.sign(placard(3), end - 0.141 * s, -1.621, z, 2.741, 0.48, -turn * s)
+    }
+  }
+}
+
+export function forecourt(w: World) {
+  const lift = new PlazaLift()
+  squareBounds(w)
+  const skin = squareMaterial(w)
+  const b = new Batch(0, w.mobile),
+    g = new Batch(0, w.mobile)
+  const box = b.box.bind(b)
+  const anchor = stationAt(0, 0)
+  function install(batch: Batch, name: string, m: T.Material = skin) {
+    const mesh = batch.mesh(m)
+    mesh.name = 'square/' + name
+    mesh.rotation.y = gateYaw
+    mesh.position.set(anchor[0], 0.19, anchor[1])
+    w.scene.add(mesh)
+    return mesh
+  }
+  stairhouses(b, g)
+  garden(w, b)
+  // B1 public landing. The walls and upper-level pavement overlap in plan.
+  const { door, u, d, w: width, l: depth, span } = booth
+  const length = door - transition
+  const hall = (door + transition) * 0.5
+  box(0xbbb6a0, hall, lower - 0.06, parkFlight.z, length + 0.05, 0.12, 3.18, paving)
+  box(0xd9d5ca, hall, -1.213, parkFlight.z, length + 0.045, 0.153, 3.153, inside)
+  for (const sign of [-1, 1]) {
+    const dz = parkFlight.z + sign * 1.55
+    box(0xd7d3c7, hall, -2.615, dz, length + 0.074, 3.48, 0.17, tile)
+    box(0x63544c, hall, lower + 0.098, dz - sign * 0.089, length, 0.186, 0.076)
+    box(0x975c39, hall, lower + 0.974, dz - sign * 0.091, length, 0.045, 0.031)
+    for (let j = 0; j < 3; j++) {
+      const a = hall + 1.39 * (j - 1)
+      box(0x243536, a, -2.745, dz - sign * 0.131, 1.106, 1.746, 0.096)
+      b.sign(
+        plaque(j + (sign > 0 ? 0 : 3)),
+        a,
+        -2.513,
+        dz - sign * 0.183,
+        1.008,
+        0.717,
+        sign > 0 ? Math.PI : 0,
+      )
+      b.sign(
+        placard(sign > 0 ? 6 : 2),
+        a,
+        -3.121,
+        dz - sign * 0.184,
+        0.976,
+        0.243,
+        sign > 0 ? Math.PI : 0,
+      )
+    }
+    for (let j = -2; j <= 2; j++)
+      box(milk, hall + j * 0.877, -1.305, d + sign * 0.921, 0.813, 0.043, 0.132, light)
+  }
+  box(0x3b3634, hall, -1.595, d, 0.158, 0.523, 2.25)
+  b.sign(placard(2), hall - 0.087, -1.59, d, 2.167, 0.455, -turn)
+  b.sign(placard(6), hall + 0.087, -1.59, d, 2.167, 0.455, turn)
+  // Ground floor: a ribbed, transparent barrel vault runs towards the station.
+  // The two landings have perpendicular thresholds, with one moving car.
+  const { front } = booth
+  const end = u + width / 2,
+    back = d - depth / 2
+  const tint = 0x5fafa9,
+    mullion = 0x306064
+  for (const side of [-1, 1]) {
+    const x = u + 1.57 * side
+    box(0x995f4a, x, 0.19, d - 0.35, 0.36, 0.387, 4.62, brick)
+    box(0x604d42, x, 0.389, d - 0.35, 0.38, 0.046, 4.69, metal)
+    box(0x32645f, x, 2.591, d - 0.35, 0.115, 0.143, 4.641, brushed)
+    box(steel, x, 2.487, d - 0.35, 0.119, 0.046, 4.646, metal)
+    for (let k = 0; k <= 4; k++) {
+      const z = d - 2.61 + k * 1.131
+      box(mullion, x, 1.523, z, 0.067, 2.265, 0.069, brushed)
+      for (const y of [0.48, 2.454]) box(steel, x, y, z, 0.104, 0.09, 0.093, metal)
+      if (k < 4) g.box(tint, x, 1.532, z + 0.566, 0.017, 2.244, 1.116)
+    }
+    for (const z of [d - 2.59, d + 1.924]) {
+      box(mullion, u, 2.58, z, 3.19, 0.061, 0.068, brushed)
+      box(steel, u + 1.481 * side, 1.54, z, 0.065, 2.19, 0.047, metal)
+    }
+    // The brick curb returns on both sides of the sliding doors.
+    box(0x965b45, u + 1.269 * side, 0.182, d + 1.83, 0.663, 0.361, 0.226, brick)
+    box(0x715d51, u + 1.269 * side, 0.377, d + 1.83, 0.685, 0.035, 0.244)
+    g.box(tint, u + side * 1.278, 1.509, d + 1.849, 0.514, 2.218, 0.018)
+    box(0x306664, u + side * 1.181, 1.753, front - 0.048, 0.672, 2.837, 0.095, brushed)
+    for (let j = 0; j <= 3; j++) {
+      box(mullion, u + 1.53 * side, 1.48, d - 2.36 + 1.19 * j, 0.092, 2.185, 0.119, metal)
+    }
+  }
+  // Rounded glass canopy, end ribs and the ventilation louvres above the door.
+  for (let j = -9; j <= 9; j++) {
+    const a = j * 0.125
+    const x = u + 1.695 * Math.sin(a),
+      y = 2.032 + 1.695 * Math.cos(a)
+    g.box(0x8fdad2, x, y, d - 0.34, 0.218, 0.035, 4.68, 0, 0, 0, -a)
+    for (const z of [d - 2.646, d - 1.49, d + 0.02, d + 1.27, d + 1.975]) {
+      box(mullion, x, y + 0.027, z, 0.224, 0.067, 0.057, brushed, 0, 0, -a)
+      if (z > d + 1.94 || z < d - 2.64)
+        box(steel, x, y + 0.068, z, 0.22, 0.018, 0.066, metal, 0, 0, -a)
+    }
+    const upper = 2.032 + Math.sqrt(1.695 ** 2 - (0.158 * j) ** 2)
+    for (const z of [d - 2.59, d + 1.949])
+      g.box(tint, u + j * 0.158, (upper + 2.58) / 2, z, 0.159, upper - 2.58, 0.021)
+  }
+  for (const z of [d - 2.602, d + 1.522]) {
+    box(0x374646, u, 2.907, z, 2.575, 0.61, 0.111)
+    for (let j = 0; j < 12; j++) box(0xc6c7b7, u, 2.638 + j * 0.05, z, 2.594, 0.019, 0.175, brushed)
+  }
+  box(0x864d39, u, 0.18, d - 2.581, 3.277, 0.37, 0.32, brick)
+  g.box(tint, u, 1.496, d - 2.591, 3.09, 2.173, 0.027)
+  for (let i = -2; i <= 2; i++) box(mullion, u + i * 0.62, 1.48, d - 2.59, 0.041, 2.226, 0.069)
+  for (const dx of [-1.19, 1.19]) box(mullion, u + dx, 1.55, d - 2.05, 0.119, 2.92, 0.152, brushed)
+  for (const y of [0.43, 2.52, 3.23]) box(mullion, u, y, d - 1.993, 2.78, 0.065, 0.09)
+  // Shaft liner is below the paving. Keep the head of the lift translucent.
+  box(0x284445, end, -2.2, d, 0.146, 4.39, depth)
+  box(0x315654, u, -2.2, back, width, 4.39, 0.121)
+  g.box(tint, door, 1.439, d, 0.021, 2.847, depth)
+  box(0x253237, door, -0.983, d, 0.176, 2.008, depth)
+  box(0x314e4c, u, -2.19, front, width, 4.37, 0.137)
+  box(0x345353, u, 2.553, d, width, 0.146, depth)
+  for (const s of [-1, 1]) {
+    const x = u + s * 1.562
+    for (const y of [0.49, 1.228, 2.239, 2.783]) box(mullion, x, y, d, 0.092, 0.059, depth, metal)
+    for (let i = 0; i < 3; i++) {
+      g.box(0x629fa5, x, 1.597, d + (i - 1) * 0.96, 0.024, 2.252, 0.919)
+    }
+  }
+  const doors: { mesh: T.Mesh; level: number; side: number }[] = []
+  for (const level of [0, lower]) {
+    const ground = level === 0
+    // Horizontal offsets are measured along each landing's door frame.
+    const point = (offset: number, out: number): [number, number] =>
+      ground ? [u + offset, front + out] : [door - out, d + offset]
+    function jamb(
+      batch: Batch,
+      c: number,
+      h: number,
+      y: number,
+      out: number,
+      w: number,
+      height: number,
+      thick: number,
+      k = 0,
+    ) {
+      const [x, z] = point(h, out)
+      batch.box(c, x, level + y, z, ground ? w : thick, height, ground ? thick : w, k)
+    }
+    jamb(b, steel, 0, 0.005, 0, 1.683, 0.015, 0.289, metal)
+    jamb(b, 0x386766, 0, 2.376, 0, 2.82, 0.314, 0.127, brushed)
+    jamb(b, steel, 0, 2.244, 0.075, 1.78, 0.064, 0.167, metal)
+    jamb(b, milk, 0, 2.198, 0.074, 1.52, 0.017, 0.088, light)
+    if (!ground) {
+      box(blue, door - 0.157, level + 2.728, d, 0.351, 0.446, 2.83)
+      b.sign(placard(2), door - 0.342, level + 2.735, d, 2.712, 0.419, -turn)
+    } else {
+      box(0x2b4546, u, 2.407, front + 0.076, 1.48, 0.258, 0.039)
+      b.sign(placard(2), u, 2.407, front + 0.1, 1.461, 0.236)
+    }
+    for (const side of [-1, 1]) {
+      jamb(b, ground ? 0x4d8583 : 0xb4bdb7, side * 1.139, 1.113, 0, 0.81, 2.238, 0.163, brushed)
+      jamb(b, steel, side * (span / 2 + 0.047), 1.123, 0.089, 0.078, 2.254, 0.131, metal)
+      const leaf = new Batch(0, w.mobile)
+      const at = (side * span) / 4
+      jamb(leaf, 0xc9c7c1, at, 1.109, 0, span / 2 - 0.006, 2.219, 0.068, brushed)
+      jamb(leaf, 0x1f4042, at, 1.195, 0, 0.292, 1.593, 0.078)
+      jamb(leaf, 0x4b7774, at, 1.195, 0, 0.252, 1.55, 0.081, brushed)
+      jamb(leaf, 0x4b5352, 0.012 * side, 1.111, 0, 0.015, 2.223, 0.094)
+      doors.push({ mesh: install(leaf, 'lift-door'), level, side })
+    }
+    jamb(b, steel, 1.03, 1.371, 0.113, 0.329, 1.62, 0.105, brushed)
+    jamb(b, 0x182d33, 1.03, 1.241, 0.173, 0.138, 0.447, 0.025)
+    jamb(b, 0xffdf8a, 1.03, 1.128, 0.191, 0.085, 0.079, 0.031, light)
+    const [x, z] = point(1.03, 0.181)
+    b.sign(panelSign(ground ? 2 : 1), x, level + 1.796, z, 0.268, 0.482, ground ? 0 : -turn)
+  }
+  const car = new Batch(0, w.mobile),
+    cab = car.box.bind(car)
+  cab(0x9d9586, u, -0.053, d, width - 0.123, 0.105, depth - 0.123, paving)
+  cab(0xd4d3c7, u, 2.272, d, 2.99, 0.096, 3.01, inside)
+  cab(milk, u, 2.206, d, 1.72, 0.055, 1.976, light)
+  const carGlass = new Batch(0, w.mobile)
+  carGlass.box(tint, end - 0.166, 1.11, d, 0.023, 2.249, 2.978)
+  carGlass.box(tint, u, 1.115, back + 0.169, 2.905, 2.257, 0.022)
+  for (const x of [door + 0.11, end - 0.161]) {
+    for (const z of [back + 0.152, front - 0.164])
+      cab(steel, x, 1.11, z, 0.087, 2.268, 0.087, brushed)
+  }
+  for (const y of [0.177, 0.914, 2.089]) {
+    cab(0x647e7d, end - 0.166, y, d, 0.073, y < 0.5 ? 0.352 : 0.079, 2.986, brushed)
+    cab(0x647e7d, u, y, back + 0.169, 2.915, y < 0.5 ? 0.352 : 0.079, 0.092, brushed)
+  }
+  // Stainless frame and the upper machinery screen behind the green glazing.
+  for (const x of [door + 0.24, end - 0.24]) {
+    for (const z of [back + 0.147, front - 0.211])
+      box(mullion, x, 1.658, z, 0.113, 3.269, 0.121, brushed)
+  }
+  for (let i = 0; i < 7; i++) {
+    box(0x6d8988, u, 2.735 + i * 0.052, back + 0.46, 2.4, 0.026, 0.151, metal)
+  }
+  for (const side of [-1, 1]) {
+    cab(0xa8b1ad, u + side * 1.111, 1.113, front - 0.148, 0.715, 2.25, 0.082, brushed)
+    cab(0xa8b1ad, door + 0.137, 1.113, d + side * 1.111, 0.082, 2.25, 0.716, brushed)
+    car.sign(panelSign(side === 1 ? 0 : 1), u + side * 0.197, 1.289, back + 0.24, 0.311, 0.534)
+  }
+  cab(0x315454, u, 1.447, back + 0.229, 1.14, 1.073, 0.028)
+  car.sign(placard(2), u, 1.75, back + 0.255, 1.087, 0.239)
+  car.sign(placard(2), end - 0.238, 1.57, d, 1.72, 0.316, -turn)
+  cab(0x949797, end - 0.286, 0.917, d, 0.057, 0.047, 2.671, brushed)
+  cab(0x949797, u, 0.917, back + 0.292, 2.773, 0.048, 0.051, brushed)
+  box(0x202e31, u, lower - 0.186, d, width, 0.119, depth)
+  const cabin = install(car, 'car')
+  const shell = install(b, 'street')
+  const glass = install(
+    g,
+    'glass',
+    new T.MeshPhongMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.227,
+      depthWrite: false,
+      shininess: 93,
+      specular: 0x90cdd8,
+    }),
+  )
+  const carWindows = install(carGlass, 'car-glass', glass.material)
+  shell.castShadow = true
+  w.tick(() => {
+    const nearby = w.walker.x > 32 && w.walker.z < -4
+    // Keep the skyline and gardens present in long views across the station road.
+    for (const a of doors) {
+      a.mesh.visible = nearby
+      const shift = a.level === lift.height ? a.side * span * 0.52 * lift.slide : 0
+      a.mesh.position.x =
+        anchor[0] + (a.level === 0 ? Math.cos(gateYaw) : Math.sin(gateYaw)) * shift
+      a.mesh.position.z =
+        anchor[1] + (a.level === 0 ? -Math.sin(gateYaw) : Math.cos(gateYaw)) * shift
+    }
+    cabin.position.y = 0.19 + lift.height
+    cabin.visible = carWindows.visible = nearby
+    carWindows.position.y = cabin.position.y
+    glass.visible = shell.visible = w.walker.z < 12
+  })
+  return lift
+}

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>池袋駅西口 ｜ 実景照合マップ</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--t:#122e31;--f:#f6f6ee;--sub:#536967;--accent:#ad592c;--bg:#fcfcf8}
+body{margin:0;background:var(--f);color:var(--t);font:15px/1.65 system-ui,"Noto Sans CJK JP",sans-serif}
+button,select{cursor:pointer;font:inherit;color:inherit;background:var(--bg);border:1px solid #c6cfca;border-radius:6px;padding:6px 13px}button:hover{border-color:var(--t)}a{color:#006759;text-underline-offset:3px}
+header{background:#112e33;color:#fcf9ed;display:flex;align-items:center;justify-content:space-between;padding:16px 4vw;gap:9px}
+header strong{font:24px Georgia,serif}i{font:italic .82em Georgia}header span{font:12px ui-monospace,monospace;letter-spacing:.04em;color:#dfd8bc}
+main{max-width:1560px;margin:auto;padding:22px 4vw}h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,2.4vw,32px);letter-spacing:.04em}h2{font-size:21px}h3{font-size:14px;margin:14px 0 3px}
+.sub,small{font-size:13px;color:var(--sub)}.head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:0 0 18px}nav{display:flex;gap:5px}
+[aria-pressed=true]{color:white;background:#183f42;border-color:transparent}
+.panel,details{background:var(--bg);border:1px solid #cbd2cb;border-radius:12px;overflow:hidden}
+.toolbar{padding:11px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#legend{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+#legend button{padding:4px 10px;font-size:14px}#legend span,.token{display:inline-block;background:var(--c);width:10px;height:10px;border-radius:50%;margin-right:7px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,28%);border-top:1px solid #D1D8D1}
+#map{position:relative;background:#eaeadd;min-height:530px;height:61vh;max-height:805px;overflow:hidden;isolation:isolate}
+svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none}svg:active{cursor:grabbing}
+aside{padding:20px 24px;border-left:1px solid #cbd2cb;overflow-wrap:anywhere}
+#features g{cursor:pointer;outline:none}
+#features g:hover path,#features g:focus path,.selected path{stroke:#0b2324;stroke-width:3px}
+.selected circle{fill:#092d30;stroke:white;stroke-width:2}
+#features text{font:bold 11px system-ui;pointer-events:none;fill:white}
+select{width:100%;margin-bottom:14px;font-weight:600;font-size:14px}
+#tag{font-weight:bold;font-size:14px}.score{font-size:12px;color:#466060;margin:2px 0 12px}
+.token{width:12px;height:12px}
+#known,#gap,#links{font-size:14px}
+#links{list-style:none;padding:0;margin:0;color:var(--sub)}
+#game{display:block;text-align:center;background:var(--t);color:#fff;text-decoration:none;border-radius:6px;padding:8px;margin-top:22px;font-weight:600}
+#game[hidden]{display:none}
+#zoom{position:absolute;right:15px;bottom:15px;display:flex;flex-direction:column;gap:3px}
+#zoom button{width:39px;height:38px;padding:0;font-size:21px}
+#scale{position:absolute;left:15px;bottom:16px;border:solid #27423e;border-width:0 2px 2px;text-align:center;background:#ffffffe6;font:12px monospace;padding-bottom:4px}
+#key{position:absolute;left:13px;top:13px;font-size:12px;border-radius:4px;padding:5px 11px;background:#ffffffdc;color:#3a4c48;pointer-events:none}
+.cap{border-top:1px solid #cbd2cb;padding:9px 16px;font-size:12px;color:#455754}
+details{padding:12px 19px;margin:13px 0}summary{font-weight:600;cursor:pointer}details p{font-size:14px;margin:7px 0}
+table{width:100%;font-size:14px;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:5px;border-bottom:1px solid #ddd;text-align:right}td:first-child,th:first-child{text-align:left}
+@media(max-width:820px){header strong{font-size:19px}main{padding:14px 3vw}.layout{display:block}#map{min-height:315px;height:46vh}aside{border-left:0;border-top:1px solid #cbd2cb;padding:15px}.head{margin-bottom:12px}.toolbar{padding:9px}.toolbar label{font-size:12px}#legend button{font-size:13px;padding:3px 7px}#key{font-size:10px;max-width:78%}table{font-size:11px}#zoom{bottom:6px;right:7px}}
+@media(max-width:480px){
+  header{padding:13px 3vw;gap:4px}
+  header strong{font-size:clamp(15px,4.7vw,19px);white-space:nowrap}
+  header span{font-size:10px;text-align:right}
+  #legend{display:grid;grid-template-columns:1.32fr repeat(5,1fr);width:100%;gap:3px}
+  #legend button{font-size:12px;padding:7px 0}
+  #legend span{margin-right:4px;width:8px;height:8px}
+  #map{height:40vh;min-height:286px}
+  #key{top:8px;left:8px}
+}
+#scene{margin:13px 0;border:1px solid #cbcabe;border-radius:8px;overflow:hidden}
+#scene .toolbar{background:#eeefe5;gap:8px;padding:9px 11px}
+#scene button{font-size:14px}
+#frame{display:block;cursor:default;touch-action:pan-y;max-height:565px;height:auto;width:100%;background:#152432}
+#pins{pointer-events:none}
+#scene .cap{padding:9px 12px;font-size:13px}
+#scene label{white-space:nowrap;font-size:14px}
+@media(max-width:820px){#scene .toolbar{justify-content:flex-start}#scene button{padding:6px 9px}#scene .cap{font-size:12px}#scene .cut{overflow-x:auto}#frame{min-width:580px;touch-action:auto}#scene label{font-size:12px}}
+</style>
+<header><strong>Wonder <i>of the</i> Ikebukuro</strong><span id="version"></span></header>
+<main><div class="head"><div><h1>池袋駅西口　実景照合マップ</h1>
+<p class="sub">色は資料の充実度を示します。番号を選ぶと、確認できたことと次の調査項目が分かります。</p></div>
+<nav><button id="square">駅前広場</button><button id="district">周辺街区</button></nav></div>
+<div class="panel"><div class="toolbar"><div id="legend"></div>
+<label><input type="checkbox" id="bands" checked> 舗装と点字</label>
+<label><input type="checkbox" id="roofs" checked> 元の建物外形</label></div>
+<div class="layout"><div id="map">
+<svg id="plan" role="group" aria-label="池袋駅前の地物。ドラッグで移動、プラスとマイナスで拡大・縮小">
+<g id="base"></g><g id="surface"></g><g id="shapes"></g><g id="features"></g></svg>
+<div id="key">駅舎が上、ロータリーが下　｜　公園方面 →</div>
+<div id="scale"></div><div id="zoom"><button id="plus" aria-label="拡大">＋</button><button id="minus" aria-label="縮小">−</button><button id="home" aria-label="表示を戻す">⌂</button></div>
+</div><aside>
+<select id="object" aria-label="照合対象"></select>
+<div id="tag"></div><h2 id="name"></h2><p class="score" id="score"></p>
+<h3>確認できたこと</h3><p id="known"></p>
+<h3>次の調査</h3><p id="gap"></p>
+<h3>根拠資料</h3><ul id="links"></ul>
+<a id="game" target="_blank" rel="noopener noreferrer">ゲームでこの付近を見る　↗</a>
+</aside></div>
+<div class="cap" id="summary"></div></div>
+<details><summary id="compare">写真5との位置照合</summary><p>横1138 × 縦748pxで読み取った丸の中心と、モデル上の代表点を投影した位置との距離です。旧カメラで配置だけを変えた中間値も記録しました。</p>
+<div id="scene">
+<div class="toolbar">
+<nav aria-label="比較するゲーム画面"><button id="prev" aria-pressed="false">v1.2.7</button><button id="latest" aria-pressed="true">v1.2.8</button></nav>
+<label><input id="marks" type="checkbox" checked> 目印を表示</label>
+<label><input id="whole" type="checkbox"> 駅舎全体</label>
+</div>
+<div class="cut"><svg id="frame" aria-label="ゲーム画面と写真5の目印を重ねた照合図" role="img" viewBox="260 414 665 302"><image id="shot" width="1138" height="748" preserveAspectRatio="xMidYMid slice"/><g id="pins"></g></svg></div>
+<div class="cap">輪は写真5で読み取った位置、白い点は各版の投影点です。赤は駅舎、青は地下入口と昇降機です。画面はゲーム内の昼の俯瞰で、両版でカメラも異なります。</div>
+</div>
+<table><thead><tr><th>対象</th><th>旧版</th><th>配置のみ</th><th>新版</th></tr></thead><tbody id="measures"></tbody></table>
+<p>単位は画面上のピクセルです。手描きの円、代表点の選び方、遮蔽による誤差があり、同じ写真で調整した構図の一致度だけを示します。現地の測量精度には換算できません。</p></details>
+<details><summary>ランクの読み方と出典</summary><div id="grades"></div>
+<p>破線は地理データの外周です。実景写真の時期や画角が異なる場合は、写真5で見える関係を優先しています。複数の設備が同じ建物にある場合は設備単位で評価しています。周辺街区は背景を含む参考範囲で、全域を歩けるわけではありません。</p>
+<p>地図は<a href="https://www.mlit.go.jp/plateau/open-data/">国土交通省 Project PLATEAU 豊島区 2025年度</a>を加工して作成しました。地理データのライセンスは<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>です。提供された実景写真は含めていません。</p></details>
+<small>開発用の照合図　／　現地の移動案内には使用できません。</small>
+</main>
+<script>
+const data=/*SURVEY_DATA*/
+const {records,ranks,sources,comparison,parcels}=data
+const $=id=>document.getElementById(id)
+const shades={S:'#22835a',A:'#2768a9',B:'#c39216',C:'#cb6727',D:'#be4145'}
+const base=$('base'),map=$('plan'),features=$('features'),list=$('object')
+const objectById=id=>records.find(r=>r.id===id)
+let chosen=objectById('lift'),filter='',zone='square',view=[8,12,95],drag=null,px=1
+const n=r=>String(records.indexOf(r)+1).padStart(2,'0')
+const geom=pts=>'M'+pts.map(p=>p.join(' ')).join('L')
+const center=r=>[0,1].map(j=>r.shape.reduce((s,p)=>s+p[j],0)/r.shape.length)
+const ext=r=>r.kind==='line'?'':'Z'
+const svg=(p,fill,stroke,sw,close='Z',extra='')=>'<path vector-effect="non-scaling-stroke" d="'+geom(p)+close+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'" '+extra+'/>'
+$('version').textContent='FIELD ATLAS   /   v'+data.version
+$('summary').textContent=records.length+'件を個別評価。Sランクは該当なし。背景はPLATEAUの建物外形'+parcels.length+'件です。橙色の薄い面は位置のみの暫定Cで、個別の件数から除いています。'
+$('grades').innerHTML=Object.keys(ranks).map(k=>'<p><span class="token" style="--c:'+shades[k]+'"></span><b>'+k+'</b>　'+ranks[k]+'</p>').join('')
+$('compare').textContent='写真5の目印9点　｜　平均のずれ '+data.scores[0]+' → '+data.scores[2]+' px'
+$('measures').innerHTML=comparison.map(p=>'<tr><td>'+p.label+'</td><td>'+p.before.delta+'</td><td>'+p.placement.delta+'</td><td>'+p.after.delta+'</td></tr>').join('')
+if(data.frames.length){
+ const useFrame=i=>{
+  $('shot').setAttribute('href',data.frames[i])
+  $('prev').setAttribute('aria-pressed',!i)
+  $('latest').setAttribute('aria-pressed',!!i)
+  $('pins').innerHTML=comparison.map((r,j)=>{
+   const p=i?r.after:r.before, c=j<5?'#fa4b43':'#3eaaff'
+   return '<g fill="none"><path d="M'+r.x+' '+r.y+'L'+p.x+' '+p.y+'" stroke="white" stroke-width="1.8" stroke-dasharray="4 2"/><circle cx="'+r.x+'" cy="'+r.y+'" r="15" stroke="#102534" stroke-width="4"/><circle cx="'+r.x+'" cy="'+r.y+'" r="15" stroke="'+c+'" stroke-width="2.8"/><circle cx="'+p.x+'" cy="'+p.y+'" r="3.4" fill="white" stroke="#102534" stroke-width="1.3"/></g>'
+  }).join('')
+ }
+ $('prev').onclick=()=>useFrame(0)
+ $('latest').onclick=()=>useFrame(1)
+ $('marks').onchange=e=>$('pins').style.display=e.target.checked?'':'none'
+ $('whole').onchange=e=>$('frame').setAttribute('viewBox',e.target.checked?'0 0 1138 748':'260 414 665 302')
+ useFrame(1)
+}else $('scene').hidden=true
+const linked=new Set(records.map(r=>r.property))
+base.innerHTML=data.roads.map(([t,p])=>svg(p,t.startsWith('車')?'#c4cece':'#e6e6d6','#a4b8b7',.6)).join('')
+$('surface').innerHTML='<clipPath id="tileclip"><path d="'+geom(data.outline)+'Z"/></clipPath><g clip-path="url(#tileclip)">'+data.bands.map(([x,y,u,v,w])=>'<path d="M'+x+' '+y+' L'+u+' '+v+'" stroke="#ae6651" opacity=".49" stroke-width="'+w+'"/>').join('')+'</g>'+data.studs.map(p=>'<path fill="none" stroke="#c89b00" stroke-width=".34" d="'+geom(p)+'"/>').join('')+data.lamps.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r=".24" fill="#153432"/>').join('')
+function roofs(){
+ $('shapes').innerHTML=parcels.map(([id,p,h])=>svg(p,linked.has(id)?'#385a6014':filter&&filter!=='C'?'#c6bfa933':'#df833229','#716e60',.83,'Z','stroke-dasharray="3 2" data-key="'+id+'" style="cursor:pointer"')).join('')
+}
+function show(r){
+ chosen=r
+ const score=comparison.find(c=>c.id===r.id)
+ list.querySelector('option[data-background]')?.remove()
+ if(!records.includes(r)){
+  const opt=new Option('背景　'+r.title,r.id)
+  opt.dataset.background='';opt.disabled=true;list.add(opt,0)
+ }
+ list.value=r.id
+ $('name').textContent=r.title
+ $('tag').innerHTML='<span class="token" style="--c:'+shades[r.rank]+'"></span>'+r.rank+'　'+ranks[r.rank]
+ $('known').textContent=r.known
+ $('gap').textContent=r.gap
+ $('score').textContent=score?'写真5での投影ずれ　'+score.before.delta+' → '+score.after.delta+' px':r.property?'PLATEAU　'+r.property:'西口広場　／　'+r.id
+ $('links').innerHTML=r.refs.map(k=>{const [label,url]=sources[k];return '<li>'+(url?'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+label+' ↗</a>':label)+'</li>'}).join('')
+ $('game').hidden=!r.spot
+ if(r.spot)$('game').href='https://wonder-of-the-ikebukuro.vercel.app/?spot='+r.spot+'&sky=day'
+ draw()
+}
+function draw(){
+ const {width:w,height:h}=map.getBoundingClientRect(),[x,y,a]=view
+ px=a/w
+ map.setAttribute('viewBox',[x-a/2,y-px*h/2,a,px*h].join(' '))
+ const m=[1,2,5,10,20,50,100].find(v=>v/px>=47)||100
+ $('scale').textContent=m+' m';$('scale').style.width=(m/px)+'px'
+ const large=px<.235
+ const items=records.filter(r=>r!==chosen).concat(chosen)
+ features.innerHTML=items.map(r=>{
+  const [a,b]=center(r),v=r===chosen,f=!filter||filter===r.rank,c=shades[r.rank]
+  const line=r.kind==='line',s=large?10:5
+  return '<g data-id="'+r.id+'" role="button" aria-label="'+r.title+'" tabindex="'+(f?'0':'-1')+'" class="'+(v?'selected':'')+'" opacity="'+(f||v?1:.095)+'" '+(f||v?'':'pointer-events="none"')+'><title>'+r.title+'</title>'+svg(r.shape,line?'none':c+'9b',v?'#152b31':c,line?4:1.5,ext(r))+'<g transform="translate('+a+' '+b+')scale('+px+')"><circle r="'+(v?s+2:s)+'" fill="'+(v?'#103c41':c)+'" stroke="white" stroke-width="1.5"/>'+(large?'<text text-anchor="middle" y="3.8">'+(n(r)==='00'?'•':n(r))+'</text>':'')+'</g></g>'
+ }).join('')
+}
+function chooseFilter(k){
+ filter=k
+ const rows=records.filter(r=>!k||r.rank===k)
+ $('legend').innerHTML=['',...Object.keys(ranks)].map(g=>{
+ const count=records.filter(r=>!g||r.rank===g).length
+ return '<button data-rank="'+g+'" aria-pressed="'+(k===g)+'" '+(!count?'disabled':'')+'>'+(g?'<span style="--c:'+shades[g]+'"></span>'+g:'全て')+' '+count+'</button>'}).join('')
+ list.innerHTML=rows.map(r=>'<option value="'+r.id+'">'+n(r)+'　'+r.title+'</option>').join('')
+ roofs()
+ show(rows.includes(chosen)?chosen:rows[0])
+}
+function reset(z=zone){
+ zone=z;const ratio=map.clientWidth/map.clientHeight
+ view=z==='district'?[5,100,Math.max(380,335*ratio)]:[7,15.7,Math.max(95,56*ratio)]
+ for(const id of ['square','district'])$(id).setAttribute('aria-pressed',id===z)
+ draw()
+}
+function zoom(f,dx=0,dy=0){
+ const a=view[2],b=Math.min(720,Math.max(15,a*f))
+ view[0]+=(a-b)*dx/map.clientWidth;view[1]+=(a-b)*dy/map.clientWidth;view[2]=b;draw()
+}
+$('legend').onclick=e=>{const b=e.target.closest('button');if(b)chooseFilter(b.dataset.rank)}
+list.onchange=()=>{const r=objectById(list.value);if(!r)return;const [x,y]=center(r);if(view[2]>170||Math.abs(x-view[0])>view[2]*.4||Math.abs(y-view[1])>px*map.clientHeight*.42)view=[x,y,Math.min(72,view[2])];show(r)}
+$('bands').onchange=e=>$('surface').style.display=e.target.checked?'':'none'
+$('roofs').onchange=e=>$('shapes').style.display=e.target.checked?'':'none'
+$('square').onclick=()=>reset('square');$('district').onclick=()=>reset('district')
+$('home').onclick=()=>reset();$('plus').onclick=()=>zoom(.68);$('minus').onclick=()=>zoom(1.47)
+map.onwheel=e=>{e.preventDefault();const r=map.getBoundingClientRect();zoom(e.deltaY>0?1.18:.84,e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2)}
+map.onpointerdown=e=>{if(!e.isPrimary)return;map.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,start:[...view],el:e.target}}
+map.onpointermove=e=>{
+ if(!drag||!e.isPrimary)return
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+ if(Math.hypot(dx,dy)<5&&!drag.moved)return
+ drag.moved=true;view=[drag.start[0]-dx*px,drag.start[1]-dy*px,view[2]];draw()
+}
+function select(el){
+ const id=el.closest('[data-id]')?.dataset.id,key=el.dataset.key
+ if(id)return show(objectById(id)||chosen)
+ if(!key)return
+ const entry=records.find(r=>r.property===key)
+ if(entry && (!filter || entry.rank===filter))return show(entry)
+ if(filter&&filter!=='C')return
+ const [k,shape,h]=parcels.find(p=>p[0]===key)
+ show({id:k,shape,title:'建物外形 '+k,property:k,rank:'C',known:'位置と外形を収録。データ上の高さは約'+h.toFixed(1)+'m。外観は個別評価前です。',gap:'正面、側面、入口の撮影日が分かる資料を取得。',refs:['plate']})
+}
+map.onpointerup=e=>{if(!drag||!e.isPrimary)return;if(!drag.moved)select(drag.el);drag=null}
+map.onpointercancel=()=>drag=null
+map.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(e.target)}}
+window.onresize=()=>reset()
+chooseFilter('');reset()
+</script></html>

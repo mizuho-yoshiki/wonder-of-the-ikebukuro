@@ -1,0 +1,311 @@
+import { readFileSync } from 'node:fs'
+import {
+  localWest,
+  stationOffset,
+  exits,
+  median,
+  garage,
+  bays,
+  beds,
+  facade,
+  lanterns,
+} from '../src/west.ts'
+import { booth } from '../src/square.ts'
+import { tactile } from '../src/tactile.ts'
+import { plazaBands, plazaOutline } from '../src/pavingPlan.ts'
+import { crossings } from '../src/traffic/network.ts'
+import { comparison, average } from './photo5.mjs'
+const city = JSON.parse(readFileSync(new URL('../public/city.json', import.meta.url)))
+export const sources = {
+  plate: ['国交省 PLATEAU｜豊島区 2025年度', 'https://www.mlit.go.jp/plateau/open-data/'],
+  gsi: [
+    '地理院タイル｜全国最新写真・シームレス',
+    'https://maps.gsi.go.jp/development/ichiran.html#seamlessphoto',
+  ],
+  photo: ['提供写真5と比較画像｜撮影日未確定'],
+  front: ['提供写真1〜4｜駅正面・広場'],
+  stair: ['提供写真｜階段上・スターバックス'],
+  hope: ['東武ホープセンター｜アクセス', 'https://tobuhopecenter.jp/info/access/'],
+  car: ['池袋西口公共地下駐車場｜駅前信号', 'https://www.tobu-p.com/access.html'],
+  town: [
+    '豊島区｜西池袋の記録写真',
+    'https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html',
+  ],
+  user: ['ご提供の現地情報｜用途の手掛かり'],
+  plan: ['グローバルリング｜施設図面', 'https://globalring-theatre.com/information/dl.php'],
+}
+export const ranks = {
+  S: '複数方向の写真・寸法・位置を確認',
+  A: '正面写真と地理データを照合',
+  B: '形状と外観の一部を確認',
+  C: '位置を把握・外観は推定',
+  D: '資料不足で仮配置',
+}
+const rows = []
+function add(id, title, rank, spot, area, refs, known, gap, property, kind = 'area') {
+  const shape = area.map((p) => p.map((x) => +x.toFixed(2)))
+  rows.push({ id, title, rank, spot, shape, kind, refs: refs.split(' '), known, gap, property })
+}
+function block(x, z, width, depth) {
+  return [
+    [x - width / 2, z - depth / 2],
+    [x + width / 2, z - depth / 2],
+    [x + width / 2, z + depth / 2],
+    [x - width / 2, z + depth / 2],
+  ]
+}
+const wall = stationOffset + facade.panel
+add(
+  'panel',
+  '北側の銀色壁面',
+  'B',
+  'panorama',
+  block(wall, 1.47, facade.panelWidth, 2.66),
+  'plate photo front',
+  '北棟の端と最初の階段屋根との重なりを照合。',
+  '壁面の真下から、角の奥行きと柱を確認。',
+)
+add(
+  'jr',
+  'JR 池袋駅の看板',
+  'A',
+  'jrfront',
+  block(facade.jr + stationOffset, 1.53, 13.38, 2.16),
+  'plate front photo',
+  '駅名標を白い壁から離し、旅行窓口と地下入口の間隔を比較。',
+  '取付高さと壁からの張り出しを実測。',
+)
+facade.pillars.forEach((u, i) =>
+  add(
+    'post' + i,
+    '中央出口の黄柱 ' + (i + 1),
+    'B',
+    'plazafront',
+    block(u + stationOffset, i === 1 ? facade.middleDepth : -0.69, 1.37, 1.3),
+    'photo front stair plate',
+    '通路の左右とガラス棟に対する正面位置を照合。',
+    '階段側から見た奥行きと縁石・腰掛けを確認。',
+  ),
+)
+const ids = ['d2a4191c', '1b2a73d1', '5afeed75', '5655440b', 'c1fbe727']
+for (const [i, [u, z]] of exits.entries()) {
+  const bike = i >= 3
+  add(
+    bike ? 'cycle' + i : 'hope' + i,
+    bike
+      ? (i === 3 ? '北側' : '公園側') + 'の駐輪場入口'
+      : ['JR前', '公園側', '北側'][i] + 'の地下街入口',
+    'B',
+    ['jrfront', 'hope', 'panorama', 'cycle-north', 'cycle-south'][i],
+    block(u + stationOffset, z, 8.48, 3.66),
+    bike ? 'photo plate user' : 'photo front plate hope',
+    bike
+      ? '外形は地理データ、駐輪場という用途は提供情報に基づく。'
+      : '駅前の平屋根と階段の手前の植栽を確認。',
+    bike
+      ? '入口名・用途と自転車用の溝を現地の掲示で確認。'
+      : '向き・屋根高と入口番号を入口側から確認。',
+    ids[i],
+  )
+}
+add(
+  'lift',
+  'ガラスのエレベーター',
+  'A',
+  'lift',
+  block(booth.u + stationOffset, booth.d - 0.34, 3.44, 4.7),
+  'plate front photo hope',
+  'ロータリー側の扉、曲面屋根とレンガの台座を確認。',
+  '写真を優先し元データの屋根中心から約2.7m移動。柱との距離と屋根の奥行きを確認。',
+  '455dcb31',
+)
+for (const [i, [x, z, l, w]] of beds.entries()) {
+  add(
+    'garden' + i,
+    ['フクロウ親子の花壇', '公園側の植栽', 'JR前の植栽', '北側の植栽'][i],
+    'B',
+    i ? 'beds' : 'owls',
+    block(x + stationOffset, z, l, w),
+    i ? 'front photo' : 'town photo',
+    '植栽の輪郭・前面の仕上げを確認。',
+    '花壇の奥行き、樹高とベンチの位置を確認。',
+  )
+}
+add(
+  'taxi',
+  'タクシー乗り場',
+  'B',
+  'taxi',
+  block(bays[0].u, bays[0].d, 9.36, 3.02),
+  'photo plate gsi',
+  '左右の銀色屋根に挟まれた濃色の屋根と車列。',
+  '列の先頭と案内板を歩道から正面撮影。',
+  'eda76564',
+)
+add(
+  'garage',
+  '地下駐車場の入口',
+  'A',
+  'parking',
+  block((garage.back + garage.lip) / 2, garage.d, garage.lip - garage.back, 2 * garage.half),
+  'plate photo car hope',
+  '換気口・入口表示と進入側からの車線構成を照合。',
+  'ランプ勾配と壁高、現在の規制を確認。',
+)
+add(
+  'median',
+  '中央分離帯',
+  'B',
+  'panorama',
+  median,
+  'photo car',
+  '進入路を分ける分離帯。乗り場なし。',
+  '先端の輪郭と白線の切れ目を真横から確認。',
+)
+add(
+  'lanes',
+  '駐車場とタクシーの進入路',
+  'B',
+  'panorama',
+  [
+    [12.2, 32.1],
+    [21, 32.9],
+    [25.5, 35.3],
+    [24, 38.7],
+    [12.2, 38.83],
+  ],
+  'photo car hope',
+  '隣り合う2車線の路面表示と分岐方向。',
+  '駐車場側とタクシー側の幅員は推定。',
+)
+add(
+  'crossing',
+  '大通りの横断歩道',
+  'B',
+  'zebra',
+  crossings[6].map((p) => localWest(...p)),
+  'photo plate car',
+  '広場の角と駐車場入口の位置関係。',
+  '白線の本数・停止線までの距離を確認。',
+  null,
+  'line',
+)
+add(
+  'paving',
+  '広場の赤茶色の帯',
+  'B',
+  'square',
+  [
+    [0.31, 17.6],
+    [33.97, 17.6],
+  ],
+  'photo front',
+  '帯の向き、床の色と出入口の見通しを照合。',
+  '目地の幅、遠い部分のピッチと石の色は推定。',
+  null,
+  'line',
+)
+add(
+  'tactile',
+  '中央出口からの点字ブロック',
+  'B',
+  'square',
+  [
+    [33.97, 2],
+    [33.97, 21.64],
+  ],
+  'photo front stair',
+  '出口正面の直線と、昇降機前の分岐を確認。',
+  '人や車に隠れた分岐・警告ブロックを追加照合。',
+  null,
+  'line',
+)
+add(
+  'shop',
+  'テイクアウト窓口',
+  'B',
+  'takeout',
+  [
+    [19.18, -1],
+    [25.42, -3.65],
+    [25.42, -4.3],
+    [19.18, -1.65],
+  ],
+  'front stair',
+  'カウンターの傾きと外壁を確認。',
+  '出幅、営業時刻と窓口の奥の備品を確認。',
+)
+add(
+  'travel',
+  '旅行窓口',
+  'B',
+  'viewplaza',
+  block(12, -2.31, 9.65, 2.5),
+  'front photo',
+  '提供写真のびゅうプラザを参照。',
+  '同じ画角で新旧の掲示と出入口を区別。',
+)
+add(
+  'tower',
+  '東武のガラス棟',
+  'A',
+  'panorama',
+  block(33.52, -3.2, 13.2, 6.2),
+  'front plate photo',
+  '中央棟・北棟・南棟の段差、正面、上部サイン。',
+  '高さ・外装材と右棟への折れ角を照合。広告は創作。',
+  'fb241b42',
+)
+add(
+  'pharmacy',
+  '北側の薬局',
+  'B',
+  'panorama',
+  block(-38.2, 6.5, 5.5, 8.4),
+  'photo plate',
+  '業種、外壁の色、敷地の折れ方を照合。',
+  '入口とガラスの割付は推定。',
+  'ceb28e30',
+)
+add(
+  'cycle-b1',
+  '地下駐輪場の下端',
+  'D',
+  'cycle-south',
+  block(exits[4][0] + stationOffset + 5.18, exits[4][1], 2.4, 2.8),
+  'user',
+  '模型の階段の先に設けた仮の駐輪区画。',
+  '内部と扉・自転車配置の根拠が必要。地上の位置評価とは別。',
+)
+add(
+  'passage',
+  '地下の連絡通路',
+  'D',
+  'hope',
+  block(
+    (exits[1][0] + 3.34 + booth.door) / 2 + stationOffset,
+    booth.d,
+    booth.door - exits[1][0] - 3.34,
+    1.38,
+  ),
+  'hope',
+  '地下街と昇降機の存在を確認。',
+  '通路長・内装、接続の向きは推定。施設の図面を確認。',
+)
+export const records = rows
+const toLocal = ([x, z]) => localWest(x, z).map((a) => +a.toFixed(2))
+export function mapData() {
+  return {
+    records,
+    ranks,
+    sources,
+    comparison,
+    scores: ['before', 'placement', 'after'].map(average),
+    parcels: city.buildings.map((b) => [b.id.slice(5, 13), b.p.map(toLocal), b.h]),
+    roads: city.roads.map((r) => [r.type, r.p.map(toLocal)]),
+    studs: tactile.slice(6).map((line) => line.map(toLocal)),
+    bands: plazaBands,
+    outline: plazaOutline,
+    lamps: lanterns.map(([u, d]) => [u + stationOffset, d]),
+  }
+}

@@ -1,0 +1,213 @@
+import type { World } from './world'
+import { Batch, light, metal } from './shops/mesh'
+import { brick, foliage, petals, plaque } from './squareArt'
+import { beds, lanterns, stationAt, gateYaw } from './west'
+
+const leaves = [0x435831, 0x667738, 0x444b21, 0x687940, 0x61722a, 0x386135]
+const flowers = [0xeaa54b, 0xffebd3, 0x903c62, 0xd56d63, 0xdb89a4, 0xffcc67]
+const coal = 0x2c312b
+// Three planted figures, an eggshell and a book on a low bank of flowers.
+// The municipal photograph is a model reference, never used as a texture.
+function family(b: Batch, u: number, d: number) {
+  const box = b.box.bind(b)
+  const egg = 0xf1e9d4
+  for (const [dx, size, dy] of [
+    [-1.1, 0.94, 0.03],
+    [1.014, 1.044, 0.08],
+    [-0.386, 0.53, -0.47],
+  ]) {
+    const x = u + dx,
+      z = d + dy,
+      base = 0.69
+    const cub = size < 0.6,
+      book = dx < -1,
+      coat = book ? 0x5b5b2f : cub ? 0x788142 : 0x525420
+    const oval = (
+      c: number,
+      xx: number,
+      y: number,
+      dd: number,
+      rx: number,
+      ry: number,
+      rz: number,
+      roll = 0,
+      k = foliage,
+      high = false,
+    ) =>
+      b.oval(
+        c,
+        x + xx * size,
+        base + y * size,
+        z + dd * size,
+        rx * size,
+        ry * size,
+        rz * size,
+        roll,
+        0,
+        k,
+        high,
+      )
+    b.pot(0x533f32, x, base - 0.075, z, 0.62 * size, 0.26, 0.87, 0, 12)
+    oval(coat, 0, 0.77, 0, 0.642, 0.784, 0.536, 0, foliage, true)
+    oval(coat, 0, 1.417, -0.03, 0.548, 0.451, 0.461, 0, foliage, true)
+    for (let j = 0; j < (b.mobile ? 80 : 148); j++) {
+      const a = j * 2.4,
+        h = 0.16 + (1.616 * ((j * 37) % 149)) / 149
+      const r = Math.max(
+        Math.sqrt(Math.max(0, 1 - ((h - 0.768) / 0.74) ** 2)),
+        0.87 * Math.sqrt(Math.max(0, 1 - ((h - 1.408) / 0.45) ** 2)),
+      )
+      const tuft = 0.118 + 0.039 * Math.sin(j * 54)
+      oval(leaves[j % 6], r * 0.577 * Math.cos(a), h, r * 0.49 * Math.sin(a), tuft, 0.132, tuft, a)
+    }
+    for (const side of [-1, 1]) {
+      oval(coat, 0.52 * side, 0.825, -0.112, 0.237, 0.524, 0.311, side * 0.26)
+      oval(0x454821, side * 0.354, 1.741, -0.061, 0.313, 0.139, 0.38, side * 0.427)
+      oval(0x37391e, side * 0.224, 1.466, -0.39, 0.165, 0.152, 0.113, 0, 0, true)
+      oval(0xf3eed9, side * 0.224, 1.466, -0.471, 0.101, 0.099, 0.045, 0, 0, true)
+      oval(0x171d12, side * 0.214, 1.468, -0.512, 0.055, 0.056, 0.026, 0, 0, true)
+      oval(0xffffff, side * 0.214 + 0.019, 1.495, -0.544, 0.014, 0.014, 0.008, 0, light)
+      for (let j = -1; j <= 1; j++)
+        oval(0xcca35b, side * 0.245 + j * 0.064, 0.061, -0.347, 0.062, 0.072, 0.124, 0, 0)
+      if (book) {
+        box(
+          egg,
+          x + side * 0.255,
+          base + 0.968,
+          z - 0.634,
+          0.54,
+          0.59,
+          0.058,
+          0,
+          side * 0.28,
+          0,
+          side * 0.203,
+        )
+        for (let j = 0; j < 6; j++)
+          box(
+            0xaa8868,
+            x + side * 0.246,
+            base + 0.821 + j * 0.061,
+            z - 0.691,
+            0.32,
+            0.015,
+            0.018,
+            0,
+            side * 0.28,
+            0,
+            side * 0.203,
+          )
+      }
+    }
+    oval(0xd7a053, 0, 1.286, -0.504, 0.091, 0.148, 0.102, 0, 0)
+    if (cub) {
+      oval(egg, 0, 0.39, -0.544, 0.67, 0.454, 0.33, 0, 0, true)
+      for (let j = -2; j <= 2; j++)
+        oval(egg, 0.25 * j, 0.568, -0.673 + Math.abs(j) * 0.062, 0.146, 0.231, 0.149, j * 0.27, 0)
+    }
+  }
+  const frameZ = d - 1.125
+  box(0x554039, u, 0.519, frameZ, 5.57, 0.832, 0.102, 0, 0, 0.705)
+  for (let j = 0; j < 6; j++) {
+    const a = u + (j - 2.5) * 0.91
+    box(0x8c7257, a, 0.566, frameZ - 0.053, 0.819, 0.618, 0.036, metal, 0, 0.705)
+    b.sign(plaque(j), a, 0.581, frameZ - 0.074, 0.785, 0.574, Math.PI, 0.705)
+    box(coal, a, 0.248, frameZ + 0.13, 0.046, 0.486, 0.047)
+    b.pot(coal, a, 0.623, d - 0.715, 0.071, 0.134)
+    b.pot(0xffedb7, a, 0.695, d - 0.715, 0.062, 0.015, 1, light)
+  }
+}
+export function garden(w: World, b: Batch) {
+  const box = b.box.bind(b)
+  for (const [x, d, len, width] of beds) {
+    const owls = d > 14,
+      h = owls ? 0.426 : 0.415
+    w.box(...stationAt(x, d), len, width, gateYaw)
+    box(owls ? 0x9c5f46 : 0xb4a48e, x, h / 2, d, len, h, width, brick)
+    box(0x483b31, x, 0.048, d, len + 0.035, 0.117, width + 0.035)
+    box(0x392f24, x, h, d, len - 0.16, 0.072, width - 0.125)
+    for (const s of [-1, 1]) {
+      box(0xc7b7a9, x, h, d + s * (width - 0.125) * 0.5, len + 0.036, 0.093, 0.169)
+      box(0xc7b7a9, x + (len - 0.13) * 0.5 * s, h, d, 0.169, 0.093, width - 0.17)
+    }
+    if (owls) family(b, x, d)
+    else {
+      const z = d + width / 2
+      for (let j = 0; j < 5; j++) box(0x887969, x, 0.083 * j + 0.054, z + 0.012, len, 0.016, 0.025)
+      for (const sign of [-1, 1]) {
+        const a = x + sign * 1.63
+        for (let j = 0; j < 13; j++) {
+          const r = 0.825 - 0.051 * j
+          b.pot(j % 2 ? 0x95ac42 : 0x7b9533, a, 0.785 + j * 0.105, d, r, 0.196, 0.86, foliage, 10)
+          for (let k = 0; k < 7; k++) {
+            const t = j * 2.41 + k * 0.899
+            b.oval(
+              leaves[(j + k) % 6],
+              a + r * 0.869 * Math.cos(t),
+              0.814 + j * 0.105,
+              d + 0.83 * r * Math.sin(t),
+              r * 0.317,
+              0.122,
+              r * 0.284,
+              t,
+              0,
+              foliage,
+            )
+          }
+        }
+      }
+      if (x < 0) {
+        for (let j = 0; j < 4; j++)
+          box(0x694333, x, 0.471, z + 0.039 + j * 0.091, 4.534, 0.104, 0.082)
+        w.box(...stationAt(x, z + 0.128), 4.56, 0.394, gateYaw)
+      }
+    }
+    const count = Math.ceil(len * 4)
+    for (let j = 0; j < count; j++) {
+      const a = x + ((j - (count - 1) / 2) * (len - 0.49)) / (count - 1)
+      const high = owls ? Math.abs(a - x) > 2.16 : true
+      if (high) {
+        const y = h + 0.128 + 0.169 * (0.5 + 0.5 * Math.sin(j * 1.89))
+        for (let k = 0; k < 4; k++)
+          b.oval(
+            leaves[(j + k) % 6],
+            a + 0.082 * Math.sin(j * 7 + k),
+            y + 0.075 * Math.sin(k * 5),
+            d - 0.31 + k * 0.209,
+            0.346,
+            0.322 + 0.093 * Math.cos(k + j * 0.59),
+            0.321,
+            k,
+            0.38 * j,
+            foliage,
+          )
+      }
+      for (const s of [-1, 1]) {
+        const z = d + s * (width / 2 - 0.31)
+        const y = h + 0.141 + 0.034 * Math.cos(j * 32)
+        b.oval(leaves[j % 6], a, y, z, 0.209, 0.159, 0.207, 0.54, 0, foliage)
+        for (let k = 0; k < (w.mobile ? 3 : 5); k++) {
+          const t = k * 2.394 + j * 0.71
+          b.oval(
+            flowers[(Math.floor(j / 4) + (k % 2) + (s + 1)) % 6],
+            a + 0.105 * Math.cos(t),
+            y + 0.114 + 0.052 * Math.cos(k * 3 + j),
+            z + 0.106 * Math.sin(t),
+            0.048,
+            0.052,
+            0.057,
+            t,
+            0,
+            petals,
+          )
+        }
+      }
+    }
+  }
+  for (const [u, d] of lanterns) {
+    w.box(...stationAt(u, d), 0.72, 0.72, gateYaw)
+    box(0x955944, u, 0.284, d, 0.709, 0.575, 0.709, brick)
+    box(0xb09c8b, u, 0.572, d, 0.746, 0.043, 0.746)
+    b.pot(0x594943, u, 0.779, d, 0.298, 0.381, 0.52, metal)
+  }
+}

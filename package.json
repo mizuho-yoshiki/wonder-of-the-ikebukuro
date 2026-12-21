@@ -1,0 +1,31 @@
+{
+  "name": "wonder-of-the-ikebukuro",
+  "private": true,
+  "version": "1.2.8",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "survey": "node tools/survey.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/walk.mjs",
+    "vercel:connect": "node tools/vercel.mjs connect",
+    "deploy:verify": "node tools/vercel.mjs verify",
+    "deploy:check": "npm test && npm run build && node tools/vercel.mjs dry",
+    "deploy": "npm test && npm run build && node tools/vercel.mjs deploy",
+    "postversion": "npm run deploy"
+  },
+  "dependencies": {
+    "lucide": "^0.544.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.180.0",
+    "playwright": "^1.56.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.0",
+    "vercel": "69.5.1",
+    "vite": "^7.1.0"
+  }
+}

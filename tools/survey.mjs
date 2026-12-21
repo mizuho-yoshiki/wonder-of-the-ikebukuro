@@ -1,0 +1,33 @@
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { mapData } from '../design/survey.mjs'
+import { report } from '../design/photo5.mjs'
+const dir = new URL('../design/', import.meta.url)
+const data = mapData()
+const template = readFileSync(new URL('survey.html', dir), 'utf8')
+const { version } = JSON.parse(readFileSync(new URL('../package.json', dir)))
+// Frozen, HUD-free, 3:2 game captures. Never embed reference photography.
+const frames =
+  version === '1.2.8'
+    ? ['1.2.7', '1.2.8'].map(
+        (v) =>
+          'data:image/jpeg;base64,' +
+          readFileSync(new URL('views/' + v + '.jpg', dir)).toString('base64'),
+      )
+    : []
+const output = new URL('output/', dir)
+mkdirSync(output, { recursive: true })
+writeFileSync(
+  new URL('survey.html', output),
+  template.replace('/*SURVEY_DATA*/', () =>
+    JSON.stringify({ ...data, version, frames }).replaceAll('<', '\\u003c'),
+  ),
+)
+writeFileSync(new URL('photo5.md', output), report())
+console.log(
+  '西口照合図',
+  version,
+  data.records.length,
+  '件 / PLATEAU 外形',
+  data.parcels.length,
+  '件',
+)

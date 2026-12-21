@@ -1,0 +1,634 @@
+import { west } from './west'
+import * as T from 'three'
+import type { Season } from './calendar'
+import type { World } from './world'
+
+// Ikebukuro West Gate Park, 2019 layout plan, sheet 1, sampled at 1420 px.
+// The water basin is the local origin. Heights and species are estimates
+// from Toshima's 2021–22 street photographs, not part of the survey.
+const planting: [number, number, number][] = [
+  [616, 454, 8.4],
+  [612, 553, 7.5],
+  [587, 611, 7.9],
+  [694, 249, 8.6],
+  [717, 204, 8.0],
+  [762, 208, 7.4],
+  [816, 197, 7.6],
+  [1094, 347, 7.8],
+  [1140, 321, 8.1],
+  [1171, 423, 7.6],
+  [1173, 477, 7.4],
+  [1173, 523, 7.2],
+  [1164, 566, 7.3],
+  [1151, 612, 7.6],
+  [1136, 659, 7.0],
+  [861, 750, 7.9],
+  [914, 748, 8.4],
+  [959, 727, 7.8],
+  [1026, 787, 7.8],
+  [965, 787, 7.5],
+  [916, 795, 7.4],
+  [881, 800, 7.0],
+  [850, 792, 6.9],
+  [537, 805, 6.6],
+  [601, 802, 7.5],
+]
+const edge: [number, number][] = [
+  [400, 73],
+  [498, 73],
+  [581, 80],
+  [664, 80],
+  [762, 80],
+  [849, 86],
+  [444, 123],
+  [536, 125],
+  [626, 124],
+  [716, 125],
+  [807, 122],
+]
+const X = (n: number) => (n - 860.5) / 11.27
+const Z = (n: number) => (n - 486.5) / 11.27
+const { sin, cos, PI } = Math
+const tau = 2 * PI
+const V = T.Vector3
+const up = new V(0, 1, 0)
+
+function texture(size: number, draw: (c: CanvasRenderingContext2D) => void) {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  draw(canvas.getContext('2d')!)
+  const t = new T.CanvasTexture(canvas)
+  t.colorSpace = T.SRGBColorSpace
+  return t
+}
+
+// Interleaving the surfaces by material keeps the whole tree population to
+// two calls. Every branch fork is deterministic across device sizes.
+class Surface {
+  xyz: number[] = []
+  normals: number[] = []
+  rgb: number[] = []
+  uv: number[] = []
+  tri: number[] = []
+  vertex(p: T.Vector3, n: T.Vector3, col: T.Color, u: number, v: number) {
+    this.xyz.push(p.x, p.y, p.z)
+    this.normals.push(n.x, n.y, n.z)
+    this.rgb.push(col.r, col.g, col.b)
+    this.uv.push(u, v)
+  }
+  strip(i: number, j: number) {
+    this.tri.push(i, i + 1, j, j, i + 1, j + 1)
+  }
+  build() {
+    const g = new T.BufferGeometry()
+    g.setAttribute('position', new T.Float32BufferAttribute(this.xyz, 3))
+    g.setAttribute('normal', new T.Float32BufferAttribute(this.normals, 3))
+    g.setAttribute('color', new T.Float32BufferAttribute(this.rgb, 3))
+    g.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2))
+    g.setIndex(this.tri)
+    return g
+  }
+}
+
+export function park(w: World) {
+  let seed = 5831
+  const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
+  const delta = () => random() * 2 - 1
+  // Bark ridges taper towards the thin limbs. The same ridges on a fork
+  // meet at the same height, helping its texture read as one tree.
+  const bark = texture(256, (c) => {
+    c.fillStyle = '#bbafa2'
+    c.fillRect(0, 0, 256, 256)
+    for (let i = 0; i < 4700; i++) {
+      const x = random() * 256,
+        y = random() * 256,
+        h = random() ** 2 * 23 + 1
+      c.fillStyle = random() > 0.6 ? 'rgba(250,240,228,.34)' : 'rgba(53,39,30,.34)'
+      const dx = delta() * 1.7
+      c.beginPath()
+      c.moveTo(x, y)
+      c.lineTo(x + dx, y + h)
+      c.lineTo(x + 1 + random() * 2, y + h * 0.3)
+      c.fill()
+    }
+  })
+  bark.wrapS = bark.wrapT = T.RepeatWrapping
+  // Four cutouts drawn from the centre of each twig to its buds. A dense
+  // core retains coverage under minification. Sparse tips break the silhouette.
+  const foliage = texture(1024, (c) => {
+    for (let k = 0; k < 4; k++) {
+      c.save()
+      c.translate(256 + 512 * (k % 2), 256 + 512 * Math.floor(k / 2))
+      c.beginPath()
+      c.rect(-253, -253, 506, 506)
+      c.clip()
+      const leaf = (x: number, y: number, a: number, l: number) => {
+        c.save()
+        c.translate(x, y)
+        c.rotate(a)
+        c.fillStyle = ['#b9c69a', '#e4dfae', '#c9dca7', '#dfe5bb', '#859674', '#a2b187', '#a2b98c'][
+          Math.floor(random() * 7)
+        ]
+        const width = l * (0.32 + random() * 0.22)
+        c.beginPath()
+        c.moveTo(0, 0)
+        c.quadraticCurveTo(l * 0.35, -width, l, 0)
+        c.quadraticCurveTo(l * 0.43, width, 0, 0)
+        c.fill()
+        c.fillStyle = 'rgba(255,252,180,.26)'
+        c.beginPath()
+        c.moveTo(0, 0)
+        c.quadraticCurveTo(l * 0.35, -width, l, 0)
+        c.fill()
+        c.restore()
+      }
+      const twig = (x: number, y: number, a: number, len: number, level: number) => {
+        const n = level === 2 ? 5 : 4
+        for (let j = 0; j < n; j++) {
+          a += delta() * 0.26
+          const nx = x + (len / n) * cos(a),
+            ny = y + (len / n) * sin(a)
+          c.lineWidth = level === 2 ? 2.1 : 1.2
+          c.strokeStyle = '#786846'
+          c.beginPath()
+          c.moveTo(x, y)
+          c.lineTo(nx, ny)
+          c.stroke()
+          const turn = j % 2 === 1 ? 1 : -1
+          if (level > 0)
+            twig(nx, ny, a + turn * (0.42 + random() * 0.62), len * (0.47 + random() * 0.17), level - 1)
+          else {
+            leaf(x, y, a + turn * (0.44 + random() * 0.82), 14 + random() * 14)
+            if (j === n - 1) leaf(nx, ny, a, 18 + random() * 11)
+          }
+          x = nx
+          y = ny
+        }
+      }
+      for (let i = 0; i < 9; i++) twig(0, 0, (i * tau) / 9 + delta() * 0.14, 80 + random() * 53, 2)
+      c.restore()
+    }
+  })
+  const trunk = new Surface(),
+    leaves = new Surface()
+  const group = new T.Group()
+  // A contiguous tapered tube follows each leader and its offshoots.
+  function limb(knots: T.Vector3[], radii: number[], tone: T.Color, sides: number) {
+    const ref = new V(0, 0, 1)
+    const start = trunk.xyz.length / 3
+    for (let j = 0; j < knots.length; j++) {
+      const p = knots[j]
+      const tangent = knots[Math.min(j + 1, knots.length - 1)]
+        .clone()
+        .sub(knots[Math.max(0, j - 1)])
+        .normalize()
+      const dx = tangent.clone().cross(ref).normalize()
+      const dz = tangent.clone().cross(dx)
+      const col = tone.clone().multiplyScalar(j === 0 ? 0.68 : 1)
+      for (let i = 0; i <= sides; i++) {
+        const a = (i * tau) / sides
+        const n = dx.clone().multiplyScalar(cos(a)).addScaledVector(dz, sin(a))
+        trunk.vertex(p.clone().addScaledVector(n, radii[j]), n, col, i / sides, p.y * 1.42)
+        if (j && i < sides) {
+          const vi = start + (j - 1) * (sides + 1) + i
+          trunk.strip(vi, vi + sides + 1)
+        }
+      }
+    }
+  }
+  // Fixed planes at many angles rather than sprites following the camera.
+  function frond(p: T.Vector3, size: number, angle: number, lift: number, tone: T.Color) {
+    const dx = new V(cos(angle), 0, sin(angle)).multiplyScalar(size * 0.53)
+    const dy = new V(-sin(angle) * sin(lift), cos(lift), cos(angle) * sin(lift)).multiplyScalar(
+      size * 0.47,
+    )
+    const uv = Math.floor(random() * 4)
+    const index = leaves.xyz.length / 3
+    const n = new V(-sin(angle), 0.74, cos(angle)).normalize()
+    for (let i = 0; i < 4; i++) {
+      const x = i % 2,
+        y = Math.floor(i / 2)
+      const pt = p
+        .clone()
+        .addScaledVector(dx, x * 2 - 1)
+        .addScaledVector(dy, y * 2 - 1)
+      const normal = n
+        .clone()
+        .addScaledVector(up, y * 0.8)
+        .normalize()
+      leaves.vertex(
+        pt,
+        normal,
+        tone.clone().multiplyScalar(y === 1 ? 1.15 : 0.66),
+        ((uv % 2) + x * 0.985 + 0.0075) * 0.5,
+        (Math.floor(uv / 2) + y * 0.985 + 0.0075) * 0.5,
+      )
+    }
+    leaves.strip(index, index + 2)
+  }
+  const circle = new T.CircleGeometry(1, 20).rotateX(-PI / 2)
+  const steel = new T.MeshStandardMaterial({ color: 0x464844, metalness: 0.64, roughness: 0.69 })
+  const soil = new T.MeshStandardMaterial({ color: 0x423932, roughness: 1 })
+  const shadow = texture(64, (c) => {
+    const g = c.createRadialGradient(32, 32, 0, 32, 32, 32)
+    g.addColorStop(0, 'rgba(30,23,16,.64)')
+    g.addColorStop(0.47, 'rgba(35,30,20,.32)')
+    g.addColorStop(1, 'rgba(35,29,20,0)')
+    c.fillStyle = g
+    c.fillRect(0, 0, 64, 64)
+  })
+  const shade = new T.MeshBasicMaterial({ map: shadow, transparent: true, depthWrite: false })
+  const shadows = new T.Group()
+  function contact(x: number, z: number, rx: number, rz: number, yaw = 0) {
+    const s = new T.Mesh(circle, shade)
+    s.position.set(x, 0.013, z)
+    s.scale.set(rx, 1, rz)
+    s.rotation.y = yaw
+    shadows.add(s)
+  }
+  function disc(x: number, y: number, z: number, r: number, m: T.Material) {
+    const s = new T.Mesh(circle, m)
+    s.position.set(x, y, z)
+    s.scale.setScalar(r)
+    group.add(s)
+  }
+  function tree(px: number, pz: number, height: number, road = false) {
+    const x = X(px),
+      z = Z(pz)
+    const radius = height * (0.014 + random() * 0.006)
+    w.disc(x, z, 0.61)
+    contact(x, z, 1.42, 1.42)
+    disc(x, (z < -65 ? 0.19 : 0) + 0.018, z, 0.61, steel)
+    disc(x, (z < -65 ? 0.19 : 0) + 0.022, z, 0.56, soil)
+    const barkTone = new T.Color(0xcabeb0).multiplyScalar(0.8 + random() * 0.36)
+    const green = new T.Color().setHSL(
+      0.227 + delta() * 0.031,
+      0.315 + delta() * 0.095,
+      0.55 + delta() * 0.04,
+      T.SRGBColorSpace,
+    )
+    const base = new V(x, 0, z)
+    const crotch = base.clone().add(new V(delta() * 0.14, 1.75 + random() * 0.55, delta() * 0.14))
+    const mid = crotch
+      .clone()
+      .lerp(base, 0.53)
+      .add(new V(delta() * 0.08, 0, delta() * 0.08))
+    limb(
+      [base, base.clone().setY(0.3), mid, crotch, crotch.clone().add(new V(0.1, 1.2, -0.1))],
+      [radius * 1.52, radius * 1.09, radius, radius * 0.84, radius * 0.46],
+      barkTone,
+      road ? 6 : 10,
+    )
+    const count = road ? 5 : 7
+    const first = random() * tau
+    for (let k = 0; k < count; k++) {
+      const a = first + (k * tau) / count + delta() * 0.18
+      const stem = k === 0
+      const lean = stem ? 0.4 : height * (0.21 + random() * 0.108)
+      const tip = new V(
+        x + cos(a) * lean,
+        height * (stem ? 0.98 : 0.57 + random() * 0.31),
+        z + sin(a) * lean,
+      )
+      const root = crotch.clone().add(new V(0, random() * 0.64, 0))
+      const fork = root
+        .clone()
+        .lerp(tip, 0.47)
+        .add(new V(-cos(a) * 0.36, delta() * 0.18, -sin(a) * 0.36))
+      const elbow = fork
+        .clone()
+        .lerp(tip, 0.55)
+        .add(new V(delta() * 0.22, 0.16, delta() * 0.22))
+      limb(
+        [root, fork, elbow, tip],
+        [radius * (stem ? 0.84 : 0.43), radius * 0.32, 0.026, 0.009],
+        barkTone,
+        road ? 4 : 5,
+      )
+      for (let i = 0; i < 3; i++) {
+        const from = i === 2 ? elbow : fork
+        const b = a + (i === 1 ? -1 : 1) * (0.62 + random() * 0.9)
+        const peak = from
+          .clone()
+          .lerp(tip, 0.56)
+          .add(new V(cos(b) * 1.02, 0.48 + delta() * 0.78, sin(b) * 1.02))
+        const knot = from
+          .clone()
+          .lerp(peak, 0.48)
+          .add(new V(delta() * 0.17, 0.22, delta() * 0.17))
+        limb([from, knot, peak], [0.033, 0.02, 0.004], barkTone, 3)
+        const tint = green.clone().multiplyScalar(0.58 + random() * 0.7)
+        frond(peak, 2.16 + random() * 0.94, b + 1.5, 0.22 + delta() * 0.75, tint)
+        frond(peak.clone().lerp(knot, 0.55), 1.84 + random() * 0.71, b, 1.25 + delta() * 0.35, tint)
+      }
+      frond(tip, 2.25 + random() * 0.9, a, delta() * 0.6, green)
+      frond(
+        tip.clone().lerp(elbow, 0.16),
+        2.23 + random() * 0.9,
+        a + 1.57,
+        0.48 + random() * 0.77,
+        green,
+      )
+      frond(
+        elbow,
+        2.61 + random() * 0.5,
+        a + 0.71,
+        0.9 + delta() * 0.8,
+        green.clone().multiplyScalar(0.59),
+      )
+    }
+    // Low, warm-coloured planting in the round tree wells.
+    for (let k = 0; k < 12; k++) {
+      const a = (k * tau) / 12,
+        h = 0.28 + random() * 0.14
+      const col = new T.Color().setHSL(
+        0.166 + delta() * 0.035,
+        0.42,
+        0.54 + delta() * 0.09,
+        T.SRGBColorSpace,
+      )
+      const t = new V(x + cos(a) * 0.39, h - 0.1, z + sin(a) * 0.39)
+      frond(t, h * 1.82, a + 1.41, delta() * 0.6, col)
+      frond(t, h * 1.75, a, delta() * 0.8, col)
+    }
+  }
+  for (const [x, z, h] of planting) tree(x, z, h)
+  for (const [x, z] of edge) tree(x, z, 8.7 + random() * 1.8, true)
+  // Extra street trees use the same seasonal foliage as the park.
+  for (const [x, z] of [
+    west(-16.17, 18.04),
+
+    [63.42, -110.1],
+    [67.96, -125.57],
+    [73.16, -138.89],
+    [60.69, -69.11],
+  ]) {
+    tree(x * 11.27 + 860.5, z * 11.27 + 486.5, 7.32 + random() * 1.43, true)
+  }
+  const wood = new T.MeshPhongMaterial({ map: bark, vertexColors: true, shininess: 3 })
+  const leafMat = new T.MeshLambertMaterial({
+    map: foliage,
+    alphaTest: 0.415,
+    vertexColors: true,
+    side: T.DoubleSide,
+  })
+  const limbs = new T.Mesh(trunk.build(), wood)
+  const crown = new T.Mesh(leaves.build(), leafMat)
+  limbs.name = 'Zelkova / stems'
+  crown.name = 'Zelkova / crowns'
+  limbs.castShadow = limbs.receiveShadow = crown.castShadow = true
+  crown.receiveShadow = !w.mobile
+  w.scene.add(limbs, crown)
+
+  // Public furniture. The curved benches are made of short timber sleepers
+  // on paired steel feet with small enamel plates facing away from the ring.
+  const beam = texture(256, (c) => {
+    c.fillStyle = '#cda97e'
+    c.fillRect(0, 0, 256, 256)
+    for (let i = 0; i < 850; i++) {
+      const x = delta() * 220,
+        y = random() * 256
+      c.strokeStyle = random() < 0.54 ? 'rgba(105,73,36,.22)' : 'rgba(255,233,189,.27)'
+      c.lineWidth = 0.5 + random() * 0.68
+      c.beginPath()
+      c.moveTo(x, y)
+      c.bezierCurveTo(x + 39, y + delta() * 3, x + 76, y + delta() * 4, x + 183, y + delta() * 1.7)
+      c.stroke()
+    }
+    for (let i = 0; i < 9; i++) {
+      c.lineWidth = 1.8
+      c.strokeStyle = 'rgba(97,50,15,.26)'
+      c.beginPath()
+      c.ellipse(random() * 256, random() * 256, 3 + random() * 5, 1.2 + random() * 1.75, 0, 0, tau)
+      c.stroke()
+    }
+  })
+  const seat = new T.MeshStandardMaterial({ map: beam, roughness: 0.8 })
+  const dark = new T.MeshPhongMaterial({ color: 0x2b2c2d, shininess: 19 })
+  const enamel = texture(128, (c) => {
+    c.fillStyle = '#212528'
+    c.fillRect(0, 0, 128, 128)
+    c.fillStyle = '#fef6e9'
+    c.font = 'bold 13px sans-serif'
+    c.textAlign = 'center'
+    c.fillText('池袋西口公園', 64, 44)
+    c.font = '11px sans-serif'
+    c.fillText('GLOBAL RING', 64, 76)
+    c.fillRect(12, 54, 104, 2)
+    c.font = '8px sans-serif'
+    c.fillText('TOSHIMA CITY', 64, 105)
+  })
+  const plate = new T.MeshStandardMaterial({ map: enamel })
+  const cube = new T.BoxGeometry()
+  const unit = new T.CylinderGeometry(0.5, 0.5, 1, 10)
+  function put(
+    g: T.Group,
+    m: T.Material,
+    x: number,
+    y: number,
+    z: number,
+    sx: number,
+    sy: number,
+    sz: number,
+    geo: T.BufferGeometry = cube,
+  ) {
+    const o = new T.Mesh(geo, m)
+    o.position.set(x, y, z)
+    o.scale.set(sx, sy, sz)
+    g.add(o)
+    return o
+  }
+  function arc(radius: number, start: number, end: number, count: number) {
+    const step = ((end - start) * PI) / 180 / count
+    const length = radius * step - 0.037
+    for (let k = 0; k < count; k++) {
+      const a = (start * PI) / 180 + (k + 0.5) * step
+      const x = radius * cos(a),
+        z = radius * sin(a),
+        yaw = PI * 0.5 - a
+      const g = new T.Group()
+      g.position.set(x, 0, z)
+      g.rotation.y = yaw
+      group.add(g)
+      w.box(x, z, length, 0.37, yaw)
+      contact(x, z, length * 0.79, 0.58, yaw)
+      for (const sign of [-1, 1]) {
+        const leg = length * 0.38 * sign
+        put(g, dark, leg, 0.106, 0, 0.072, 0.212, 0.204)
+        put(g, steel, leg, 0.027, 0, 0.136, 0.04, 0.245)
+        put(g, steel, leg, 0.201, 0, 0.164, 0.042, 0.295)
+      }
+      put(g, seat, 0, 0.322, 0, length, 0.222, 0.335)
+      put(g, seat, 0, 0.437, 0, length - 0.008, 0.013, 0.322)
+      if (k % 3 === 1) put(g, plate, length * 0.14, 0.317, 0.17, 0.196, 0.136, 0.009)
+    }
+  }
+  arc(20.48, 187, 211, 4)
+  arc(20.48, 235, 270, 6)
+  arc(22.1, 223, 262, 7)
+  arc(21.88, 58, 72, 3)
+  arc(24.02, 62, 83, 4)
+
+  const band = new T.MeshStandardMaterial({ color: 0xbcb39f, metalness: 0.45, roughness: 0.45 })
+  const light = new T.MeshBasicMaterial({ color: 0xffe5b7 })
+  const pool = texture(128, (c) => {
+    const g = c.createRadialGradient(64, 64, 0, 64, 64, 64)
+    g.addColorStop(0, 'rgba(255,226,165,.56)')
+    g.addColorStop(0.36, 'rgba(238,207,141,.22)')
+    g.addColorStop(1, 'rgba(249,195,129,0)')
+    c.fillStyle = g
+    c.fillRect(0, 0, 128, 128)
+  })
+  const pools = new T.MeshBasicMaterial({
+    map: pool,
+    transparent: true,
+    blending: T.AdditiveBlending,
+    depthWrite: false,
+  })
+  const halo = new T.SpriteMaterial({
+    map: pool,
+    transparent: true,
+    blending: T.AdditiveBlending,
+    depthWrite: false,
+  })
+  const flares = new T.Group()
+  for (const [px, pz] of [
+    [465, 108],
+    [659, 109],
+    [904, 121],
+    [1181, 290],
+    [1173, 643],
+    [1091, 795],
+    [646, 789],
+  ]) {
+    const x = X(px),
+      z = Z(pz)
+    const pole = new T.Group()
+    pole.position.set(x, 0, z)
+    pole.rotation.y = Math.atan2(-x, -z)
+    group.add(pole)
+    w.disc(x, z, 0.1)
+    contact(x, z, 0.62, 0.62)
+    put(pole, dark, 0, 2.88, 0, 0.121, 5.76, 0.121, unit)
+    put(pole, steel, 0, 0.43, 0, 0.18, 0.86, 0.18, unit)
+    put(pole, band, 0, 0.83, 0, 0.193, 0.039, 0.193, unit)
+    put(pole, dark, 0, 5.66, 0.31, 0.115, 0.095, 0.73)
+    put(pole, steel, 0, 5.7, 0.79, 0.46, 0.126, 0.68)
+    put(pole, light, 0, 5.624, 0.82, 0.395, 0.036, 0.52)
+    const bulb = new T.Sprite(halo)
+    bulb.scale.set(1.96, 1.96, 1)
+    bulb.position.set(x + 0.82 * sin(pole.rotation.y), 5.59, z + 0.82 * cos(pole.rotation.y))
+    flares.add(bulb)
+    disc(x + 1.52 * sin(pole.rotation.y), 0.026, z + 1.52 * cos(pole.rotation.y), 3.84, pools)
+  }
+  w.scene.add(flares)
+  w.light((night, rain) => {
+    light.color.set(night ? 0xffedc1 : 0xc3c4bd)
+    pools.visible = flares.visible = night
+    pools.opacity = rain ? 0.84 : 0.59
+    seat.roughness = rain ? 0.36 : 0.8
+    seat.color.set(rain ? 0xc4b3ac : 0xffffff)
+  })
+
+  // Slim removable bollards leave ample space for wheelchairs.
+  for (const [px, pz] of [
+    [558, 166],
+    [601, 165],
+    [644, 166],
+    [688, 165],
+    [950, 149],
+    [995, 149],
+    [1040, 149],
+    [1085, 149],
+    [1190, 208],
+    [1190, 253],
+    [1190, 303],
+    [1154, 696],
+    [1143, 741],
+    [1129, 781],
+    [1020, 815],
+    [1055, 815],
+    [1090, 815],
+    [463, 813],
+    [502, 813],
+    [715, 809],
+    [754, 809],
+    [795, 809],
+  ]) {
+    const x = X(px),
+      z = Z(pz)
+    w.disc(x, z, 0.05)
+    contact(x, z, 0.25, 0.25)
+    put(group, dark, x, 0.4, z, 0.081, 0.8, 0.081, unit)
+    put(group, steel, x, 0.027, z, 0.156, 0.05, 0.156, unit)
+    put(group, band, x, 0.724, z, 0.083, 0.04, 0.083, unit)
+  }
+  // Slightly curled leaves on the paving, strongest beside the tree wells.
+  const litter = new Surface()
+  for (const [px, pz] of [...planting, ...edge]) {
+    for (let i = 0; i < 10; i++) {
+      const a = random() * tau,
+        r = 0.69 + random() ** 2 * 2.58
+      const c = new V(X(px) + r * cos(a), 0.018, Z(pz) + r * sin(a))
+      const angle = tau * random(),
+        len = 0.025 + random() * 0.046
+      const d = new V(cos(angle), 0, sin(angle)).multiplyScalar(len)
+      const b = new V(-sin(angle), 0, cos(angle)).multiplyScalar(len * 0.4)
+      const tint = new T.Color().setHSL(
+        0.105 + delta() * 0.073,
+        0.36,
+        0.39 + delta() * 0.078,
+        T.SRGBColorSpace,
+      )
+      const vi = litter.xyz.length / 3
+      litter.vertex(c.clone().sub(d).setY(0.027), up, tint, 0, 0)
+      litter.vertex(c.clone().sub(b), up, tint, 1, 0)
+      litter.vertex(c.clone().add(b), up, tint, 0, 1)
+      litter.vertex(c.clone().add(d), up, tint, 1, 1)
+      litter.strip(vi, vi + 2)
+    }
+  }
+  const fallen = new T.Mesh(
+    litter.build(),
+    new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
+  )
+  fallen.receiveShadow = true
+  w.scene.add(fallen)
+  w.batch(shadows)
+  w.batch(group)
+  // Preserve the original vertex palette. Thin whole leaf clusters, leaving the
+  // underlying branch hierarchy and low evergreen plantings in place.
+  const original = leaves.rgb
+  const color = crown.geometry.getAttribute('color')
+  const tint = new T.Color()
+  return (season: Season) => {
+    const keep: number[] = []
+    for (let v = 0; v < color.count; v += 4) {
+      const seed = Math.abs(Math.sin((v + 7) * 7.523) * 173.091) % 1
+      const high = leaves.xyz[v * 3 + 1] > 1.4
+      if (!high || season !== 'winter' || seed < 0.158) keep.push(v, v + 1, v + 2, v + 2, v + 1, v + 3)
+      for (let j = v; j < v + 4; j++) {
+        tint.fromArray(original, j * 3)
+        if (high) {
+          const level = 0.42 + 0.42 * seed + Math.min(0.53, tint.g * 1.25)
+          if (season === 'spring') tint.multiply(new T.Color(1.71, 1.44, 1.09))
+          if (season === 'autumn')
+            tint.setHex(seed < 0.22 ? 0xaf4220 : seed < 0.71 ? 0xe69c39 : 0xd4b942).multiplyScalar(level)
+          if (season === 'winter') tint.setHex(0x887143).multiplyScalar(0.76 * level)
+        }
+        color.setXYZ(j, tint.r, tint.g, tint.b)
+      }
+    }
+    const index = crown.geometry.getIndex()!
+    index.array.set(keep)
+    index.needsUpdate = true
+    crown.geometry.setDrawRange(0, keep.length)
+    color.needsUpdate = true
+    fallen.geometry.setDrawRange(
+      0,
+      Math.floor(
+        (litter.tri.length / 6) * (season === 'autumn' ? 1 : season === 'winter' ? 0.58 : 0.22),
+      ) * 6,
+    )
+  }
+}

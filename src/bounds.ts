@@ -1,0 +1,88 @@
+import { belowStation } from './west.ts'
+export type Point = [number, number]
+export const area = { west: -99, east: 129, north: -146, south: 64 }
+export function edgeDistance(x: number, z: number) {
+  const d = Math.min(x - area.west, area.east - x, z - area.north, area.south - z)
+  return x > 124 && z < -50 ? Math.max(d, belowStation(x, z)) : d
+}
+type Footprint = { p: Point[]; x0: number; x1: number; z0: number; z1: number }
+export class Bounds {
+  private discs: { x: number; z: number; r: number }[] = []
+  private lots: Footprint[] = []
+  // Static footprints are immutable. Pedestrians can avoid surfaces (such as
+  // the wet apron of the fountain) that the player can still walk over.
+  fork() {
+    const child = new Bounds()
+    child.discs = this.discs.slice()
+    child.lots = this.lots.slice()
+    return child
+  }
+  disc(x: number, z: number, r: number) {
+    this.discs.push({ x, z, r })
+  }
+  box(x: number, z: number, w: number, d: number, yaw = 0) {
+    const c = Math.cos(yaw),
+      s = Math.sin(yaw)
+    this.polygon(
+      [
+        [-w, -d],
+        [w, -d],
+        [w, d],
+        [-w, d],
+      ].map(([u, v]) => [x + (c * u + s * v) / 2, z + (c * v - s * u) / 2]),
+    )
+  }
+  polygon(p: Point[]) {
+    if (p.length < 3) return
+    const xx = p.map((t) => t[0]),
+      zz = p.map((t) => t[1])
+    const x0 = Math.min(...xx),
+      x1 = Math.max(...xx),
+      z0 = Math.min(...zz),
+      z1 = Math.max(...zz)
+    if (x0 < area.east + 26 && x1 > area.west - 1 && z0 < area.south + 1 && z1 > area.north - 1)
+      this.lots.push({ p, x0, x1, z0, z1 })
+  }
+  clear(x: number, z: number, r = 0.255) {
+    if (edgeDistance(x, z) < 0) return false
+    for (const a of this.discs) if ((x - a.x) ** 2 + (z - a.z) ** 2 < (r + a.r) ** 2) return false
+    for (const a of this.lots) {
+      if (x < a.x0 - r || z < a.z0 - r || x > a.x1 + r || z > a.z1 + r) continue
+      let inside = false
+      for (let i = 0, j = a.p.length - 1; i < a.p.length; j = i++) {
+        const [ax, az] = a.p[j],
+          [bx, bz] = a.p[i],
+          dx = bx - ax,
+          dz = bz - az
+        if (az > z !== bz > z && x < ax + ((z - az) * dx) / dz) inside = !inside
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)))
+        if ((ax + t * dx - x) ** 2 + (az + t * dz - z) ** 2 < r * r) return false
+      }
+      if (inside) return false
+    }
+    return true
+  }
+  land(x: number, z: number): Point {
+    if (this.clear(x, z)) return [x, z]
+    for (let r = 0.15; r < 10; r += 0.15)
+      for (let a = 0; a < 6.28; a += 0.18) {
+        const u = x + Math.cos(a) * r,
+          v = z + Math.sin(a) * r
+        if (this.clear(u, v)) return [u, v]
+      }
+    throw Error('歩行地点が見つかりません')
+  }
+  move(x: number, z: number, dx: number, dz: number): Point {
+    const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.105))
+    for (let i = 0; i < n; i++) {
+      const u = x + dx / n,
+        v = z + dz / n
+      if (this.clear(u, v)) {
+        x = u
+        z = v
+      } else if (this.clear(u, z)) x = u
+      else if (this.clear(x, v)) z = v
+    }
+    return [x, z]
+  }
+}

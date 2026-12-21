@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#111921" />
+    <title>Wonder of the Ikebukuro</title>
+    <link rel="icon" href="./mark.svg" />
+  </head>
+  <body>
+    <main id="game" aria-label="Wonder of the Ikebukuro　池袋駅と西口公園を歩く">
+      <canvas id="city" aria-label="池袋西口の3Dマップ"></canvas>
+      <div id="shade"></div>
+      <section id="hud">
+        <header>
+          <div class="brand">
+            <img src="./mark.svg" alt="" />
+            <div><b lang="en">Wonder <em>of the</em> <strong>Ikebukuro</strong></b><span>池袋駅西口・西口公園</span></div>
+          </div>
+          <div class="actions">
+            <div class="glass strip time" aria-label="光と天気">
+              <button data-time="day" title="晴れの昼" data-icon="sun"></button>
+              <button data-time="dusk" title="夕暮れ" data-icon="sunset"></button>
+              <button data-time="night" title="晴れの夜" data-icon="moon"></button>
+              <button data-time="rain" title="雨の夜" data-icon="rain"></button>
+            </div>
+            <button class="glass circle" id="how" title="操作方法と設定" data-icon="menu"></button>
+          </div>
+        </header>
+        <div class="aim"></div>
+        <div id="joystick"><i></i></div>
+        <button id="lift" type="button" class="glass wide" hidden>地下1階へ</button>
+        <button class="glass circle" id="dash" data-icon="run" title="走る"></button>
+        <footer>
+          <div class="location">
+            <div class="tag" id="count"><i></i><span id="number">01</span><em>/</em>10</div>
+            <div class="row">
+              <button class="glass circle" id="prev" title="前の散策地点" data-icon="prev"></button>
+              <button id="gallery" title="散策マップ">
+                <b id="name">グローバルリング</b><span id="english">GLOBAL RING</span>
+              </button>
+              <button class="glass circle" id="next" title="次の散策地点" data-icon="next"></button>
+            </div>
+          </div>
+          <div id="tips">
+            <span><strong>W A S D</strong> 移動</span
+            ><span><i data-icon="mouse"></i> ドラッグで視点移動</span>
+          </div>
+          <div class="actions">
+            <button class="glass wide" id="compare" title="実景と比較">
+              <i data-icon="compare"></i><span>実景と比較</span>
+            </button>
+            <button class="glass circle" id="view" title="三人称へ" data-icon="person"></button>
+            <button class="glass circle" id="expand" title="全画面" data-icon="expand"></button>
+          </div>
+        </footer>
+      </section>
+      <div id="toast" role="status"></div>
+      <div id="split" hidden>
+        <div id="frame">
+          <img id="real" alt="豊島区のまち歩きアルバムの写真" /><b>実景</b><b>3D</b><i id="handle"></i
+          ><input
+            id="slider"
+            aria-label="実景を表示する割合"
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+          />
+        </div>
+        <div class="splitbar">
+          <button class="glass circle" id="backShot" title="前の写真" data-icon="prev"></button
+          ><button id="back" class="wide glass">散歩に戻る</button
+          ><button class="glass circle" id="nextShot" title="次の写真" data-icon="next"></button>
+        </div>
+        <small id="photoCredit"></small>
+      </div>
+      <dialog id="sheet">
+        <div class="sheet-head">
+          <h2 id="sheetTitle"></h2>
+          <button id="close" title="閉じる" data-icon="close"></button>
+        </div>
+        <div id="contents"></div>
+      </dialog>
+      <div id="boot">
+        <img src="./mark.svg" alt="" /><b lang="en">Wonder <em>of the</em> <strong>Ikebukuro</strong></b><span>池袋駅西口・西口公園</span
+        ><progress id="load" max="10" value="1"></progress
+        ><small id="status">街を読み込んでいます</small>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

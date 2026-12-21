@@ -1,0 +1,162 @@
+import * as T from 'three'
+import { blank, board, card, cloth, fascia, poster, type Label } from './signs.ts'
+
+// Same UV layout as the north end of the street. All three businesses are fictional.
+export function marketSigns() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 2048
+  canvas.height = 1024
+  const ctx = canvas.getContext('2d')!
+  const cream = '#fff3d3',
+    ink = '#272521',
+    red = '#ae281a',
+    gold = '#ffcf82',
+    leaf = '#143c32'
+  const box = (x: number, y: number, w: number, h: number, c: string) => {
+    ctx.fillStyle = c
+    ctx.fillRect(x, y, w, h)
+  }
+  const circle = (x: number, y: number, r: number, c: string) => {
+    ctx.fillStyle = c
+    ctx.beginPath()
+    ctx.arc(x, y, r, 0, 2 * Math.PI)
+    ctx.fill()
+  }
+  function title(
+    t: string,
+    x: number,
+    y: number,
+    sz: number,
+    c: string,
+    width: number,
+    font = 'serif',
+    weight = 700,
+  ) {
+    ctx.font = weight + ' ' + sz + 'px ' + font
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = c
+    ctx.fillText(t, x, y, width)
+  }
+  function draw(area: Label, bg: string, fn: () => void) {
+    const [x, y, w, h] = area
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.beginPath()
+    ctx.rect(0, 0, w, h)
+    ctx.clip()
+    box(0, 0, w, h, bg)
+    fn()
+    ctx.restore()
+  }
+  function flower(x: number, y: number, r: number, c: string) {
+    for (let n = 0; n < 7; n++)
+      circle(x + Math.cos(n * 0.898) * r * 0.63, y + Math.sin(n * 0.898) * r * 0.63, 0.37 * r, c)
+    circle(x, y, r * 0.33, gold)
+  }
+  function rice(x: number, y: number, s: number) {
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.scale(s, s)
+    ctx.beginPath()
+    ctx.moveTo(0, -40)
+    ctx.lineTo(46, 29)
+    ctx.lineTo(-46, 29)
+    ctx.closePath()
+    ctx.fillStyle = cream
+    ctx.strokeStyle = cream
+    ctx.lineWidth = 21
+    ctx.lineJoin = 'round'
+    ctx.stroke()
+    ctx.fill()
+    box(-20, 0, 40, 42, leaf)
+    circle(0, -18, 9, red)
+    ctx.restore()
+  }
+  box(...blank, 'white')
+  draw(fascia(0), red, () => {
+    box(5, 6, 1014, 148, gold)
+    box(9, 10, 1006, 140, red)
+    title('焼 餃 子', 146, 58, 45, cream, 190)
+    title('手 包 み', 146, 113, 26, gold, 168)
+    title('餃 子 酒 場', 492, 79, 84, cream, 453)
+    circle(863, 80, 66, cream)
+    title('池ふく', 863, 80, 40, red, 119)
+  })
+  draw(fascia(1), '#ecd4a2', () => {
+    for (let i = 0; i < 36; i++) box(0, i * 4.7, 1024, 1, '#9a663426')
+    circle(118, 80, 65, leaf)
+    rice(118, 81, 0.8)
+    title('お む す び', 363, 84, 53, ink, 286)
+    title('こ め 屋', 731, 74, 97, ink, 362)
+    box(943, 36, 44, 86, red)
+    title('西', 965, 58, 34, cream, 36)
+    title('口', 965, 99, 34, cream, 36)
+  })
+  draw(fascia(2), leaf, () => {
+    title('F L O W E R S', 160, 82, 34, cream, 240, 'serif', 400)
+    flower(361, 79, 48, '#df9b89')
+    title('池 袋　花 日 和', 669, 81, 65, cream, 457, 'serif', 500)
+    box(5, 148, 1014, 2, gold)
+  })
+  const menu = [
+    ['羽根つき餃子　420', '水餃子　480', '麻婆豆腐　690', 'レモンサワー　390'],
+    ['焼き鮭　260', '紀州梅　210', '昆布　200', '明太子　280'],
+    ['一輪挿し　550', 'ミニブーケ　980', '花束　3,300〜', '劇場へのお届け'],
+  ]
+  for (let i = 0; i < 3; i++)
+    draw(board(i), [ink, cream, leaf][i], () => {
+      const color = i === 1 ? ink : cream,
+        accent = i === 1 ? red : gold
+      title(['名物餃子', '本日のおむすび', '本日の花'][i], 160, 64, 38, accent, 274)
+      box(28, 111, 264, 2, accent)
+      menu[i].forEach((m, j) => title(m, 160, 165 + j * 58, 29, color, 272))
+      box(28, 388, 264, 2, accent)
+      title(['一杯からどうぞ', 'お持ち帰り', '贈り物にどうぞ'][i], 160, 442, 25, accent, 290)
+    })
+  for (let j = 0; j < 8; j++) {
+    draw(cloth(j), j < 4 ? '#8d241b' : '#253a2b', () => {
+      title('餃子酒場こめ屋米'[j], 64, 95, 95, cream, 112)
+      for (let k = 0; k < 32; k++) box(k * 4, 0, 1, 196, '#fff2d710')
+    })
+    draw(card(j), cream, () => {
+      title(
+        ['鮭', '紀州梅', '昆布', '明太子', '本日限定', 'お祝い', '季節の花', '花束'][j],
+        64,
+        27,
+        24,
+        ink,
+        116,
+      )
+      title(['260', '210', '200', '280', '420', '3,300', '550', '980'][j] + '円', 64, 57, 20, red, 110)
+    })
+    draw(poster(j), [red, '#e5ad36', ink, leaf, '#f3dfc2', leaf, '#ffeede', '#885534'][j], () => {
+      const c = j === 4 || j === 6 ? ink : cream
+      if (j === 0 || j === 2) {
+        const s = j ? '小皿料理' : '餃子'
+        for (let k = 0; k < s.length; k++)
+          title(s[k], 128, ((k + 0.5) * 326) / s.length + 12, j ? 70 : 137, c, 166)
+      } else if (j === 1) {
+        title('生ビール', 128, 60, 45, ink, 218)
+        box(71, 117, 106, 156, cream)
+        box(81, 138, 86, 122, '#df7617')
+        box(177, 141, 28, 88, cream)
+        for (let k = 0; k < 4; k++) circle(82 + k * 26, 116, 19, cream)
+        title('冷えてます', 128, 310, 27, ink, 220)
+      } else if (j === 3 || j === 4) {
+        title(j === 3 ? '炊きたて' : '新潟県産', 128, 55, 41, c, 226)
+        circle(128, 166, 77, leaf)
+        rice(128, 168, 1.02)
+        title(j === 3 ? '朝むすび' : 'こしひかり', 128, 288, 36, c, 219)
+      } else {
+        title(['BOUQUET', '花のある暮らし', 'OPEN'][j - 5], 128, 54, 35, c, 232)
+        flower(128, 166, 68, j === 6 ? '#dd8571' : '#f6e1a9')
+        title(['お祝いに', '季節の花', '花日和'][j - 5], 128, 289, 34, c, 211)
+      }
+    })
+  }
+  const tex = new T.CanvasTexture(canvas)
+  tex.colorSpace = T.SRGBColorSpace
+  tex.anisotropy = 4
+  return tex
+}

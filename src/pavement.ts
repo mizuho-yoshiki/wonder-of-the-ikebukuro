@@ -1,0 +1,146 @@
+import { gateYaw, inPorch } from './west.ts'
+import { accessCovers, ribs, warning } from './tactile.ts'
+import * as T from 'three'
+import type { World } from './world'
+
+// Keep the mapped plaza level. Approximate the approach slope using the
+// road surface heights at the bus loop and south approach, in local metres.
+export function elevation(x: number, z: number) {
+  const north = T.MathUtils.smoothstep(-z, 39, 59) * (0.35 - 0.16 * T.MathUtils.smoothstep(x, -53, 32))
+  const south =
+    T.MathUtils.smoothstep(z, 32, 61) * (0.08 + 0.149 * (1 - T.MathUtils.smoothstep(x, -37, 26)))
+  return north - south
+}
+
+export function pavement(w: World) {
+  const g = new T.Group()
+  const cube = new T.BoxGeometry()
+  const dark = new T.MeshStandardMaterial({ color: 0x27292b, roughness: 0.78 })
+  const rim = new T.MeshStandardMaterial({ color: 0x666462, roughness: 0.62, metalness: 0.26 })
+  const iron = new T.MeshPhongMaterial({ color: 0x444646, shininess: 17 })
+  const ochre = new T.MeshPhongMaterial({ color: 0xc8a357, shininess: 9 })
+  const concrete = new T.MeshStandardMaterial({ color: 0x9a9694 })
+  function bar(
+    m: T.Material,
+    x: number,
+    z: number,
+    a: number,
+    b: number,
+    y: number,
+    angle = 0,
+    depth = 0.007,
+  ) {
+    const obj = new T.Mesh(cube, m)
+    obj.position.set(x, elevation(x, z) + y, z)
+    obj.rotation.y = angle
+    obj.scale.set(a, depth, b)
+    g.add(obj)
+  }
+  for (const [x, z] of accessCovers) {
+    for (const [r, y, m] of [
+      [0.35, 0.004, rim],
+      [0.323, 0.008, dark],
+      [0.299, 0.012, iron],
+    ] as const) {
+      const obj = new T.Mesh(new T.CircleGeometry(r, 36), m)
+      obj.rotation.x = -Math.PI / 2
+      obj.position.set(x, y, z)
+      g.add(obj)
+    }
+    for (let i = 0; i < 25; i++) {
+      const a = (i * Math.PI * 2) / 25
+      for (const radius of [0.146, 0.255])
+        bar(rim, x + Math.cos(a) * radius, z + Math.sin(a) * radius, 0.069, 0.014, 0.014, -a + 0.3)
+    }
+  }
+  for (let k = 0; k < 10; k++) {
+    const x = 29.84,
+      z = -24 + k * 3.6
+    bar(dark, x, z, 0.249, 0.69, 0.007)
+    for (let i = 0; i < 13; i++) bar(rim, x, z - 0.295 + i * 0.05, 0.25, 0.019, 0.01)
+    bar(rim, x, z, 0.02, 0.709, 0.011)
+  }
+  // Raised tactile ribs and warning studs by the pedestrian crossings.
+  for (const [x1, z1, x2, z2] of ribs()) {
+    const a = Math.atan2(z1 - z2, x2 - x1)
+    for (const d of [-0.128, -0.043, 0.043, 0.128]) {
+      bar(
+        ochre,
+        (x1 + x2) / 2 + d * Math.sin(a),
+        (z1 + z2) / 2 + d * Math.cos(a),
+        Math.hypot(x2 - x1, z2 - z1),
+        0.033,
+        0.013,
+        a,
+        0.011,
+      )
+    }
+  }
+  for (const [x, z] of warning) {
+    const yaw = inPorch(x, z) || (x > 86 && z < -65) ? gateYaw : 0
+    bar(ochre, x, z, 0.55, 0.64, 0.014, yaw)
+    for (let a = -3; a <= 3; a++)
+      for (let b = -3; b <= 3; b++)
+        bar(
+          ochre,
+          x + a * 0.077 * Math.cos(yaw) + b * 0.083 * Math.sin(yaw),
+          z + b * 0.083 * Math.cos(yaw) - a * 0.077 * Math.sin(yaw),
+          0.036,
+          0.036,
+          0.024,
+          yaw,
+          0.014,
+        )
+  }
+  for (let k = 0; k <= 40; k++) {
+    const x = 18.5 - 1.3 * k
+    if (Math.abs(x - 16) > 2.1) bar(concrete, x, -39.75, 1.28, 0.24, 0.043, -0.007, 0.094)
+  }
+  for (let k = 0; k <= 39; k++) {
+    const z = 8.8 - k * 0.98
+    if (Math.abs(z + 29) > 2.2) bar(concrete, 30.38 - z * 0.01, z, 0.205, 0.96, 0.047, -0.01, 0.094)
+  }
+  // Scattered curled leaves around tree wells, all in one draw call.
+  const leafMat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide })
+  const v: number[] = [],
+    colors: number[] = []
+  let seed = 511
+  const rand = () => (seed = Math.imul(seed, 16807) >>> 0) / 4294967296
+  for (const [cx, cz] of [
+    [-21, -2],
+    [-14, -21],
+    [-10, -24],
+    [21, -11],
+    [26, 3],
+    [8, 22],
+    [1, 24],
+    [-21, 9],
+  ]) {
+    for (let i = 0; i < 26; i++) {
+      const x = cx + (rand() - 0.5) * 6,
+        z = cz + (rand() - 0.5) * 7,
+        a = rand() * Math.PI
+      const l = 0.031 + rand() * 0.047
+      for (const b of [-1, 1])
+        for (const [dx, dz, dy] of [
+          [-1, 0, 0.003],
+          [0.1, 0.41 * b, 0.019],
+          [1, 0, 0.002],
+        ]) {
+          v.push(
+            x + (dx * Math.cos(a) + dz * Math.sin(a)) * l,
+            0.01 + dy,
+            z + (dz * Math.cos(a) - dx * Math.sin(a)) * l,
+          )
+          const light = 0.36 + rand() * 0.4
+          colors.push(0.32 * light, 0.19 * light, 0.033 * light)
+        }
+    }
+  }
+  const geo = new T.BufferGeometry()
+  geo.setAttribute('position', new T.Float32BufferAttribute(v, 3))
+  geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  g.add(new T.Mesh(geo, leafMat))
+  w.light((night) => leafMat.color.setScalar(night ? 0.21 : 1))
+  w.batch(g)
+}

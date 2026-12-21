@@ -1,0 +1,37 @@
+import type { Point } from './bounds.ts'
+
+// West square metres. The red strips follow the paving grid rather than
+// fanning out towards individual roads and building entrances.
+export const plazaOutline: Point[] = [
+  // Continue past the third column to the angled PLATEAU sidewalk.
+  [-20.45, 1.06],
+  [57.85, 1.06],
+  [58.74, 3.28],
+  [53.02, 8.11],
+  [50.14, 10.64],
+  [48.46, 12.17],
+  [47.12, 13.72],
+  [45.09, 16.43],
+  [45.04, 18.4],
+  [44.88, 20.72],
+  [43.67, 26.14],
+  [42.91, 28.43],
+  [42.03, 29.95],
+  [39.69, 31.08],
+  [37.1, 31.58],
+  [34.27, 31.18],
+  [22.12, 25.09],
+  [19.72, 24.71],
+  [1, 25.03],
+  [-1, 25.75],
+  [-12, 25.76],
+  [-14, 25.22],
+  [-20.45, 25.28],
+]
+type Band = [number, number, number, number, number]
+export const plazaBands: Band[] = [
+  ...[-18.62, -12.31, -6, 0.31, 6.62, 12.93, 19.24, 25.55, 31.86, 38.17, 44.48, 50.79, 57.1].map(
+    (u): Band => [u, 1, u, 32, 0.61],
+  ),
+  ...[2.12, 7.28, 12.44, 17.6, 22.76, 27.92].map((d): Band => [-21, d, 60, d, 0.57]),
+]

@@ -1,0 +1,485 @@
+import * as T from 'three'
+import { Batch, light, metal } from './shops/mesh'
+import { garage, median, bays, gateYaw, west } from './west'
+import type { World } from './world'
+import { board } from './rotaryArt'
+export { rotaryArt } from './rotaryArt'
+
+const cream = 0xe4dec9,
+  concrete = 0xc0bdaf,
+  steel = 0xa4a7a3,
+  bronze = 0x513f39,
+  dark = 0x333438,
+  ink = 0x1d2528,
+  gold = 0xffdb89,
+  pi = Math.PI
+type V = [number, number, number]
+
+function parking(w: World, b: Batch) {
+  const { back, deck, lip, d, half } = garage
+  const x = (lip + back) / 2,
+    len = lip - back
+  const box = b.box.bind(b)
+  // Two-lane sunken approach. Keep a small overlap under the asphalt cut.
+  const grade = 0.163,
+    slope = Math.atan(grade)
+  const strip = (
+    color: number,
+    u: number,
+    h: number,
+    v: number,
+    l: number,
+    t: number,
+    width: number,
+  ) => {
+    box(color, u, (u - lip) * grade + h, v, l / Math.cos(slope), t, width, 0, 0, 0, slope)
+  }
+  w.box(...west(x, d), len + 0.16, half * 2 + 0.58, gateYaw)
+  strip(0x4f5052, x, -0.085, d, len + 0.38, 0.17, 6.23)
+  strip(0xe6e6dc, x, 0.012, d, len, 0.015, 0.139)
+  for (const sign of [-1, 1]) {
+    const v = d + sign * (half + 0.129)
+    box(concrete, x, -1.933, v, len, 5.36, 0.325)
+    box(0x656364, x, 0.205, v, len, 0.44, 0.346)
+    box(0xc35e63, x, 0.471, v, len, 0.139, 0.352)
+    box(cream, x, 0.79, v, len + 0.024, 0.116, 0.368)
+    for (let u = back + 0.23; u < lip; u += 1.737) box(0x8a8a81, u, 0.655, v, 0.014, 0.236, 0.336)
+    // Inside stripe and amber wheel kerbs follow the actual descent.
+    strip(0x888687, x, -0.128, d + sign * 3.009, len, 1.19, 0.058)
+    strip(0xce4e59, x, 0.49, d + sign * 2.988, len, 0.17, 0.04)
+    strip(0xde9527, x, 0.065, d + sign * 2.883, len, 0.133, 0.214)
+    strip(0xd4d2c3, x, 0.014, d + sign * 2.58, len, 0.022, 0.109)
+    for (let u = back + 0.66; u < lip; u += 2.31) {
+      box(0x7b7973, u, 0.859, v, 0.268, 0.032, 0.214)
+      box(0xffae4c, u, 0.934, v, 0.049, 0.133, 0.149, light)
+    }
+    // Concrete deck, portal ribs and recessed light strips.
+    for (let i = 0; i < 8; i++) {
+      const u = deck - 0.7 - i * 1.256
+      box(0x393733, u, -0.04, d + sign * 2.688, 0.879, 0.095, 0.111)
+      box(0xffdaa1, u, -0.097, d + sign * 2.688, 0.83, 0.06, 0.072, light)
+      box(0x484647, u - 0.534, -0.051, d + sign * 1.46, 0.155, 0.15, 2.94)
+    }
+    for (let i = 0; i < 5; i++)
+      strip(0xc9c6b7, lip - i * 0.23 - 0.49, 0.015, d + sign * 1.44, 0.107, 0.019, 1.8)
+  }
+  // Low-level side lights lead the eye into the tunnel, below the lintel.
+  for (let i = 0; i < 8; i++) {
+    const u = deck - 0.67 - i * 1.29
+    const h = (u - lip) * grade + 1.63
+    for (const side of [-1, 1]) {
+      box(0x4c4e51, u, h, d + side * 2.927, 1.215, 0.191, 0.11)
+      box(0xffe7b1, u, h, d + side * 2.854, 1.082, 0.091, 0.063, light)
+      box(0x79796d, u, h - 0.18, d + side * 2.946, 1.244, 0.13, 0.049)
+    }
+  }
+  box(0x12171d, back, -2, d, 0.19, 5.58, 6.44)
+  box(0x3c3934, (deck + back) * 0.5, 0.315, d, deck - back, 0.46, 6.29)
+  box(concrete, (deck + back) * 0.5, 0.724, d, deck - back + 0.16, 0.365, 6.57)
+  box(cream, deck, -0.002 + 0.37, d, 0.3, 0.896, 6.41)
+  box(0x232933, deck + 0.159, 0.023, d, 0.024, 0.1, 6.12)
+  for (const v of [-2.95, 2.95]) {
+    box(0x68685f, deck - 0.39, 1.49, d + v, 0.121, 1.65, 0.158, metal)
+    box(0x324365, lip - 1.3, 1.74, d + v, 0.137, 3.498, 0.128, metal)
+    box(steel, lip - 1.3, 0.641, d + v, 0.171, 1.28, 0.17, metal)
+  }
+  // The fascia reads from the incoming (+u) end of the ramp.
+  box(0x153773, deck - 0.122, 1.62, d, 0.441, 1.45, 6.22)
+  b.sign(board.garage, deck + 0.103, 1.62, d, 6.19, 1.425, pi / 2)
+  box(0x1e3876, lip - 1.28, 3.246, d, 0.21, 0.691, 6.486)
+  b.sign(board.gate, lip - 1.168, 3.25, d, 6.48, 0.679, pi / 2)
+  box(0xecc63e, lip - 1.259, 2.639, d + 1.49, 0.115, 0.386, 2.96)
+  b.sign(board.height, lip - 1.194, 2.64, d + 1.49, 2.952, 0.374, pi / 2)
+  for (const z of [0.31, 2.57])
+    b.rod(ink, [lip - 1.28, 2.742, d + z], [lip - 1.28, 3, d + z], 0.023)
+  box(0x636660, lip - 0.08, 0.001, d, 0.31, 0.061, 6.05)
+  for (let i = -36; i <= 36; i++)
+    box(0x303235, lip - 0.08, 0.032, d + i * 0.081, 0.247, 0.012, 0.034)
+  // Flared honeycomb ventilation clusters: each cell has its own hexagonal
+  // barrel, rolled rim, dark recessed grille and parallel blades.
+  const tilt = 0.77,
+    rot = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), -tilt)
+  const tube = new T.CylinderGeometry(0.739, 0.614, 2.48, 6)
+  const rim = new T.CylinderGeometry(0.761, 0.746, 0.095, 6)
+  const cell = new T.CylinderGeometry(0.68, 0.68, 0.014, 6)
+  for (let j = 0; j < 2; j++) {
+    const center = deck - 2.56 - j * 4.13
+    box(0x767872, center - 0.763, 1.013, d, 3.44, 0.336, 5.048)
+    box(cream, center - 0.92, 1.244, d, 3.16, 0.33, 4.834)
+    for (let k = -1; k < 6; k++) {
+      const a = (k * pi) / 3,
+        off = k < 0 ? 0 : 1.332
+      const pos = (len: number, delta = 0): V => [
+        center + Math.sin(tilt) * len + Math.cos(tilt) * (off * Math.cos(a) + delta),
+        2.014 + Math.cos(tilt) * len - Math.sin(tilt) * (off * Math.cos(a) + delta),
+        d + off * Math.sin(a),
+      ]
+      b.add(tube, k % 2 ? cream : 0xd6d3c3, pos(0), [1, 1, 1], 0, rot)
+      b.add(rim, 0xe6e2d8, pos(1.23), [1, 1, 1], 0, rot)
+      b.add(cell, 0x23272a, pos(1.287), [1, 1, 1], 0, rot)
+      for (let h = -4; h <= 4; h++)
+        box(
+          0x444849,
+          ...pos(1.301, h * 0.115),
+          0.047,
+          0.025,
+          1.268 - Math.abs(h) * 0.117,
+          0,
+          0,
+          0,
+          -tilt,
+        )
+    }
+  }
+}
+
+function shelter(w: World, b: Batch, glass: Batch, x: number, z: number) {
+  const box = b.box.bind(b),
+    paint = bronze
+  const half = 4.68
+  const width = half * 2
+  const side = z - 1.06
+  const seat = x - 1.436
+  const frame = (dx: number, d: number) => {
+    const u = x + dx
+    w.disc(...west(u, d), 0.107)
+    box(paint, u, 1.397, d, 0.116, 2.812, 0.14)
+    box(dark, u, 0.154, d, 0.19, 0.308, 0.211, metal)
+    box(steel, u, 0.339, d, 0.13, 0.038, 0.156)
+    box(paint, u, 2.705, z, 0.097, 0.124, 2.77)
+    b.rod(paint, [u, 2.177, d], [u, 2.696, d + (d > z ? -1 : 1) * 0.684], 0.043)
+  }
+  for (const du of [-half + 0.23, 0.01, half - 0.23]) frame(du, side)
+
+  for (const du of [-half + 0.23, 0.01, half - 0.23]) frame(du, z + 1.06)
+  // Laminated, barrel-vaulted bronze glass. Curved ribs share the panel edges.
+  const roof = (v: number) => 2.798 + 0.329 * (1 - (v / 1.53) ** 2)
+  for (let i = 0; i < 10; i++) {
+    const v = (i - 5) * 0.306,
+      end = v + 0.306,
+      h = roof(v),
+      r = roof(end)
+    glass.box(
+      0x735149,
+      x,
+      (h + r) * 0.5,
+      z + v + 0.153,
+      width,
+      0.041,
+      Math.hypot(0.306, h - r) + 0.005,
+      0,
+      0,
+      Math.atan2(h - r, 0.306),
+    )
+    for (let j = -4; j <= 4; j++) {
+      const u = x + ((half - 0.029) * j) / 4
+      b.rod(bronze, [u, h + 0.012, z + v], [u, r + 0.012, z + end], j % 4 ? 0.026 : 0.055)
+    }
+  }
+  for (let j = -3; j < 1; j++) {
+    const u = x + (j - 0.5) * 1.096
+    glass.box(0x9caba9, u, 1.534, side, 1.069, 2.197, 0.027)
+    box(bronze, u - 0.543, 1.518, side, 0.041, 2.211, 0.041)
+    for (const y of [0.444, 1.102, 1.19, 2.607])
+      box(y > 1 && y < 2 ? cream : bronze, u, y, side, 1.097, 0.033, 0.04)
+  }
+  w.box(...west(x - 2.19, side), 4.4, 0.072, gateYaw)
+  for (const s of [-1, 1]) {
+    box(paint, x, 2.794, z + 1.492 * s, width + 0.06, 0.19, 0.138)
+    box(steel, x, 2.891, z + 1.49 * s, width + 0.11, 0.037, 0.174, metal)
+    box(0x373133, x + s * 2.241, 2.66, z, 2.023, 0.093, 0.227)
+    box(0xffedc9, x + s * 2.241, 2.595, z, 1.951, 0.054, 0.184, light)
+  }
+  // Oiled wood seat, separate curved arms, steel feet, anti-slip trim.
+  for (let i = 0; i < 6; i++) {
+    box(i % 2 ? 0x7d5139 : 0x65402e, seat, 0.458, z - 0.619 + i * 0.092, 2.691, 0.074, 0.08)
+    if (i < 4)
+      box(
+        0x754831,
+        seat,
+        0.653 + i * 0.096,
+        z - 0.679 - i * 0.017,
+        2.691,
+        0.083,
+        0.047,
+        0,
+        0,
+        -0.171,
+      )
+  }
+  for (const dx of [-1.291, -0.441, 0.441, 1.291]) {
+    const u = seat + dx
+    box(dark, u, 0.241, z - 0.391, 0.074, 0.472, 0.089, metal)
+    box(steel, u, 0.061, z - 0.391, 0.126, 0.122, 0.477, metal)
+    b.rod(dark, [u, 0.423, z - 0.128], [u, 0.676, z - 0.178], 0.029)
+    b.rod(dark, [u, 0.676, z - 0.178], [u, 0.681, z - 0.648], 0.029)
+    b.rod(dark, [u, 0.423, z - 0.65], [u, 0.997, z - 0.731], 0.034)
+  }
+  w.box(...west(seat, z - 0.409), 2.72, 0.739, gateYaw)
+  const info = x + half - 1
+  box(paint, info, 1.571, side, 0.852, 1.59, 0.115)
+  b.sign(board.info, info, 1.571, side - 0.062, 0.797, 1.532, pi)
+  b.sign(board.fare, info, 1.571, side + 0.062, 0.797, 1.532)
+  box(paint, info, 2.522, side, 0.049, 0.353, 0.091)
+  w.box(...west(info, side), 0.87, 0.123, gateYaw)
+  for (const s of [-1, 1]) {
+    box(dark, x, 2.417, z + s * 1.306, 2.713, 0.526, 0.117)
+    b.sign(s > 0 ? board.stand : board.pickup, x, 2.417, z + s * 1.37, 2.661, 0.491, s > 0 ? 0 : pi)
+  }
+}
+function ridge(w: World, b: Batch) {
+  // Wedge-shaped flower bed at the head of the line, following the bend.
+  const pts: [number, number][] = [
+    [23.08, 25.04],
+    [30.85, 28.92],
+    [29.86, 25.37],
+  ]
+  w.polygon(pts.map(([u, v]) => west(u, v)))
+  let seed = 401
+  function rand() {
+    seed = (seed * 16807) % 2147483647
+    return seed / 2147483647
+  }
+  for (let i = 0; i < 3; i++) {
+    const [u, d] = pts[i],
+      [x, z] = pts[(i + 1) % 3],
+      yaw = Math.atan2(d - z, x - u),
+      l = Math.hypot(x - u, d - z)
+    for (let j = 0; j < 3; j++)
+      b.box(
+        j === 2 ? 0xe1d5b8 : 0x926854,
+        (u + x) / 2,
+        0.065 + 0.122 * j,
+        (d + z) / 2,
+        l,
+        0.113,
+        j === 2 ? 0.167 : 0.126,
+        0,
+        yaw,
+      )
+    for (let j = 0; j < l / 0.39; j++) {
+      const f = ((j + 0.5) * 0.39) / l
+      b.box(0x534539, u + (x - u) * f, 0.124, d + (z - d) * f, 0.014, 0.235, 0.132, 0, yaw)
+    }
+  }
+  for (let i = 0; i < (w.mobile ? 145 : 258); i++) {
+    const a = rand(),
+      f = rand() * (1 - a),
+      g = 1 - a - f
+    const u = pts[0][0] * a + pts[1][0] * f + pts[2][0] * g,
+      d = pts[0][1] * a + pts[1][1] * f + pts[2][1] * g
+    const h = 0.42 + rand() * 0.192 + 0.11 * (1 - f)
+    b.oval(
+      [0x435b2c, 0x7c8c39, 0x364c2e, 0x6b8333][i % 4],
+      u,
+      h - 0.139,
+      d,
+      0.21,
+      0.196,
+      0.189,
+      rand(),
+      rand(),
+    )
+    if (i % 3 === 1) b.oval(i % 5 ? 0xffefcd : 0xe9aa54, u, h + 0.056, d, 0.076, 0.046, 0.065)
+  }
+}
+
+function lantern(w: World, b: Batch, u: number, d: number) {
+  w.box(...west(u, d), 1.065, 1.065, gateYaw)
+  b.box(0xd0b99d, u, 0.261, d, 1.02, 0.522, 1.02)
+  for (let i = 0; i < 5; i++)
+    b.box(i % 2 ? 0xa2634a : 0xb07259, u, 0.053 + i * 0.103, d, 1.041, 0.094, 1.041)
+  b.box(0xcea586, u, 0.531, d, 1.084, 0.06, 1.084)
+  b.pot(bronze, u, 0.774, d, 0.343, 0.458, 0.427, 0, 12)
+  b.pot(bronze, u, 3.48, d, 0.132, 5, 0.602, metal, 12)
+  for (const h of [1.107, 1.336, 4.811, 5.723, 5.961]) b.pot(dark, u, h, d, 0.163, 0.077, 1, metal)
+  b.pot(gold, u, 6.367, d, 0.139, 0.692, 1.83, light, 6)
+  for (let i = 0; i < 6; i++) {
+    const a = (i * pi) / 3
+    b.rod(
+      bronze,
+      [u + 0.14 * Math.cos(a), 6, d + 0.14 * Math.sin(a)],
+      [u + 0.26 * Math.cos(a), 6.714, d + 0.26 * Math.sin(a)],
+      0.017,
+    )
+  }
+  b.pot(bronze, u, 6.854, d, 0.356, 0.292, 0.12, metal, 6)
+  b.pot(bronze, u, 7.082, d, 0.053, 0.193, 0.29)
+}
+
+// The splitter is a concrete kerb, not a second passenger platform. Use
+// the same bent outline for the cap, collision, overview and street paint.
+function divider(w: World, b: Batch) {
+  w.polygon(median.map(([u, d]) => west(u, d)))
+  const outline = new T.Shape(median.map(([u, d]) => new T.Vector2(u, -d)))
+  const base = new T.ExtrudeGeometry(outline, { depth: 0.147, bevelEnabled: false })
+  // ExtrudeGeometry generates metre-valued UVs. Sample only the neutral
+  // swatch, never the surrounding taxi lettering and black canvas margin.
+  base.getAttribute('uv').array.fill(0.5)
+  base.rotateX(-pi / 2)
+  b.add(base, 0xb9b6aa, [0, 0, 0], [1, 1, 1], 0)
+  base.dispose()
+  for (const [j, [u, d]] of median.entries()) {
+    const [v, e] = median[(j + 1) % median.length]
+    const len = Math.hypot(v - u, e - d),
+      yaw = Math.atan2(d - e, v - u)
+    const n = Math.ceil(len / 0.882)
+    for (let k = 0; k < n; k++) {
+      const a = (k + 0.5) / n
+      b.box(
+        k % 2 ? 0xc2bdb1 : 0xaaa89d,
+        u + (v - u) * a,
+        0.089,
+        d + (e - d) * a,
+        len / n - 0.012,
+        0.178,
+        0.163,
+        0,
+        yaw,
+      )
+    }
+  }
+  // The blue P and red arrow face drivers entering from the signal.
+  const u = 27.77,
+    d = 34.21,
+    angle = pi / 2 - 0.676
+  b.box(0xb1aba1, u, 0.246, d, 0.713, 0.193, 0.66, 0, angle)
+  b.pot(steel, u, 0.582, d, 0.063, 0.651, 1, metal)
+  b.pot(0x7f8582, u, 0.447, d, 0.101, 0.386, 1, metal)
+  b.box(steel, u, 1.624, d, 1.01, 1.593, 0.091, metal, angle)
+  b.sign(
+    board.parking,
+    u + 0.052 * Math.sin(angle),
+    1.624,
+    d + 0.052 * Math.cos(angle),
+    0.974,
+    1.548,
+    angle,
+  )
+  for (const y of [1.118, 1.9])
+    b.box(
+      0x767a7a,
+      u - 0.085 * Math.sin(angle),
+      y,
+      d - 0.085 * Math.cos(angle),
+      0.886,
+      0.088,
+      0.102,
+      metal,
+      angle,
+    )
+  // Service cabinet visible behind the P sign in the station approach view.
+  const cabinetAngle = pi / 2 - 0.445
+  b.box(0x7c7167, 22.35, 0.233, 31.367, 1.292, 0.144, 0.654, 0, cabinetAngle)
+  b.box(0xe5e2d8, 22.35, 1.119, 31.367, 1.13, 1.664, 0.545, 0, cabinetAngle)
+  b.box(steel, 22.35, 1.963, 31.367, 1.189, 0.088, 0.59, metal, cabinetAngle)
+  for (let j = 0; j < 7; j++)
+    b.box(0x95989a, 22.603, 1.33 + 0.055 * j, 31.49, 0.716, 0.019, 0.023, metal, cabinetAngle)
+  // Small guide at the ramp end and breakaway reflectors.
+  b.box(0x555d61, 13.19, 0.815, 30.41, 1.336, 1.303, 0.148, metal, 0.679)
+  b.sign(board.parkingInfo, 13.243, 0.815, 30.474, 1.291, 1.266, 0.679)
+  for (const [x, z] of [
+    [24.41, 32.49],
+    [21.39, 30.781],
+    [16.04, 30.343],
+  ]) {
+    b.pot(steel, x, 0.505, z, 0.073, 0.721, 1, metal)
+    for (const y of [0.648, 0.791]) b.pot(0xf5ce58, x, y, z, 0.079, 0.079)
+  }
+}
+
+export function rotary(w: World, mat: T.Material) {
+  const b = new Batch(0, w.mobile),
+    g = new Batch(0, w.mobile)
+  parking(w, b)
+  divider(w, b)
+  for (const { u, d } of bays) shelter(w, b, g, u, d)
+  ridge(w, b)
+  lantern(w, b, 40.3, 20)
+  lantern(w, b, 35.94, 28.3)
+  lantern(w, b, -14.6, 24.149)
+  // Thin protective kerbs with dropped edges at all crossings.
+  for (const [u, d, x, z] of [
+    [-18, 25.66, -14, 25.61],
+    [-14, 25.61, -12, 26.1],
+    [-12, 26.1, -1, 26.1],
+    [-1, 26.1, 1, 25.42],
+    [1, 25.42, 19.72, 25.09],
+    [19.72, 25.09, 22, 25.44],
+    [22, 25.44, 31.24, 30.12],
+    [31.24, 30.12, 34.1, 31.57],
+    [39.78, 31.44, 42.23, 30.29],
+    [42.23, 30.29, 43.21, 28.66],
+    [43.21, 28.66, 44.06, 26.5],
+    [45.29, 20.89, 45.34, 16.71],
+    [45.34, 16.71, 47.64, 13.8],
+    [47.64, 13.8, 50.41, 10.97],
+    [50.41, 10.97, 53.27, 8.44],
+    [53.27, 8.44, 59.27, 3.37],
+  ]) {
+    const n = Math.ceil(Math.hypot(x - u, z - d))
+    for (let j = 0; j < n; j++)
+      b.box(
+        j % 2 ? 0xccc4b6 : 0xbfb7aa,
+        u + ((x - u) * (j + 0.5)) / n,
+        0.057,
+        d + ((z - d) * (j + 0.5)) / n,
+        Math.hypot(x - u, z - d) / n - 0.017,
+        0.114,
+        0.223,
+        0,
+        Math.atan2(d - z, x - u),
+      )
+  }
+  for (const [u, z] of [
+    [16.63, 24.82],
+    [32.16, 29.97],
+    [43.59, 26.63],
+    [45.12, 20.84],
+    [50.17, 30.01],
+  ]) {
+    w.disc(...west(u, z), 0.088)
+    b.pot(dark, u, 0.384, z, 0.086, 0.768, 0.91, metal)
+    b.pot(steel, u, 0.764, z, 0.091, 0.084, 0.914, metal)
+    for (const h of [0.584, 0.678]) b.pot(0xf2d380, u, h, z, 0.087, 0.041)
+  }
+  // Narrow numbered taxi flag visible from the station stairs.
+  for (const [u, d] of [[9.612, 25.31]]) {
+    w.box(...west(u, d), u < 12 ? 0.65 : 0.482, u < 12 ? 0.44 : 0.254, gateYaw)
+    b.box(bronze, u, 1.616, d, 0.45, 3.21, 0.232)
+    b.box(steel, u, 0.154, d, 0.514, 0.308, 0.299, metal)
+    b.box(ink, u, 2.989, d, 0.796, 0.932, 0.231)
+    if (u < 12) {
+      b.box(cream, u + 0.272, 1.49, d, 0.105, 1.908, 0.431)
+      b.sign(board.vertical, u + 0.328, 1.489, d, 0.415, 1.895, pi / 2)
+    }
+    for (const sign of [-1, 1]) {
+      b.sign(board.vertical, u, 1.47, d + sign * 0.119, 0.389, 1.912, sign > 0 ? 0 : pi)
+      b.sign(board.blue, u, 2.989, d + sign * 0.122, 0.764, 0.889, sign > 0 ? 0 : pi)
+    }
+  }
+  for (const [u, z] of [[9.69, 24.249]]) {
+    w.box(...west(u, z), 0.48, 0.526, gateYaw)
+    b.box(0x8a654c, u, 0.42, z, 0.437, 0.843, 0.45)
+    b.box(steel, u, 0.842, z, 0.519, 0.05, 0.496, metal)
+    b.box(ink, u, 0.724, z - 0.228, 0.27, 0.112, 0.018)
+  }
+  const opaque = b.mesh(mat)
+  opaque.castShadow = true
+  const glass = g.mesh(
+    new T.MeshPhongMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.56,
+      depthWrite: false,
+      specular: 0xb5b4a2,
+      shininess: 25,
+    }),
+  )
+  for (const mesh of [opaque, glass]) {
+    mesh.name = 'station/rotary' + (mesh === opaque ? '' : '/glass')
+    mesh.position.set(115.08, 0.19, -107.31)
+    mesh.rotation.y = gateYaw
+    w.scene.add(mesh)
+  }
+}

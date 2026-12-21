@@ -1,0 +1,174 @@
+import { booth } from './square.ts'
+import { exits, stationOffset } from './west'
+import { trading } from './timetable.ts'
+import * as T from 'three'
+import type { World } from './world'
+import type { Weather } from './calendar'
+export type { Weather }
+const skies = {
+  morning: [0xe9c99e, 0x619bcb, 0xffedd0, 0xffcf91, 1.51, 1.84, 0.0058, 0.81, 0, 0],
+  day: [0xcddff5, 0x3280d4, 0xe4f1ff, 0xfff2db, 2.05, 2.45, 0.0049, 1, 0, 0],
+  dusk: [0xa5b4e9, 0x144eb8, 0xabbbe5, 0xffcca2, 1.21, 0.46, 0.006, 0.13, 1, 0],
+  night: [0x342f3b, 0x080e1a, 0x9b8da7, 0xb7d5ff, 0.52, 0.155, 0.006, 0, 1, 0],
+  rain: [0x293044, 0x0b1425, 0x9b8da7, 0xb7d5ff, 0.43, 0.155, 0.011, 0, 1, 1],
+}
+export function atmosphere(w: World, renderer: T.WebGLRenderer, camera: T.PerspectiveCamera) {
+  const sky = new T.HemisphereLight(0xe9f3ff, 0xffeed7, 2.16)
+  const sun = new T.DirectionalLight(0xfff3d8, 2.18)
+  sun.position.set(-25, 75, -29)
+  sun.castShadow = true
+  Object.assign(sun.shadow.camera, {
+    left: -46,
+    right: 46,
+    top: 46,
+    bottom: -46,
+    near: 0.3,
+    far: 170,
+  })
+  sun.shadow.camera.updateProjectionMatrix()
+  sun.shadow.mapSize.setScalar(w.mobile ? 1024 : 2048)
+  sun.shadow.bias = -0.00016
+  sun.shadow.normalBias = 0.05
+  sun.shadow.radius = 2.4
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.autoUpdate = false
+  renderer.shadowMap.type = T.PCFShadowMap
+  const fog = new T.FogExp2(0xe4eef8, 0.0055)
+  w.scene.fog = fog
+  const u = {
+    zenith: { value: new T.Color() },
+    horizon: { value: fog.color },
+    cloud: { value: 0 },
+    sunRay: { value: sun.position.clone().normalize() },
+  }
+  const skybox = new T.Mesh(
+    new T.SphereGeometry(440, 32, 16),
+    new T.ShaderMaterial({
+      side: T.BackSide,
+      depthWrite: false,
+      uniforms: u,
+      vertexShader: `varying vec3 dir;
+ void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: `varying vec3 dir;uniform vec3 zenith,horizon,sunRay;uniform float cloud;
+ float h(vec2 p){vec3 v=fract(p.xyx*vec3(.1031,.1030,.0973));v+=dot(v,v.yxz+33.33);return fract((v.x+v.y)*v.z);}
+ float n(vec2 p){vec2 q=floor(p);vec2 f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(q),h(q+vec2(1,0)),f.x),mix(h(q+vec2(0,1)),h(q+1.),f.x),f.y);}
+ void main(){vec3 v=normalize(dir);float d=clamp(v.y,0.,1.);float k=pow(d,.6);
+ vec3 c=mix(horizon,zenith,smoothstep(.0,1.,k*1.33));
+ vec2 p=v.xz/(.19+d)*vec2(2.8,3.9)+5.;float f=0.;
+ for(int i=0;i<5;i++){f+=n(p)*pow(.52,float(i+1));p=p*2.12+14.66;}
+ float a=clamp(dot(v,sunRay),0.,1.);
+ c+=vec3(1.,.88,.62)*cloud*(pow(a,12.)*.48+pow(a,200.)*1.6);
+ c=mix(c,vec3(.98,.96,.93)*cloud+.024,smoothstep(.54,.84,f)*smoothstep(.0,.26,d)*.7);
+ gl_FragColor=vec4(c,1.);
+ #include <colorspace_fragment>
+ }`,
+    }),
+  )
+  skybox.renderOrder = -10
+  w.scene.add(sun, sun.target, sky, skybox)
+  const lights = [
+    [-9.5, 5, 13],
+    [0, 2, 0],
+    [18, 3.2, 2],
+    [-37, 4, -10],
+  ].map(([x, y, z], i) => {
+    const p = new T.PointLight(i === 1 ? 0x85dfff : 0xffc182, 0, i === 1 ? 12 : 19, 2)
+    p.position.set(x, y, z)
+    w.scene.add(p)
+    return p
+  })
+  w.tick(() => {
+    lights[1].intensity = 45 * w.flow * w.illumination
+    lights[2].intensity = w.business.light('cafe') * 60 * w.illumination
+  })
+  const g = new T.BufferGeometry(),
+    v = new Float32Array((w.mobile ? 760 : 1850) * 6)
+  let seed = 917
+  const rng = () => (seed = Math.imul(seed, 16807) >>> 0) / 4294967296
+  for (let i = 0; i < v.length; i += 6) {
+    const x = (rng() - 0.5) * 33,
+      y = rng() * 18,
+      z = (rng() - 0.5) * 33,
+      d = 0.1 + 0.28 * rng()
+    v.set([x, y, z, x - 0.034, y + d, z], i)
+  }
+  g.setAttribute('position', new T.BufferAttribute(v, 3))
+  const drops = new T.LineSegments(
+    g,
+    new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: { time: { value: 0 }, strength: { value: 0 } },
+      vertexShader: `uniform float time,strength;varying float fade;
+ void main(){vec3 p=position;p.y=mod(p.y-time*11.,18.)-1.;p.x+=1.1*sin(time*.91);
+ vec4 world=modelMatrix*vec4(p,1.);
+ vec2 q=world.xz-vec2(-41.88,-11.97);
+ vec2 local=vec2(dot(q,vec2(-.3735,.9276)),dot(q,vec2(-.9276,-.3735)));
+ float r=length(world.xz);
+ float a=atan(world.z,world.x);
+ vec2 sf=world.xz-vec2(115.08,-107.31);
+ float u=dot(sf,vec2(-.3869,.9221)),v=dot(sf,vec2(-.9221,-.3869));
+ bool dry=(world.y<3.35&&((abs(u-5.9)<4.68&&abs(v-23.977)<1.52)||
+   ${exits.map(([u, d]) => '(abs(u-(' + (u + stationOffset).toFixed(3) + '))<4.21&&abs(v-' + d + ')<1.82)').join('||')}))||
+   (world.y<4.5&&abs(u-${booth.u + stationOffset})<1.66&&abs(v-${(exits[1][1] - 0.3).toFixed(3)})<2.38)||
+   (u> -5.68&&u<41.42&&v<2.2&&v> -41.&&world.y<4.1)||(min(local.x,local.y)>0.&&max(local.x,local.y)<41.5)||
+   (r>18.74&&r<25.2&&a>-.251&&a<.515&&world.y<4.51)||
+   (world.y<2.7&&min(distance(world.xz,vec2(13.84,4.37)),distance(world.xz,vec2(14.5,-.67)))<1.33)||
+   (world.y<3.25&&abs(world.z+39.2)<.89&&min(min(abs(world.x+5.),abs(world.x+22.)),abs(world.x+37.))<5.);
+ vec4 pos=modelViewMatrix*vec4(p,1.);
+ fade=dry?0.:strength*.28*smoothstep(.0,.5,p.y)*smoothstep(.35,3.,-pos.z)*(1.-smoothstep(4.,17.,-pos.z));gl_Position=projectionMatrix*pos;}`,
+      fragmentShader: `varying float fade;void main(){gl_FragColor=vec4(.72,.84,1.,fade);}`,
+    }),
+  )
+  drops.frustumCulled = false
+  w.scene.add(drops)
+  w.tick((t) => {
+    // The expanded station lies outside the old sky sphere's far plane.
+    skybox.position.copy(camera.position)
+    const target = sun.target.position
+    if (Math.hypot(w.walker.x - target.x, w.walker.z - target.z) > 33) {
+      sun.position.sub(target)
+      target.set(Math.round(w.walker.x / 24) * 24, 0, Math.round(w.walker.z / 24) * 24)
+      sun.position.add(target)
+      renderer.shadowMap.needsUpdate = true
+    }
+    drops.position.set(camera.position.x, 0, camera.position.z)
+    drops.material.uniforms.time.value = t
+  })
+  const temp = new T.Color()
+  let last = ''
+  return (mode: Weather, next: Weather = mode, blend = 0) => {
+    const a = skies[mode],
+      b = skies[next]
+    const value = (i: number) => a[i] + (b[i] - a[i]) * blend
+    const color = (c: T.Color, i: number) => c.setHex(a[i]).lerp(temp.setHex(b[i]), blend)
+    const night = value(8),
+      rain = value(9)
+    color(fog.color, 0)
+    color(u.zenith.value, 1)
+    color(sky.groundColor, 2)
+    color(sun.color, 3)
+    sky.color.setHex(0xe4f1ff).lerp(temp.setHex(0x9bbce4), night)
+    sky.intensity = value(4)
+    sun.intensity = value(5)
+    fog.density = value(6)
+    u.cloud.value = value(7)
+    // Morning sun enters across the eastern street. Re-bake static shadows
+    // at a change of daylight direction, never on every frame of a transition.
+    const state = blend < 0.5 ? mode : next
+    if (state !== last) {
+      const morning = state === 'morning'
+      sun.position.set(morning ? 52 : -25, morning ? 48 : 75, morning ? 24 : -29)
+      u.sunRay.value.copy(sun.position).normalize()
+      sun.position.add(sun.target.position)
+      w.set(skies[state][8] === 1, state === 'rain')
+      renderer.shadowMap.needsUpdate = true
+      last = state
+    }
+    lights.forEach((p, i) => (p.intensity = night * [80, 45, 60, 64][i]))
+    drops.visible = rain > 0.002
+    drops.material.uniforms.strength.value = rain
+    w.illumination = night
+    w.wetness = rain
+  }
+}
