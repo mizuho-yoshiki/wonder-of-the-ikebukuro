@@ -6,7 +6,10 @@ import type { Point } from './bounds'
 // Sidewalk centre lines shared by the diffuse map, relief and route checks.
 // Branches terminate short of the kerb. Coordinates in local metres.
 const junction: Point = [26.8, parkZ]
-const south: Point = [23.1, 28.56]
+// The southern strip passes between the kerb and the arced row of posts.
+// Turn squarely towards the café, then branch to the zebra (Toshima 019).
+const south: Point = [23.76, 29.06]
+const cafeJunction: Point = [23.66, 24.06]
 export const tactile: Point[][] = [
   [
     [-31, -34.35],
@@ -22,10 +25,10 @@ export const tactile: Point[][] = [
     [28.98, -10],
     [28.98, 11],
     [28.42, 15],
-    [25.62, 24.5],
+    cafeJunction,
     south,
-    [11, 28.56],
-    [6, 29.24],
+    [11, 29.32],
+    [6, 29.4],
     [-6, 29.58],
     [-31, 29.85],
   ],
@@ -34,10 +37,7 @@ export const tactile: Point[][] = [
     [16, -39.31],
   ],
   [junction, parkCrossing[0]],
-  [
-    [25.62, 24.5],
-    [27.89, 24.83],
-  ],
+  [cafeJunction, [27.89, 24.83]],
   [...stationWalk.slice(2, 6), [39.92, -79.57], stationWalk[6]],
   [...stationWalk.slice(7, 10), [70.29, -70.42]],
   [[76.62, -76.39], ...stationWalk.slice(12)],
@@ -97,12 +97,17 @@ export function* relief() {
   }
 }
 export const accessCovers: Point[] = [
-  [13, 27.75],
+  // The diagonal row between the seats and monument in the high view.
+  [10.72, 17.74],
+  [12.27, 19.64],
+  [13.82, 21.54],
+  [15.37, 23.44],
+  [16.92, 25.34],
   [26, -18],
   [-12, -33.3],
   [-35, 20],
   [28.14, 4.8],
-  [15, 17],
+  [15.08, 16.75],
   [-27, 6],
   [23.4, -15],
 ]

@@ -1,5 +1,14 @@
 import * as T from 'three'
 import type { World } from './world'
+import {
+  terraceYaw,
+  parasolX,
+  parasols,
+  shadeWidth,
+  counterX,
+  counters,
+  crates,
+} from './cafeDeck.ts'
 
 // Metres in a frame facing the counter. +Z is right from the fountain.
 // The café's frontage follows the site plan. Furniture and stock are illustrative.
@@ -15,7 +24,7 @@ const ink = 0x211e20,
   chrome = 0xb9b6b0,
   coffee = 0x3d1d0e,
   ember = 0xffd78d
-const localYaw = -0.13
+const localYaw = terraceYaw
 const grain = 1,
   steel = 2,
   luminous = 3
@@ -93,8 +102,75 @@ function labels() {
     c.fillRect(x + 32, 422, 448, 1)
     text(['HOT   /   ICED', 'JAPANESE BLEND', 'BAKED TODAY'][i], x + 32, 470, 24, 'left', '#e8c594')
   }
-  logo(105, 628, 73)
-  text('GLOBAL RING CAFÉ', 219, 680, 126, 'left', '#ffe7bc', '500')
+  // Northern end. Trace just the readable directions and pictograms.
+  // The notices in the window are unreadable in the exterior photos:
+  // reproduce their size and colour blocks without inventing instructions.
+  c.clearRect(0, 512, 860, 256)
+  c.save()
+  c.translate(36, 538)
+  c.fillStyle = c.strokeStyle = '#fff3d6'
+  c.lineWidth = 16
+  c.lineCap = 'round'
+  c.beginPath()
+  c.moveTo(12, 89)
+  c.lineTo(107, 20)
+  c.lineTo(202, 89)
+  c.moveTo(107, 20)
+  c.lineTo(107, 186)
+  c.stroke()
+  function circle(x: number, y: number, r: number) {
+    c.beginPath()
+    c.arc(x, y, r, 0, tau)
+    c.fill()
+  }
+  for (const x of [326, 476]) {
+    circle(x, 33, 21)
+    c.beginPath()
+    c.moveTo(x - 53, 115)
+    c.lineTo(x - 37, 67)
+    c.lineTo(x + 37, 67)
+    c.lineTo(x + 53, 115)
+    c.moveTo(x - 18, 125)
+    c.lineTo(x - 18, 188)
+    c.moveTo(x + 18, 125)
+    c.lineTo(x + 18, 188)
+    c.stroke()
+    c.beginPath()
+    c.moveTo(x - 23, 62)
+    c.lineTo(x + 23, 62)
+    const hem = x === 326 ? 25 : 49
+    c.lineTo(x + hem, 142)
+    c.lineTo(x - hem, 142)
+    c.fill()
+  }
+  circle(637, 28, 18)
+  c.beginPath()
+  c.arc(659, 129, 58, 0.4, 4.6)
+  c.stroke()
+  c.beginPath()
+  c.moveTo(639, 57)
+  c.lineTo(650, 105)
+  c.lineTo(721, 105)
+  c.lineTo(753, 166)
+  c.lineTo(780, 156)
+  c.moveTo(647, 77)
+  c.lineTo(710, 77)
+  c.stroke()
+  c.restore()
+  c.fillStyle = '#f8f4e9'
+  c.fillRect(860, 512, 224, 256)
+  c.fillStyle = '#dcd7ca'
+  c.fillRect(874, 560, 192, 110)
+  for (let i = 0; i < 4; i++) {
+    c.fillStyle = ['#9b7149', '#88602e', '#655e46', '#9f5928'][i]
+    c.beginPath()
+    c.arc(901 + 46 * i, 613, 19, 0, tau)
+    c.fill()
+    c.fillStyle = '#685242'
+    c.fillRect(879, 534 + i * 4, 149 + (i % 2) * 21, 2)
+    c.fillRect(879, 691 + i * 11, 175 - (i % 2) * 43, 4)
+  }
+  text('ORDER', 1307, 603, 65, 'center')
   c.fillStyle = '#f9e9ce'
   c.fillRect(0, 768, 512, 256)
   text('本日のおすすめ', 256, 842, 48, 'center', '#673e22', '600')
@@ -107,6 +183,33 @@ function labels() {
   logo(1113, 894, 54)
   text('TAKE  OUT', 1348, 890, 49, 'center')
   text('お持ち帰り', 1348, 951, 34, 'center')
+  c.save()
+  c.translate(1086, 640)
+  c.scale(0.866, 0.48)
+  c.translate(0, -768)
+  c.fillStyle = '#243849'
+  c.fillRect(0, 768, 512, 256)
+  c.strokeStyle = '#abbbbc'
+  c.lineWidth = 5
+  c.beginPath()
+  c.arc(303, 894, 84, 0, tau)
+  c.stroke()
+  c.beginPath()
+  c.moveTo(325, 793)
+  c.lineTo(143, 796)
+  c.lineTo(110, 955)
+  c.lineTo(424, 949)
+  c.lineTo(438, 860)
+  c.stroke()
+  c.fillStyle = '#dbc5a4'
+  c.fillRect(366, 862, 13, 48)
+  c.fillStyle = '#81997f'
+  c.fillRect(172, 845, 73, 46)
+  c.fillStyle = '#d66c49'
+  c.beginPath()
+  c.arc(368, 839, 7, 0, tau)
+  c.fill()
+  c.restore()
   const t = new T.CanvasTexture(image)
   t.colorSpace = T.SRGBColorSpace
   t.anisotropy = 4
@@ -129,7 +232,14 @@ export function furnishCafe(w: World) {
     m = new T.Matrix4(),
     nm = new T.Matrix3()
   const tint = new T.Color()
-  function put(geo: T.BufferGeometry, tone: number, at: V, size: V, kind = 0, rotation?: T.Quaternion) {
+  function put(
+    geo: T.BufferGeometry,
+    tone: number,
+    at: V,
+    size: V,
+    kind = 0,
+    rotation?: T.Quaternion,
+  ) {
     const first = pos.length / 3
     m.compose(v.set(...at), rotation || q.identity(), n.set(...size))
     nm.getNormalMatrix(m)
@@ -169,8 +279,8 @@ export function furnishCafe(w: World) {
     'position',
     new T.Float32BufferAttribute(
       [
-        0, -1, 0, -0.86, -0.23, 0, -0.66, 0.49, 0, 0, 1, 0.26, 0.66, 0.49, 0, 0.86, -0.23, 0, 0, -0.06,
-        0.38, 0, -0.06, -0.08,
+        0, -1, 0, -0.86, -0.23, 0, -0.66, 0.49, 0, 0, 1, 0.26, 0.66, 0.49, 0, 0.86, -0.23, 0, 0,
+        -0.06, 0.38, 0, -0.06, -0.08,
       ],
       3,
     ),
@@ -244,7 +354,7 @@ export function furnishCafe(w: World) {
       q.setFromUnitVectors(up, dir.normalize()),
     )
   }
-  const lit = new T.MeshBasicMaterial({ map: labels() })
+  const lit = new T.MeshBasicMaterial({ map: labels(), alphaTest: 0.36 })
   const glass = new T.MeshBasicMaterial({
     color: 0xbdd9ed,
     transparent: true,
@@ -253,13 +363,35 @@ export function furnishCafe(w: World) {
     side: T.DoubleSide,
   })
   glass.forceSinglePass = true
-  function label(id: number, x: number, y: number, z: number, width: number, height: number, angle = 0) {
+  const exteriorPrints = new Map([
+    [3, [0, 512, 860, 256]],
+    [7, [1086, 640, 444, 123]],
+    [8, [860, 512, 224, 256]],
+    [9, [1084, 512, 452, 126]],
+  ])
+  function label(
+    id: number,
+    x: number,
+    y: number,
+    z: number,
+    width: number,
+    height: number,
+    angle = 0,
+  ) {
     const g = new T.PlaneGeometry(width, height)
     const uv = g.getAttribute('uv')
-    const [u, v, s, t] =
-      id === 3 ? [0, 512, 1536, 245] : [(id % 4) * 512, id < 3 ? 0 : 768, 512, id < 3 ? 512 : 256]
+    const [u, v, s, t] = exteriorPrints.get(id) ?? [
+      (id % 4) * 512,
+      id < 3 ? 0 : 768,
+      512,
+      id < 3 ? 512 : 256,
+    ]
     for (let i = 0; i < uv.count; i++)
-      uv.setXY(i, (u + 4 + uv.getX(i) * (s - 8)) / 1536, 1 - (v + 4 + (1 - uv.getY(i)) * (t - 8)) / 1024)
+      uv.setXY(
+        i,
+        (u + 4 + uv.getX(i) * (s - 8)) / 1536,
+        1 - (v + 4 + (1 - uv.getY(i)) * (t - 8)) / 1024,
+      )
     const plane = new T.Mesh(g, lit)
     plane.position.set(x, y, z)
     plane.rotation.y = -PI / 2 + angle
@@ -321,6 +453,50 @@ export function furnishCafe(w: World) {
     disc(ember, x, y, z, 0.194, 0.016, luminous)
     ball(cream, x, y - 0.018, z, 0.064, 0.073, 0.064, luminous)
   }
+  // Two rows of illuminated cubbies behind the folded glass. The alternating
+  // dark circular outlets are conspicuous even across the fountain at dusk.
+  for (let i = -8; i <= 8; i++) {
+    const a = i * 0.0445,
+      c = Math.cos(a),
+      s = Math.sin(a)
+    function panel(t: number, r: number, h: number, w: number, d: number, b: number, k = 0) {
+      box(t, r * c, h, r * s, d, b, w, k, -a)
+    }
+    panel(0x855334, 20.94, 3.687, 0.95, 0.093, 1.884, grain)
+    for (const h of [2.824, 3.346, 3.95, 4.523])
+      panel(0xcf9559, 20.566, h, 0.937, 0.694, 0.043, grain)
+    panel(0xffcb7b, 20.342, 4.486, 0.914, 0.04, 0.029, luminous)
+    const d = a - 0.02225
+    box(honey, 20.582 * Math.cos(d), 3.684, 20.582 * Math.sin(d), 0.681, 1.792, 0.031, grain, -d)
+    if (i > -6 && i < 8) {
+      const y = i % 2 ? 3.653 : 4.216
+      const pipe = (t: number, r: number, rad: number, k = 0) =>
+        rod(
+          t,
+          [(r + 0.032) * c, y, (r + 0.032) * s],
+          [(r - 0.033) * c, y, (r - 0.033) * s],
+          rad,
+          k,
+          w.mobile ? 9 : 14,
+        )
+      pipe(ink, 20.685, 0.18)
+      if (!w.mobile) pipe(0x7d6343, 20.661, 0.152, steel)
+      pipe(0x272320, 20.636, 0.125)
+      if (!w.mobile) pipe(0x554936, 20.613, 0.087, steel)
+    }
+    if (i % 4 === -2 || i % 4 === 2) plant(20.545 * c, 3.367, 20.545 * s, 0.137, 0.356, 0x6a4b2f)
+    if (i % 3 === 0)
+      for (const k of [-1, 0, 1]) {
+        disc(
+          k ? 0xb57c3e : cream,
+          20.497 * c - 0.161 * s * k,
+          3.003,
+          20.497 * s + 0.161 * c * k,
+          0.057,
+          0.31,
+        )
+      }
+  }
   // Slatted wall, continuous walnut workbench, three recessed menu boards.
   for (let j = -12; j <= 12; j++) {
     const angle = j * 0.0304,
@@ -376,7 +552,8 @@ export function furnishCafe(w: World) {
           disc(cream, x, y + 0.16, z, 0.073, 0.098, 0, 1, 8)
           disc(brass, x, y + 0.403, z, 0.03, 0.029, steel, 1, 8)
         } else if (j === 1 && i > 3) {
-          for (let k = 0; k < 3; k++) disc(milk, x, y + 0.08 + k * 0.068, z, 0.065, 0.08, 0, 1.16, 9)
+          for (let k = 0; k < 3; k++)
+            disc(milk, x, y + 0.08 + k * 0.068, z, 0.065, 0.08, 0, 1.16, 9)
         } else {
           const t = [0x32463e, 0x994c2a, 0xc08e5f, 0x785441][(i + 2 * j) % 4],
             h = 0.197 + rand() * 0.09
@@ -448,7 +625,8 @@ export function furnishCafe(w: World) {
   }
   for (let j = 0; j < 3; j++) {
     const z = 0.042 + 0.169 * j
-    for (let i = 0; i < 5 + j; i++) disc(milk, 20.843, top + 0.062 + i * 0.028, z, 0.047, 0.12, 0, 1.23)
+    for (let i = 0; i < 5 + j; i++)
+      disc(milk, 20.843, top + 0.062 + i * 0.028, z, 0.047, 0.12, 0, 1.23)
     disc(0x56554f, 20.843, top + 0.062, z, 0.063, 0.053)
   }
   // Register and freestanding table signs.
@@ -547,38 +725,86 @@ export function furnishCafe(w: World) {
   }
   label(6, 19.204, 1.218, -2.219, 0.51, 0.25, 0.13)
   box(ink, 19.244, 1.193, -2.22, 0.04, 0.334, 0.484, 0, 0.13)
-  // Illuminated fascia on the northern bays. The sign follows the tangent.
-  box(ink, 17.558, 3.19, -6.1, 0.082, 0.528, 3.297, 0, 0.334)
-  label(3, 17.503, 3.19, -6.079, 3.238, 0.514, 0.334)
-  // Outdoor seating. Two canvas parasols anchored through the tabletops.
-  for (const s of [-1, 1]) {
-    const x = 14.29,
-      z = s * 2.54
+  // Pictograms and map on the dark end panel. Directions are seen looking
+  // south. The front panes only carry small printed notices, not opaque walls.
+  const angle = 0.251 - localYaw
+  function north(r: number, h: number, offset: number) {
+    return [
+      r * Math.cos(angle) - offset * Math.sin(angle),
+      h,
+      -r * Math.sin(angle) - offset * Math.cos(angle),
+    ] as V
+  }
+  label(3, ...north(24.033, 2.121, 0.029), 1.126, 0.328, angle - PI / 2)
+  box(ink, ...north(24.036, 0.547, 0.065), 0.768, 1.074, 0.116, 0, angle)
+  label(7, ...north(24.036, 0.894, 0.132), 0.717, 0.318, angle - PI / 2)
+  label(9, ...north(20.239, 2.281, 0.02), 0.7, 0.179, angle - PI / 2)
+  for (const [a, h, u, v] of [
+    [-0.021, 1.897, 0.42, 0.572],
+    [0.326, 1.914, 0.378, 0.487],
+    [0.353, 1.831, 0.274, 0.329],
+  ]) {
+    const r = 18.945
+    const x = r * Math.cos(a + localYaw),
+      z = r * Math.sin(a + localYaw)
+    label(8, x, h, z, u, v, -a - localYaw)
+    box(0xf3efe6, x + 0.016, h, z, 0.008, v, u, 0, -a - localYaw)
+  }
+
+  // Low, square parasols with raised wind vents and warm lamps under the ribs.
+  for (const z of parasols) {
+    const x = parasolX
     cup(x + 0.06, 0.842, z + 0.215)
-    cup(16.914, 0.842, z - 0.173, true, 0x375956)
-    disc(0x755038, x, 1.455, z, 0.038, 2.805)
-    disc(cream, x, 2.654, z, 1.335, 0.417, 0, 0.084, 8)
-    disc(0xe7ddc7, x, 2.404, z, 1.333, 0.092, 0, 1, 8)
-    disc(brass, x, 2.895, z, 0.061, 0.12, steel)
+    if (z) cup(16.914, 0.842, z - 0.173, true, 0x375956)
+    disc(ink, x, 1.265, z, 0.029, 2.357)
+    const canvas = (tone: number, half: number, h: number, y: number, top: number) => {
+      const radius = half * Math.SQRT2
+      put(cyl(top, 1, 4), tone, [x, y, z], [radius, h, radius], 0, q.setFromAxisAngle(up, PI / 4))
+    }
+    canvas(0xf7f2e4, shadeWidth, 0.183, 2.311, 0.201)
+    canvas(0xeee7d9, shadeWidth, 0.063, 2.191, 1)
+    canvas(0xece4d1, 0.32, 0.069, 2.428, 0.949)
+    disc(ink, x, 2.465, z, 0.034, 0.039)
     for (let i = 0; i < 8; i++) {
       const a = (tau * i) / 8,
-        dx = Math.sin(a),
-        dz = Math.cos(a)
-      rod(0xb6a688, [x, 2.223, z], [x + 0.836 * dx, 2.379, z + 0.836 * dz], 0.012)
-      rod(0xb6a688, [x, 2.33, z], [x + 1.324 * dx, 2.351, z + 1.324 * dz], 0.01)
+        dx = Math.round(Math.sin(a)),
+        dz = Math.round(Math.cos(a))
+      rod(0x655744, [x, 1.932, z], [x + 0.731 * dx, 2.276, z + 0.731 * dz], 0.012)
+      rod(0x74664d, [x, 2.305, z], [x + 1.24 * dx, 2.19, z + 1.24 * dz], 0.012)
+      if (i % 2) {
+        const u = x + 0.762 * dx,
+          v = z + 0.762 * dz
+        disc(ink, u, 2.203, v, 0.024, 0.123)
+        ball(0xffe2a6, u, 2.127, v, 0.039, 0.054, 0.039, luminous)
+      }
     }
-    const px = 15.841,
-      pz = 4.756 * s
-    box(ink, px, 0.273, pz, 0.755, 0.464, 1.231)
-    for (let j = 0; j < 4; j++) box(oak, px, 0.154 + 0.112 * j, pz, 0.784, 0.094, 1.271, grain)
-    for (let k = -1; k <= 1; k++) plant(px, 0.369, pz + 0.379 * k, 0.172, 0.664 + rand() * 0.212, dark)
-    w.box(
-      px * Math.cos(0.13) - pz * Math.sin(0.13),
-      px * Math.sin(0.13) + pz * Math.cos(0.13),
-      0.79,
-      1.28,
-      localYaw,
-    )
+  }
+  // Plank counters on folding trestles and three moveable planters.
+  for (const [mid, width] of counters) {
+    box(0x85634d, counterX, 0.987, mid, 0.34, 0.111, width, grain)
+    for (const s of [-1, 1]) {
+      const z = mid + s * (width * 0.5 - 0.112)
+      for (const d of [-1, 1]) {
+        rod(ink, [counterX + d * 0.193, 0.059, z], [counterX - d * 0.104, 0.932, z], 0.019)
+        disc(ink, counterX + d * 0.193, 0.077, z, 0.027, 0.036)
+      }
+      rod(ink, [counterX - 0.155, 0.29, z], [counterX + 0.155, 0.29, z], 0.018)
+    }
+  }
+  for (const z of crates) {
+    const x = counterX
+    box(ink, x, 0.357, z, 0.572, 0.374, 0.886)
+    for (let i = 0; i < 4; i++)
+      box(i % 2 ? 0x85644f : 0x997861, x, 0.18 + i * 0.105, z, 0.615, 0.097, 0.923, grain)
+    for (const d of [-1, 1])
+      for (const s of [-1, 1]) {
+        const px = x + d * 0.25,
+          pz = z + s * 0.389
+        rod(ink, [px - 0.022, 0.114, pz], [px + 0.022, 0.114, pz], 0.052)
+        disc(chrome, px, 0.166, pz, 0.02, 0.066, steel)
+      }
+    for (let i = -1; i <= 1; i++)
+      plant(x, 0.425, z + 0.285 * i, 0.179, 0.709 + rand() * 0.353, dark)
   }
   // Soft contact shadows under the equipment. One small mask for the entire counter.
   const mask = document.createElement('canvas')
@@ -639,6 +865,7 @@ export function furnishCafe(w: World) {
       float light=.79+.42*pool;
       light*=1.-.41*smoothstep(2.64,3.75,p.y);
       light*=.66+.34*smoothstep(.21,1.31,p.y);
+      if(p.x<21.1 && p.y>2.78) light+=.55+.86*pow(.5+.5*cos((p.y-3.29)*10.65),3.);
       if(p.x>23.8) light*=.49+.52*pow(.5+.5*cos((p.y-1.61)*12.26),2.);
       if(abs(p.y-1.162)<.002&&abs(p.x-20.88)<.671) {
         light*=1.32*texture2D(counterShade,vec2((p.z+3.86)/8.72,1.-(p.x-20.21)/1.34)).r;

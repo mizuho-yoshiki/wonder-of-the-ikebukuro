@@ -1,3 +1,4 @@
+import { beds as parkBeds, boards as parkBoards } from './parkBoundary.ts'
 import { arcadeCut } from './arcadeSteps.ts'
 import { booth } from './square.ts'
 import { parkZ, plazaOutline, plazaBands } from './pavingPlan'
@@ -99,6 +100,96 @@ function surface(
       p.strokeStyle = '#bab7ad'
       p.stroke()
     }
+  }
+  // The aerial shows a grey rectangular apron with dark margins abutting
+  // a paler, smaller field of setts at the station. Stop at the actual kerb.
+  if (!local) {
+    for (const bed of parkBeds) {
+      const border = bed.map((l) => l[0]).concat(bed.map((l) => l[1]).reverse())
+      path(border)
+      p.closePath()
+      p.lineJoin = 'round'
+      for (const [width, col] of [
+        [1.43, '#32282112'],
+        [0.78, '#231f1c25'],
+        [0.27, '#211b1844'],
+      ] as const) {
+        p.strokeStyle = col
+        p.lineWidth = width
+        p.stroke()
+      }
+      p.fillStyle = '#3a362b'
+      p.fill()
+    }
+    for (const { x, z, yaw, width } of Object.values(parkBoards)) {
+      const dx = (Math.cos(yaw) * width) / 2,
+        dz = (-Math.sin(yaw) * width) / 2
+      stroke(
+        [
+          [x - dx, z - dz],
+          [x + dx, z + dz],
+        ],
+        0.79,
+        '#1b17184d',
+      )
+    }
+    // The east approach has two narrow dark edging strips and two rows
+    // of larger pavers. Follow the crossing instead of world axes.
+    const line = [
+      [-40, -35.9],
+      [15.76, -35.9],
+      [21.57, -37.44],
+      [25.44, -40.61],
+    ]
+    stroke(line, 1.64, '#ada397')
+    stroke(
+      [
+        [-40, -35.06],
+        [15.89, -35.06],
+        [21.87, -36.66],
+        [26.19, -40.21],
+      ],
+      0.11,
+      '#726e66',
+    )
+    stroke(
+      [
+        [-40, -36.74],
+        [15.62, -36.74],
+        [21.27, -38.24],
+        [24.84, -41.15],
+      ],
+      0.11,
+      '#726e66',
+    )
+    stroke(
+      [
+        [28.33, -30.36],
+        [28.47, -13.84],
+        [28.62, -10.75],
+      ],
+      0.15,
+      '#6b6964',
+    )
+    stroke(
+      [
+        [21.35, 17.23],
+        [24.17, 19.37],
+        [23.2, 23.81],
+        [23.26, 28.42],
+        [16.09, 28.79],
+      ],
+      0.12,
+      '#564e49',
+    )
+    stroke(
+      [
+        [15.09, 28.76],
+        [12.07, 23.97],
+      ],
+      0.22,
+      '#65534b',
+    )
   }
   // The darker granite under the park guide follows the round corner of
   // the bus loop. Mark it in the existing slab's unused alpha channel.
@@ -353,9 +444,31 @@ export function ground(w: World, city: any) {
    vec4 mapped=texture2D(slab,pt*(7.5/2048.)+vec2(.4375,.625));
    vec3 paving=mapped.rgb;
    vec2 grid=mat2(.794,-.608,.608,.794)*pt*vec2(4.,3.8);
+   // Plaza details from the JSCE overhead view and the ward's 019 / 027.
+   // Derive antialiasing before the radial seam or the change in brick bond.
+   float radial=length(pt);
+   vec2 deriv=fwidth(pt);
+   float aa=clamp(max(deriv.x,deriv.y),.002,.185);
+   if(radial<31. && mapped.a>.86){
+     if(radial<17.42 && radial>3.2){
+       float angle=atan(pt.y,pt.x)/6.2831853+.5;
+       float course=floor(radial*4.);
+       float count=12.*floor((course+.5)*.53);
+       grid=vec2(angle*count+mod(course,2.)*.5,radial*4.);
+       float ringCut=1.-smoothstep(.135,.148+aa,abs(radial-16.95));
+       paving=mix(paving,vec3(.076,.074,.082),ringCut*.97);
+     }else if(radial>17.42){
+       grid=mat2(.794,-.608,.608,.794)*pt*vec2(7.55,5.48);
+       grid.x+=.5*mod(floor(grid.y),2.);
+     }
+   }
+   if(pt.x> -43. && pt.x<30. && pt.y< -30.27 && pt.y> -39.9 && mapped.a>.86){
+      grid=pt*vec2(2.61,2.52);
+      if(pt.y> -34.)grid=pt*vec2(7.6,5.6);
+   }
    // The small square setts share the anti-aliased joints and rain detail.
    if(mapped.a<.75) grid=mat2(.821,.571,-.571,.821)*pt*8.6;
-   float detail=1.-smoothstep(.1,.66,max(fwidth(grid.x),fwidth(grid.y)));
+   float detail=1.-smoothstep(.095,.66,aa*mix(4.,6.4,step(17.42,radial)*step(radial,31.)));
    vec2 edge=abs(fract(grid)-.5);
    float joint=(1.-smoothstep(.465,.5,max(edge.x,edge.y)));
    vec4 fine=texture2D(grain,pt*.426);
@@ -365,6 +478,10 @@ export function ground(w: World, city: any) {
    float gravel=.54+.42*fine.r+.28*med.g+.22*large.r;
    float road=smoothstep(.073,.12,paving.r)*smoothstep(.30,.475,mapped.a);
    float shade=1.+detail*road*((stone.r-.5)*.248-.52*(1.-joint));
+   if(radial<32. && mapped.a>.86){
+      shade*=.99+.115*(fine.b-.5)+.052*(med.g-.5);
+      if(radial>18. && radial<22.8 && pt.y>10. && pt.x>0.) shade*=.96;
+   }
    vec2 st=pt-vec2(115.08,-107.31);
    float ws=dot(st,vec2(-.9221,-.3869));
    float us=dot(st,vec2(-.3869,.9221));

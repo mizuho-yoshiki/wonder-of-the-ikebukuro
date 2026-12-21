@@ -4,8 +4,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync as read } from 'node:fs'
 import { elevation } from '../src/pavement.ts'
-test('写真10点、カメラ画角、比較モードのリンク', () => {
-  assert.equal(new Set(references.map((s) => s.ref)).size, 10)
+test('写真12点、カメラ画角、比較モードのリンク', () => {
+  assert.equal(new Set(references.map((s) => s.ref)).size, 12)
   for (const s of references) {
     const i = spots.indexOf(s)
     const jpg = read('public/refs/' + s.ref + '.jpg')
@@ -103,7 +103,10 @@ test('劇場前の台座の当たり判定と写真026に対する輪郭', () =>
   for (const part of art.children.slice(1)) {
     const attr = part.geometry.attributes.position
     for (let i = 0; i < attr.count; i++) {
-      const v = new T.Vector3().fromBufferAttribute(attr, i).applyMatrix4(part.matrixWorld).project(cam)
+      const v = new T.Vector3()
+        .fromBufferAttribute(attr, i)
+        .applyMatrix4(part.matrixWorld)
+        .project(cam)
       screen.expandByPoint(new T.Vector2((v.x + 1) * 400, (1 - v.y) * 267))
     }
   }
@@ -128,5 +131,6 @@ test('正式タイトルはタブ、起動画面、プレイ画面、設定と�
       name,
     )
   }
-  for (const file of ['public/credits.html', 'src/main.ts']) assert.ok(read(file, 'utf8').includes(name))
+  for (const file of ['public/credits.html', 'src/main.ts'])
+    assert.ok(read(file, 'utf8').includes(name))
 })

@@ -96,6 +96,41 @@ export const walks = [
     ],
     inspect: '店の角、ガラス越しの奥行き、夜の閉店前後の灯り',
   },
+  {
+    title: '西口公園を一周',
+    spot: 'parkfold',
+    path: [
+      // Follow the theatre side of the posts to the southwest corner.
+      [-14, -30.5],
+      [-17.7, -19],
+      [-23.5, -5],
+      [-29.4, 10],
+      [-31.9, 16.5],
+      [-31, 23],
+      [-31, 29.85],
+      // Centre the narrow footway between PLATEAU bldg_95f29087
+      // (backstage) and traf_9bf82062 (southern carriageway).
+      [-11.05, 29.73],
+      [-6, 29.58],
+      [6, 29.4],
+      [11, 29.32],
+      [23.76, 29.06],
+      [23.66, 24.06],
+      [28.42, 15],
+      // Pass outside the café and return past the station-side trees.
+      [28.98, 11],
+      [28.98, -10],
+      [29.28, -14],
+      [29.28, -29.8],
+      [27.48, -33.5],
+      [22, -36],
+      [16, -34.35],
+      [-14, -34.4],
+      [-14, -30.5],
+    ],
+    inspect:
+      '劇場側から舞台棟裏の狭い歩道を通り、カフェの車道側を回って駅側の並木から出発点に戻れるか',
+  },
 ]
 
 export function directionLink(spot, [x, z], [u, v], wet = false) {

@@ -1,4 +1,6 @@
-import { west } from './west'
+import { parkFittings } from './parkFittings.ts'
+import { beds, southPosts, wingPosts } from './parkBoundary.ts'
+import { west, winterLights } from './west'
 import { parkAccessBounds, parkPosts, parkStands } from './parkAccess.ts'
 import * as T from 'three'
 import type { Season } from './calendar'
@@ -176,6 +178,7 @@ export function park(w: World) {
       c.restore()
     }
   })
+  const diodes: number[] = []
   const trunk = new Surface(),
     leaves = new Surface()
   const group = new T.Group()
@@ -259,14 +262,77 @@ export function park(w: World) {
     s.scale.setScalar(r)
     group.add(s)
   }
+  const grate = new T.MeshStandardMaterial({
+    map: texture(384, (c) => {
+      c.fillStyle = '#282723'
+      c.fillRect(0, 0, 384, 384)
+      c.translate(192, 192)
+      for (let r = 86; r < 192; r += 6) {
+        c.beginPath()
+        c.arc(0, 0, r, 0, tau)
+        c.lineWidth = 3.3
+        c.strokeStyle = '#504d47'
+        c.stroke()
+        c.beginPath()
+        c.arc(0, 0, r - 0.86, 0, tau)
+        c.strokeStyle = '#79766e'
+        c.lineWidth = 0.75
+        c.stroke()
+      }
+      for (let i = 0; i < 60; i++) {
+        c.rotate(tau / 60)
+        c.fillStyle = i % 15 === 0 ? '#191c1d' : '#635f59'
+        c.fillRect(85, -1.5, 106, i % 15 === 0 ? 5 : 3)
+      }
+    }),
+    roughness: 0.74,
+    metalness: 0.12,
+  })
+  const gravel = new T.MeshStandardMaterial({
+    map: texture(192, (c) => {
+      c.fillStyle = '#907d64'
+      c.fillRect(0, 0, 192, 192)
+      for (let i = 0; i < 12500; i++) {
+        c.fillStyle = ['#605545', '#c8b293', '#726555', '#b69f83'][i % 4]
+        c.fillRect(96 + 96 * sin(i * 58.11), 96 + 96 * sin(i * 7.47), 1.5, 1.5)
+      }
+    }),
+  })
+  // Wind a string of points around the actual tapered limb, not the tree's
+  // bounding cylinder. Rendering the whole winter avenue takes a single call.
+  function garland(knots: T.Vector3[], rr: number[], pitch: number) {
+    let phase = 0
+    for (let j = 1; j < knots.length; j++) {
+      const a = knots[j - 1],
+        b = knots[j],
+        distance = b.distanceTo(a)
+      const n = Math.ceil(distance / (pitch * (w.mobile ? 1.31 : 1)))
+      for (let i = 0; i < n; i++) {
+        const f = i / n,
+          r = rr[j - 1] * (1 - f) + rr[j] * f + 0.024
+        phase += 0.82
+        diodes.push(
+          a.x + (b.x - a.x) * f + cos(phase) * r,
+          a.y + (b.y - a.y) * f,
+          a.z + (b.z - a.z) * f + sin(phase) * r,
+        )
+      }
+    }
+  }
   function tree(px: number, pz: number, height: number, road = false) {
     const x = X(px),
       z = Z(pz)
     const radius = height * (0.014 + random() * 0.006)
     w.disc(x, z, 0.61)
     contact(x, z, 1.42, 1.42)
-    disc(x, (z < -65 ? 0.19 : 0) + 0.018, z, 0.61, steel)
-    disc(x, (z < -65 ? 0.19 : 0) + 0.022, z, 0.56, soil)
+    const well = !road && pz < 700 && !(px > 1120 && pz > 395)
+    const planter = !road && !well
+    const roadBase = z < -65 ? 0.19 : 0
+    if (!planter) {
+      disc(x, roadBase + 0.018, z, well ? 1.04 : 0.824, steel)
+      disc(x, roadBase + 0.022, z, well ? 1.013 : 0.799, well ? grate : gravel)
+      if (well) disc(x, 0.025, z, 0.461, soil)
+    }
     const barkTone = new T.Color(0xcabeb0).multiplyScalar(0.8 + random() * 0.36)
     const green = new T.Color().setHSL(
       0.227 + delta() * 0.031,
@@ -286,6 +352,12 @@ export function park(w: World) {
       barkTone,
       road ? 6 : 10,
     )
+    if (!road)
+      garland(
+        [base, base.clone().setY(0.3), mid, crotch, crotch.clone().add(new V(0.1, 1.2, -0.1))],
+        [radius * 1.52, radius * 1.09, radius, radius * 0.84, radius * 0.46],
+        0.018,
+      )
     const count = road ? 5 : 7
     const first = random() * tau
     for (let k = 0; k < count; k++) {
@@ -312,6 +384,8 @@ export function park(w: World) {
         barkTone,
         road ? 4 : 5,
       )
+      if (!road)
+        garland([root, fork, elbow], [radius * (stem ? 0.84 : 0.43), radius * 0.32, 0.026], 0.036)
       for (let i = 0; i < 3; i++) {
         const from = i === 2 ? elbow : fork
         const b = a + (i === 1 ? -1 : 1) * (0.62 + random() * 0.9)
@@ -324,6 +398,7 @@ export function park(w: World) {
           .lerp(peak, 0.48)
           .add(new V(delta() * 0.17, 0.22, delta() * 0.17))
         limb([from, knot, peak], [0.033, 0.02, 0.004], barkTone, 3)
+        if (!road && i !== 1) garland([from, knot, peak], [0.033, 0.02, 0.004], 0.064)
         const tint = green.clone().multiplyScalar(0.58 + random() * 0.7)
         frond(peak, 2.16 + random() * 0.94, b + 1.5, 0.22 + delta() * 0.75, tint)
         frond(peak.clone().lerp(knot, 0.55), 1.84 + random() * 0.71, b, 1.25 + delta() * 0.35, tint)
@@ -371,6 +446,91 @@ export function park(w: World) {
   for (const [x, z] of [west(-16.17, 18.04), [63.42, -110.1], [67.96, -125.57], [73.16, -138.89]]) {
     tree(x * 11.27 + 860.5, z * 11.27 + 486.5, 7.32 + random() * 1.43, true)
   }
+  // Cool blue seasonal lights in the district's winter photographs 019/020.
+  const stringGeo = new T.BufferGeometry()
+  stringGeo.setAttribute('position', new T.Float32BufferAttribute(diodes, 3))
+  const glow = new T.PointsMaterial({
+    map: texture(32, (c) => {
+      const g = c.createRadialGradient(16, 16, 0, 16, 16, 16)
+      g.addColorStop(0, '#fff')
+      g.addColorStop(0.16, '#d0ffff')
+      g.addColorStop(0.29, '#38deff')
+      g.addColorStop(0.56, '#2676bb66')
+      g.addColorStop(1, '#003b7400')
+      c.fillStyle = g
+      c.fillRect(0, 0, 32, 32)
+    }),
+    size: 0.246,
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+  })
+  // Preserve the white pinprick when a bulb is smaller than one pixel at
+  // mobile resolution. Attenuate the far side of the plaza to avoid a solid stripe.
+  glow.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      'varying float falloff;\n' +
+      shader.vertexShader
+        .replace(
+          '#include <project_vertex>',
+          '#include <project_vertex>\nfalloff=1.-smoothstep(25.,75.,-mvPosition.z);',
+        )
+        .replace(
+          '#include <worldpos_vertex>',
+          'gl_PointSize = clamp(gl_PointSize, 3.6, 14.);\n#include <worldpos_vertex>',
+        )
+    shader.fragmentShader =
+      'varying float falloff;\n' +
+      shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        'diffuseColor.a *= falloff;\n#include <opaque_fragment>',
+      )
+  }
+  const strings = new T.Points(stringGeo, glow)
+  strings.name = 'Park / winter tree lights'
+  w.scene.add(strings)
+  w.tick(() => {
+    strings.visible = w.winterView || winterLights(w.season, w.minute)
+    glow.opacity = w.winterView ? 0.93 : 0.45 + 0.45 * w.illumination
+  })
+  for (const bed of beds) {
+    for (let i = 1; i < bed.length; i++) {
+      const [a, b] = bed[i - 1],
+        [c, d] = bed[i]
+      const dist = (u: number[], v: number[]) => Math.hypot(v[0] - u[0], v[1] - u[1])
+      const n = Math.ceil(Math.max(dist(a, c), dist(b, d)) / 0.34)
+      for (let k = 0; k < n; k++) {
+        const q = (k + 0.2 + random() * 0.6) / n
+        const x = a[0] + (c[0] - a[0]) * q,
+          z = a[1] + (c[1] - a[1]) * q
+        const dx = b[0] + (d[0] - b[0]) * q - x,
+          dz = b[1] + (d[1] - b[1]) * q - z
+        const m = Math.ceil(Math.hypot(dx, dz) / 0.34)
+        for (let j = 0; j < m; j++) {
+          const f = (j + 0.28 + random() * 0.44) / m
+          const h = 0.31 + random() * 0.18 + 0.056 * sin(x * 2.17 + z)
+          const p = new V(x + dx * f, h, z + dz * f)
+          const t = new T.Color().setHSL(
+            0.19 + delta() * 0.043,
+            0.4,
+            0.315 + delta() * 0.102,
+            T.SRGBColorSpace,
+          )
+          const az = random() * tau
+          if (
+            Math.hypot(p.x - 12.48, p.z - 25.04) < 1.01 ||
+            Math.hypot(p.x - 13.18, p.z - 26.166) < 0.77 ||
+            (p.x > 13.59 && p.x < 15 && p.z > 26.84)
+          )
+            continue
+          frond(p, h * 2.54, az, 0.12 + delta() * 0.39, t)
+          frond(p, h * 2.48, az + 1.56, 0.62 + delta() * 0.83, t)
+          if (!w.mobile || j % 2 === 0)
+            frond(p.clone().addScaledVector(up, 0.148), h * 2.36, az + 1.12, 1.42, t)
+        }
+      }
+    }
+  }
   const wood = new T.MeshPhongMaterial({ map: bark, vertexColors: true, shininess: 3 })
   const leafMat = new T.MeshLambertMaterial({
     map: foliage,
@@ -408,6 +568,31 @@ export function park(w: World) {
       c.ellipse(random() * 256, random() * 256, 3 + random() * 5, 1.2 + random() * 1.75, 0, 0, tau)
       c.stroke()
     }
+  })
+  const lineLight = new T.MeshBasicMaterial({ color: 0xffefd3 })
+  const wash = new T.MeshBasicMaterial({
+    map: texture(128, (c) => {
+      const gradient = c.createLinearGradient(0, 0, 0, 128)
+      for (const [i, col] of [
+        [0, '#d56c0400'],
+        [0.32, '#ff990c38'],
+        [0.5, '#ffc367fe'],
+        [0.68, '#ff990c38'],
+        [1, '#d56c0400'],
+      ] as const)
+        gradient.addColorStop(i, col)
+      c.fillStyle = gradient
+      c.fillRect(0, 0, 128, 128)
+    }),
+    blending: T.AdditiveBlending,
+    transparent: true,
+    depthWrite: false,
+  })
+  const plane = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)
+  w.light((night, rain) => {
+    wash.visible = night
+    wash.opacity = rain ? 0.97 : 0.86
+    lineLight.color.setHex(night ? 0xffe9b6 : 0x5c534a)
   })
   const seat = new T.MeshStandardMaterial({ map: beam, roughness: 0.8 })
   const dark = new T.MeshPhongMaterial({ color: 0x2b2c2d, shininess: 19 })
@@ -466,14 +651,20 @@ export function park(w: World) {
       }
       put(g, seat, 0, 0.322, 0, length, 0.222, 0.335)
       put(g, seat, 0, 0.437, 0, length - 0.008, 0.013, 0.322)
+      put(g, lineLight, 0, 0.198, 0, length - 0.14, 0.024, 0.275)
+      put(g, wash, 0, 0.017, 0, length + 0.031, 1, 1.18, plane)
+      for (const side of [-1, 1])
+        for (const t of [-0.38, 0.38]) {
+          put(g, steel, length * t, 0.348, side * 0.17, 0.018, 0.018, 0.009, unit).rotation.x =
+            PI / 2
+        }
       if (k % 3 === 1) put(g, plate, length * 0.14, 0.317, 0.17, 0.196, 0.136, 0.009)
     }
   }
   arc(20.48, 187, 211, 4)
   arc(20.48, 235, 270, 6)
   arc(22.1, 223, 262, 7)
-  arc(21.88, 58, 72, 3)
-  arc(24.02, 62, 83, 4)
+  arc(21.2, 58, 73, 3)
 
   const band = new T.MeshStandardMaterial({ color: 0xbcb39f, metalness: 0.45, roughness: 0.45 })
   const light = new T.MeshBasicMaterial({ color: 0xffe5b7 })
@@ -504,7 +695,6 @@ export function park(w: World) {
     [904, 121],
     [1181, 290],
     [1173, 643],
-    [1091, 795],
     [646, 789],
   ]) {
     const x = X(px),
@@ -542,25 +732,8 @@ export function park(w: World) {
     put(group, steel, x, 0.027, z, 0.156, 0.05, 0.156, unit)
     put(group, band, x, 0.768, z, 0.105, 0.014, 0.105, unit)
   }
-  for (const [px, pz] of [
-    [1154, 696],
-    [1143, 741],
-    [1129, 781],
-    [1020, 815],
-    [1055, 815],
-    [1090, 815],
-    [463, 813],
-    [502, 813],
-    [715, 809],
-    [754, 809],
-    [795, 809],
-  ]) {
-    const x = X(px),
-      z = Z(pz)
-    w.disc(x, z, 0.05)
-    bollard(x, z)
-  }
-
+  parkFittings(w)
+  for (const [x, z] of [...southPosts, ...wingPosts]) bollard(x, z)
   parkAccessBounds(w)
   for (const [x, z] of parkPosts) bollard(x, z)
   // Freestanding folding barriers. The small label is an original, generic

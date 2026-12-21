@@ -1,3 +1,4 @@
+import { deckBounds, parasolCover, terraceAt } from './cafeDeck.ts'
 import { extraRoof } from './shelterRoofs.ts'
 import { arcadeHeight, underArcadeRoof } from './arcadeSteps.ts'
 import { squareStair, inCabin } from './square.ts'
@@ -20,10 +21,7 @@ export const foyer = (x: number, z: number): Point => [
   -(x + 41.88) * c + (z + 11.97) * s,
   -(x + 41.88) * s - (z + 11.97) * c,
 ]
-export const bar = (r: number, d: number): Point => [
-  r * Math.cos(0.13) - d * Math.sin(0.13),
-  r * Math.sin(0.13) + d * Math.cos(0.13),
-]
+export const bar = terraceAt
 export const door = 3.2 + 5 * 1.19
 export const well = hall(23.5, 15)
 export const columns: Point[] = [
@@ -55,8 +53,7 @@ export function covered(x: number, z: number) {
     underArcadeRoof(x, z) ||
     underCanopy(x, z) ||
     extraRoof(x, z) ||
-    Math.hypot(x - 13.84, z - 4.37) < 1.31 ||
-    Math.hypot(x - 14.5, z + 0.67) < 1.31
+    parasolCover(x, z)
   )
 }
 export function floorHeight(x: number, z: number) {
@@ -97,6 +94,7 @@ export function hallBounds(w: Bounds) {
   for (const v of [9.5, 22.4, 29.5]) box(34.45, v, 0.82, 1.91)
 }
 export function cafeBounds(w: Bounds) {
+  deckBounds(w)
   const polar = (r: number, i: number): Point => [
     r * Math.cos(-0.251 + (i * 0.766) / 12),
     r * Math.sin(-0.251 + (i * 0.766) / 12),

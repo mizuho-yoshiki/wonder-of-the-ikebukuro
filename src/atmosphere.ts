@@ -1,3 +1,4 @@
+import { cafeRoof, parasolGLSL } from './cafeDeck.ts'
 import { extraRoofGLSL } from './shelterRoofs.ts'
 import { arcadeAt, arcadeLength, arcadeYaw, roofHalf } from './arcadeSteps.ts'
 import { booth } from './square.ts'
@@ -120,8 +121,8 @@ export function atmosphere(w: World, renderer: T.WebGLRenderer, camera: T.Perspe
    ${exits.map(([u, d]) => '(abs(u-(' + (u + stationOffset).toFixed(3) + '))<4.21&&abs(v-' + d + ')<1.82)').join('||')}))||
    (world.y<4.5&&abs(u-${booth.u + stationOffset})<1.66&&abs(v-${(exits[1][1] - 0.3).toFixed(3)})<2.38)||
    (u> -5.68&&u<41.42&&v<2.2&&v> -41.&&world.y<4.1)||(min(local.x,local.y)>0.&&max(local.x,local.y)<41.5)||
-   (r>18.74&&r<25.2&&a>-.251&&a<.515&&world.y<4.51)||
-   (world.y<2.7&&min(distance(world.xz,vec2(13.84,4.37)),distance(world.xz,vec2(14.5,-.67)))<1.33)||
+   (r>18.74&&r<25.2&&a>-.251&&a<.515&&world.y<${cafeRoof})||
+   ${parasolGLSL}||
    ${extraRoofGLSL};
  vec4 pos=modelViewMatrix*vec4(p,1.);
  fade=dry?0.:strength*.28*smoothstep(.0,.5,p.y)*smoothstep(.35,3.,-pos.z)*(1.-smoothstep(4.,17.,-pos.z));gl_Position=projectionMatrix*pos;}`,

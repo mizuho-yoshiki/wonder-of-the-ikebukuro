@@ -22,11 +22,13 @@ function art(width: number, height: number, paint: (c: CanvasRenderingContext2D)
 
 // Unrolled section from the pergola drawing. The five fins begin narrow,
 // fan out and rise over the stage. The ends overlap beside support R1.
-function profile(t: number, i: number) {
+export const logoStations = [9.5 / 24, 16.5 / 24]
+export function profile(t: number, i: number) {
   const angle = start + turn * t
-  const span = 2.8 + 3.83 * (0.33 * t + 0.67 * Math.sin((t * Math.PI) / 2))
-  const radius = 19.24 - (span * i) / 4
-  const height = 9.23 + 2.76 * t + (i * (1.61 * t - 0.67)) / 4
+  // Sheet 1: the dotted outer edge opens out as it passes the six columns.
+  const span = 2.8 + 3.83 * t
+  const radius = 17.5 + span * (1 - i / 4)
+  const height = 9.23 + 2.76 * t + (1.61 * t - 0.67) * (1 - i / 4)
   return { angle, radius, height }
 }
 function rail(t: number, i: number, dr = 0, dy = 0) {
@@ -239,10 +241,11 @@ export function ring(w: World) {
     }
   }
   // The type is mounted directly onto the bowed outer fascia.
-  put(
-    sheet(32, (u, k) => rail(0.416667 - (u - 0.5) * 0.049, 0, 0.086, 0.92 * (k - 0.5))),
-    sign,
-  )
+  for (const t of logoStations)
+    put(
+      sheet(32, (u, k) => rail(t - (u - 0.5) * 0.041, 0, 0.086, 0.92 * (k - 0.5))),
+      sign,
+    )
 
   // Intermediate stiffeners and short lamps between each pair of blades.
   for (let j = 0; j < 24; j++) {
@@ -286,7 +289,7 @@ export function ring(w: World) {
       arc = start + t * turn
     const base = at(arc, 18.67, 0)
     w.box(base.x, base.z, 1.32, 1.04, -arc)
-    const top = profile(i === 0 ? 1 : t, 0).height - 0.04
+    const top = profile(i === 0 ? 1 : t, 4).height - 0.04
     box([1.48, 0.045, 1.16], at(arc, 18.67, 0.022), footing, arc)
     box([1.21, 0.085, 1], at(arc, 18.67, 0.067), trim, arc)
     // Tapered steel webs, inset shadow lines and flanges.

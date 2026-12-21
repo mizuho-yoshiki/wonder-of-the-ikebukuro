@@ -20,6 +20,7 @@ import { plazaBands, plazaOutline } from '../src/pavingPlan.ts'
 import { crossings } from '../src/traffic/network.ts'
 import { berth } from '../src/traffic/busExchange.ts'
 import { runs } from '../src/traffic/rails.ts'
+import { southPosts, wingPosts, boards, bronze, beds as rimBeds } from '../src/parkBoundary.ts'
 import { parkPosts } from '../src/parkAccess.ts'
 import { southSites } from '../src/shops/southSites.ts'
 import { northSites } from '../src/shops/northSites.ts'
@@ -54,6 +55,16 @@ export const sources = {
   ],
   nishiike: ['提供写真｜第一西池ビル正面、撮影年月未確認'],
   taito: ['タイトー｜池袋西口店の所在地・営業時間・外観', 'https://www.taito.co.jp/store/00002136'],
+  grove: [
+    '豊島区｜西池袋 019・020 冬の広場',
+    'https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090019',
+  ],
+  parkPrize: [
+    '土木学会デザイン賞｜池袋西口公園',
+    'https://design-prize.sakura.ne.jp/archives/result/2608',
+  ],
+  global: ['GLOBAL RING｜施設とテラスの写真', 'https://globalring-theatre.com/'],
+  wood: ['ウッドデザイン賞｜池袋西口公園', 'https://www.wooddesign.jp/db/production/1293/'],
   plan: ['グローバルリング｜施設図面', 'https://globalring-theatre.com/information/dl.php'],
   theatreLine: ['提供資料｜2022年8月の街路画像。黒いオブジェ側からの赤線'],
   cafeLine: ['提供資料｜11月の街路画像。鎖越しの赤線、年未確定'],
@@ -520,6 +531,111 @@ add(
   'plate plan cafeLine',
   '歩道と車道の境界に沿った太いポールとたるむ鎖。広場のポールとは別の列。',
   '端と継ぎ目、現在の鎖の長さを路上からの写真と照合。',
+  undefined,
+  'line',
+)
+// Perimeter details in fountain coordinates, converted to the station atlas.
+add(
+  'south-arc',
+  '公園南口の車止め',
+  'B',
+  'parkgate',
+  southPosts.map(toLocal),
+  'plan grove parkPrize',
+  '図面の弧。豊島区019の柱列と銘板の左右位置を投影して確認。',
+  '両端のソケットと着脱の有無を日中にも確認。',
+  undefined,
+  'line',
+)
+add(
+  'stage-posts',
+  '劇場側の列の続き',
+  'B',
+  'parkwing',
+  wingPosts.slice(0, 3).map(toLocal),
+  'plan theatreLine',
+  '図面で植え込みを回り込む短い列を確認。',
+  '奥の歩道から向きを変え、植え込み際の本数を確認。',
+  undefined,
+  'line',
+)
+const south = boards.south
+add(
+  'park-name',
+  '公園名の壁と掲示ケース',
+  'B',
+  'parkwall',
+  [-1, 1].map((i) =>
+    toLocal([
+      south.x + (i * Math.cos(south.yaw) * south.width) / 2,
+      south.z - (i * Math.sin(south.yaw) * south.width) / 2,
+    ]),
+  ),
+  'plan parkPrize grove',
+  '南口右側。低い黒い壁と明るい掲示面を確認。',
+  '裏側の材質・掲示の内容は仮。',
+  undefined,
+  'line',
+)
+add(
+  'park-art',
+  '南口の像と台座',
+  'B',
+  'parkgreen',
+  block(bronze.x, bronze.z, 1.3, 1.3).map(toLocal),
+  'plan parkPrize',
+  '南口左側の台座・植え込み・掲示面の順。',
+  '像の形と銘板は簡略化。側面と背面が必要。',
+)
+add(
+  'park-back',
+  '舞台棟と通用口',
+  'B',
+  'parkback',
+  parcel('95f29087'),
+  'plate plan parkPrize',
+  '舞台棟外形と図面上の搬入口・楽屋口。',
+  '両翼の扉と背面ルーバーの色、庇、足元は公道側写真待ち。',
+  '95f29087',
+)
+add(
+  'park-deck',
+  'カフェとテラス',
+  'A',
+  'parkterrace',
+  parcel('b3a249ef'),
+  'plate plan global wood grove',
+  '外形・正面の木組みとガラス、パラソルと木箱、北端の案内を照合。',
+  '什器は移動式で個数と並びは固定できない。',
+  'b3a249ef',
+)
+add(
+  'park-east',
+  'カフェ裏の歩道と植栽',
+  'B',
+  'parkpath',
+  rimBeds
+    .slice(0, 2)
+    .flat()
+    .map(([, p]) => toLocal(p)),
+  'plan parkPrize plate',
+  '歩道側の植栽の切れ目、建物の弧と並木。',
+  '木陰に隠れる道路側の開口・設備とトイレまでの経路を確認。',
+  undefined,
+  'line',
+)
+add(
+  'park-seats',
+  '木のベンチと下部照明',
+  'B',
+  'parkbench',
+  Array.from({ length: 8 }, (_, i) => {
+    const a = ((223 + (i * 39) / 7) * Math.PI) / 180
+    return toLocal([22.1 * Math.cos(a), 22.1 * Math.sin(a)])
+  }),
+  'plan parkPrize wood',
+  '劇場側の円弧、板目と夜間の暖色の光。',
+  'ベンチごとの照明器具と点灯期間は未確定。',
   undefined,
   'line',
 )

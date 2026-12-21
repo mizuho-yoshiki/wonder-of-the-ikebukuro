@@ -5,6 +5,7 @@ import city from '../public/city.json' with { type: 'json' }
 import { Bounds, edgeDistance } from '../src/bounds.ts'
 import { blocks } from '../src/blocks.ts'
 import { crosswalks } from '../src/crosswalks.ts'
+import { parkBoundaryBounds } from '../src/parkBoundary.ts'
 import { parkAccessBounds } from '../src/parkAccess.ts'
 import { plazaOutline } from '../src/pavingPlan.ts'
 import { paintParkCrossing } from '../src/roadPaint.ts'
@@ -45,6 +46,7 @@ before(() => {
     streetlife(w)
     railings(w)
     parkAccessBounds(w)
+    parkBoundaryBounds(w)
     squareBounds(w)
     for (const i of crossings.keys()) {
       for (const end of [0, 1]) {

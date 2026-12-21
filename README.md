@@ -1,10 +1,10 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.16
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.17
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
-[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [写真5の視点](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) ・ [v1.2.16 散策ガイド PDF](docs/guides/v1.2.16.pdf)
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [写真5の視点](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) ・ [v1.2.17 散策ガイド PDF](docs/guides/v1.2.17.pdf)
 
-![車道側の鎖と、カフェから西口公園の角を回る細いポール](design/views/1.2.16.jpg)
+![冬の池袋西口公園。南の入口から見た園名板、青い並木とリング](design/views/1.2.17.jpg)
 
 ## 開発資料を探す
 
@@ -17,7 +17,15 @@
 | 店舗モデル | [店舗の設計](design/shops.md) |
 | 開発環境、テスト、本番配信 | [開発と検証](#開発と検証) ・ [Vercel連携](docs/deployment.md) |
 
-GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.16.pdf) から各地点を直接開けます。
+GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.17.pdf) から各地点を直接開けます。
+
+## v1.2.17　西口公園を一周する
+
+[南の入口を実景と比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkgate&season=winter&compare=1) ・ [カフェと冬の並木を比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkcafe&season=winter&compare=1) ・ [夏のテラス](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkterrace&sky=day&season=summer) ・ [一周の配置図](design/output/park-loop.svg)
+
+- 散策マップ「西口公園を一周」に10地点を追加。豊島区の写真019・020を含む計12枚の記録写真を比較できます。「散歩に戻る」で歩行に戻れます。
+- 南の入口から園名板、弧を描く車止めと植え込みへ。舞台脇には楽屋口、裏には搬入口を設けました。劇場側は木のベンチと足元の光、カフェ側は木組み、テラスの家具、道路側の並木を見比べてください。
+- [点検表](design/output/walks.md#西口公園を一周) の一周は228.8m、22区間。街全体では10経路・61区間です。カフェの道路側、舞台棟の両端などの推定と必要な写真は[資料台帳](design/sources.md#西口公園を一周する)にまとめています。
 
 ## v1.2.16　公園の角を両側から見る
 
@@ -27,7 +35,7 @@ GitHub は HTML を実行しません。照合マップはファイル画面の�
 
 - 気になる場所では右上のメニューから **「この場所のリンクをコピー」**。ゲーム内の立ち位置・向き・画角・季節・時刻・天気などを記録します。自動送信はありません。コピーできない端末では表示されたURLを選択できます。
 - リンクは現行版を開きます。人や車の瞬間の位置、画面の縦横比は記録しません。比較用の固定視点では開始地点を再現します。修正前の見え方を残すにはスクリーンショットも保存してください。
-- [9経路・39区間の点検表](design/output/walks.md) からは、人を隠して同じ区間の両端を昼・雨の夜に開けます。[区間の追加手順](design/workflow.md)
+- [街路の点検表](design/output/walks.md) からは、人を隠して同じ区間の両端を昼・雨の夜に開けます。[区間の追加手順](design/workflow.md)
 
 ## v1.2.15　駅前でタクシーを待つ人たち
 

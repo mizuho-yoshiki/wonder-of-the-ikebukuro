@@ -117,7 +117,7 @@ async function check(mobile) {
   await page.waitForSelector('#boot[hidden]', { state: 'attached' })
   await page.waitForFunction(() => !!window.loop)
   const start = await step(2)
-  assert.ok(start && Math.abs(start[0] - 20.22) < 0.01, JSON.stringify([start, errors]))
+  assert.ok(start && Math.abs(start[0] - shots[0].x) < 0.01, JSON.stringify([start, errors]))
   await snap('1')
   const obstructed = await page.evaluate(
     ({ lines, warning }) => {
@@ -599,12 +599,22 @@ async function check(mobile) {
     'islandflowers',
     'parkfold',
     'parkchain',
+    'parkgate',
+    'parkcafe',
+    'parkbench',
+    'parkwing',
+    'parkback',
+    'parkwall',
+    'parkpath',
+    'parkterrace',
+    'parkgreen',
+    'parkavenue',
   ]) {
     await step(2)
     assert.equal(new URL(page.url()).searchParams.get('spot'), label)
     assert.equal(
       await page.locator('#compare').isVisible(),
-      ['station', 'lights', 'concourse', 'owls'].includes(label),
+      ['station', 'lights', 'concourse', 'owls', 'parkgate', 'parkcafe'].includes(label),
     )
     if (label === 'steps') {
       const top = await step(2)
@@ -926,10 +936,11 @@ async function check(mobile) {
   await click('[data-pin="29"]')
   await step(4)
   await click('#compare')
-  for (const ref of ['042', '029', '050', '040', '021']) {
+  for (const ref of ['042', '029', '050', '040', '019', '020', '021']) {
     await step(2)
     await page.evaluate(() => document.getElementById('real').decode())
     assert.ok((await page.locator('#real').getAttribute('src')).endsWith('/' + ref + '.jpg'))
+    if (ref === '019' || ref === '020') assert.ok(await visible('Park / winter tree lights'))
     await click('#nextShot')
   }
   await click('#back')
@@ -946,6 +957,7 @@ async function check(mobile) {
   await click('[data-time=day]')
   await step(18)
   assert.ok(!(await visible('station/december')))
+  assert.ok(!(await visible('Park / winter tree lights')))
   for (const wet of [false, true]) {
     await click('#how')
     await click(wet ? '#visitWet' : '#visitDry')

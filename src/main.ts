@@ -190,7 +190,10 @@ async function run() {
   await progress(6, '木々とベンチを配置しています')
   const foliage = park(w)
   const args = new URL(location.href).searchParams
-  let chosen = seasonChoice(args.get('season') ?? (args.get('spot') === 'lights' ? 'winter' : null))
+  let chosen = seasonChoice(
+    args.get('season') ??
+      (['lights', 'parkgate', 'parkcafe'].includes(args.get('spot') ?? '') ? 'winter' : null),
+  )
   const current = tokyoSeason()
   let date = parkDate(chosen)
   const changeSeason = () => {
@@ -218,6 +221,7 @@ async function run() {
     frame = $('frame'),
     real = $<HTMLImageElement>('real'),
     compare = $('split')
+  $('refTotal').textContent = String(references.length)
   let { i, weather, third, compare: initialSplit } = start(location.href)
   const initialMinute =
     readMinute(args.get('at')) ?? (spotKey(i) === 'curtain' && !args.has('sky') ? 1120 : null)
@@ -405,7 +409,7 @@ async function run() {
     resetInput()
     i = j
     const s = spots[i]
-    w.winterView = split && s.ref === '029'
+    w.winterView = split && ['019', '020', '029'].includes(s.ref)
     $('count').hidden = $('compare').hidden = !s.ref
     // Keep the whole shop name in frame on tall phones. This street faces west.
     const portraitStreet = isStore(i) && cam.aspect < 0.65 && !third
@@ -445,7 +449,7 @@ async function run() {
     }
     aerial = s.overlook ? 1 : 0
     pitch = s.pitch
-    if (aerial && cam.aspect < 0.84) pitch = -0.092
+    if (aerial && !s.ref && cam.aspect < 0.84) pitch = -0.092
     if (!third && cam.aspect < 0.65) {
       if (spotKey(i) === 'taxi') yaw = face = s.yaw - 0.08
       if (spotKey(i) === 'parking') {
@@ -657,7 +661,7 @@ async function run() {
             const focus = el.hasAttribute('data-photo') || spotKey(j) === 'lights'
             if (focus) {
               automatic = false
-              if (spotKey(j) === 'lights') {
+              if (['019', '020', '029'].includes(spots[j].ref)) {
                 chosen = 'winter'
                 changeSeason()
                 avatar.dress(w.season)

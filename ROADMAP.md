@@ -2,7 +2,7 @@
 
 [本番で歩く](https://wonder-of-the-ikebukuro.vercel.app/) ・ [各版のガイド](docs/README.md) ・ [実景の制作手順](design/workflow.md) ・ [配信手順](docs/deployment.md)
 
-**現在は v1.2.16。フェーズ2では人の新しい動きより、歩いて見える街の細部を優先します。** まず西口公園の外周を修正し、駅前・南側の通りも含めて[9経路・39区間](design/output/walks.md)を繰り返し確認できるようにしました。ロータリー側の地下入口2か所は資料待ちです。
+**現在は v1.2.17。フェーズ2では歩いて見える街の細部を優先しています。** 西口公園の全周を一度通して整え、駅前・南側の通りも含めて[10経路・61区間](design/output/walks.md)を往復点検できます。公園の追加資料を待ちながら、次は駅までの道を見直します。ロータリー側の地下入口2か所は引き続き保留です。
 
 完成形は、昭和後期・現在・約50年後の池袋を行き来する長編ミステリーです。未来で街の一部が消えた理由を追い、過去への介入で結末が変わります。事件を追わずに散歩を続けることもできます。
 
@@ -21,6 +21,7 @@
 | v1.2.14 | バスの乗降、夕方の待機列、横断口と柵の修正、北の細道の立体店舗5軒 | [バス停](https://wonder-of-the-ikebukuro.vercel.app/?spot=boarding&sky=day) ・ [信号待ち](https://wonder-of-the-ikebukuro.vercel.app/?spot=waiting&sky=dusk) ・ [ガイド PDF](docs/guides/v1.2.14.pdf) |
 | v1.2.15 | タクシーの乗車順と車列、公園の車止めと駅前の植栽、南側の立体店舗5軒 | [乗車列](https://wonder-of-the-ikebukuro.vercel.app/?spot=taxiline&sky=day) ・ [花壇](https://wonder-of-the-ikebukuro.vercel.app/?spot=islandflowers&sky=day&season=summer) ・ [ガイド PDF](docs/guides/v1.2.15.pdf) |
 | v1.2.16 | 西口公園のポールと鎖、歩いた地点の共有、街路の往復点検 | [劇場側](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkfold&sky=day&season=summer&people=off) ・ [カフェ側](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkchain&sky=day&season=autumn&people=off) ・ [ガイド PDF](docs/guides/v1.2.16.pdf) |
+| v1.2.17 | 西口公園の南口、舞台棟の両翼、カフェの両面、ベンチと冬の並木 | [南口の比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkgate&season=winter&compare=1) ・ [散策ガイド](docs/guides/v1.2.17.pdf) |
 
 地上の対象範囲は東西228m・南北210mの矩形です。建物内に入れる範囲は限られます。駅中央の地下と広場側の地下通路はまだつながっていません。季節は東京の暦に合わせ、[自動進行](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&cycle=1)では朝・昼・夕・夜・雨が約3分で一巡します。
 
@@ -51,7 +52,9 @@
 - [x] **公園と駅前の足元**　写真の赤丸にあった8本を撤去し、広場側の車止めと黄色いスタンドを再配置。駐輪場脇の花壇は駅前と同じ葉と花の造形に統一。
 - [x] **南側の通り**　平面5区画を立体化。路面の立体店舗は計33軒。実景照合マップに公園、花壇と合わせて7件を追加。
 - [x] **公園外周**　劇場側の折れとカフェ側の隅切りを施設図面と2方向から照合。点字の位置と歩道の鎖を修正。[配置図](design/output/park.svg)
-- [x] **拡張前の検査**　ゲーム内から場所と向きをコピー可能にし、9経路の固定物との衝突、横断歩道9か所の通り抜け、信号付き7か所の警告ブロックを検査に追加。[手順](design/workflow.md)
+- [x] **拡張前の検査**　ゲーム内から場所と向きをコピー可能にし、10経路の固定物との衝突、横断歩道9か所の通り抜け、信号付き7か所の警告ブロックを検査に追加。[手順](design/workflow.md)
+- [x] **西口公園を一周**　園名板と車止め、舞台脇・裏手、劇場側のベンチ、カフェテラスと外周の並木を調整。豊島区の写真019・020を追加。22区間は足元の検査と画面の照合を分けて記録。[配置図](design/output/park-loop.svg)
+- [ ] **公園で写真を待つ箇所**　カフェ裏の外壁と案内の向き、楽屋口と搬入口の仕上げ。南側の像も背面は未確認。[必要な方向と根拠](design/sources.md#西口公園を一周する)
 - [ ] **次は公園から駅まで**　横断歩道の両端、縁石、柵の切れ目、点字の分岐を一続きに照合。自販機の角からも逆向きに確認し、資料が足りない箇所を区別する。
 - [ ] **駅前から南側の通り**　駅前の屋根・花壇・案内板の裏と、角の店の側面・足元・隣棟との隙間を確認。昼と雨の夜のスマホ実機で描画の切り替わりも見る。人の動きの追加とエリア拡張は街の点検を優先した後に進める。
 

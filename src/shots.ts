@@ -43,7 +43,7 @@ function look(
   }
 }
 export const shots = [
-  look('021', 'グローバルリング', 'GLOBAL RING', 'night', 20.22, -26.35, 0, 0, 12.3, 84),
+  look('021', 'グローバルリング', 'GLOBAL RING', 'night', 18.35, -32.39, 6.37, -10.45, 9.69, 71.34),
   look('022', '光の噴水', 'FOUNTAIN', 'night', 13.55, -17.66, 0, 0, 3.42, 31),
   look('023', '野外劇場', 'OPEN AIR THEATRE', 'night', 12.9, -16.75, 0, 0, 2.68, 35),
   look(
@@ -59,7 +59,7 @@ export const shots = [
     69.78,
   ),
   look('027', '木陰のベンチ', 'UNDER THE TREES', 'day', 12, -32, -41.8, -5.1, 7.27, 42.04),
-  look('024', '夕暮れの広場', 'BLUE HOUR', 'dusk', 19.24, -25.08, 0.1, 0, 8.47, 86),
+  look('024', '夕暮れの広場', 'BLUE HOUR', 'dusk', 16.22, -27.46, 3.91, -5.71, 7.8, 94.9),
 ]
 // Walking stops have stable URLs but no reference-photo comparison.
 export const cafeStop = look(
@@ -1139,6 +1139,84 @@ export const nearby = [
       overlook: 1.96,
       offset: [2.12, -1.11] as [number, number],
     },
+  },
+  {
+    slug: 'parkgate',
+    icon: 'lane',
+    place: {
+      ...look(
+        '019',
+        '園名板と南の入口',
+        'SOUTH GATE',
+        'night',
+        24.58,
+        37.51,
+        12.5,
+        15.63,
+        4.98,
+        61.73,
+      ),
+      x: 23.06,
+      z: 29.12,
+      overlook: 1.72,
+      offset: [1.52, 8.39],
+    },
+  },
+  {
+    slug: 'parkcafe',
+    icon: 'lane',
+    place: look(
+      '020',
+      'カフェと冬の並木',
+      'CAFÉ LIGHTS',
+      'night',
+      6.36,
+      -25.47,
+      17.85,
+      -3.26,
+      7.8,
+      56.67,
+    ),
+  },
+  {
+    slug: 'parkbench',
+    icon: 'lane',
+    place: look('', '劇場側の木のベンチ', 'BENCHES', 'dusk', -7.92, -23.76, -14.4, -14.8, 0.46, 83),
+  },
+  {
+    slug: 'parkwing',
+    icon: 'lane',
+    place: look('', '舞台脇の通路', 'STAGE WING', 'day', -30.5, 14.63, -24.2, 18.83, 1.25, 85),
+  },
+  {
+    slug: 'parkback',
+    icon: 'lane',
+    place: look('', '舞台棟の裏手', 'BACKSTAGE', 'day', -1.17, 29.12, -8.2, 26, 1.71, 86),
+  },
+  {
+    slug: 'parkwall',
+    icon: 'lane',
+    place: look('', '池袋西口公園の銘板', 'NAME WALL', 'day', 19.3, 22.34, 22.98, 17.38, 1.66, 83),
+  },
+  {
+    slug: 'parkpath',
+    icon: 'lane',
+    place: look('', 'カフェ裏の並木道', 'EAST WALK', 'day', 28.87, 14.95, 27.07, 6, 0.51, 87),
+  },
+  {
+    slug: 'parkterrace',
+    icon: 'lane',
+    place: look('', 'テラスの木陰', 'TERRACE', 'day', 8.58, 4.2, 19.22, 2.91, 2.16, 94),
+  },
+  {
+    slug: 'parkgreen',
+    icon: 'lane',
+    place: look('', '南側の植え込み', 'SOUTH GROVE', 'day', 17.61, 22.71, 11.1, 24.5, 1.67, 89),
+  },
+  {
+    slug: 'parkavenue',
+    icon: 'lane',
+    place: look('', '駅へ続く歩道', 'PROMENADE', 'day', -6.37, -34.48, 7.13, -35.5, 0.47, 86),
   },
 ]
 export const spots = [...shots, ...nearby.map((s) => s.place)]

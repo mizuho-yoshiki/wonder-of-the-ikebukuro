@@ -62,6 +62,19 @@ export function pavement(w: World) {
     for (let i = 0; i < 13; i++) bar(rim, x, z - 0.295 + i * 0.05, 0.25, 0.019, 0.01)
     bar(rim, x, z, 0.02, 0.709, 0.011)
   }
+  // Two inset access lids inside the turn of the yellow line (album 019).
+  for (const [x, z] of [
+    [18.6, 27.5],
+    [21, 26.8],
+  ]) {
+    bar(iron, x, z, 0.71, 0.55, 0.009, -0.018)
+    bar(concrete, x, z, 0.65, 0.49, 0.013, -0.018)
+    for (const sign of [-1, 1]) {
+      bar(dark, x + sign * 0.277, z, 0.04, 0.112, 0.016, -0.018)
+      bar(rim, x, z + sign * 0.17, 0.644, 0.012, 0.016, -0.018)
+    }
+    for (let j = -1; j <= 1; j++) bar(rim, x + j * 0.17, z, 0.012, 0.478, 0.016, -0.018)
+  }
   // Raised tactile ribs and warning studs by the pedestrian crossings.
   for (const [x1, z1, x2, z2] of relief()) {
     const a = Math.atan2(z1 - z2, x2 - x1)
