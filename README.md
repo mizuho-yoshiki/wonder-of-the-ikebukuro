@@ -1,10 +1,10 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.9
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.10
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
-[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [写真5の視点](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) ・ [v1.2.9 比較ガイド PDF](docs/guides/v1.2.9.pdf)
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [写真5の視点](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) ・ [v1.2.10 比較ガイド PDF](docs/guides/v1.2.10.pdf)
 
-![池袋駅西口（中央）からロータリーまでの俯瞰](design/views/1.2.9.jpg)
+![駅前から見上げる第一西池ビルとゲームセンター](design/views/1.2.10.jpg)
 
 ## 開発資料を探す
 
@@ -17,7 +17,14 @@
 | 店舗モデル | [店舗の設計](design/shops.md) |
 | 開発環境、テスト、本番配信 | [開発と検証](#開発と検証) ・ [Vercel連携](docs/deployment.md) |
 
-GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [比較ガイド PDF](docs/guides/v1.2.9.pdf) から各地点を直接開けます。
+GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [比較ガイド PDF](docs/guides/v1.2.10.pdf) から各地点を直接開けます。
+
+## v1.2.10　西口を出て左へ
+
+- [第一西池ビル](https://wonder-of-the-ikebukuro.vercel.app/?spot=taito&sky=day)の正面に、タイトーステーション池袋西口店の赤い看板と映像用の画面、7〜9階の窓文字、左の青い縦看板を配置しました。正面と屋上の形状は[地理データ](design/data.md)、撮影時期や確認範囲は[資料台帳](design/sources.md)に記録しています。
+- [夕方](https://wonder-of-the-ikebukuro.vercel.app/?spot=games&sky=dusk)と[雨の夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=games&sky=rain)に、店先で2人を待ってみてください。合流する場所が変わります。メニューの「仕事帰りの寄り道」から何度でも見直せます。
+- 10時〜24時は[1階入口](https://wonder-of-the-ikebukuro.vercel.app/?spot=prizes&sky=dusk)から中に入り、中央の島を一周できます。内装、景品、住人の行動は創作です。現段階でプレイヤーが台を操作する機能はありません。閉店時に店内にいる場合は外に出られます。
+- [通勤時間の横断歩道](https://wonder-of-the-ikebukuro.vercel.app/?spot=rush&sky=morning)では、2人の行き先を朝は駅、夕方は通りに切り替えます。青が短くなると次の信号を待ちます。散策地点は全71か所です。
 
 ## v1.2.9　階段上の柱と西口を歩く人
 

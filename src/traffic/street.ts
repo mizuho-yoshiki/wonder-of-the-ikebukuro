@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { actor } from '../avatar/people'
 import { ramp } from '../daylight'
+import { inPorch } from '../west'
 import { elevation } from '../pavement'
 import type { World } from '../world'
 import { network } from './network'
@@ -28,7 +29,7 @@ export function traffic(w: World, eye: T.Vector3, people: T.Group) {
   function update(dt: number, x: number, z: number, wet: boolean, t: number, split: boolean) {
     group.visible = !split
     if (split) return
-    city.step(dt, x, z, wet)
+    city.step(dt, x, z, wet, w.minute)
     for (const f of lights) f()
     for (const [i, c] of city.cars.entries()) {
       const m = vehicles[i],
@@ -59,7 +60,16 @@ export function traffic(w: World, eye: T.Vector3, people: T.Group) {
       m.root.visible = d < limit && d > 0.42 && density[i] > 0
       if (!m.root.visible || !people.visible) continue
       m.root.rotation.y = a.yaw
-      m.pose(a.stride, a.power, 0, t + i, d, wet, 0, density[i] * (1 - ramp(d, limit - 14, limit)))
+      m.pose(
+        a.stride,
+        a.power,
+        0,
+        t + i,
+        d,
+        wet && !inPorch(a.x, a.z),
+        'gesture' in a ? a.gesture : 0,
+        density[i] * (1 - ramp(d, limit - 14, limit)),
+      )
     }
   }
   return { outfits, update, blocks: city.blocks }

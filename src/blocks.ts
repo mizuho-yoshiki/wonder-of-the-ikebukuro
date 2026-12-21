@@ -3,6 +3,8 @@ import { arcade, entrances } from './west.ts'
 import { utilities, useBay } from './shops/service.ts'
 import { parcelShop, shopRow } from './shops/row.ts'
 import { frontage } from './frontage.ts'
+import { nishiike, shopFootprint, walkway, local as gameLocal } from './nishiike.ts'
+import { firstNishiike } from './shops/gameFront.ts'
 import { trading } from './timetable.ts'
 import { addArcade } from './shops/arcade.ts'
 import * as T from 'three'
@@ -487,7 +489,9 @@ function shelter(world: World, m: Walls, p: Pt[], h: number) {
     const { s, r } = block(u - 0.075, 0, 0.15, h - 0.17, -0.95, 0.16, 0x605e57)
     m.wall(r, s, 0, h - 0.17, stone, 0x605e57)
   }
-  block(0.29, 1.85, 1.5, 0.5, -0.86, 0.09, 0xeff6f5, strip(3))
+  // No shop label on the free-standing canopy by the arcade.
+  if (p.every((a) => Math.abs(gameLocal(...a)[0]) > 15 || Math.abs(gameLocal(...a)[1]) > 13))
+    block(0.29, 1.85, 1.5, 0.5, -0.86, 0.09, 0xeff6f5, strip(3))
 }
 
 const rib = 0xb7bab8,
@@ -514,13 +518,15 @@ function building(
     : item.p.slice().reverse()
   if (p.length < 3) return
   if (h < 3.6 && near && p.every(([, z]) => z < -30)) return shelter(world, out, p, h)
-  world.polygon(p)
+  const games = id === nishiike
+  world.polygon(games ? shopFootprint(p) : p)
   out.cap(p, h, 0x77797e)
   const seed = parseInt(id, 16) || 1
+  if (games) firstNishiike(world)
   const rng = random(seed)
   const brick = id === '451041c9',
     silver = id === '02711809'
-  const style = brick ? 1 : silver ? 7 : seed % 8
+  const style = brick ? 1 : silver || games || id === 'cfb5cd6d' ? 7 : seed % 8
   const cornice = trim[style]
   const floors = Math.max(1, Math.round(h / 3.45))
   const base = near && h > 6 ? 3.82 : 0
@@ -562,6 +568,8 @@ function building(
   for (let i = 0; i < p.length; i++) {
     const a = p[i],
       b = p[(i + 1) % p.length]
+    if (games && Math.abs(gameLocal(...a)[1]) < 0.06 && Math.abs(gameLocal(...b)[1]) < 0.06)
+      continue
     const { len, at, block } = edge(out, a, b)
     if (len < 0.015) continue
     const [x, z] = at(len / 2)
@@ -748,7 +756,7 @@ function building(
         block(u - 0.07, base, 0.14, h - base, 0, 0.14, style === 1 ? 0x935139 : rib)
       }
     }
-    if (i !== primary || !showSign || curve || silver || len < 4.8 || upper < 2) continue
+    if (games || i !== primary || !showSign || curve || silver || len < 4.8 || upper < 2) continue
     if (rng() < 0.76) {
       const w = Math.min(9, len * 0.73)
       const y = h - 3.8
@@ -823,6 +831,119 @@ function building(
   }
 }
 
+// LOD2 separates the roof, service towers and the covered road crossing.
+function roofElements(out: Walls, id: string, p: Pt[]) {
+  const solid = (points: Pt[], bottom: number, top: number, tint: number) => {
+    const verts = T.ShapeUtils.isClockWise(points.map(([x, z]) => new T.Vector2(x, z)))
+      ? points
+      : points.slice().reverse()
+    for (const [j, a] of verts.entries())
+      out.wall(a, verts[(j + 1) % verts.length], bottom, top, stone, tint, 0.64)
+    out.cap(verts, top, 0x96959a)
+    if (id === walkway) out.cap(verts, bottom, 0x595e69, true)
+  }
+  if (id === walkway) {
+    solid(p, 9.24, 9.93, 0xb6bac1)
+    solid(p, 9.93, 17.89, 0x667589)
+    for (const [a, b] of [
+      [p[0], p[1]],
+      [p[3], p[4]],
+    ]) {
+      const { block, len } = edge(out, a, b)
+      for (let f = 0; f < 2; f++) {
+        const y = 9.92 + f * 4
+        block(0, y, len, 3.84, 0.01, 0.08, 0xffffff, front(7))
+        block(0, y, len, 0.43, 0.03, 0.21, 0xb5b7b8)
+      }
+      for (let j = 0; j <= 12; j++)
+        block((j * (len - 0.11)) / 12, 9.83, 0.11, 8.11, 0.06, 0.164, 0xb7bcc2)
+    }
+    solid(p, 17.85, 18.26, 0xd5d7d9)
+    return
+  }
+  if (id === 'cfb5cd6d') {
+    solid(
+      [
+        [44.66, -53.12],
+        [44.66, -50.8],
+        [50.85, -50.8],
+        [50.85, -53.12],
+      ],
+      31.86,
+      36.73,
+      0x91969b,
+    )
+    solid(
+      [
+        [46, -53],
+        [46, -51],
+        [48, -51],
+        [48, -53],
+      ],
+      36.71,
+      38.41,
+      0xb4b8b8,
+    )
+    return
+  }
+  solid(
+    [
+      [58.13, -41.05],
+      [58.13, -32.76],
+      [71.37, -32.76],
+      [71.37, -41.05],
+    ],
+    31.23,
+    49.31,
+    0x999b9b,
+  )
+  solid(
+    [
+      [66.4, -41],
+      [66.4, -38.8],
+      [68.6, -38.8],
+      [68.6, -41],
+    ],
+    49.28,
+    49.63,
+    0x98989b,
+  )
+  solid(
+    [
+      [73.32, -53.89],
+      [70.47, -53.85],
+      [70.64, -43.81],
+      [72.61, -43.84],
+      [72.63, -42.71],
+      [73.51, -42.73],
+    ],
+    31.21,
+    42.82,
+    0x929798,
+  )
+  solid(
+    [
+      [54.01, -60.39],
+      [54.01, -58.3],
+      [56.18, -58.3],
+      [56.18, -60.39],
+    ],
+    31.21,
+    39.37,
+    0x96979a,
+  )
+  for (const [x, z, width, top] of [
+    [58.13, -41.05, 13.24, 49.31],
+    [70.47, -53.85, 2.85, 42.82],
+    [54.01, -60.39, 2.17, 39.37],
+  ]) {
+    const { block } = edge(out, [x + width, z], [x, z])
+    for (let h = 31.9; h < top; h += 1.91) block(0, h, width, 0.07, 0.015, 0.08, 0x717881)
+    for (let i = 0; i < width - 0.2; i += 1.1)
+      block(i, 31.17, 0.044, top - 31.17, 0, 0.12, 0x777e86)
+    block(-0.055, top - 0.18, width + 0.11, 0.16, 0, 0.15, 0xeeeeef)
+  }
+}
 export function blocks(
   w: World,
   city: { buildings: Parcel[]; roads: { p: Pt[] }[] },
@@ -857,6 +978,8 @@ export function blocks(
     const id = parcel.id.slice(5, 13)
     if (['c99df6f4', '98b7ddab', 'b3a249ef', '95f29087'].includes(id)) continue
     if (entrances.has(id)) continue
+    if (id === walkway || id === nishiike || id === 'cfb5cd6d') roofElements(near, id, parcel.p)
+    if (id === walkway) continue
     const terminal = id === 'fb241b42'
     const detailed =
       !terminal &&
@@ -866,7 +989,11 @@ export function blocks(
     building(
       w,
       detailed ? near : far,
-      terminal ? { ...parcel, h: 28.55, p: arcade(parcel.p) } : parcel,
+      terminal
+        ? { ...parcel, h: 28.55, p: arcade(parcel.p) }
+        : id === nishiike || id === 'cfb5cd6d'
+          ? { ...parcel, h: id === nishiike ? 31.25 : 31.89 }
+          : parcel,
       id,
       detailed,
       addStore,

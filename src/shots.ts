@@ -1,4 +1,5 @@
 import { booth } from './square.ts'
+import { front, gameDoor } from './nishiike.ts'
 import { overlook, exits } from './west.ts'
 import { stationAt, west, gateYaw, entry, tobuCenter } from './west.ts'
 import { hall, bar } from './district.ts'
@@ -731,6 +732,62 @@ export const nearby = [
       0.09,
       1.13,
       81,
+    ),
+  },
+  {
+    slug: 'taito',
+    icon: 'hall',
+    place: look(
+      '',
+      '第一西池ビル・駅前から',
+      'DAIICHI NISHIIKE',
+      'day',
+      ...front(8.26, 25.16),
+      ...front(-0.53, 0),
+      14.96,
+      86,
+    ),
+  },
+  {
+    slug: 'games',
+    icon: 'sign',
+    place: look(
+      '',
+      'タイトーステーション 池袋西口店',
+      'TAITO STATION',
+      'night',
+      ...front(gameDoor, 7.24),
+      ...front(gameDoor, -2),
+      2.33,
+      92,
+    ),
+  },
+  {
+    slug: 'prizes',
+    icon: 'users',
+    place: look(
+      '',
+      'ゲームセンター 1階',
+      'PRIZE CORNER',
+      'dusk',
+      ...front(-1.68, -0.5),
+      ...front(-3.69, -3.62),
+      1.31,
+      91,
+    ),
+  },
+  {
+    slug: 'rush',
+    icon: 'users',
+    place: look(
+      '',
+      '西口の通勤時間',
+      'WEST EXIT CROSSING',
+      'morning',
+      ...front(1.67, 12.31),
+      ...front(-3.45, 20.94),
+      1.78,
+      86,
     ),
   },
 ]

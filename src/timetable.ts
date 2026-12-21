@@ -69,6 +69,7 @@ export const hours: Record<string, [number, number]> = {
   cafe: [7, 22],
   desk: [9, 22],
   travel: [9, 19],
+  game: [10, 24],
   mart: [0, 24],
   rice: [7, 18],
   flowers: [10, 20],

@@ -14,6 +14,8 @@ import type { World } from './world'
 import { procession, footfall } from './routes'
 import { elevation } from './pavement'
 import { actor } from './avatar/people'
+import { afterWork } from './gameVisit'
+import { front } from './nishiike'
 
 export async function streets(
   w: World,
@@ -131,7 +133,13 @@ export async function streets(
   ]
   const paused = new Set<number>(),
     leaving = new Set<(typeof readers)[number]>()
-  const outfits = [...road.outfits, ...readers, ...staff.map((s) => s.model), ...people]
+  let visit = afterWork()
+  const friends = ['#ac664c', '#51677e'].map((color, i) => {
+    const person = actor(group, false, w.season, color, 108 + i, i ? 8 : 5)
+    person.root.name = 'arcade/guest/' + i
+    return person
+  })
+  const outfits = [...road.outfits, ...readers, ...staff.map((s) => s.model), ...people, ...friends]
   let wardrobe = w.season,
     next = outfits.length
   let wet = false,
@@ -162,7 +170,32 @@ export async function streets(
     group.visible = visible
     t += dt
     road.update(dt, x, z, wet, t, split)
+    visit.update(w.minute, dt, wet, w.gameShutter < 0.28)
+    w.gameOccupied = visible && visit.occupied
+    w.gamePlay = visible ? visit.play : 0
     if (!visible) return
+    for (const [i, p] of visit.guests.entries()) {
+      const model = friends[i],
+        root = model.root
+      const [u, v] = front(p.u, p.d),
+        d = Math.hypot(u - eye.x, v - eye.z)
+      root.position.set(u, elevation(u, v) + floorHeight(u, v), v)
+      root.rotation.y = p.yaw
+      root.userData.activity = visit.phase
+      const far = w.mobile ? 46 : 64
+      root.visible = d > 0.44 && d < far
+      if (root.visible)
+        model.pose(
+          p.stride,
+          p.power,
+          0,
+          t + i,
+          d,
+          wet && !covered(u, v),
+          visit.phase === 'talk' ? 1 : visit.phase === 'play' && !i ? 2 : 0,
+          1 - ramp(d, far - 10, far),
+        )
+    }
     view.update(cam)
     commutersAtStation(dt, t, wet)
     movement.timeOfDay(sky)
@@ -288,5 +321,8 @@ export async function streets(
     restartClosing,
     replayShop,
     appointment: movement.visit.replay,
+    afterWork: () => {
+      visit = afterWork()
+    },
   }
 }

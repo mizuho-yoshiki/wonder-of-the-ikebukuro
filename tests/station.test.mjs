@@ -87,7 +87,7 @@ test('公園から駅までの歩行案内と全ての駅前の散策地点が�
   }
   assert.ok(len > 145 && len < 156)
   assert.ok(inPorch(...stationWalk.at(-1)))
-  assert.equal(spots.length, 67)
+  assert.equal(spots.length, 71)
   assert.equal(references.length, 10)
   for (const [id, ref] of Object.entries({
     station: '042',
@@ -119,6 +119,7 @@ test('公園から駅までの歩行案内と全ての駅前の散策地点が�
     piers: '',
     rotaryapproach: '',
     appointment: '',
+    taito:'', games:'',prizes:'',rush:'',
     porch: '',
     avenue: '',
     towest: '',

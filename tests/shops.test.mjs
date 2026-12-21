@@ -1,3 +1,5 @@
+import { BusinessDay } from '../src/daylight.ts'
+import { front, gameDoor } from '../src/nishiike.ts'
 import { storefront } from '../src/shops/lettering.ts'
 import { arcade } from '../src/shops/arcade.ts'
 import * as T from 'three'
@@ -47,7 +49,10 @@ test('距離を離すと小物から連続的に省略する', () => {
 test('実際の建物から22軒生成し、歩道、店前の当たり判定、雨の在庫を確認', (t) => {
   // Use the production geometry. Only canvas lettering is omitted in this test.
   const ctx = new Proxy(
-    { createLinearGradient: () => ({ addColorStop() {} }) },
+    {
+      createLinearGradient: () => ({ addColorStop() {} }),
+      measureText: (s) => ({ width: s.length * 15 }),
+    },
     { get: (o, k) => o[k] ?? (() => {}) },
   )
   globalThis.document = { createElement: () => ({ getContext: () => ctx }) }
@@ -62,6 +67,8 @@ test('実際の建物から22軒生成し、歩道、店前の当たり判定、
     const w = Object.assign(new Bounds(), {
       mobile,
       scene: new T.Scene(),
+      walker: new T.Vector3(),
+      business: new BusinessDay(),
       tick: (f) => steps.push(f),
       light: (f) => lights.push(f),
     })
@@ -83,10 +90,11 @@ test('実際の建物から22軒生成し、歩道、店前の当たり判定、
     )
     assert.equal(w.scene.userData.frontage.models, 22)
 
-    assert.equal(w.scene.userData.frontage.shops, 53)
+    assert.ok(w.scene.getObjectByName('First Nishiike / 1F'))
+    assert.equal(w.scene.userData.frontage.shops, 52)
     assert.equal(
       Object.values(w.scene.userData.services).reduce((a, b) => a + b, 0),
-      129,
+      122,
     )
     for (const p of spots.slice(-12)) assert.ok(w.clear(p.x, p.z), p.name)
     const frame = (x) => {
@@ -116,6 +124,20 @@ test('実際の建物から22軒生成し、歩道、店前の当たり判定、
     }
     frame(-79)
     for (const group of street) assert.equal(group.children.filter((m) => m.visible).length, 2)
+    // Closing may be delayed by a person inside or crossing the threshold.
+    const closeAt = (d) => {
+      const [x, z] = front(gameDoor, d)
+      w.walker.set(x, 0, z)
+      w.business.step(0, 18)
+      frame(x)
+      return w.gameShutter
+    }
+    assert.equal(closeAt(-1), 0)
+    assert.equal(closeAt(0.37), 0)
+    const crack = closeAt(1)
+    assert.ok(crack > 0 && crack < 0.01)
+    for (let j = 0; j < 180; j++) closeAt(2)
+    assert.equal(closeAt(0.37), 1)
     t.diagnostic((mobile ? 'Mobile' : 'PC') + ' 6店の最大三角形数 ' + triangles)
   }
 })

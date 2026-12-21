@@ -1,3 +1,4 @@
+import { stationCommuter } from './commuters.ts'
 import { west, rank, stationWalk } from '../west.ts'
 import { CatmullRomCurve3, Vector3 } from 'three'
 import type { Point } from '../bounds.ts'
@@ -38,6 +39,7 @@ export function signal(i: number) {
     dx,
     dz,
     length,
+    walkDuration: length / 1.48 + 2.4,
     stage: 0,
     elapsed: [8, 0, 5, 10, 11, 10, 5][i],
     get lamp() {
@@ -54,7 +56,7 @@ export function signal(i: number) {
     },
     step(dt: number, vehicles: boolean, pedestrians: boolean) {
       this.elapsed += dt
-      const duration = [14, 2.5, 1.4, length / 1.48 + 2.4, 1.8][this.stage]
+      const duration = [14, 2.5, 1.4, this.walkDuration, 1.8][this.stage]
       if (
         this.elapsed < duration ||
         (this.stage === 2 && vehicles) ||
@@ -184,6 +186,7 @@ function vehicle(track: ReturnType<typeof lane>, kind: Kind, part: number) {
   return c
 }
 function pedestrian(g: Signal, i: number) {
+  if (g.i === 5) return stationCommuter(g, i)
   const offset = [-0.62, 0.56, 1.43, -1.38][i]
   const dir = i % 2 ? -1 : 1
   const home = dir === 1 ? 0 : g.length
@@ -327,7 +330,7 @@ export function network(mobile = false) {
   const walkers = signals.flatMap((g) =>
     Array.from({ length: mobile ? 2 : g.i < 2 ? 4 : g.i >= 4 ? 2 : 3 }, (_, i) => pedestrian(g, i)),
   )
-  function step(dt: number, x = Infinity, z = Infinity, wet = false) {
+  function step(dt: number, x = Infinity, z = Infinity, wet = false, minute = 720) {
     if (dt <= 0) return
     for (const g of signals) {
       const busy = cars.some((c) =>
@@ -339,7 +342,7 @@ export function network(mobile = false) {
         walkers.some((a) => a.g === g && a.active),
       )
     }
-    for (const a of walkers) a.step(dt)
+    for (const a of walkers) a.step(dt, wet, minute)
     for (const c of cars) {
       const { track, p, dir, l } = c
       let gap = Infinity

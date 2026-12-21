@@ -11,6 +11,7 @@ import {
 } from '../src/west.ts'
 import { journeys } from '../src/passages.ts'
 import { spots } from '../src/shots.ts'
+import { front, gameDoor } from '../src/nishiike.ts'
 import { ribs, warning } from '../src/tactile.ts'
 // Repeatable input/logic pass against the production build. No test code is shipped.
 // Use --render to include actual draws. The default skips pixels but runs camera,
@@ -274,7 +275,7 @@ async function check(mobile) {
   assert.equal(await page.locator('#compare').isVisible(), true)
   await click('[data-time=rain]')
   await click('#gallery')
-  assert.equal(await page.locator('.stops button').count(), 61)
+  assert.equal(await page.locator('.stops button').count(), 65)
   await click('[data-place="7"]')
   for (const name of ['izakaya', 'mart', 'ramen', 'gyoza', 'rice', 'flowers']) {
     await step()
@@ -351,7 +352,7 @@ async function check(mobile) {
     'm',
   )
   await click('#gallery')
-  assert.equal(await page.locator('.plan [data-pin]').count(), 8)
+  assert.equal(await page.locator('.plan [data-pin]').count(), 9)
   assert.ok((await page.locator('.locator').textContent()).includes('現在地'))
   await snap('map')
   await click('[data-pin="14"]')
@@ -424,6 +425,16 @@ async function check(mobile) {
         })),
       ),
       routes: [
+        [
+          [gameDoor, 7],
+          [gameDoor, -1.45],
+          [-2.96, -1.69],
+          [-2.96, -6.63],
+          [0.55, -6.63],
+          [0.55, -1.55],
+          [gameDoor, -1.55],
+          [gameDoor, 7],
+        ].map(([u, d]) => front(u, d)),
         ...journeys.map((q) => q.pts),
         ...[-0.36, 0, 0.36].map((offset) =>
           [3, -11, 3].map((d) => stationAt(sideLane + offset, d)),
@@ -513,6 +524,10 @@ async function check(mobile) {
     'piers',
     'rotaryapproach',
     'appointment',
+    'taito',
+    'games',
+    'prizes',
+    'rush',
   ]) {
     await step(2)
     assert.equal(new URL(page.url()).searchParams.get('spot'), label)
@@ -871,6 +886,38 @@ async function check(mobile) {
     assert.equal(await stage(wet ? 393 : 490), 'order')
     assert.equal(await stage(362), 'home')
     assert.equal(await stage(430), 'done')
+  }
+  for (const wet of [false, true]) {
+    await click('#how')
+    await click(wet ? '#gameRain' : '#gameDusk')
+    const visit = async (frames) => {
+      await step(frames)
+      return page.evaluate(() => {
+        const w = window.cityWorld,
+          guests = [0, 1].map((i) => w.scene.getObjectByName('arcade/guest/' + i))
+        return {
+          phase: guests[0].userData.activity,
+          occupied: w.gameOccupied,
+          claw: w.gamePlay,
+          closed: w.gameShutter,
+          clear: guests.every((g) => g.visible && w.clear(g.position.x, g.position.z, 0.28)),
+        }
+      })
+    }
+    const meet = await visit(190)
+    assert.ok(meet.clear && meet.phase === 'talk')
+    const playing = await visit(204)
+    assert.ok(playing.clear && playing.occupied && playing.claw > 0 && playing.closed === 0)
+    if (wet) {
+      await click('#how')
+      await page.locator('#gameTime').fill('00:01')
+      await click('#applyTime')
+      const leaving = await visit(30)
+      assert.ok(leaving.occupied && leaving.phase === 'home' && leaving.closed === 0)
+      assert.equal((await visit(300)).closed, 1)
+    }
+    const returned = await visit(552)
+    assert.ok(returned.clear && !returned.occupied && returned.phase === 'street')
   }
   assert.deepEqual(errors, [])
   assert.equal(await page.evaluate(() => localStorage.length), 0)

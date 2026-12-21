@@ -1,4 +1,5 @@
 import { booth, PlazaLift, squareStair } from './square'
+import { insideGame, front, gameDoor, bearing } from './nishiike.ts'
 import {
   inPorch,
   inRoastery,
@@ -458,6 +459,12 @@ async function run() {
       pitch = 0
       show(closedText.cafe)
     }
+    if (insideGame(x, z) && !trading('game', w.minute)) {
+      ;[x, z] = w.land(...front(gameDoor, 4.23))
+      yaw = face = -bearing
+      pitch = 0
+      show(closedText.game)
+    }
     view()
     updateUrl()
     projection()
@@ -646,6 +653,11 @@ async function run() {
   <div class="clockSettings"><button id="visitDry">晴れの昼</button><button id="visitWet">雨の夜</button></div>
  </section>
  <section class="climate">
+  <h3>仕事帰りの寄り道</h3>
+  <p>駅前で落ち合う2人を追って、ゲームセンターの左の列へ。どの景品を狙うでしょう。</p>
+  <div class="clockSettings"><button id="gameDusk">夕方の店先</button><button id="gameRain">雨の夜</button></div>
+ </section>
+ <section class="climate">
   <h3>東の路地　店先の比較</h3>
   <p>古書店・パン屋・酒店を同じ位置から見比べられます。3店とも開いているのは11時から19時前です。</p>
   <div class="clockSettings">
@@ -657,8 +669,22 @@ async function run() {
  <button id="quality" class="line">画質　${quality === 1 ? '標準　／　軽量にする' : '軽量　／　標準に戻す'}</button>
  <p>西口公園と池袋駅西口（中央）を歩く散策版です。中央階段を上がり、黄色い案内板を抜けると屋外広場です。右手の花壇を回り、平屋根の階段から地下1階へ下りると、短い通路の奥にエレベーターがあります。中に入って行き先をタップするか、Eキーを押すと乗れます。カフェは7時から22時、隣のびゅうプラザは9時から19時まで入れます。寸法や内装には推定が含まれます。資料写真は2021〜2022年の風景です。<br><a href="./credits.html" target="_blank" rel="noopener">地図・写真の出典と再現範囲 ↗</a></p>
  <p>車道沿いの屋根2か所は、いただいた情報をもとに地下駐輪場の入口として描いています。現地の表示と地下での接続先は未確認です。</p>
- <small>Wonder of the Ikebukuro　v1.2.9</small>`
+ <p>駅から広場に出て左手の第一西池ビルでは、10時から24時までゲームセンターの1階を歩けます。夕方には仕事帰りの2人が立ち寄ります。内装と人物は創作です。</p>
+ <small>Wonder of the Ikebukuro　v1.2.10</small>`
     const clock = $<HTMLInputElement>('gameTime')
+    for (const sky of ['dusk', 'rain'] as const) {
+      $(sky === 'dusk' ? 'gameDusk' : 'gameRain').onclick = () => {
+        sheet.close()
+        automatic = false
+        populated = true
+        setWeather(sky)
+        life.afterWork()
+        position(
+          spots.findIndex((_, n) => spotKey(n) === 'games'),
+          sky,
+        )
+      }
+    }
     for (const sky of ['day', 'rain'] as const) {
       $(sky === 'day' ? 'visitDry' : 'visitWet').onclick = () => {
         sheet.close()
@@ -999,10 +1025,11 @@ async function run() {
       return
     }
     const locked = closedEntry(w.minute, x, z, nx, nz)
-    if (locked) {
+    const opening = w.gameShutter > 0.31 && !insideGame(x, z) && insideGame(nx, nz)
+    if (locked || opening) {
       if (tick - edgeTime > 4) {
         edgeTime = tick
-        show(closedText[locked])
+        show(locked ? closedText[locked] : 'シャッターが開くまで少しお待ちください')
       }
       speed = side = power = 0
       return
@@ -1041,7 +1068,12 @@ async function run() {
       const dirX = -Math.sin(yaw),
         dirZ = Math.cos(yaw)
       const indoor =
-        inPorch(x, z) || lift.basement || !!flight || lift.transport || lift.canRide(x, z)
+        inPorch(x, z) ||
+        insideGame(x, z) ||
+        lift.basement ||
+        !!flight ||
+        lift.transport ||
+        lift.canRide(x, z)
       let target = indoor ? 2.8 : 3.8
       for (let d = 0.16; d <= target + 0.07; d += 0.12) {
         const ax = x + dirX * d,

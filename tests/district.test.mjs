@@ -62,14 +62,14 @@ test('カフェ北寄りの自動扉からカウンターと窓際を往復で�
 })
 test('全散策地点のURLは一意で、拡張した歩行範囲の内側にある', () => {
   const codes = spots.map((_, j) => spotKey(j))
-  assert.equal(new Set(codes).size, 67)
+  assert.equal(new Set(codes).size, 71)
   for (const [j, slug] of codes.entries()) {
     const { x, z } = spots[j]
     assert.equal(start('https://example.test/?spot=' + slug).i, j)
     assert.ok(w.clear(x, z), slug)
     if (j >= 14) assert.equal(adjacent(adjacent(j, 1), -1), j)
   }
-  assert.equal(nearby.length, 61)
+  assert.equal(nearby.length, 65)
   assert.equal(area.east - area.west, 228)
   assert.equal(area.south - area.north, 210)
   for (const x of [-100, 130]) assert.equal(w.clear(x, -15), false)

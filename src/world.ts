@@ -5,6 +5,9 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { Bounds } from './bounds.ts'
 export class World extends Bounds {
   readonly business = new BusinessDay()
+  gameOccupied = false
+  gameShutter = 0
+  gamePlay = 0
   winterView = false
   detailedShops = true
   minute = 726

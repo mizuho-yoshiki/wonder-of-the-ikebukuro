@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { front as gameFront, nishiike, walkway } from '../src/nishiike.ts'
 import {
   localWest,
   stationOffset,
@@ -37,6 +38,8 @@ export const sources = {
     'https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html',
   ],
   user: ['ご提供の現地情報｜用途の手掛かり'],
+  nishiike: ['提供写真｜第一西池ビル正面、撮影年月未確認'],
+  taito: ['タイトー｜池袋西口店の所在地・営業時間・外観', 'https://www.taito.co.jp/store/00002136'],
   plan: ['グローバルリング｜施設図面', 'https://globalring-theatre.com/information/dl.php'],
 }
 export const ranks = {
@@ -327,8 +330,46 @@ add(
   '地下街と昇降機の存在を確認。',
   '通路長・内装、接続の向きは推定。施設の図面を確認。',
 )
-export const records = rows
 const toLocal = ([x, z]) => localWest(x, z).map((a) => +a.toFixed(2))
+const parcel = (id) => city.buildings.find((b) => b.id.startsWith('bldg_' + id)).p.map(toLocal)
+add(
+  'nishiike',
+  '第一西池ビル・駅側',
+  'A',
+  'taito',
+  parcel(nishiike),
+  'plate nishiike taito',
+  '地上9階。屋上は約31.3m、看板上端は約35.5m。連絡橋側に青い縦看板、中央に赤い大型看板。',
+  '側面・屋上設備の細部と、各看板の設置時期。建物の高さは最高点と主屋上を区別。',
+  nishiike,
+)
+add(
+  'nishiike-bridge',
+  '第一西池ビル脇の連絡橋',
+  'B',
+  'taito',
+  parcel(walkway),
+  'plate nishiike',
+  '地理データで高さと平面を確認。写真でガラスの帯が見える。',
+  '窓割り、内部の用途と通行可否は未確認。地上からのみ見られる。',
+  walkway,
+)
+add(
+  'arcade-games',
+  'ゲームセンター 1階入口と店内',
+  'D',
+  'prizes',
+  [
+    [-5.4, 0],
+    [-5.4, -8.76],
+    [2.9, -8.76],
+    [2.9, 0],
+  ].map(([u, d]) => toLocal(gameFront(u, d))),
+  'nishiike taito',
+  '営業は10時〜24時。地上の入口と正面の看板が写真に写る。',
+  '店内は創作。入口の幅と奥行き、機械、カウンターの配置には現地資料が必要。',
+)
+export const records = rows
 export function mapData() {
   return {
     records,

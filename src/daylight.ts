@@ -1,6 +1,7 @@
 import { inTravel, inRoastery } from './west.ts'
 import { hours, trading } from './timetable.ts'
 import { inCafe, inHall } from './district.ts'
+import { insideGame } from './nishiike.ts'
 export const ramp = (x: number, a: number, b: number) => {
   const u = Math.max(0, Math.min(1, (x - a) / (b - a)))
   return u * u * (3 - 2 * u)
@@ -15,7 +16,8 @@ export class BusinessDay {
     for (const k of this.keys) {
       const to = Number(trading(k, minute)),
         from = this.progress[k] ?? to
-      this.progress[k] = from + Math.sign(to - from) * Math.min(Math.abs(to - from), dt / shiftSeconds)
+      this.progress[k] =
+        from + Math.sign(to - from) * Math.min(Math.abs(to - from), dt / shiftSeconds)
     }
   }
   holdForArrival(key: string) {
@@ -40,11 +42,13 @@ export const facilities: Facility[] = ['desk', 'cafe']
 export const inside = (k: Facility, x: number, z: number) =>
   k === 'desk' ? inHall(x, z, 3.1) : inCafe(x, z)
 export function closedEntry(minute: number, x: number, z: number, nx: number, nz: number) {
+  if (!trading('game', minute) && !insideGame(x, z) && insideGame(nx, nz)) return 'game'
   if (!trading('travel', minute) && !inTravel(x, z) && inTravel(nx, nz)) return 'travel'
   if (!trading('cafe', minute) && !inRoastery(x, z) && inRoastery(nx, nz)) return 'cafe'
   return facilities.find((k) => !trading(k, minute) && !inside(k, x, z) && inside(k, nx, nz))
 }
 export const closedText = {
+  game: 'タイトーステーションは営業時間外です　10時〜24時',
   travel: 'びゅうプラザは営業終了です　9時〜19時',
   desk: '東京芸術劇場は閉館中です　9時〜22時',
   cafe: 'カフェは閉店中です　7時〜22時',

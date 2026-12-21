@@ -12,7 +12,7 @@
 
 | v1.2.8 | v1.2.9 |
 | --- | --- |
-| ![前版](../design/views/1.2.8.jpg) | ![現行版](../design/views/1.2.9.jpg) |
+| ![前版](../design/views/1.2.8.jpg) | ![v1.2.9](../design/views/1.2.9.jpg) |
 
 ## 散策・比較ガイド
 
@@ -20,6 +20,7 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
+| [v1.2.10](guides/v1.2.10.pdf) | 駅前のゲームセンターと通勤、仕事帰りの寄り道 | [第一西池ビル正面](../design/views/1.2.10.jpg) ・ [外観と位置の照合](../design/sources.md) |
 | [v1.2.9](guides/v1.2.9.pdf) | 柱の修正前後、ロータリー、住人の晴雨の行程 | [車道側の照合](../design/rotary-check.md) ・ [西口全景](../design/views/1.2.9.jpg) |
 | [v1.2.8](guides/v1.2.8.pdf) | 駅名標、地下入口、ロータリーとタイルの再照合 | [西口全景](../design/views/1.2.8.jpg) |
 | [v1.2.7](guides/v1.2.7.pdf) | 駐輪場の出入口と植栽 | [西口全景](../design/views/1.2.7.jpg) |

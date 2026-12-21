@@ -557,8 +557,6 @@ function approach(w: World, m: T.Material) {
   for (const [x, z] of [
     [30, -72.72],
     [39.27, -85.37],
-    [62.26, -72.6],
-    [67.96, -71.68],
     [79.6, -84.35],
     [66.6, -118.93],
     [74.79, -138.4],
@@ -573,25 +571,20 @@ function approach(w: World, m: T.Material) {
     lamps.box(iron, x + 0.487, 4.629, z, 1.093, 0.068, 0.11)
     lamps.sign(signArea(8), x + 0.554, 3.914, z, 0.798, 1.331)
   }
-  // Set advertising into the real building's north face rather than hanging
-  // free in the view down the street. The tenants here are fictional.
-  const corners = new Batch(0, w.mobile)
-  for (const [x, y, width, h, i] of [
-    [-6.6, 12.4, 5.06, 8.6, 8],
-    [-6.6, 19.1, 5.06, 4.46, 14],
-    [0.85, 11.38, 6.92, 6.3, 13],
-    [0.85, 17.48, 6.92, 5.61, 8],
-    [7.8, 17.4, 3.8, 3.24, 14],
-    [7.8, 21.04, 3.8, 3.22, 10],
-    [-5, 34.5, 9.92, 2.3, 5],
-  ]) {
-    corners.box(iron, x, y, 0.314, width + 0.38, h + 0.36, 0.69, metal)
-    corners.sign(signArea(i), x, y, 0.673, width, h)
-    corners.box(0xfffaf1, x, y + h / 2 + 0.141, 0.712, width, 0.079, 0.073, light)
+  // The pole on the park side of the arcade is a brown utility mast.
+  // Keep the kerb by the pedestrian signal clear of duplicate streetlights.
+  const postX = 62.26,
+    postZ = -72.6
+  w.disc(postX, postZ, 0.18)
+  lamps.pot(0x674f46, postX, 5.11, postZ, 0.142, 10.22, 0.72, metal)
+  lamps.pot(0x493732, postX, 0.574, postZ, 0.19, 1.17, 0.96)
+  for (const y of [1.33, 1.41, 3.73, 5.55, 7.12, 8.26, 9.61]) {
+    lamps.pot(0xbbbab2, postX, y, postZ, 0.163, 0.053, 1, metal)
   }
-  for (let i = 0; i < 9; i++) {
-    corners.box(iron, -0.47, 3.9 + i * 3.87, 0.106, 21.9, 0.183, 0.48, metal)
-  }
-  mount(corners, 65.31, -57.25, Math.atan2(0.367, -0.931), 'advertising')
+  lamps.box(0x555454, postX - 0.19, 3.7, postZ, 0.29, 0.56, 0.34)
+  lamps.box(0x564b43, postX + 0.29, 7.21, postZ, 0.89, 0.078, 0.082)
+  lamps.rod(0x67554f, [postX, 7.17, postZ], [postX - 0.46, 9.54, postZ - 0.23], 0.052, metal)
+  lamps.box(0x392e2b, postX - 0.45, 9.54, postZ - 0.25, 0.412, 0.192, 0.341, metal, 0, 0.33)
+  lamps.box(0xe0d8bf, postX - 0.45, 9.46, postZ - 0.29, 0.34, 0.051, 0.298, light, 0, 0.33)
   mount(lamps, 0, 0, 0, 'lanterns').position.y = 0.19
 }
