@@ -1,0 +1,105 @@
+import type { Point } from './bounds.ts'
+import { plazaOutline } from './pavingPlan.ts'
+import { west } from './west.ts'
+
+type Road = { type: string; p: number[][] }
+type Span = [number, number]
+type Crossing = [Point, Point]
+type Mark = { i: number; x: number; z: number; angle: number; width: number; depth: number }
+
+// Two short, unsignalled crossings on the side roads.
+const sideStreets: Crossing[] = [
+  [west(-30.95, 13.02), west(-21, 13.02)],
+  [
+    [23.068, 29.9],
+    [23.132, 35.9],
+  ],
+]
+
+// Distance along each pedestrian route covered by the stopping lanes.
+// They are asymmetric at the corner where traffic turns into the bus loop.
+const stops: Record<number, [number, number, number][]> = {
+  1: [
+    [1.58, 4.01, 3.45],
+    [4.42, 6.45, -3.45],
+  ],
+  2: [
+    [1.96, 10.86, 3.36],
+    [19.96, 27.61, -3.5],
+  ],
+  3: [
+    [2.03, 10.93, 3.5],
+    [20.64, 28.16, -3.5],
+  ],
+  4: [
+    [0.58, 2.83, 3.45],
+    [3.51, 6.2, -3.4],
+  ],
+}
+
+// Intersect the zebra with the PLATEAU carriageways, excluding the rebuilt
+// station forecourt. Both ends and the middle of each bar must fit. Refuge
+// islands split the paint into separate runs, but walking remains continuous.
+export function crosswalks(roads: Road[], crossings: Crossing[]) {
+  const marks: Mark[] = []
+  const lanes = roads.filter((r) => r.type.startsWith('車')).map((r) => r.p)
+  const square = plazaOutline.map(([u, d]) => west(u, d))
+  const polygons = [...lanes, square]
+  for (const [i, [[x, z], [u, v]]] of [...crossings, ...sideStreets].entries()) {
+    if (!i) continue // Park corner has its own six painted bars.
+    const length = Math.hypot(u - x, v - z)
+    const dx = (u - x) / length,
+      dz = (v - z) / length
+    const angle = Math.atan2(dz, dx)
+    let spans: Span[] = [[0, length]]
+    for (const h of [-1.9, -0.95, 0, 0.95, 1.9]) {
+      const events: [number, boolean][] = []
+      for (const poly of polygons) {
+        let previous = poly[poly.length - 1]
+        let a = (previous[1] - z) * dx - (previous[0] - x) * dz - h
+        for (const p of poly) {
+          const b = (p[1] - z) * dx - (p[0] - x) * dz - h
+          if (a > 0 !== b > 0) {
+            const t = a / (a - b)
+            const px = previous[0] + t * (p[0] - previous[0]) - x
+            const pz = previous[1] + t * (p[1] - previous[1]) - z
+            events.push([px * dx + pz * dz, poly === square])
+          }
+          a = b
+          previous = p
+        }
+      }
+      events.sort((a, b) => a[0] - b[0])
+      const clear: Span[] = []
+      let road = false,
+        plaza = false,
+        start = 0
+      for (const [d, isSquare] of events) {
+        if (road && !plaza) {
+          const last = clear.at(-1)
+          if (last && start - last[1] < 0.015) last[1] = d
+          else clear.push([start, d])
+        }
+        if (isSquare) plaza = !plaza
+        else road = !road
+        start = d
+      }
+      spans = spans.flatMap(([a, b]) =>
+        clear
+          .map(([l, r]): Span => [Math.max(a, l), Math.min(b, r)])
+          .filter(([l, r]) => r - l > 0.6),
+      )
+    }
+    const mark = (d: number, h: number, width: number, depth: number) => {
+      marks.push({ i, x: x + dx * d - dz * h, z: z + dz * d + dx * h, angle, width, depth })
+    }
+    for (const [a, b] of spans) {
+      const count = Math.max(1, Math.round((b - a) / 0.94))
+      const pitch = (b - a) / count
+      for (let k = 0; k < count; k++)
+        mark(a + pitch * (k + 0.5), 0, Math.min(0.445, pitch * 0.49), 3.8)
+    }
+    for (const [a, b, h] of stops[i] ?? []) mark((a + b) / 2, h, b - a, 0.3)
+  }
+  return marks
+}

@@ -16,50 +16,128 @@ const ink = 0x181a1e,
   pi = Math.PI
 const axis = new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), pi / 2)
 const wheel = new T.CylinderGeometry(1, 1, 1, 22)
+const busFloor = 0.395
+const entrances = [-4.53, -0.66]
+const driveDoors = new WeakMap<T.Group, (front: number, middle: number) => void>()
+
+// Each pair pivots inside the bus. Meshes are shared by all four leaves,
+// including their windows, so opening both doors adds just two draw calls.
+function fitDoors(vehicle: T.Group, frameMaterial: T.Material, mobile: boolean) {
+  const b = new Batch(0, mobile)
+  for (const side of [-1, 1]) {
+    b.box(ink, side * 0.273, 1.39, 0, 0.054, 1.988, 0.064)
+    b.box(steel, side * 0.249, 1.468, 0.005, 0.015, 1.718, 0.058)
+    b.box(0x111517, side * 0.295, 1.396, 0, 0.01, 1.954, 0.038)
+  }
+  b.box(ink, 0, 2.34, 0, 0.536, 0.09, 0.064)
+  b.box(ink, 0, 0.516, 0, 0.536, 0.24, 0.064)
+  b.box(metallic, 0, 0.501, 0.035, 0.485, 0.115, 0.013, metal)
+  b.box(0x263238, 0, 1.21, 0, 0.54, 0.093, 0.041)
+  b.box(amber, 0, 1.21, 0.025, 0.534, 0.038, 0.014)
+  b.rod(amber, [-0.211, 1.155, -0.051], [0.211, 1.155, -0.051], 0.021)
+  for (const x of [-0.204, 0.204]) b.box(ink, x, 1.156, -0.036, 0.046, 0.083, 0.056)
+  const frames = new T.InstancedMesh(b.mesh(frameMaterial).geometry, frameMaterial, 4)
+  frames.name = 'bus/doors'
+  const glass = new T.MeshBasicMaterial({
+    color: 0x254251,
+    transparent: true,
+    opacity: 0.29,
+    side: T.DoubleSide,
+    depthWrite: false,
+  })
+  glass.forceSinglePass = true
+  const panes = new T.InstancedMesh(
+    new T.PlaneGeometry(0.508, 1.705).translate(0, 1.464, 0),
+    glass,
+    4,
+  )
+  panes.name = 'bus/door glass'
+  vehicle.add(frames, panes)
+  const transform = new T.Matrix4()
+  let lastFront = -1,
+    lastMiddle = -1
+  driveDoors.set(vehicle, (front, middle) => {
+    if (front === lastFront && middle === lastMiddle) return
+    lastFront = front
+    lastMiddle = middle
+    for (let i = 0; i < 4; i++) {
+      const side = i % 2 ? 1 : -1
+      const angle = T.MathUtils.clamp(i < 2 ? front : middle, 0, 1) * 1.54
+      const x = entrances[i >> 1] + side * (0.6 - 0.3 * Math.cos(angle))
+      transform.makeRotationY(-side * angle).setPosition(x, 0, 1.273 - 0.3 * Math.sin(angle))
+      frames.setMatrixAt(i, transform)
+      panes.setMatrixAt(i, transform)
+    }
+    frames.instanceMatrix.needsUpdate = panes.instanceMatrix.needsUpdate = true
+    frames.boundingSphere = panes.boundingSphere = null
+  })
+  busDoors(vehicle, 0, 0)
+}
+
+export function busDoors(vehicle: T.Group, front: number, middle: number) {
+  driveDoors.get(vehicle)?.(front, middle)
+}
+
 // Circulating bus model, based on the kerb and shelters in the PLATEAU data.
 export function bus(w: World) {
   const b = new Batch(0, w.mobile),
     box = b.box.bind(b)
-  box(ink, 0, 0.516, 0, 10.17, 0.28, 2.22)
+  box(ink, 0, 0.286, 0, 10.17, 0.174, 2.22)
+  box(0x5a6063, 0, busFloor - 0.026, 0, 10.31, 0.052, 2.435)
   const cap = new RoundedBoxGeometry(10.457, 0.441, 2.49, 2, 0.16)
   b.add(cap, white, [0, 2.883, 0], [1, 1, 1])
-  box(0x24262b, 0, 1.019, 0, 10.34, 0.79, 2.409)
-  box(0x22292f, 0, 2.284, -1.154, 10.31, 1.046, 0.08)
   box(0x263137, 5.104, 2.006, 0, 0.19, 1.413, 2.41)
   box(ink, 0, 2.697, 0, 10.382, 0.115, 2.464)
   box(ink, -5.149, 2.545, 0, 0.115, 0.459, 2.409)
-  box(0x282e34, -5.082, 1.359, 0, 0.25, 0.18, 2.39)
+  box(0x282e34, -5.201, 1.359, 0, 0.038, 0.18, 2.39)
   driver(b, -4.626, 1.961, -0.667, true)
-  box(0x393c3c, -4.975, 1.41, 0.613, 0.361, 0.255, 0.766)
-  box(0x323936, -4.955, 1.69, 0.771, 0.078, 0.141, 0.283)
+  box(0x393c3c, -4.975, 1.33, -0.661, 0.361, 0.255, 0.964)
+  box(0x323936, -4.955, 1.51, -0.771, 0.078, 0.141, 0.283)
+  box(0x3f4c55, -4.58, 0.846, -0.662, 0.75, 0.904, 0.764)
+  box(0x26363d, -4.33, 1.453, -0.662, 0.158, 0.81, 0.58)
+  // Fare reader on the driver's side of the entrance and a continuous
+  // low-floor aisle at z=0.1. Nothing spans the inside of either door.
+  box(steel, -4.046, 0.829, -0.391, 0.272, 0.865, 0.32)
+  box(0x153633, -4.046, 1.261, -0.391, 0.304, 0.103, 0.345)
+  box(0x63b4af, -4.046, 1.32, -0.391, 0.195, 0.018, 0.203, light)
+  for (const x of [-5.183, 5.183]) {
+    box(white, x, 1.151, 0, 0.039, 0.596, 2.428)
+    box(green, x, 0.604, 0, 0.04, 0.678, 2.428)
+    box(ink, x, 0.295, 0, 0.049, 0.136, 2.435)
+  }
   for (const side of [-1, 1]) {
     box(0x232527, -5.135, 1.929, side * 1.157, 0.156, 1.238, 0.143)
+    for (const x of [-2.718, 2.462]) {
+      box(0x323739, x, 0.689, side * 0.947, 1.1, 0.618, 0.503)
+      box(0x697375, x, 1.013, side * 0.947, 1.1, 0.044, 0.503)
+    }
+    b.rod(amber, [-3.81, 2.511, 0.54 * side], [4.78, 2.511, 0.54 * side], 0.02)
+    box(0xffedc0, 0, 2.623, 0.72 * side, 9.88, 0.048, 0.134, light)
     for (let i = 0; i < 8; i++) {
       const x = -3.67 + 1.06 * i
-      if ((i === 3 || i === 4) && side > 0) continue
-      box(0x3c5663, x, 1.599, 0.89 * side, 0.135, 0.613, 0.534, 0, 0, 0, -0.1)
+      if (side > 0 && (i === 0 || i === 2 || i === 3)) continue
+      box(0x334650, x, 0.728, 0.89 * side, 0.152, 0.655, 0.251)
+      box(0x45616c, x - 0.159, 1.112, 0.89 * side, 0.471, 0.122, 0.51)
+      box(0x3c5663, x, 1.511, 0.89 * side, 0.135, 0.762, 0.534, 0, 0, 0, -0.1)
       box(0xdbd4bd, x + 0.025, 1.867, 0.89 * side, 0.138, 0.105, 0.542)
-      b.rod(0xd3923f, [x + 0.12, 1.295, 0.57 * side], [x + 0.12, 2.63, 0.57 * side], 0.016)
+      b.rod(0xd3923f, [x + 0.12, busFloor, 0.57 * side], [x + 0.12, 2.63, 0.57 * side], 0.016)
       if ((i + (side > 0 ? 1 : 0)) % 3 === 0) {
+        box(0x2d3944, x - 0.271, 1.24, 0.88 * side, 0.397, 0.138, 0.344)
+        for (const offset of [-0.091, 0.091]) {
+          const z = (0.88 + offset) * side
+          b.rod(0x2d3944, [x - 0.41, 1.234, z], [x - 0.433, 0.807, z], 0.066)
+          box(ink, x - 0.483, 0.797, z, 0.209, 0.084, 0.117)
+        }
+        b.oval(0x49525f, x - 0.195, 1.4, 0.88 * side, 0.134, 0.211, 0.18)
         b.oval(0x49525f, x - 0.199, 1.725, 0.88 * side, 0.142, 0.248, 0.214)
         b.oval(0x413534, x - 0.22, 2.004, 0.88 * side, 0.119, 0.158, 0.103, 0, 0, 0, true)
       }
     }
   }
   box(white, 0, 2.854, 0, 10.416, 0.287, 2.451)
-  box(white, 0, 1.121, 0, 10.389, 0.683, 2.445)
-  box(green, 0, 0.713, 0, 10.395, 0.43, 2.416)
   box(0xe0ded9, 0.62, 3.139, 0, 4.326, 0.378, 1.893)
   box(steel, 0.66, 3.338, 0, 4.064, 0.035, 1.676)
   for (let j = 0; j < 28; j++) box(metallic, -1.221 + j * 0.14, 3.363, 0, 0.055, 0.05, 1.612, metal)
-  for (const [u, l] of [
-    [-4.19, 1.982],
-    [-0.225, 4.012],
-    [4.114, 2.143],
-  ]) {
-    box(green, u, 0.584, 0, l, 0.716, 2.467)
-    box(ink, u, 0.293, 0, l, 0.125, 2.478)
-  }
   const panes = new T.Group()
   const tint = glazing(() => w.illumination, true)
   function glass(x: number, y: number, z: number, l: number, h: number, yaw = 0) {
@@ -69,23 +147,55 @@ export function bus(w: World) {
     panes.add(pane)
   }
   for (const s of [-1, 1]) {
-    box(amber, 0, 1.009, s * 1.229, 10.39, 0.155, 0.035)
-    box(green, 0, 1.161, s * 1.232, 10.38, 0.124, 0.037)
+    // The nearside skin, including the painted stripes, ends at the two
+    // jambs. Wheel arches interrupt only the lower skirt.
+    const panels =
+      s > 0
+        ? [
+            [entrances[0] + 0.6, entrances[1] - 0.6],
+            [entrances[1] + 0.6, 5.18],
+          ]
+        : [[-5.18, 5.18]]
+    for (const [a, end] of panels) {
+      const x = (a + end) / 2
+      box(white, x, 1.151, s * 1.175, end - a, 0.429, 0.098)
+      box(amber, x, 1.009, s * 1.229, end - a, 0.155, 0.035)
+      box(green, x, 1.161, s * 1.232, end - a, 0.124, 0.037)
+      for (const [u, v] of [
+        [-5.18, -3.24],
+        [-2.196, 1.94],
+        [2.984, 5.18],
+      ]) {
+        const l = Math.max(a, u),
+          r = Math.min(end, v)
+        if (r <= l) continue
+        box(green, (l + r) / 2, 0.584, s * 1.18, r - l, 0.716, 0.107)
+        box(ink, (l + r) / 2, 0.293, s * 1.199, r - l, 0.125, 0.08)
+      }
+    }
     box(steel, 0, 2.728, s * 1.24, 10.36, 0.097, 0.065)
     for (let i = 0; i < 8; i++) {
       const x = -4.53 + i * 1.29
       const door = s > 0 && (i === 0 || i === 3)
       if (door) {
-        box(ink, x, 1.457, s * 1.241, 1.26, 2.445, 0.09)
+        box(ink, x, 2.512, 1.225, 1.277, 0.244, 0.159)
+        b.sign(plaque(i === 0 ? 14 : 20), x, 2.512, 1.308, 1.053, 0.21)
+        box(steel, x, busFloor - 0.096, 1.195, 1.21, 0.178, 0.21, metal)
+        box(amber, x, busFloor - 0.021, 1.261, 1.211, 0.042, 0.087)
+        box(0xffe2a6, x, 0.291, 1.306, 0.67, 0.028, 0.015, light)
+        box(0xffeac5, x, 2.411, 1.12, 0.986, 0.032, 0.123, light)
         for (const a of [-1, 1]) {
-          box(0x293137, x + a * 0.298, 1.525, s * 1.302, 0.526, 2.161, 0.038)
-          box(amber, x + a * 0.298, 1.206, s * 1.327, 0.526, 0.054, 0.027)
-          box(0xefc660, x + a * 0.451, 1.119, s * 1.334, 0.028, 0.81, 0.02)
+          const u = x + a * 0.635
+          box(ink, u, 1.356, 1.229, 0.069, 2.244, 0.135)
+          if (i === 0 && a < 0) continue
+          const rail = x + a * 0.698
+          b.rod(amber, [rail, busFloor, 0.75], [rail, 2.62, 0.75], 0.022)
+          b.rod(amber, [rail, 1.27, 0.75], [u, 1.27, 1.224], 0.02)
+          box(steel, rail, 0.431, 0.75, 0.072, 0.074, 0.072, metal)
         }
-        b.sign(plaque(14), x, 1.486, 1.338, 0.556, 0.161)
       } else {
         box(ink, x, 2.559, s * 1.248, 1.236, 0.073, 0.058)
-        box(ink, x, 1.498, s * 1.248, 1.236, 0.073, 0.058)
+        box(ink, x, 1.379, s * 1.248, 1.236, 0.073, 0.058)
         for (let j = 0; j < 2; j++) {
           const u = x + (j - 0.5) * 0.396
           b.rod(white, [u, 2.588, s * 0.914], [u, 2.384, s * 0.914], 0.012)
@@ -93,7 +203,7 @@ export function bus(w: World) {
         }
         box(amber, x + 0.468, 2.035, s * 1.279, 0.035, 0.845, 0.019)
         box(0xffdaad, x, 2.471, s * 1.262, 1.068, 0.042, 0.028, light)
-        glass(x, 2.02, s * 1.304, 1.209, 1.033, s > 0 ? 0 : pi)
+        glass(x, 1.966, s * 1.283, 1.242, 1.153, s > 0 ? 0 : pi)
         box(ink, x, 2.209, s * 1.32, 1.268, 0.042, 0.037)
       }
       box(ink, x - 0.649, 1.977, s * 1.247, 0.051, 1.428, 0.086)
@@ -131,6 +241,7 @@ export function bus(w: World) {
       box(ink, x - 0.552, 0.353, z, 0.087, 0.457, 0.055)
     }
     for (const x of [-1.885, -0.231, 1.703, 3.204, 4.929]) {
+      if (side > 0 && x === -0.231) continue
       box(steel, x, 0.612, z, 0.018, 0.617, 0.032)
       box(metallic, x + 0.162, 0.734, z + 0.021 * side, 0.156, 0.037, 0.016, metal)
     }
@@ -159,7 +270,8 @@ export function bus(w: World) {
   for (let j = 0; j < 4; j++) box(steel, -5.264, 0.755 + j * 0.048, 0, 0.033, 0.012, 1.114, metal)
   glass(-5.246, 1.849, 0, 2.255, 1.153, -pi / 2)
   b.sign(plaque(13), -5.228, 2.55, 0, 1.922, 0.394, -pi / 2)
-  b.sign(plaque(13), -3.261, 2.246, 1.342, 1.197, 0.387)
+  box(ink, -3.24, 2.39, 1.321, 1.192, 0.281, 0.064)
+  b.sign(plaque(13), -3.24, 2.39, 1.357, 1.161, 0.251)
   for (const z of [-0.51, 0.51]) {
     b.rod(steel, [-5.28, 1.26, z + 0.21], [-5.28, 1.841, z - 0.11], 0.019)
     b.rod(ink, [-5.28, 1.407, z - 0.12], [-5.28, 2.17, z - 0.12], 0.028)
@@ -174,11 +286,9 @@ export function bus(w: World) {
     o.updateMatrix()
     return (o as T.Mesh).geometry.applyMatrix4(o.matrix)
   })
-  vehicle.add(
-    ...axles(w.mobile),
-    finish(w, b, 'West gate / bus'),
-    new T.Mesh(mergeGeometries(glassPanels), tint),
-  )
+  const body = finish(w, b, 'West gate / bus')
+  vehicle.add(...axles(w.mobile), body, new T.Mesh(mergeGeometries(glassPanels), tint))
+  fitDoors(vehicle, body.material, w.mobile)
   return vehicle
 }
 
@@ -248,7 +358,8 @@ function alley(w: World) {
   for (const x of [3.11, 6.4, 17.56, 30.01]) {
     const z = x < 10 ? 1.98 : 2.28
     b.box(0xe0d5c5, x, 0.49, z, 1.113, 0.83, 0.457, metal)
-    for (let i = -5; i <= 5; i++) b.box(steel, x, 0.49 + i * 0.057, z - 0.24, 0.804, 0.028, 0.024, metal)
+    for (let i = -5; i <= 5; i++)
+      b.box(steel, x, 0.49 + i * 0.057, z - 0.24, 0.804, 0.028, 0.024, metal)
     b.add(wheel, ink, [x, 0.49, z - 0.23], [0.311, 0.033, 0.311], metal, axis)
     for (let j = 0; j < 3; j++)
       b.box(0xb8ad9e, x - 0.391 + 0.39 * j, 0.49, z - 0.264, 0.018, 0.69, 0.028)

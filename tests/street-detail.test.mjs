@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { runs } from '../src/traffic/rails.ts'
 import { wheelTurn, tyreRadius } from '../src/traffic/coach.ts'
 import { network } from '../src/traffic/network.ts'
+import { dwellSeconds } from '../src/traffic/busExchange.ts'
 import { Bounds } from '../src/bounds.ts'
 import { spots } from '../src/shots.ts'
 import { ribs } from '../src/tactile.ts'
@@ -13,18 +14,26 @@ import { hall, bar, door, hallBounds, cafeBounds, inHall, inCafe, foyer } from '
 test('バスの車輪は停車中は止まり、発進後は外周と同じ距離で一回転する', () => {
   const n = network(),
     bus = n.cars[0]
-  for (let i = 0; i < 118; i++) n.step(0.055)
+  for (let i = 0; i < Math.floor(dwellSeconds / 0.055); i++) n.step(0.055)
   assert.equal(bus.kind, 'bus')
   assert.equal(wheelTurn(bus.travel), 0)
   for (let i = 0; i < 30; i++) n.step(0.055)
   assert.ok(bus.travel > 0)
   assert.ok(Math.abs(wheelTurn(bus.travel) * tyreRadius - bus.travel) < 1e-6)
-  assert.ok(Math.abs(wheelTurn(bus.travel + 2 * Math.PI * tyreRadius) - wheelTurn(bus.travel)) < 1e-6)
+  assert.ok(
+    Math.abs(wheelTurn(bus.travel + 2 * Math.PI * tyreRadius) - wheelTurn(bus.travel)) < 1e-6,
+  )
 })
 test('柵の切れ目を通って渡れる。散策地点と誘導路も塞がない', () => {
   const w = new Bounds()
   for (const [[x, z], [u, v]] of runs)
-    w.box((x + u) / 2, (z + v) / 2, Math.hypot(u - x, v - z) + 0.09, 0.114, Math.atan2(z - v, u - x))
+    w.box(
+      (x + u) / 2,
+      (z + v) / 2,
+      Math.hypot(u - x, v - z) + 0.09,
+      0.114,
+      Math.atan2(z - v, u - x),
+    )
   for (const p of spots) assert.ok(w.clear(p.x, p.z), p.name)
   for (const [x, z, u, v] of ribs())
     for (let j = 0; j <= 200; j++)

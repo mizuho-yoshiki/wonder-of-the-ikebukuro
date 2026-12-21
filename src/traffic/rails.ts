@@ -10,41 +10,54 @@ import type { World } from '../world'
 // Each break is explicit. Keep the crossing fans, stop doors and driveways free.
 type Run = [Point, Point, 'frame' | 'pipe' | 'chain']
 export const runs: Run[] = [
-  [west(-21.28, 1.8), west(-21.28, 9.7), 'frame'],
-  [west(-21.28, 16.4), west(-21.28, 21.4), 'frame'],
-  [west(-27.52, 3.0), west(-27.52, 9.8), 'frame'],
-  [west(-27.52, 16.3), west(-27.52, 21.4), 'frame'],
+  [west(-24.31, 1.8), west(-24.5, 9.7), 'frame'],
+  [west(-25.02, 16.4), west(-25.52, 18.1), 'frame'],
+  [west(-25.52, 18.1), west(-26.94, 21.4), 'frame'],
+  [west(-31.14, 3.0), west(-31.03, 9.8), 'frame'],
+  [west(-31.64, 16.3), west(-32.5, 18.3), 'frame'],
   [west(-18.5, 25.11), west(-14.12, 25.06), 'pipe'],
   [west(-2.17, 25.64), west(0.28, 25.13), 'pipe'],
   [west(0.28, 25.13), west(5.12, 24.99), 'pipe'],
   [west(12.46, 24.89), west(16.26, 24.79), 'pipe'],
   [west(16.28, 24.79), west(21.28, 24.84), 'pipe'],
-  [west(39.43, 31.03), west(41.82, 29.88), 'frame'],
-  [west(41.82, 29.88), west(43.52, 26.74), 'frame'],
-  [west(45.09, 20.63), west(45.31, 14.89), 'frame'],
-  [[38.65, -109.22], [49.46, -103.49], 'frame'],
-  [[69.52, -124.6], [73.56, -134.53], 'pipe'],
-  [[67.1, -118.42], [64.56, -111.98], 'pipe'],
-  [[70.8, -68.82], [76.58, -61.26], 'frame'],
-  [[31.68, -68.71], [34.36, -71.32], 'pipe'],
-  [[30.57, -37.29], [30.41, -6.35], 'frame'],
-  [[30.4, -4.84], [30.31, 8.9], 'frame'],
-  [[30.21, 9.6], [27.45, 21.79], 'pipe'],
-  [[37.03, -37.27], [37.63, -18.34], 'frame'],
-  [[37.66, -12.94], [37.69, -2.55], 'frame'],
-  [[37.68, -0.83], [37.14, 8.1], 'frame'],
-  [[37.42, 9.79], [34.49, 22.54], 'pipe'],
+  [west(39.43, 30.81), west(41.82, 29.62), 'frame'],
+  [west(41.82, 29.62), west(43.15, 26.74), 'frame'],
+  [west(44.56, 20.63), west(44.77, 16.43), 'frame'],
+  [[37.56, -107.27], [40.44, -105.63], 'frame'],
+  [[42.89, -104.28], [48.26, -101.32], 'frame'],
+  [[71.54, -123.79], [75.53, -133.74], 'pipe'],
+  [[69.07, -117.63], [66.5, -111.2], 'pipe'],
+  [[71.5, -69.57], [74.75, -65.71], 'frame'],
+  // PLATEAU traf_0d21eed2, 0.35 m inside the splayed corner. Leave a
+  // full-width opening at the crossing opposite the arcade.
+  [[32.51, -67.76], [37.27, -73.22], 'pipe'],
+  [[37.27, -73.22], [39.35, -75.7], 'pipe'],
+  [[39.35, -75.7], [39.97, -76.44], 'pipe'],
+  [[30, -89.35], [40.4, -83.35], 'frame'],
+  [[40.4, -83.35], [41.47, -82.4], 'frame'],
+  [[30.57, -37.29], [31.32, -21.86], 'frame'],
+  [[31.32, -21.86], [31.68, -6.38], 'frame'],
+  [[31.71, -4.87], [31.8, 2.03], 'frame'],
+  [[31.8, 2.03], [31.28, 9.03], 'frame'],
+  [[31.19, 9.73], [28.76, 22.05], 'pipe'],
+  [[37, -37.27], [37.84, -18.35], 'frame'],
+  [[38.08, -12.96], [38.06, -7.72], 'frame'],
+  [[38.06, -7.72], [37.69, -2.55], 'frame'],
+  [[37.53, -0.84], [36.93, 8.08], 'frame'],
+  [[36.67, 9.64], [34.16, 22.48], 'pipe'],
   [[36.73, -51.46], [36.89, -42.34], 'pipe'],
-  [[26.67, 28.12], [24.03, 34.8], 'frame'],
-  [[33.23, 29.01], [28.65, 41.2], 'pipe'],
-  [[29.38, 43.06], [23.48, 61.01], 'chain'],
-  [[-57.6, -40.43], [-43.33, -40.36], 'pipe'],
+  [[26.67, 28.12], [24.78, 29.19], 'frame'],
+  [[32.9, 28.94], [31.47, 35.25], 'pipe'],
+  [[31.47, 35.25], [29.59, 41.5], 'pipe'],
+  [[29.11, 42.97], [27.45, 47.95], 'chain'],
+  [[-57.51, -41.28], [-50.46, -40.79], 'pipe'],
+  [[-50.46, -40.79], [-43.32, -40.65], 'pipe'],
   [[-28.37, -40.28], [-25.81, -40.27], 'frame'],
   [[-17.1, -40.24], [-12.65, -40.18], 'frame'],
-  [[2.11, -40.12], [12.83, -40.15], 'frame'],
-  [[-27.8, -67.43], [-16.59, -67.51], 'chain'],
-  [[-13.12, -67.45], [4.65, -67.61], 'frame'],
-  [[6.12, -67.57], [12.73, -67.55], 'chain'],
+  [[2.1, -39.74], [12.83, -39.73], 'frame'],
+  [[-27.79, -67.81], [-16.59, -67.63], 'chain'],
+  [[-13.12, -67.58], [4.65, -67.38], 'frame'],
+  [[6.12, -67.37], [12.73, -67.3], 'chain'],
 ]
 export function railings(w: World) {
   const ink = 0x343838,
@@ -52,6 +65,7 @@ export function railings(w: World) {
     glint = 0x969188
   // One batch for the entire district, including collars and reflectors.
   const b = new Batch(0, w.mobile)
+  const corners = new Set<string>()
   for (const [[x, z], [u, v], kind] of runs) {
     const length = Math.hypot(u - x, v - z),
       a = Math.atan2(z - v, u - x)
@@ -65,18 +79,27 @@ export function railings(w: World) {
     w.box((x + u) / 2, (z + v) / 2, length + 0.09, 0.114, a)
     for (let j = 0; j <= count; j++) {
       const [px, y, pz] = point(j, 0)
-      b.pot(c, px, y + 0.444, pz, 0.043, 0.886, 1, 0, 8)
-      b.pot(trim, px, y + 0.055, pz, 0.078, 0.11, 1, metal, 8)
-      b.pot(glint, px, y + 0.899, pz, 0.048, 0.046, 0.85, metal, 8)
-      if (!j || j === count) b.pot(0xe9b767, px, y + 0.792, pz, 0.045, 0.036)
+      const joint = j === 0 ? [x, z].join() : j === count ? [u, v].join() : ''
+      if (!corners.has(joint)) {
+        b.pot(c, px, y + 0.444, pz, 0.043, 0.886, 1, 0, 8)
+        b.pot(trim, px, y + 0.055, pz, 0.078, 0.11, 1, metal, 8)
+        b.pot(glint, px, y + 0.899, pz, 0.048, 0.046, 0.85, metal, 8)
+        if (joint) {
+          corners.add(joint)
+          b.pot(0xe9b767, px, y + 0.792, pz, 0.045, 0.036)
+        }
+      }
       if (j === count) continue
       if (kind === 'chain') {
         const h = (t: number) => 0.747 - 0.212 * 4 * t * (1 - t)
         for (let i = 0; i < 8; i++)
           b.rod(0x514d46, point(j + i / 8, h(i / 8)), point(j + (i + 1) / 8, h((i + 1) / 8)), 0.013)
       } else {
-        const l = j + (j ? 0.042 : 0),
-          r = j + 1 - (j + 1 < count ? 0.042 : 0)
+        // point() takes a fraction of the panel, not metres. Pipe ends
+        // enter the post even where the splayed footway needs short panels.
+        const inset = ((kind === 'pipe' ? 0.029 : 0.077) * count) / length
+        const l = j + inset,
+          r = j + 1 - inset
         for (const h of [0.269, 0.522, 0.775])
           b.rod(ink, point(l, h), point(r, h), kind === 'pipe' ? 0.027 : 0.018)
         if (kind === 'frame') {

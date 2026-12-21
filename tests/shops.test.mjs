@@ -11,6 +11,8 @@ import { blocks } from '../src/blocks.ts'
 import { laneNames } from '../src/shops/lane.ts'
 import { shopKeys } from '../src/shops/street.ts'
 import { detailScale } from '../src/shops/mesh.ts'
+import { northSites } from '../src/shops/northSites.ts'
+import { workers, shiftWalk } from '../src/shops/staff.ts'
 import { spots, shots, adjacent, spotKey, start } from '../src/shots.ts'
 
 const first = shots.length + 1
@@ -46,7 +48,50 @@ test('距離を離すと小物から連続的に省略する', () => {
     }
   }
 })
-test('実際の建物から23軒生成し、歩道、店前の当たり判定、雨の在庫を確認', (t) => {
+function checkNorthShops(w, camera, steps) {
+  const atlas = new Set()
+  let triangles = 0
+  const advance = (minute) => {
+    w.business.step(minute, 18)
+    for (const update of steps) update(0, 0.016)
+  }
+  for (const { key, door, worker } of northSites) {
+    const i = start('https://local.test/?spot=' + key).i
+    assert.equal(spotKey(i), key)
+    const { x, z } = spots[i]
+    camera.position.set(x, 1.61, z)
+    advance(12 * 60)
+    const group = w.scene.getObjectByName('shop/' + key)
+    const shutter = w.scene.getObjectByName('shutter/' + key)
+    assert.ok(camera.position.distanceTo(group.position) < 6, key)
+    assert.ok(!w.clear(group.position.x, group.position.z), key)
+    assert.equal(group.children.filter((m) => m.visible).length, 4, key)
+    for (const m of group.children) {
+      assert.ok(m.geometry.index.count > 0)
+      assert.ok(m.geometry.attributes.position.array.every(Number.isFinite))
+      triangles += m.geometry.index.count / 3
+    }
+    atlas.add(group.children[0].material.map)
+    assert.equal(shutter.material.map, group.children[0].material.map)
+    assert.equal(shutter.userData.coverage, 0, key)
+    assert.deepEqual(
+      workers.find(([k]) => k === key),
+      [key, ...worker],
+    )
+    const walk = shiftWalk(key, group, worker[0], worker[1], w, () => false)
+    const exit = walk(0.408, false, 1, 0.016).pos
+    assert.ok(w.clear(exit.x, exit.z, 0.36), key)
+    assert.ok(Math.abs(group.worldToLocal(exit.clone()).x - door) < 0.01, key)
+    advance(23 * 60 + 15)
+    assert.equal(shutter.userData.coverage, key === 'tsukemen' ? 0 : 1, key)
+    advance(3 * 60)
+    assert.equal(shutter.userData.coverage, 1, key)
+  }
+  assert.equal(atlas.size, 1)
+  assert.equal([...atlas][0].image.width, w.mobile ? 1024 : 2048)
+  return triangles
+}
+test('実際の建物から28軒生成し、歩道、店前の当たり判定、雨の在庫と北の5店の勤務を確認', (t) => {
   // Use the production geometry. Only canvas lettering is omitted in this test.
   const ctx = new Proxy(
     {
@@ -60,7 +105,8 @@ test('実際の建物から23軒生成し、歩道、店前の当たり判定、
     delete globalThis.document
   })
   const city = JSON.parse(readFileSync('public/city.json', 'utf8'))
-  let desktop = 0
+  let desktop = 0,
+    northDesktop = 0
   for (const mobile of [false, true]) {
     const steps = [],
       lights = []
@@ -82,21 +128,23 @@ test('実際の建物から23軒生成し、歩道、店前の当たり判定、
         ...laneNames,
         ...arcade,
         ...storefront.map(([k]) => k),
+        ...northSites.map(({ key }) => key),
         'produce',
         'tea',
         'sushi',
         'soba',
       ].sort(),
     )
-    assert.equal(w.scene.userData.frontage.models, 23)
+    assert.equal(w.scene.userData.frontage.models, 28)
 
     assert.ok(w.scene.getObjectByName('First Nishiike / 1F'))
-    assert.equal(w.scene.userData.frontage.shops, 52)
+    assert.equal(w.scene.userData.frontage.shops, 47)
     assert.equal(
       Object.values(w.scene.userData.services).reduce((a, b) => a + b, 0),
       120,
     )
-    for (const p of spots.slice(-23)) assert.ok(w.clear(p.x, p.z), p.name)
+    assert.equal(spots.length, 90)
+    for (const p of spots.slice(-31)) assert.ok(w.clear(p.x, p.z), p.name)
     const frame = (x) => {
       camera.position.set(x, 1.61, -29)
       for (const update of steps) update(0, 0.016)
@@ -138,6 +186,11 @@ test('実際の建物から23軒生成し、歩道、店前の当たり判定、
     assert.ok(crack > 0 && crack < 0.01)
     for (let j = 0; j < 180; j++) closeAt(2)
     assert.equal(closeAt(0.37), 1)
-    t.diagnostic((mobile ? 'Mobile' : 'PC') + ' 6店の最大三角形数 ' + triangles)
+    const north = checkNorthShops(w, camera, steps)
+    if (mobile) assert.ok(north < northDesktop)
+    else northDesktop = north
+    t.diagnostic(
+      (mobile ? 'Mobile' : 'PC') + ' 6店の最大三角形数 ' + triangles + ' 北の5店 ' + north,
+    )
   }
 })

@@ -1,10 +1,10 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.13
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.14
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
-[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [写真5の視点](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) ・ [v1.2.13 散策ガイド PDF](docs/guides/v1.2.13.pdf)
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [写真5の視点](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) ・ [v1.2.14 散策ガイド PDF](docs/guides/v1.2.14.pdf)
 
-![西口公園に向かう横断歩道とバス案内板。奥にグローバルリングと劇場が見える](design/views/1.2.13.jpg)
+![西口公園前に停車したバス。前扉に並ぶ人と中扉から公園へ向かう人](design/views/1.2.14.jpg)
 
 ## 開発資料を探す
 
@@ -17,7 +17,21 @@
 | 店舗モデル | [店舗の設計](design/shops.md) |
 | 開発環境、テスト、本番配信 | [開発と検証](#開発と検証) ・ [Vercel連携](docs/deployment.md) |
 
-GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.13.pdf) から各地点を直接開けます。
+GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.14.pdf) から各地点を直接開けます。
+
+## v1.2.14　公園前のバスと、夕方の横断歩道
+
+左下の地名から「バスと横断歩道」または「北の細道」を開くと、新しい8地点を選べます。散策地点は計90か所です。人が見えないときはメニューの「歩行者と店員」で表示に切り替えてください。
+
+| 場所 | 見どころ |
+| --- | --- |
+| [公園前のバス乗降](https://wonder-of-the-ikebukuro.vercel.app/?spot=boarding&sky=day) ・ [雨の便](https://wonder-of-the-ikebukuro.vercel.app/?spot=boarding&sky=rain) | 最初の約15秒はそのまま待ちます。中扉の人はベンチを回って公園へ。前扉の列は一人ずつ進み、読み取り機の前で足を止めます。同じ地点を選び直すと到着直前から見られます。 |
+| [夕方の信号待ち](https://wonder-of-the-ikebukuro.vercel.app/?spot=waiting&sky=dusk) ・ [深夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=waiting&at=00:30) | 道路の両側に人が集まり、青になると前の列から歩き出します。奥の駅舎を目印に、同じ角で時間帯を変えてみてください。 |
+| [自販機のある角](https://wonder-of-the-ikebukuro.vercel.app/?spot=junction&sky=day) | 手前の柵と縁石のカーブ、点字ブロックの先の警告ブロック、車道と歩道の境目に注目。 |
+| [理容マツバ](https://wonder-of-the-ikebukuro.vercel.app/?spot=barber&sky=day) ・ [喫茶 銀の椅子](https://wonder-of-the-ikebukuro.vercel.app/?spot=parlor&sky=dusk) ・ [花と枝 風](https://wonder-of-the-ikebukuro.vercel.app/?spot=bouquet&sky=day) | 同じ通りの片側に、理容椅子、コーヒー器具、花鉢が並びます。斜めからも奥行きを見られます。 |
+| [つけ麺 小町](https://wonder-of-the-ikebukuro.vercel.app/?spot=tsukemen&sky=night) ・ [弦楽器工房 奏](https://wonder-of-the-ikebukuro.vercel.app/?spot=guitar&sky=day) | 向かいの2軒。夜の22時にすると工房は閉まり、つけ麺店は営業を続けます。 |
+
+バスは街の人が利用します。プレイヤーの乗車は未対応です。新しい5軒は実在する建物の輪郭に合わせた架空の店で、歩けるのは店先までです。位置の根拠と推定箇所は[資料台帳](design/sources.md)にまとめました。
 
 ## v1.2.13　西口公園の角で
 

@@ -6,6 +6,8 @@ import type { World } from '../world'
 import { network } from './network'
 import { install } from './signals'
 import { vehicleModel } from './vehicles'
+import { busExchange } from './busExchange.ts'
+import { busDoors } from '../streetlife'
 export function traffic(w: World, eye: T.Vector3, people: T.Group) {
   const city = network(w.mobile),
     lights = city.signals.map((g) => install(w, g))
@@ -24,11 +26,53 @@ export function traffic(w: World, eye: T.Vector3, people: T.Group) {
     return p
   })
   const density: number[] = []
-  const outfits = [...crossing, ...vehicles.flatMap((v) => (v.rider ? [v.rider] : []))]
+  const exchange = busExchange(w.mobile)
+  const bus = city.cars.find((c) => c.kind === 'bus')!
+  const coach = vehicles[city.cars.indexOf(bus)].group
+  const riders = exchange.riders.map((_, i) => {
+    const model = actor(
+      people,
+      false,
+      w.season,
+      ['#973a37', '#546d87', '#dcc399', '#735b82', '#6c8774', '#795c42'][i],
+      126 + i,
+      [9, 5, 7, 10, 2, 4][i],
+    )
+    model.root.name = 'rider/' + i
+    return model
+  })
+  // Only the explicit bus-stop camera cut starts a fresh approach.
+  // No other vehicles use the outer lane.
+  function arrive() {
+    bus.s = bus.track.length - 10.76
+    bus.v = 4.77
+    bus.braking = false
+    bus.dwell = 0
+    bus.locate()
+    exchange.reset()
+  }
+  const outfits = [...crossing, ...riders, ...vehicles.flatMap((v) => (v.rider ? [v.rider] : []))]
   function update(dt: number, x: number, z: number, wet: boolean, t: number, split: boolean) {
     group.visible = !split
     if (split) return
     city.step(dt, x, z, wet, w.minute)
+    exchange.step(bus, dt, wet)
+    busDoors(coach, exchange.front, exchange.middle)
+    coach.userData.front = exchange.front
+    coach.userData.middle = exchange.middle
+    coach.userData.speed = bus.v
+    for (const [i, p] of exchange.riders.entries()) {
+      const m = riders[i],
+        r = m.root
+      const d = Math.hypot(p.x - eye.x, p.z - eye.z)
+      const limit = w.mobile ? 40 : 62
+      r.position.set(p.x, elevation(p.x, p.z) + p.y, p.z)
+      r.userData.phase = p.phase
+      r.visible = d < limit && d > 0.44
+      if (!r.visible || !people.visible) continue
+      r.rotation.y = p.yaw
+      m.pose(p.stride, p.power, 0, t + i, d, p.wet, p.gesture, 1 - ramp(d, limit - 12, limit))
+    }
     for (const f of lights) f()
     for (const [i, c] of city.cars.entries()) {
       const m = vehicles[i],
@@ -53,7 +97,14 @@ export function traffic(w: World, eye: T.Vector3, people: T.Group) {
         d = Math.hypot(a.x - eye.x, a.z - eye.z)
       const limit = (w.mobile ? 55 : 78) + 36 * ramp(eye.y, 3, 12)
       m.root.position.set(a.x, elevation(a.x, a.z) + 0.023, a.z)
-      const target = Number(i % 3 === 0 || (w.minute > 330 && w.minute < 1410))
+      const hour = w.minute / 60
+      const busy = (hour >= 7 && hour < 10) || (hour >= 16 && hour < 21)
+      const target =
+        'waiting' in a
+          ? Number(hour > 5.5 && hour < 23.5 ? busy || i % 4 !== 0 : i % 3 === 0)
+          : Number(i % 3 === 0 || (w.minute > 330 && w.minute < 1410))
+      m.root.userData.waiting = 'waiting' in a && a.waiting
+      m.root.userData.active = a.active
       const alpha = density[i] ?? target
       density[i] = alpha + Math.sign(target - alpha) * Math.min(Math.abs(target - alpha), dt * 0.41)
       m.root.visible = d < limit && d > 0.42 && density[i] > 0
@@ -66,10 +117,10 @@ export function traffic(w: World, eye: T.Vector3, people: T.Group) {
         t + i,
         d,
         wet,
-        'gesture' in a ? a.gesture : 0,
+        a.gesture,
         density[i] * (1 - ramp(d, limit - 14, limit)),
       )
     }
   }
-  return { outfits, update, blocks: city.blocks }
+  return { outfits, update, blocks: city.blocks, arrive }
 }

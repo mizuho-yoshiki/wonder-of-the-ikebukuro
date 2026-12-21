@@ -4,6 +4,8 @@ import { heading, lettering, flag, offer, closed, storefront, carton } from './l
 import type { World } from '../world'
 import type { Point } from '../bounds.ts'
 import { elevation } from '../pavement.ts'
+import { northShops } from './north.ts'
+import { northSites } from './northSites.ts'
 
 // Specific PLATEAU edges. The other sides of these lots are kept blank.
 const sites: [string, number, number][] = [
@@ -13,6 +15,7 @@ const sites: [string, number, number][] = [
   ['eb003c86', 40.94, 1],
   ['ef883f98', -20.81, 3],
   ['e809d906', 49.42, 0],
+  ...northSites.map(({ edge }) => edge),
 ]
 export function shopPlan(id: string, x: number, bay: number) {
   return sites.findIndex(([lot, a, j]) => id === lot && a === x && j === bay)
@@ -24,7 +27,9 @@ const ink = 0x282324,
   aluminium = 0xb4bdbc
 export function streetside(w: World, camera: T.Camera) {
   const palette = materials(w, lettering(w))
+  const north = northShops(w, camera)
   return (i: number, a: Point, b: Point) => {
+    if (i >= storefront.length) return north(i - storefront.length, a, b)
     const x = (a[0] + b[0]) / 2,
       z = (a[1] + b[1]) / 2,
       width = Math.hypot(b[0] - a[0], b[1] - a[1])
@@ -67,7 +72,8 @@ export function streetside(w: World, camera: T.Camera) {
       for (let k = 1; k < panes; k++)
         box(frame, l + ((r - l) * k) / panes, 1.37, 0.09, 0.047, 2.68, 0.075, metal)
       if (dark)
-        for (let k = l + 0.046; k < r; k += 0.094) box(oak, k, 2.475, 0.144, 0.028, 0.381, 0.039, wood)
+        for (let k = l + 0.046; k < r; k += 0.094)
+          box(oak, k, 2.475, 0.144, 0.028, 0.381, 0.039, wood)
       if (drug)
         for (const [v, t] of [
           [0.974, 0x1b926b],
@@ -104,7 +110,8 @@ export function streetside(w: World, camera: T.Camera) {
     box(drug ? 0x87c658 : color, 0, 2.512, c + 0.15, width, 0.236, 0.062)
     box(drug ? 0xddeeff : 0xffdda0, 0, 2.512, c * 0.56, width - 0.34, 0.042, 0.123, light)
     if (i === 2) {
-      for (let u = -h + 0.12; u < h; u += 0.236) box(0xede0bd, u, 2.505, c + 0.188, 0.08, 0.224, 0.014)
+      for (let u = -h + 0.12; u < h; u += 0.236)
+        box(0xede0bd, u, 2.505, c + 0.188, 0.08, 0.224, 0.014)
     }
     if (food) {
       B.rod(ink, [door - 0.83, 2.348, 0.37], [door + 0.83, 2.348, 0.37], 0.024)
@@ -126,7 +133,16 @@ export function streetside(w: World, camera: T.Camera) {
       box(drug ? 0xdfffff : 0xffe0a1, px, 2.665, -1.44, 0.701, 0.047, 0.19, light)
     }
     box(oak, display, 0.54, -1.679, spanX, 0.962, 0.499, wood)
-    box(dark ? 0xc18948 : cream, display, 1.048, -1.67, spanX + 0.051, 0.09, 0.621, food ? wood : metal)
+    box(
+      dark ? 0xc18948 : cream,
+      display,
+      1.048,
+      -1.67,
+      spanX + 0.051,
+      0.09,
+      0.621,
+      food ? wood : metal,
+    )
     if (food) kitchen(s, i, display, spanX)
     if (i === 2) pastry(s, display, spanX)
     if (i === 3 || i === 4) shelving(s, i, display, spanX)

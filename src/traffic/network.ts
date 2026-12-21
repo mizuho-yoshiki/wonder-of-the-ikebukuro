@@ -1,4 +1,6 @@
 import { stationCommuter } from './commuters.ts'
+import { berth, dwellSeconds } from './busExchange.ts'
+import { cornerWalker } from './cornerQueue.ts'
 import { parkCrossing } from '../pavingPlan.ts'
 import { west, rank, stationWalk } from '../west.ts'
 import { CatmullRomCurve3, Vector3 } from 'three'
@@ -18,12 +20,9 @@ export const crossings: [Point, Point][] = [
     [-31.2, -39],
     [-31.2, -68.25],
   ],
-  [
-    [37.7, -80.74],
-    [51, -73.69],
-  ],
+  [stationWalk[6], stationWalk[7]],
   [stationWalk[10], stationWalk[11]],
-  [west(25.6, 49.24), west(36.88, 31.27)],
+  [west(25.6, 49.24), west(37.07, 30.97)],
 ]
 export function signal(i: number) {
   const [[x, z], [u, v]] = crossings[i],
@@ -39,7 +38,7 @@ export function signal(i: number) {
     length,
     walkDuration: length / 1.48 + 2.4,
     stage: 0,
-    elapsed: [8, 0, 5, 10, 11, 10, 5][i],
+    elapsed: [8, 0, 5, 10, 4, 10, 5][i],
     get lamp() {
       return Math.min(2, this.stage)
     },
@@ -68,8 +67,15 @@ export function signal(i: number) {
 }
 type Signal = ReturnType<typeof signal>
 export function signalPost(g: Signal, end: number): Point {
+  // The road bends at both station approaches. A post perpendicular to
+  // the straight pedestrian route would stand in a lane or on a guardrail.
   const h = end ? 2.6 : -2.6
-  return [g.x + end * g.dx * g.length - h * g.dz, g.z + end * g.dz * g.length + h * g.dx]
+  let s = end * g.length
+  if (g.i === 1) s = end ? 7.7 : 1.05
+  if (g.i === 4) s -= end ? 0.85 : 0.78
+  if (g.i === 5) s += end ? 1.08 : -0.86
+  if (g.i === 6 && end) return west(41.04, 29.27)
+  return [g.x + s * g.dx - h * g.dz, g.z + s * g.dz + h * g.dx]
 }
 export type Kind = 'car' | 'cab' | 'bus' | 'bike'
 const road: Point[] = [
@@ -102,7 +108,8 @@ const road: Point[] = [
 ]
 const avenue = (sign: number): Point[] => road.map(([x, z]): Point => [x + sign * 1.32, z])
 const loop = (d: number): Point[] => [
-  [-5.33, -42.36 - d],
+  [berth[0], berth[1] - d],
+  [-17, -41.56 - d],
   [-40, -42.8 - d],
   [-60 + d, -43.4 - d],
   [-67 + d, -47 - d * 0.6],
@@ -115,7 +122,7 @@ const loop = (d: number): Point[] => [
   [28 - d, -55],
   [26 - d, -47 - d * 0.6],
   [20 - d * 0.6, -43 - d],
-  [10, -42.5 - d],
+  [6, -41.56 - d],
 ]
 const size = {
   car: [4.51, 1.8, 8.4],
@@ -162,7 +169,7 @@ function vehicle(track: ReturnType<typeof lane>, kind: Kind, part: number) {
     v: bus ? 0 : max,
     braking: false,
     max,
-    dwell: bus ? 7 : 0,
+    dwell: bus ? dwellSeconds : 0,
     travel: 0,
     rankIndex: -1,
     p,
@@ -189,6 +196,7 @@ function vehicle(track: ReturnType<typeof lane>, kind: Kind, part: number) {
 }
 function pedestrian(g: Signal, i: number) {
   if (g.i === 5) return stationCommuter(g, i)
+  if (g.i === 4) return cornerWalker(g, i)
   // Use the full width of the park crossing for passing with umbrellas.
   const offset = (g.i === 0 ? [-0.59, 0.59, 1.77, -1.77] : [-0.62, 0.56, 1.43, -1.38])[i]
   const dir = i % 2 ? -1 : 1
@@ -208,7 +216,8 @@ function pedestrian(g: Signal, i: number) {
     dir,
     s: home,
     active: false,
-    delay: i * 0.41,
+    delay: 0.085 + i * 0.304,
+    gesture: 0,
     pace: 1.48 + 0.091 * ((i + g.i) % 4),
     stride: 0,
     power: 0,
@@ -220,12 +229,24 @@ function pedestrian(g: Signal, i: number) {
     get z() {
       return g.z + (this.s - away * this.dir) * g.dz + g.dx * (offset + along * side)
     },
-    step(dt: number) {
-      if (!this.active && !leg && g.walk && g.elapsed >= this.delay && g.elapsed < 1.9)
+    step(dt: number, wet = false) {
+      if (!this.active && !leg)
+        this.delay = 0.12 + 0.23 * i + 0.106 * ((i + g.i + this.laps * 3) % 4)
+      if (
+        !this.active &&
+        !leg &&
+        g.walk &&
+        !g.flashing &&
+        g.elapsed >= this.delay &&
+        g.elapsed < 1.9
+      )
         this.active = true
       this.power +=
         (Number(this.active || (leg > 0 && leg !== 3)) - this.power) * (1 - Math.exp(-dt * 9))
       let target = Math.atan2(-this.dir * g.dx, -this.dir * g.dz)
+      const idle = !this.active && !leg && g.stage === 0 && g.elapsed < 11
+      this.gesture = idle && !wet && (this.laps + i + g.i) % 3 === 0 ? 2 : 0
+      if (idle) target += 0.2 * Math.sin(0.95 * g.elapsed + 3.25 * i + g.i)
       const d = this.pace * dt * this.power
       if (this.active) {
         this.stride += d * 4.12
@@ -242,7 +263,14 @@ function pedestrian(g: Signal, i: number) {
         // On the park side the pavement narrows behind the mast and
         // wraps into the bus loop. Stop short of the sign and curved rail.
         const corner = g.i === 0 && this.dir > 0
-        const reach = corner && side < 0 ? 3.4 - Math.abs(offset) : run
+        const reach =
+          corner && side < 0
+            ? 3.4 - Math.abs(offset)
+            : g.i === 1 && this.dir > 0 && side > 0
+              ? Math.min(run, 3.58 - Math.abs(offset))
+              : g.i === 6 && this.dir < 0
+                ? 0.9
+                : run
         if (leg !== 3) this.stride += d * 4.12
         if (leg === 1) {
           target += Math.PI
@@ -335,7 +363,10 @@ export function network(mobile = false) {
     cars.push(cab)
   }
   const walkers = signals.flatMap((g) =>
-    Array.from({ length: mobile ? 2 : g.i < 2 ? 4 : g.i >= 4 ? 2 : 3 }, (_, i) => pedestrian(g, i)),
+    Array.from(
+      { length: g.i === 4 ? (mobile ? 6 : 8) : mobile ? 2 : g.i < 2 ? 4 : g.i >= 4 ? 2 : 3 },
+      (_, i) => pedestrian(g, i),
+    ),
   )
   function step(dt: number, x = Infinity, z = Infinity, wet = false, minute = 720) {
     if (dt <= 0) return
@@ -385,7 +416,7 @@ export function network(mobile = false) {
         c.s = 0
         if (c.kind === 'bus' || c.rankIndex >= 0) {
           c.v = 0
-          c.dwell = c.kind === 'bus' ? 7 : 5.2 + c.rankIndex * 0.44
+          c.dwell = c.kind === 'bus' ? dwellSeconds : 5.2 + c.rankIndex * 0.44
         }
       }
       c.locate()

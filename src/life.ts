@@ -63,9 +63,10 @@ export async function streets(
       w.season,
       color,
       id,
-      [12, 6, 4, 14, 0, 9, 7, 10, 13, 8, 11, 10, 6, 12, 3, 5, 11, 6, 4, 13, 0, 9, 2, 1][
-        staff.length
-      ],
+      [
+        12, 6, 4, 14, 0, 9, 7, 10, 13, 8, 11, 10, 6, 12, 3, 5, 11, 6, 4, 13, 0, 9, 5, 12, 8, 14, 6,
+        2, 1,
+      ][staff.length],
       undefined,
       true,
     )
@@ -87,9 +88,10 @@ export async function streets(
       w.season,
       coat,
       id,
-      [12, 6, 4, 14, 0, 9, 7, 10, 13, 8, 11, 10, 6, 12, 3, 5, 11, 6, 4, 13, 0, 9, 2, 1][
-        staff.length
-      ],
+      [
+        12, 6, 4, 14, 0, 9, 7, 10, 13, 8, 11, 10, 6, 12, 3, 5, 11, 6, 4, 13, 0, 9, 5, 12, 8, 14, 6,
+        2, 1,
+      ][staff.length],
       undefined,
       true,
     )
@@ -331,6 +333,7 @@ export async function streets(
   return {
     update,
     blocks: road.blocks,
+    arrive: road.arrive,
     meet: movement.meet,
     rainWalk: movement.replay,
     readMap: movement.readMap,

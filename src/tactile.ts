@@ -6,6 +6,7 @@ import type { Point } from './bounds'
 // Sidewalk centre lines shared by the diffuse map, relief and route checks.
 // Branches terminate short of the kerb. Coordinates in local metres.
 const junction: Point = [26.8, parkZ]
+const south: Point = [23.1, 28.56]
 export const tactile: Point[][] = [
   [
     [-31, -34.35],
@@ -21,8 +22,11 @@ export const tactile: Point[][] = [
     [28.98, 11],
     [28.42, 15],
     [25.62, 24.5],
-    [22.8, 29.88],
-    [-31, 29.93],
+    south,
+    [11, 28.56],
+    [6, 29.24],
+    [-6, 29.58],
+    [-31, 29.85],
   ],
   [
     [16, -34.35],
@@ -31,11 +35,11 @@ export const tactile: Point[][] = [
   [junction, parkCrossing[0]],
   [
     [25.62, 24.5],
-    [26.49, 24.66],
+    [27.89, 24.83],
   ],
-  stationWalk.slice(2, 7),
-  stationWalk.slice(7, 11),
-  stationWalk.slice(11),
+  [...stationWalk.slice(2, 6), [39.92, -79.57], stationWalk[6]],
+  [...stationWalk.slice(7, 10), [70.29, -70.42]],
+  [[76.62, -76.39], ...stationWalk.slice(12)],
   // The pale line crosses in front of all three beds. Keep the central
   // approach straight and branch at the rotary, outside the lift entrance.
   [
@@ -47,14 +51,30 @@ export const tactile: Point[][] = [
     stationAt(booth.u, exits[1][1] + 2.2),
   ],
   [stationAt(5.84, 13), stationAt(5.84, exits[1][1]), stationAt(exits[1][0] - 4.34, exits[1][1])],
-  [west(33.97, 21.64), west(33.97, 29.15), west(36.88, 30.66), west(36.88, 31.13)],
+  [west(33.97, 21.64), west(33.97, 29.15), west(37.07, 30.97)],
   [west(7.73, 13), west(7.73, 24.91)],
   [entry(3.1, -4.8), entry(4.68, -4.8)],
   [parkCrossing[1], [40, parkZ]],
+  [
+    [33.8, 25.91],
+    [36.24, 26.35],
+  ],
+  [
+    [-31, -34.35],
+    [-31.2, -39.79],
+  ],
+  [
+    [-31.2, -68.25],
+    [-31.2, -70.5],
+  ],
+  [
+    [60.6, -101.58],
+    [59, -103.94],
+  ],
 ]
 export const warning: Point[] = [
   ...tactile.slice(1, 4).flat(),
-  tactile[0].at(-2)!,
+  south,
   west(33.97, 13),
   stationAt(booth.u, 13),
   stationAt(5.84, exits[1][1]),
@@ -76,7 +96,7 @@ export function* relief() {
   }
 }
 export const accessCovers: Point[] = [
-  [13, 28.2],
+  [13, 27.75],
   [26, -18],
   [-12, -33.3],
   [-35, 20],

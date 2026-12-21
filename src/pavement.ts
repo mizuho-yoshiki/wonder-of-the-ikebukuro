@@ -95,15 +95,8 @@ export function pavement(w: World) {
           0.014,
         )
   }
-  for (let k = 1; k <= 40; k++) {
-    const x = 18.5 - 1.3 * k
-    if (Math.abs(x - 16) > 2.1) bar(concrete, x, -39.75, 1.28, 0.24, 0.043, -0.007, 0.094)
-  }
-  for (let k = 0; k <= 35; k++) {
-    const z = 8.8 - k * 0.98
-    bar(concrete, 30.38 - z * 0.01, z, 0.205, 0.96, 0.047, -0.01, 0.094)
-  }
-  // The two dropped kerbs span the full opening between the guardrails.
+  // Raised kerbs run on the pavement side of the road boundary and
+  // stop before the openings, including the crossing by the theatre.
   function kerb(x: number, z: number, u: number, v: number) {
     const length = Math.hypot(u - x, v - z)
     const count = Math.max(1, Math.round(length))
@@ -121,6 +114,10 @@ export function pavement(w: World) {
       )
     }
   }
+  kerb(-43.32, -40.92, -33.56, -40.74)
+  kerb(-28.84, -40.62, -12.65, -40.28)
+  kerb(-12.65, -40.28, 2.11, -40.01)
+  kerb(2.11, -40.01, 13.64, -39.99)
   // Round the end of the bus loop, following the mapped road boundary.
   kerb(17.86, -40.14, 19.38, -40.48)
   kerb(19.38, -40.48, 22.5, -41.52)
@@ -132,9 +129,25 @@ export function pavement(w: World) {
   kerb(29.49, -45.61, 30.07, -45.11)
   kerb(30.07, -45.11, 30.49, -43.88)
   kerb(30.49, -43.88, 30.58, parkZ - 2.5)
-  kerb(30.84, parkZ + 2.5, 30.64, -25.99)
+  kerb(30.84, parkZ + 2.5, 31.6, -21.4)
+  kerb(31.6, -21.4, 32.08, 0)
+  kerb(32.08, 0, 32.06, 4)
+  kerb(32.06, 4, 31.69, 8)
+  kerb(31.69, 8, 31.24, 11)
+  kerb(31.24, 11, 29.03, 22.05)
   kerb(36.44, -43.94, 36.51, parkZ - 2.5)
   kerb(36.73, parkZ + 2.5, 37.22, -25.99)
+  // Keep the splayed footway by the vending machine level across the
+  // dropped kerb. The far side begins at the turn towards the arcade.
+  kerb(30, -89.79, 40.49, -83.59)
+  kerb(40.49, -83.59, 41.68, -82.54)
+  kerb(41.68, -82.54, 42.03, -81.74)
+  kerb(32.6, -67.5, 33.75, -68.66)
+  kerb(33.75, -68.66, 40.32, -76.53)
+  kerb(47.81, -67.71, 51.04, -71.39)
+  kerb(54.72, -74.54, 56.19, -75.46)
+  kerb(56.19, -75.46, 57.84, -75.82)
+  kerb(57.84, -75.82, 60.31, -75.93)
   // Scattered curled leaves around tree wells, all in one draw call.
   const leafMat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide })
   const v: number[] = [],

@@ -164,8 +164,8 @@ async function check(mobile) {
     })
   const initial = await residents()
   assert.equal(initial.count, mobile ? 23 : 33)
-  assert.equal(initial.staff, 24)
-  assert.equal(initial.models, 23)
+  assert.equal(initial.staff, 29)
+  assert.equal(initial.models, 28)
   assert.ok(initial.axles)
   for (const type of ['wall', 'plant', 'drinks', 'bins']) assert.ok(initial.bays[type] > 0, type)
   assert.ok(initial.valid)
@@ -275,7 +275,7 @@ async function check(mobile) {
   assert.equal(await page.locator('#compare').isVisible(), true)
   await click('[data-time=rain]')
   await click('#gallery')
-  assert.equal(await page.locator('.stops button').count(), 76)
+  assert.equal(await page.locator('.stops button').count(), 84)
   await click('[data-place="7"]')
   for (const name of ['izakaya', 'mart', 'ramen', 'gyoza', 'rice', 'flowers']) {
     await step()
@@ -539,6 +539,14 @@ async function check(mobile) {
     'busroof',
     'parkedge',
     'busmap',
+    'boarding',
+    'waiting',
+    'junction',
+    'barber',
+    'parlor',
+    'bouquet',
+    'tsukemen',
+    'guitar',
   ]) {
     await step(2)
     assert.equal(new URL(page.url()).searchParams.get('spot'), label)
@@ -1050,9 +1058,16 @@ async function check(mobile) {
   const [[dry]] = await rainState([12], 1, 43)
   assert.ok(!dry.wait && dry.moving, JSON.stringify(dry))
   await rainyPlace('narrow')
-  const alley = await rainState([28, 31, 52], 59, 2)
+  // Other walkers can already be using the narrow lane when this scene
+  // starts. Include the time spent yielding, and check the entire encounter.
+  const alley = await rainState([28, 31, 52], 85, 2)
   const gap = Math.min(...alley.map(([a, b]) => Math.hypot(a.x - b.x, a.z - b.z)))
-  assert.ok(alley[0][0].x < alley[0][1].x && alley.at(-1)[0].x > alley.at(-1)[1].x)
+  const passed = alley.findIndex(([a, b]) => a.x > b.x)
+  console.log(mode, 'alley passing sample', passed, 'closest', gap)
+  assert.ok(
+    alley[0][0].x < alley[0][1].x && alley.at(-1)[0].x > alley.at(-1)[1].x,
+    JSON.stringify(alley.filter((_, i) => i % 14 === 0).map((row) => row.map((r) => [r.x, r.z]))),
+  )
   assert.ok(
     alley.some(
       ([a, b, c]) => c.wait && Math.max(Math.abs(a.shoulder), Math.abs(b.shoulder)) > 0.08,
@@ -1103,6 +1118,43 @@ async function check(mobile) {
     return { atBoard, leaving: r.userData.moving && !r.userData.reading }
   })
   assert.deepEqual(reading, { atBoard: true, leaving: true })
+  await rainyPlace('boarding')
+  const service = await page.evaluate(() => {
+    const scene = window.cityWorld.scene
+    const bus = scene.getObjectByName('traffic/bus')
+    const riders = scene
+      .getObjectByName('residents')
+      .children.filter((c) => c.name.startsWith('rider/'))
+    let arriving = false,
+      open = false,
+      left = false,
+      unsafe = false
+    const on = new Set(),
+      off = new Set()
+    for (let j = 0; j < 85; j++) {
+      window.advance(4)
+      const { speed, front, middle } = bus.userData
+      if (!open && speed > 0) arriving = true
+      if (front > 0.98 && middle > 0.98) open = true
+      if (speed > 0 && (front || middle)) unsafe = true
+      if (open && speed > 0) left = true
+      for (const p of riders)
+        if (p.visible) {
+          if (p.userData.phase === 'alighting') off.add(p.name)
+          if (p.userData.phase === 'boarding') on.add(p.name)
+        }
+    }
+    return { arriving, open, left, unsafe, on: on.size, off: off.size }
+  })
+  assert.deepEqual(service, {
+    arriving: true,
+    open: true,
+    left: true,
+    unsafe: false,
+    on: mobile ? 2 : 3,
+    off: mobile ? 2 : 3,
+  })
+  console.log(mode, 'bus service', service)
   assert.deepEqual(errors, [])
   assert.equal(await page.evaluate(() => localStorage.length), 0)
   console.log('PASS', mode, 'walk', moved.toFixed(2), 'm', ...angles)

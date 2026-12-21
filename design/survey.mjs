@@ -17,6 +17,8 @@ import { booth } from '../src/square.ts'
 import { tactile } from '../src/tactile.ts'
 import { plazaBands, plazaOutline } from '../src/pavingPlan.ts'
 import { crossings } from '../src/traffic/network.ts'
+import { berth } from '../src/traffic/busExchange.ts'
+import { northSites } from '../src/shops/northSites.ts'
 import { curve, wayfinder } from '../src/parkCorner.ts'
 import { comparison, average } from './photo5.mjs'
 const city = JSON.parse(readFileSync(new URL('../public/city.json', import.meta.url)))
@@ -50,6 +52,7 @@ export const sources = {
   taito: ['タイトー｜池袋西口店の所在地・営業時間・外観', 'https://www.taito.co.jp/store/00002136'],
   plan: ['グローバルリング｜施設図面', 'https://globalring-theatre.com/information/dl.php'],
   parkEdge: ['提供資料｜西口公園北東角、2025年11月の街路画像'],
+  gameCorner: ['提供画像｜青い自販機の前、旧版のゲーム画面。現地写真ではない'],
 }
 export const ranks = {
   S: '複数方向の写真・寸法・位置を確認',
@@ -437,6 +440,57 @@ add(
   undefined,
   'line',
 )
+add(
+  'vending-crossing',
+  '自販機の角・横断口',
+  'C',
+  'junction',
+  crossings[4].map(toLocal),
+  'plate gameCorner',
+  'PLATEAUの車道の輪郭に合わせ、柵、点字の終端、白線と待機位置を調整。',
+  '白線の本数と塗装位置、柵の終端、点字の実際の分岐は要現地確認。',
+  '29c0a6a7',
+  'line',
+)
+add(
+  'boarding-park',
+  '公園前の停車位置',
+  'C',
+  'boarding',
+  [-4.53, -0.66].map((u) => toLocal([berth[0] + u, berth[1] + 1.27])),
+  'plate',
+  '公園側の道路と歩道。ゲームの前扉から中扉までを表示。',
+  '停車位置、行先と乗降方式は仮定。現地の停留所ごとに照合が必要。',
+  undefined,
+  'line',
+)
+const tenants = ['理容マツバ', '喫茶 銀の椅子', '花と枝 風', 'つけ麺 小町', '弦楽器工房 奏']
+for (const [
+  i,
+  {
+    key,
+    edge: [id, x, bay],
+  },
+] of northSites.entries()) {
+  const poly = city.buildings.find((b) => b.id.startsWith('bldg_' + id)).p
+  const j = poly.findIndex((p) => p[0] === x)
+  const a = poly[j],
+    b = poly[(j + 1) % poly.length]
+  const n = Math.max(1, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 6.9))
+  const edge = [bay, bay + 1].map((k) => toLocal(a.map((v, t) => v + ((b[t] - v) * k) / n)))
+  add(
+    'north-' + key,
+    '北の細道・' + tenants[i],
+    'C',
+    key,
+    edge,
+    'plate',
+    '建物の外周と通りに面した辺を確認。図はゲーム用の店舗区画。',
+    '実際の外観、業種、出入口は未確認。店名、店内と営業時間は創作。',
+    id,
+    'line',
+  )
+}
 export const records = rows
 export function mapData() {
   return {

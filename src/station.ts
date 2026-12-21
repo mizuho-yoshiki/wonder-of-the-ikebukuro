@@ -556,7 +556,7 @@ function approach(w: World, m: T.Material) {
   const lamps = new Batch(0, w.mobile)
   for (const [x, z] of [
     [30, -72.72],
-    [39.27, -85.37],
+    [40.15, -82.92],
     [79.6, -84.35],
     [66.6, -118.93],
     [74.79, -138.4],

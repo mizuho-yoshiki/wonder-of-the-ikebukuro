@@ -28,6 +28,7 @@ const boards = [
   ['← 1F　 アトリウム', 'ATRIUM  /  1F'],
   ['営業中　OPEN', 'いらっしゃいませ'],
   ['ご案内　BUS STOP', 'の り ば　　１'],
+  ['出口　降 車 口', 'EXIT'],
 ]
 const paper = new WeakMap<World, T.CanvasTexture>()
 export function printed(world: World) {
@@ -49,7 +50,10 @@ export function printed(world: World) {
     serif = false,
   ) {
     c.font =
-      '700 ' + size + 'px ' + (serif ? '"Noto Serif CJK JP",serif' : '"Noto Sans CJK JP",sans-serif')
+      '700 ' +
+      size +
+      'px ' +
+      (serif ? '"Noto Serif CJK JP",serif' : '"Noto Sans CJK JP",sans-serif')
     c.fillStyle = color
     c.textAlign = 'center'
     c.textBaseline = 'middle'
@@ -87,6 +91,7 @@ export function printed(world: World) {
       '#483d3c',
       '#ba291a',
       '#1d614e',
+      '#9d382d',
     ][i]
     const ink = i === 10 ? '#202124' : i === 13 ? '#ffc454' : '#fff2dc'
     area(plaque(i), bg)
@@ -138,9 +143,16 @@ export function printed(world: World) {
     c.fillStyle = dark
     c.fillRect(0, 270, 246, 108)
     text(
-      ['水の組曲', '夏の舞台', '月の音', '響きの森', '夜想曲', '炭火串焼', '本日の珈琲', '煮干しそば'][
-        i
-      ],
+      [
+        '水の組曲',
+        '夏の舞台',
+        '月の音',
+        '響きの森',
+        '夜想曲',
+        '炭火串焼',
+        '本日の珈琲',
+        '煮干しそば',
+      ][i],
       123,
       297,
       38,

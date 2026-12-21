@@ -16,13 +16,18 @@ import {
   subway,
 } from './west'
 import { crossings } from './traffic/network'
+import { crosswalks } from './crosswalks.ts'
 import { accessCovers, tactile } from './tactile.ts'
 import { well } from './district'
 import { elevation } from './pavement'
 import * as T from 'three'
 import type { World } from './world'
 
-function surface(roads: { p: number[][]; type: string }[], local = false) {
+function surface(
+  roads: { p: number[][]; type: string }[],
+  marks: ReturnType<typeof crosswalks>,
+  local = false,
+) {
   const c = document.createElement('canvas')
   c.width = c.height = 2048
   const p = c.getContext('2d')!
@@ -121,28 +126,37 @@ function surface(roads: { p: number[][]; type: string }[], local = false) {
   p.restore()
   // Junctions, street edge paint, stop bars, zebra crossings.
   const white = '#d3d3cc'
-  for (let x = -60; x < 27; x += 8)
-    stroke(
-      [
-        [x, -49.7],
-        [x + 3.8, -49.7],
-      ],
-      0.16,
-      white,
-    )
-  for (let x = -60; x < 24; x += 9)
-    stroke(
-      [
-        [x, -65],
-        [x + 3.8, -65],
-      ],
-      0.14,
-      white,
-    )
+  // Break the dashed lines at both crossings over the bus loop.
+  const loopCrossings = crossings.slice(2, 4)
+  for (const [z, step, end, width] of [
+    [-49.7, 8, 27, 0.16],
+    [-65, 9, 24, 0.14],
+  ]) {
+    for (let x = -60; x < end; x += step) {
+      if (loopCrossings.some(([[u]]) => x < u + 3.5 && x + 3.8 > u - 3.5)) continue
+      stroke(
+        [
+          [x, z],
+          [x + 3.8, z],
+        ],
+        width,
+        white,
+      )
+    }
+  }
   stroke(
     [
-      [-58, -41.1],
-      [19, -41.1],
+      [-58, -42.32],
+      [-50.45, -41.73],
+      [-34.86, -41.6],
+    ],
+    0.15,
+    white,
+  )
+  stroke(
+    [
+      [-27.54, -41.54],
+      [12.4, -41.1],
     ],
     0.15,
     white,
@@ -153,7 +167,7 @@ function surface(roads: { p: number[][]; type: string }[], local = false) {
       [31.84, -26],
       [32.2, 5],
       [31.7, 11],
-      [28, 26],
+      [29.52, 21.58],
     ],
     0.12,
     white,
@@ -171,9 +185,24 @@ function surface(roads: { p: number[][]; type: string }[], local = false) {
   stroke(
     [
       [39, -68],
-      [42, -75],
+      [41.82, -74.57],
+    ],
+    0.155,
+    white,
+  )
+  stroke(
+    [
+      [46.44, -80.1],
       [49, -83],
       [60, -91],
+      [61.78, -93.6],
+    ],
+    0.155,
+    white,
+  )
+  stroke(
+    [
+      [66.24, -99.92],
       [67, -101],
       [75, -120],
       [84, -142],
@@ -196,32 +225,12 @@ function surface(roads: { p: number[][]; type: string }[], local = false) {
     )
   paintRotary(p)
   paintParkCrossing(p)
-  for (const [x, z, rot, len] of [
-    ...crossings
-      .slice(4)
-      .map(([[x, z], [u, v]]) => [
-        (x + u) / 2,
-        (z + v) / 2,
-        Math.atan2(v - z, u - x),
-        Math.hypot(u - x, v - z),
-      ]),
-    [...west(-24.4, 13.02), 1.968, 6.81],
-    [31.7, 25.525, 0.18, 10.4],
-    [23.1, 32.9, 1.56, 6],
-    [16, -53.625, -Math.PI / 2, 29.25],
-    [-31.2, -53.625, -Math.PI / 2, 29.25],
-  ]) {
+  for (const { x, z, angle, width, depth } of marks) {
     p.save()
     p.translate(x, z)
-    p.rotate(rot)
+    p.rotate(angle)
     p.fillStyle = white
-    for (let i = -len / 2; i < len / 2; i += 0.94) p.fillRect(i, -1.9, 0.445, 3.8)
-    if (len > 9 && !(len > 19 && x > 50)) {
-      // Left-driving traffic stops short of the zebra in both directions.
-      const lane = len > 20 ? 8.8 : 3.1
-      for (const sign of [-1, 1])
-        p.fillRect(sign * (len > 20 ? 10 : 1.36) - lane / 2, -sign * 3.5 - 0.15, lane, 0.3)
-    }
+    p.fillRect(-width / 2, -depth / 2, width, depth)
     p.restore()
   }
   // Clip the paving courses to the curved kerb. Both canvases share this
@@ -299,13 +308,14 @@ export function ground(w: World, city: any) {
   const rt = new T.WebGLRenderTarget(w.mobile ? 416 : 768, w.mobile ? 320 : 512)
   const mirror = new T.PerspectiveCamera()
   const m = new T.MeshPhongMaterial({ shininess: 12, specular: 0x101116 })
+  const marks = crosswalks(city.roads, crossings)
   const uni = {
     flow: { value: 0 },
     laneLights: { value: new T.Vector3() },
     parkLights: { value: new T.Vector3() },
     eastLights: { value: new T.Vector3() },
-    lanes: { value: surface(city.roads, true) },
-    slab: { value: surface(city.roads) },
+    lanes: { value: surface(city.roads, marks, true) },
+    slab: { value: surface(city.roads, marks) },
     grain: { value: noise() },
     refMap: { value: rt.texture },
     proj: { value: new T.Matrix4() },
