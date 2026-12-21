@@ -46,7 +46,7 @@ test('距離を離すと小物から連続的に省略する', () => {
     }
   }
 })
-test('実際の建物から22軒生成し、歩道、店前の当たり判定、雨の在庫を確認', (t) => {
+test('実際の建物から23軒生成し、歩道、店前の当たり判定、雨の在庫を確認', (t) => {
   // Use the production geometry. Only canvas lettering is omitted in this test.
   const ctx = new Proxy(
     {
@@ -88,15 +88,15 @@ test('実際の建物から22軒生成し、歩道、店前の当たり判定、
         'soba',
       ].sort(),
     )
-    assert.equal(w.scene.userData.frontage.models, 22)
+    assert.equal(w.scene.userData.frontage.models, 23)
 
     assert.ok(w.scene.getObjectByName('First Nishiike / 1F'))
     assert.equal(w.scene.userData.frontage.shops, 52)
     assert.equal(
       Object.values(w.scene.userData.services).reduce((a, b) => a + b, 0),
-      122,
+      120,
     )
-    for (const p of spots.slice(-12)) assert.ok(w.clear(p.x, p.z), p.name)
+    for (const p of spots.slice(-18)) assert.ok(w.clear(p.x, p.z), p.name)
     const frame = (x) => {
       camera.position.set(x, 1.61, -29)
       for (const update of steps) update(0, 0.016)

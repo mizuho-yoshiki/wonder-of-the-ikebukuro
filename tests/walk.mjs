@@ -165,7 +165,7 @@ async function check(mobile) {
   const initial = await residents()
   assert.equal(initial.count, mobile ? 22 : 32)
   assert.equal(initial.staff, 24)
-  assert.equal(initial.models, 22)
+  assert.equal(initial.models, 23)
   assert.ok(initial.axles)
   for (const type of ['wall', 'plant', 'drinks', 'bins']) assert.ok(initial.bays[type] > 0, type)
   assert.ok(initial.valid)
@@ -275,7 +275,7 @@ async function check(mobile) {
   assert.equal(await page.locator('#compare').isVisible(), true)
   await click('[data-time=rain]')
   await click('#gallery')
-  assert.equal(await page.locator('.stops button').count(), 65)
+  assert.equal(await page.locator('.stops button').count(), 71)
   await click('[data-place="7"]')
   for (const name of ['izakaya', 'mart', 'ramen', 'gyoza', 'rice', 'flowers']) {
     await step()
@@ -528,6 +528,12 @@ async function check(mobile) {
     'games',
     'prizes',
     'rush',
+    'commute',
+    'lunch',
+    'curtain',
+    'music',
+    'owndays',
+    'arcadestairs',
   ]) {
     await step(2)
     assert.equal(new URL(page.url()).searchParams.get('spot'), label)
@@ -919,6 +925,77 @@ async function check(mobile) {
     const returned = await visit(552)
     assert.ok(returned.clear && !returned.occupied && returned.phase === 'street')
   }
+  // Re-enter each observation point through the same menu as a player.
+  const sampleCrowd = () =>
+    page.evaluate(() => {
+      const w = window.cityWorld
+      const active = (name) =>
+        w.residents.children.filter((a) => a.visible && a.name.startsWith(name + '/'))
+      const station = active('passenger'),
+        audience = active('audience')
+      const count = (dir) => station.filter((a) => a.userData.flow === dir).length
+      return {
+        minute: w.minute,
+        in: count('in'),
+        out: count('out'),
+        total: station.length,
+        meeting: station.filter(
+          (p) => ['passenger/0', 'passenger/1'].includes(p.name) && !p.userData.moving,
+        ).length,
+        flow: audience.map((a) => a.userData.flow),
+        progress: audience.reduce((s, a) => s + a.userData.progress, 0),
+        open: w.scene.children.filter((a) => a.name === 'closed/desk' && a.userData.aperture > 0.3)
+          .length,
+      }
+    })
+  async function scene(n, frames = 58) {
+    await click('#how')
+    await click('[data-scene="' + n + '"]')
+    await step(frames)
+    return sampleCrowd()
+  }
+  const am = await scene(0),
+    pm = await scene(1),
+    lunch = await scene(2, 116),
+    late = await scene(3)
+  console.log(
+    mode,
+    'station morning/evening/lunch/night',
+    am.total,
+    pm.total,
+    lunch.total,
+    late.total,
+  )
+  assert.ok(am.in > am.out && pm.in < pm.out, JSON.stringify([am, pm]))
+  assert.ok(Math.min(am.total, pm.total) > lunch.total && lunch.total > late.total)
+  assert.equal(lunch.meeting, 2)
+  for (const id of [4, 5]) {
+    const a = await scene(id, 30)
+    assert.equal(a.minute, id === 4 ? 1120 : 1265)
+    assert.ok(a.flow.length >= (mobile ? 8 : 14), JSON.stringify(a))
+    assert.ok(a.flow.every((f) => f === (id === 4 ? 'arriving' : 'leaving')))
+    await step(54)
+    const b = await sampleCrowd()
+    assert.ok(Math.max(a.open, b.open) >= 2, JSON.stringify([a, b]))
+    assert.ok((b.progress - a.progress) * (id === 4 ? -1 : 1) > 7)
+  }
+  await click('#gallery')
+  await click('[data-place="75"]')
+  await step(10)
+  assert.ok((await visible('bel/park')) && (await visible('bel/station')))
+  await click('#gallery')
+  await click('[data-place="76"]')
+  await step(6)
+  const altitude = () => page.evaluate(() => window.cityWorld.walker.y)
+  const streetY = await altitude()
+  await page.keyboard.down('w')
+  await step(134)
+  await page.keyboard.up('w')
+  assert.ok((await altitude()) < streetY - 3.1)
+  await page.keyboard.down('s')
+  await step(167)
+  await page.keyboard.up('s')
+  assert.ok(Math.abs((await altitude()) - streetY) < 0.08)
   assert.deepEqual(errors, [])
   assert.equal(await page.evaluate(() => localStorage.length), 0)
   console.log('PASS', mode, 'walk', moved.toFixed(2), 'm', ...angles)

@@ -235,7 +235,33 @@ export function traveller(id: number, t: number) {
     moving: a.moving,
   }
 }
+// Art direction for a simulated day, not observed passenger counts.
+// The first and last samples meet across midnight, even on the fast clock.
+const demand = [
+  [0, 0.12],
+  [90, 0.08],
+  [255, 0.08],
+  [330, 0.24],
+  [390, 0.51],
+  [450, 1],
+  [510, 1],
+  [630, 0.6],
+  [735, 0.61],
+  [930, 0.58],
+  [1045, 0.96],
+  [1110, 0.96],
+  [1200, 0.48],
+  [1305, 0.4],
+  [1390, 0.28],
+  [1440, 0.12],
+]
 export function stationDensity(minute: number) {
-  const wave = (a: number, b: number) => ramp(minute, a, a + 42) * (1 - ramp(minute, b, b + 55))
-  return 0.16 + 0.63 * wave(297, 1368) + 0.21 * Math.max(wave(405, 538), wave(984, 1161))
+  for (let i = 1; i < demand.length; i++) {
+    const [end, next] = demand[i]
+    if (minute <= end) {
+      const [start, previous] = demand[i - 1]
+      return previous + (next - previous) * ramp(minute, start, end)
+    }
+  }
+  return demand[0][1]
 }

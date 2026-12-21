@@ -1,3 +1,4 @@
+import { PersonalSpace } from './passing.ts'
 import { hall } from './district.ts'
 import { appointment, customerId, friendId } from './appointment.ts'
 import type { Weather } from './calendar.ts'
@@ -557,7 +558,21 @@ export function procession(world: Bounds, mobile: boolean) {
       a.wait = 0
     }
   }
-  function step(dt: number, player: Point, evening: boolean, paused?: Set<number>, minute = 0) {
+  const localSpace = new PersonalSpace()
+  function step(
+    dt: number,
+    player: Point,
+    evening: boolean,
+    paused?: Set<number>,
+    minute = 0,
+    space = localSpace,
+  ) {
+    if (space === localSpace) {
+      space.begin()
+      space.observe('player', ...player, 0, dt, rain)
+      for (const a of agents)
+        space.observe('walker/' + a.tour.actor, ...a.p, 0, dt, rain && !a.sheltering)
+    }
     visit.step(dt, minute, rain)
     const together =
       agents[0].index === 1 && agents[1].index === 1 && agents[0].standing && agents[1].standing
@@ -597,23 +612,17 @@ export function procession(world: Bounds, mobile: boolean) {
       if (target && a.path.length === 1 && (a.stops[a.index].wait || a.sheltering))
         speed *= Math.min(1, 0.17 + distance(p, target) * 1.39)
       if (target) {
-        let bend = 0
-        for (let j = -1; j < agents.length; j++) {
-          if (j === i) continue
-          const other = j < 0 ? player : agents[j].p
-          const dx = other[0] - p[0],
-            dz = other[1] - p[1]
-          if (Math.abs(dx) > 2.16 || Math.abs(dz) > 2.16) continue
-          const ahead = Math.sin(desired) * dx - Math.cos(desired) * dz
-          const lateral = Math.cos(desired) * dx + Math.sin(desired) * dz
-          const gap = rain ? 1.14 : 0.8
-          if (ahead > -0.03 && ahead < 1.96 && Math.abs(lateral) < gap) {
-            const avoid = (1 - ahead / 1.96) * (1 - Math.abs(lateral) / gap)
-            bend += (lateral > 0.06 ? -1 : 1) * avoid * 2.19
-            speed *= 1 - 0.56 * avoid
-          }
-        }
-        desired += Math.max(-1.2, Math.min(1.2, bend))
+        const { side, pace } = space.advice(
+          'walker/' + a.tour.actor,
+          p[0],
+          p[1],
+          Math.sin(desired),
+          -Math.cos(desired),
+          speed,
+          rain && !a.sheltering,
+        )
+        desired += Math.max(-0.96, Math.min(0.96, side * 1.37))
+        speed *= pace
       }
       const delta = turn(a.angle, desired)
       a.angle += delta * (1 - Math.exp(-dt * 6.65))

@@ -1,10 +1,10 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.10
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.11
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
-[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [写真5の視点](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) ・ [v1.2.10 比較ガイド PDF](docs/guides/v1.2.10.pdf)
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [写真5の視点](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) ・ [v1.2.11 散策ガイド PDF](docs/guides/v1.2.11.pdf)
 
-![駅前から見上げる第一西池ビルとゲームセンター](design/views/1.2.10.jpg)
+![ゲームセンターの公園側にある眼鏡店](design/views/1.2.11.jpg)
 
 ## 開発資料を探す
 
@@ -17,7 +17,15 @@
 | 店舗モデル | [店舗の設計](design/shops.md) |
 | 開発環境、テスト、本番配信 | [開発と検証](#開発と検証) ・ [Vercel連携](docs/deployment.md) |
 
-GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [比較ガイド PDF](docs/guides/v1.2.10.pdf) から各地点を直接開けます。
+GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.11.pdf) から各地点を直接開けます。
+
+## v1.2.11　駅と劇場の一日
+
+右上のメニューで「駅と劇場の一日」を開くと、時刻と視点をそろえて見比べられます。時刻が止まっていても人は歩き続けます。同じボタンを押すと場面を最初から再生します。
+
+- 西口中央の[朝](https://wonder-of-the-ikebukuro.vercel.app/?spot=commute&at=07:55)は駅へ、[夕方](https://wonder-of-the-ikebukuro.vercel.app/?spot=commute&at=18:10)は広場へ向かう人が多めです。[正午のタクシー乗り場](https://wonder-of-the-ikebukuro.vercel.app/?spot=lunch&at=12:04)では待ち合わせがあり、[深夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=commute&at=02:00)はまばらになります。人数は演出用の設定です。
+- 東京芸術劇場の架空の公演「西池のワルツ」は14〜16時と19〜21時。[開演20分前](https://wonder-of-the-ikebukuro.vercel.app/?spot=curtain&at=18:40)と[終演5分後](https://wonder-of-the-ikebukuro.vercel.app/?spot=curtain&at=21:05)で、両側のドアを通る向きが変わります。公園の歩行者、観客、駅の通行人は前方の人やプレイヤーとの間合いを見て歩きます。
+- [OWNDAYS 池袋西口店](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&sky=dusk)は外と窓越しの展示まで。10〜21時に点灯します。[ゲームセンター前の地下階段](https://wonder-of-the-ikebukuro.vercel.app/?spot=arcadestairs&sky=day)は公園側に向かって下り、踊り場で引き返せます。段数と下端は推定です。散策地点は全77か所です。
 
 ## v1.2.10　西口を出て左へ
 

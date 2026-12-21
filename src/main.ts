@@ -1,3 +1,5 @@
+import { arcadeStair, arcadeYaw, arcadeRun, arcadeDepth } from './arcadeSteps.ts'
+import { playbill } from './playtimes'
 import { booth, PlazaLift, squareStair } from './square'
 import { insideGame, front, gameDoor, bearing } from './nishiike.ts'
 import {
@@ -210,7 +212,8 @@ async function run() {
     real = $<HTMLImageElement>('real'),
     compare = $('split')
   let { i, weather, third, compare: initialSplit } = start(location.href)
-  const initialMinute = readMinute(args.get('at'))
+  const initialMinute =
+    readMinute(args.get('at')) ?? (spotKey(i) === 'curtain' && !args.has('sky') ? 1120 : null)
   if (initialMinute !== null && !automatic) weather = skyAt(initialMinute, weather === 'rain')
   w.minute = initialMinute ?? preset[weather]
   let origin = weather
@@ -588,6 +591,8 @@ async function run() {
           (el.onclick = () => {
             sheet.close()
             const j = Number(el.dataset.place ?? el.dataset.pin ?? el.dataset.photo)
+            const scene = scenes.find(([key]) => key === spotKey(j))
+            if (scene) return watchScene(scene[0], scene[1])
             if (spotKey(j) === 'appointment') populated = true
             if (j === meetIndex) {
               populated = true
@@ -615,6 +620,32 @@ async function run() {
     area.hidden = $('shade').hidden = hidden
     if (hidden) show('タップまたは H で表示を戻す')
   }
+  const scenes = [
+    ['commute', 475, '朝の駅前'],
+    ['commute', 1090, '夕方の駅前'],
+    ['lunch', 724, '昼の待ち合わせ'],
+    ['commute', 120, '深夜の駅前'],
+    ['curtain', 1120, '開演20分前'],
+    ['curtain', 1265, '終演5分後'],
+  ] as const
+  function watchScene(slug: string, minute: number) {
+    sheet.close()
+    automatic = false
+    populated = true
+    const sky = skyAt(minute, weather === 'rain')
+    setWeather(sky, minute)
+    if (slug === 'curtain') life.resetTheatre()
+    else life.resetStation()
+    position(
+      spots.findIndex((_, n) => spotKey(n) === slug),
+      sky,
+    )
+    show(
+      formatMinute(minute) +
+        '　' +
+        (slug === 'curtain' ? '西池のワルツ　' + playbill(minute).label : spots[i].name),
+    )
+  }
   const help = () => {
     resetInput()
     $('sheetTitle').textContent = '池袋駅と西口公園を歩く'
@@ -623,6 +654,11 @@ async function run() {
  <button class="line" id="align"><i data-icon="reset"></i>この地点の構図に戻す</button>
  <button class="line" id="hide"><i data-icon="screen"></i>画面の表示を隠す</button>
  <p>${mobile ? '左のスティックで歩き、スワイプした方向を見ます。足あとのボタンで走りに切り替えます。' : 'W A S D・矢印キーで移動、Shift で走ります。ドラッグした方向を見て、ホイールでズーム、V で視点を切り替えます。'}<br>「実景と比較」で写真と同じ構図に戻り、境界線を動かして見比べられます。</p>
+ <section class="climate">
+  <h3>駅と劇場の一日</h3>
+  <p>同じ場所で時間帯を見比べられます。劇場の「西池のワルツ」はゲーム内の公演です。</p>
+  <div class="clockSettings dayScenes">${scenes.map(([, minute, title], index) => '<button data-scene="' + index + '">' + formatMinute(minute) + '　' + title + '</button>').join('')}</div>
+ </section>
  <section class="climate">
   <h3>散歩の設定</h3>
   <label>街の時刻<input type="time" id="gameTime" value="${formatMinute(w.minute)}"></label>
@@ -670,7 +706,11 @@ async function run() {
  <p>西口公園と池袋駅西口（中央）を歩く散策版です。中央階段を上がり、黄色い案内板を抜けると屋外広場です。右手の花壇を回り、平屋根の階段から地下1階へ下りると、短い通路の奥にエレベーターがあります。中に入って行き先をタップするか、Eキーを押すと乗れます。カフェは7時から22時、隣のびゅうプラザは9時から19時まで入れます。寸法や内装には推定が含まれます。資料写真は2021〜2022年の風景です。<br><a href="./credits.html" target="_blank" rel="noopener">地図・写真の出典と再現範囲 ↗</a></p>
  <p>車道沿いの屋根2か所は、いただいた情報をもとに地下駐輪場の入口として描いています。現地の表示と地下での接続先は未確認です。</p>
  <p>駅から広場に出て左手の第一西池ビルでは、10時から24時までゲームセンターの1階を歩けます。夕方には仕事帰りの2人が立ち寄ります。内装と人物は創作です。</p>
- <small>Wonder of the Ikebukuro　v1.2.10</small>`
+ <small>Wonder of the Ikebukuro　v1.2.11</small>`
+    for (const [index, [slug, minute]] of scenes.entries()) {
+      document.querySelector<HTMLButtonElement>('[data-scene="' + index + '"]')!.onclick = () =>
+        watchScene(slug, minute)
+    }
     const clock = $<HTMLInputElement>('gameTime')
     for (const sky of ['dusk', 'rain'] as const) {
       $(sky === 'dusk' ? 'gameDusk' : 'gameRain').onclick = () => {
@@ -1000,7 +1040,7 @@ async function run() {
     const inLane = u > belt.left && u < belt.right
     riding = inLane && d > foot - 0.26 && d < (riding ? stair.lip + 1.1 : stair.lip - 0.09)
     const pace =
-      descending || squareStair(x, z)
+      descending || squareStair(x, z) || arcadeStair(x, z) !== undefined
         ? 1.46
         : dash || keys.has('ShiftLeft') || keys.has('ShiftRight')
           ? 4.9
@@ -1056,11 +1096,17 @@ async function run() {
     const v = Math.max(0, step / Math.max(dt, 0.001) - (riding ? belt.speed : 0))
     power += (Math.min(1, v / 1.8) - power) * (1 - Math.exp(-dt * 15))
     running += (clamp((v - 2.4) / 2.45, 0, 1) - running) * (1 - Math.exp(-dt * 10))
-    phase += v * dt * (4.1 + 10.6 * (squareStair(x, z) ? 0.6 : stairGrade(x, z)) - 1.56 * running)
+    phase +=
+      v *
+      dt *
+      (4.1 +
+        10.6 * (squareStair(x, z) || arcadeStair(x, z) !== undefined ? 0.6 : stairGrade(x, z)) -
+        1.56 * running)
   }
   const overviewShift = overlook.eye.map((v, j) => v - overlook.foot[j])
   function camera(dt: number) {
     const flight = squareStair(x, z)
+    const arcade = arcadeStair(x, z)
     const floor = elevation(x, z) + floorAt(x, z)
     w.walker.set(x, floor, z)
     let reach = 0
@@ -1072,6 +1118,7 @@ async function run() {
         insideGame(x, z) ||
         lift.basement ||
         !!flight ||
+        arcade !== undefined ||
         lift.transport ||
         lift.canRide(x, z)
       let target = indoor ? 2.8 : 3.8
@@ -1094,7 +1141,11 @@ async function run() {
     if (avatar.root.visible) {
       avatar.root.position.set(x, floor, z)
       avatar.root.rotation.y = -face
-      const grade = flight ? 0.6 : stairGrade(x, z)
+      const grade = flight
+        ? 0.6
+        : arcade !== undefined && arcade >= 0 && arcade < arcadeRun
+          ? arcadeDepth / arcadeRun
+          : stairGrade(x, z)
       avatar.pose(
         phase,
         power,
@@ -1107,7 +1158,11 @@ async function run() {
         1,
         grade,
         grade *
-          (flight ? flight.f.direction * Math.sin(face + gateYaw) : Math.cos(-face - gateYaw)),
+          (flight
+            ? flight.f.direction * Math.sin(face + gateYaw)
+            : arcade !== undefined
+              ? Math.sin(face + arcadeYaw)
+              : Math.cos(-face - gateYaw)),
       )
     }
     const high = aerial * aerial * (3 - 2 * aerial)
@@ -1137,6 +1192,11 @@ async function run() {
         flight.f.direction *
         Math.sin(gateYaw + yaw) *
         clamp((0.38 - Math.abs(pitch)) / 0.23, 0, 1)
+    }
+    if (walking && !split && arcade !== undefined) {
+      const slope = clamp((arcade + 0.54) / 1.6, 0, 1) * clamp((arcadeRun + 1 - arcade) / 1.2, 0, 1)
+      tilt =
+        -0.41 * Math.sin(arcadeYaw + yaw) * slope * clamp((0.48 - Math.abs(pitch)) / 0.26, 0, 1)
     }
     cam.rotation.set(pitch + tilt - (0.285 * reach * (1 - high)) / 3.8, -yaw, 0, 'YXZ')
     if ((walking || (third && !aerial)) && !split)
@@ -1171,7 +1231,7 @@ async function run() {
     camera(dt)
     life.update(sheet.open || split ? 0 : dt, x, z, populated && !split, weather, split)
     w.frame(tick, dt)
-    audio?.update(x, z, yaw, phase, power, w.wetness, sheet.open || split, w.flow)
+    audio?.update(x, z, yaw, phase, power, w.wetness, sheet.open || split, w.flow, w.residents)
     mirror(renderer, cam, tick)
     renderer.render(scene, cam)
     requestAnimationFrame(loop)

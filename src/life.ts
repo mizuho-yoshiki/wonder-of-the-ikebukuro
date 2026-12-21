@@ -1,6 +1,8 @@
 import { visibility } from './commuting.ts'
 import { customerId, friendId } from './appointment'
 import { passengers } from './passengers'
+import { PersonalSpace } from './passing'
+import { audienceLife } from './audienceLife'
 import { commute, type Person } from './departures'
 import type { Point } from './bounds'
 import { traffic } from './traffic/street'
@@ -29,6 +31,8 @@ export async function streets(
   w.scene.add(group)
   const road = traffic(w, cam.position, group)
   const commutersAtStation = passengers(w, cam.position, group)
+  const audience = audienceLife(w, cam.position, group, view.sees)
+  const space = new PersonalSpace()
   const movement = procession(w, w.mobile)
   const levels: number[] = []
   const people: ReturnType<typeof actor>[] = []
@@ -169,6 +173,15 @@ export async function streets(
     if (next < outfits.length) outfits[next++].dress(wardrobe)
     group.visible = visible
     t += dt
+    if (visible) {
+      space.begin()
+      space.observe('player', x, z, w.walker.y, dt, wet && !covered(x, z))
+      for (const root of group.children) {
+        if (!root.visible) continue
+        const p = root.position
+        space.observe(root.name, p.x, p.z, p.y, dt, wet && !covered(p.x, p.z))
+      }
+    }
     road.update(dt, x, z, wet, t, split)
     visit.update(w.minute, dt, wet, w.gameShutter < 0.28)
     w.gameOccupied = visible && visit.occupied
@@ -197,7 +210,8 @@ export async function streets(
         )
     }
     view.update(cam)
-    commutersAtStation(dt, t, wet)
+    commutersAtStation.update(dt, t, wet, space)
+    audience.update(dt, t, wet, space)
     movement.timeOfDay(sky)
     movement.weather(wet)
     paused.clear()
@@ -235,7 +249,7 @@ export async function streets(
           trip.seat,
         )
     }
-    if (dt > 0) movement.step(dt, [x, z], evening, paused, w.minute)
+    if (dt > 0) movement.step(dt, [x, z], evening, paused, w.minute, space)
     for (const [i, a] of agents.entries()) {
       const who = people[i]
       if (leaving.has(who)) continue
@@ -318,6 +332,8 @@ export async function streets(
     update,
     blocks: road.blocks,
     meet: movement.meet,
+    resetStation: commutersAtStation.reset,
+    resetTheatre: audience.reset,
     restartClosing,
     replayShop,
     appointment: movement.visit.replay,

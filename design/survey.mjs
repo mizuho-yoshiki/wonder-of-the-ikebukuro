@@ -38,6 +38,13 @@ export const sources = {
     'https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html',
   ],
   user: ['ご提供の現地情報｜用途の手掛かり'],
+  eyeglasses: ['OWNDAYS｜池袋西口店・営業時間', 'https://www.owndays.com/jp/ja/shops/61'],
+  cornerView: ['提供写真｜公園側から見た角の眼鏡店'],
+  descent: ['提供資料｜2025年11月の街路画像・下り方向の矢印'],
+  metro: [
+    '東京メトロ｜池袋駅構内図',
+    'https://www.tokyometro.jp/station/ikebukuro/yardmap/index.html',
+  ],
   nishiike: ['提供写真｜第一西池ビル正面、撮影年月未確認'],
   taito: ['タイトー｜池袋西口店の所在地・営業時間・外観', 'https://www.taito.co.jp/store/00002136'],
   plan: ['グローバルリング｜施設図面', 'https://globalring-theatre.com/information/dl.php'],
@@ -368,6 +375,28 @@ add(
   'nishiike taito',
   '営業は10時〜24時。地上の入口と正面の看板が写真に写る。',
   '店内は創作。入口の幅と奥行き、機械、カウンターの配置には現地資料が必要。',
+)
+add(
+  'bel',
+  'ベルビル・眼鏡店の角',
+  'A',
+  'owndays',
+  parcel('cfb5cd6d'),
+  'plate eyeglasses cornerView',
+  '第一西池ビルの公園寄り。二方向の看板、黒い外壁、ガラス越しの照明。通常営業10時〜21時。',
+  '室内の奥行きや什器は推定。展示は窓越しのみ。',
+  'cfb5cd6d',
+)
+add(
+  'steps-by-games',
+  '第一西池ビル前・白い屋根と下り口',
+  'B',
+  'arcadestairs',
+  parcel('713c2da5'),
+  'plate descent metro',
+  '8.04m×3.61mの屋根。駅側の短辺から公園側へ下りる。ロータリーの2か所とは別。',
+  '現地の入口表示、階段幅・段数、地下通路の方向は未確認。踊り場より奥は未接続。',
+  '713c2da5',
 )
 export const records = rows
 export function mapData() {

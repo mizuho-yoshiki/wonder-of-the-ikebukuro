@@ -1,6 +1,7 @@
 import { hallBounds, hall, door } from './district'
 import { sliding } from './entrances'
 import { atrium } from './atrium'
+import { playbillTexture } from './playbill'
 import * as T from 'three'
 import { sculpture } from './sculpture'
 import type { World } from './world'
@@ -61,7 +62,16 @@ export function theatre(w: World) {
   function beam(group: T.Group, mat: T.Material, a: Point, b: Point, r: number) {
     const v = new T.Vector3(...b).sub(new T.Vector3(...a))
     if (v.length() < 0.01) return
-    const m = box(group, mat, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, r, v.length(), r)
+    const m = box(
+      group,
+      mat,
+      (a[0] + b[0]) / 2,
+      (a[1] + b[1]) / 2,
+      (a[2] + b[2]) / 2,
+      r,
+      v.length(),
+      r,
+    )
     m.quaternion.setFromUnitVectors(vertical, v.normalize())
   }
 
@@ -156,28 +166,6 @@ export function theatre(w: World) {
     c.font = 'bold 22px sans-serif'
     c.fillText('TOKYO  THEATRE  SEASON', 54, 468)
   })
-  const notices = map(768, 256, (c) => {
-    const colors = ['#a03536', '#2f6378', '#c18547', '#83607d', '#2e384a', '#303823']
-    colors.forEach((v, i) => {
-      c.fillStyle = '#eae0ce'
-      c.fillRect(i * 128, 0, 128, 256)
-      c.fillStyle = v
-      c.fillRect(i * 128 + 6, 6, 116, 244)
-      c.fillStyle = '#edd5ad'
-      c.beginPath()
-      c.arc(i * 128 + 60, 96, 34 + i, 0, Math.PI * 2)
-      c.fill()
-      c.fillStyle = v
-      c.beginPath()
-      c.arc(i * 128 + 80, 79, 32, 0, Math.PI * 2)
-      c.fill()
-      c.fillStyle = '#ffffff'
-      c.font = 'bold 16px sans-serif'
-      c.fillText(['音楽会', '舞台', '合奏', '初演', '演劇', '室内楽'][i], i * 128 + 15, 161)
-      for (let j = 0; j < 5; j++) c.fillRect(i * 128 + 16, 186 + 8 * j, 52 + ran() * 46, 2)
-    })
-  })
-
   const mat = (color: number, roughness = 0.82, metalness = 0) =>
     new T.MeshStandardMaterial({ color, roughness, metalness })
   const stone = new T.MeshStandardMaterial({ map: tile, roughness: 0.8 })
@@ -195,7 +183,7 @@ export function theatre(w: World) {
     nightSign = sign(true)
   const lettering = new T.MeshBasicMaterial({ map: daySign, transparent: true, depthWrite: false })
   const ad = new T.MeshBasicMaterial({ map: show }),
-    poster = new T.MeshBasicMaterial({ map: notices })
+    poster = new T.MeshBasicMaterial({ map: playbillTexture(w) })
   const darkWindow = mat(0x496070, 0.19, 0.28)
   const doorPane = new T.MeshStandardMaterial({
     color: 0x77acc9,
@@ -275,6 +263,7 @@ export function theatre(w: World) {
     const dim = 0.12 + 0.88 * w.business.light('desk')
     interior.emissiveIntensity = dim
     lobby.emissiveIntensity = dim
+    poster.color.setScalar(0.42 + 0.58 * dim)
     downlight.color.set(w.illumination > 0.5 ? 0xffdd90 : 0xbaad96).multiplyScalar(dim)
   })
   hallBounds(w)
@@ -300,7 +289,8 @@ export function theatre(w: World) {
     for (let y = 5; y < h - 3; y += 4.1) {
       box(frame, darkWindow, -x, y, z + 0.03, d - 0.4, 2.7, 0.1)
       box(frame, chrome, -x, y - 1.4, z + 0.12, d, 0.14, 0.35)
-      for (let u = 1; u < d; u += 1.5) box(frame, truss, -x + u - d / 2, y, z + 0.11, 0.06, 2.7, 0.09)
+      for (let u = 1; u < d; u += 1.5)
+        box(frame, truss, -x + u - d / 2, y, z + 0.11, 0.06, 2.7, 0.09)
     }
     for (let k = 0; k < Math.floor(d / 3); k++)
       box(frame, darkWindow, -x - d / 2 + 1.5 + k * 3, 1.77, z + 0.01, 2.8, 3.5, 0.2)
@@ -349,7 +339,8 @@ export function theatre(w: World) {
     const d = j * 3
     const h = sill + d * slope - 0.14
     beam(frame, truss, [-d, h, 0], [0, h, -d], 0.14)
-    if (j % 2 === 0) beam(frame, warm, [-d + 1.1, h - 0.09, -1.1], [-1.1, h - 0.09, -d + 1.1], 0.047)
+    if (j % 2 === 0)
+      beam(frame, warm, [-d + 1.1, h - 0.09, -1.1], [-1.1, h - 0.09, -d + 1.1], 0.047)
   }
   for (let k = -23; k <= 23; k++) {
     const cut = (Math.abs(k) / 23) * span
@@ -394,7 +385,8 @@ export function theatre(w: World) {
       box(wing, bronze, x, y, -39.35, l, 0.4, 3.72)
       box(wing, warm, x, y - 0.25, -37.53, l, 0.115, 0.15)
       box(wing, chrome, x, y + 0.87, -37.6, l, 0.075, 0.08)
-      for (let d = 1; d < span; d += 3.6) box(wing, frameDark, u(d), y + 0.5, -37.62, 0.045, 0.8, 0.045)
+      for (let d = 1; d < span; d += 3.6)
+        box(wing, frameDark, u(d), y + 0.5, -37.62, 0.045, 0.8, 0.045)
     }
     for (let i = 0; i < 12; i++) {
       const x = u(1.2 + i * 3.4)
@@ -479,7 +471,9 @@ export function theatre(w: World) {
       } else box(wing, darkWindow, x, 1.67, -3.28, 1.16, 3.23, 0.1)
     }
     face(wing, ad, u(30.5), 1.76, -3.042, 6.2, 2.8)
-    face(wing, poster, u(15.4), 1.76, -3.042, 3.45, 1.15)
+    // Flush with the fixed panes between the open door leaf and the next mullion.
+    box(wing, bronze, u(13.85), 1.79, -3.07, 4.18, 1.46, 0.14)
+    face(wing, poster, u(13.85), 1.79, -2.99, 4.08, 1.36)
     for (let i = 0; i < 3; i++) {
       const x = u(5.2 + 3.45 * i)
       box(wing, plinth, x, 3.055, -3.055, 1.18, 0.32, 0.09)

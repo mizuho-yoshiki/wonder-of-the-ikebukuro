@@ -1,3 +1,4 @@
+import { arcadeAt } from './arcadeSteps.ts'
 import { booth } from './square.ts'
 import { front, gameDoor } from './nishiike.ts'
 import { overlook, exits } from './west.ts'
@@ -788,6 +789,85 @@ export const nearby = [
       ...front(-3.45, 20.94),
       1.78,
       86,
+    ),
+  },
+  {
+    slug: 'commute',
+    icon: 'users',
+    place: look(
+      '',
+      '中央口の人波',
+      'WEST EXIT · COMMUTE',
+      'morning',
+      ...stationAt(16.72, 19.63),
+      ...stationAt(17.71, 0.4),
+      1.73,
+      84,
+    ),
+  },
+  {
+    slug: 'lunch',
+    icon: 'users',
+    place: look(
+      '',
+      '乗り場で待ち合わせ',
+      'TAXI STAND',
+      'day',
+      ...west(6.94, 19.72),
+      ...west(7.685, 24.295),
+      1.13,
+      67,
+    ),
+  },
+  {
+    slug: 'curtain',
+    icon: 'hall',
+    place: look(
+      '',
+      '芸術劇場の開演と終演',
+      'TOKYO METROPOLITAN THEATRE',
+      'dusk',
+      -32.4,
+      -17,
+      -49.8,
+      -8.55,
+      1.67,
+      82,
+    ),
+  },
+  {
+    slug: 'music',
+    icon: 'sign',
+    place: look('', '本日の公演', 'AT THE THEATRE', 'day', -43.45, -0.85, -49.83, -0.24, 1.85, 70),
+  },
+  {
+    slug: 'owndays',
+    icon: 'store',
+    place: look(
+      '',
+      '公園側の眼鏡店',
+      'OWNDAYS · IKEBUKURO',
+      'dusk',
+      42.45,
+      -75.5,
+      48.6,
+      -61.55,
+      5.03,
+      79,
+    ),
+  },
+  {
+    slug: 'arcadestairs',
+    icon: 'sign',
+    place: look(
+      '',
+      'ゲーム店前の地下階段',
+      'WEST SIDE · STAIRS',
+      'day',
+      ...arcadeAt(-3.6, 0.2),
+      ...arcadeAt(3.7, 0),
+      0.9,
+      81,
     ),
   },
 ]

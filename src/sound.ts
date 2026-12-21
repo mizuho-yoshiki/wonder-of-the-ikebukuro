@@ -68,6 +68,7 @@ export function ambience() {
     foot = -1,
     nextDrip = 0,
     nextGate = 1,
+    nextShoe = 0,
     wasCafe = false
   function update(
     x: number,
@@ -78,6 +79,7 @@ export function ambience() {
     rain: number,
     paused: boolean,
     flow: number,
+    residents?: import('three').Group,
   ) {
     if (!enabled || ctx.state !== 'running') return
     const porch = inPorch(x, z),
@@ -112,7 +114,25 @@ export function ambience() {
       tone(1118, 0.017 * station, 0, 0.17)
       tone(1562, 0.009 * station, 0.085, 0.184)
     }
-    plaza((0.022 + 0.114 * station) * outside * (1 + 0.22 * Math.cos(prior * 0.34)))
+    let crowd = 0,
+      nearest = 6
+    if (!paused && residents?.visible) {
+      for (const actor of residents.children) {
+        if (!actor.visible || actor.userData.moving === undefined) continue
+        const dx = actor.position.x - x,
+          dz = actor.position.z - z
+        const d = Math.hypot(dx, dz)
+        if (d > 18) continue
+        crowd += 1 - d / 18
+        if (actor.userData.moving) nearest = Math.min(nearest, d)
+      }
+    }
+    const hum = 1 - Math.exp(-crowd / 5)
+    plaza(((0.022 + 0.063 * station) * outside + hum * 0.103) * (1 + 0.17 * Math.cos(prior * 0.34)))
+    if (nearest < 5 && prior > nextShoe) {
+      nextShoe = prior + 0.12 + Math.random() * 0.24
+      tap(205 + Math.random() * 117, 0.085 * (1 - nearest / 5), 0.115, prior)
+    }
     water(0.124 * fountain * (1 + 0.18 * Math.sin(prior * 1.21)), pan)
     spray(0.069 * fountain * (1 + 0.31 * Math.cos(prior * 1.75)), pan)
     drops(0.071 * rain * (shelter ? 0.24 : 1))

@@ -77,7 +77,11 @@ export function sliding(
     if (w.residents?.visible)
       for (const a of w.residents.children) {
         const leaving = a.userData.departing === facility
-        if (!a.visible || (!leaving && !(open && a.name.startsWith('walker/')))) continue
+        if (
+          !a.visible ||
+          (!leaving && !(open && (a.name.startsWith('walker/') || a.name.startsWith('audience/'))))
+        )
+          continue
         const dist = Math.hypot(a.position.x - p[0], a.position.z - p[1])
         if (leaving && dist < 2.85) unlocked = true
         if (open || leaving) d = Math.min(d, dist)

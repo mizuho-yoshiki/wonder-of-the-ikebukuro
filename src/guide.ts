@@ -1,3 +1,4 @@
+import { underArcadeRoof } from './arcadeSteps.ts'
 import { booth } from './square.ts'
 import { insideGame, local as nishiikeLocal } from './nishiike.ts'
 import {
@@ -35,7 +36,8 @@ const labels = [
   ['カフェ', 'counter', 30, 26],
 ] as const
 const groups = [
-  ['西口駅前・第一西池ビル', ['taito', 'games', 'prizes', 'rush']],
+  ['駅と劇場の一日', ['commute', 'lunch', 'curtain', 'music']],
+  ['ゲームセンターと公園側の角', ['taito', 'games', 'prizes', 'owndays', 'arcadestairs', 'rush']],
   [
     '西口公園から池袋駅へ',
     [
@@ -82,6 +84,8 @@ const groups = [
   ['公園沿いの通り', ['izakaya', 'mart', 'ramen', 'gyoza', 'rice', 'flowers']],
 ] as const
 function areaName(x: number, z: number) {
+  if (underArcadeRoof(x, z)) return 'ゲームセンター前 地下階段'
+  if (x > 42 && x < 54 && z < -55 && z > -69) return 'OWNDAYS 池袋西口店前'
   if (insideGame(x, z)) return 'タイトーステーション 池袋西口店 1階'
   const [right, out] = nishiikeLocal(x, z)
   if (Math.abs(right) < 11.3 && out > 0 && out < 10.9) return '第一西池ビル前'

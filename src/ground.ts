@@ -1,3 +1,4 @@
+import { arcadeCut } from './arcadeSteps.ts'
 import { booth } from './square.ts'
 import { plazaOutline, plazaBands } from './pavingPlan'
 import { paintRotary } from './roadPaint'
@@ -287,6 +288,7 @@ export function ground(w: World, city: any) {
           '#include <map_fragment>',
           `
    vec2 pt=plaza.xz;
+   ${arcadeCut}
    if(pt.x>74. && pt.y< -44.) {
       vec2 sf=pt-vec2(115.08,-107.31);
       vec2 axis=vec2(${Math.cos(gateYaw)},${-Math.sin(gateYaw)});

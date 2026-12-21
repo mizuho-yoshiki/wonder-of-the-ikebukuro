@@ -1,3 +1,5 @@
+import { arcadeStairs } from './arcadeStairs.ts'
+import { eyewear, glassesCorner } from './shops/eyewear.ts'
 import { shopPlan, streetside } from './shops/neighbours.ts'
 import { arcade, entrances } from './west.ts'
 import { utilities, useBay } from './shops/service.ts'
@@ -489,9 +491,7 @@ function shelter(world: World, m: Walls, p: Pt[], h: number) {
     const { s, r } = block(u - 0.075, 0, 0.15, h - 0.17, -0.95, 0.16, 0x605e57)
     m.wall(r, s, 0, h - 0.17, stone, 0x605e57)
   }
-  // No shop label on the free-standing canopy by the arcade.
-  if (p.every((a) => Math.abs(gameLocal(...a)[0]) > 15 || Math.abs(gameLocal(...a)[1]) > 13))
-    block(0.29, 1.85, 1.5, 0.5, -0.86, 0.09, 0xeff6f5, strip(3))
+  block(0.29, 1.85, 1.5, 0.5, -0.86, 0.09, 0xeff6f5, strip(3))
 }
 
 const rib = 0xb7bab8,
@@ -517,16 +517,18 @@ function building(
     ? item.p
     : item.p.slice().reverse()
   if (p.length < 3) return
+  if (id === '713c2da5') return arcadeStairs(world)
   if (h < 3.6 && near && p.every(([, z]) => z < -30)) return shelter(world, out, p, h)
   const games = id === nishiike
   world.polygon(games ? shopFootprint(p) : p)
   out.cap(p, h, 0x77797e)
   const seed = parseInt(id, 16) || 1
   if (games) firstNishiike(world)
+  if (id === glassesCorner) stats.models++
   const rng = random(seed)
   const brick = id === '451041c9',
     silver = id === '02711809'
-  const style = brick ? 1 : silver || games || id === 'cfb5cd6d' ? 7 : seed % 8
+  const style = brick ? 1 : silver || games || id === glassesCorner ? 7 : seed % 8
   const cornice = trim[style]
   const floors = Math.max(1, Math.round(h / 3.45))
   const base = near && h > 6 ? 3.82 : 0
@@ -568,6 +570,10 @@ function building(
   for (let i = 0; i < p.length; i++) {
     const a = p[i],
       b = p[(i + 1) % p.length]
+    if (id === glassesCorner && a[1] < -60 && b[1] < -55) {
+      eyewear(world, a, b, h)
+      continue
+    }
     if (games && Math.abs(gameLocal(...a)[1]) < 0.06 && Math.abs(gameLocal(...b)[1]) < 0.06)
       continue
     const { len, at, block } = edge(out, a, b)
@@ -626,7 +632,7 @@ function building(
             stats.models++
             continue
           }
-          const side = i !== primary
+          const side = i !== primary || id === glassesCorner
           const service = trial
             ? undefined
             : (useBay(id, a[0], j) ??
@@ -861,7 +867,7 @@ function roofElements(out: Walls, id: string, p: Pt[]) {
     solid(p, 17.85, 18.26, 0xd5d7d9)
     return
   }
-  if (id === 'cfb5cd6d') {
+  if (id === glassesCorner) {
     solid(
       [
         [44.66, -53.12],
@@ -978,7 +984,7 @@ export function blocks(
     const id = parcel.id.slice(5, 13)
     if (['c99df6f4', '98b7ddab', 'b3a249ef', '95f29087'].includes(id)) continue
     if (entrances.has(id)) continue
-    if (id === walkway || id === nishiike || id === 'cfb5cd6d') roofElements(near, id, parcel.p)
+    if (id === walkway || id === nishiike || id === glassesCorner) roofElements(near, id, parcel.p)
     if (id === walkway) continue
     const terminal = id === 'fb241b42'
     const detailed =
@@ -991,7 +997,7 @@ export function blocks(
       detailed ? near : far,
       terminal
         ? { ...parcel, h: 28.55, p: arcade(parcel.p) }
-        : id === nishiike || id === 'cfb5cd6d'
+        : id === nishiike || id === glassesCorner
           ? { ...parcel, h: id === nishiike ? 31.25 : 31.89 }
           : parcel,
       id,

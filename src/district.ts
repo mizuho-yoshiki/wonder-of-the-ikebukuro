@@ -1,3 +1,4 @@
+import { arcadeHeight, underArcadeRoof } from './arcadeSteps.ts'
 import { squareStair, inCabin } from './square.ts'
 import { atStation, underShelter } from './west.ts'
 import { inPorch, stationHeight } from './west.ts'
@@ -50,6 +51,7 @@ export function covered(x: number, z: number) {
     (x > 86 && z < -65 && inCabin(...atStation(x, z))) ||
     inHall(x, z, 0) ||
     inCafe(x, z) ||
+    underArcadeRoof(x, z) ||
     underCanopy(x, z) ||
     (Math.abs(z + 39.1) < 0.8 && [-5.1, -21.9, -37.1].some((u) => Math.abs(x - u) < 4.95)) ||
     Math.hypot(x - 13.84, z - 4.37) < 1.31 ||
@@ -59,6 +61,7 @@ export function covered(x: number, z: number) {
 export function floorHeight(x: number, z: number) {
   if (insideGame(x, z)) return arcadeFloor - elevation(x, z)
   if (x >= 109) return stationHeight(x, z)
+  if (x > 55 && x < 65 && z < -64) return arcadeHeight(x, z)
   if (inHall(x, z, 2.86)) return 0.074
   if (x < 12 || x > 26) return 0
   const a = Math.atan2(z, x),

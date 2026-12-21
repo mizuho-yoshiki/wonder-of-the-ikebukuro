@@ -2,7 +2,7 @@
 
 [本番で歩く](https://wonder-of-the-ikebukuro.vercel.app/) ・ [各版のガイド](docs/README.md) ・ [実景の制作手順](design/workflow.md) ・ [配信手順](docs/deployment.md)
 
-**現在は v1.2.10。フェーズ2で現代の街と人の一日を作っています。** 西口を出て左の第一西池ビルを整え、朝夕の駅前の人の流れと、仕事帰りにゲームセンターへ立ち寄る2人を追加しました。車道沿いの地下入口は、用途と接続先を確認できる資料が見つかるまで保留です。
+**現在は v1.2.11。フェーズ2で現代の街と人の一日を作っています。** 西口の通勤時間帯と東京芸術劇場の入退場を加え、第一西池ビル前の白い屋根から地下の踊り場まで歩けるようにしました。ロータリー側の2か所は資料待ちです。
 
 完成形は、昭和後期・現在・約50年後の池袋を行き来する長編ミステリーです。未来で街の一部が消えた理由を追い、過去への介入で結末が変わります。事件を追わずに散歩を続けることもできます。
 
@@ -15,6 +15,7 @@
 | v1.2.0〜v1.2.8 | 公園から駅への約170m、西口中央の階段、地下1階の一部、広場とロータリー | [公園から駅へ](https://wonder-of-the-ikebukuro.vercel.app/?spot=towest&sky=day) ・ [駅前の俯瞰](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) |
 | v1.2.9 | 中央出口の柱と通路、駐車場の入出庫路、晴雨で変わる住人の待ち合わせ | [階段上](https://wonder-of-the-ikebukuro.vercel.app/?spot=westexit&sky=day) ・ [比較ガイド PDF](docs/guides/v1.2.9.pdf) |
 | v1.2.10 | 第一西池ビルとゲームセンター1階の入口、朝夕の通勤・雨宿り、仕事帰りの寄り道 | [ビル正面](https://wonder-of-the-ikebukuro.vercel.app/?spot=taito&sky=day) ・ [散策ガイド PDF](docs/guides/v1.2.10.pdf) |
+| v1.2.11 | 朝夕の駅前、昼の待ち合わせ、劇場の2公演、すれ違い、眼鏡店と地下入口 | [朝の駅前](https://wonder-of-the-ikebukuro.vercel.app/?spot=commute&at=07:55) ・ [終演後](https://wonder-of-the-ikebukuro.vercel.app/?spot=curtain&at=21:05) ・ [散策ガイド PDF](docs/guides/v1.2.11.pdf) |
 
 地上の対象範囲は東西228m・南北210mの矩形です。建物内に入れる範囲は限られます。駅中央の地下と広場側の地下通路はまだつながっていません。季節は東京の暦に合わせ、[自動進行](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&cycle=1)では朝・昼・夕・夜・雨が約3分で一巡します。
 
@@ -34,7 +35,9 @@
 
 - [x] **店の外観と営業時間**　[第一西池ビル](https://wonder-of-the-ikebukuro.vercel.app/?spot=taito&sky=day)の1階は10時から24時まで入店できる。閉店時は客が出るまでシャッターを下ろさない。内装は写真がないため創作。地下や上階には入れない。
 - [x] **通勤と寄り道**　[駅前の横断歩道](https://wonder-of-the-ikebukuro.vercel.app/?spot=rush&sky=morning)を渡る2人は朝夕で向きが変わる。別の2人は[夕方の店先](https://wonder-of-the-ikebukuro.vercel.app/?spot=games&sky=dusk)で合流し、雨なら庇の下で待つ。左側の台で遊び、帰りは別の方向へ歩く。
-- [ ] **次の確認**　駅前と公園で、通勤時間帯と劇場の終演時の人の増減を比べる。雨宿りと傘を差す場所、店先や狭い通路ですれ違う余地を見直し、スマホ実機でも確かめる。
+- [x] **駅前と劇場の時間差**　朝夕と昼夜の混雑、待ち合わせ、架空の昼夜2公演の入退場を6つの場面から観察できる。すれ違い、傘を差したときの間隔、両側のドアを検証。
+- [x] **ゲームセンターの公園側**　眼鏡店の2方向の外観と白い屋根の下り口を写真・建物の外周と照合。踊り場までを先行制作。出口表示とその先の通路は要調査。
+- [ ] **次の確認**　雨宿りや傘を開閉する位置、店先や狭い通路で混み合う時間のすれ違い、連続して歩いたときの負荷をスマホ実機でも確かめる。
 
 - [x] **駅から横断歩道まで**　[広場から見た3本の柱](https://wonder-of-the-ikebukuro.vercel.app/?spot=piers&sky=day&people=off)を同じ面に揃え、中央・右の2本を階段側の列と揃えた。右の壁までの幅は模型上で約1.6m。[昇降機脇](https://wonder-of-the-ikebukuro.vercel.app/?spot=square&sky=day)から茶色の帯、点字の分岐と横断歩道への経路を確認。隠れた部分は推定。
 - [x] **車道側から広場へ**　[駅前信号](https://wonder-of-the-ikebukuro.vercel.app/?spot=rotaryapproach&sky=day)と[駐車場入口](https://wonder-of-the-ikebukuro.vercel.app/?spot=parking&sky=day)から確認。タクシー専用帯と横断歩道を残し、出庫路に張り出していた分離帯の形状と白線・矢印・標識を修正。[照合メモ](design/rotary-check.md)
