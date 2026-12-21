@@ -11,10 +11,9 @@
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tests/walk.mjs",
     "vercel:connect": "node tools/vercel.mjs connect",
-    "deploy:verify": "node tools/vercel.mjs verify",
+    "deploy:verify": "node --use-env-proxy tools/vercel.mjs verify",
     "deploy:check": "npm test && npm run build && node tools/vercel.mjs dry",
-    "deploy": "npm test && npm run build && node tools/vercel.mjs deploy",
-    "postversion": "npm run deploy"
+    "deploy:manual": "npm test && npm run build && node tools/vercel.mjs deploy"
   },
   "dependencies": {
     "lucide": "^0.544.0",
@@ -27,5 +26,12 @@
     "typescript": "^5.9.0",
     "vercel": "69.5.1",
     "vite": "^7.1.0"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mizuho-yoshiki/wonder-of-the-ikebukuro.git"
   }
 }

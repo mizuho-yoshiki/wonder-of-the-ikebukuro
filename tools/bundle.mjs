@@ -8,6 +8,7 @@ export async function stageGame(root, staging) {
   await mkdir(join(site, 'refs'))
   const required = [
     'index.html',
+    'version.json',
     'mark.svg',
     'city.json',
     'credits.html',
@@ -30,7 +31,8 @@ export async function stageGame(root, staging) {
     await copyFile(src, join(site, name))
   }
   for (const n of required) if (!names.has(n)) throw Error('ファイルがありません ' + n)
-  await writeFile(join(site, 'version.json'), JSON.stringify({ version }))
+  if ((await readFile(join(site, 'version.json'), 'utf8')) !== JSON.stringify({ version }))
+    throw Error('配信するバージョンが package.json と一致しません。再ビルドしてください。')
   await writeFile(
     join(output, 'config.json'),
     JSON.stringify({
@@ -46,5 +48,5 @@ export async function stageGame(root, staging) {
       ],
     }),
   )
-  return { count: names.size + 1, version }
+  return { count: names.size, version }
 }

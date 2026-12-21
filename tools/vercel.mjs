@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { stageGame } from './bundle.mjs'
-import { gameProject, productionDomain, checkDestination } from './release.mjs'
+import { gameProject, productionDomain, checkDestination, checkGitProduction } from './release.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const cli = join(root, 'node_modules/vercel/dist/vc.js')
@@ -48,8 +48,44 @@ async function verifyOutput(staging, api, project, version, previewId) {
   const live = api('/v13/deployments/' + id)
   if (previewId && (live.target === 'production' || project.targets?.production?.id === previewId))
     throw Error('プレビュー配信を確認できません。')
-  if (live.projectId !== project.id || live.readyState !== 'READY' || live.meta?.gameVersion !== version)
-    throw Error('本番配信のプロジェクト・状態・バージョンが一致しません。')
+  if (live.projectId !== project.id || live.readyState !== 'READY')
+    throw Error('配信のプロジェクトまたは状態が一致しません。')
+  if (!previewId && (live.gitSource?.type === 'github' || live.meta?.githubCommitSha)) {
+    const revision = spawnSync('git', ['rev-parse', 'HEAD'], {
+      cwd: root,
+      encoding: 'utf8',
+    }).stdout?.trim()
+    checkGitProduction(project, live, revision)
+    const dir = join(staging, '.vercel', 'output', 'static')
+    const files = (await readdir(dir, { recursive: true, withFileTypes: true })).filter((f) =>
+      f.isFile(),
+    )
+    for (const file of files) {
+      const name = join(file.parentPath, file.name)
+        .slice(dir.length + 1)
+        .replaceAll('\\', '/')
+      const response = await fetch('https://' + productionDomain + '/' + name, {
+        redirect: 'error',
+        signal: AbortSignal.timeout(20000),
+      })
+      if (
+        !response.ok ||
+        !Buffer.from(await response.arrayBuffer()).equals(await readFile(join(dir, name)))
+      )
+        throw Error('Git配信の内容が異なります。 ' + name)
+    }
+    console.log(
+      'Vercel READY  main@' +
+        revision +
+        '  v' +
+        version +
+        '  ' +
+        files.length +
+        ' ファイルが一致しました。',
+    )
+    return
+  }
+  if (live.meta?.gameVersion !== version) throw Error('本番配信のバージョンが一致しません。')
   const remote = new Map()
   function collect(nodes, prefix = '') {
     for (const node of nodes) {
@@ -114,7 +150,8 @@ async function main() {
       return
     }
     const preview = task === 'private-preview'
-    if (!['deploy', 'private-preview', 'dry', 'verify'].includes(task)) throw Error('不明な操作です。')
+    if (!['deploy', 'private-preview', 'dry', 'verify'].includes(task))
+      throw Error('不明な操作です。')
     const bundle = await stageGame(root, staging)
     console.log(
       'Wonder of the Ikebukuro v' + bundle.version + '　配布対象 ' + bundle.count + ' ファイル',

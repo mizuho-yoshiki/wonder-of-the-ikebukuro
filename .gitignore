@@ -2,3 +2,9 @@ node_modules/
 dist/
 .vercel/
 .env*
+*.log
+*.zip
+.DS_Store
+coverage/
+playwright-report/
+test-results/

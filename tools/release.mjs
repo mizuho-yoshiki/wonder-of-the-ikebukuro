@@ -26,3 +26,22 @@ export function checkDestination(project, settings, preview) {
   if (Object.keys(project.deploymentProtectionExceptions ?? {}).length)
     throw Error('認証の例外設定を確認してください。')
 }
+
+// Git builds expose repository files through Vercel's file API. Check the
+// public static responses instead, and pin those checks to the pushed commit.
+export function checkGitProduction(project, live, revision) {
+  const link = project.link
+  const source = live.gitSource
+  const meta = live.meta
+  if (
+    link?.type !== 'github' ||
+    link.org !== 'mizuho-yoshiki' ||
+    link.repo !== gameProject ||
+    link.productionBranch !== 'main' ||
+    live.target !== 'production' ||
+    (source?.ref ?? meta?.githubCommitRef) !== 'main' ||
+    !/^[0-9a-f]{40}$/.test(revision) ||
+    (source?.sha ?? meta?.githubCommitSha) !== revision
+  )
+    throw Error('GitHubの配信元、mainブランチまたはコミットが一致しません。')
+}

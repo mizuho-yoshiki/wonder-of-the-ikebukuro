@@ -1,0 +1,8 @@
+docs/
+design/views/
+design/output/
+*.zip
+.env*
+.vercel/
+node_modules/
+dist/
