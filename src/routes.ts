@@ -1,4 +1,5 @@
 import { PersonalSpace, shoulderTurn } from './passing.ts'
+import { afterParkStop, parkWalk, readerId, shelterInRain } from './parkWalk.ts'
 import { rainViews, rainStops, type RainScene } from './rainStops.ts'
 import { carriesUmbrella } from './umbrella.ts'
 import { covered, hall } from './district.ts'
@@ -325,6 +326,7 @@ export const districtWalks: Tour[] = [
       [-37.2, -6.97],
     ],
   },
+  parkWalk,
 ]
 // Different destinations and dwell times at lunch, last orders and rush hour.
 const extras: Tour[] = [
@@ -432,6 +434,7 @@ export function footfall(id: number, m: number) {
     case 31:
       return between(10, 23.5)
     case 27:
+    case readerId:
       return between(5, 24)
     case 1:
     case 7:
@@ -530,11 +533,21 @@ export function procession(world: Bounds, mobile: boolean) {
     opening.forEach((a, i) => Object.assign(agents[i], a, { path: [] }))
   }
   let rain = false,
+    clock = 0,
     period = 1
+  const reader = agents.find((a) => a.tour.actor === readerId)!
+  function readMap() {
+    reader.p = [...reader.stops[0].p]
+    reader.index = 0
+    reader.wait = reader.stuck = reader.shoulder = reader.speed = 0
+    reader.angle = heading(reader.p, reader.stops[1].p)
+    advance(reader)
+  }
   function advance(a: (typeof agents)[number]) {
     a.standing = false
     const plan = a.tour.schedule
-    if (plan && period !== a.lastPeriod) {
+    if (a === reader) a.index = afterParkStop(a.index, clock, rain)
+    else if (plan && period !== a.lastPeriod) {
       a.index = plan[period]
       a.lastPeriod = period
     } else a.index = (a.index + 1) % a.stops.length
@@ -584,6 +597,13 @@ export function procession(world: Bounds, mobile: boolean) {
   function weather(wet: boolean) {
     if (wet === rain) return
     rain = wet
+    if (wet) {
+      const stop = shelterInRain(reader.index, reader.p)
+      if (stop !== reader.index) {
+        reader.index = stop
+        resume(reader)
+      }
+    }
     for (const a of agents) {
       if (wet) takeCover(a)
       else if (a.refuge) {
@@ -616,6 +636,7 @@ export function procession(world: Bounds, mobile: boolean) {
     minute = 0,
     space = localSpace,
   ) {
+    clock = minute
     if (space === localSpace) {
       space.begin()
       space.observe('player', ...player, 0, dt, rain)
@@ -727,5 +748,5 @@ export function procession(world: Bounds, mobile: boolean) {
         if (a.tour.schedule && !a.refuge) a.wait = Math.min(1 + (a.tour.actor % 4), a.wait)
     }
   }
-  return { agents, step, weather, meet, timeOfDay, visit, replay }
+  return { agents, step, weather, meet, timeOfDay, visit, replay, readMap }
 }

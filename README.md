@@ -1,10 +1,10 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.12
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.13
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
-[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [写真5の視点](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) ・ [v1.2.12 散策ガイド PDF](docs/guides/v1.2.12.pdf)
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [写真5の視点](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) ・ [v1.2.13 散策ガイド PDF](docs/guides/v1.2.13.pdf)
 
-![雨の路地で傘をよけながらすれ違う人と、喫茶店の軒先で休む人](design/views/1.2.12.jpg)
+![西口公園に向かう横断歩道とバス案内板。奥にグローバルリングと劇場が見える](design/views/1.2.13.jpg)
 
 ## 開発資料を探す
 
@@ -17,7 +17,19 @@
 | 店舗モデル | [店舗の設計](design/shops.md) |
 | 開発環境、テスト、本番配信 | [開発と検証](#開発と検証) ・ [Vercel連携](docs/deployment.md) |
 
-GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.12.pdf) から各地点を直接開けます。
+GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.13.pdf) から各地点を直接開けます。
+
+## v1.2.13　西口公園の角で
+
+画面左下の地名を押し、散策マップの「街の交通」を開きます。追加した2地点は同じ角を道路の両側から見たものです。
+
+| 場所 | 見どころ |
+| --- | --- |
+| [駅側の横断歩道](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkedge&sky=day) | 正面にグローバルリング、右にバス案内板と二段の銀色の柵。信号が変わると、人がすれ違いながら渡ります。 |
+| [公園角のバス案内板](https://wonder-of-the-ikebukuro.vercel.app/?spot=busmap&sky=day) | 5秒ほど待つと青緑のリュックの人が到着します。地図を見た後、晴れた昼は噴水へ。[雨の夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=busmap&sky=rain)は公園沿いのバス停へ直行します。 |
+| [雨の路地](https://wonder-of-the-ikebukuro.vercel.app/?spot=narrow&sky=rain) | 喫茶店前ですれ違うとき、肩と足の運びに加えて傘の傾きも変わります。[駅の夕方](https://wonder-of-the-ikebukuro.vercel.app/?spot=commute&sky=rain&at=19:05)でも試せます。 |
+
+新しい案内板はゲーム内の地図です。現地ののりば番号や運行情報は掲載していません。[配置の根拠](design/sources.md) ・ [歩行の検証](design/shops.md)
 
 ## v1.2.12　雨の散歩
 

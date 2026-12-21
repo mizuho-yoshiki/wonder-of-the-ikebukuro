@@ -163,7 +163,7 @@ async function check(mobile) {
       }
     })
   const initial = await residents()
-  assert.equal(initial.count, mobile ? 22 : 32)
+  assert.equal(initial.count, mobile ? 23 : 33)
   assert.equal(initial.staff, 24)
   assert.equal(initial.models, 23)
   assert.ok(initial.axles)
@@ -275,7 +275,7 @@ async function check(mobile) {
   assert.equal(await page.locator('#compare').isVisible(), true)
   await click('[data-time=rain]')
   await click('#gallery')
-  assert.equal(await page.locator('.stops button').count(), 74)
+  assert.equal(await page.locator('.stops button').count(), 76)
   await click('[data-place="7"]')
   for (const name of ['izakaya', 'mart', 'ramen', 'gyoza', 'rice', 'flowers']) {
     await step()
@@ -537,6 +537,8 @@ async function check(mobile) {
     'awning',
     'narrow',
     'busroof',
+    'parkedge',
+    'busmap',
   ]) {
     await step(2)
     assert.equal(new URL(page.url()).searchParams.get('spot'), label)
@@ -1057,12 +1059,50 @@ async function check(mobile) {
     ),
   )
   assert.ok(gap > 0.55, gap)
+  const rims = await page.evaluate(() => {
+    const roots = window.cityWorld.residents.children.filter((r) => r.name.startsWith('walker/'))
+    let min = Infinity,
+      sampled = 0
+    for (let k = 0; k < 115; k++) {
+      window.advance(2)
+      const open = roots.filter(
+        (r) =>
+          r.visible &&
+          r.userData.umbrella > 0.96 &&
+          r.position.distanceTo(window.cityWorld.walker) < 18,
+      )
+      const centers = open.map((r) =>
+        r.getObjectByName('umbrella/ribs').localToWorld(r.position.clone().set(0, 0.742, 0)),
+      )
+      for (let i = 0; i < centers.length; i++)
+        for (let j = i + 1; j < centers.length; j++) {
+          const a = centers[i],
+            b = centers[j]
+          if (Math.abs(a.y - b.y) > 0.32) continue
+          const d = Math.hypot(a.x - b.x, a.z - b.z)
+          if (d < 3) sampled++
+          min = Math.min(min, d)
+        }
+    }
+    return { min, sampled }
+  })
+  assert.ok(rims.sampled > 0 && rims.min > 0.98, JSON.stringify(rims))
+  console.log(mode, 'rainy alley rim distance', rims)
   await rainyPlace('busroof')
   const [[bus]] = await rainState([27], 1, 145)
   assert.ok(bus.wait && bus.open === 0 && bus.carry === 1 && !bus.moving, JSON.stringify(bus))
   const [[onward]] = await rainState([27], 1, 202)
   assert.ok(!onward.wait && onward.open > 0.4, JSON.stringify(onward))
   console.log(mode, 'rain and passing', gap.toFixed(2), 'm')
+  await rainyPlace('busmap')
+  const reading = await page.evaluate(() => {
+    const r = window.cityWorld.scene.getObjectByName('walker/59')
+    window.advance(121)
+    const atBoard = r.visible && r.userData.reading && !r.userData.moving
+    window.advance(117)
+    return { atBoard, leaving: r.userData.moving && !r.userData.reading }
+  })
+  assert.deepEqual(reading, { atBoard: true, leaving: true })
   assert.deepEqual(errors, [])
   assert.equal(await page.evaluate(() => localStorage.length), 0)
   console.log('PASS', mode, 'walk', moved.toFixed(2), 'm', ...angles)

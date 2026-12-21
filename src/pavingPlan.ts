@@ -1,5 +1,13 @@
 import type { Point } from './bounds.ts'
 
+// Park plan, north-east corner. The walking path extends to the waiting
+// areas behind the two kerbs. PLATEAU road edges here are x=30.82 and 36.51.
+export const parkZ = -39.8
+export const parkCrossing: [Point, Point] = [
+  [29.65, parkZ],
+  [37.5, parkZ],
+]
+
 // West square metres. The red strips follow the paving grid rather than
 // fanning out towards individual roads and building entrances.
 export const plazaOutline: Point[] = [

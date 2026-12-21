@@ -16,6 +16,8 @@ import type { World } from './world'
 import { procession, footfall } from './routes'
 import { elevation } from './pavement'
 import { actor } from './avatar/people'
+import { CanopySpace } from './avatar/canopySpace'
+import { boardStop, readerId } from './parkWalk'
 import { afterWork } from './gameVisit'
 import { front } from './nishiike'
 
@@ -23,7 +25,9 @@ export async function streets(
   w: World,
   cam: T.Camera,
   loading: (n: number, s: string) => Promise<void>,
+  player: T.Object3D,
 ) {
+  const canopies = new CanopySpace()
   const view = visibility()
   const group = new T.Group()
   group.name = 'residents'
@@ -276,6 +280,7 @@ export async function streets(
       who.root.userData.shoulder = visiting ? 0 : a.shoulder
       who.root.userData.rainPause = !!a.refuge && a.sheltering
       who.root.userData.moving = a.speed > 0.22
+      if (id === readerId) who.root.userData.reading = a.standing && a.index === boardStop
       const pace = Math.min(1, a.speed / 1.18)
       who.pose(a.stride, pace, 0, t, d, wet, a.chat || a.sheltering ? 1 : 0, density)
     }
@@ -312,6 +317,7 @@ export async function streets(
         activity * (1 - ramp(d, 35, 45)),
       )
     }
+    canopies.update(group.children, player, eye, dt)
   }
   // A scripted replay starts with an explicit camera cut to the occupied room.
   function restartClosing() {
@@ -327,6 +333,7 @@ export async function streets(
     blocks: road.blocks,
     meet: movement.meet,
     rainWalk: movement.replay,
+    readMap: movement.readMap,
     resetStation: commutersAtStation.reset,
     resetTheatre: audience.reset,
     restartClosing,

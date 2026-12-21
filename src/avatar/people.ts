@@ -1,4 +1,5 @@
 import { carriesUmbrella, UmbrellaMotion } from '../umbrella'
+import { registerCanopy } from './canopySpace'
 import { physique } from './physique'
 import type { Season } from '../calendar'
 import { initialStyle, tint } from './life/styleData'
@@ -13,6 +14,7 @@ import { identity, lids, skinTone } from './complexion'
 import { portrait, neck } from './portrait'
 import { hand, layers, openCanopy, shoe } from './rainwear'
 import { customerId } from '../appointment'
+import { readerId } from '../parkWalk'
 const fabricCanvas = canvas(256)
 const rand = rng(47)
 const fibers = fabricCanvas.createImageData(256, 256)
@@ -243,17 +245,18 @@ function rig(
       }
     }
   }
-  // The same canvas backpack identifies the cafe regular across seasons.
-  if (!hero && !staff && index === customerId) {
+  // Match the cafe regular and park visitor across seasons.
+  if (!hero && !staff && (index === customerId || index === readerId)) {
+    const teal = index === readerId
     for (const side of [-1, 1]) {
       const s = 0.137 * side
       rod(chest, '#66412a', [s, 0.461, 0.128], [s, 0.506, -0.109], 0.019)
       rod(chest, '#784731', [s, 0.506, -0.109], [s, 0.19, -0.151], 0.018)
       rod(chest, '#66412a', [s, 0.19, -0.151], [s * 1.53, 0.096, 0.107], 0.015)
     }
-    round([chest, '#ab551f', 0, 0.24, 0.216, 0.348, 0.429, 0.185])
-    round([chest, '#ed9929', 0, 0.264, 0.252, 0.331, 0.377, 0.14])
-    round([chest, '#de7e1c', 0, 0.152, 0.322, 0.276, 0.155, 0.046])
+    round([chest, teal ? '#123c45' : '#ab551f', 0, 0.24, 0.216, 0.348, 0.429, 0.185])
+    round([chest, teal ? '#1d958f' : '#ed9929', 0, 0.264, 0.252, 0.331, 0.377, 0.14])
+    round([chest, teal ? '#227479' : '#de7e1c', 0, 0.152, 0.322, 0.276, 0.155, 0.046])
     box([chest, '#613d26', 0, 0.194, 0.347, 0.241, 0.012, 0.011])
     box([chest, '#fff0d5', 0, 0.34, 0.326, 0.073, 0.049, 0.013])
   }
@@ -466,6 +469,7 @@ function rig(
     batch(canopy)
     batch(ribs)
     canopy.add(ribs)
+    registerCanopy(parent, ribs)
     canopy.name = 'umbrella/grip'
     ribs.name = 'umbrella/ribs'
     frame = ribs
@@ -514,6 +518,7 @@ function rig(
   const detail = hero ? null : dressPedestrian(root, joints, legs, staff)
   const feet = [ankle(), ankle()]
   let sprint = 0,
+    reading = 0,
     previous = -1
   const wrist = new T.Quaternion(),
     upper = new T.Quaternion()
@@ -608,6 +613,11 @@ function rig(
       nod + 0.53 * bend + power * 0.03 + fast * 0.133 + 0.011 * impact - 0.012 * breathe * waiting
     head.rotation.y = -0.8 * chest.rotation.y + attention * glance - 0.095 * turn
     head.rotation.z = shift * 0.017 - 0.032 * ease + 0.027 * waiting * glance
+    if (index === readerId && !hero) {
+      reading += ((parent.userData.reading ? 1 : 0) - reading) * (1 - Math.exp(-dt * 5))
+      head.rotation.y += reading * 0.24 * Math.sin(t * 1.65)
+      head.rotation.x -= reading * (0.151 + 0.056 * Math.sin(t * 2.3))
+    }
     if (pack) {
       // The load follows the torso a fraction of a step late.
       pack.rotation.y = 0.035 * power * Math.sin(stride - 0.7)

@@ -17,6 +17,7 @@ import { booth } from '../src/square.ts'
 import { tactile } from '../src/tactile.ts'
 import { plazaBands, plazaOutline } from '../src/pavingPlan.ts'
 import { crossings } from '../src/traffic/network.ts'
+import { curve, wayfinder } from '../src/parkCorner.ts'
 import { comparison, average } from './photo5.mjs'
 const city = JSON.parse(readFileSync(new URL('../public/city.json', import.meta.url)))
 export const sources = {
@@ -48,6 +49,7 @@ export const sources = {
   nishiike: ['提供写真｜第一西池ビル正面、撮影年月未確認'],
   taito: ['タイトー｜池袋西口店の所在地・営業時間・外観', 'https://www.taito.co.jp/store/00002136'],
   plan: ['グローバルリング｜施設図面', 'https://globalring-theatre.com/information/dl.php'],
+  parkEdge: ['提供資料｜西口公園北東角、2025年11月の街路画像'],
 }
 export const ranks = {
   S: '複数方向の写真・寸法・位置を確認',
@@ -398,6 +400,43 @@ add(
   '現地の入口表示、階段幅・段数、地下通路の方向は未確認。踊り場より奥は未接続。',
   '713c2da5',
 )
+add(
+  'park-zebra',
+  '公園北東角・横断歩道',
+  'B',
+  'parkedge',
+  crossings[0].map(toLocal),
+  'plate plan parkEdge',
+  '配置図の横断中心を道路形状に重ねた。歩道の分岐から白線、対岸までを同じ軸に配置。',
+  '現地の塗り直し、白線の本数、現在の中心位置と幅は未測量。',
+  undefined,
+  'line',
+)
+add(
+  'park-rail',
+  'バスロータリー端の二段柵',
+  'B',
+  'parkedge',
+  curve.map(toLocal),
+  'plate parkEdge',
+  'バス通りから横断歩道に回り込む銀色のパイプと黒い継手を確認。',
+  '奥の柵がどこまで続くか、終端の位置と曲率を側面から確認。',
+  undefined,
+  'line',
+)
+const { x, z, yaw, width } = wayfinder
+add(
+  'park-board',
+  '公園角のバス案内板',
+  'B',
+  'busmap',
+  [-width / 2, width / 2].map((u) => toLocal([x + u * Math.cos(yaw), z - u * Math.sin(yaw)])),
+  'plate parkEdge',
+  '信号柱と丸い街灯の間。黒枠の二脚、青い帯、緑の欄を確認。本文はゲーム内の案内。',
+  '実際の表記、方角、寸法と脚の位置を正面写真と側面写真で確認。',
+  undefined,
+  'line',
+)
 export const records = rows
 export function mapData() {
   return {
@@ -408,7 +447,7 @@ export function mapData() {
     scores: ['before', 'placement', 'after'].map(average),
     parcels: city.buildings.map((b) => [b.id.slice(5, 13), b.p.map(toLocal), b.h]),
     roads: city.roads.map((r) => [r.type, r.p.map(toLocal)]),
-    studs: tactile.slice(6).map((line) => line.map(toLocal)),
+    studs: tactile.map((line) => line.map(toLocal)),
     bands: plazaBands,
     outline: plazaOutline,
     lamps: lanterns.map(([u, d]) => [u + stationOffset, d]),

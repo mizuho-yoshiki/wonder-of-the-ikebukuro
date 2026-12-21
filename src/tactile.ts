@@ -1,15 +1,21 @@
 import { booth } from './square.ts'
+import { parkCrossing, parkZ } from './pavingPlan.ts'
 import { exits, stationWalk, west, stationAt, entry } from './west.ts'
 import type { Point } from './bounds'
 
 // Sidewalk centre lines shared by the diffuse map, relief and route checks.
 // Branches terminate short of the kerb. Coordinates in local metres.
+const junction: Point = [26.8, parkZ]
 export const tactile: Point[][] = [
   [
     [-31, -34.35],
     [16, -34.35],
-    [18, -34.35],
-    [27.25, -29],
+    [22, -36],
+    junction,
+    [27.25, -37.92],
+    [27.48, -35.78],
+    [27.48, -33.5],
+    [27.25, -29.8],
     [27.25, -14],
     [28.98, -10],
     [28.98, 11],
@@ -22,10 +28,7 @@ export const tactile: Point[][] = [
     [16, -34.35],
     [16, -39.31],
   ],
-  [
-    [27.25, -29],
-    [29.83, -29],
-  ],
+  [junction, parkCrossing[0]],
   [
     [25.62, 24.5],
     [26.49, 24.66],
@@ -47,6 +50,7 @@ export const tactile: Point[][] = [
   [west(33.97, 21.64), west(33.97, 29.15), west(36.88, 30.66), west(36.88, 31.13)],
   [west(7.73, 13), west(7.73, 24.91)],
   [entry(3.1, -4.8), entry(4.68, -4.8)],
+  [parkCrossing[1], [40, parkZ]],
 ]
 export const warning: Point[] = [
   ...tactile.slice(1, 4).flat(),

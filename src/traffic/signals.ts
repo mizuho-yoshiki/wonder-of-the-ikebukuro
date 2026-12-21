@@ -3,10 +3,9 @@ import { Batch, metal } from '../shops/mesh'
 import { finish } from '../fixtures'
 import type { World } from '../world'
 import { elevation } from '../pavement'
-import type { signal } from './network'
+import { signalPost, type signal } from './network'
 type Gate = ReturnType<typeof signal>
-const steel = 0x626a71,
-  back = 0x242b31
+const back = 0x242b31
 const face = new T.CircleGeometry(0.139, 24)
 const display = new T.PlaneGeometry(0.324, 0.693)
 const lamps = [0x31ffc1, 0xffbb27, 0xff3e32, 0x131b21].map(
@@ -51,21 +50,41 @@ const panels = [0, 1, 2].map((mode) => {
   map.colorSpace = T.SRGBColorSpace
   return new T.MeshBasicMaterial({ map, toneMapped: false })
 })
+// Street-facing button box at the park entrance. The button is a detail
+// on the pole. The pedestrian phase still runs automatically.
+function buttonBox(b: Batch) {
+  for (const y of [1.018, 1.252]) b.pot(0x998c77, 0, y, 0, 0.098, 0.024, 1, metal)
+  b.box(0xc68317, 0.122, 1.135, 0, 0.097, 0.342, 0.201)
+  b.box(0xffbf1b, 0.18, 1.135, 0, 0.062, 0.334, 0.195)
+  b.box(0xffc527, 0.178, 1.304, 0, 0.135, 0.018, 0.219)
+  b.box(0x252626, 0.212, 1.238, 0, 0.009, 0.049, 0.141)
+  b.box(0xd0d5c4, 0.217, 1.238, 0, 0.005, 0.012, 0.084)
+  const ring = new T.CylinderGeometry(1, 1, 1, 18)
+  for (const [x, r, color] of [
+    [0.216, 0.078, 0x875624],
+    [0.228, 0.073, 0xfffbed],
+    [0.242, 0.045, 0x1d1b1a],
+  ]) {
+    b.add(ring, color, [x, 1.096, 0], [r, 0.016, r], 0, [0, 0, -Math.PI / 2])
+  }
+  ring.dispose()
+}
 export function install(w: World, g: Gate) {
   const ends = [0, 1].map((i) => {
     const a = i ? Math.PI : 0,
-      h = i ? 1 : -1,
-      x = g.x + i * g.dx * g.length - h * 2.6 * g.dz,
-      z = g.z + i * g.dz * g.length + h * 2.6 * g.dx
+      [x, z] = signalPost(g, i),
+      steel = g.i === 0 ? 0x58433a : 0x626a71
     w.disc(x, z, 0.119)
     const b = new Batch(0, w.mobile)
     const beam = Math.min(g.length * 0.34, 4.18)
     b.pot(steel, 0, 2.645, 0, 0.094, 5.29, 1, metal)
     b.pot(back, 0, 0.268, 0, 0.132, 0.536)
     b.box(0x9a9c97, -0.13, 1.52, 0, 0.21, 0.432, 0.286)
+    if (g.i === 0 && i === 0) buttonBox(b)
     for (const y of [4.8, 5.068]) {
       b.rod(steel, [0, y, 0], [beam + 0.38, y, 0], 0.048, metal)
-      for (const u of [-0.35, 0.35]) b.rod(steel, [beam + u, y, 0], [beam + u, y - 0.29, 0.068], 0.032)
+      for (const u of [-0.35, 0.35])
+        b.rod(steel, [beam + u, y, 0], [beam + u, y - 0.29, 0.068], 0.032)
     }
     b.box(steel, beam, 4.576, 0.127, 1.255, 0.46, 0.223)
     b.box(back, beam, 4.576, 0.245, 1.169, 0.388, 0.05)

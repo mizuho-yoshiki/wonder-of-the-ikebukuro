@@ -1,4 +1,16 @@
 import { gateYaw, west, garage, rank, median } from './west.ts'
+import { parkZ } from './pavingPlan.ts'
+
+// Paint the carriageway only. The centre of the two-lane road shifts
+// slightly east as it passes the park, so the two stop lines are offset.
+export function paintParkCrossing(p: CanvasRenderingContext2D) {
+  p.save()
+  p.fillStyle = '#d3d3cc'
+  for (let i = 0; i < 6; i++) p.fillRect(31.09 + 0.94 * i, parkZ - 1.9, 0.445, 3.8)
+  p.fillRect(31.4, parkZ + 3.5 - 0.15, 2.44, 0.3)
+  p.fillRect(33.5, parkZ - 3.5 - 0.15, 2.44, 0.3)
+  p.restore()
+}
 
 // The station signal looks into three paths. From the avenue inwards they
 // are the red taxi approach, the garage entrance and the departing taxis.

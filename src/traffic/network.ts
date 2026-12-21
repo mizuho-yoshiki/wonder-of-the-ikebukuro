@@ -1,13 +1,11 @@
 import { stationCommuter } from './commuters.ts'
+import { parkCrossing } from '../pavingPlan.ts'
 import { west, rank, stationWalk } from '../west.ts'
 import { CatmullRomCurve3, Vector3 } from 'three'
 import type { Point } from '../bounds.ts'
 
 export const crossings: [Point, Point][] = [
-  [
-    [29.8, -29],
-    [39.9, -29],
-  ],
+  parkCrossing,
   [
     [26.6, 24.6],
     [36.8, 26.45],
@@ -69,6 +67,10 @@ export function signal(i: number) {
   }
 }
 type Signal = ReturnType<typeof signal>
+export function signalPost(g: Signal, end: number): Point {
+  const h = end ? 2.6 : -2.6
+  return [g.x + end * g.dx * g.length - h * g.dz, g.z + end * g.dz * g.length + h * g.dx]
+}
 export type Kind = 'car' | 'cab' | 'bus' | 'bike'
 const road: Point[] = [
   [91.7, -161],
@@ -187,14 +189,15 @@ function vehicle(track: ReturnType<typeof lane>, kind: Kind, part: number) {
 }
 function pedestrian(g: Signal, i: number) {
   if (g.i === 5) return stationCommuter(g, i)
-  const offset = [-0.62, 0.56, 1.43, -1.38][i]
+  // Use the full width of the park crossing for passing with umbrellas.
+  const offset = (g.i === 0 ? [-0.59, 0.59, 1.77, -1.77] : [-0.62, 0.56, 1.43, -1.38])[i]
   const dir = i % 2 ? -1 : 1
   const home = dir === 1 ? 0 : g.length
   // Continue along the pavement after crossing. Stay behind the ends of
   // the zebra and pass behind the signal mast before turning along the kerb.
   const side = Math.sign(offset),
     run = g.i >= 4 ? 1.36 : i < 2 ? 3.53 : 5.18,
-    depth = g.i === 0 && i === 1 ? 1.29 : i < 2 ? 0.78 : 1.11
+    depth = g.i === 0 ? 0.86 : i < 2 ? 0.78 : 1.11
   let away = 0,
     along = 0,
     rest = 0,
@@ -236,6 +239,10 @@ function pedestrian(g: Signal, i: number) {
           rest = 2.73 + ((i * 1.3 + this.laps * 1.6 + g.i) % 5)
         }
       } else if (leg) {
+        // On the park side the pavement narrows behind the mast and
+        // wraps into the bus loop. Stop short of the sign and curved rail.
+        const corner = g.i === 0 && this.dir > 0
+        const reach = corner && side < 0 ? 3.4 - Math.abs(offset) : run
         if (leg !== 3) this.stride += d * 4.12
         if (leg === 1) {
           target += Math.PI
@@ -244,8 +251,8 @@ function pedestrian(g: Signal, i: number) {
         } else if (leg === 2 || leg === 4) {
           const sign = leg === 2 ? 1 : -1
           target = Math.atan2(side * g.dz * sign, -side * g.dx * sign)
-          along = Math.min(run, Math.max(0, along + sign * d))
-          if (along === run && leg === 2) leg = 3
+          along = Math.min(reach, Math.max(0, along + sign * d))
+          if (along === reach && leg === 2) leg = 3
           if (!along && leg === 4) leg = 5
         } else if (leg === 3) {
           rest -= dt

@@ -96,7 +96,7 @@ test('実際の建物から23軒生成し、歩道、店前の当たり判定、
       Object.values(w.scene.userData.services).reduce((a, b) => a + b, 0),
       120,
     )
-    for (const p of spots.slice(-21)) assert.ok(w.clear(p.x, p.z), p.name)
+    for (const p of spots.slice(-23)) assert.ok(w.clear(p.x, p.z), p.name)
     const frame = (x) => {
       camera.position.set(x, 1.61, -29)
       for (const update of steps) update(0, 0.016)

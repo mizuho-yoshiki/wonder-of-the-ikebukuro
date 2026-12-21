@@ -1,7 +1,7 @@
 import { arcadeCut } from './arcadeSteps.ts'
 import { booth } from './square.ts'
-import { plazaOutline, plazaBands } from './pavingPlan'
-import { paintRotary } from './roadPaint'
+import { parkZ, plazaOutline, plazaBands } from './pavingPlan'
+import { paintParkCrossing, paintRotary } from './roadPaint'
 import {
   beds,
   facade,
@@ -95,6 +95,30 @@ function surface(roads: { p: number[][]; type: string }[], local = false) {
       p.stroke()
     }
   }
+  // The darker granite under the park guide follows the round corner of
+  // the bus loop. Mark it in the existing slab's unused alpha channel.
+  p.save()
+  path([
+    [19, -40.36],
+    [24, -42.11],
+    [27.55, -44.54],
+    [28.9, -45.6],
+    [29.54, -45.56],
+    [30.02, -45.03],
+    [30.31, -44.51],
+    [30.52, -42.15],
+    [28.55, -42.12],
+    [26.3, -40.78],
+    [24.6, -40.1],
+    [21, -39.38],
+  ])
+  p.closePath()
+  p.fillStyle = '#656569'
+  p.fill()
+  p.globalCompositeOperation = 'destination-out'
+  p.globalAlpha = 0.5
+  p.fill()
+  p.restore()
   // Junctions, street edge paint, stop bars, zebra crossings.
   const white = '#d3d3cc'
   for (let x = -60; x < 27; x += 8)
@@ -125,7 +149,8 @@ function surface(roads: { p: number[][]; type: string }[], local = false) {
   )
   stroke(
     [
-      [31.7, -28],
+      [31.46, parkZ + 3.5],
+      [31.84, -26],
       [32.2, 5],
       [31.7, 11],
       [28, 26],
@@ -170,6 +195,7 @@ function surface(roads: { p: number[][]; type: string }[], local = false) {
       white,
     )
   paintRotary(p)
+  paintParkCrossing(p)
   for (const [x, z, rot, len] of [
     ...crossings
       .slice(4)
@@ -182,7 +208,6 @@ function surface(roads: { p: number[][]; type: string }[], local = false) {
     [...west(-24.4, 13.02), 1.968, 6.81],
     [31.7, 25.525, 0.18, 10.4],
     [23.1, 32.9, 1.56, 6],
-    [34.85, -29, 0, 10.1],
     [16, -53.625, -Math.PI / 2, 29.25],
     [-31.2, -53.625, -Math.PI / 2, 29.25],
   ]) {
@@ -233,6 +258,21 @@ function surface(roads: { p: number[][]; type: string }[], local = false) {
     g.addColorStop(1, '#110f1000')
     p.fillStyle = g
     p.fillRect(x - r, z - r, r * 2, r * 2)
+  }
+  // Paint and stop lines have the same asphalt substrate as the road.
+  // Preserve their RGB and mask slab joints on the carriageway.
+  if (!local) {
+    p.save()
+    p.globalCompositeOperation = 'destination-out'
+    p.globalAlpha = 0.73
+    p.fillStyle = '#000'
+    for (const a of roads)
+      if (a.type.startsWith('車')) {
+        path(a.p)
+        p.closePath()
+        p.fill()
+      }
+    p.restore()
   }
   const t = new T.CanvasTexture(c)
   t.flipY = false
@@ -300,8 +340,11 @@ export function ground(w: World, city: any) {
       ${exits.map(([u, d]) => 'if(abs(u - (' + u.toFixed(2) + '))<3.78 && abs(d-' + d.toFixed(2) + ')<1.432) discard;').join('\n')}
    }
    if(distance(pt,vec2(${well[0]},${well[1]}))<7.82) discard;
-   vec3 paving=texture2D(slab,pt*(7.5/2048.)+vec2(.4375,.625)).rgb;
+   vec4 mapped=texture2D(slab,pt*(7.5/2048.)+vec2(.4375,.625));
+   vec3 paving=mapped.rgb;
    vec2 grid=mat2(.794,-.608,.608,.794)*pt*vec2(4.,3.8);
+   // The small square setts share the anti-aliased joints and rain detail.
+   if(mapped.a<.75) grid=mat2(.821,.571,-.571,.821)*pt*8.6;
    float detail=1.-smoothstep(.1,.66,max(fwidth(grid.x),fwidth(grid.y)));
    vec2 edge=abs(fract(grid)-.5);
    float joint=(1.-smoothstep(.465,.5,max(edge.x,edge.y)));
@@ -310,7 +353,7 @@ export function ground(w: World, city: any) {
    vec4 large=texture2D(grain,pt*.0029);
    vec4 stone=texture2D(grain,(floor(grid)+.5)/256.);
    float gravel=.54+.42*fine.r+.28*med.g+.22*large.r;
-   float road=smoothstep(.073,.12,paving.r);
+   float road=smoothstep(.073,.12,paving.r)*smoothstep(.30,.475,mapped.a);
    float shade=1.+detail*road*((stone.r-.5)*.248-.52*(1.-joint));
    vec2 st=pt-vec2(115.08,-107.31);
    float ws=dot(st,vec2(-.9221,-.3869));

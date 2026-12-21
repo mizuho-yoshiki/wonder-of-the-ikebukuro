@@ -79,7 +79,7 @@ const groups = [
   ['路地と大通りの店', ['skewers', 'wok', 'patisserie', 'pottery', 'pharmacy', 'curry']],
   ['劇場と公園', ['atrium', 'gallery', 'meet', 'appointment']],
   ['北の店と裏通り', ['sushi', 'produce', 'soba', 'service']],
-  ['街の交通', ['crossing', 'bus']],
+  ['街の交通', ['parkedge', 'busmap', 'crossing', 'bus']],
   ['グローバルリングカフェ', ['cafe', 'counter', 'window']],
   ['東の路地', ['alley', 'charcoal', 'records', 'noodles', 'books']],
   ['公園沿いの通り', ['izakaya', 'mart', 'ramen', 'gyoza', 'rice', 'flowers']],
@@ -241,7 +241,7 @@ function base(city: District) {
     polygon([...ring(19), ...ring(25).reverse()], '#b58d58') +
     '<circle cx="-64.6" cy="4.2" r="8" fill="#303947" stroke="#d4ad6a" stroke-width=".6"/>' +
     '<circle r="17.7" fill="none" stroke="#86ad9d" stroke-width=".8"/><circle r="5.3" fill="#669ba4" stroke="#9ad1d4" stroke-width=".58"/>' +
-    '<path d="M-46 -3 L-37 -10 L-16 -13 L-6 -7 L4 -7 L15 -3 L18 -2 M0 -7 L0 -32 L-6 -38 M15 -3 L28 -25 L39 -26 L40 -15 L55 -15 L79 -16 M40 -15 L39 14" fill="none" stroke="#cdd6da" stroke-opacity=".5" stroke-width=".72" stroke-dasharray="1.2 1.75"/>' +
+    '<path d="M-46 -3 L-37 -10 L-16 -13 L-6 -7 L4 -7 L15 -3 L18 -2 M0 -7 L0 -32 L-6 -38 M15 -3 L27 -25 L26.8 -39.8 L39 -39.8 L40 -15 L55 -15 L79 -16 M40 -15 L39 14" fill="none" stroke="#cdd6da" stroke-opacity=".5" stroke-width=".72" stroke-dasharray="1.2 1.75"/>' +
     polygon(
       [
         entry(subway.left, foot),

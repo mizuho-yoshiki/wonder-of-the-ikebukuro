@@ -223,7 +223,7 @@ export const nearby = [
   {
     slug: 'crossing',
     icon: 'cross',
-    place: look('', '公園東の横断歩道', 'CROSSING', 'day', 27.6, -24.8, 34.6, -29, 1.76, 85),
+    place: look('', '公園東の横断歩道', 'CROSSING', 'day', 26.24, -35.92, 34, -39.8, 1.37, 85),
   },
   {
     slug: 'sushi',
@@ -916,6 +916,38 @@ export const nearby = [
       -38.83,
       1.25,
       78,
+    ),
+  },
+  {
+    slug: 'parkedge',
+    icon: 'bus',
+    place: look(
+      '',
+      '駅側の横断歩道',
+      'WEST PARK CROSSING',
+      'day',
+      37.77,
+      -39.18,
+      25,
+      -37.65,
+      0.57,
+      95,
+    ),
+  },
+  {
+    slug: 'busmap',
+    icon: 'bus',
+    place: look(
+      '',
+      '公園角のバス案内板',
+      'BUS STOP GUIDE',
+      'day',
+      28.87,
+      -40.49,
+      26.88,
+      -42.07,
+      1.3,
+      68,
     ),
   },
 ]

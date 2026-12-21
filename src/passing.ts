@@ -159,18 +159,20 @@ export class PersonalSpace {
   // At a shared stop both travellers can reach the same waypoint. Keep
   // the one already waiting in place and let the newcomer stop short.
   clearance(id: string, x: number, z: number, dt: number, waiting: boolean) {
-    const y = this.recent.get(id)?.y ?? 0
+    const self = this.recent.get(id)
+    const y = self?.y ?? 0
     let sx = 0,
       sz = 0
     for (const b of this.nearby) {
       if (id === b.id || Math.abs(y - b.y) > 1.1) continue
       const dx = x - b.x,
         dz = z - b.z
-      if (Math.abs(dx) > 0.7 || Math.abs(dz) > 0.7) continue
+      if (Math.abs(dx) > 1.04 || Math.abs(dz) > 1.04) continue
+      const gap = 0.67 + (self?.umbrella ? 0.18 : 0) + (b.umbrella ? 0.18 : 0)
       const d = Math.hypot(dx, dz)
-      if (d > 0.67) continue
+      if (d > gap) continue
       const weight = waiting ? 0.38 : 0.68
-      const push = Math.min(dt * (waiting ? 0.42 : 1.24), (0.67 - d) * weight)
+      const push = Math.min(dt * (waiting ? 0.42 : 1.24), (gap - d) * weight)
       if (d < 0.001) sx += id > b.id ? push : -push
       else {
         sx += (dx / d) * push

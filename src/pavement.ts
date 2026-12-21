@@ -1,4 +1,5 @@
 import { gateYaw, localWest } from './west.ts'
+import { parkZ } from './pavingPlan.ts'
 import { accessCovers, relief, warning } from './tactile.ts'
 import * as T from 'three'
 import type { World } from './world'
@@ -94,14 +95,46 @@ export function pavement(w: World) {
           0.014,
         )
   }
-  for (let k = 0; k <= 40; k++) {
+  for (let k = 1; k <= 40; k++) {
     const x = 18.5 - 1.3 * k
     if (Math.abs(x - 16) > 2.1) bar(concrete, x, -39.75, 1.28, 0.24, 0.043, -0.007, 0.094)
   }
-  for (let k = 0; k <= 39; k++) {
+  for (let k = 0; k <= 35; k++) {
     const z = 8.8 - k * 0.98
-    if (Math.abs(z + 29) > 2.2) bar(concrete, 30.38 - z * 0.01, z, 0.205, 0.96, 0.047, -0.01, 0.094)
+    bar(concrete, 30.38 - z * 0.01, z, 0.205, 0.96, 0.047, -0.01, 0.094)
   }
+  // The two dropped kerbs span the full opening between the guardrails.
+  function kerb(x: number, z: number, u: number, v: number) {
+    const length = Math.hypot(u - x, v - z)
+    const count = Math.max(1, Math.round(length))
+    for (let i = 0; i < count; i++) {
+      const t = (i + 0.5) / count
+      bar(
+        concrete,
+        x + t * (u - x),
+        z + t * (v - z),
+        0.205,
+        length / count - 0.02,
+        0.047,
+        Math.atan2(u - x, v - z),
+        0.094,
+      )
+    }
+  }
+  // Round the end of the bus loop, following the mapped road boundary.
+  kerb(17.86, -40.14, 19.38, -40.48)
+  kerb(19.38, -40.48, 22.5, -41.52)
+  kerb(22.5, -41.52, 24.14, -42.27)
+  kerb(24.14, -42.27, 25.45, -43)
+  kerb(25.45, -43, 27.57, -44.62)
+  kerb(27.57, -44.62, 28.7, -45.59)
+  kerb(28.7, -45.59, 29.49, -45.61)
+  kerb(29.49, -45.61, 30.07, -45.11)
+  kerb(30.07, -45.11, 30.49, -43.88)
+  kerb(30.49, -43.88, 30.58, parkZ - 2.5)
+  kerb(30.84, parkZ + 2.5, 30.64, -25.99)
+  kerb(36.44, -43.94, 36.51, parkZ - 2.5)
+  kerb(36.73, parkZ + 2.5, 37.22, -25.99)
   // Scattered curled leaves around tree wells, all in one draw call.
   const leafMat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide })
   const v: number[] = [],
