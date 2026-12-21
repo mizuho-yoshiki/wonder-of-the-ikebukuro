@@ -10,7 +10,7 @@ import {
   facade,
 } from '../src/west.ts'
 import { journeys } from '../src/passages.ts'
-import { spots } from '../src/shots.ts'
+import { spots, spotKey } from '../src/shots.ts'
 import { front, gameDoor } from '../src/nishiike.ts'
 import { ribs, warning } from '../src/tactile.ts'
 // Repeatable input/logic pass against the production build. No test code is shipped.
@@ -275,7 +275,7 @@ async function check(mobile) {
   assert.equal(await page.locator('#compare').isVisible(), true)
   await click('[data-time=rain]')
   await click('#gallery')
-  assert.equal(await page.locator('.stops button').count(), 71)
+  assert.equal(await page.locator('.stops button').count(), 74)
   await click('[data-place="7"]')
   for (const name of ['izakaya', 'mart', 'ramen', 'gyoza', 'rice', 'flowers']) {
     await step()
@@ -534,6 +534,9 @@ async function check(mobile) {
     'music',
     'owndays',
     'arcadestairs',
+    'awning',
+    'narrow',
+    'busroof',
   ]) {
     await step(2)
     assert.equal(new URL(page.url()).searchParams.get('spot'), label)
@@ -996,6 +999,70 @@ async function check(mobile) {
   await step(167)
   await page.keyboard.up('s')
   assert.ok(Math.abs((await altitude()) - streetY) < 0.08)
+  // Check the visible rigs in the real street, including the interval when
+  // the runner is sliding and the ribs are only part-way down.
+  async function rainyPlace(name) {
+    await click('#gallery')
+    await click('[data-place="' + spots.findIndex((s, i) => spotKey(i) === name) + '"]')
+  }
+  const rainState = (who, samples = 1, stride = 1) =>
+    page.evaluate(
+      ({ who, samples, stride }) => {
+        const roots = who.map((id) => window.cityWorld.scene.getObjectByName('walker/' + id))
+        return Array.from({ length: samples }, () => {
+          window.advance(stride)
+          return roots.map((r) => ({
+            open: r.userData.umbrella,
+            carry: r.userData.carry,
+            wait: r.userData.rainPause,
+            moving: r.userData.moving,
+            shoulder: r.userData.shoulder,
+            x: r.position.x,
+            z: r.position.z,
+            visible: r.visible,
+          }))
+        })
+      },
+      { who, samples, stride },
+    )
+  await rainyPlace('awning')
+  await step(32)
+  const stop = await rainState([54, 12], 52, 2)
+  const [[toShop]] = stop,
+    [resting, friend] = stop.at(-1)
+  assert.ok(
+    toShop.visible && toShop.open === 1 && toShop.moving && !toShop.wait,
+    JSON.stringify(toShop),
+  )
+  assert.ok(stop.some(([a]) => a.open > 0 && a.open < 1))
+  assert.ok(
+    resting.wait && resting.open === 0 && resting.carry === 1 && !resting.moving && friend.wait,
+    JSON.stringify(stop.at(-1)),
+  )
+  const [[back, waiting]] = await rainState([54, 12], 1, 157)
+  assert.ok(
+    back.open === 1 && !back.wait && back.moving && waiting.wait,
+    JSON.stringify([back, waiting]),
+  )
+  await click('[data-time=night]')
+  const [[dry]] = await rainState([12], 1, 43)
+  assert.ok(!dry.wait && dry.moving, JSON.stringify(dry))
+  await rainyPlace('narrow')
+  const alley = await rainState([28, 31, 52], 59, 2)
+  const gap = Math.min(...alley.map(([a, b]) => Math.hypot(a.x - b.x, a.z - b.z)))
+  assert.ok(alley[0][0].x < alley[0][1].x && alley.at(-1)[0].x > alley.at(-1)[1].x)
+  assert.ok(
+    alley.some(
+      ([a, b, c]) => c.wait && Math.max(Math.abs(a.shoulder), Math.abs(b.shoulder)) > 0.08,
+    ),
+  )
+  assert.ok(gap > 0.55, gap)
+  await rainyPlace('busroof')
+  const [[bus]] = await rainState([27], 1, 145)
+  assert.ok(bus.wait && bus.open === 0 && bus.carry === 1 && !bus.moving, JSON.stringify(bus))
+  const [[onward]] = await rainState([27], 1, 202)
+  assert.ok(!onward.wait && onward.open > 0.4, JSON.stringify(onward))
+  console.log(mode, 'rain and passing', gap.toFixed(2), 'm')
   assert.deepEqual(errors, [])
   assert.equal(await page.evaluate(() => localStorage.length), 0)
   console.log('PASS', mode, 'walk', moved.toFixed(2), 'm', ...angles)

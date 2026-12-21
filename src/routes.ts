@@ -1,5 +1,7 @@
-import { PersonalSpace } from './passing.ts'
-import { hall } from './district.ts'
+import { PersonalSpace, shoulderTurn } from './passing.ts'
+import { rainViews, rainStops, type RainScene } from './rainStops.ts'
+import { carriesUmbrella } from './umbrella.ts'
+import { covered, hall } from './district.ts'
 import { appointment, customerId, friendId } from './appointment.ts'
 import type { Weather } from './calendar.ts'
 import type { Bounds, Point } from './bounds.ts'
@@ -8,7 +10,6 @@ type Tour = {
   schedule?: [number, number, number, number]
   coat: string
   stops: Stop[]
-  cover?: Point
   actor: number
 }
 const east = Math.PI / 2,
@@ -54,7 +55,6 @@ export const tours: Tour[] = [
       [41.9, -35.31, 4, east],
       [39.72, -19],
     ],
-    cover: [42.88, -2.67],
   },
   {
     actor: 3,
@@ -108,7 +108,6 @@ export const tours: Tour[] = [
       [7, 7],
       [11.8, 6.6],
     ],
-    cover: [13.14, 4.3],
   },
   {
     actor: 13,
@@ -162,7 +161,6 @@ export const tours: Tour[] = [
       [39.5, -37.5],
       [39.34, -15.4],
     ],
-    cover: [42.49, -27.51],
   },
   {
     actor: 19,
@@ -210,7 +208,6 @@ export const tours: Tour[] = [
       [1, -14.66],
       [-10, -22],
     ],
-    cover: [-29.2, -14.8],
   },
   {
     actor: 21,
@@ -517,6 +514,8 @@ export function procession(world: Bounds, mobile: boolean) {
       path: [] as Point[],
       standing: true,
       sheltering: false,
+      refuge: undefined as Point | undefined,
+      shoulder: 0,
       chat: false,
       stuck: 0,
       base: 1.07 + 0.077 * (tour.actor % 6),
@@ -542,20 +541,70 @@ export function procession(world: Bounds, mobile: boolean) {
     a.path = route(w, a.p, a.stops[a.index].p)
     if (!a.path.length) a.standing = true
   }
+  type Resident = (typeof agents)[number]
+  function resume(a: Resident) {
+    // A pause under the awning counts as the visit to that storefront.
+    // Otherwise a shopper takes one step out, then waits a second time.
+    const stop = a.stops[a.index]
+    const visited =
+      a.sheltering &&
+      a.refuge &&
+      stop.wait &&
+      distance(a.p, stop.p) < 1.8 &&
+      clearLine(w, a.p, stop.p)
+    a.refuge = undefined
+    a.sheltering = false
+    a.wait = 0
+    if (visited) return advance(a)
+    a.path = route(w, a.p, stop.p)
+    a.standing = !a.path.length
+  }
+  function takeCover(a: Resident) {
+    const plan = rainStops[a.tour.actor]
+    if (!plan) return
+    const options = plan.places.filter(
+      (q) =>
+        covered(...q) &&
+        w.clear(...q, 0.32) &&
+        distance(a.p, q) < plan.range &&
+        !agents.some((b) => b !== a && b.refuge && distance(b.refuge, q) < 1.04),
+    )
+    options.sort((u, v) => distance(a.p, u) - distance(a.p, v))
+    for (const q of options) {
+      const path = route(w, a.p, q)
+      if (!path.length) continue
+      a.refuge = q
+      a.path = path
+      a.wait = 0
+      a.sheltering = false
+      a.standing = false
+      return
+    }
+  }
   function weather(wet: boolean) {
     if (wet === rain) return
     rain = wet
     for (const a of agents) {
-      if (
-        !a.tour.cover ||
-        (a === customer && visit.stage() !== 'done') ||
-        (a === friendVisitor && visit.together())
-      )
-        continue
-      a.sheltering = wet
-      a.path = route(w, a.p, wet ? w.land(...a.tour.cover) : a.stops[a.index].p)
-      a.standing = !a.path.length
-      a.wait = 0
+      if (wet) takeCover(a)
+      else if (a.refuge) {
+        if (a.sheltering) a.wait = 0.24 + ((a.tour.actor * 3) % 8) * 0.094
+        else resume(a)
+      }
+    }
+  }
+  function replay(scene: RainScene, wet: boolean) {
+    weather(wet)
+    for (const [id, start, index] of rainViews[scene]) {
+      const a = agents.find((a) => a.tour.actor === id)
+      if (!a) continue
+      a.p = w.land(...start)
+      a.sheltering = false
+      a.index = index
+      a.lastPeriod = period
+      a.speed = a.stuck = a.shoulder = 0
+      resume(a)
+      if (wet) takeCover(a)
+      a.angle = heading(a.p, a.path[0] ?? a.stops[index].p)
     }
   }
   const localSpace = new PersonalSpace()
@@ -571,7 +620,13 @@ export function procession(world: Bounds, mobile: boolean) {
       space.begin()
       space.observe('player', ...player, 0, dt, rain)
       for (const a of agents)
-        space.observe('walker/' + a.tour.actor, ...a.p, 0, dt, rain && !a.sheltering)
+        space.observe(
+          'walker/' + a.tour.actor,
+          ...a.p,
+          0,
+          dt,
+          rain && carriesUmbrella(a.tour.actor) && !covered(...a.p),
+        )
     }
     visit.step(dt, minute, rain)
     const together =
@@ -584,7 +639,10 @@ export function procession(world: Bounds, mobile: boolean) {
         friend = agents[1 - i]
       a.chat = i < 2 && together
       if (a.standing) {
-        if (!a.sheltering && !(i < 2 && a.index === 1 && !together)) {
+        if (a.refuge) {
+          a.wait -= dt
+          if (a.wait <= 0) resume(a)
+        } else if (!(i < 2 && a.index === 1 && !together)) {
           a.wait -= dt
           if (a.wait <= 0) advance(a)
         }
@@ -596,9 +654,13 @@ export function procession(world: Bounds, mobile: boolean) {
         target = a.path[0]
         if (!target) {
           a.standing = true
-          a.wait =
-            (a.stops[a.index].wait + (a.tour.schedule?.[period] === a.index ? 14 : 0)) *
-            (i < 2 ? 1 : evening ? 1.2 : 0.85)
+          if (a.refuge) {
+            a.sheltering = covered(...p)
+            a.wait = a.sheltering ? rainStops[a.tour.actor].seconds : 0
+          } else
+            a.wait =
+              (a.stops[a.index].wait + (a.tour.schedule?.[period] === a.index ? 14 : 0)) *
+              (i < 2 ? 1 : evening ? 1.2 : 0.85)
         }
       }
       let desired = target
@@ -606,11 +668,12 @@ export function procession(world: Bounds, mobile: boolean) {
         : a.chat
           ? heading(p, friend.p)
           : a.sheltering
-            ? west
+            ? (rainStops[a.tour.actor]?.gaze ?? west)
             : (stop.gaze ?? a.angle)
       let speed = target ? a.base * (rain ? 1.21 : evening ? 0.93 : 1) : 0
-      if (target && a.path.length === 1 && (a.stops[a.index].wait || a.sheltering))
+      if (target && a.path.length === 1 && (a.stops[a.index].wait || a.refuge))
         speed *= Math.min(1, 0.17 + distance(p, target) * 1.39)
+      let bend = 0
       if (target) {
         const { side, pace } = space.advice(
           'walker/' + a.tour.actor,
@@ -619,11 +682,14 @@ export function procession(world: Bounds, mobile: boolean) {
           Math.sin(desired),
           -Math.cos(desired),
           speed,
-          rain && !a.sheltering,
+          rain && carriesUmbrella(a.tour.actor) && !covered(...a.p),
+          w,
         )
+        bend = side
         desired += Math.max(-0.96, Math.min(0.96, side * 1.37))
         speed *= pace
       }
+      a.shoulder = shoulderTurn(a.shoulder, bend, dt)
       const delta = turn(a.angle, desired)
       a.angle += delta * (1 - Math.exp(-dt * 6.65))
       if (Math.abs(delta) > 1.4) speed *= 0.12
@@ -636,11 +702,18 @@ export function procession(world: Bounds, mobile: boolean) {
       let next = w.move(...p, Math.sin(a.angle) * d, -Math.cos(a.angle) * d)
       if (distance(p, next) < 0.45 * d)
         next = w.move(...p, Math.sin(desired) * d, -Math.cos(desired) * d)
+      // The last few centimetres matter when two routes end at the
+      // same window. Never displace the person already standing there.
+      const { sx, sz } = space.clearance('walker/' + a.tour.actor, ...next, dt, false)
+      if (sx || sz) {
+        const candidate = w.move(...next, sx, sz)
+        if (distance(candidate, p) < dt * 2.13) next = candidate
+      }
       a.stride += distance(p, next) * 4.1
       a.stuck = distance(p, next) < 0.12 * dt ? a.stuck + dt : 0
       a.p = next
       if (a.stuck > 0.52) {
-        a.path = route(w, next, a.sheltering ? w.land(...a.tour.cover!) : a.stops[a.index].p)
+        a.path = route(w, next, a.refuge ?? a.stops[a.index].p)
         if (!a.path.length) a.standing = true
         a.stuck = 0
       }
@@ -650,8 +723,9 @@ export function procession(world: Bounds, mobile: boolean) {
     const next = sky === 'morning' ? 0 : sky === 'day' ? 1 : sky === 'dusk' ? 2 : 3
     if (next !== period) {
       period = next
-      for (const a of agents) if (a.tour.schedule) a.wait = Math.min(1 + (a.tour.actor % 4), a.wait)
+      for (const a of agents)
+        if (a.tour.schedule && !a.refuge) a.wait = Math.min(1 + (a.tour.actor % 4), a.wait)
     }
   }
-  return { agents, step, weather, meet, timeOfDay, visit }
+  return { agents, step, weather, meet, timeOfDay, visit, replay }
 }

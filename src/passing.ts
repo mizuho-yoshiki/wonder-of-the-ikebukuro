@@ -47,11 +47,29 @@ export class PersonalSpace {
   }
   // Project neighbours onto the walker's forward and right axes. A late
   // arrival at a crossing yields, a queue slows down, a head-on pair parts.
-  advice(id: string, x: number, z: number, ux: number, uz: number, speed: number, wet: boolean) {
+  // A free walker can take a different line past a shop, unlike someone
+  // already on a stair rail. Probe only when there is a real conflict.
+  advice(
+    id: string,
+    x: number,
+    z: number,
+    ux: number,
+    uz: number,
+    speed: number,
+    wet: boolean,
+    world?: Bounds,
+  ) {
+    let conflict: Neighbour | undefined
+    let separation = 0,
+      width = 0,
+      approach = 0
     let side = 0,
       pace = 1,
       risk = 0
-    const y = this.recent.get(id)?.y ?? 0
+    const self = this.recent.get(id)
+    const y = self?.y ?? 0
+    // During opening or closing the actual span can differ from the weather.
+    const open = self?.seen === this.frame ? self.umbrella : wet
     for (const b of this.nearby) {
       if (id === b.id || Math.abs(y - b.y) > 1.46) continue
       const dx = b.x - x,
@@ -60,7 +78,8 @@ export class PersonalSpace {
       const ahead = dx * ux + dz * uz
       if (ahead < -0.24 || ahead > 3.9) continue
       const across = dz * ux - dx * uz
-      const gap = 0.82 + (wet ? 0.22 : 0) + (b.umbrella ? 0.22 : 0) + (b.id === 'player' ? 0.12 : 0)
+      const gap =
+        0.82 + (open ? 0.22 : 0) + (b.umbrella ? 0.22 : 0) + (b.id === 'player' ? 0.12 : 0)
       const normal = b.vz * ux - b.vx * uz
       const along = b.vx * ux + b.vz * uz
       const closing = speed - along
@@ -92,6 +111,10 @@ export class PersonalSpace {
       const range = Math.min(3.85, 1.32 + Math.max(0, closing) * 0.96)
       const danger = clamp((range - ahead) / (range * 0.68), 0, 1) * (1 - Math.abs(lateral) / gap)
       if (danger > risk) {
+        conflict = b
+        separation = across
+        approach = ahead
+        width = gap
         risk = danger
         // Both choose their own right in an exact head-on tie.
         side = (lateral > 0.06 ? -1 : 1) * danger * gap
@@ -100,6 +123,36 @@ export class PersonalSpace {
         const room = clamp((Math.hypot(ahead, across) - 0.43) / gap, 0.12, 1)
         pace = Math.min(pace, room)
       }
+    }
+    if (world && conflict && Math.abs(side) > 0.035) {
+      const post = conflict
+      const shift = Math.min(0.69, Math.max(0.33, width - Math.abs(separation)))
+      const check = (distance: number, offset: number) =>
+        world.clear(x + ux * distance - uz * offset, z + uz * distance + ux * offset, 0.294)
+      const forward = clamp(approach * 0.62, 0.12, 0.8)
+      const room = (s: number) =>
+        check(forward, shift * s) && check(forward * 0.36, shift * s * 0.6)
+      const sign = Math.sign(side)
+      const fixed = post.id === 'player' || Math.hypot(post.vx, post.vz) < 0.24
+      if (!room(sign)) {
+        // Two travellers sharing the same wall must not both sidestep
+        // toward the street. Stay close to the wall; let the other go wide.
+        if (fixed && room(-sign) && Math.abs(separation) < 0.39) {
+          side = -sign * Math.max(0.62, Math.abs(side))
+        } else {
+          const pinch = !room(-sign)
+          const yields = fixed || id > post.id
+          if (pinch && yields) {
+            pace = Math.min(pace, clamp((approach - 0.87) / 1.52, 0.035, 0.61))
+            // Wait just outside the throat, not in the doorway.
+            side = check(0.09, sign * 0.31) ? sign * 0.71 : 0
+          } else {
+            side = check(0.23, sign * 0.19) ? sign * 0.16 : 0
+            pace = Math.min(pace, pinch ? 0.48 : 0.67)
+          }
+        }
+      }
+      if (Math.abs(side) > 0.29) pace = Math.min(pace, fixed ? 0.74 : 0.83)
     }
     return { side, pace }
   }
@@ -128,6 +181,12 @@ export class PersonalSpace {
   }
 }
 
+// Let the near shoulder turn first, then relax for half a step.
+// The sign is relative to the direction the pedestrian is walking.
+export function shoulderTurn(turn: number, side: number, dt: number) {
+  const to = clamp(side * 2.25, -1, 1)
+  return turn + (to - turn) * (1 - Math.exp(-dt * (Math.abs(to) > Math.abs(turn) ? 7.8 : 3.9)))
+}
 export type TrackPoint = { x: number; z: number; yaw: number; moving: boolean }
 // For a fixed lane keep its exact longitudinal progress, plus a bounded
 // sideways displacement. Restore the lane after passing. Check both the
@@ -139,6 +198,7 @@ export class PassingLane {
   stride = 0
   power = 0
   pace = 1
+  shoulder = 0
   private ox = 0
   private oz = 0
   private hold = 0
@@ -168,6 +228,7 @@ export class PassingLane {
     const { side, pace } = p.moving
       ? space.advice(id, this.x, this.z, ux, uz, speed, wet)
       : { side: 0, pace: 1 }
+    this.shoulder = shoulderTurn(this.shoulder, side, dt)
     this.pace += (pace - this.pace) * (1 - Math.exp(-dt * (pace < this.pace ? 9 : 3.6)))
     const limit = stairs ? 0.28 : wet ? 1.08 : 0.86
     const lateral = this.oz * ux - this.ox * uz

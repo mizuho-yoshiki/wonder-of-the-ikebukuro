@@ -6,7 +6,7 @@ import { tailoring } from './traveler'
 const tint = (color: string, gain: number) => new T.Color(color).multiplyScalar(gain)
 
 // Built in wrist space. The ribs, runner and grip share a pivot with the fist.
-export function openCanopy(p: T.Group, i: number) {
+export function openCanopy(p: T.Group, ribs: T.Group, i: number) {
   const shaft = i % 2 ? '#494048' : '#85878b'
   const r = 0.565 + 0.045 * Math.sin(5.43 * i)
   const panels = i % 2 ? 8 : 10
@@ -18,7 +18,7 @@ export function openCanopy(p: T.Group, i: number) {
   const rise = [rim, rim + 0.013, 0.851, 0.935, crown]
   // Sewn gores bow inward at the rim. Give the wet nylon a bright band
   // across the shoulder and an integrated binding that can't z-fight.
-  surface(p, 3 * panels, 4, (u, v, k, j) => {
+  surface(ribs, 3 * panels, 4, (u, v, k, j) => {
     const a = u * 2 * pi,
       between = k % 3 !== 0
     const radius = radii[j] * (between ? 0.939 : 1)
@@ -40,7 +40,7 @@ export function openCanopy(p: T.Group, i: number) {
       [0.79, 0.838],
       [1.009, rim - 0.008],
     ]
-    surface(p, 2, 3, (u, v, _k, j) => {
+    surface(ribs, 2, 3, (u, v, _k, j) => {
       const [d, h] = rib[j],
         s = r * d,
         w = 0.007 * (u - 0.5)
@@ -51,7 +51,7 @@ export function openCanopy(p: T.Group, i: number) {
         tint(shaft, u === 0 ? 2 : 0.75),
       ]
     })
-    surface(p, 2, 1, (u, v) => {
+    surface(ribs, 2, 1, (u, v) => {
       const w = 0.005 * (u - 0.5),
         s = r * 0.43 * v
       return [
@@ -63,7 +63,7 @@ export function openCanopy(p: T.Group, i: number) {
     })
   }
   rod(p, shaft, [0, -0.056, 0], [0, crown + 0.038, 0], 0.011)
-  tube([p, '#1f2027', 0, 0.715, 0, 0.027, 0.046, 0.027])
+  tube([ribs, '#1f2027', 0, 0.715, 0, 0.027, 0.046, 0.027])
   tube([p, '#27232b', 0, 0.971, 0, 0.022, 0.038, 0.022])
   const grip = i % 3 ? '#654633' : '#2a2931'
   tube([p, '#ae9674', 0, 0.082, 0, 0.024, 0.01, 0.024])

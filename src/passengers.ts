@@ -92,9 +92,11 @@ export function passengers(w: World, eye: T.Vector3, group: T.Group) {
       root.visible = dist > 0.46 && density > 0.006
       root.position.set(x, elevation(x, z) + stationHeight(x, z), z)
       root.rotation.y = yaw
+      root.userData.shoulder = p.lane.shoulder
       root.userData.flow = a.direction
       root.userData.moving = a.moving
       root.userData.sheltering = a.sheltering
+      root.userData.rainPause = a.rainPause
       if (!root.visible) continue
       p.model.pose(
         stride,
@@ -102,7 +104,7 @@ export function passengers(w: World, eye: T.Vector3, group: T.Group) {
         0,
         t + i * 0.72,
         dist,
-        wet && !covered(x, z),
+        wet,
         a.waiting ? (i < 2 ? 1 : i % 3) : 0,
         density,
         1,

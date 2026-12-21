@@ -1,3 +1,4 @@
+import { rainStops } from '../src/rainStops.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Bounds } from '../src/bounds.ts'
@@ -74,9 +75,9 @@ test('待ち合わせの後で連れ立って劇場へ移動し、降雨で雨�
   layer.weather(true)
   run(26)
   assert.ok(shopper.sheltering && shopper.standing)
-  assert.ok(distance(shopper.p, shopper.tour.cover) < 0.15)
+  assert.ok(distance(shopper.p, rainStops[shopper.tour.actor].places[0]) < 0.15)
   layer.weather(false)
   run(2)
   assert.equal(shopper.sheltering, false)
-  assert.ok(distance(shopper.p, shopper.tour.cover) > 1)
+  assert.ok(distance(shopper.p, rainStops[shopper.tour.actor].places[0]) > 1)
 })

@@ -112,22 +112,14 @@ export function audienceLife(w: World, eye: T.Vector3, parent: T.Group, sees: In
       const density = g.alpha * (1 - ramp(d, far - 12, far))
       root.position.set(x, elevation(x, z) + floorHeight(x, z), z)
       root.rotation.y = yaw
+      root.userData.shoulder = g.lane.shoulder
       root.userData.departing = a.direction === 'leaving' ? 'desk' : undefined
       root.userData.flow = a.direction
       root.userData.progress = a.progress
       root.userData.moving = a.moving
       root.visible = d > 0.42 && density > 0.008
       if (root.visible)
-        g.model.pose(
-          stride,
-          power,
-          0,
-          t + i * 0.53,
-          d,
-          wet && !covered(x, z),
-          !a.moving ? i % 3 : 0,
-          density,
-        )
+        g.model.pose(stride, power, 0, t + i * 0.53, d, wet, !a.moving ? i % 3 : 0, density)
     }
   }
   return { update, reset }

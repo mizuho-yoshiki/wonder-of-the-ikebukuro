@@ -1,3 +1,4 @@
+import { carriesUmbrella, UmbrellaMotion } from '../umbrella'
 import { physique } from './physique'
 import type { Season } from '../calendar'
 import { initialStyle, tint } from './life/styleData'
@@ -49,14 +50,17 @@ export function actor(
   parent: T.Object3D,
   hero: boolean,
   season: Season,
-  ...args: Parameters<typeof rig> extends [T.Object3D, boolean, Season, ...infer R] ? R : never
+  ...args: Parameters<typeof rig> extends [T.Object3D, boolean, Season, UmbrellaMotion, ...infer R]
+    ? R
+    : never
 ) {
   const root = group(parent)
-  let outfit = rig(root, hero, season, ...args)
+  const gear = new UmbrellaMotion(args[1] ?? 0)
+  let outfit = rig(root, hero, season, gear, ...args)
   function dress(next: Season) {
     if (next === season) return
     const old = outfit.root
-    outfit = rig(root, hero, next, ...args)
+    outfit = rig(root, hero, next, gear, ...args)
     season = next
     old.removeFromParent()
     old.traverse((m) => {
@@ -76,6 +80,7 @@ function rig(
   parent: T.Object3D,
   hero: boolean,
   season: Season,
+  gear: UmbrellaMotion,
   color = '#242838',
   index = 0,
   likeness?: number,
@@ -129,7 +134,7 @@ function rig(
   const shadow = part(root, new T.PlaneGeometry(1.47, 0.94), shadowMat, 0, 0.028, 0)
   shadow.rotation.x = -pi / 2
   shadow.visible = !staff
-  const umbrella = !staff && !seated && ![4, 11, 12, 17].includes(index)
+  const umbrella = !staff && !seated && carriesUmbrella(index)
   const joints: T.Group[] = []
   function batch(p: T.Group, face = false) {
     trimDetails(p, hero)
@@ -448,13 +453,22 @@ function rig(
     batch(foot)
   }
   const canopy = umbrella ? group(elbows[0], 0, -0.343, 0) : null
+  let frame: T.Group | undefined
   if (canopy) {
-    openCanopy(canopy, hero ? 3 : index)
+    const ribs = new T.Group()
+    openCanopy(canopy, ribs, hero ? 3 : index)
     // Translucent vinyl keeps the view through the player's umbrella clear.
     // Keep the handle, shaft and ribs opaque when batching the rest.
-    const fabric = hero ? (canopy.children[0] as T.Mesh) : null
+    const fabric = hero ? (ribs.children[0] as T.Mesh) : null
     fabric?.removeFromParent()
+    // The shaft keeps its diameter. Only the ribs and runner move around
+    // the ferrule. Bind one additional joint on the pedestrian's existing skin.
     batch(canopy)
+    batch(ribs)
+    canopy.add(ribs)
+    canopy.name = 'umbrella/grip'
+    ribs.name = 'umbrella/ribs'
+    frame = ribs
     if (fabric) {
       fabric.material = new T.MeshPhongMaterial({
         color: 0xbed2de,
@@ -464,7 +478,7 @@ function rig(
         depthWrite: false,
         shininess: 63,
       })
-      canopy.add(fabric)
+      ribs.add(fabric)
     }
   }
   // The booklet is part of the same skin as the reader. Its spine follows
@@ -501,6 +515,9 @@ function rig(
   const feet = [ankle(), ankle()]
   let sprint = 0,
     previous = -1
+  const wrist = new T.Quaternion(),
+    upper = new T.Quaternion()
+  let binding = true
   const pose = (
     stride: number,
     power: number,
@@ -514,10 +531,21 @@ function rig(
     grade = 0,
     slope = 0,
   ) => {
-    if (canopy) {
-      canopy.scale.set(1 / (0.77 * thickness), 1, 1 / (0.88 * thickness))
-      if (hero) canopy.visible = wet
-      else if (!wet) canopy.scale.setScalar(0.0001)
+    if (canopy && frame) {
+      const { x, z } = parent.position
+      if (!binding) gear.update(t, x, z, wet)
+      const { carry, raised, spread } = gear
+      parent.userData.umbrella = spread
+      parent.userData.carry = carry
+      const k = Math.max(0.0001, carry)
+      canopy.visible = carry > 0
+      canopy.scale.set(k / (0.77 * thickness), k * (0.62 + 0.38 * raised), k / (0.88 * thickness))
+      // A folded rib runs down the shaft. Preserve its length as far as
+      // possible instead of shrinking the whole umbrella into the hand.
+      const radius = 0.069 + 0.931 * spread
+      const length = Math.sqrt(1 + 5.84 * (1 - radius * radius))
+      frame.scale.set(radius, length, radius)
+      frame.position.y = 0.96 * (1 - length)
     }
     detail?.(distance, density)
     shadow.visible = grade < 0.09 && gesture !== 3 && !staff && density > 0.45 && distance < 39
@@ -527,6 +555,7 @@ function rig(
     previous = t
     if (!hero || dt < 0 || dt > 0.2) sprint = run
     else sprint += (run - sprint) * (1 - Math.exp(-dt * 16))
+    const turn: number = parent.userData.shoulder ?? 0
     const fast = power * sprint,
       waiting = 1 - power
     // The film clock may jump or run backwards. Use held glances and uneven
@@ -569,7 +598,7 @@ function rig(
     const lift = 0.0045 * breathe * waiting
     chest.rotation.set(
       -0.019 - bend - 0.042 * power - 0.14 * fast + lift - impact * (0.009 + 0.012 * sprint),
-      -angle * (0.11 + 0.058 * sprint) + 0.024 * ease + 0.11 * attention * glance,
+      -angle * (0.11 + 0.058 * sprint) + 0.024 * ease + 0.11 * attention * glance + 0.36 * turn,
       -0.025 * shift + 0.023 * ease,
       'YXZ',
     )
@@ -577,7 +606,7 @@ function rig(
     const nod = (hero ? 0.02 : index % 5 === 2 ? -0.103 * waiting : 0) - 0.047 * check * waiting
     head.rotation.x =
       nod + 0.53 * bend + power * 0.03 + fast * 0.133 + 0.011 * impact - 0.012 * breathe * waiting
-    head.rotation.y = -0.8 * chest.rotation.y + attention * glance
+    head.rotation.y = -0.8 * chest.rotation.y + attention * glance - 0.095 * turn
     head.rotation.z = shift * 0.017 - 0.032 * ease + 0.027 * waiting * glance
     if (pack) {
       // The load follows the torso a fraction of a step late.
@@ -598,17 +627,8 @@ function rig(
         .set(sign * joint, 0.424 - sign * 0.006 * shift, -0.01)
         .applyQuaternion(chest.quaternion)
         .add(chest.position)
-      if (canopy && wet && !j) {
-        // Tuck the wrist inwards but keep the elbow outside the coat. Cancel
-        // the swing of the shoulder at the grip to keep the canopy overhead.
-        arm.rotation.set(0.129 + 0.042 * step, 0, -0.212)
-        arm.quaternion.premultiply(chest.quaternion)
-        elbows[j].rotation.set(1.972 - 0.044 * step + 0.027 * breathe, -0.26, 0, 'YXZ')
-        canopy.quaternion.multiplyQuaternions(arm.quaternion, elbows[j].quaternion).invert()
-        canopy.rotateX(0.239 + 0.017 * breathe + 0.017 * angle - 0.07 * fast)
-        canopy.rotateZ(-0.109 + 0.036 * ease + 0.013 * shift)
-        canopy.rotateY(0.063 * glance + 0.045 * breathe)
-      } else {
+      const holding = canopy && gear.carry > 0 && !j
+      if (!holding || gear.carry < 1) {
         // The wrist trails the upper arm, then the elbow folds on the drive
         // forward. At running pace the fist rises towards the lower chest.
         arm.rotation.set(
@@ -631,6 +651,37 @@ function rig(
           0,
           -sign * (0.125 - 0.065 * power - 0.03 * fast),
         )
+      }
+      if (holding) {
+        if (gear.carry < 1) {
+          upper.copy(arm.quaternion)
+          wrist.copy(elbows[j].quaternion)
+        }
+        // Sweep the *closed* shaft in front of the body as the grip lifts.
+        // Cancel the rotation of shoulder and forearm to steady the crown.
+        const h = gear.raised,
+          rest = 1 - h
+        const flick = 4 * rest * h
+        arm.rotation.set(
+          0.12 + 0.15 * Math.abs(turn) + 0.042 * step - 0.16 * step * rest + 0.275 * flick,
+          0,
+          -0.212 - 0.11 * flick,
+        )
+        arm.quaternion.premultiply(chest.quaternion)
+        elbows[j].rotation.set(
+          0.66 + 1.312 * h + 0.17 * Math.abs(turn) - 0.044 * step + 0.027 * breathe,
+          -0.26 * h,
+          0,
+          'YXZ',
+        )
+        if (gear.carry < 1) {
+          arm.quaternion.slerp(upper, 1 - gear.carry)
+          elbows[j].quaternion.slerp(wrist, 1 - gear.carry)
+        }
+        canopy.quaternion.multiplyQuaternions(arm.quaternion, elbows[j].quaternion).invert()
+        canopy.rotateX(-2.88 * rest + 0.239 * h + 0.017 * breathe + 0.017 * angle - 0.07 * fast)
+        canopy.rotateZ(-0.109 + 0.036 * ease + 0.013 * shift + 0.26 * rest - 0.2 * turn * h)
+        canopy.rotateY(0.063 * glance + 0.045 * breathe)
       }
     }
     if (programme) programme.scale.setScalar(Math.max(0.0001, (sitting - 0.58) / 0.42))
@@ -690,7 +741,7 @@ function rig(
         arms[j].rotation.set(0.86, 0, sign * 0.084)
         elbows[j].rotation.set(0.584, 0, 0)
       }
-    } else if (gesture === 2) {
+    } else if (gesture === 2 && !(canopy && gear.carry > 0)) {
       const reach = 0.5 + 0.5 * Math.sin(t * 1.78 + index)
       head.rotation.x -= 0.197 * reach
       chest.rotation.x -= 0.092 * reach
@@ -709,5 +760,6 @@ function rig(
     tail?.(t, power, sprint)
   }
   pose(0, 0, 0, 0)
+  binding = false
   return { root, pose }
 }

@@ -1,7 +1,6 @@
 import * as T from 'three'
 import { actor } from '../avatar/people'
 import { ramp } from '../daylight'
-import { inPorch } from '../west'
 import { elevation } from '../pavement'
 import type { World } from '../world'
 import { network } from './network'
@@ -66,7 +65,7 @@ export function traffic(w: World, eye: T.Vector3, people: T.Group) {
         0,
         t + i,
         d,
-        wet && !inPorch(a.x, a.z),
+        wet,
         'gesture' in a ? a.gesture : 0,
         density[i] * (1 - ramp(d, limit - 14, limit)),
       )

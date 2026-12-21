@@ -36,6 +36,7 @@ const labels = [
   ['カフェ', 'counter', 30, 26],
 ] as const
 const groups = [
+  ['雨の散歩', ['awning', 'narrow', 'busroof']],
   ['駅と劇場の一日', ['commute', 'lunch', 'curtain', 'music']],
   ['ゲームセンターと公園側の角', ['taito', 'games', 'prizes', 'owndays', 'arcadestairs', 'rush']],
   [

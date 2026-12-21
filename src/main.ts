@@ -1,3 +1,4 @@
+import { rainScene } from './rainStops'
 import { arcadeStair, arcadeYaw, arcadeRun, arcadeDepth } from './arcadeSteps.ts'
 import { playbill } from './playtimes'
 import { booth, PlazaLift, squareStair } from './square'
@@ -33,7 +34,7 @@ import {
 import { ambience } from './sound'
 import { cartography, directory } from './guide'
 import { streetlife } from './streetlife'
-import { inCafe, inHall, hall, bar, door, covered, floorHeight } from './district'
+import { inCafe, inHall, hall, bar, door, floorHeight } from './district'
 import { edgeDistance } from './bounds'
 import './style.css'
 import { cycleAt, seasonChoice, tokyoSeason, japanese, seasons } from './calendar'
@@ -200,6 +201,7 @@ async function run() {
   const floorAt = (ax: number, az: number) => floorHeight(ax, az) + lift.floor(ax, az)
   const liftButton = $<HTMLButtonElement>('lift')
   const avatar = actor(w.scene, true, w.season)
+  avatar.root.name = 'player'
   const life = await streets(w, cam, progress)
   let populated = args.get('people') !== 'off'
   let automatic = args.get('cycle') === '1',
@@ -438,6 +440,8 @@ async function run() {
     $('english').textContent = s.caption
     if (!automatic || split) setWeather(sky ?? s.weather, sky === weather ? w.minute : undefined)
     else advanceTime(0)
+    const rainyView = spotKey(i)
+    if (rainScene(rainyView) && !split && populated) life.rainWalk(rainyView, weather === 'rain')
     if (spotKey(i) === 'appointment' && !split && populated) {
       if (trading('cafe', w.minute)) {
         life.appointment(weather === 'rain')
@@ -593,6 +597,11 @@ async function run() {
             const j = Number(el.dataset.place ?? el.dataset.pin ?? el.dataset.photo)
             const scene = scenes.find(([key]) => key === spotKey(j))
             if (scene) return watchScene(scene[0], scene[1])
+            if (rainScene(spotKey(j))) {
+              automatic = false
+              populated = true
+              setWeather('rain')
+            }
             if (spotKey(j) === 'appointment') populated = true
             if (j === meetIndex) {
               populated = true
@@ -706,7 +715,7 @@ async function run() {
  <p>西口公園と池袋駅西口（中央）を歩く散策版です。中央階段を上がり、黄色い案内板を抜けると屋外広場です。右手の花壇を回り、平屋根の階段から地下1階へ下りると、短い通路の奥にエレベーターがあります。中に入って行き先をタップするか、Eキーを押すと乗れます。カフェは7時から22時、隣のびゅうプラザは9時から19時まで入れます。寸法や内装には推定が含まれます。資料写真は2021〜2022年の風景です。<br><a href="./credits.html" target="_blank" rel="noopener">地図・写真の出典と再現範囲 ↗</a></p>
  <p>車道沿いの屋根2か所は、いただいた情報をもとに地下駐輪場の入口として描いています。現地の表示と地下での接続先は未確認です。</p>
  <p>駅から広場に出て左手の第一西池ビルでは、10時から24時までゲームセンターの1階を歩けます。夕方には仕事帰りの2人が立ち寄ります。内装と人物は創作です。</p>
- <small>Wonder of the Ikebukuro　v1.2.11</small>`
+ <small>Wonder of the Ikebukuro　v1.2.12</small>`
     for (const [index, [slug, minute]] of scenes.entries()) {
       document.querySelector<HTMLButtonElement>('[data-scene="' + index + '"]')!.onclick = () =>
         watchScene(slug, minute)
@@ -1152,7 +1161,7 @@ async function run() {
         running,
         tick,
         0,
-        weather === 'rain' && !lift.basement && !covered(x, z),
+        weather === 'rain' && !lift.basement,
         0,
         1,
         1,

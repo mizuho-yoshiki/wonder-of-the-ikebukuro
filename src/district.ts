@@ -1,3 +1,4 @@
+import { extraRoof } from './shelterRoofs.ts'
 import { arcadeHeight, underArcadeRoof } from './arcadeSteps.ts'
 import { squareStair, inCabin } from './square.ts'
 import { atStation, underShelter } from './west.ts'
@@ -53,7 +54,7 @@ export function covered(x: number, z: number) {
     inCafe(x, z) ||
     underArcadeRoof(x, z) ||
     underCanopy(x, z) ||
-    (Math.abs(z + 39.1) < 0.8 && [-5.1, -21.9, -37.1].some((u) => Math.abs(x - u) < 4.95)) ||
+    extraRoof(x, z) ||
     Math.hypot(x - 13.84, z - 4.37) < 1.31 ||
     Math.hypot(x - 14.5, z + 0.67) < 1.31
   )

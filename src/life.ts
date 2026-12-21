@@ -179,7 +179,7 @@ export async function streets(
       for (const root of group.children) {
         if (!root.visible) continue
         const p = root.position
-        space.observe(root.name, p.x, p.z, p.y, dt, wet && !covered(p.x, p.z))
+        space.observe(root.name, p.x, p.z, p.y, dt, root.userData.umbrella > 0.44)
       }
     }
     road.update(dt, x, z, wet, t, split)
@@ -204,7 +204,7 @@ export async function streets(
           0,
           t + i,
           d,
-          wet && !covered(u, v),
+          wet,
           visit.phase === 'talk' ? 1 : visit.phase === 'play' && !i ? 2 : 0,
           1 - ramp(d, far - 10, far),
         )
@@ -243,7 +243,7 @@ export async function streets(
           0,
           t,
           d,
-          wet && !covered(u, v),
+          wet,
           0,
           trip.alpha * (1 - ramp(d, limit - 14, limit)),
           trip.seat,
@@ -273,17 +273,11 @@ export async function streets(
       who.root.position.set(px, elevation(px, pz) + floorHeight(px, pz), pz)
       if (!who.root.visible) continue
       who.root.rotation.y = -a.angle
+      who.root.userData.shoulder = visiting ? 0 : a.shoulder
+      who.root.userData.rainPause = !!a.refuge && a.sheltering
+      who.root.userData.moving = a.speed > 0.22
       const pace = Math.min(1, a.speed / 1.18)
-      who.pose(
-        a.stride,
-        pace,
-        0,
-        t,
-        d,
-        wet && !a.sheltering && !covered(px, pz),
-        a.chat ? 1 : 0,
-        density,
-      )
+      who.pose(a.stride, pace, 0, t, d, wet, a.chat || a.sheltering ? 1 : 0, density)
     }
     for (const reader of readers) {
       if (leaving.has(reader)) continue
@@ -332,6 +326,7 @@ export async function streets(
     update,
     blocks: road.blocks,
     meet: movement.meet,
+    rainWalk: movement.replay,
     resetStation: commutersAtStation.reset,
     resetTheatre: audience.reset,
     restartClosing,

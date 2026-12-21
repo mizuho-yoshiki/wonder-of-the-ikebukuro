@@ -2,7 +2,16 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { stationDensity } from '../src/passages.ts'
 import { stationFlow } from '../src/stationFlow.ts'
-import { stationHeight, underShelter, west } from '../src/west.ts'
+import {
+  atStation,
+  inPorch,
+  localWest,
+  stationHeight,
+  travelDoor,
+  underShelter,
+  west,
+} from '../src/west.ts'
+import { preset } from '../src/timetable.ts'
 
 const group = (minute, mobile) =>
   Array.from({ length: Math.round(stationDensity(minute) * (mobile ? 20 : 36)) }, (_, i) =>
@@ -92,6 +101,60 @@ test('時刻の飛び・雨天・足止めがあっても駅の歩行位置と�
       )
       if (!dt) assert.deepEqual([a.x, a.z, a.stride], [b.x, b.z, b.stride])
       a = b
+    }
+  }
+})
+test('雨の夜は2人だけが入口と誘導路をよけて屋根に入り、晴れると別々に出発する', () => {
+  const { rain } = preset
+  for (const mobile of [false, true]) {
+    const people = group(rain, mobile)
+    const step = (dt, wet = true) => people.map((p) => p.update(rain, dt, wet))
+    const paused = (state) => state.flatMap((a, i) => (a.rainPause ? [i] : []))
+    assert.deepEqual(paused(step(7)), [])
+    assert.deepEqual(paused(step(3)), [1])
+    const atRoof = step(3)
+    assert.deepEqual(paused(atRoof), [1, 6])
+    const taxi = atRoof[1],
+      jr = atRoof[6]
+    assert.ok(underShelter(taxi.x, taxi.z))
+    assert.ok(Math.abs(localWest(taxi.x, taxi.z)[0] - 7.73) > 0.6)
+    assert.ok(inPorch(jr.x, jr.z))
+    assert.ok(Math.abs(atStation(jr.x, jr.z)[0] - travelDoor.u) > travelDoor.half + 0.45)
+    const later = step(60)
+    assert.deepEqual(paused(later), [1, 6])
+    assert.ok(later.filter((a) => a.moving).length >= Math.floor(people.length / 2))
+    const dry = step(0.5, false)
+    for (const i of [1, 6]) {
+      const a = atRoof[i]
+      assert.ok(a.sheltering && !a.moving)
+      assert.deepEqual(later[i], a)
+      assert.ok(!dry[i].rainPause && !dry[i].sheltering)
+      assert.equal(dry[i].stride, a.stride)
+    }
+    const first = step(0.52, false)
+    assert.ok(first[6].moving && !first[1].moving)
+    const back = step(4, false)
+    for (const i of [1, 6]) {
+      assert.ok(back[i].moving && back[i].stride > atRoof[i].stride)
+      assert.ok(Math.hypot(back[i].x - atRoof[i].x, back[i].z - atRoof[i].z) > 3)
+    }
+  }
+})
+
+test('屋根に入る直前や退出中に雨が変わっても待機位置に飛ばない', () => {
+  for (const i of [1, 6]) {
+    const p = stationFlow(i, false)
+    let a = p.update(preset.rain, 0, true)
+    for (let j = 0; j < 500; j++) {
+      const wet = j < 145 || (j >= 174 && j < 240) || j > 287
+      const q = p.update(preset.rain, 0.04, wet)
+      const step = Math.hypot(a.x - q.x, a.z - q.z)
+      assert.ok(step <= 0.08)
+      // A frame that straddles a turn covers two short segments.
+      const travelled = (q.stride - a.stride) / 4.22
+      assert.ok(travelled >= step - 1e-8 && travelled - step < 0.012)
+      if (q.rainPause) assert.ok(wet && q.sheltering && !q.moving)
+      a = q
     }
   }
 })

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { PersonalSpace, PassingLane } from '../src/passing.ts'
+import { PersonalSpace, PassingLane, shoulderTurn } from '../src/passing.ts'
 import { Bounds } from '../src/bounds.ts'
 
 function encounter(wet, dt, wall = false) {
@@ -34,6 +34,23 @@ function encounter(wet, dt, wall = false) {
   assert.ok(x[0] > 4 && x[1] < -4)
   return least
 }
+test('店先に人が立っていたら看板の反対側へ、両側が狭い時は手前で待つ', () => {
+  const space = new PersonalSpace(),
+    world = new Bounds()
+  space.begin()
+  space.observe('walker', 0, 0, 0, 0.05, true)
+  space.observe('waiting', 1.32, 0, 0, 0.05, false)
+  const next = () => space.advice('walker', 0, 0, 1, 0, 1.2, false, world)
+  assert.ok(next().side > 0)
+  world.box(0.65, 0.78, 1.4, 0.6)
+  assert.ok(next().side < 0)
+  const turning = shoulderTurn(0, next().side, 0.05)
+  assert.ok(turning < 0 && turning > -1)
+  assert.ok(shoulderTurn(turning, 0, 0.05) > turning)
+  assert.equal(shoulderTurn(turning, 0, 0), turning)
+  world.box(0.65, -0.78, 1.4, 0.6)
+  assert.ok(next().pace < 0.35)
+})
 test('対向時に横へ一歩よけて戻る。傘を差すと間隔を広げ、壁があれば片側に寄る', () => {
   for (const dt of [0.016, 0.05]) {
     const dry = encounter(false, dt)

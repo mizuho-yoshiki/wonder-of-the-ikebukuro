@@ -1,3 +1,4 @@
+import { extraRoofGLSL } from './shelterRoofs.ts'
 import { arcadeAt, arcadeLength, arcadeYaw, roofHalf } from './arcadeSteps.ts'
 import { booth } from './square.ts'
 import { cos, sin, ox, oz } from './nishiike.ts'
@@ -121,7 +122,7 @@ export function atmosphere(w: World, renderer: T.WebGLRenderer, camera: T.Perspe
    (u> -5.68&&u<41.42&&v<2.2&&v> -41.&&world.y<4.1)||(min(local.x,local.y)>0.&&max(local.x,local.y)<41.5)||
    (r>18.74&&r<25.2&&a>-.251&&a<.515&&world.y<4.51)||
    (world.y<2.7&&min(distance(world.xz,vec2(13.84,4.37)),distance(world.xz,vec2(14.5,-.67)))<1.33)||
-   (world.y<3.25&&abs(world.z+39.2)<.89&&min(min(abs(world.x+5.),abs(world.x+22.)),abs(world.x+37.))<5.);
+   ${extraRoofGLSL};
  vec4 pos=modelViewMatrix*vec4(p,1.);
  fade=dry?0.:strength*.28*smoothstep(.0,.5,p.y)*smoothstep(.35,3.,-pos.z)*(1.-smoothstep(4.,17.,-pos.z));gl_Position=projectionMatrix*pos;}`,
       fragmentShader: `varying float fade;void main(){gl_FragColor=vec4(.72,.84,1.,fade);}`,
