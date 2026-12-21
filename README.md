@@ -2,6 +2,23 @@
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ [写真5の視点](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) ・ [v1.2.8 比較ガイド PDF](docs/guides/v1.2.8.pdf)
+
+![池袋駅西口（中央）からロータリーまでの俯瞰](design/views/1.2.8.jpg)
+
+## 開発資料を探す
+
+| 確認したいこと | 参照先 |
+| --- | --- |
+| バージョンごとの比較写真とテストコース | [ガイドと画像の一覧](docs/README.md) |
+| 制作手順、担当、S〜Dの評価 | [実景制作の手順](design/workflow.md) |
+| 誤差、照合結果、次に調べる場所 | [写真5の9点](design/output/photo5.md) ・ [実景照合マップ HTML](design/output/survey.html) |
+| 地理データ、写真、利用条件 | [地物の座標](design/data.md) ・ [資料台帳](design/sources.md) ・ [西池袋の写真索引](docs/photo-index.csv) |
+| 店舗モデル | [店舗の設計](design/shops.md) |
+| 開発環境、テスト、本番配信 | [開発と検証](#開発と検証) ・ [Vercel連携](docs/deployment.md) |
+
+GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは PDF の2ページ目で赤と青の目印を比較できます。
+
 ## v1.2.8　写真5による再照合
 
 - [西口広場を見渡す](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) で銀色の壁、JRの駅名標、3本の黄色い柱と、植栽付きの屋根3つ、ガラスの昇降機を見比べられます。歩き始めると地上の視点になります。
@@ -132,7 +149,10 @@ Node.js 24 と npm を使います。地理データと資料写真を同梱し�
 - npm run deploy:check でテスト、型検査、本番ビルド、配布ファイルの検査を行います。外部への配信はありません。
 - npm run preview でビルドした dist を配信します。直接ファイルを開くと地図の読み込みが制限されるため HTTP で開きます。
 - ビルド後の npm run test:browser で Chromium による PC とスマホの操作・遷移を検査します。CHROME 環境変数で実行ファイルを指定できます。既定では描画命令を省略します。npm run test:browser -- --render で描画結果も保存できます。OUT で出力先を指定できます。
-- 本番URLは https://wonder-of-the-ikebukuro.vercel.app/ です。現在は本番ドメインを公開し、プレビューにはVercel認証を使用します。初回は npm run vercel:connect -- wonder-of-the-ikebukuro チーム名 production で既存プロジェクトに接続します。端末の接続設定は配布しません。
-- npm version patch、minor、major でバージョンを更新すると、postversion が自動的に npm run deploy を実行します。配信前後にプロジェクト、本番URL、公開設定を確認します。Vercelの公開設定自体は変更しません。
-- 本番を変更せず認証付きで確認する場合は、ビルド後に node tools/vercel.mjs private-preview を実行します。既存の本番があり、プレビューに認証が必要で、チームが本人のみのときに配信できます。
-- npm run deploy は検査済みの静的ファイルを本番配信し、配信完了とファイルの一致を検証します。npm run deploy:verify は照合のみです。同じバージョンで配信を再試行するときは npm run deploy を使います。
+- `npm run survey` で [照合マップ](design/output/survey.html) と [写真5の計算表](design/output/photo5.md) を再生成します。変更時は元データと生成結果を同じコミットで更新します。
+
+## 本番の更新
+
+[本番サイト](https://wonder-of-the-ikebukuro.vercel.app/) は Vercel の既存プロジェクトを使います。Git 連携の設定後は、`main` への push を契機に `npm run deploy:check` を実行し、合格した `dist/` だけを配信します。バージョン番号の更新だけではデプロイしません。
+
+詳しくは [初回連携、動作確認、手動復旧](docs/deployment.md) を参照してください。認証情報、端末固有の接続設定、ビルド結果は追跡しません。
