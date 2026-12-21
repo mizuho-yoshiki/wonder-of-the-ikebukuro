@@ -95,7 +95,7 @@ function straight(a, b, label) {
   )
 }
 
-test('カフェ東の誘導路は公園北側から自転車店までつながり、歩道上ですれ違える', () => {
+test('カフェ東の誘導路は公園北側からエソラまでつながり、歩道上ですれ違える', () => {
   const footway = new Bounds()
   for (const { type, p } of city.roads) if (type.startsWith('歩')) footway.polygon(p)
   assert.ok(tactile.some((line) => line[0] === cafeEast && line[1] === cafeFork))
@@ -118,8 +118,8 @@ test('カフェ東の誘導路は公園北側から自転車店までつなが�
   for (const side of [-0.6, 0.6]) {
     const start = [shopTurn[0] + side, shopTurn[1]],
       end = [34.29 + side, 45.39]
-    straight(start, end, '西池サイクル前')
-    straight(end, start, '西池サイクル前')
+    straight(start, end, 'エソラ前')
+    straight(end, start, 'エソラ前')
   }
 })
 
@@ -267,6 +267,9 @@ test('公園北のバス停と並木の裏を歩けて、腰掛け・案内板�
     [11.89, -67.92],
     [0, -58.15],
     [12.56, -58],
+    [16, -57.93], // 植栽帯
+    [16, -39.8], // 公園側の柵
+    [16, -67.3], // 店側の柵
   ]) {
     assert.equal(street.clear(x, z, 0.08), false, coords([x, z]))
   }

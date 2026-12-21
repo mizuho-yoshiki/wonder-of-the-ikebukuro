@@ -17,15 +17,7 @@ type Edge = {
   ) => void
 }
 type Surface = {
-  wall: (
-    a: Point,
-    b: Point,
-    y: number,
-    top: number,
-    uv?: Region,
-    color?: number,
-    shade?: number,
-  ) => void
+  wall: (a: Point, b: Point, y: number, top: number, uv?: Region, color?: number, shade?: number) => void
   cap: (p: Point[], y: number, color: number) => void
 }
 const tower = '24c06550',
@@ -178,7 +170,8 @@ export function southUpper(
 ) {
   let bottom = base
   for (const { p, top, rows } of tiers) {
-    out.cap(p, top, 0x858485)
+    if (id === corner && bottom === base) out.cap(tiers[1].p, top, 0x2e2e36)
+    else out.cap(p, top, 0x858485)
     for (let i = 0; i < p.length; i++) {
       const a = p[i],
         b = p[(i + 1) % p.length]
@@ -186,7 +179,21 @@ export function southUpper(
       // Toshima album 045: horizontal slots around the dark north return,
       // blue-grey panels over the solid base and a vertical strip of lights.
       const west = id === tower && a[0] === 46.34 && b[0] < 49
-      if (west || (id === corner && (i === 1 || i === 2 || i === 3))) {
+      // The lower projecting tier is a glass canopy. Its three open
+      // edges are built with the shop below; the upper wall sits back.
+      if (id === corner && bottom === base && [1, 2, 3].includes(i)) continue
+      if (id === tower && i === 2 && bottom === base) {
+        out.wall(a, b, bottom, top, undefined, 0x22232d, 0.82)
+        for (let j = 1; j < 28; j++) {
+          const x = (len * j) / 28
+          block(x, bottom, 0.019, top - bottom, 0, 0.022, 0x43434c)
+          if (j % 4 === 0) block(x + 0.06, bottom + 2.19, 0.25, top - bottom - 2.19, 0, 0.046, 0x818e9b)
+        }
+        block(0.08, bottom + 3.57, 7.64, 2.45, 0, 0.036, 0x667d88)
+        for (let i = 1; i <= 6; i++) block(i * 1.114, bottom + 3.57, 0.038, 2.45, 0.036, 0.036, 0x262732)
+        continue
+      }
+      if (west || id === corner) {
         out.wall(a, b, bottom, top, undefined, 0x282935, 0.78)
         if (west && bottom > 10) {
           const columns = 7,
@@ -251,19 +258,17 @@ export function southUpper(
       // PLATEAU shows continuous pale bands along the long southern wall.
       const glazed = id === tower && len > 7
       if (!rows || len < 1.6) {
-        out.wall(a, b, bottom, top, undefined, id === corner ? 0x9b9288 : 0x888b88, 0.64)
+        out.wall(a, b, bottom, top, undefined, 0x888b88, 0.64)
         continue
       }
       const count = Math.ceil(len / (glazed ? 16 : 12))
       const width = len / count
       const uv: Region = glazed
         ? [1536, 512, 512, 128]
-        : id === corner
-          ? [1024, 0, 512, 128]
-          : id === terraces
-            ? [0, 512, 512, 128]
-            : [0, 0, 512, 128]
-      const cols = glazed ? 6 : id === corner ? 4 : 5
+        : id === terraces
+          ? [0, 512, 512, 128]
+          : [0, 0, 512, 128]
+      const cols = glazed ? 6 : 5
       uv[2] *= Math.min(cols, Math.max(1, Math.round(width / (glazed ? 2 : 2.6)))) / cols
       for (let row = 0; row < rows; row++) {
         const y = bottom + ((top - bottom) * row) / rows
@@ -278,7 +283,7 @@ export function southUpper(
             glazed ? [0xffffff, 0xc4dfdf, 0xedeae1][(j + row) % 3] : 0xedecea,
             0.77,
           )
-        if (glazed || len > 7 || (id === corner && len > 3)) {
+        if (glazed || len > 7) {
           block(0, next - 0.144, len, 0.144, 0, glazed ? 0.094 : 0.14, glazed ? 0xdcdacb : 0xa9a7a1)
           if (glazed) block(0, next - 0.43, len, 0.068, 0, 0.053, 0xcdd1ca)
         }
@@ -297,17 +302,7 @@ export function southUpper(
 // part of each service bay clear of the existing condenser and refuse boxes.
 export function southReturn(id: string, i: number, j: number, e: Edge) {
   const { len: w, block } = e
-  if ((id === corner && i === 4) || (id === tower && i === 1)) {
-    // Shared party wall except for the 1.24m step next to the sweet shop.
-    if (id === corner && !j) {
-      block(0, -0.12, 1.24, 3.94, 0, 0.04, 0x706e68)
-      block(0.12, 0.04, 0.11, 3.77, 0.04, 0.09, 0x4a5152)
-      for (const y of [0.31, 1.94, 3.31]) block(0.092, y, 0.16, 0.05, 0.04, 0.11, 0xc7c5b9)
-    }
-    return true
-  }
-  const cycle = id === corner && [2, 3, 6].includes(i)
-  const lane = id === tower && i === 2 && (j === 1 || j === 2)
+  if (id !== terraces) return false
   const folded = id === terraces && i >= 16 && i <= 21
   const film = id === terraces && i === 15 && (j === 2 || j === 3)
   // Steel-and-glass porch facing the park. This face ends just beyond the map.
@@ -324,14 +319,14 @@ export function southReturn(id: string, i: number, j: number, e: Edge) {
     for (const x of [0.19, w - 0.66]) block(x, -0.14, 0.47, 3.43, 0.06, 0.104, 0xd9dcd7)
     return true
   }
-  if (!cycle && !lane && !folded && !film) return false
+  if (!folded && !film) return false
   const charcoal = 0x353b3b,
     trim = 0xc1b9aa
-  block(0, -0.16, w, 3.98, 0, 0.019, cycle ? 0x393944 : lane ? 0x91867e : 0xbdbab1)
+  block(0, -0.16, w, 3.98, 0, 0.019, 0xbdbab1)
   block(0, -0.05, w, 0.28, 0.019, 0.048, charcoal)
   block(0, 0.23, w, 0.04, 0.019, 0.06, trim)
   block(0, 3.27, w, 0.08, 0.019, 0.158, charcoal)
-  block(0, 3.35, w, 0.11, 0.019, 0.245, cycle ? 0x264f50 : 0xb4afa4)
+  block(0, 3.35, w, 0.11, 0.019, 0.245, 0xb4afa4)
   block(0, 3.46, w, 0.043, 0.019, 0.264, trim)
   for (let k = 1; k < Math.round(w); k++)
     block((k * w) / Math.round(w), 0.28, 0.014, 2.98, 0.019, 0.012, 0x665f5a)
@@ -366,12 +361,6 @@ export function southReturn(id: string, i: number, j: number, e: Edge) {
       block(0.12, 0.5, w - 0.24, 0.081, 0.02, 0.148, trim)
       block(w / 2 - 0.03, 0.62, 0.06, 2.11, 0.11, 0.024, trim)
     }
-  } else if (cycle && i === 2) {
-    block(0.22, 1.38, w - 0.44, 1.28, 0.019, 0.054, 0x1f4140)
-    block(0.3, 1.46, w - 0.6, 1.12, 0.073, 0.014, 0xe5ded3, [0, 0, 300, 128])
-    block(0.16, 1.31, w - 0.32, 0.078, 0.02, 0.075, 0x395652)
-    for (let k = 1; k < 4; k++)
-      block(0.22 + ((w - 0.44) * k) / 4, 1.43, 0.04, 1.19, 0.086, 0.012, 0x295051)
   } else {
     pipe(0.14)
     door(w - 1.48)

@@ -34,13 +34,17 @@ export function southShops(w: World, camera: T.Camera) {
     const trim = [0xe5ae53, 0xa97542, 0xf0bd44, 0xd59546, 0xf5b14e][i]
     const traditional = i === 1 || i === 3,
       finish = traditional ? wood : tile
-    box(floor, 0, -0.028, -1.67, width, 0.193, 3.64, finish)
-    box(charcoal, 0, 2.84, -1.52, width, 0.18, 3.46)
-    box(wall, 0, 1.4, -3.36, width, 2.89, 0.148, finish)
-    box(charcoal, 0, 0.151, -3.24, width, 0.167, 0.121)
+    // The west return of 51ffeb23 cuts 20 cm into the cycle shop at the
+    // back wall. Set the room inside the corner, keeping the full fascia.
+    const inset = key === 'cycles' ? 0.218 : 0
+    box(floor, inset / 2, -0.028, -1.67, width - inset, 0.193, 3.64, finish)
+    box(charcoal, inset / 2, 2.84, -1.52, width - inset, 0.18, 3.46)
+    box(wall, inset / 2, 1.4, -3.36, width - inset, 2.89, 0.148, finish)
+    box(charcoal, inset / 2, 0.151, -3.24, width - inset, 0.167, 0.121)
     for (const sign of [-1, 1]) {
-      box(wall, sign * (h - 0.063), 1.406, -1.658, 0.125, 2.878, 3.537, finish)
-      box(charcoal, sign * (h - 0.148), 0.152, -1.63, 0.061, 0.17, 3.352)
+      const side = sign < 0 ? -h + inset : h
+      box(wall, side - sign * 0.063, 1.406, -1.658, 0.125, 2.878, 3.537, finish)
+      box(charcoal, side - sign * 0.148, 0.152, -1.63, 0.061, 0.17, 3.352)
       box(frame, sign * (h - 0.118), 1.468, 0.043, 0.224, 2.949, 0.251, wood)
       // Foot guards sit behind the roller shutter. Brackets meet the
       // projecting canopies above its travel, clear of the moving leaves.

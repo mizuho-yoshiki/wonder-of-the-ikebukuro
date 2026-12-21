@@ -7,6 +7,7 @@ import {
   beds,
   facade,
   west,
+  theatreCrossing,
   stationOffset,
   garage,
   entrance,
@@ -263,33 +264,24 @@ function surface(
   p.restore()
   // Junctions, street edge paint, stop bars, zebra crossings.
   const white = '#d3d3cc'
-  // From the park crossing, the inner lanes have a painted margin along
-  // the low posts and a white divider. End before the warning tiles.
+  // Carry the painted margins and divider through to the bend of the loop.
   for (const z of [-57.49, -54.34, -51.16])
     stroke(
       [
         [-20.31, z - 0.11],
-        [12.54, z + 0.33],
+        [18.14, z + 0.41],
       ],
       0.147,
       white,
     )
-  stroke(
-    [
-      [12.51, -57.14],
-      [12.51, -50.87],
-    ],
-    0.28,
-    white,
-  )
-  // Break the dashed lines at both crossings over the bus loop.
-  const loopCrossings = crossings.slice(2, 4)
+  // The only opening in the loop markings is by the theatre.
+  const [[theatreX]] = theatreCrossing
   for (const [z, step, end, width] of [
     [-49.7, 8, 27, 0.16],
     [-65, 9, 24, 0.14],
   ]) {
     for (let x = -60; x < end; x += step) {
-      if (loopCrossings.some(([[u]]) => x < u + 3.5 && x + 3.8 > u - 3.5)) continue
+      if (x < theatreX + 3.5 && x + 3.8 > theatreX - 3.5) continue
       stroke(
         [
           [x, z],
@@ -313,6 +305,8 @@ function surface(
     [
       [-27.54, -41.54],
       [12.4, -41.1],
+      [16.54, -41.17],
+      [19.38, -41.63],
     ],
     0.15,
     white,

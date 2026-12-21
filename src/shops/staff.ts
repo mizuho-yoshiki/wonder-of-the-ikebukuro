@@ -94,20 +94,7 @@ export function shiftWalk(
   const zLine =
     foot.z < -90 ? -110.6 : foot.z < -62 ? -69.63 : foot.z > 18 ? 25.22 : foot.z > 0 ? 4.62 : -15.55
   const goals: Point[] = south
-    ? key === 'cycles'
-      ? [
-          [38.05, 26.5],
-          [38.05, 57],
-        ]
-      : key === 'film'
-        ? [
-            [54.35, 55.5],
-            [85, 57.3],
-          ]
-        : [
-            [42.8, 53.4],
-            [93, 47.1],
-          ]
+    ? south.pavement
     : north
       ? [
           [36.3, -109],

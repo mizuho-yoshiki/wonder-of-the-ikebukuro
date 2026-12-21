@@ -1,6 +1,6 @@
 import type { Point } from './bounds.ts'
 import { parkCrossing, parkZ } from './pavingPlan.ts'
-import { stationWalk } from './west.ts'
+import { stationCrossing } from './west.ts'
 
 // Metropolitan-dori past the optician, then the shopping side of the
 // subway stairs. Join the original route at the last crossing's centreline.
@@ -17,5 +17,5 @@ export const metroWalk: Point[] = [
   [68.32, -65.5],
   [69.44, -69.62],
   [70.29, -70.42],
-  stationWalk[10],
+  stationCrossing[0],
 ]

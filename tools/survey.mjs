@@ -1,3 +1,4 @@
+import { gameVersion } from './version.mjs'
 import { approachMap } from '../design/approach-map.mjs'
 import { parkLoopMap } from '../design/park-loop.mjs'
 import { parkMap } from '../design/park-map.mjs'
@@ -8,7 +9,7 @@ import { report } from '../design/photo5.mjs'
 const dir = new URL('../design/', import.meta.url)
 const data = mapData()
 const template = readFileSync(new URL('survey.html', dir), 'utf8')
-const { version } = JSON.parse(readFileSync(new URL('../package.json', dir)))
+const version = gameVersion(JSON.parse(readFileSync(new URL('../package.json', dir))).version)
 // Frozen, HUD-free, 3:2 game captures. Never embed reference photography.
 // The photo 5 residuals belong to this pair, independently of the atlas version.
 const frames = ['1.2.7', '1.2.9'].map(

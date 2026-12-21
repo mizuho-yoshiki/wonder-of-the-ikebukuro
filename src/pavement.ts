@@ -140,8 +140,8 @@ export function pavement(w: World) {
       )
     }
   }
-  kerb(-43.32, -40.92, -33.56, -40.74)
-  kerb(-28.84, -40.62, -12.65, -40.28)
+  kerb(-43.32, -40.92, -33.56, -40.7)
+  kerb(-28.84, -40.6, -12.65, -40.28)
   kerb(-12.65, -40.28, 2.11, -40.01)
   kerb(2.11, -40.01, 13.64, -39.99)
   // Round the end of the bus loop, following the mapped road boundary.

@@ -66,8 +66,8 @@ const groups = [
   ],
   ['駅前広場の屋根と花壇', ['plazaseat', 'plazalamp', 'roofback']],
   [
-    '東武アネックスと南側の通り',
-    ['annex', 'annexcorner', 'annexdoor', 'southfork', 'cyclereturn', 'southwall', 'southback'],
+    '東武アネックスとエソラ',
+    ['annex', 'annexcorner', 'annexdoor', 'southfork', 'esola', 'cyclereturn', 'southwall', 'southback'],
   ],
   ['公園の南側と舞台裏', ['peace', 'parkdoors', 'backstage']],
   [
@@ -87,7 +87,7 @@ const groups = [
   ],
   ['西口公園の外周', ['parkfold', 'parkchain', 'ringwalk']],
   ['タクシーと広場', ['taxiline', 'islandflowers']],
-  ['南側の通り', ['cycles', 'taiyaki', 'film', 'tantan', 'capsule']],
+  ['北西の店先と南のカメラ店', ['cycles', 'tantan', 'taiyaki', 'capsule', 'film']],
   ['バスと横断歩道', ['boarding', 'waiting', 'junction']],
   ['北の細道', ['barber', 'parlor', 'bouquet', 'tsukemen', 'guitar']],
   ['雨の散歩', ['awning', 'narrow', 'busroof']],
@@ -373,7 +373,7 @@ export function cartography(city: District) {
           )
         })
         .join('') +
-      '</div><div class="mapkey">地名を押すと移動します。金色の点線は公園から駅へ向かう2つの道です。店沿いの道とバス停経由の道は駅前で合流します。水色は広場の階段とエレベーターを結ぶ地下通路です。</div>'
+      '</div><div class="mapkey">地名を押すと移動します。金色の点線は公園から駅へ向かう2つの道です。劇場側で渡って北のバス停を通る道と、店沿いの道が駅前で合流します。水色は広場の階段とエレベーターを結ぶ地下通路です。</div>'
     )
   }
 }

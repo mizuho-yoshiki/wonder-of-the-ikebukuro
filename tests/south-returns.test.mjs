@@ -33,9 +33,10 @@ test('南側の3棟はPLATEAUの街路線・高さを保ち、上階が順に後
   }
 })
 
-test('側面の造作は店舗5軒に重ならず、歩行者の高さで壁から17cm以内', () => {
-  let bays = 0
-  for (const id of new Set(southSites.map((s) => s.edge[0]))) {
+test('側面の造作はプラザ側の10区画のみで、光映カメラに重ならず歩行者の高さで壁から17cm以内', () => {
+  assert.deepEqual(southSites.find(({ key }) => key === 'film').edge, ['418d6d1d', 93.7, 4])
+  for (const id of ['33ee260d', '24c06550', '418d6d1d']) {
+    let bays = 0
     const { p } = parcels.get(id)
     for (const [i, a] of p.entries()) {
       const b = p[(i + 1) % p.length]
@@ -55,12 +56,10 @@ test('側面の造作は店舗5軒に重ならず、歩行者の高さで壁か�
         })
         if (count) {
           bays++
-          assert.ok(
-            !southSites.some(({ edge }) => edge[0] === id && edge[1] === a[0] && edge[2] === j),
-          )
+          assert.ok(!southSites.some(({ edge }) => edge[0] === id && edge[1] === a[0] && edge[2] === j))
         }
       }
     }
+    assert.equal(bays, id === '418d6d1d' ? 10 : 0, id)
   }
-  assert.equal(bays, 16)
 })

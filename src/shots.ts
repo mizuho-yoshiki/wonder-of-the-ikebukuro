@@ -1,7 +1,7 @@
 import { arcadeAt } from './arcadeSteps.ts'
 import { booth } from './square.ts'
 import { front, gameDoor } from './nishiike.ts'
-import { overlook, exits } from './west.ts'
+import { overlook, exits, theatreTurn, theatreCrossing } from './west.ts'
 import { stationAt, west, gateYaw, entry, tobuCenter } from './west.ts'
 import { hall, bar } from './district.ts'
 import type { Weather } from './atmosphere'
@@ -321,7 +321,16 @@ export const nearby = [
   {
     slug: 'towest',
     icon: 'cross',
-    place: look('', '公園から駅へ', 'WALK TO THE STATION', 'day', 16, -36.88, 16, -69.48, 2.67, 85),
+    place: look(
+      '',
+      '公園から駅へ',
+      'WALK TO THE STATION',
+      'day',
+      ...theatreTurn,
+      ...theatreCrossing[1],
+      2.67,
+      85,
+    ),
   },
   {
     slug: 'skewers',
@@ -1079,12 +1088,12 @@ export const nearby = [
   {
     slug: 'cycles',
     icon: 'store',
-    place: look('', '西池サイクル', 'BICYCLE SHOP', 'day', 34.29, 45.39, 40.08, 45.11, 1.56, 84),
+    place: look('', '西池サイクル', 'BICYCLE SHOP', 'day', -69.59, -75.27, -67.3, -79.48, 1.85, 92),
   },
   {
     slug: 'taiyaki',
     icon: 'wheat',
-    place: look('', '鯛焼き こがね', 'TAIYAKI', 'day', 52.33, 55.79, 51.65, 50.03, 1.56, 84),
+    place: look('', '鯛焼き こがね', 'TAIYAKI', 'day', -45.01, -128.78, -43.36, -123.33, 1.66, 84),
   },
   {
     slug: 'film',
@@ -1094,12 +1103,12 @@ export const nearby = [
   {
     slug: 'tantan',
     icon: 'soup',
-    place: look('', '担々麺 紅蓮', 'DANDAN NOODLES', 'night', 74.84, 53.13, 74.16, 47.37, 1.56, 84),
+    place: look('', '担々麺 紅蓮', 'DANDAN NOODLES', 'night', -62.12, -71.78, -60.06, -75.56, 1.85, 96),
   },
   {
     slug: 'capsule',
     icon: 'store',
-    place: look('', 'カプセル横丁', 'CAPSULE TOYS', 'dusk', 82.34, 52.24, 81.66, 46.48, 1.56, 84),
+    place: look('', 'カプセル横丁', 'CAPSULE TOYS', 'dusk', -58.96, -124.57, -57.31, -119.11, 1.66, 84),
   },
   {
     slug: 'islandflowers',
@@ -1378,12 +1387,23 @@ export const nearby = [
   {
     slug: 'cyclereturn',
     icon: 'lane',
-    place: look('', '自転車店を曲がる', 'CYCLE CORNER', 'day', 34.29, 54, 44.8, 49.6, 2.818, 85),
+    place: look('', 'エソラのガラス庇', 'ESOLA CORNER', 'day', 34.29, 54, 44.8, 49.6, 2.818, 85),
   },
   {
     slug: 'southwall',
     icon: 'lane',
-    place: look('', '裏通りの建具', 'SERVICE DOORS', 'day', 54.9, 55.1, 63.6, 48.7, 2.426, 85),
+    place: look(
+      '',
+      'エソラ南面のショーウィンドウ',
+      'ESOLA WINDOWS',
+      'day',
+      54.9,
+      55.1,
+      63.6,
+      48.7,
+      2.426,
+      85,
+    ),
   },
   {
     slug: 'southback',
@@ -1552,18 +1572,12 @@ export const nearby = [
   {
     slug: 'northway',
     icon: 'lane',
-    place: look(
-      '',
-      '劇場へ続くバス通り',
-      'ALONG THE MEDIAN',
-      'day',
-      16,
-      -53.18,
-      -12,
-      -53.29,
-      4.57,
-      93,
-    ),
+    place: look('', '劇場へ続くバス通り', 'ALONG THE MEDIAN', 'day', 22.5, -40.3, 7, -58.4, 3.21, 93),
+  },
+  {
+    slug: 'esola',
+    icon: 'lane',
+    place: look('', 'エソラと池袋駅3番出入口', 'ESOLA', 'day', 33.98, 46.96, 43.6, 44.95, 2.94, 98),
   },
 ]
 export const spots = [...shots, ...nearby.map((s) => s.place)]

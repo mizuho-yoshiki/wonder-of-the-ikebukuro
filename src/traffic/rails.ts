@@ -29,9 +29,8 @@ export const runs: Run[] = [
   [[69.07, -117.63], [66.5, -111.2], 'pipe'],
   // Keep the whole 3.8 m crossing clear, not just the centre line.
   [[72.14, -68.8], [74.75, -65.71], 'frame'],
-  // PLATEAU traf_0d21eed2, 0.35 m inside the splayed corner. Leave a
-  // full-width opening at the crossing opposite the arcade.
-  [[19.45, -67.27], [22.11, -67.23], 'pipe'],
+  // Continue from the east end of the shelter to the splayed corner.
+  [[13.52, -67.33], [22.11, -67.23], 'pipe'],
   [[22.11, -67.23], [28.53, -67.49], 'pipe'],
   [[28.53, -67.49], [32.51, -67.76], 'pipe'],
   [[32.51, -67.76], [37.27, -73.22], 'pipe'],
@@ -74,7 +73,8 @@ export const runs: Run[] = [
   [[-50.46, -40.79], [-43.32, -40.65], 'pipe'],
   [[-28.37, -40.28], [-25.81, -40.27], 'frame'],
   [[-17.1, -40.24], [-12.65, -40.18], 'frame'],
-  [[2.1, -39.74], [12.83, -39.73], 'frame'],
+  [[2.1, -39.74], [16.54, -39.8], 'frame'],
+  [[16.54, -39.8], [19.26, -40.13], 'frame'],
   [[-27.79, -67.81], [-16.59, -67.63], 'chain'],
   [[-13.12, -67.58], [4.65, -67.38], 'frame'],
   [[6.12, -67.37], [8.06, -67.35], 'chain'],

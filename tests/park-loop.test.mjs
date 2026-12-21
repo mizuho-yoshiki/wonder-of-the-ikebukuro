@@ -43,7 +43,7 @@ test('公園一周の点検路は噴水・舞台棟・カフェを囲み、車�
 
 test('南東入口の点字は横断帯の手前で直角に曲がり、カフェ側の分岐へ続く', () => {
   const route = tactile[0]
-  const [junction] = tactile[3]
+  const [junction] = tactile[2]
   const turn = route.indexOf(junction) + 1
   assert.ok(turn > 0)
   const [x, z] = route[turn]
@@ -55,12 +55,12 @@ test('南東入口の点字は横断帯の手前で直角に曲がり、カフ�
 
   // The turn is inside the width of the unsignalled southern zebra. The
   // separate east branch follows the centreline of the signalised one.
-  const bar = crosswalks(city.roads, crossings).find((m) => m.i === 8)
+  const bar = crosswalks(city.roads, crossings).find((m) => m.i === crossings.length + 1)
   const lateral = (x - bar.x) * Math.sin(bar.angle) - (z - bar.z) * Math.cos(bar.angle)
   assert.ok(Math.abs(lateral) + 0.32 < bar.depth / 2)
   assert.ok(bar.z > z && bar.z - z < 2)
   const east = signal(1)
-  for (const [p, q] of tactile[3])
+  for (const [p, q] of tactile[2])
     assert.ok(Math.abs((p - east.x) * east.dz - (q - east.z) * east.dx) < 0.02)
 })
 

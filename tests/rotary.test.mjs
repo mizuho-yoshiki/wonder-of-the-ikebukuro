@@ -18,7 +18,7 @@ test('タクシーが分離帯を回る間も、車体が横断歩道や駐車�
     garage.half * 2 + 0.58,
     gateYaw,
   )
-  const [[x, z], [u, d]] = crossings[6]
+  const [[x, z], [u, d]] = crossings[5]
   reserved.box((x + u) / 2, (z + d) / 2, Math.hypot(u - x, d - z), 3.8, Math.atan2(z - d, u - x))
   const cab = network().cars.find((v) => v.rankIndex === 0)
   assert.ok(cab)
@@ -63,7 +63,7 @@ test('駅前信号の歩道から駐車場、専用帯、分離帯と横断歩�
   const entry = bearing(west(22.91, 34.83))
   const sign = bearing(west(27.77, 34.21))
   assert.ok(-halfFov < gate && gate < taxi && taxi < entry && entry < sign && sign < halfFov)
-  const [a, b] = crossings[6]
+  const [a, b] = crossings[5]
   const crossing = a.map((t, i) => t + (b[i] - t) * 0.2)
   assert.ok(Math.abs(bearing(crossing)) < halfFov)
   assert.ok(Math.hypot(place.x - a[0], place.z - a[1]) > 2)

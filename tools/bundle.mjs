@@ -1,7 +1,8 @@
+import { gameVersion } from './version.mjs'
 import { join } from 'node:path'
 import { readFile, readdir, copyFile, mkdir, writeFile } from 'node:fs/promises'
 export async function stageGame(root, staging) {
-  const { version } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
+  const version = gameVersion(JSON.parse(await readFile(join(root, 'package.json'), 'utf8')).version)
   const output = join(staging, '.vercel', 'output'),
     site = join(output, 'static')
   await mkdir(join(site, 'assets'), { recursive: true })

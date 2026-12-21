@@ -1,7 +1,7 @@
 // Field checks use the same game coordinates as the walking tests. Keep
 // landmarks here independent of the props to catch accidental shifts.
 import { metroWalk } from '../src/metroWalk.ts'
-import { stationWalk } from '../src/west.ts'
+import { plazaWalk, stationCrossing, stationWalk } from '../src/west.ts'
 import { placeLink } from '../src/placeLink.ts'
 
 export const walks = [
@@ -18,7 +18,7 @@ export const walks = [
       [-12.55, -69.81],
       [-20.26, -69.91],
     ],
-    inspect: '横断後の分岐、案内図と腰掛け、焼鳥店の暖簾、木の根元、鉄骨の看板。',
+    inspect: 'ハウスメイトの看板前を通る柵と点字、案内図と腰掛け、焼鳥店の暖簾、木の根元。',
   },
   {
     title: '北の店先から折れて駅へ',
@@ -80,7 +80,7 @@ export const walks = [
     inspect: '横断口から角柱の内側へ。銀の円塔側で路面に押し出されないか',
   },
   {
-    title: 'カフェ前から通りを渡って自転車店へ',
+    title: 'カフェ前から通りを渡ってエソラへ',
     spot: 'southfork',
     path: [
       [23.66, 24.06],
@@ -147,14 +147,14 @@ export const walks = [
     inspect: '劇場側から見たポールの間隔と曲がり、ベンチの端',
   },
   {
-    title: '駅側の点字分岐からリングへ',
+    title: '公園北の点字沿いからリングへ',
     spot: 'ringwalk',
     path: [
       [16, -34.35],
       [16, -26],
       [12, -17],
     ],
-    inspect: '駅から正面に抜ける動線と黄色いスタンドの切れ目',
+    inspect: '歩道から広場へ抜ける動線と黄色いスタンドの切れ目',
   },
   {
     title: '案内板から噴水へ',
@@ -164,25 +164,25 @@ export const walks = [
       [21.71, -29.63],
       [9.48, -13.77],
     ],
-    inspect: '案内板の足元、余分なポール、点字分岐からの抜け',
+    inspect: '案内板の足元、余分なポール、歩道から広場への抜け',
   },
   {
     title: 'メトロポリタン通りから西口中央へ',
     spot: 'metroroute',
-    path: [...metroWalk, ...stationWalk.slice(11)],
+    path: [...metroWalk, stationCrossing[1], ...plazaWalk],
     inspect: '店前のプランター、眼鏡店角の点字分岐、階段の裏、横断先の広場',
   },
   {
     title: '公園から西口中央へ',
     spot: 'station',
     path: stationWalk,
-    inspect: '横断先の点字の接続、歩道の縁、柱と駅の入口',
+    inspect: '劇場寄りの横断歩道から北のバス停へ。店前の点字、歩道の縁、駅の柱と入口',
   },
   {
-    title: '南側の通り',
-    spot: 'cycles',
+    title: 'エソラのガラス庇と南面',
+    spot: 'esola',
     path: [
-      [34.29, 45.39],
+      [33.98, 46.96],
       [34.29, 54],
       [52.33, 55.79],
       [66.99, 54.39],

@@ -22,6 +22,7 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
+| [v1.2.21.1](../design/reviews/v1.2.21.1.md) | エソラ池袋の店先、北の横断歩道撤去、創作4店の移設 | [店先](https://wonder-of-the-ikebukuro.vercel.app/?spot=esola&sky=day) ・ [バス通り](https://wonder-of-the-ikebukuro.vercel.app/?spot=northrow&sky=day) ・ [2経路の図](../design/output/approach.svg) |
 | [v1.2.21](../design/reviews/v1.2.21.md) | 沿道4棟、赤い鉄骨と縦看板、焼鳥店、バス停と横断口 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=northrow&sky=day) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=northrow&sky=rain) |
 | [v1.2.20](../design/reviews/v1.2.20.md) | 二灯と鐘、石鳥の花壇、2方向の横断、エソラとプラザ側の格子屋根 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=rain) |
 | [v1.2.19](guides/v1.2.19.pdf) | 東武アネックスの昼と雨夜、駅前と南の通りの新旧比較、スマホの縦画面 | [ガラスの角](../design/views/1.2.19.jpg) ・ [独立レビュー](../design/reviews/v1.2.19.md) |

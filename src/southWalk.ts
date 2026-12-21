@@ -8,8 +8,8 @@ export const cafeFork: Point = [36.24, 26.35]
 export const shopTurn: Point = [35.25, 41.92]
 export const shopDoor: Point = [38.1, 41.78]
 
-// Turn within the public pavement, facing the fictional cycle shop's
-// doorway on bldg_33ee260d. Keep the line away from the shop display.
+// Turn within the public pavement, towards the north end of exit 3.
+// Its approach continues under the Esola canopy.
 export const southWalk: Point[] = [
   [40, -25],
   [40, -10.3],

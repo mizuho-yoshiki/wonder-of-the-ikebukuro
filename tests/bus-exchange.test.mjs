@@ -50,7 +50,7 @@ for (const mobile of [false, true]) {
   })
   test(tag + ' 自販機の角で両側から集まり、青で順に発進し、次の列でも交錯しない', () => {
     const city = network(mobile),
-      people = city.walkers.filter((w) => w.g.i === 4)
+      people = city.walkers.filter((w) => w.g.i === 3)
     assert.equal(people.length, mobile ? 6 : 8)
     let total = 0,
       allWaiting = false,

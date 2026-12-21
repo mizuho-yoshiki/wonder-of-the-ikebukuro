@@ -1,5 +1,6 @@
 import { northRow, northTop } from './shops/northRow.ts'
 import { annex, annexId } from './shops/annex.ts'
+import { esola } from './shops/esola.ts'
 import { southTiers, southUpper, southReturn } from './shops/southReturns.ts'
 import { arcadeStairs } from './arcadeStairs.ts'
 import { westCanopy, westCorner } from './westCorner.ts'
@@ -527,7 +528,7 @@ function building(
   if (h < 3.6 && near && p.every(([, z]) => z < -30)) return shelter(world, out, p, h, id)
   const games = id === nishiike
   if (id === annexId) return annex(world, out, p, h)
-  world.polygon(games ? shopFootprint(p) : p)
+  if (id !== '33ee260d') world.polygon(games ? shopFootprint(p) : p)
   const seed = parseInt(id, 16) || 1
   if (games) firstNishiike(world)
   if (id === glassesCorner) stats.models++
@@ -540,6 +541,9 @@ function building(
   const tiers = base ? southTiers(id, p, h) : undefined
   if (tiers) southUpper(id, tiers, base, out, (a, b) => edge(out, a, b))
   else out.cap(p, h, 0x77797e)
+  // Both PLATEAU volumes share one frontage. No random ground-floor
+  // tenants, condensers or upper hoardings on the real shop windows.
+  if (tiers && esola(world, id, p, base, out)) return
   const floorHeight = (h - base) / Math.max(1, floors - 1)
   const upper = floors - (base ? 1 : 0)
   // Only one public address per building. Reserve *all* returns of a modelled

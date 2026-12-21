@@ -73,13 +73,13 @@ export function install(w: World, g: Gate) {
   const ends = [0, 1].map((i) => {
     const a = i ? Math.PI : 0,
       [x, z] = signalPost(g, i),
-      steel = [0, 4, 5].includes(g.i) ? 0x58433a : 0x626a71
+      steel = [0, 3, 4].includes(g.i) ? 0x58433a : 0x626a71
     w.disc(x, z, 0.119)
     const b = new Batch(0, w.mobile)
     const beam = Math.min(g.length * 0.34, 4.18)
     b.pot(steel, 0, 2.645, 0, 0.094, 5.29, 1, metal)
     b.pot(back, 0, 0.268, 0, 0.132, 0.536)
-    if (g.i === 4 || g.i === 5) {
+    if (g.i === 3 || g.i === 4) {
       for (const y of [0.52, 1.39, 1.65, 2.48, 3.09, 3.95, 5.078])
         b.pot(0x99958e, 0, y, 0, 0.107, 0.035, 1, metal)
       b.rod(steel, [0, 3.81, 0], [beam * 0.59, 5.05, 0], 0.033, metal)

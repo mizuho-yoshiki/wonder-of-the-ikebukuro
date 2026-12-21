@@ -72,7 +72,7 @@ test('中央と手すり沿いを往復でき、踊り場の奥と両側の腰�
 test('通勤客は朝夕ともに階段の外を歩いて信号を渡る', () => {
   for (const time of [preset.morning, preset.dusk]) {
     const traffic = network(false)
-    const commuters = traffic.walkers.filter((a) => a.g.i === 5)
+    const commuters = traffic.walkers.filter((a) => a.g.i === 4)
     assert.equal(commuters.length, 2)
     for (let j = 0; j < 1100; j++) {
       traffic.step(0.06, 0, 0, false, time)

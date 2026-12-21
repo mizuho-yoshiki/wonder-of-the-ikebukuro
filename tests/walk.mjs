@@ -3,6 +3,8 @@ import { booth } from '../src/square.ts'
 import {
   stationPath,
   stationWalk,
+  stationCrossing,
+  plazaWalk,
   localEntry,
   atStation,
   stationAt,
@@ -499,7 +501,9 @@ async function check(mobile) {
           stationAt(booth.u, 9.96),
           stationAt(booth.u, 13),
           west(33.97, 13),
-          ...stationWalk.slice(11, 14).reverse(),
+          plazaWalk[1],
+          plazaWalk[0],
+          stationCrossing[1],
         ],
         [stationAt(19.65, 13), west(18.13, 16.65), west(18.13, 23.05), west(27.9, 23.22)],
         [west(0.41, 20.4), west(0.41, 23.35), west(-9.1, 23.35)],
@@ -657,6 +661,7 @@ async function check(mobile) {
     'northwalk',
     'northbend',
     'northway',
+    'esola',
   ]) {
     await step(2)
     assert.equal(new URL(page.url()).searchParams.get('spot'), label)

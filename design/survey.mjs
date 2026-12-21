@@ -54,6 +54,10 @@ export const sources = {
     '豊島区｜西池袋045・エソラ池袋',
     'https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090045',
   ],
+  plantec: ['PLANTEC｜エソラ池袋', 'https://plantec.co.jp/project/esolaikebukuro/'],
+  soy: ['豆乳専科｜Esola池袋店', 'https://tounyu-senka.jp/esola-ikebukuro/'],
+  entrance: ['池袋駅3番出入口と店頭', 'https://taiwan-life852.com/ikebukuro-tonyusenka/'],
+  salon: ['エステプロ・ラボ｜池袋', 'https://innerbeautysalon.jp/locations/ikebukuro/'],
   esola: [
     'Esola 池袋｜1階フロアガイド',
     'https://www.metropro-sc.jp/esola-ikebukuro/shop/floor.jsp?fid=1f',
@@ -307,7 +311,7 @@ add(
   '大通りの横断歩道',
   'B',
   'zebra',
-  crossings[6].map((p) => localWest(...p)),
+  crossings[5].map((p) => localWest(...p)),
   'photo plate car',
   '広場の角と駐車場入口の位置関係。',
   '白線の本数・停止線までの距離を確認。',
@@ -522,7 +526,7 @@ add(
   '自販機の角・横断口',
   'C',
   'junction',
-  crossings[4].map(toLocal),
+  crossings[3].map(toLocal),
   'plate gameCorner',
   'PLATEAUの車道の輪郭に合わせ、柵、点字の終端、白線と待機位置を調整。',
   '白線の本数と塗装位置、柵の終端、点字の実際の分岐は要現地確認。',
@@ -696,7 +700,7 @@ add(
   'B',
   'northway',
   [
-    [12.59, -57.98],
+    [17.59, -57.91],
     [-20.41, -58.42],
   ].map(toLocal),
   'plate northView',
@@ -761,24 +765,24 @@ add(
 )
 add(
   'south-return',
-  '南東街区の低い角と隣棟',
+  'エソラ池袋の庇と池袋駅3番出入口',
   'B',
-  'cyclereturn',
+  'esola',
   parcel('33ee260d'),
-  'plate annexPast esola',
-  '東側の大きな棟の手前に低い角。南西の張り出しと上端を二段に分けた。',
-  'エソラ西隣。公式1階図で独立棟の用途は確認できず、自転車店は創作。',
+  'plate annexPast esola soy entrance',
+  'ガラス庇と白い館名、豆乳専科と鮮芋仙、手前に3番出入口。',
+  '庇下の有効幅と仕上げは推定。地下通路は未接続。',
   '33ee260d',
 )
 add(
   'south-east',
-  '南側の通りに面する高層棟',
+  'エソラ池袋の南面と高層部',
   'B',
   'southwall',
   parcel('24c06550'),
-  'plate esola annexPast',
+  'plate esola annexPast salon plantec',
   '写真045のエソラの黒い下層、白い館名、薄青のパネルと北端の水平帯。',
-  '商業施設の敷地境界は保留。沿道の店舗は創作。',
+  '1階図からサロンと服飾の順を推定。街路側から見える範囲と什器の位置は要確認。',
   '24c06550',
 )
 add(
@@ -873,7 +877,7 @@ for (const [part, title, sites, tenants] of [
   ],
   [
     'south',
-    '南側の通り・',
+    '北西の店先・',
     southSites,
     ['西池サイクル', '鯛焼き こがね', '光映カメラ', '担々麺 紅蓮', 'カプセル横丁'],
   ],
@@ -893,7 +897,7 @@ for (const [part, title, sites, tenants] of [
     const edge = [bay, bay + 1].map((k) => toLocal(a.map((v, t) => v + ((b[t] - v) * k) / n)))
     add(
       part + '-' + key,
-      title + tenants[i],
+      (key === 'film' ? '南側の通り・' : title) + tenants[i],
       'C',
       key,
       edge,
@@ -956,7 +960,7 @@ add(
   '駅前交差点と街灯の基壇',
   'B',
   'arcadereturn',
-  crossings[5].map(toLocal),
+  crossings[4].map(toLocal),
   'plate hotel photo gsi',
   '横断先の赤茶の街灯台、警告板、ガードパイプと柱の関係。',
   '基壇の寸法、標識の本文、横断帯端の位置を広場側の側面から再確認。',

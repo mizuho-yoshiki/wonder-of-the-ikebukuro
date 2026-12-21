@@ -3,7 +3,7 @@ import { berth, dwellSeconds } from './busExchange.ts'
 import { taxiLine, stopTime } from './taxiLine.ts'
 import { cornerWalker } from './cornerQueue.ts'
 import { parkCrossing } from '../pavingPlan.ts'
-import { west, rank, stationWalk } from '../west.ts'
+import { west, rank, cornerCrossing, stationCrossing, theatreCrossing } from '../west.ts'
 import { CatmullRomCurve3, Vector3 } from 'three'
 import type { Point } from '../bounds.ts'
 
@@ -13,16 +13,9 @@ export const crossings: [Point, Point][] = [
     [26.6, 24.6],
     [36.8, 26.45],
   ],
-  [
-    [16, -39],
-    [16, -68.25],
-  ],
-  [
-    [-31.2, -39],
-    [-31.2, -68.25],
-  ],
-  [stationWalk[6], stationWalk[7]],
-  [stationWalk[10], stationWalk[11]],
+  theatreCrossing,
+  cornerCrossing,
+  stationCrossing,
   [west(25.6, 49.24), west(37.07, 30.97)],
 ]
 export function signal(i: number) {
@@ -39,7 +32,7 @@ export function signal(i: number) {
     length,
     walkDuration: length / 1.48 + 2.4,
     stage: 0,
-    elapsed: [8, 0, 5, 10, 4, 10, 5][i],
+    elapsed: [8, 0, 10, 4, 10, 5][i],
     get lamp() {
       return Math.min(2, this.stage)
     },
@@ -73,9 +66,9 @@ export function signalPost(g: Signal, end: number): Point {
   const h = end ? 2.6 : -2.6
   let s = end * g.length
   if (g.i === 1) s = end ? 7.7 : 1.05
-  if (g.i === 4) s -= end ? 0.85 : 0.78
-  if (g.i === 5) s += end ? 1.08 : -0.86
-  if (g.i === 6 && end) return west(41.04, 29.27)
+  if (g.i === 3) s -= end ? 0.85 : 0.78
+  if (g.i === 4) s += end ? 1.08 : -0.86
+  if (g.i === 5 && end) return west(41.04, 29.27)
   return [g.x + s * g.dx - h * g.dz, g.z + s * g.dz + h * g.dx]
 }
 export type Kind = 'car' | 'cab' | 'bus' | 'bike'
@@ -196,8 +189,8 @@ function vehicle(track: ReturnType<typeof lane>, kind: Kind, part: number) {
   return c
 }
 function pedestrian(g: Signal, i: number) {
-  if (g.i === 5) return stationCommuter(g, i)
-  if (g.i === 4) return cornerWalker(g, i)
+  if (g.i === 4) return stationCommuter(g, i)
+  if (g.i === 3) return cornerWalker(g, i)
   // Use the full width of the park crossing for passing with umbrellas.
   const offset = (g.i === 0 ? [-0.59, 0.59, 1.77, -1.77] : [-0.62, 0.56, 1.43, -1.38])[i]
   const dir = i % 2 ? -1 : 1
@@ -205,7 +198,7 @@ function pedestrian(g: Signal, i: number) {
   // Continue along the pavement after crossing. Stay behind the ends of
   // the zebra and pass behind the signal mast before turning along the kerb.
   const side = Math.sign(offset),
-    run = g.i >= 4 ? 1.36 : i < 2 ? 3.53 : 5.18,
+    run = g.i === 5 ? 1.36 : i < 2 ? 3.53 : 5.18,
     depth = g.i === 0 ? 0.86 : i < 2 ? 0.78 : 1.11
   let away = 0,
     along = 0,
@@ -269,7 +262,7 @@ function pedestrian(g: Signal, i: number) {
             ? 3.4 - Math.abs(offset)
             : g.i === 1 && this.dir > 0 && side > 0
               ? Math.min(run, 3.58 - Math.abs(offset))
-              : g.i === 6 && this.dir < 0
+              : g.i === 5 && this.dir < 0
                 ? 0.9
                 : run
         if (leg !== 3) this.stride += d * 4.12
@@ -300,8 +293,8 @@ function pedestrian(g: Signal, i: number) {
 }
 export function network(mobile = false) {
   const signals = crossings.map((_, i) => signal(i)),
-    north = signals.slice(2, 4),
-    east = signals.filter((g) => g.i < 2 || g.i === 4 || g.i === 6)
+    north = [signals[2]],
+    east = [signals[0], signals[1], signals[3], signals[5]]
   const outer = lane(loop(0), true, north),
     inner = lane(loop(3.65), true, north)
   const cars = [
@@ -375,7 +368,7 @@ export function network(mobile = false) {
   restartTaxi()
   const walkers = signals.flatMap((g) =>
     Array.from(
-      { length: g.i === 4 ? (mobile ? 6 : 8) : mobile ? 2 : g.i < 2 ? 4 : g.i >= 4 ? 2 : 3 },
+      { length: g.i === 3 ? (mobile ? 6 : 8) : mobile ? 2 : g.i < 2 ? 4 : g.i === 2 ? 3 : 2 },
       (_, i) => pedestrian(g, i),
     ),
   )

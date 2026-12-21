@@ -8,7 +8,6 @@ import { tactile } from '../src/tactile.ts'
 import { audiencePaths } from '../src/audiencePaths.ts'
 import { runs } from '../src/traffic/rails.ts'
 import { spotKey, spots } from '../src/shots.ts'
-import { stationWalk } from '../src/west.ts'
 
 const w = new Bounds()
 cornerBounds(w)
@@ -28,14 +27,14 @@ test('案内板・車道柵は残し、点字脇の旧ポール位置から通�
     for (let i = 1; i < line.length; i++) open(line[i - 1], line[i], 0.55)
 })
 
-test('広場境界のスタンドの間を抜けて、駅・案内板から噴水側へ歩ける', () => {
+test('広場境界のスタンドの間を抜けて、北の歩道・案内板から噴水側へ歩ける', () => {
   assert.equal(parkPosts.length, 57)
   assert.equal(parkStands.length, 9)
   for (const p of parkPosts) assert.ok(!w.clear(...p, 0.02))
   for (const { x, z, width, yaw } of parkStands)
     for (const t of [-0.48, 0, 0.48])
       assert.ok(!w.clear(x + width * t * Math.cos(yaw), z - width * t * Math.sin(yaw), 0.02))
-  open(stationWalk[0], [16, -26], 0.65)
+  open([16, -34.35], [16, -26], 0.65)
   open([29.33, -40.44], [0, 0], 0.39)
   open(parkWalk.stops[boardStop], parkWalk.stops[7], 0.48)
   open(parkWalk.stops[7], parkWalk.stops[8], 0.48)

@@ -187,10 +187,9 @@ export function streetClock(w: World) {
   }
   // West elevation above the lower adjoining roof (PLATEAU 24c06550).
   // Letter heights and spacings inferred from Toshima photograph 045.
-  for (const [y, width] of [
-    [11.42, 5.22],
-    [39.03, 4.72],
-  ]) {
+  {
+    const y = 39.03,
+      width = 4.72
     rail.box(0x232733, 45.56, y, 44.95, 0.37, width * 0.49, width, metal, -0.099)
     rail.sign([0, 0, 928, 430], 45.36, y, 44.97, width, width * 0.46, -Math.PI * 0.5 - 0.099)
     for (const side of [-1, 1])

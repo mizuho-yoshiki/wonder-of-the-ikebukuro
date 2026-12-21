@@ -7,7 +7,7 @@ import { preset } from '../src/timetable.ts'
 import { arcade, facade, gateYaw, inPorch, stationAt, stationHeight, west } from '../src/west.ts'
 import { network } from '../src/traffic/network.ts'
 
-const commuters = (n) => n.walkers.filter((a) => a.g.i === 5)
+const commuters = (n) => n.walkers.filter((a) => a.g.i === 4)
 const roads = new Bounds(),
   paving = new Bounds(),
   fixed = new Bounds()

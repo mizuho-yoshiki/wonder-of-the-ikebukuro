@@ -10,7 +10,19 @@ import { booth } from './square.ts'
 import { metroWalk } from './metroWalk.ts'
 import { parkCrossing } from './pavingPlan.ts'
 import { cafeWest, cafeEast, cafeFork, shopDoor, shopTurn, southWalk } from './southWalk.ts'
-import { exits, stationWalk, west, stationAt, entry } from './west.ts'
+import {
+  arcadeBend,
+  cornerCrossing,
+  entry,
+  exits,
+  northWalk,
+  plazaWalk,
+  stationAt,
+  stationCrossing,
+  theatreCrossing,
+  theatreTurn,
+  west,
+} from './west.ts'
 import type { Point } from './bounds'
 
 // Sidewalk centre lines shared by the diffuse map, relief and route checks.
@@ -27,7 +39,7 @@ const lastFork = metroWalk.at(-3)!
 const annexBend: Point = [22.05, 41.37]
 export const tactile: Point[][] = [
   [
-    [-31, -34.35],
+    theatreTurn,
     [16, -34.35],
     [22, -36],
     junction,
@@ -47,15 +59,11 @@ export const tactile: Point[][] = [
     [-6, 29.58],
     [-31, 29.85],
   ],
-  [
-    [16, -34.35],
-    [16, -39.31],
-  ],
   [junction, parkCrossing[0]],
   [cafeJunction, cafeWest],
-  [...stationWalk.slice(2, 6), machineTurn, stationWalk[6]],
-  [stationWalk[7], arcadeTurn, stationWalk[8], lastFork, metroWalk.at(-2)!],
-  [plazaLanding, ...stationWalk.slice(12)],
+  [...northWalk, machineTurn, cornerCrossing[0]],
+  [cornerCrossing[1], arcadeTurn, arcadeBend, lastFork, metroWalk.at(-2)!],
+  [plazaLanding, ...plazaWalk],
   // The pale line crosses in front of all three beds. Keep the central
   // approach straight and branch at the rotary, outside the lift entrance.
   [
@@ -72,14 +80,8 @@ export const tactile: Point[][] = [
   [entry(3.1, -4.8), entry(4.68, -4.8)],
   [parkCrossing[1], metroWalk[3]],
   [cafeEast, cafeFork],
-  [
-    [-31, -34.35],
-    [-31.2, -39.79],
-  ],
-  [
-    [-31.2, -68.25],
-    [-31.2, -70.5],
-  ],
+  [theatreTurn, [theatreCrossing[0][0], -39.79]],
+  [theatreCrossing[1], northWalk[0]],
   [
     [60.6, -101.58],
     [59, -103.94],
@@ -88,42 +90,38 @@ export const tactile: Point[][] = [
   [[23.12, 36.94], [22.67, 39.9], annexBend, glassDoor, [16.36, 55.15], [15.41, 54.57]],
   [dialLanding, dialFork, laneLanding],
   [shopTurn, dialFork],
-  // Continue west behind the stop poles, along the building side.
-  [stationWalk[3], [-6, -69.72], [-20.26, -69.91], [-31.2, -70.5]],
   [plazaEnd, [32.25, 63.05], [29.8, 63.45]],
   // Shop-side T junction and the return on the south side of the stairs.
   // Both walks share the last fork and the strip to the station crossing.
   [...southWalk].reverse().concat(metroWalk.slice(3, -2)),
 ]
 export const warning: Point[] = [
-  ...tactile.slice(1, 4).flat(),
   annexBend,
   glassDoor,
   south,
   shopTurn,
-  stationWalk[3],
-  stationWalk[4],
+  northWalk.at(-2)!,
   machineTurn,
   arcadeTurn,
-  stationWalk[8],
-  stationWalk[12],
+  arcadeBend,
+  plazaWalk[0],
   metroWalk[9],
   metroWalk[10],
   west(33.97, 13),
   stationAt(booth.u, 13),
   stationAt(5.84, exits[1][1]),
-  ...tactile.slice(4).flatMap((line) => [line[0], line.at(-1)!]),
+  ...tactile.slice(1).flatMap((line) => [line[0], line.at(-1)!]),
 ].filter((p, i, all) => all.findIndex((q) => p[0] === q[0] && p[1] === q[1]) === i)
 
-// The spotted plates at the three crossings face the opposite landing.
+// The spotted plates at the crossings face the opposite landing.
 // Intermediate plates at the forks follow the incoming guide strip.
 const machineYaw = Math.atan2(
-  stationWalk[6][1] - stationWalk[7][1],
-  stationWalk[7][0] - stationWalk[6][0],
+  cornerCrossing[0][1] - cornerCrossing[1][1],
+  cornerCrossing[1][0] - cornerCrossing[0][0],
 )
 const stationYaw = Math.atan2(
-  stationWalk[10][1] - stationWalk[11][1],
-  stationWalk[11][0] - stationWalk[10][0],
+  stationCrossing[0][1] - stationCrossing[1][1],
+  stationCrossing[1][0] - stationCrossing[0][0],
 )
 export function landingYaw(p: Point) {
   for (const [a, b] of clockCrossings)
@@ -132,15 +130,15 @@ export function landingYaw(p: Point) {
     return Math.atan2(cafeWest[1] - cafeEast[1], cafeEast[0] - cafeWest[0])
   if (p === shopTurn || p === shopDoor)
     return Math.atan2(shopTurn[1] - shopDoor[1], shopDoor[0] - shopTurn[0])
-  if ([machineTurn, stationWalk[6], stationWalk[7], arcadeTurn].includes(p)) return machineYaw
+  if ([machineTurn, ...cornerCrossing, arcadeTurn].includes(p)) return machineYaw
   if ([lastFork, metroWalk.at(-2), plazaLanding].includes(p)) return stationYaw
 }
 
-// PLATEAU traf_c4376: only 0.49 m and 1.40 m of paving interrupt the
-// bus-loop crossing. A full-size 64 cm plate would spill onto the first lane.
+// PLATEAU traf_753dca0a. Use a short plate on the narrower of the two
+// islands at the theatre crossing so it clears the traffic lanes.
 export const refugeTiles = [
-  { x: 16, z: -50.44, rows: 4 },
-  { x: 16, z: -57.95, rows: 7 },
+  { x: theatreCrossing[0][0], z: -51.06, rows: 4 },
+  { x: theatreCrossing[0][0], z: -58.58, rows: 7 },
 ]
 
 // The raised bars stop at the edges of each studded tile. Keep the paint

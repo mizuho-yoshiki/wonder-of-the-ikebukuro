@@ -1,10 +1,10 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.21
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.21.1
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
-[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [公園北のバス通り](https://wonder-of-the-ikebukuro.vercel.app/?spot=northrow&sky=day) ・ [画面とレビュー記録](design/reviews/v1.2.21.md)
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [エソラ池袋](https://wonder-of-the-ikebukuro.vercel.app/?spot=esola&sky=day) ・ [画面とレビュー記録](design/reviews/v1.2.21.1.md)
 
-![公園北のバス通り](design/views/1.2.21.jpg)
+![エソラ池袋と3番出入口](design/views/1.2.21.1.jpg)
 
 ## 開発資料を探す
 
@@ -19,6 +19,12 @@
 
 GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.19.pdf) から各地点を直接開けます。
 
+## v1.2.21.1　エソラ池袋と公園北のバス通り
+
+[池袋駅3番出入口の前](https://wonder-of-the-ikebukuro.vercel.app/?spot=esola&sky=day) ・ [夕方の店先](https://wonder-of-the-ikebukuro.vercel.app/?spot=esola&sky=dusk) ・ [南面の入口とショーウィンドウ](https://wonder-of-the-ikebukuro.vercel.app/?spot=southwall&sky=day) ・ [ハウスメイトの看板前](https://wonder-of-the-ikebukuro.vercel.app/?spot=northrow&sky=day)
+
+エソラの1階を写真とフロア図に合わせて作り直しました。公園側はガラス庇の下の踊り場まで歩けます。地下や館内には入れません。創作の4店は北西の平面店舗を置き換えました。公園北のバス通りを渡るときは劇場側の信号を使います。[確認画面とレビュー](design/reviews/v1.2.21.1.md) ・ [2経路の図](design/output/approach.svg)
+
 ## v1.2.21　公園北のバス通り
 
 [南北の通りの更新前後を見比べる（PDF）](docs/guides/v1.2.21.pdf)
@@ -29,7 +35,7 @@ GitHub は HTML を実行しません。照合マップはファイル画面の�
 
 ## v1.2.20　南側の街時計と横断口
 
-写真をもとに時計の両側の鎖と歩道を整え、点字を店側につなぎました。針はゲーム内時刻に連動します。低い棟の自転車店は創作です。
+写真をもとに時計の両側の鎖と歩道を整え、点字を店側につなぎました。針はゲーム内時刻に連動します。当時の創作の自転車店は v1.2.21.1 で北西に移しました。
 
 [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=rain) ・ [独立レビューと修正](design/reviews/v1.2.20.md)
 

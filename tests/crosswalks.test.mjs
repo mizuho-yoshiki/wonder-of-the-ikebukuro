@@ -7,7 +7,7 @@ import { plazaOutline } from '../src/pavingPlan.ts'
 import { warning, ribs } from '../src/tactile.ts'
 import { runs } from '../src/traffic/rails.ts'
 import { crossings, signal, signalPost } from '../src/traffic/network.ts'
-import { west, stationWalk } from '../src/west.ts'
+import { cornerCrossing, west, stationWalk } from '../src/west.ts'
 
 const asphalt = new Bounds()
 const plaza = new Bounds()
@@ -17,7 +17,7 @@ const onWalk = (x, z, r) => !plaza.clear(x, z, 0) || asphalt.clear(x, z, r)
 
 test('交差点の白線と停止線は車道の中だけに描き、歩道、広場、安全島を除外する', () => {
   const paint = crosswalks(city.roads, crossings)
-  for (let i = 1; i <= 10; i++) assert.ok(paint.filter((m) => m.i === i && m.depth > 1).length >= 4)
+  for (let i = 1; i <= 9; i++) assert.ok(paint.filter((m) => m.i === i && m.depth > 1).length >= 4)
   for (const { i, x, z, width, depth, angle } of paint) {
     for (let j = 0; j <= 10; j++)
       for (let k = 0; k <= 10; k++) {
@@ -49,8 +49,9 @@ test('柵と信号柱、点字の誘導路と警告ブロックは歩道上に�
 })
 
 test('青い自販機前の隅切りでは点字と横断歩道がつながり、両端の柵が待機列を塞がない', () => {
-  const g = signal(4)
-  assert.deepEqual(crossings[4], stationWalk.slice(6, 8))
+  const g = signal(crossings.indexOf(cornerCrossing))
+  const at = stationWalk.indexOf(cornerCrossing[0])
+  assert.deepEqual(cornerCrossing, stationWalk.slice(at, at + 2))
   const fixed = new Bounds()
   for (const [[x, z], [u, v]] of runs)
     fixed.box(
@@ -61,7 +62,7 @@ test('青い自販機前の隅切りでは点字と横断歩道がつながり�
       Math.atan2(z - v, u - x),
     )
   for (const end of [0, 1]) {
-    const p = crossings[4][end]
+    const p = cornerCrossing[end]
     assert.ok(warning.some(([x, z]) => x === p[0] && z === p[1]))
     assert.ok(asphalt.clear(...p, 0.6) && !asphalt.clear(...p, 1.28))
     fixed.disc(...signalPost(g, end), 0.119)

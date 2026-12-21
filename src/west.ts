@@ -197,25 +197,47 @@ export const entrances = new Set([
   'eda76564',
   '5655440b',
 ])
-export const stationWalk: Point[] = [
-  [16, -34.35],
-  [16, -39],
-  [16, -68.25],
+// Cross the bus loop at the theatre, then follow the shop-side pavement.
+// Reuse the landings in the tactile paths, signals and both station routes.
+export const theatreTurn: Point = [-31, -34.35]
+export const theatreCrossing: [Point, Point] = [
+  [-31.2, -39],
+  [-31.2, -68.25],
+]
+export const northWalk: Point[] = [
+  [-31.2, -70.5],
+  [-20.26, -69.91],
+  [-6, -69.72],
   [16, -69.42],
   [31.38, -69.42],
   [36.8, -74.86],
+]
+export const cornerCrossing: [Point, Point] = [
   [41.12, -78.93],
   [53.54, -72.34],
-  [56, -73.5],
-  [66.4, -70.62],
+]
+export const arcadeBend: Point = [56, -73.5]
+export const stationCrossing: [Point, Point] = [
   [70.8, -70.9],
   west(43.88, 23.72),
+]
+export const plazaWalk: Point[] = [
   west(41.44, 21.64),
   west(33.97, 21.64),
   west(33.97, 13),
   stationAt(19.65, -1.79),
   stationAt(entrance.u + 3.1, -2.94),
   entry(3.1, -4.8),
+]
+export const stationWalk: Point[] = [
+  theatreTurn,
+  ...theatreCrossing,
+  ...northWalk,
+  ...cornerCrossing,
+  arcadeBend,
+  [66.4, -70.62],
+  ...stationCrossing,
+  ...plazaWalk,
 ]
 // The building footprint is a roof outline. Recess the arcade at street level,
 // preserving both end-points and the adjacent edges in the source dataset.

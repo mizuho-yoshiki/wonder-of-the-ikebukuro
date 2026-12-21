@@ -3,13 +3,14 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import city from '../public/city.json' with { type: 'json' }
 import { Bounds } from '../src/bounds.ts'
-import { approachKerbs, droppedKerbs } from '../src/crosswalks.ts'
+import { approachKerbs, crosswalks, droppedKerbs } from '../src/crosswalks.ts'
 import { metroWalk } from '../src/metroWalk.ts'
 import { plazaOutline } from '../src/pavingPlan.ts'
+import { nearby } from '../src/shots.ts'
 import { refugeTiles, ribs, warning } from '../src/tactile.ts'
-import { signal } from '../src/traffic/network.ts'
+import { crossings, network, signal } from '../src/traffic/network.ts'
 import { runs } from '../src/traffic/rails.ts'
-import { stationWalk, west } from '../src/west.ts'
+import { stationCrossing, stationWalk, west } from '../src/west.ts'
 
 const asphalt = new Bounds()
 const plaza = new Bounds()
@@ -34,7 +35,7 @@ test('公園から西口への3横断は両岸で縁石を下げ、横断帯の�
     trace(line, (x, z) =>
       assert.ok(asphalt.clear(x, z, 0.103) || !plaza.clear(x, z, 0), [x, z].join()),
     )
-  for (const [index, i] of [2, 4, 5].entries()) {
+  for (const [index, i] of [2, 3, 4].entries()) {
     const g = signal(i)
     const side = ([x, z]) => (z - g.z) * g.dx - (x - g.x) * g.dz
     for (const end of [0, 1]) {
@@ -50,9 +51,51 @@ test('公園から西口への3横断は両岸で縁石を下げ、横断帯の�
   }
 })
 
-test('バス通りの横断途中にある2か所の安全島に警告ブロックが収まる', () => {
+test('ハウスメイトの看板前に横断帯・停止線・信号・車道へ向かう点字を置かない', () => {
+  const outside = (x, z) => assert.ok(Math.abs(x - 16) > 4 || z > -36 || z < -69, [x, z].join())
+  for (const { x, z } of crosswalks(city.roads, crossings)) outside(x, z)
+  for (const p of warning) outside(...p)
+  for (const [x, z, u, v] of ribs())
+    trace(
+      [
+        [x, z],
+        [u, v],
+      ],
+      outside,
+    )
+  for (const line of [...crossings, ...droppedKerbs]) trace(line, outside)
+  for (const z of [-40, -67]) {
+    const spans = (line) =>
+      line.some(([x, y]) => x < 14 && Math.abs(y - z) < 0.5) &&
+      line.some(([x, y]) => x > 18 && Math.abs(y - z) < 0.5)
+    assert.ok(approachKerbs.some(spans), '縁石 ' + z)
+  }
+})
+
+test('北のバス停を通る駅への案内とバスの停止位置は劇場寄りの横断歩道を使う', () => {
+  const n = network()
+  const bus = n.cars.find((c) => c.kind === 'bus')
+  assert.deepEqual(
+    bus.track.stops.map(({ g }) => g.x),
+    [-31.2, -31.2],
+  )
+  assert.ok(n.walkers.some((a) => a.g === bus.track.stops[0].g))
+  for (const slug of ['towest', 'northway']) {
+    const { x, z } = nearby.find((p) => p.slug === slug).place
+    assert.ok(asphalt.clear(x, z, 0.4), slug)
+    if (slug === 'towest') assert.deepEqual([x, z], stationWalk[0])
+  }
+  let crossed = false
+  trace(stationWalk, (x, z) => {
+    if (x < 30 && z < -41 && z > -67) {
+      assert.ok(Math.abs(x + 31.2) < 0.01)
+      crossed = true
+    }
+  })
+  assert.ok(crossed)
   assert.equal(refugeTiles.length, 2)
   for (const { x, z, rows } of refugeTiles) {
+    assert.equal(x, -31.2)
     const half = rows === 7 ? 0.32 : 0.16
     for (const a of [x - 0.275, x + 0.275])
       for (const b of [z - half, z + half])
@@ -62,7 +105,8 @@ test('バス通りの横断途中にある2か所の安全島に警告ブロッ�
 
 test('眼鏡店のT字から地下階段南側を経て駅前横断の手前まで点字が連続する', () => {
   const lines = [...ribs()]
-  assert.deepEqual(metroWalk.at(-1), stationWalk[10])
+  assert.deepEqual(metroWalk.at(-1), stationCrossing[0])
+  assert.ok(stationWalk.includes(metroWalk.at(-1)))
   for (const point of [metroWalk[3], metroWalk.at(-3)]) {
     const [a, b] = point
     const at = (x, z) => x === a && z === b

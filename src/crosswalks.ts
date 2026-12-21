@@ -13,10 +13,13 @@ type Mark = { i: number; x: number; z: number; angle: number; width: number; dep
 // opening on each side, including the long return past the subway stairs.
 export const approachKerbs: Point[][] = [
   [
-    [3.7, -67.15],
-    [13.68, -67.05],
+    [13.64, -39.99],
+    [16.54, -40.02],
+    [18.24, -40.2],
   ],
   [
+    [3.7, -67.15],
+    [13.68, -67.05],
     [18.32, -67.01],
     [22.07, -66.97],
     [31.76, -67.35],
@@ -57,13 +60,12 @@ export const approachKerbs: Point[][] = [
 // square's paving edge (the modern plaza replaces part of the old road).
 export const droppedKerbs: Point[][] = [
   [
-    [13.64, -39.99],
-    [16.54, -40.02],
-    [18.24, -40.2],
+    [-33.56, -40.7],
+    [-28.84, -40.6],
   ],
   [
-    [13.68, -67.05],
-    [18.32, -67.01],
+    [-33.56, -67.67],
+    [-28.84, -67.6],
   ],
   [
     [42.03, -81.74],
@@ -105,14 +107,10 @@ const stops: Record<number, [number, number, number][]> = {
     [4.42, 6.45, -3.45],
   ],
   2: [
-    [1.96, 10.86, 3.36],
-    [19.96, 27.61, -3.5],
-  ],
-  3: [
     [2.03, 10.93, 3.5],
     [20.64, 28.16, -3.5],
   ],
-  4: [
+  3: [
     [0.58, 2.83, 3.45],
     [3.51, 6.2, -3.4],
   ],

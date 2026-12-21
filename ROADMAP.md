@@ -2,7 +2,7 @@
 
 [本番で歩く](https://wonder-of-the-ikebukuro.vercel.app/) ・ [各版のガイド](docs/README.md) ・ [実景の制作手順](design/workflow.md) ・ [配信手順](docs/deployment.md)
 
-**公開版は v1.2.21。フェーズ2-Aの次の作業は、v1.2.22 の東京芸術劇場周辺です。** 公園から入口までの見え方と通りやすさを整えます。街の仕上げを優先し、人物の追加とエリア拡張はその後に進めます。
+**公開版は v1.2.21.1。フェーズ2-Aの次の作業は、v1.2.22 の東京芸術劇場周辺です。** 公園から入口までの見え方と通りやすさを整えます。街の仕上げを優先し、人物の追加とエリア拡張はその後に進めます。
 
 [再開時の手順](#次に西口で確かめること) ・ [フェーズ2の予定](#フェーズ2の進行案) ・ [池袋全域と物語](#フェーズ3以降の進め方) ・ [公開履歴](#どこまで歩けるか)
 
@@ -10,11 +10,12 @@
 
 地上の対象範囲は東西228m・南北210mの矩形です。建物内に入れる範囲は限られます。駅中央の地下と広場側の地下通路はまだつながっていません。季節は東京の暦に合わせ、[自動進行](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&cycle=1)では朝・昼・夕・夜・雨が約3分で一巡します。
 
-| v1.2.21 時点の記録 | 確認できたこと | 残る確認 |
+| v1.2.21.1 時点の記録 | 確認できたこと | 残る確認 |
 | --- | --- | --- |
+| [エソラの再照合](design/reviews/v1.2.21.1.md) | [公園側の庇と店舗](https://wonder-of-the-ikebukuro.vercel.app/?spot=esola&sky=day)、南面、北の横断歩道撤去。創作4店を移し平面店舗は33軒 | 駅3番出入口の地下接続、館内、南面各区画の正確な幅 |
 | [南北の変更前後を比較する PDF](docs/guides/v1.2.21.pdf) | [南の街時計と横断口](design/reviews/v1.2.20.md)、[北の4棟とバス停](design/reviews/v1.2.21.md)を更新 | 南の高層部、北の店舗と広告の現況。一部の店は創作 |
 | [実景照合マップ](design/output/survey.html) | 建物や設備など83件に根拠と未確認点を記録。[路面の立体店舗](design/shops.md)は34軒 | 外観・内部・地下の確度を分けて更新。S〜Dは資料の充実度を示す |
-| [街路の点検表](design/output/walks.md) | 自動テスト166件合格。PC・スマホ相当のChromiumで17経路121区間を往復。横断歩道11か所、誘導路79区間を検査 | 全経路の昼夜の目視、スマホ実機での操作・発熱・描画負荷 |
+| [街路の点検表](design/output/walks.md) | 自動テスト168件合格。PC・スマホ相当のChromiumで17経路124区間を往復。横断歩道10か所、誘導路77区間を検査 | 全経路の昼夜の目視、スマホ実機での操作・発熱・描画負荷 |
 
 ## 次に西口で確かめること
 
@@ -115,9 +116,10 @@
 | v1.2.19 | 駅前の屋根と花壇、東武アネックス、公園南側の通りと店の側面 | [雨の夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=annexcorner&sky=rain) ・ [散策ガイド](docs/guides/v1.2.19.pdf) |
 | v1.2.20 | 二灯と鐘、石鳥の花壇、2方向の横断、エソラとプラザ側の格子屋根 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day) ・ [画面と記録](design/reviews/v1.2.20.md) |
 | v1.2.21 | 沿道4棟、赤い鉄骨と縦看板、焼鳥店、バス停と横断口 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=northrow&sky=day) ・ [画面と記録](design/reviews/v1.2.21.md) |
+| v1.2.21.1 | エソラ1階、3番出入口、北西の4店、ハウスメイト前の横断歩道撤去 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=esola&sky=day) ・ [照合と記録](design/reviews/v1.2.21.1.md) |
 
 <details>
-<summary>西口で完了した作業の詳細（v1.2.21まで）</summary>
+<summary>西口で完了した作業の詳細（v1.2.21.1まで）</summary>
 
 - [x] **店の外観と営業時間**　[第一西池ビル](https://wonder-of-the-ikebukuro.vercel.app/?spot=taito&sky=day)の1階は10時から24時まで入店できる。閉店時は客が出るまでシャッターを下ろさない。内装は写真がないため創作。地下や上階には入れない。
 - [x] **通勤と寄り道**　[駅前の横断歩道](https://wonder-of-the-ikebukuro.vercel.app/?spot=rush&sky=morning)を渡る2人は朝夕で向きが変わる。別の2人は[夕方の店先](https://wonder-of-the-ikebukuro.vercel.app/?spot=games&sky=dusk)で合流し、雨なら庇の下で待つ。左側の台で遊び、帰りは別の方向へ歩く。
@@ -137,8 +139,9 @@
 - [x] **公園の追加写真**　カフェ棟の扉、舞台裏の菱形の壁と三角格子、平和の像と非核都市宣言碑を更新。両翼の開口や像の背面は一部推定。[資料と残る不明点](design/sources.md#公園から池袋駅西口へ)
 - [x] **公園から駅まで**　横断口3か所、バス通りの安全島、店前の点字の分岐を調整。ホテルの連続写真と豊島区の記録写真で、コンビニ前、眼鏡店角、駅からの逆方向と自販機の角を照合。[駅まで歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=metroroute&sky=day)
 - [x] **駅前から南側の通り**　階段のひさし、花壇、案内板の裏、南側の建物の角と隙間を点検。公園南口の先にある東武アネックスを高さ別に復元し、片道約24mの点検路を追加。[公園の南口](https://wonder-of-the-ikebukuro.vercel.app/?spot=annex&sky=day)
-- [x] **南側の街時計と横断口**　写真をもとに時計の両側の鎖と歩道を整え、点字を店側につなぎました。針はゲーム内時刻に連動します。低い棟の自転車店は創作です。 [記録](design/reviews/v1.2.20.md)
+- [x] **南側の街時計と横断口**　写真をもとに時計の両側の鎖と歩道を整え、点字を店側につなぎました。針はゲーム内時刻に連動します。創作の自転車店は後に北西へ移設しました。 [記録](design/reviews/v1.2.20.md)
 - [x] **公園北のバス通り**　公園側と店先の両方から、屋根の高さ、窓や看板、歩道設備を見直しました。焼鳥店と一部の広告は創作です。 [記録](design/reviews/v1.2.21.md)
+- [x] **公園南東とバス通りの再照合**　エソラの庇と外壁を別に扱い、創作店を移設。ハウスメイト前から横断設備を撤去し、駅への案内を劇場側の既存横断に変更しました。 [記録](design/reviews/v1.2.21.1.md)
 - [x] **駅から横断歩道まで**　[広場から見た3本の柱](https://wonder-of-the-ikebukuro.vercel.app/?spot=piers&sky=day&people=off)を同じ面に揃え、中央・右の2本を階段側の列と揃えた。右の壁までの幅は模型上で約1.6m。[昇降機脇](https://wonder-of-the-ikebukuro.vercel.app/?spot=square&sky=day)から茶色の帯、点字の分岐と横断歩道への経路を確認。隠れた部分は推定。
 - [x] **車道側から広場へ**　[駅前信号](https://wonder-of-the-ikebukuro.vercel.app/?spot=rotaryapproach&sky=day)と[駐車場入口](https://wonder-of-the-ikebukuro.vercel.app/?spot=parking&sky=day)から確認。タクシー専用帯と横断歩道を残し、出庫路に張り出していた分離帯の形状と白線・矢印・標識を修正。[照合メモ](design/rotary-check.md)
 - [x] **一人の過ごし方**　16人から橙のリュックの人を選び、[晴れの昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=appointment&sky=day)は噴水側、[雨の夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=appointment&sky=rain)はパラソルの下で友人と会うようにした。カフェに寄って公園北側に戻るまでをPCとスマホ相当のChromiumで確認。スマホ実機での確認はこれから。

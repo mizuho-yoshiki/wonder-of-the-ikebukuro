@@ -161,12 +161,14 @@ export function northStreet(w: World) {
   waiting(w, tex)
   const b = new Batch(0, w.mobile)
   const median = (x: number) => -58.31 + (x + 12) * 0.0135
-  // PLATEAU traf_c43766. The planting stops short of the crossing at x=16.
-  const axis = median(-3.91)
-  w.box(-3.91, axis, 33.14, 1.18, -0.0135)
+  // Continue the planting over the unbroken PLATEAU traf_c43766 island.
+  const start = -20.41,
+    length = 38,
+    center = start + length / 2
+  w.box(center, median(center), length + 0.14, 1.18, -0.0135)
   const lights = [12.1, -9]
-  for (let j = 0; j < 33; j++) {
-    const x = -19.91 + j,
+  for (let j = 0; j < length; j++) {
+    const x = start + 0.5 + j,
       z = median(x),
       y = elevation(x, z)
     b.box(0x59463a, x, y + 0.105, z, 1, 0.17, 0.921, 0, -0.0135)
@@ -177,9 +179,9 @@ export function northStreet(w: World) {
       shrub(b, x + 0.225, y + 0.344, z + k * 0.133, j + 1, k + 1)
     }
   }
-  for (const x of [-20.41, 12.59])
+  for (const x of [start, start + length])
     b.box(0xb9b5ac, x, elevation(x, median(x)) + 0.124, median(x), 0.142, 0.239, 0.95, 0, -0.0135)
-  for (let i = 0; i < 11; i++) {
+  for (let i = -2; i < 11; i++) {
     const x = 12.4 - i * 2.62,
       z = -50.73 + (x + 10) * 0.0135
     b.pot(0x302f30, x, elevation(x, z) + 0.312, z, 0.052, 0.642)

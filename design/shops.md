@@ -201,3 +201,16 @@ PLATEAU の建物 294e5da5 の北面を3区画に分け、営業時間と店名�
 - [公園に面する4棟](../src/shops/northRow.ts) は PLATEAU の敷地と主壁の上端を基に、屋上の看板や架台を別に立ち上げる。新東第一ビルは駅前通り側にも面するため、両方の入口の看板を区別する。
 - 幅約4mの棟に暖簾・格子戸・提灯・品書き・棚のある店を制作。11時〜22時に開く焼鳥店は創作。新東第一の地下店は案内と入口の奥行きのみ。路面の立体店舗は計34、平面店舗は37。独自の入口やビル全体を店舗数に加算しない。
 - [自動検査](../tests/north-row.test.mjs) で4面と焼鳥店のグループに含まれるメッシュを数えるとPCは13,814、スマホは10,362三角形。街全体や同時描画数を示す値ではない。屋上の最高点と主壁の高さ、正面の重複、営業時間も確認する。
+
+## v1.2.21.1　エソラ池袋と北西の通り
+
+[エソラの1階](../src/shops/esola.ts)は独自の外観モデル。駅3番出入口、鮮芋仙・豆乳専科、エステプロ・ラボ、共用入口とBEARDSLEYの窓までを作った。室内の照明は店舗ごとに変化する。館内や地下の通路は未接続。営業・店員のある路面店の集計は34軒のまま、平面店舗は37から33軒に減った。
+
+| 移設した創作店 | 以前の棟 | 移設先のPLATEAU地物ID先頭と0始まりの間口 |
+| --- | --- | --- |
+| [西池サイクル](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycles&sky=day) | 33ee260d | 51ffeb23 の 0 |
+| [担々麺 紅蓮](https://wonder-of-the-ikebukuro.vercel.app/?spot=tantan&sky=day) | 24c06550 | 51ffeb23 の 1 |
+| [鯛焼き こがね](https://wonder-of-the-ikebukuro.vercel.app/?spot=taiyaki&sky=day) | 24c06550 | c8b7bd1b の 0 |
+| [カプセル横丁](https://wonder-of-the-ikebukuro.vercel.app/?spot=capsule&sky=day) | 24c06550 | c8b7bd1b の 2 |
+
+[光映カメラ](https://wonder-of-the-ikebukuro.vercel.app/?spot=film&sky=day)は向かいの 418d6d1d のまま。4店の元のリンクは移設先を開く。店員は[新しい歩道](../src/shops/southSites.ts)を使う。これら5店の実在を示すものではない。[検査](../tests/shops.test.mjs)では店員の通路と入口、背面の敷地内への収まり、角の外壁の隙間、花壇との衝突を確認する。
