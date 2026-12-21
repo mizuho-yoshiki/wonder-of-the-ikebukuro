@@ -215,7 +215,7 @@ async function check(mobile) {
   const initial = await residents()
   assert.equal(initial.count, mobile ? 23 : 33)
   assert.equal(initial.staff, 34)
-  assert.equal(initial.models, 33)
+  assert.equal(initial.models, 34)
   assert.ok(initial.axles)
   for (const type of ['wall', 'plant', 'drinks', 'bins']) assert.ok(initial.bays[type] > 0, type)
   assert.ok(initial.valid)
@@ -649,6 +649,14 @@ async function check(mobile) {
     'clocklane',
     'esolasky',
     'clockturn',
+    'northrow',
+    'yakitori',
+    'shinto',
+    'northeaves',
+    'northstop',
+    'northwalk',
+    'northbend',
+    'northway',
   ]) {
     await step(2)
     assert.equal(new URL(page.url()).searchParams.get('spot'), label)

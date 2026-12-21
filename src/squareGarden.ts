@@ -169,7 +169,7 @@ function family(b: Batch, u: number, d: number) {
     b.pot(0xffedb7, a, 0.695, d - 0.715, 0.062, 0.015, 1, light)
   }
 }
-function shrub(b: Batch, x: number, y: number, z: number, j: number, k: number) {
+export function shrub(b: Batch, x: number, y: number, z: number, j: number, k: number) {
   const at: [number, number, number] = [
     x + 0.082 * Math.sin(j * 7 + k),
     y + 0.075 * Math.sin(k * 5),

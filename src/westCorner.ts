@@ -89,7 +89,7 @@ function stairwell(b: Batch, width: number, top: number, base: number) {
   const clear = width - 1.01,
     left = mid - clear / 2,
     right = mid + clear / 2
-  const rise = (top - base) / 10
+  const rise = (top - base) / 9
   for (const x of [left / 2, width - left / 2]) {
     box(stone, x, (base + top) / 2, -0.04, left, top - base, 0.08)
     box(frame, x < mid ? left : right, (base + top) / 2, -0.85, 0.09, top - base, 1.76)
@@ -99,13 +99,13 @@ function stairwell(b: Batch, width: number, top: number, base: number) {
   const run = clear - 1.35,
     dy = rise / 2,
     angle = Math.atan2(dy, run)
-  for (let k = 0; k < 20; k++) {
+  for (let k = 0; k < 18; k++) {
     const dir = k % 2 === 0 ? 1 : -1
     const y = base + dy * k,
       z = dir === 1 ? -0.52 : -1.29
     const start = mid - (dir * run) / 2
     box(0x727981, mid - dir * (clear / 2 - 0.36), y, -0.896, 0.73, 0.129, 1.59)
-    if (k < 18)
+    if (k < 16)
       box(
         0xfffadd,
         mid - dir * (clear / 2 - 0.36),
@@ -201,7 +201,7 @@ function frontage(
 ) {
   const box = b.box.bind(b),
     mid = len / 2
-  const floors = cornermost ? 10 : 9
+  const floors = cornermost ? 9 : 8
   const height = (h - base) / floors
   const wall = side ? 0x87898c : cornermost ? 0x99999b : 0xb0ada8
   box(wall, mid, (h + base) / 2, -0.062, len, h - base, 0.124)
@@ -247,17 +247,19 @@ function frontage(
       board(b, [1, 2, 0, 4, 3, 0, 1][i], len * 0.253, y, 0.132, 1.76, 0.847)
     }
   } else if (cornermost) {
-    const x = len * 0.158
-    box(frame, x, 22.85, 0.112, 1.52, 29.28, 0.254)
-    box(0xc3c0c3, x, 22.85, 0.253, 1.44, 29.14, 0.072)
-    b.sign([4, 4, 80, 1016], x, 24.6, 0.296, 1.39, 25.53)
-    for (let j = 0; j < 4; j++) board(b, [1, 4, 0, 2][j], x, 11.21 - j * 0.8, 0.3, 1.39, 0.762)
     for (let j = 0; j < 6; j++) {
       const y = 4.425 + 0.638 * j
       box(frame, 0.506, y, 0.33, 0.88, 0.62, 0.61)
       board(b, [0, 4, 2, 3, 1, 2][j], 0.506, y, 0.65, 0.845, 0.578)
     }
   } else {
+    // Put the tenant's two vertical signs on the same building. The glazed stair
+    // tower belongs to the adjoining corner block, not to Shinto Daiichi.
+    const x = len * 0.179
+    box(frame, x, 18.53, 0.192, 1.52, 23.11, 0.254)
+    box(0xc3c0c3, x, 18.53, 0.333, 1.44, 22.94, 0.072)
+    b.sign([4, 4, 80, 1016], x, 21, 0.376, 1.39, 17.31)
+    for (let j = 0; j < 4; j++) board(b, [1, 4, 0, 2][j], x, 11.21 - j * 0.8, 0.38, 1.39, 0.762)
     // Service bays and the refuse enclosure occupy the middle of this
     // return. Keep both shop reveals within the depth of its existing lip.
     for (const side of [-1, 1]) {

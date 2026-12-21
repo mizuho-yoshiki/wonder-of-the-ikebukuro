@@ -101,6 +101,52 @@ function surface(
       p.stroke()
     }
   }
+  // Brick bands finish at the rounded eastern corner of the north walk.
+  if (!local) {
+    p.save()
+    path([
+      [-21, -71.63],
+      [6.1, -72],
+      [10.09, -71.28],
+      [20.4, -71.35],
+      [21.16, -70.86],
+      [30.91, -71.09],
+      [35.36, -75.54],
+      [37.7, -73.4],
+      [33.75, -68.68],
+      [32.56, -67.5],
+      [31.76, -67.35],
+      [22.07, -66.97],
+      [-21, -67.38],
+    ])
+    p.closePath()
+    p.clip()
+    p.fillStyle = '#96928d'
+    p.fill()
+    for (let j = -5; j < 11; j++) {
+      const x = j * 4.08 + 2.1
+      stroke(
+        [
+          [x, -76],
+          [x - 0.06, -66],
+        ],
+        0.12,
+        '#756b65',
+      )
+    }
+    stroke(
+      [
+        [-21, -68.31],
+        [8, -68.05],
+        [22, -67.93],
+        [32, -68.24],
+        [37.67, -74.99],
+      ],
+      0.23,
+      '#766d67',
+    )
+    p.restore()
+  }
   // The aerial shows a grey rectangular apron with dark margins abutting
   // a paler, smaller field of setts at the station. Stop at the actual kerb.
   if (!local) {
@@ -217,6 +263,25 @@ function surface(
   p.restore()
   // Junctions, street edge paint, stop bars, zebra crossings.
   const white = '#d3d3cc'
+  // From the park crossing, the inner lanes have a painted margin along
+  // the low posts and a white divider. End before the warning tiles.
+  for (const z of [-57.49, -54.34, -51.16])
+    stroke(
+      [
+        [-20.31, z - 0.11],
+        [12.54, z + 0.33],
+      ],
+      0.147,
+      white,
+    )
+  stroke(
+    [
+      [12.51, -57.14],
+      [12.51, -50.87],
+    ],
+    0.28,
+    white,
+  )
   // Break the dashed lines at both crossings over the bus loop.
   const loopCrossings = crossings.slice(2, 4)
   for (const [z, step, end, width] of [

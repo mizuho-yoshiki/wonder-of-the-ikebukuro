@@ -1,3 +1,4 @@
+import { northStreet, northTrees } from '../src/northStreet.ts'
 import { atDial, clockBollards, clockCrossings, planeTrees } from '../src/clockWalk.ts'
 import { hands, streetClock } from '../src/streetClock.ts'
 import { before, test } from 'node:test'
@@ -48,6 +49,8 @@ before(() => {
     blocks(w, city, new T.PerspectiveCamera())
     streetlife(w)
     streetClock(w)
+    northStreet(w)
+    for (const p of northTrees) w.disc(...p, 0.61)
     railings(w)
     parkAccessBounds(w)
     parkBoundaryBounds(w)
@@ -256,4 +259,37 @@ test('時計下の花壇の四隅と鎖は通り抜けず、二つの横断口�
   assert.deepEqual(hands(720), [0, 0])
   assert.deepEqual(hands(180.71), [Math.PI / 2, 0])
   assert.ok(Math.abs(hands(755)[0] - (35 * Math.PI) / 360) < 1e-8)
+})
+
+test('公園北のバス停と並木の裏を歩けて、腰掛け・案内板・植栽帯は通り抜けない', () => {
+  for (const [x, z] of [
+    [9.71, -67.96],
+    [11.89, -67.92],
+    [0, -58.15],
+    [12.56, -58],
+  ]) {
+    assert.equal(street.clear(x, z, 0.08), false, coords([x, z]))
+  }
+  for (const [a, b] of [
+    [
+      [16, -68.25],
+      [16, -69.42],
+    ],
+    [
+      [16, -69.42],
+      [-6, -69.72],
+    ],
+    [
+      [16, -69.42],
+      [31.38, -69.42],
+    ],
+  ]) {
+    straight(a, b, '北側の歩道')
+    straight(b, a, '北側の歩道')
+    for (let n = 0; n <= 300; n++) {
+      const [x, z] = a.map((v, i) => v + ((b[i] - v) * n) / 300)
+      assert.ok(street.clear(x, z, 0.4) && asphalt.clear(x, z, 0.4), coords([x, z]))
+    }
+  }
+  for (const p of northTrees) assert.ok(asphalt.clear(...p, 0.61), coords(p))
 })

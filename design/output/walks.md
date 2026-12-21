@@ -1,4 +1,4 @@
-# 池袋の街路を往復する　v1.2.20
+# 池袋の街路を往復する　v1.2.21
 
 進む方向と逆方向の視点をそろえた確認用のリンク集です。人を非表示にして、足元や物の重なりを確認できます。各地点からは通常どおり自分で歩けます。リンクは現在の本番版を開きます。
 
@@ -8,6 +8,8 @@
 
 | 通り | 片道 | 目で確認すること |
 | --- | ---: | --- |
+| [バス停の裏から北の並木へ](#バス停の裏から北の並木へ) | 37.4 m | 横断後の分岐、案内図と腰掛け、焼鳥店の暖簾、木の根元、鉄骨の看板。 |
+| [北の店先から折れて駅へ](#北の店先から折れて駅へ) | 31.7 m | 新東第一ビルと隣の棟の境、風除室、隅切りを曲がって点字に戻る。 |
 | [アネックスから時計とプラザの角へ](#アネックスから時計とプラザの角へ) | 40.7 m | 鐘の下の植栽、二つの横断帯、鎖が通り道を遮らないか。東西で空と建物の順序を比べる。 |
 | [駅前の花壇から階段の裏へ](#駅前の花壇から階段の裏へ) | 32.0 m | 花壇の石縁と腰掛け、街灯の台座、往復で矢印の向きが揃うか |
 | [公園南口から東武アネックスの軒下へ](#公園南口から東武アネックスの軒下へ) | 24.2 m | 横断口から角柱の内側へ。銀の円塔側で路面に押し出されないか |
@@ -24,9 +26,38 @@
 | [南側の通り](#南側の通り) | 57.0 m | 店の角、ガラス越しの奥行き、夜の閉店前後の灯り |
 | [西口公園を一周](#西口公園を一周) | 228.8 m | 劇場側から舞台棟裏の狭い歩道を通り、カフェの車道側を回って駅側の並木から出発点に戻れるか |
 
-15経路、106区間。片道の合計はゲーム内で約902 mです。区間が重なる場所を含みます。
+17経路、121区間。片道の合計はゲーム内で約971 mです。区間が重なる場所を含みます。
 
 ブラウザテストでは各区間を両方向にたどり、固定物に当たらず通れるかを検査します。写真との一致や夜間の見え方は目視で確認します。通行人と走行中の車はこの検査の対象外です。
+
+## バス停の裏から北の並木へ
+
+横断後の分岐、案内図と腰掛け、焼鳥店の暖簾、木の根元、鉄骨の看板。
+
+| 区間 | 昼 | 雨の夜 |
+| --- | --- | --- |
+| 1 | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=day&season=summer&at=12%3A04&people=off&here=16%2C-68.25%2C0%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=day&season=summer&at=12%3A04&people=off&here=16%2C-69.42%2C3.14159%2C-0.125%2C69) | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=rain&season=summer&at=20%3A10&people=off&here=16%2C-68.25%2C0%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=rain&season=summer&at=20%3A10&people=off&here=16%2C-69.42%2C3.14159%2C-0.125%2C69) |
+| 2 | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=day&season=summer&at=12%3A04&people=off&here=16%2C-69.42%2C-1.62239%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=day&season=summer&at=12%3A04&people=off&here=13.87%2C-69.31%2C1.5192%2C-0.125%2C69) | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=rain&season=summer&at=20%3A10&people=off&here=16%2C-69.42%2C-1.62239%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=rain&season=summer&at=20%3A10&people=off&here=13.87%2C-69.31%2C1.5192%2C-0.125%2C69) |
+| 3 | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=day&season=summer&at=12%3A04&people=off&here=13.87%2C-69.31%2C-1.54077%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=day&season=summer&at=12%3A04&people=off&here=8.21%2C-69.48%2C1.60082%2C-0.125%2C69) | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=rain&season=summer&at=20%3A10&people=off&here=13.87%2C-69.31%2C-1.54077%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=rain&season=summer&at=20%3A10&people=off&here=8.21%2C-69.48%2C1.60082%2C-0.125%2C69) |
+| 4 | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=day&season=summer&at=12%3A04&people=off&here=8.21%2C-69.48%2C-1.49641%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=day&season=summer&at=12%3A04&people=off&here=4.05%2C-69.79%2C1.64518%2C-0.125%2C69) | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=rain&season=summer&at=20%3A10&people=off&here=8.21%2C-69.48%2C-1.49641%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=rain&season=summer&at=20%3A10&people=off&here=4.05%2C-69.79%2C1.64518%2C-0.125%2C69) |
+| 5 | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=day&season=summer&at=12%3A04&people=off&here=4.05%2C-69.79%2C-1.57776%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=day&season=summer&at=12%3A04&people=off&here=-6%2C-69.72%2C1.56383%2C-0.125%2C69) | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=rain&season=summer&at=20%3A10&people=off&here=4.05%2C-69.79%2C-1.57776%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=rain&season=summer&at=20%3A10&people=off&here=-6%2C-69.72%2C1.56383%2C-0.125%2C69) |
+| 6 | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=day&season=summer&at=12%3A04&people=off&here=-6%2C-69.72%2C-1.55706%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=day&season=summer&at=12%3A04&people=off&here=-12.55%2C-69.81%2C1.58454%2C-0.125%2C69) | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=rain&season=summer&at=20%3A10&people=off&here=-6%2C-69.72%2C-1.55706%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=rain&season=summer&at=20%3A10&people=off&here=-12.55%2C-69.81%2C1.58454%2C-0.125%2C69) |
+| 7 | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=day&season=summer&at=12%3A04&people=off&here=-12.55%2C-69.81%2C-1.55783%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=day&season=summer&at=12%3A04&people=off&here=-20.26%2C-69.91%2C1.58377%2C-0.125%2C69) | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=rain&season=summer&at=20%3A10&people=off&here=-12.55%2C-69.81%2C-1.55783%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northstop&sky=rain&season=summer&at=20%3A10&people=off&here=-20.26%2C-69.91%2C1.58377%2C-0.125%2C69) |
+
+## 北の店先から折れて駅へ
+
+新東第一ビルと隣の棟の境、風除室、隅切りを曲がって点字に戻る。
+
+| 区間 | 昼 | 雨の夜 |
+| --- | --- | --- |
+| 1 | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=day&season=summer&at=12%3A04&people=off&here=14.73%2C-68.12%2C0.77373%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=day&season=summer&at=12%3A04&people=off&here=16%2C-69.42%2C-2.36787%2C-0.125%2C69) | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=rain&season=summer&at=20%3A10&people=off&here=14.73%2C-68.12%2C0.77373%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=rain&season=summer&at=20%3A10&people=off&here=16%2C-69.42%2C-2.36787%2C-0.125%2C69) |
+| 2 | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=day&season=summer&at=12%3A04&people=off&here=16%2C-69.42%2C1.78496%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=day&season=summer&at=12%3A04&people=off&here=20%2C-68.55%2C-1.35663%2C-0.125%2C69) | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=rain&season=summer&at=20%3A10&people=off&here=16%2C-69.42%2C1.78496%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=rain&season=summer&at=20%3A10&people=off&here=20%2C-68.55%2C-1.35663%2C-0.125%2C69) |
+| 3 | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=day&season=summer&at=12%3A04&people=off&here=20%2C-68.55%2C1.16049%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=day&season=summer&at=12%3A04&people=off&here=22%2C-69.42%2C-1.98111%2C-0.125%2C69) | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=rain&season=summer&at=20%3A10&people=off&here=20%2C-68.55%2C1.16049%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=rain&season=summer&at=20%3A10&people=off&here=22%2C-69.42%2C-1.98111%2C-0.125%2C69) |
+| 4 | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=day&season=summer&at=12%3A04&people=off&here=22%2C-69.42%2C1.5708%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=day&season=summer&at=12%3A04&people=off&here=30.88%2C-69.42%2C-1.5708%2C-0.125%2C69) | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=rain&season=summer&at=20%3A10&people=off&here=22%2C-69.42%2C1.5708%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=rain&season=summer&at=20%3A10&people=off&here=30.88%2C-69.42%2C-1.5708%2C-0.125%2C69) |
+| 5 | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=day&season=summer&at=12%3A04&people=off&here=30.88%2C-69.42%2C1.79245%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=day&season=summer&at=12%3A04&people=off&here=32.3%2C-69.1%2C-1.34915%2C-0.125%2C69) | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=rain&season=summer&at=20%3A10&people=off&here=30.88%2C-69.42%2C1.79245%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=rain&season=summer&at=20%3A10&people=off&here=32.3%2C-69.1%2C-1.34915%2C-0.125%2C69) |
+| 6 | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=day&season=summer&at=12%3A04&people=off&here=32.3%2C-69.1%2C0.53402%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=day&season=summer&at=12%3A04&people=off&here=34.21%2C-72.33%2C-2.60757%2C-0.125%2C69) | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=rain&season=summer&at=20%3A10&people=off&here=32.3%2C-69.1%2C0.53402%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=rain&season=summer&at=20%3A10&people=off&here=34.21%2C-72.33%2C-2.60757%2C-0.125%2C69) |
+| 7 | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=day&season=summer&at=12%3A04&people=off&here=34.21%2C-72.33%2C0.79712%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=day&season=summer&at=12%3A04&people=off&here=36.8%2C-74.86%2C-2.34448%2C-0.125%2C69) | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=rain&season=summer&at=20%3A10&people=off&here=34.21%2C-72.33%2C0.79712%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=rain&season=summer&at=20%3A10&people=off&here=36.8%2C-74.86%2C-2.34448%2C-0.125%2C69) |
+| 8 | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=day&season=summer&at=12%3A04&people=off&here=36.8%2C-74.86%2C0.81519%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=day&season=summer&at=12%3A04&people=off&here=41.12%2C-78.93%2C-2.32641%2C-0.125%2C69) | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=rain&season=summer&at=20%3A10&people=off&here=36.8%2C-74.86%2C0.81519%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=northbend&sky=rain&season=summer&at=20%3A10&people=off&here=41.12%2C-78.93%2C-2.32641%2C-0.125%2C69) |
 
 ## アネックスから時計とプラザの角へ
 

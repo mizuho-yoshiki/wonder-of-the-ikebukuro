@@ -1,10 +1,10 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.20
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.21
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
-[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [南側の街時計と横断口](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day) ・ [画面とレビュー記録](design/reviews/v1.2.20.md)
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [公園北のバス通り](https://wonder-of-the-ikebukuro.vercel.app/?spot=northrow&sky=day) ・ [画面とレビュー記録](design/reviews/v1.2.21.md)
 
-![南側の街時計と横断口](design/views/1.2.20.jpg)
+![公園北のバス通り](design/views/1.2.21.jpg)
 
 ## 開発資料を探す
 
@@ -18,6 +18,14 @@
 | 開発環境、テスト、本番配信 | [開発と検証](#開発と検証) ・ [Vercel連携](docs/deployment.md) |
 
 GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.19.pdf) から各地点を直接開けます。
+
+## v1.2.21　公園北のバス通り
+
+[南北の通りの更新前後を見比べる（PDF）](docs/guides/v1.2.21.pdf)
+
+公園側と店先の両方から、屋根の高さ、窓や看板、歩道設備を見直しました。焼鳥店と一部の広告は創作です。
+
+[昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=northrow&sky=day) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=northrow&sky=rain) ・ [独立レビューと修正](design/reviews/v1.2.21.md)
 
 ## v1.2.20　南側の街時計と横断口
 

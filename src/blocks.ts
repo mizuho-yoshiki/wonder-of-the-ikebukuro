@@ -1,3 +1,4 @@
+import { northRow, northTop } from './shops/northRow.ts'
 import { annex, annexId } from './shops/annex.ts'
 import { southTiers, southUpper, southReturn } from './shops/southReturns.ts'
 import { arcadeStairs } from './arcadeStairs.ts'
@@ -473,7 +474,7 @@ function edge(w: Walls, a: Pt, b: Pt) {
   return { len, at, block }
 }
 
-function shelter(world: World, m: Walls, p: Pt[], h: number) {
+function shelter(world: World, m: Walls, p: Pt[], h: number, id: string) {
   // Open sides. Only the posts obstruct walking or the camera.
   m.cap(p, h, 0x696966)
   m.cap(p, h - 0.18, 0x9c9e9d, true)
@@ -494,7 +495,7 @@ function shelter(world: World, m: Walls, p: Pt[], h: number) {
     const { s, r } = block(u - 0.075, 0, 0.15, h - 0.17, -0.95, 0.16, 0x605e57)
     m.wall(r, s, 0, h - 0.17, stone, 0x605e57)
   }
-  block(0.29, 1.85, 1.5, 0.5, -0.86, 0.09, 0xeff6f5, strip(3))
+  if (id !== '902e01a2') block(0.29, 1.85, 1.5, 0.5, -0.86, 0.09, 0xeff6f5, strip(3))
 }
 
 const rib = 0xb7bab8,
@@ -514,15 +515,16 @@ function building(
   equipment: ReturnType<typeof utilities>,
   stats: { shops: number; utility: number; models: number },
   local: ReturnType<typeof streetside>,
+  camera: T.Camera,
 ) {
-  const { h } = item
+  const h = northTop(id, item.h)
   const p = T.ShapeUtils.isClockWise(item.p.map(([x, z]) => new T.Vector2(x, z)))
     ? item.p
     : item.p.slice().reverse()
   if (p.length < 3) return
   if (id === '713c2da5') return arcadeStairs(world)
   if (id === 'a267374d') return westCanopy(world, p, h)
-  if (h < 3.6 && near && p.every(([, z]) => z < -30)) return shelter(world, out, p, h)
+  if (h < 3.6 && near && p.every(([, z]) => z < -30)) return shelter(world, out, p, h, id)
   const games = id === nishiike
   if (id === annexId) return annex(world, out, p, h)
   world.polygon(games ? shopFootprint(p) : p)
@@ -584,6 +586,12 @@ function building(
       continue
     const { len, at, block } = edge(out, a, b)
     if (len < 0.015) continue
+    const north = base ? northRow(world, camera, id, a, b, h) : undefined
+    if (north === 'shop' || north === 'office') {
+      if (north === 'shop') stats.models++
+      else stats.utility++
+      continue
+    }
     const corner = westCorner(world, id, a, b, h, base)
     const [x, z] = at(len / 2)
     const facing = (b[1] - a[1]) * x - (b[0] - a[0]) * z > 0
@@ -718,7 +726,7 @@ function building(
         }
       } else out.wall(a, b, -0.08, base, stone, cornice, 0.45)
     }
-    if (corner || tiers) continue
+    if (corner || tiers || north === 'upper') continue
     if (len < 1.35 && !curve) {
       out.wall(a, b, base || -0.08, h, stone, cornice, 0.68)
       if (focal && len > 0.6) block(0.12, 1, 0.09, h - 1, 0.02, 0.09, 0x67686b)
@@ -1007,6 +1015,7 @@ export function blocks(
       equipment,
       stats,
       local,
+      camera,
     )
   }
   equipment.finish()

@@ -1,3 +1,4 @@
+import { northTrees } from './northStreet.ts'
 import { planeTrees } from './clockWalk.ts'
 import { troughs } from './approachLayout.ts'
 import { elevation } from './pavement.ts'
@@ -455,6 +456,8 @@ export function park(w: World) {
   }
   for (const [x, z] of planeTrees)
     tree(x * 11.27 + 860.5, z * 11.27 + 486.5, 5.46 + random() * 0.9, true)
+  for (const [x, z] of northTrees)
+    tree(x * 11.27 + 860.5, z * 11.27 + 486.5, 6.34 + random() * 1.45, true)
   // Cool blue seasonal lights in the district's winter photographs 019/020.
   const stringGeo = new T.BufferGeometry()
   stringGeo.setAttribute('position', new T.Float32BufferAttribute(diodes, 3))

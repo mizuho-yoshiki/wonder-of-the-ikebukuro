@@ -126,12 +126,12 @@ export class Batch {
   ) {
     this.add(cylinder(ratio, sides), c, [x, y, z], [r, h, r], k)
   }
-  rod(c: number, a: V, b: V, r: number, k = 0) {
+  rod(c: number, a: V, b: V, r: number, k = 0, sides = 5) {
     const v = new T.Vector3(...a),
       d = new T.Vector3(...b).sub(v),
       l = d.length()
     this.add(
-      cylinder(1, 5),
+      cylinder(1, sides),
       c,
       v.addScaledVector(d, 0.5).toArray(),
       [r, l, r],

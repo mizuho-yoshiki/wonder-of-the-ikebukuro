@@ -2,7 +2,7 @@
 
 [本番で歩く](https://wonder-of-the-ikebukuro.vercel.app/) ・ [各版のガイド](docs/README.md) ・ [実景の制作手順](design/workflow.md) ・ [配信手順](docs/deployment.md)
 
-**現在は v1.2.20。フェーズ2では歩いて見える街の細部を優先しています。** 南側の街時計と横断口を更新しました。[独立レビューと修正記録](design/reviews/v1.2.20.md)
+**現在は v1.2.21。フェーズ2では歩いて見える街の細部を優先しています。** 公園北のバス通りを更新しました。[独立レビューと修正記録](design/reviews/v1.2.21.md)
 
 完成形は、昭和後期・現在・約50年後の池袋を行き来する長編ミステリーです。未来で街の一部が消えた理由を追い、過去への介入で結末が変わります。事件を追わずに散歩を続けることもできます。
 
@@ -25,6 +25,7 @@
 | v1.2.18 | 公園から西口中央へ。メトロポリタン通りとバス停経由、平和の像と公園の建物裏 | [2経路の図](design/output/approach.svg) ・ [散策ガイド](docs/guides/v1.2.18.pdf) |
 | v1.2.19 | 駅前の屋根と花壇、東武アネックス、公園南側の通りと店の側面 | [雨の夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=annexcorner&sky=rain) ・ [散策ガイド](docs/guides/v1.2.19.pdf) |
 | v1.2.20 | 二灯と鐘、石鳥の花壇、2方向の横断、エソラとプラザ側の格子屋根 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day) ・ [画面と記録](design/reviews/v1.2.20.md) |
+| v1.2.21 | 沿道4棟、赤い鉄骨と縦看板、焼鳥店、バス停と横断口 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=northrow&sky=day) ・ [画面と記録](design/reviews/v1.2.21.md) |
 
 地上の対象範囲は東西228m・南北210mの矩形です。建物内に入れる範囲は限られます。駅中央の地下と広場側の地下通路はまだつながっていません。季節は東京の暦に合わせ、[自動進行](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&cycle=1)では朝・昼・夕・夜・雨が約3分で一巡します。
 
@@ -72,7 +73,8 @@
 - [x] **公園から駅まで**　横断口3か所、バス通りの安全島、店前の点字の分岐を調整。ホテルの連続写真と豊島区の記録写真で、コンビニ前、眼鏡店角、駅からの逆方向と自販機の角を照合。[駅まで歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=metroroute&sky=day)
 - [x] **駅前から南側の通り**　階段のひさし、花壇、案内板の裏、南側の建物の角と隙間を点検。公園南口の先にある東武アネックスを高さ別に復元し、片道約24mの点検路を追加。[公園の南口](https://wonder-of-the-ikebukuro.vercel.app/?spot=annex&sky=day)
 - [x] **南側の街時計と横断口**　写真をもとに時計の両側の鎖と歩道を整え、点字を店側につなぎました。針はゲーム内時刻に連動します。低い棟の自転車店は創作です。 [記録](design/reviews/v1.2.20.md)
-- [ ] **次の実景照合**　公園北側、バス通りの店舗と屋上、歩道の設備を公園側と路地側から確認。南の通りを両方向から歩くスマホ実機での負荷と遠近の確認は継続。
+- [x] **公園北のバス通り**　公園側と店先の両方から、屋根の高さ、窓や看板、歩道設備を見直しました。焼鳥店と一部の広告は創作です。 [記録](design/reviews/v1.2.21.md)
+- [ ] **次の実景照合**　東京芸術劇場の外壁、出入口、裏手と隣の歩道を照合。南の通りを両方向から歩くスマホ実機での負荷と遠近の確認は継続。
 
 - [x] **駅から横断歩道まで**　[広場から見た3本の柱](https://wonder-of-the-ikebukuro.vercel.app/?spot=piers&sky=day&people=off)を同じ面に揃え、中央・右の2本を階段側の列と揃えた。右の壁までの幅は模型上で約1.6m。[昇降機脇](https://wonder-of-the-ikebukuro.vercel.app/?spot=square&sky=day)から茶色の帯、点字の分岐と横断歩道への経路を確認。隠れた部分は推定。
 - [x] **車道側から広場へ**　[駅前信号](https://wonder-of-the-ikebukuro.vercel.app/?spot=rotaryapproach&sky=day)と[駐車場入口](https://wonder-of-the-ikebukuro.vercel.app/?spot=parking&sky=day)から確認。タクシー専用帯と横断歩道を残し、出庫路に張り出していた分離帯の形状と白線・矢印・標識を修正。[照合メモ](design/rotary-check.md)

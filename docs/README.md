@@ -6,7 +6,8 @@
 
 [制作手順](../design/workflow.md) に調査、役割、確認基準をまとめています。[資料台帳](../design/sources.md) は使用箇所と保留事項、[地理データ](../design/data.md) は対象範囲と座標、[店舗設計](../design/shops.md) は建物の作り方を確認する資料です。
 
-- [街路の点検表](../design/output/walks.md) では14経路・99区間を両方向から、昼・雨の夜で確認できます。[西口公園の配置図](../design/output/park.svg) の矢印は新しい2視点です。
+- [南の街時計と北のビルの変更前後を見比べる（PDF・2ページ）](guides/v1.2.21.pdf)
+- [街路の点検表](../design/output/walks.md) では17経路・121区間を両方向から、昼・雨の夜で確認できます。[西口公園の配置図](../design/output/park.svg) の矢印は新しい2視点です。
 - [実景照合マップ](../design/output/survey.html) をダウンロードしてブラウザで開くと、各地点の評価や根拠を確認できます。「写真5の目印9点」では版を切り替えられます。
 - [比較表](../design/output/photo5.md) は配置変更とカメラ変更の効果を分けて示しています。調整時の参考写真は同梱していません。
 - [西池袋の写真索引](photo-index.csv) は豊島区の公開ページへのリンク集です。収集時の確認状況を残しています。出典と採用範囲については [ゲームのクレジット](../public/credits.html) を確認してください。
@@ -21,6 +22,7 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
+| [v1.2.21](../design/reviews/v1.2.21.md) | 沿道4棟、赤い鉄骨と縦看板、焼鳥店、バス停と横断口 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=northrow&sky=day) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=northrow&sky=rain) |
 | [v1.2.20](../design/reviews/v1.2.20.md) | 二灯と鐘、石鳥の花壇、2方向の横断、エソラとプラザ側の格子屋根 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=rain) |
 | [v1.2.19](guides/v1.2.19.pdf) | 東武アネックスの昼と雨夜、駅前と南の通りの新旧比較、スマホの縦画面 | [ガラスの角](../design/views/1.2.19.jpg) ・ [独立レビュー](../design/reviews/v1.2.19.md) |
 | [v1.2.18](guides/v1.2.18.pdf) | 公園から西口中央へ、駅からの逆方向、平和の像と公園の建物裏 | [通りから見たリング](../design/views/1.2.18.jpg) ・ [2経路の図](../design/output/approach.svg) |

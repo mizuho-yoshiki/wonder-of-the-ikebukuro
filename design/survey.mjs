@@ -31,6 +31,20 @@ import { curve, wayfinder } from '../src/parkCorner.ts'
 import { comparison, average } from './photo5.mjs'
 const city = JSON.parse(readFileSync(new URL('../public/city.json', import.meta.url)))
 export const sources = {
+  northView: [
+    '街並み写真｜池袋134・135・138（2011年10月）',
+    'https://townphoto.net/tokyo/ikebukuro.html#no2',
+  ],
+  northBic: [
+    'ビックカメラ｜池袋西口店',
+    'https://www.biccamera.com/bc/i/shop/shoplist/shop017.jsp',
+  ],
+  northFirst: ['東京ベストオフィス｜新東第一ビル', 'https://best-tokyo.com/office/items/15833'],
+  northRental: [
+    'ハウスメイトショップ｜本店',
+    'https://www.housemate.co.jp/shop/tyukai/store_information.php?store_cd=46&screen=tyukai',
+  ],
+  northPub: ['博多満月｜池袋店', 'https://hakatamangetsu.com/store/ikebukuro/'],
   annex: ['オフィスナビ｜東武アネックスの外観', 'https://www.office-navi.jp/building/02020755/'],
   annexRoad: [
     'ホテルメトロポリタン｜JR南改札から⑥〜⑧',
@@ -618,6 +632,76 @@ add(
   'plan parkPrize grove',
   '南口右側。低い黒い壁と明るい掲示面を確認。',
   '裏側の材質・掲示の内容は仮。',
+  undefined,
+  'line',
+)
+add(
+  'park-bic',
+  '公園側の赤い鉄骨と灰色の壁',
+  'B',
+  'northrow',
+  parcel('ef883f98'),
+  'plate northView northBic',
+  'ビックカメラ池袋西口店の位置、赤いフレームと灰色壁、屋上と主壁の高低差。',
+  '公園側1階は仮の店舗。屋上広告の現況は不明。',
+  'ef883f98',
+)
+add(
+  'park-slim',
+  '北の細いビルと小窓',
+  'B',
+  'yakitori',
+  parcel('42817aa8'),
+  'plate northView',
+  'ベージュの細い正面と上層の小窓。主壁まで約20m。',
+  '下部の焼鳥店は創作。屋上の設備の形は推定。',
+  '42817aa8',
+)
+add(
+  'park-shinto',
+  '新東第一ビル',
+  'B',
+  'shinto',
+  parcel('f8055812'),
+  'plate northView northFirst northRental northPub',
+  '淡赤の石材、縦看板と7階の仲介店、地下の飲食店。',
+  '公園側の入口・地下への案内と各階の広告は部分的に推定。地下に接続しない。',
+  'f8055812',
+)
+add(
+  'park-grey',
+  'バス通り北東の隅切り',
+  'B',
+  'northbend',
+  parcel('29c0a6a7'),
+  'plate northView',
+  '東の角、横長の窓、足の付いた白い屋上看板。',
+  '現在の広告と店名は未確認。階別の案内は仮。',
+  '29c0a6a7',
+)
+add(
+  'park-north-stop',
+  '北側のバス停の屋根',
+  'B',
+  'northstop',
+  parcel('902e01a2'),
+  'plate northView',
+  '歩道の向き、屋根の輪郭と最高点3.03m。',
+  '柱、肘掛けの意匠、照明、周辺の案内図は推定。',
+  '902e01a2',
+)
+add(
+  'park-median',
+  'バス通りの植栽帯と照明',
+  'B',
+  'northway',
+  [
+    [12.59, -57.98],
+    [-20.41, -58.42],
+  ].map(toLocal),
+  'plate northView',
+  '劇場に向かう車線、並木と植栽帯、左右に伸びる灯具。',
+  '標識の補助文、灯柱間隔、路面の幅と規制の現況は未確定。',
   undefined,
   'line',
 )

@@ -37,6 +37,19 @@ const labels = [
   ['カフェ', 'counter', 30, 26],
 ] as const
 const groups = [
+  [
+    '公園北のビルとバス通り',
+    [
+      'northrow',
+      'yakitori',
+      'shinto',
+      'northeaves',
+      'northstop',
+      'northwalk',
+      'northbend',
+      'northway',
+    ],
+  ],
   ['時計台と二つの横断口', ['clockbell', 'clockwalk', 'clocklane', 'esolasky', 'clockturn']],
   [
     '公園から駅へ　メトロポリタン通り',

@@ -88,6 +88,8 @@ export const tactile: Point[][] = [
   [[23.12, 36.94], [22.67, 39.9], annexBend, glassDoor, [16.36, 55.15], [15.41, 54.57]],
   [dialLanding, dialFork, laneLanding],
   [shopTurn, dialFork],
+  // Continue west behind the stop poles, along the building side.
+  [stationWalk[3], [-6, -69.72], [-20.26, -69.91], [-31.2, -70.5]],
   [plazaEnd, [32.25, 63.05], [29.8, 63.45]],
   // Shop-side T junction and the return on the south side of the stairs.
   // Both walks share the last fork and the strip to the station crossing.
@@ -170,6 +172,9 @@ export const accessCovers: Point[] = [
   [15.08, 16.75],
   [-27, 6],
   [23.4, -15],
+  [14.19, -70.15],
+  [-7.34, -70.41],
+  [25.06, -68.33],
 ]
 export function* ribs() {
   for (const line of tactile)

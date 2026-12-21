@@ -113,7 +113,7 @@ function checkShopRow(w, camera, steps, sites) {
   assert.equal([...atlas][0].image.width, w.mobile ? 1024 : 2048)
   return triangles
 }
-test('実際の建物から33軒生成し、歩道、店前の当たり判定、雨の在庫と南北10店の勤務を確認', (t) => {
+test('実際の建物から34軒生成し、歩道、店前の当たり判定、雨の在庫と南北10店の勤務を確認', (t) => {
   // Use the production geometry. Only canvas lettering is omitted in this test.
   const ctx = new Proxy(
     {
@@ -153,21 +153,22 @@ test('実際の建物から33軒生成し、歩道、店前の当たり判定、
         ...storefront.map(([k]) => k),
         ...northSites.map(({ key }) => key),
         ...southSites.map(({ key }) => key),
+        'restaurant',
         'produce',
         'tea',
         'sushi',
         'soba',
       ].sort(),
     )
-    assert.equal(w.scene.userData.frontage.models, 33)
+    assert.equal(w.scene.userData.frontage.models, 34)
 
     assert.ok(w.scene.getObjectByName('First Nishiike / 1F'))
-    assert.equal(w.scene.userData.frontage.shops, 38)
+    assert.equal(w.scene.userData.frontage.shops, 37)
     assert.equal(
       Object.values(w.scene.userData.services).reduce((a, b) => a + b, 0),
       116,
     )
-    assert.equal(spots.length, 136)
+    assert.equal(spots.length, 144)
     for (const p of spots.slice(59)) assert.ok(w.clear(p.x, p.z), p.name)
     const frame = (x) => {
       camera.position.set(x, 1.61, -29)
