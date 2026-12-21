@@ -1,6 +1,6 @@
 // Surveyed block, first X of the street edge, bay. The tenants are fictional.
 // Each staff member walks behind the counter to the same door as the moving leaf.
-type Site = {
+export type Site = {
   key: string
   edge: [string, number, number]
   door: number

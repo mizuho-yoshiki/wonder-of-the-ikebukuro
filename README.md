@@ -1,10 +1,10 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.14
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.15
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
-[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [写真5の視点](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) ・ [v1.2.14 散策ガイド PDF](docs/guides/v1.2.14.pdf)
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [写真5の視点](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) ・ [v1.2.15 散策ガイド PDF](docs/guides/v1.2.15.pdf)
 
-![西口公園前に停車したバス。前扉に並ぶ人と中扉から公園へ向かう人](design/views/1.2.14.jpg)
+![西口広場で後部ドアを開けたタクシーと屋根の下に並ぶ人たち](design/views/1.2.15.jpg)
 
 ## 開発資料を探す
 
@@ -17,7 +17,21 @@
 | 店舗モデル | [店舗の設計](design/shops.md) |
 | 開発環境、テスト、本番配信 | [開発と検証](#開発と検証) ・ [Vercel連携](docs/deployment.md) |
 
-GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.14.pdf) から各地点を直接開けます。
+GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.15.pdf) から各地点を直接開けます。
+
+## v1.2.15　駅前でタクシーを待つ人たち
+
+左下の地名から「タクシーと広場」「南側の通り」を開くと、新しい8地点を選べます。散策地点は計98か所です。
+
+| 場所 | 見どころ |
+| --- | --- |
+| [タクシーを待つ列](https://wonder-of-the-ikebukuro.vercel.app/?spot=taxiline&sky=day) ・ [雨の日](https://wonder-of-the-ikebukuro.vercel.app/?spot=taxiline&sky=rain) | その場で20秒ほど待つと、先頭の人が乗り、次の車と列が順に前へ。地点を選び直すと最初から見られます。 |
+| [リング正面の歩道](https://wonder-of-the-ikebukuro.vercel.app/?spot=ringwalk&sky=day) | 道路沿いの柵から案内板まで歩道を見渡し、中央の通り道から広場へ入れます。 |
+| [駐輪場脇の花壇](https://wonder-of-the-ikebukuro.vercel.app/?spot=islandflowers&sky=day&season=summer) | 三角形の花壇の葉と花を、奥の駅前花壇と見比べられます。 |
+| [西池サイクル](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycles&sky=day) ・ [鯛焼き こがね](https://wonder-of-the-ikebukuro.vercel.app/?spot=taiyaki&sky=day) ・ [光映カメラ](https://wonder-of-the-ikebukuro.vercel.app/?spot=film&sky=day) | 自転車の壁掛け、鯛のうろこ、陳列棚のレンズを近くから。 |
+| [担々麺 紅蓮](https://wonder-of-the-ikebukuro.vercel.app/?spot=tantan&sky=night) ・ [カプセル横丁](https://wonder-of-the-ikebukuro.vercel.app/?spot=capsule&sky=dusk) | 夕方から夜に店内の明かりを見比べてください。 |
+
+「歩行者と店員」を表示すると、街の人がタクシーに乗り込む様子を観察できます。プレイヤーの乗車機能はありません。5軒は実際の建物の外周に合わせた架空の店です。店先からガラス越しに中を見られます。
 
 ## v1.2.14　公園前のバスと、夕方の横断歩道
 

@@ -56,6 +56,11 @@ export function fountainLabel(date: number, m: number) {
 }
 // Fictional tenant hours. A closing time before opening means next day.
 export const hours: Record<string, [number, number]> = {
+  cycles: [9, 20],
+  taiyaki: [10, 20],
+  film: [10, 19],
+  tantan: [11, 1],
+  capsule: [10, 22],
   barber: [10, 20],
   parlor: [9, 21],
   bouquet: [10, 20],

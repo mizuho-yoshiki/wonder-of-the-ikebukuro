@@ -36,6 +36,8 @@ const labels = [
   ['カフェ', 'counter', 30, 26],
 ] as const
 const groups = [
+  ['タクシーと広場', ['taxiline', 'ringwalk', 'islandflowers']],
+  ['南側の通り', ['cycles', 'taiyaki', 'film', 'tantan', 'capsule']],
   ['バスと横断歩道', ['boarding', 'waiting', 'junction']],
   ['北の細道', ['barber', 'parlor', 'bouquet', 'tsukemen', 'guitar']],
   ['雨の散歩', ['awning', 'narrow', 'busroof']],
@@ -87,6 +89,7 @@ const groups = [
   ['公園沿いの通り', ['izakaya', 'mart', 'ramen', 'gyoza', 'rice', 'flowers']],
 ] as const
 function areaName(x: number, z: number) {
+  if (z > 41 && x > 30 && x < 89) return '南側の通り'
   if (z < -114 && x > 31 && x < 41) return '北の細道'
   if (underArcadeRoof(x, z)) return 'ゲームセンター前 地下階段'
   if (x > 42 && x < 54 && z < -55 && z > -69) return 'OWNDAYS 池袋西口店前'

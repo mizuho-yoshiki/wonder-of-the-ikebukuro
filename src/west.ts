@@ -140,6 +140,12 @@ export const facade = {
 export const gateAxes = facade.pillars.slice(1)
 export const gateCenter = (gateAxes[0] + gateAxes[1]) / 2
 export const sideLane = (gateAxes[1] + 0.74 + facade.wall - 0.13) / 2
+// This bed is on the rotary, so its footprint uses road coordinates.
+export const islandBed: Point[] = [
+  [23.08, 25.04],
+  [30.85, 28.92],
+  [29.86, 25.37],
+]
 export const beds = [
   [-11.7, 16.47, 7.5, 2.45],
   [exits[1][0] - 0.22, exits[1][1] + 2.91, 7.82, 1.905],
@@ -160,7 +166,8 @@ export const overlook = {
 }
 // Vehicle ramp mouth and vent deck in station metres, shared with the road cut.
 export const garage = { back: -15.2, deck: -4.85, lip: 11.65, d: 32.65, half: 3.05 }
-export const rank = { u: 6.7, d: 27.58, back: 37.5 }
+// The left rear door stops just before the shelter's middle support.
+export const rank = { u: 5.62, d: 27.16, back: 37.5 }
 export const bays = [{ u: 5.9, d: 23.977 }]
 export const median: Point[] = [
   [11.65, 29.52],

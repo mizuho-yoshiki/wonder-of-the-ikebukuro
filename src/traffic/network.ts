@@ -1,5 +1,6 @@
 import { stationCommuter } from './commuters.ts'
 import { berth, dwellSeconds } from './busExchange.ts'
+import { taxiLine, stopTime } from './taxiLine.ts'
 import { cornerWalker } from './cornerQueue.ts'
 import { parkCrossing } from '../pavingPlan.ts'
 import { west, rank, stationWalk } from '../west.ts'
@@ -319,10 +320,12 @@ export function network(mobile = false) {
     )
   }
   // The loading lane runs beside an uninterrupted central reservation.
-  const { u, d, back } = rank
+  const { u, back } = rank
+  const d = 27.58
   const cabLane = lane(
     [
-      west(u, d),
+      west(u, rank.d),
+      west(10.2, rank.d),
       // The stand clears the splitter on the station side before turning
       // back via the dedicated approach. Keep the full vehicle off the zebra.
       west(16.6, d),
@@ -345,23 +348,31 @@ export function network(mobile = false) {
       west(-20.65, d + 0.54),
       west(-17.73, d),
       west(-11, d),
-      west(-2, d),
+      west(-3.5, d),
+      west(1.2, rank.d),
     ],
     true,
     [],
   )
-  for (let i = 0; i < (mobile ? 4 : 5); i++) {
-    const cab = vehicle(
-      cabLane,
-      'cab',
-      i === 0 ? 0 : i === 4 ? 0.097 : 1 - (6.64 * i) / cabLane.length,
-    )
-    cab.v = i === 4 ? 4.1 : 0
+  const cabs = Array.from({ length: mobile ? 4 : 5 }, (_, i) => {
+    const cab = vehicle(cabLane, 'cab', 0)
     cab.max = 6.38
     cab.rankIndex = i
-    cab.dwell = i === 0 ? 6 : 0
     cars.push(cab)
+    return cab
+  })
+  const stand = taxiLine(cabs, mobile)
+  function restartTaxi() {
+    for (const [i, c] of cabs.entries()) {
+      c.s = i === 0 ? 0 : i === 4 ? 0.097 * cabLane.length : cabLane.length - 6.64 * i
+      c.v = i === 4 ? 4.1 : 0
+      c.braking = false
+      c.dwell = i === 0 ? stopTime(i) : 0
+      c.locate()
+    }
+    stand.reset()
   }
+  restartTaxi()
   const walkers = signals.flatMap((g) =>
     Array.from(
       { length: g.i === 4 ? (mobile ? 6 : 8) : mobile ? 2 : g.i < 2 ? 4 : g.i >= 4 ? 2 : 3 },
@@ -405,7 +416,18 @@ export function network(mobile = false) {
         gap = Math.min(gap, track.length - c.s)
       }
       const limit = c.max * (wet ? 0.82 : 1) * (track.ring && (p.x > 17 || p.x < -55) ? 0.68 : 1)
-      const target = Math.min(limit, Math.sqrt(5.6 * Math.max(0, gap)))
+      // The first few metres of a queue advance are a crawl. Let the
+      // driver ahead create room before the next one starts rolling.
+      const rankCar = c.rankIndex >= 0
+      const following = rankCar && gap < track.length - c.s - 0.02
+      const hold = gap <= 0 || (following && c.v < 0.025 && gap < 0.13 && c.travel > 0.6)
+      const target = hold
+        ? 0
+        : Math.min(
+            limit,
+            Math.sqrt((rankCar ? 3.6 : 5.6) * Math.max(0, gap)),
+            rankCar && gap < 8 ? (following ? Math.min(2.65, 0.32 + gap * 0.95) : 2.6) : Infinity,
+          )
       c.braking = target < c.v - 0.035 || target < 0.1
       c.v += Math.max(-dt * 4.6, Math.min(dt * (c.kind === 'bus' ? 1.25 : 2.13), target - c.v))
       const d = Math.min(c.v * dt, Math.max(0, gap))
@@ -416,11 +438,12 @@ export function network(mobile = false) {
         c.s = 0
         if (c.kind === 'bus' || c.rankIndex >= 0) {
           c.v = 0
-          c.dwell = c.kind === 'bus' ? dwellSeconds : 5.2 + c.rankIndex * 0.44
+          c.dwell = c.kind === 'bus' ? dwellSeconds : stopTime(c.rankIndex)
         }
       }
       c.locate()
     }
+    stand.step(dt)
   }
   function blocks(x: number, z: number, nx: number, nz: number) {
     return cars.some((c) => {
@@ -428,5 +451,5 @@ export function network(mobile = false) {
       return dest < 0.27 && c.clearance(x, z) > dest
     })
   }
-  return { signals, cars, walkers, step, blocks }
+  return { signals, cars, walkers, step, blocks, stand, restartTaxi }
 }

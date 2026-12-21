@@ -65,7 +65,7 @@ export async function streets(
       id,
       [
         12, 6, 4, 14, 0, 9, 7, 10, 13, 8, 11, 10, 6, 12, 3, 5, 11, 6, 4, 13, 0, 9, 5, 12, 8, 14, 6,
-        2, 1,
+        13, 1, 9, 3, 10, 2, 1,
       ][staff.length],
       undefined,
       true,
@@ -90,7 +90,7 @@ export async function streets(
       id,
       [
         12, 6, 4, 14, 0, 9, 7, 10, 13, 8, 11, 10, 6, 12, 3, 5, 11, 6, 4, 13, 0, 9, 5, 12, 8, 14, 6,
-        2, 1,
+        13, 1, 9, 3, 10, 2, 1,
       ][staff.length],
       undefined,
       true,
@@ -334,6 +334,7 @@ export async function streets(
     update,
     blocks: road.blocks,
     arrive: road.arrive,
+    restartTaxi: road.restartTaxi,
     meet: movement.meet,
     rainWalk: movement.replay,
     readMap: movement.readMap,

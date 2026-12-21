@@ -4,6 +4,7 @@ import type { Point } from '../bounds.ts'
 import { elevation } from '../pavement.ts'
 import { commuteLeg, type InView } from '../commuting.ts'
 import { northSites } from './northSites.ts'
+import { southSites } from './southSites.ts'
 
 type Staff = [string, number, number, number, string]
 // Counter positions in the same local frame as the shop model.
@@ -30,7 +31,7 @@ export const workers: Staff[] = [
   ['pottery', 0.71, -2.42, 12, '#395d65'],
   ['pharmacy', 0.574, -2.396, 5, '#efece8'],
   ['curry', 0.584, -2.391, 17, '#9b4f27'],
-  ...northSites.map<Staff>(({ key, worker }) => [key, ...worker]),
+  ...[...northSites, ...southSites].map<Staff>(({ key, worker }) => [key, ...worker]),
 ]
 
 // A reversible walk from the counter around its end to the street. Local
@@ -64,7 +65,8 @@ export function shiftWalk(
   sees: InView,
 ) {
   const north = northSites.find((site) => site.key === key)
-  const u = north?.door ?? doors[key] ?? 0
+  const south = southSites.find((site) => site.key === key)
+  const u = north?.door ?? south?.door ?? doors[key] ?? 0
   const lane = u === -1.185
   const side = lane ? -2.39 : ['bottles', 'bakery', 'books'].includes(key) ? -1.41 : u
   const points = [
@@ -93,20 +95,35 @@ export function shiftWalk(
   const anchor: Point = [foot.x, foot.z]
   const zLine =
     foot.z < -90 ? -110.6 : foot.z < -62 ? -69.63 : foot.z > 18 ? 25.22 : foot.z > 0 ? 4.62 : -15.55
-  const goals: Point[] = north
-    ? [
-        [36.3, -109],
-        [36.3, -148],
-      ]
-    : foot.x < 44 && foot.z > -62
+  const goals: Point[] = south
+    ? key === 'cycles'
       ? [
-          [40.4, Math.min(16, foot.z + 19)],
-          [40.4, Math.max(-54, foot.z - 19)],
+          [38.05, 26.5],
+          [38.05, 57],
         ]
-      : [
-          [foot.x + 18, zLine],
-          [foot.x - 18, zLine],
+      : key === 'film'
+        ? [
+            [54.35, 55.5],
+            [85, 57.3],
+          ]
+        : [
+            [42.8, 53.4],
+            [93, 47.1],
+          ]
+    : north
+      ? [
+          [36.3, -109],
+          [36.3, -148],
         ]
+      : foot.x < 44 && foot.z > -62
+        ? [
+            [40.4, Math.min(16, foot.z + 19)],
+            [40.4, Math.max(-54, foot.z - 19)],
+          ]
+        : [
+            [foot.x + 18, zLine],
+            [foot.x - 18, zLine],
+          ]
   const leg = commuteLeg(world, anchor, goals, sees)
   let outside = false,
     waitingInside = false

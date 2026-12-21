@@ -31,19 +31,11 @@ const globes: Point[] = [
   [8.13, -39.53],
   [3.18, -39.5],
 ]
-const posts: Point[] = [
-  [27.91, -40.94],
-  [29.81, -37.4],
-  [29.71, -35.81],
-  [29.72, -34.26],
-  [29.74, -32.69],
-]
 export function cornerBounds(w: Bounds) {
   const { x, z, width, yaw } = wayfinder
   w.box(x, z, width + 0.07, 0.17, yaw)
   w.disc(27.38, -42.91, 0.135)
   for (const [x, z] of globes) w.disc(x, z, 0.095)
-  for (const [x, z] of posts) w.disc(x, z, 0.065)
   for (let i = 1; i < curve.length; i++) {
     const [x, z] = curve[i - 1],
       [u, v] = curve[i]
@@ -84,13 +76,6 @@ export function parkCorner(w: World, b: Batch) {
       b.oval(dark, x, y + h, z, 0.071, 0.059, 0.067, 0, 0, metal, true)
       b.rod(ink, at(p, h), at([x + (end[0] - x) * 0.12, z + (end[1] - z) * 0.12], h), 0.046)
     }
-  }
-  for (const [x, z] of posts) {
-    const y = elevation(x, z)
-    b.pot(dark, x, y + 0.37, z, 0.05, 0.74, 1, metal)
-    b.pot(ink, x, y + 0.04, z, 0.089, 0.08)
-    b.pot(steel, x, y + 0.68, z, 0.051, 0.028)
-    b.pot(dark, x, y + 0.745, z, 0.051, 0.026, 0.84)
   }
   for (const [x, z] of globes) {
     const y = elevation(x, z)

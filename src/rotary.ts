@@ -225,63 +225,6 @@ function shelter(w: World, b: Batch, glass: Batch, x: number, z: number) {
     b.sign(s > 0 ? board.stand : board.pickup, x, 2.417, z + s * 1.37, 2.661, 0.491, s > 0 ? 0 : pi)
   }
 }
-function ridge(w: World, b: Batch) {
-  // Wedge-shaped flower bed at the head of the line, following the bend.
-  const pts: [number, number][] = [
-    [23.08, 25.04],
-    [30.85, 28.92],
-    [29.86, 25.37],
-  ]
-  w.polygon(pts.map(([u, v]) => west(u, v)))
-  let seed = 401
-  function rand() {
-    seed = (seed * 16807) % 2147483647
-    return seed / 2147483647
-  }
-  for (let i = 0; i < 3; i++) {
-    const [u, d] = pts[i],
-      [x, z] = pts[(i + 1) % 3],
-      yaw = Math.atan2(d - z, x - u),
-      l = Math.hypot(x - u, d - z)
-    for (let j = 0; j < 3; j++)
-      b.box(
-        j === 2 ? 0xe1d5b8 : 0x926854,
-        (u + x) / 2,
-        0.065 + 0.122 * j,
-        (d + z) / 2,
-        l,
-        0.113,
-        j === 2 ? 0.167 : 0.126,
-        0,
-        yaw,
-      )
-    for (let j = 0; j < l / 0.39; j++) {
-      const f = ((j + 0.5) * 0.39) / l
-      b.box(0x534539, u + (x - u) * f, 0.124, d + (z - d) * f, 0.014, 0.235, 0.132, 0, yaw)
-    }
-  }
-  for (let i = 0; i < (w.mobile ? 145 : 258); i++) {
-    const a = rand(),
-      f = rand() * (1 - a),
-      g = 1 - a - f
-    const u = pts[0][0] * a + pts[1][0] * f + pts[2][0] * g,
-      d = pts[0][1] * a + pts[1][1] * f + pts[2][1] * g
-    const h = 0.42 + rand() * 0.192 + 0.11 * (1 - f)
-    b.oval(
-      [0x435b2c, 0x7c8c39, 0x364c2e, 0x6b8333][i % 4],
-      u,
-      h - 0.139,
-      d,
-      0.21,
-      0.196,
-      0.189,
-      rand(),
-      rand(),
-    )
-    if (i % 3 === 1) b.oval(i % 5 ? 0xffefcd : 0xe9aa54, u, h + 0.056, d, 0.076, 0.046, 0.065)
-  }
-}
-
 function lantern(w: World, b: Batch, u: number, d: number) {
   w.box(...west(u, d), 1.065, 1.065, gateYaw)
   b.box(0xd0b99d, u, 0.261, d, 1.02, 0.522, 1.02)
@@ -420,7 +363,6 @@ export function rotary(w: World, mat: T.Material) {
   parking(w, b)
   divider(w, b)
   for (const { u, d } of bays) shelter(w, b, g, u, d)
-  ridge(w, b)
   lantern(w, b, 40.3, 20)
   lantern(w, b, 35.94, 28.3)
   lantern(w, b, -14.6, 24.149)

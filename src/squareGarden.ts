@@ -1,11 +1,63 @@
+import * as T from 'three'
+import type { Point } from './bounds.ts'
 import type { World } from './world'
-import { Batch, light, metal } from './shops/mesh'
-import { brick, foliage, petals, plaque } from './squareArt'
-import { beds, lanterns, stationAt, gateYaw } from './west'
+import { Batch, light, metal } from './shops/mesh.ts'
+import { brick, foliage, petals, plaque } from './squareArt.ts'
+import { islandBed, beds, lanterns, stationAt, stationOffset, gateYaw } from './west.ts'
 
 const leaves = [0x435831, 0x667738, 0x444b21, 0x687940, 0x61722a, 0x386135]
 const flowers = [0xeaa54b, 0xffebd3, 0x903c62, 0xd56d63, 0xdb89a4, 0xffcc67]
 const coal = 0x2c312b
+
+// Reuse short indexed shapes across the planting beds. Five lobes and a
+// pollen centre together take the same 20 triangles as one old flower head.
+function shape(points: number[], indices: number[]) {
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(points, 3))
+  g.setAttribute('uv', new T.BufferAttribute(new Float32Array((points.length / 3) * 2), 2))
+  g.setIndex(indices)
+  g.computeVertexNormals()
+  return g
+}
+function bloom() {
+  const points = [0, -0.56, 0],
+    indices: number[] = []
+  for (let j = 0; j < 15; j++) {
+    const a = (j * Math.PI * 2) / 15,
+      tip = j % 3 !== 0
+    const r = tip ? 1 : 0.46
+    points.push(r * Math.cos(a), tip ? 0.31 + 0.12 * Math.cos(j * 2) : 0.03, -r * Math.sin(a))
+    indices.push(0, j + 1, ((j + 1) % 15) + 1)
+  }
+  return shape(points, indices)
+}
+function tips(count: number) {
+  const points: number[] = [],
+    indices: number[] = []
+  // Two staggered rings of pointed leaves break up the outline of the hedge.
+  for (let i = 0; i < count; i++) {
+    const a = i * 2.4,
+      c = Math.cos(a),
+      s = Math.sin(a)
+    const high = i % 3 === 1
+    const r = high ? 0.32 : 0.74,
+      h = (high ? 0.93 : 0.54) + 0.11 * Math.sin(i * 4)
+    const leaf = (u: number, y: number, v: number) => points.push(u * c - v * s, y, u * s + v * c)
+    leaf(r - 0.23, h - 0.34, 0)
+    leaf(r, h, 0.155)
+    leaf(r + 0.37, h + 0.16 * Math.cos(i * 3), 0.05)
+    leaf(r, h - 0.08, -0.155)
+    const k = i * 4
+    indices.push(k, k + 1, k + 2, k, k + 2, k + 3)
+  }
+  return shape(points, indices)
+}
+const crown = bloom(),
+  pollen = new T.CircleGeometry(0.33, 5).rotateX(-Math.PI / 2)
+const borderLow = tips(5),
+  foliageLow = tips(8),
+  foliageHigh = tips(17)
+
 // Three planted figures, an eggshell and a book on a low bank of flowers.
 // The municipal photograph is a model reference, never used as a texture.
 function family(b: Batch, u: number, d: number) {
@@ -117,7 +169,94 @@ function family(b: Batch, u: number, d: number) {
     b.pot(0xffedb7, a, 0.695, d - 0.715, 0.062, 0.015, 1, light)
   }
 }
+function shrub(b: Batch, x: number, y: number, z: number, j: number, k: number) {
+  const at: [number, number, number] = [
+    x + 0.082 * Math.sin(j * 7 + k),
+    y + 0.075 * Math.sin(k * 5),
+    z,
+  ]
+  const h = 0.322 + 0.093 * Math.cos(k + j * 0.59)
+  b.oval(leaves[(j + k) % 6], ...at, 0.346, h, 0.321, k, 0.38 * j, foliage)
+  b.add(
+    b.mobile ? foliageLow : foliageHigh,
+    (j + k) % 2 ? 0x94a940 : 0x758936,
+    at,
+    [0.331, 0.22 + h * 0.34, 0.321],
+    foliage,
+    [0, j * 2.365 + k, 0],
+  )
+}
+function border(b: Batch, x: number, soil: number, z: number, j: number, offset: number) {
+  const y = soil + 0.141 + 0.034 * Math.cos(j * 32)
+  b.oval(leaves[j % 6], x, y, z, 0.209, 0.159, 0.207, 0.54, 0, foliage)
+  b.add(b.mobile ? borderLow : foliageLow, 0x6a893a, [x, y, z], [0.21, 0.143, 0.21], foliage, [
+    0,
+    j * 1.34,
+    0,
+  ])
+  for (let k = 0; k < (b.mobile ? 3 : 5); k++) {
+    const t = k * 2.394 + j * 0.71
+    const at: [number, number, number] = [
+      x + 0.105 * Math.cos(t),
+      y + 0.13 + 0.021 * Math.cos(k * 3 + j),
+      z + 0.106 * Math.sin(t),
+    ]
+    const tilt: [number, number, number] = [0, -t, -0.56 + 0.27 * Math.sin(j + k)]
+    const size: [number, number, number] = [0.063, 0.058, 0.061]
+    b.add(crown, flowers[(Math.floor(j / 4) + (k % 2) + offset) % 6], at, size, petals, tilt)
+    b.add(pollen, 0xf0ac28, at, size, petals, tilt)
+  }
+}
+
+// Keep the taxi rank's footprint in road metres, but render the wedge in
+// the plaza batch so its brick, leaves and petals share the seasonal shader.
+function ridge(w: World, b: Batch) {
+  const points: Point[] = islandBed.map(([u, d]) => [u - stationOffset, d])
+  w.polygon(points.map(([u, d]) => stationAt(u, d)))
+  const soil = new T.ShapeGeometry(new T.Shape(points.map(([x, z]) => new T.Vector2(x, -z))))
+  soil.rotateX(-Math.PI / 2)
+  b.add(soil, 0x392f24, [0, 0.304, 0], [1, 1, 1])
+  soil.dispose()
+
+  // Scaling each edge about the incentre keeps a uniform setback, including
+  // near the narrow end where random planting used to spill over the kerb.
+  let cx = 0,
+    cz = 0,
+    perimeter = 0
+  for (let i = 0; i < 3; i++) {
+    const [u, d] = points[i],
+      [x, z] = points[(i + 1) % 3],
+      [a, c] = points[(i + 2) % 3],
+      length = Math.hypot(u - x, d - z),
+      yaw = Math.atan2(d - z, x - u)
+    cx += length * a
+    cz += length * c
+    perimeter += length
+    b.box(0x926854, (u + x) / 2, 0.149, (d + z) / 2, length, 0.298, 0.126, brick, yaw)
+    b.box(0xe1d5b8, (u + x) / 2, 0.326, (d + z) / 2, length, 0.079, 0.167, 0, yaw)
+  }
+  cx /= perimeter
+  cz /= perimeter
+  const [[x, z], [u, v], [a, c]] = points
+  const radius = Math.abs((u - x) * (c - z) - (v - z) * (a - x)) / perimeter
+  let j = 0
+  for (const inset of [0.31, 0.72, 1.04]) {
+    const f = 1 - inset / radius
+    for (let i = 0; i < 3; i++) {
+      const [start, front] = points[i],
+        [end, back] = points[(i + 1) % 3],
+        count = Math.ceil(Math.hypot(end - start, back - front) * f * 4)
+      for (let n = 0; n < count; n++, j++) {
+        const px = cx + (start - cx + ((end - start) * n) / count) * f
+        const pz = cz + (front - cz + ((back - front) * n) / count) * f
+        if (inset < 0.4) border(b, px, 0.304, pz, j, 0)
+        else shrub(b, px, 0.438 + (inset - 0.72) * 0.57, pz, j, j % 4)
+      }
+    }
+  }
+}
 export function garden(w: World, b: Batch) {
+  ridge(w, b)
   const box = b.box.bind(b)
   for (const [x, d, len, width] of beds) {
     const owls = d > 14,
@@ -168,39 +307,11 @@ export function garden(w: World, b: Batch) {
       const high = owls ? Math.abs(a - x) > 2.16 : true
       if (high) {
         const y = h + 0.128 + 0.169 * (0.5 + 0.5 * Math.sin(j * 1.89))
-        for (let k = 0; k < 4; k++)
-          b.oval(
-            leaves[(j + k) % 6],
-            a + 0.082 * Math.sin(j * 7 + k),
-            y + 0.075 * Math.sin(k * 5),
-            d - 0.31 + k * 0.209,
-            0.346,
-            0.322 + 0.093 * Math.cos(k + j * 0.59),
-            0.321,
-            k,
-            0.38 * j,
-            foliage,
-          )
+        for (let k = 0; k < 4; k++) shrub(b, a, y, d - 0.31 + k * 0.209, j, k)
       }
       for (const s of [-1, 1]) {
         const z = d + s * (width / 2 - 0.31)
-        const y = h + 0.141 + 0.034 * Math.cos(j * 32)
-        b.oval(leaves[j % 6], a, y, z, 0.209, 0.159, 0.207, 0.54, 0, foliage)
-        for (let k = 0; k < (w.mobile ? 3 : 5); k++) {
-          const t = k * 2.394 + j * 0.71
-          b.oval(
-            flowers[(Math.floor(j / 4) + (k % 2) + (s + 1)) % 6],
-            a + 0.105 * Math.cos(t),
-            y + 0.114 + 0.052 * Math.cos(k * 3 + j),
-            z + 0.106 * Math.sin(t),
-            0.048,
-            0.052,
-            0.057,
-            t,
-            0,
-            petals,
-          )
-        }
+        border(b, a, h, z, j, s + 1)
       }
     }
   }

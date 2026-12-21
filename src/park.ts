@@ -1,4 +1,5 @@
 import { west } from './west'
+import { parkAccessBounds, parkPosts, parkStands } from './parkAccess.ts'
 import * as T from 'three'
 import type { Season } from './calendar'
 import type { World } from './world'
@@ -156,7 +157,13 @@ export function park(w: World) {
           c.stroke()
           const turn = j % 2 === 1 ? 1 : -1
           if (level > 0)
-            twig(nx, ny, a + turn * (0.42 + random() * 0.62), len * (0.47 + random() * 0.17), level - 1)
+            twig(
+              nx,
+              ny,
+              a + turn * (0.42 + random() * 0.62),
+              len * (0.47 + random() * 0.17),
+              level - 1,
+            )
           else {
             leaf(x, y, a + turn * (0.44 + random() * 0.82), 14 + random() * 14)
             if (j === n - 1) leaf(nx, ny, a, 18 + random() * 11)
@@ -355,13 +362,7 @@ export function park(w: World) {
   for (const [x, z, h] of planting) tree(x, z, h)
   for (const [x, z] of edge) tree(x, z, 8.7 + random() * 1.8, true)
   // Extra street trees use the same seasonal foliage as the park.
-  for (const [x, z] of [
-    west(-16.17, 18.04),
-
-    [63.42, -110.1],
-    [67.96, -125.57],
-    [73.16, -138.89],
-  ]) {
+  for (const [x, z] of [west(-16.17, 18.04), [63.42, -110.1], [67.96, -125.57], [73.16, -138.89]]) {
     tree(x * 11.27 + 860.5, z * 11.27 + 486.5, 7.32 + random() * 1.43, true)
   }
   const wood = new T.MeshPhongMaterial({ map: bark, vertexColors: true, shininess: 3 })
@@ -529,19 +530,17 @@ export function park(w: World) {
     seat.color.set(rain ? 0xc4b3ac : 0xffffff)
   })
 
-  // Slim removable bollards leave ample space for wheelchairs.
+  function bollard(x: number, z: number) {
+    contact(x, z, 0.25, 0.25)
+    put(group, dark, x, 0.4, z, 0.081, 0.8, 0.081, unit)
+    put(group, steel, x, 0.027, z, 0.156, 0.05, 0.156, unit)
+    put(group, band, x, 0.724, z, 0.083, 0.04, 0.083, unit)
+  }
   for (const [px, pz] of [
     [558, 166],
     [601, 165],
     [644, 166],
     [688, 165],
-    [950, 149],
-    [995, 149],
-    [1040, 149],
-    [1085, 149],
-    [1190, 208],
-    [1190, 253],
-    [1190, 303],
     [1154, 696],
     [1143, 741],
     [1129, 781],
@@ -557,10 +556,66 @@ export function park(w: World) {
     const x = X(px),
       z = Z(pz)
     w.disc(x, z, 0.05)
-    contact(x, z, 0.25, 0.25)
-    put(group, dark, x, 0.4, z, 0.081, 0.8, 0.081, unit)
-    put(group, steel, x, 0.027, z, 0.156, 0.05, 0.156, unit)
-    put(group, band, x, 0.724, z, 0.083, 0.04, 0.083, unit)
+    bollard(x, z)
+  }
+
+  parkAccessBounds(w)
+  for (const [x, z] of parkPosts) bollard(x, z)
+  // Freestanding folding barriers. The small label is an original, generic
+  // warning on the right as seen from the bus loop.
+  const yellow = new T.MeshPhongMaterial({ color: 0xf9c315, shininess: 22 })
+  const grey = new T.MeshPhongMaterial({ color: 0x909397, shininess: 12 })
+  const decal = new T.PlaneGeometry()
+  const notice = new T.MeshLambertMaterial({
+    map: texture(256, (c) => {
+      c.scale(1, 3)
+      c.fillStyle = '#faf9ef'
+      c.fillRect(0, 0, 256, 86)
+      c.fillStyle = '#bf3024'
+      c.beginPath()
+      c.arc(40, 43, 28, 0, tau)
+      c.fill()
+      c.fillStyle = 'white'
+      c.fillRect(18, 38, 44, 10)
+      c.fillStyle = '#282728'
+      c.font = 'bold 27px sans-serif'
+      c.fillText('車両進入禁止', 79, 42)
+      c.font = '17px sans-serif'
+      c.fillText('池袋西口公園', 106, 68)
+    }),
+  })
+  for (const { x, z, yaw, width } of parkStands) {
+    const frame = new T.Group()
+    frame.position.set(x, 0, z)
+    frame.rotation.y = yaw
+    group.add(frame)
+    contact(x, z, width * 0.78, 0.48, yaw)
+    put(frame, yellow, 0, 0.584, 0, width, 0.12, 0.078)
+    for (const side of [-1, 1]) {
+      const u = side * (width / 2 - 0.155)
+      for (const face of [-1, 1]) {
+        put(frame, grey, u, 0.302, face * 0.1, 0.049, 0.567, 0.043).rotation.set(
+          -face * 0.296,
+          0,
+          side * 0.133,
+        )
+        put(frame, dark, u + side * 0.038, 0.026, face * 0.181, 0.077, 0.052, 0.087)
+        put(
+          frame,
+          steel,
+          u - side * 0.038,
+          0.584,
+          face * 0.041,
+          0.025,
+          0.009,
+          0.025,
+          unit,
+        ).rotation.x = PI / 2
+      }
+      put(frame, grey, u + side * 0.014, 0.2, 0, 0.022, 0.027, 0.26)
+      put(frame, notice, -width * 0.208, 0.584, side * 0.04, 0.32, 0.106, 1, decal).rotation.y =
+        side < 0 ? PI : 0
+    }
   }
   // Slightly curled leaves on the paving, strongest beside the tree wells.
   const litter = new Surface()
@@ -605,14 +660,17 @@ export function park(w: World) {
     for (let v = 0; v < color.count; v += 4) {
       const seed = Math.abs(Math.sin((v + 7) * 7.523) * 173.091) % 1
       const high = leaves.xyz[v * 3 + 1] > 1.4
-      if (!high || season !== 'winter' || seed < 0.158) keep.push(v, v + 1, v + 2, v + 2, v + 1, v + 3)
+      if (!high || season !== 'winter' || seed < 0.158)
+        keep.push(v, v + 1, v + 2, v + 2, v + 1, v + 3)
       for (let j = v; j < v + 4; j++) {
         tint.fromArray(original, j * 3)
         if (high) {
           const level = 0.42 + 0.42 * seed + Math.min(0.53, tint.g * 1.25)
           if (season === 'spring') tint.multiply(new T.Color(1.71, 1.44, 1.09))
           if (season === 'autumn')
-            tint.setHex(seed < 0.22 ? 0xaf4220 : seed < 0.71 ? 0xe69c39 : 0xd4b942).multiplyScalar(level)
+            tint
+              .setHex(seed < 0.22 ? 0xaf4220 : seed < 0.71 ? 0xe69c39 : 0xd4b942)
+              .multiplyScalar(level)
           if (season === 'winter') tint.setHex(0x887143).multiplyScalar(0.76 * level)
         }
         color.setXYZ(j, tint.r, tint.g, tint.b)

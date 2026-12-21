@@ -5,7 +5,7 @@ import { elevation } from '../pavement'
 import type { World } from '../world'
 import { network } from './network'
 import { install } from './signals'
-import { vehicleModel } from './vehicles'
+import { vehicleModel, taxiDoor } from './vehicles'
 import { busExchange } from './busExchange.ts'
 import { busDoors } from '../streetlife'
 export function traffic(w: World, eye: T.Vector3, people: T.Group) {
@@ -26,6 +26,18 @@ export function traffic(w: World, eye: T.Vector3, people: T.Group) {
     return p
   })
   const density: number[] = []
+  const guests = city.stand.customers.map(({ i }) => {
+    const model = actor(
+      people,
+      false,
+      w.season,
+      ['#a35c39', '#36546b', '#908764', '#80394f', '#43816c', '#82767d', '#567592'][i],
+      152 + i,
+      [6, 14, 4, 2, 9, 8, 0][i],
+    )
+    model.root.name = 'fare/' + i
+    return model
+  })
   const exchange = busExchange(w.mobile)
   const bus = city.cars.find((c) => c.kind === 'bus')!
   const coach = vehicles[city.cars.indexOf(bus)].group
@@ -51,11 +63,42 @@ export function traffic(w: World, eye: T.Vector3, people: T.Group) {
     bus.locate()
     exchange.reset()
   }
-  const outfits = [...crossing, ...riders, ...vehicles.flatMap((v) => (v.rider ? [v.rider] : []))]
+  const outfits = [
+    ...crossing,
+    ...riders,
+    ...guests,
+    ...vehicles.flatMap((v) => (v.rider ? [v.rider] : [])),
+  ]
   function update(dt: number, x: number, z: number, wet: boolean, t: number, split: boolean) {
     group.visible = !split
     if (split) return
     city.step(dt, x, z, wet, w.minute)
+    for (const p of city.stand.customers) {
+      const m = guests[p.i],
+        r = m.root
+      const d = Math.hypot(p.x - eye.x, p.z - eye.z)
+      const limit = w.mobile ? 36 : 57
+      r.position.set(p.x, elevation(p.x, p.z) + p.y, p.z)
+      r.userData.phase = p.phase
+      r.userData.cab = p.cab
+      r.userData.sitting = p.sitting
+      r.visible = p.alpha > 0 && d < limit && d > 0.43
+      if (!r.visible || !people.visible) continue
+      r.rotation.y = p.yaw
+      m.pose(
+        p.stride,
+        p.power,
+        0,
+        t + p.i,
+        d,
+        wet && p.cab < 0,
+        p.sitting > 0 ? 4 : p.gesture,
+        p.alpha * (1 - ramp(d, limit - 10, limit)),
+        p.sitting,
+        p.grade,
+        p.grade,
+      )
+    }
     exchange.step(bus, dt, wet)
     busDoors(coach, exchange.front, exchange.middle)
     coach.userData.front = exchange.front
@@ -77,6 +120,15 @@ export function traffic(w: World, eye: T.Vector3, people: T.Group) {
     for (const [i, c] of city.cars.entries()) {
       const m = vehicles[i],
         o = m.group
+      if (c.rankIndex >= 0) {
+        const { open, occupied } = city.stand.doors[c.rankIndex]
+        taxiDoor(o, open, occupied)
+        o.userData.rank = c.rankIndex
+        o.userData.open = open
+        o.userData.occupied = occupied
+        o.userData.speed = c.v
+        o.userData.distance = c.travel
+      }
       const d = eye.distanceTo(c.p)
       const cutoff = c.kind === 'bus' ? 260 : w.mobile ? 92 : 122
       o.visible = d < cutoff
@@ -122,5 +174,5 @@ export function traffic(w: World, eye: T.Vector3, people: T.Group) {
       )
     }
   }
-  return { outfits, update, blocks: city.blocks, arrive }
+  return { outfits, update, blocks: city.blocks, arrive, restartTaxi: city.restartTaxi }
 }

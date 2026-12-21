@@ -1,5 +1,7 @@
 import { glazing, driver, wheelTurn } from './coach'
 import * as T from 'three'
+import { cabGlass, fitTaxiDoor, taxiCab } from './taxiCab.ts'
+export { taxiDoor } from './taxiCab.ts'
 import { Batch, metal, light } from '../shops/mesh'
 import { bus } from '../streetlife'
 import type { World } from '../world'
@@ -16,10 +18,12 @@ const torus = new T.TorusGeometry(0.334, 0.022, 6, 28)
 const matrix = new T.Quaternion()
 const black = 0x101218
 const fleet = ['TAXI', '27-16', '58-03', '35-02', '41-08', '63-29', '12-71', '80-36']
+const status = ['空車', '乗車中', '実車'] as const
+const cells = fleet.length + status.length
 const plate = new T.CanvasTexture(
   (() => {
     const c = document.createElement('canvas')
-    c.width = 1360
+    c.width = cells * 170
     c.height = 128
     const p = c.getContext('2d')!
     for (let j = 0; j < fleet.length; j++) {
@@ -34,6 +38,14 @@ const plate = new T.CanvasTexture(
         p.fillText(j !== 2 ? '練馬 500' : '練馬 302', 85 + j * 170, 35)
       }
     }
+    for (const [i, label] of status.entries()) {
+      const x = (fleet.length + i) * 170
+      p.fillStyle = '#141c23'
+      p.fillRect(x, 0, 170, 128)
+      p.fillStyle = ['#ff5336', '#ffce57', '#8bebbb'][i]
+      p.font = 'bold 74px sans-serif'
+      p.fillText(label, x + 85, 91, 149)
+    }
     return c
   })(),
 )
@@ -42,20 +54,41 @@ const labels = new T.MeshBasicMaterial({ map: plate })
 function markings(taxi: boolean, rankIndex: number) {
   const tag = rankIndex >= 0 ? rankIndex + 3 : taxi ? 1 : 2
   const sheets: T.PlaneGeometry[] = []
+  const rank = taxi && rankIndex >= 0
+  const map = (uv: T.BufferAttribute, index: number, start = 0) => {
+    for (let j = 0; j < 4; j++) uv.setX(start + j, (index + (j % 2 ? 0.973 : 0.025)) / cells)
+  }
   for (const s of [-1, 1])
     for (const roof of taxi ? [true, false] : [false]) {
-      const g = new T.PlaneGeometry(roof ? 0.375 : 0.327, roof ? 0.117 : 0.169)
-      const uv = g.getAttribute('uv')
-      for (let j = 0; j < 4; j++)
-        uv.setX(j, (((roof ? 0 : tag) + 0.025 + 0.948 * uv.getX(j)) * 170) / 1360)
+      const g = new T.PlaneGeometry(roof ? (rank ? 0.455 : 0.375) : 0.327, roof ? 0.117 : 0.169)
+      map(g.attributes.uv as T.BufferAttribute, roof ? 0 : tag)
       g.rotateY((s * Math.PI) / 2).translate(
-        roof ? 0.11 + s * 0.094 : s * 2.298,
-        roof ? 1.659 : 0.497,
+        roof ? 0.11 + s * (rank ? 0.16 : 0.094) : s * 2.298,
+        roof ? (rank ? 1.952 : 1.659) : 0.497,
         0,
       )
       sheets.push(g)
     }
-  return new T.Mesh(mergeGeometries(sheets), labels)
+  // Change only the UVs on the two illuminated sides of the taxi lamp.
+  // The front and back read TAXI and the licence plates stay unchanged.
+  const first = sheets.length * 4
+  if (rank)
+    for (const s of [-1, 1]) {
+      const g = new T.PlaneGeometry(0.307, 0.147)
+      g.rotateY(s < 0 ? Math.PI : 0).translate(0.11, 1.952, s * 0.239)
+      sheets.push(g)
+    }
+  const mesh = new T.Mesh(mergeGeometries(sheets), labels)
+  return {
+    mesh,
+    display(state: (typeof status)[number]) {
+      const uv = mesh.geometry.attributes.uv as T.BufferAttribute
+      const index = fleet.length + status.indexOf(state)
+      map(uv, index, first)
+      map(uv, index, first + 4)
+      uv.needsUpdate = true
+    },
+  }
 }
 // Sweep slightly crowned cross sections from bonnet to boot. Each strip of
 // the cabin has independent glazing, with uninterrupted pillars over it.
@@ -159,23 +192,6 @@ function saloon(b: Batch, taxi: boolean, color: number, wagon: boolean) {
 
     b.rod(alloy, [-1.713, 0.844, side * 0.85], [1.54, 0.878, side * 0.864], 0.009)
     b.rod(color, [-2.105, 0.782, side * 0.64], [-1.124, 0.926, side * 0.517], 0.014)
-    for (const x of [-1.387, 1.352])
-      for (let j = 0; j < 13; j++) {
-        const a = (Math.PI * (j + 0.5)) / 13
-        b.box(
-          color,
-          x + 0.395 * Math.cos(a),
-          0.341 + 0.395 * Math.sin(a),
-          side * 0.894,
-          0.102,
-          0.043,
-          0.044,
-          0,
-          0,
-          0,
-          a - Math.PI / 2,
-        )
-      }
   }
   b.box(color, wagon ? 0.424 : 0.104, 1.451 + high, 0, wagon ? 1.819 : 1.196, 0.069, 1.127)
   b.oval(
@@ -193,14 +209,6 @@ function saloon(b: Batch, taxi: boolean, color: number, wagon: boolean) {
   )
   b.box(0x161a1d, -0.709, 0.977, 0, 0.296, 0.114, 1.414)
   b.box(0xab221e, 1.53, 0.999, 0, 0.08, 0.043, 0.445, 8)
-  b.box(ink, 2.25, 0.306, 0, 0.075, 0.107, 1.466)
-  b.rod(alloy, [2.17, 0.883, -0.723], [2.17, 0.883, 0.723], 0.019, metal)
-  b.oval(alloy, -2.292, 0.673, 0, 0.026, 0.057, 0.078, 0, 0, 0, true)
-  box(ink, 0, 0.227, 0, 4.26, 0.088, 1.68)
-  box(black, -2.255, 0.605, 0, 0.044, 0.252, 0.996)
-  for (let j = 0; j < 5; j++)
-    box(alloy, -2.281, 0.521 + j * 0.04, 0, 0.01, 0.014, 0.949 - j * 0.02, metal)
-  box(black, -2.23, 0.337, 0, 0.068, 0.083, 1.393)
   for (const s of [-1, 1]) {
     const z = 0.895 * s
     // Follow the curved cross-section of the glass. The windscreen
@@ -225,6 +233,64 @@ function saloon(b: Batch, taxi: boolean, color: number, wagon: boolean) {
     ])
     b.rod(alloy, [-1.262, 0.884, z * 0.98], [1.614, 0.961, z * 0.965], 0.018, metal)
     box(ink, 0, 0.295, z, 4.107, 0.07, 0.027)
+    for (const a of [-0.093, 1.031]) {
+      box(alloy, a, 0.784, z * 0.991, 0.175, 0.028, 0.044, metal)
+      box(ink, a + 0.15, 0.616, z * 0.991, 0.009, 0.574, 0.014)
+    }
+    box(ink, -0.796, 1.029, z * 0.98, 0.132, 0.049, 0.268)
+    b.oval(color, -0.775, 1.084, s * 1.017, 0.105, 0.071, 0.135, 0, 0, 0, true)
+    if (taxi) {
+      box(
+        color === 0x16795b ? 0xf59533 : color === 0xe6e4db ? 0x2097a8 : 0xd5a748,
+        0,
+        0.654,
+        z,
+        4.127,
+        color === 0x16795b ? 0.174 : 0.051,
+        0.022,
+      )
+      box(0x2c6255, 0, 0.58, z, 4.105, 0.086, 0.022)
+      box(0xf7f6ee, -0.514, 0.656, z * 1.013, 0.429, 0.201, 0.025)
+      box(0x126d59, -0.514, 0.656, z * 1.032, 0.209, 0.092, 0.009)
+    }
+  }
+  if (taxi) {
+    box(ink, 0.11, 1.548, 0, 0.224, 0.046, 0.46)
+    box(0xffedc5, 0.11, 1.643, 0, 0.181, 0.171, 0.4, light)
+    box(0xff5e31, -0.952, 1.052, -0.352, 0.072, 0.092, 0.258, light)
+  }
+}
+// Common running gear, grille and lamps. All cars retain the same
+// wheel pivots and material ids used by the animation shader below.
+function chassis(b: Batch, taxi: boolean, color: number, rank: boolean) {
+  const box = b.box.bind(b)
+  b.box(ink, 2.25, 0.306, 0, 0.075, 0.107, 1.466)
+  b.rod(alloy, [2.17, 0.883, -0.723], [2.17, 0.883, 0.723], 0.019, metal)
+  b.oval(alloy, -2.292, 0.673, 0, 0.026, 0.057, 0.078, 0, 0, 0, true)
+  if (!rank) box(ink, 0, 0.227, 0, 4.26, 0.088, 1.68)
+  box(black, -2.255, 0.605, 0, 0.044, 0.252, 0.996)
+  for (let j = 0; j < 5; j++)
+    box(alloy, -2.281, 0.521 + j * 0.04, 0, 0.01, 0.014, 0.949 - j * 0.02, metal)
+  box(black, -2.23, 0.337, 0, 0.068, 0.083, 1.393)
+  for (const s of [-1, 1]) {
+    const z = 0.895 * s
+    for (const x of [-1.387, 1.352])
+      for (let j = 0; j < 13; j++) {
+        const a = (Math.PI * (j + 0.5)) / 13
+        b.box(
+          color,
+          x + 0.395 * Math.cos(a),
+          0.341 + 0.395 * Math.sin(a),
+          s * 0.894,
+          0.102,
+          0.043,
+          0.044,
+          0,
+          0,
+          0,
+          a - Math.PI / 2,
+        )
+      }
     for (const a of [-1.387, 1.352]) {
       for (const [r, d, c, k] of [
         [0.369, 0, ink, 0],
@@ -259,12 +325,6 @@ function saloon(b: Batch, taxi: boolean, color: number, wagon: boolean) {
           j * (taxi ? 0.62832 : 0.8976),
         )
     }
-    for (const a of [-0.093, 1.031]) {
-      box(alloy, a, 0.784, z * 0.991, 0.175, 0.028, 0.044, metal)
-      box(ink, a + 0.15, 0.616, z * 0.991, 0.009, 0.574, 0.014)
-    }
-    box(ink, -0.796, 1.029, z * 0.98, 0.132, 0.049, 0.268)
-    b.oval(color, -0.775, 1.084, s * 1.017, 0.105, 0.071, 0.135, 0, 0, 0, true)
     box(ink, -2.213, 0.654, s * 0.63, 0.108, 0.15, 0.363, 0, s * 0.24)
     box(0xedf6ff, -2.224, 0.673, s * 0.629, 0.104, 0.089, 0.371, 7, s * 0.24)
     box(0xa79e94, -2.217, 0.445, s * 0.676, 0.097, 0.043, 0.34, metal, s * 0.25)
@@ -275,25 +335,6 @@ function saloon(b: Batch, taxi: boolean, color: number, wagon: boolean) {
     box(0x982123, 2.222, 0.781, s * 0.57, 0.109, 0.147, 0.448, 8, s * 0.167)
     box(0xfef0df, 2.232, 0.765, s * 0.436, 0.115, 0.028, 0.182)
     box(ink, s * 2.26, 0.491, 0, 0.067, 0.19, 0.362)
-    if (taxi) {
-      box(
-        color === 0x16795b ? 0xf59533 : color === 0xe6e4db ? 0x2097a8 : 0xd5a748,
-        0,
-        0.654,
-        z,
-        4.127,
-        color === 0x16795b ? 0.174 : 0.051,
-        0.022,
-      )
-      box(0x2c6255, 0, 0.58, z, 4.105, 0.086, 0.022)
-      box(0xf7f6ee, -0.514, 0.656, z * 1.013, 0.429, 0.201, 0.025)
-      box(0x126d59, -0.514, 0.656, z * 1.032, 0.209, 0.092, 0.009)
-    }
-  }
-  if (taxi) {
-    box(ink, 0.11, 1.548, 0, 0.224, 0.046, 0.46)
-    box(0xffedc5, 0.11, 1.643, 0, 0.181, 0.171, 0.4, light)
-    box(0xff5e31, -0.952, 1.052, -0.352, 0.072, 0.092, 0.258, light)
   }
 }
 function cycle(b: Batch) {
@@ -407,29 +448,33 @@ export function vehicleModel(w: World, kind: Kind, i: number, rankIndex = -1) {
   const b = new Batch(0, w.mobile)
   const axles = group.children.filter((o) => o.name.startsWith('bus/axle/'))
   const wagon = kind === 'car' && i % 3 !== 1
+  const rank = cab && rankIndex >= 0
   const windows =
     !coach && !bike
       ? new T.Mesh(
-          wagon ? estate : cabin,
-          glazing(() => w.illumination),
+          rank ? cabGlass : wagon ? estate : cabin,
+          glazing(() => w.illumination, rank),
         )
       : null
   if (windows) group.add(windows)
+  let sliding: Batch | undefined
   if (bike) cycle(b)
-  else if (!coach)
-    saloon(
-      b,
-      cab,
-      cab
-        ? ([0xe6e4db, 0x151d26, 0xe8b426, 0x16795b, 0xecece6][rankIndex] ?? 0x202831)
-        : [0x834537, 0xe1e0da, 0x7f919b, 0x394253, 0xcac8bb][i % 5],
-      wagon,
-    )
-  else for (const s of [-1, 1]) b.box(0xc02f27, 5.22, 1.124, s * 0.936, 0.098, 0.19, 0.24, 8)
+  else if (!coach) {
+    const color = cab
+      ? ([0xe6e4db, 0x151d26, 0xe8b426, 0x16795b, 0xecece6][rankIndex] ?? 0x202831)
+      : [0x834537, 0xe1e0da, 0x7f919b, 0x394253, 0xcac8bb][i % 5]
+    if (rank) sliding = taxiCab(b, color)
+    else saloon(b, cab, color, wagon)
+    chassis(b, cab, color, rank)
+  } else for (const s of [-1, 1]) b.box(0xc02f27, 5.22, 1.124, s * 0.936, 0.098, 0.19, 0.24, 8)
   const painted = paint(b, bike)
   group.add(painted.mesh)
   const signs = !coach && !bike ? markings(cab, rankIndex) : null
-  if (signs) group.add(signs)
+  if (signs) group.add(signs.mesh)
+  const movingGlass =
+    sliding && windows && signs
+      ? fitTaxiDoor(group, sliding, painted.mesh.material, windows.material, signs.display)
+      : null
   const shadow = new T.Mesh(
     new T.PlaneGeometry(coach ? 13 : bike ? 2.6 : 6.35, coach ? 4 : bike ? 0.95 : 3.25),
     shade,
@@ -457,7 +502,8 @@ export function vehicleModel(w: World, kind: Kind, i: number, rankIndex = -1) {
       for (const axle of axles) axle.rotation.z = wheelTurn(s)
       if (windows) windows.visible = alpha > 0.46
       painted.update(s, brake, w.illumination, alpha)
-      if (signs) signs.visible = d < 53
+      if (movingGlass) movingGlass.visible = alpha > 0.46
+      if (signs) signs.mesh.visible = d < 53
       shadow.visible = alpha > 0.4
       if (rider) {
         crank.rotation.z = -s * 1.64

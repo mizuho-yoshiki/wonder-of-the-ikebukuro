@@ -164,8 +164,8 @@ async function check(mobile) {
     })
   const initial = await residents()
   assert.equal(initial.count, mobile ? 23 : 33)
-  assert.equal(initial.staff, 29)
-  assert.equal(initial.models, 28)
+  assert.equal(initial.staff, 34)
+  assert.equal(initial.models, 33)
   assert.ok(initial.axles)
   for (const type of ['wall', 'plant', 'drinks', 'bins']) assert.ok(initial.bays[type] > 0, type)
   assert.ok(initial.valid)
@@ -275,7 +275,7 @@ async function check(mobile) {
   assert.equal(await page.locator('#compare').isVisible(), true)
   await click('[data-time=rain]')
   await click('#gallery')
-  assert.equal(await page.locator('.stops button').count(), 84)
+  assert.equal(await page.locator('.stops button').count(), 92)
   await click('[data-place="7"]')
   for (const name of ['izakaya', 'mart', 'ramen', 'gyoza', 'rice', 'flowers']) {
     await step()
@@ -547,6 +547,14 @@ async function check(mobile) {
     'bouquet',
     'tsukemen',
     'guitar',
+    'taxiline',
+    'ringwalk',
+    'cycles',
+    'taiyaki',
+    'film',
+    'tantan',
+    'capsule',
+    'islandflowers',
   ]) {
     await step(2)
     assert.equal(new URL(page.url()).searchParams.get('spot'), label)
@@ -1155,6 +1163,50 @@ async function check(mobile) {
     off: mobile ? 2 : 3,
   })
   console.log(mode, 'bus service', service)
+  await rainyPlace('taxiline')
+  const pickups = await page.evaluate(() => {
+    const w = window.cityWorld
+    const cars = w.scene.getObjectByName('traffic').children.filter((c) => c.userData.rank != null)
+    const guests = w.residents.children.filter((c) => c.name.startsWith('fare/'))
+    const start = cars[1].userData.distance
+    const boarding = new Set(),
+      seated = new Set(),
+      doors = new Set()
+    let unsafe = false
+    for (let k = 0; k < 91; k++) {
+      window.advance(4)
+      for (const c of cars) {
+        const { open, speed, rank } = c.userData
+        if (open && speed > 0) unsafe = true
+        if (open > 0.99 && c.getObjectByName('taxi/track').position.x > 0.9) doors.add(rank)
+      }
+      for (const r of guests)
+        if (r.visible) {
+          const { phase, sitting, umbrella, cab } = r.userData
+          if (phase === 'boarding') {
+            boarding.add(r.name)
+            if (umbrella > 0.1 || cars[cab].userData.open < 0.99) unsafe = true
+          }
+          if (phase === 'riding' && sitting === 1 && cars[cab].userData.occupied) seated.add(r.name)
+          if (phase === 'waiting' && !w.clear(r.position.x, r.position.z, 0.3)) unsafe = true
+        }
+    }
+    return {
+      doors: [...doors],
+      boarding: [...boarding],
+      seated: [...seated],
+      advanced: cars[1].userData.distance - start > 6.4,
+      unsafe,
+    }
+  })
+  assert.deepEqual(pickups, {
+    doors: [0, 1],
+    boarding: ['fare/0', 'fare/1'],
+    seated: ['fare/0', 'fare/1'],
+    advanced: true,
+    unsafe: false,
+  })
+  console.log(mode, 'taxi pickups', pickups)
   assert.deepEqual(errors, [])
   assert.equal(await page.evaluate(() => localStorage.length), 0)
   console.log('PASS', mode, 'walk', moved.toFixed(2), 'm', ...angles)

@@ -1056,6 +1056,64 @@ export const nearby = [
       85,
     ),
   },
+  {
+    slug: 'taxiline',
+    icon: 'taxi',
+    place: look(
+      '',
+      'タクシーを待つ列',
+      'AT THE TAXI RANK',
+      'day',
+      ...west(7.56, 25.23),
+      ...west(4.64, 26.29),
+      1.04,
+      95,
+    ),
+  },
+  {
+    slug: 'ringwalk',
+    icon: 'lane',
+    place: look('', 'リング正面の歩道', 'PARK ENTRANCE', 'day', 29.33, -40.44, 0, 0, -2.68, 90),
+  },
+  {
+    slug: 'cycles',
+    icon: 'store',
+    place: look('', '西池サイクル', 'BICYCLE SHOP', 'day', 34.29, 45.39, 40.08, 45.11, 1.56, 84),
+  },
+  {
+    slug: 'taiyaki',
+    icon: 'wheat',
+    place: look('', '鯛焼き こがね', 'TAIYAKI', 'day', 52.33, 55.79, 51.65, 50.03, 1.56, 84),
+  },
+  {
+    slug: 'film',
+    icon: 'store',
+    place: look('', '光映カメラ', 'CAMERA SHOP', 'day', 66.99, 54.39, 64.87, 59.79, 1.56, 84),
+  },
+  {
+    slug: 'tantan',
+    icon: 'soup',
+    place: look('', '担々麺 紅蓮', 'DANDAN NOODLES', 'night', 74.84, 53.13, 74.16, 47.37, 1.56, 84),
+  },
+  {
+    slug: 'capsule',
+    icon: 'store',
+    place: look('', 'カプセル横丁', 'CAPSULE TOYS', 'dusk', 82.34, 52.24, 81.66, 46.48, 1.56, 84),
+  },
+  {
+    slug: 'islandflowers',
+    icon: 'flower',
+    place: look(
+      '',
+      '駐輪場脇の花壇',
+      'FLOWERS BY THE RANK',
+      'day',
+      ...west(31.85, 25.61),
+      ...west(26.14, 24.36),
+      0.76,
+      96,
+    ),
+  },
 ]
 export const spots = [...shots, ...nearby.map((s) => s.place)]
 export const references = spots.filter((s) => s.ref)

@@ -8,6 +8,7 @@ import {
   garage,
   bays,
   beds,
+  islandBed,
   facade,
   gateAxes,
   sideLane,
@@ -18,6 +19,8 @@ import { tactile } from '../src/tactile.ts'
 import { plazaBands, plazaOutline } from '../src/pavingPlan.ts'
 import { crossings } from '../src/traffic/network.ts'
 import { berth } from '../src/traffic/busExchange.ts'
+import { parkPosts } from '../src/parkAccess.ts'
+import { southSites } from '../src/shops/southSites.ts'
 import { northSites } from '../src/shops/northSites.ts'
 import { curve, wayfinder } from '../src/parkCorner.ts'
 import { comparison, average } from './photo5.mjs'
@@ -51,6 +54,8 @@ export const sources = {
   nishiike: ['提供写真｜第一西池ビル正面、撮影年月未確認'],
   taito: ['タイトー｜池袋西口店の所在地・営業時間・外観', 'https://www.taito.co.jp/store/00002136'],
   plan: ['グローバルリング｜施設図面', 'https://globalring-theatre.com/information/dl.php'],
+  parkFront: ['提供写真｜GLOBAL RING 正面と旧版の比較、撮影日不明'],
+  bedView: ['提供画像｜駐輪場脇と駅前の植栽を比較した旧版のゲーム画面'],
   parkEdge: ['提供資料｜西口公園北東角、2025年11月の街路画像'],
   gameCorner: ['提供画像｜青い自販機の前、旧版のゲーム画面。現地写真ではない'],
 }
@@ -185,7 +190,7 @@ add(
   'taxi',
   block(bays[0].u, bays[0].d, 9.36, 3.02),
   'photo plate gsi',
-  '左右の銀色屋根に挟まれた濃色の屋根と車列。',
+  '左右の銀色屋根に挟まれた濃色の屋根と車列。乗車位置や列の向きはゲーム内で推定。',
   '列の先頭と案内板を歩道から正面撮影。',
   'eda76564',
 )
@@ -464,32 +469,68 @@ add(
   undefined,
   'line',
 )
-const tenants = ['理容マツバ', '喫茶 銀の椅子', '花と枝 風', 'つけ麺 小町', '弦楽器工房 奏']
-for (const [
-  i,
-  {
-    key,
-    edge: [id, x, bay],
-  },
-] of northSites.entries()) {
-  const poly = city.buildings.find((b) => b.id.startsWith('bldg_' + id)).p
-  const j = poly.findIndex((p) => p[0] === x)
-  const a = poly[j],
-    b = poly[(j + 1) % poly.length]
-  const n = Math.max(1, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 6.9))
-  const edge = [bay, bay + 1].map((k) => toLocal(a.map((v, t) => v + ((b[t] - v) * k) / n)))
-  add(
-    'north-' + key,
-    '北の細道・' + tenants[i],
-    'C',
-    key,
-    edge,
-    'plate',
-    '建物の外周と通りに面した辺を確認。図はゲーム用の店舗区画。',
-    '実際の外観、業種、出入口は未確認。店名、店内と営業時間は創作。',
-    id,
-    'line',
-  )
+add(
+  'ring-posts',
+  'リング正面の車止め',
+  'B',
+  'ringwalk',
+  parkPosts.map(toLocal),
+  'plate plan parkFront',
+  '広場と歩道の境界に黒いポールと黄色いスタンド。中央を空けて配置。',
+  '両端の位置と間隔、可動スタンドの常設状況を確認。',
+  undefined,
+  'line',
+)
+add(
+  'island-bed',
+  '駐輪場脇の三角花壇',
+  'B',
+  'islandflowers',
+  islandBed,
+  'plate photo bedView',
+  '写真5で縁の形と植栽を確認。駅前花壇と共通の方法で表現。',
+  '花壇の寸法、樹種、季節ごとの花を歩道から確認。',
+)
+for (const [part, title, sites, tenants] of [
+  [
+    'north',
+    '北の細道・',
+    northSites,
+    ['理容マツバ', '喫茶 銀の椅子', '花と枝 風', 'つけ麺 小町', '弦楽器工房 奏'],
+  ],
+  [
+    'south',
+    '南側の通り・',
+    southSites,
+    ['西池サイクル', '鯛焼き こがね', '光映カメラ', '担々麺 紅蓮', 'カプセル横丁'],
+  ],
+]) {
+  for (const [
+    i,
+    {
+      key,
+      edge: [id, x, bay],
+    },
+  ] of sites.entries()) {
+    const poly = city.buildings.find((b) => b.id.startsWith('bldg_' + id)).p
+    const j = poly.findIndex((p) => p[0] === x)
+    const a = poly[j],
+      b = poly[(j + 1) % poly.length]
+    const n = Math.max(1, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 6.9))
+    const edge = [bay, bay + 1].map((k) => toLocal(a.map((v, t) => v + ((b[t] - v) * k) / n)))
+    add(
+      part + '-' + key,
+      title + tenants[i],
+      'C',
+      key,
+      edge,
+      'plate',
+      '建物の外周と通りに面した辺を確認。図はゲーム用の店舗区画。',
+      '実際の外観、業種、出入口は未確認。店名、店内と営業時間は創作。',
+      id,
+      'line',
+    )
+  }
 }
 export const records = rows
 export function mapData() {

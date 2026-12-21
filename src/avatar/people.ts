@@ -543,7 +543,7 @@ function rig(
       parent.userData.umbrella = spread
       parent.userData.carry = carry
       const k = Math.max(0.0001, carry)
-      canopy.visible = carry > 0
+      canopy.visible = carry > 0 && gesture !== 4
       canopy.scale.set(k / (0.77 * thickness), k * (0.62 + 0.38 * raised), k / (0.88 * thickness))
       // A folded rib runs down the shaft. Preserve its length as far as
       // possible instead of shrinking the whole umbrella into the hand.
@@ -553,7 +553,9 @@ function rig(
       frame.position.y = 0.96 * (1 - length)
     }
     detail?.(distance, density)
-    shadow.visible = grade < 0.09 && gesture !== 3 && !staff && density > 0.45 && distance < 39
+    const taxi = gesture === 4
+    shadow.visible =
+      grade < 0.09 && gesture !== 3 && !taxi && !staff && density > 0.45 && distance < 39
     power = T.MathUtils.clamp(power, 0, 1)
     run = T.MathUtils.clamp(run, 0, 1)
     const dt = t - previous
@@ -695,19 +697,31 @@ function rig(
       }
     }
     if (programme) programme.scale.setScalar(Math.max(0.0001, (sitting - 0.58) / 0.42))
-    if (programme && sitting > 0) {
+    if ((programme || taxi) && sitting > 0) {
       const stand = (a: number, b: number) => a + (b - a) * sitting
       const glanceUp = 0.5 + 0.5 * Math.sin(t * 0.61 + index * 1.8)
-      body.position.set(0.005 * ease, stand(body.position.y, -0.317), stand(0, 0.008))
+      const duck = taxi ? Math.sin(Math.PI * sitting) : 0
+      body.position.set(
+        0.005 * ease,
+        stand(body.position.y, taxi ? -0.403 : -0.317) - duck * 0.11,
+        stand(0, 0.008),
+      )
       chest.rotation.set(
         stand(chest.rotation.x, -0.145 + 0.017 * breathe) - 0.34 * Math.sin(Math.PI * sitting),
         0.027 * ease,
         0,
       )
-      head.rotation.x = stand(head.rotation.x, -0.478 + 0.431 * glanceUp ** 9 + 0.02 * breathe)
+      head.rotation.x = stand(
+        head.rotation.x,
+        taxi
+          ? -0.05 + 0.03 * breathe - 0.22 * duck
+          : -0.478 + 0.431 * glanceUp ** 9 + 0.02 * breathe,
+      )
       head.rotation.y = 0.114 * ease
-      programme.position.y = 1.153 + 0.015 * breathe
-      programme.rotation.x = -0.644 + 0.029 * ease
+      if (programme) {
+        programme.position.y = 1.153 + 0.015 * breathe
+        programme.rotation.x = -0.644 + 0.029 * ease
+      }
       for (let j = 0; j < 2; j++) {
         const sign = j ? 1 : -1
         legs[j].rotation.set(stand(legs[j].rotation.x, 1.341), 0, sign * 0.095 * sitting)

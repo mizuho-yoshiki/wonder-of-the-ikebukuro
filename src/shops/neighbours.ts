@@ -6,6 +6,8 @@ import type { Point } from '../bounds.ts'
 import { elevation } from '../pavement.ts'
 import { northShops } from './north.ts'
 import { northSites } from './northSites.ts'
+import { southShops } from './south.ts'
+import { southSites } from './southSites.ts'
 
 // Specific PLATEAU edges. The other sides of these lots are kept blank.
 const sites: [string, number, number][] = [
@@ -15,7 +17,7 @@ const sites: [string, number, number][] = [
   ['eb003c86', 40.94, 1],
   ['ef883f98', -20.81, 3],
   ['e809d906', 49.42, 0],
-  ...northSites.map(({ edge }) => edge),
+  ...[...northSites, ...southSites].map(({ edge }) => edge),
 ]
 export function shopPlan(id: string, x: number, bay: number) {
   return sites.findIndex(([lot, a, j]) => id === lot && a === x && j === bay)
@@ -28,7 +30,10 @@ const ink = 0x282324,
 export function streetside(w: World, camera: T.Camera) {
   const palette = materials(w, lettering(w))
   const north = northShops(w, camera)
+  const south = southShops(w, camera)
   return (i: number, a: Point, b: Point) => {
+    const atSouth = i - storefront.length - northSites.length
+    if (atSouth >= 0) return south(atSouth, a, b)
     if (i >= storefront.length) return north(i - storefront.length, a, b)
     const x = (a[0] + b[0]) / 2,
       z = (a[1] + b[1]) / 2,
