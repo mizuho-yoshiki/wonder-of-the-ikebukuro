@@ -1,15 +1,20 @@
 import { booth } from './square.ts'
-import { parkCrossing, parkZ } from './pavingPlan.ts'
+import { metroWalk } from './metroWalk.ts'
+import { parkCrossing } from './pavingPlan.ts'
 import { exits, stationWalk, west, stationAt, entry } from './west.ts'
 import type { Point } from './bounds'
 
 // Sidewalk centre lines shared by the diffuse map, relief and route checks.
 // Branches terminate short of the kerb. Coordinates in local metres.
-const junction: Point = [26.8, parkZ]
+const junction = metroWalk[0]
 // The southern strip passes between the kerb and the arced row of posts.
 // Turn squarely towards the café, then branch to the zebra (Toshima 019).
 const south: Point = [23.76, 29.06]
 const cafeJunction: Point = [23.66, 24.06]
+const machineTurn: Point = [39.92, -79.57]
+const arcadeTurn: Point = [54.52, -71.82]
+const plazaLanding: Point = [76.62, -76.39]
+const lastFork = metroWalk.at(-3)!
 export const tactile: Point[][] = [
   [
     [-31, -34.35],
@@ -38,9 +43,9 @@ export const tactile: Point[][] = [
   ],
   [junction, parkCrossing[0]],
   [cafeJunction, [27.89, 24.83]],
-  [...stationWalk.slice(2, 6), [39.92, -79.57], stationWalk[6]],
-  [...stationWalk.slice(7, 10), [70.29, -70.42]],
-  [[76.62, -76.39], ...stationWalk.slice(12)],
+  [...stationWalk.slice(2, 6), machineTurn, stationWalk[6]],
+  [stationWalk[7], arcadeTurn, stationWalk[8], lastFork, metroWalk.at(-2)!],
+  [plazaLanding, ...stationWalk.slice(12)],
   // The pale line crosses in front of all three beds. Keep the central
   // approach straight and branch at the rotary, outside the lift entrance.
   [
@@ -55,7 +60,7 @@ export const tactile: Point[][] = [
   [west(33.97, 21.64), west(33.97, 29.15), west(37.07, 30.97)],
   [west(7.73, 13), west(7.73, 24.91)],
   [entry(3.1, -4.8), entry(4.68, -4.8)],
-  [parkCrossing[1], [40, parkZ]],
+  [parkCrossing[1], metroWalk[3]],
   [
     [33.8, 25.91],
     [36.24, 26.35],
@@ -72,15 +77,48 @@ export const tactile: Point[][] = [
     [60.6, -101.58],
     [59, -103.94],
   ],
+  // Shop-side T junction and the return on the south side of the stairs.
+  // Both walks share the last fork and the strip to the station crossing.
+  [[40, -25], ...metroWalk.slice(3, -2)],
 ]
 export const warning: Point[] = [
   ...tactile.slice(1, 4).flat(),
   south,
+  stationWalk[3],
+  stationWalk[4],
+  machineTurn,
+  arcadeTurn,
+  stationWalk[8],
+  stationWalk[12],
+  metroWalk[9],
+  metroWalk[10],
   west(33.97, 13),
   stationAt(booth.u, 13),
   stationAt(5.84, exits[1][1]),
   ...tactile.slice(4).flatMap((line) => [line[0], line.at(-1)!]),
 ].filter((p, i, all) => all.findIndex((q) => p[0] === q[0] && p[1] === q[1]) === i)
+
+// The spotted plates at the three crossings face the opposite landing.
+// Intermediate plates at the forks follow the incoming guide strip.
+const machineYaw = Math.atan2(
+  stationWalk[6][1] - stationWalk[7][1],
+  stationWalk[7][0] - stationWalk[6][0],
+)
+const stationYaw = Math.atan2(
+  stationWalk[10][1] - stationWalk[11][1],
+  stationWalk[11][0] - stationWalk[10][0],
+)
+export function landingYaw(p: Point) {
+  if ([machineTurn, stationWalk[6], stationWalk[7], arcadeTurn].includes(p)) return machineYaw
+  if ([lastFork, metroWalk.at(-2), plazaLanding].includes(p)) return stationYaw
+}
+
+// PLATEAU traf_c4376: only 0.49 m and 1.40 m of paving interrupt the
+// bus-loop crossing. A full-size 64 cm plate would spill onto the first lane.
+export const refugeTiles = [
+  { x: 16, z: -50.44, rows: 4 },
+  { x: 16, z: -57.95, rows: 7 },
+]
 
 // The raised bars stop at the edges of each studded tile. Keep the paint
 // underneath continuous, including across a three-way junction.
@@ -104,6 +142,7 @@ export const accessCovers: Point[] = [
   [15.37, 23.44],
   [16.92, 25.34],
   [26, -18],
+  [38.4, -41.45],
   [-12, -33.3],
   [-35, 20],
   [28.14, 4.8],

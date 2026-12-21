@@ -23,31 +23,33 @@ export const wingPosts: Point[] = [
 // Each cross section joins the park-facing and street-facing kerb.
 type Section = [Point, Point]
 export const beds: Section[][] = [
+  // Roadside planting stands clear of the doors. The break runs
+  // diagonally across the strip towards the southern pair of openings.
   [
     [
-      [24.87, -7.27],
+      [25.73, -7.27],
       [27.51, -7.27],
     ],
     [
-      [25.57, -2.8],
+      [26.53, -2.8],
       [28.02, -2.8],
     ],
     [
-      [25.62, 2.7],
+      [26.54, 2.7],
       [28.08, 2.7],
     ],
     [
-      [25.32, 5.61],
-      [27.79, 5.96],
+      [26.08, 5.51],
+      [27.79, 5.9],
     ],
   ],
   [
     [
-      [24.9, 7.14],
-      [27.53, 7.51],
+      [25.63, 7.49],
+      [27.53, 7.95],
     ],
     [
-      [23.95, 10.11],
+      [24.6, 10.41],
       [26.96, 11.1],
     ],
     [
@@ -62,7 +64,7 @@ export const beds: Section[][] = [
   [
     [
       [12.04, 23.89],
-      [14.91, 28.28],
+      [10.66, 26.06],
     ],
     [
       [9.05, 25.03],
@@ -84,19 +86,19 @@ export const beds: Section[][] = [
   [
     [
       [11.08, 21.01],
-      [11.79, 22.69],
+      [11.79, 22.51],
     ],
     [
       [7.92, 22.32],
-      [8.24, 24.21],
+      [8.24, 23.95],
     ],
     [
       [4.63, 23.19],
-      [4.8, 25.01],
+      [4.8, 24.78],
     ],
     [
       [1.03, 23.66],
-      [1.06, 25.47],
+      [1.06, 25.2],
     ],
     [
       [-2, 23.45],
@@ -117,19 +119,26 @@ export const beds: Section[][] = [
       [-22.54, 28.55],
     ],
   ],
+  // Shallow hedge in the wedge between the curved backstage wall and road.
+  Array.from({ length: 9 }, (_, i) => {
+    const a = -0.875 + i * 0.049
+    const at = (r: number): Point => [r * Math.sin(a), r * Math.cos(a)]
+    return [at(30.28), at(31.51)] as Section
+  }),
 ]
 export const boards = {
   south: { x: 23.15, z: 17.43, yaw: -0.647, width: 3.92 },
   north: { x: 26.18, z: -7.54, yaw: Math.PI, width: 2.66 },
 }
 export const bronze = { x: 12.48, z: 25.04, yaw: 1.14 }
-export const casework = { x: 14.13, z: 27.62, yaw: 1.05 }
+export const tablet = { x: 12.05, z: 26.13, yaw: bronze.yaw }
+export const casework = { x: 11.42, z: 27.67, yaw: bronze.yaw }
 
 export function parkBoundaryBounds(w: Bounds) {
   for (const [x, z] of [...southPosts, ...wingPosts]) w.disc(x, z, 0.065)
   for (const { x, z, yaw, width } of Object.values(boards)) w.box(x, z, width, 0.48, yaw)
   w.box(bronze.x, bronze.z, 1.32, 1.23, bronze.yaw)
-  w.box(13.18, 26.166, 0.902, 0.869, casework.yaw)
+  w.box(tablet.x, tablet.z, 0.902, 0.869, casework.yaw)
   w.box(casework.x, casework.z, 2.12, 0.64, casework.yaw)
   for (const bed of beds)
     for (let i = 1; i < bed.length; i++) w.polygon([...bed[i - 1], bed[i][1], bed[i][0]])

@@ -226,11 +226,43 @@ function shelter(w: World, b: Batch, glass: Batch, x: number, z: number) {
   }
 }
 function lantern(w: World, b: Batch, u: number, d: number) {
-  w.box(...west(u, d), 1.065, 1.065, gateYaw)
-  b.box(0xd0b99d, u, 0.261, d, 1.02, 0.522, 1.02)
-  for (let i = 0; i < 5; i++)
-    b.box(i % 2 ? 0xa2634a : 0xb07259, u, 0.053 + i * 0.103, d, 1.041, 0.094, 1.041)
-  b.box(0xcea586, u, 0.531, d, 1.084, 0.06, 1.084)
+  // The lantern by the crossing has a long brick plinth with a plaque.
+  const corner = u === 40.3,
+    len = corner ? 1.88 : 1.041
+  w.box(...west(u, d), len + 0.042, 1.083, gateYaw)
+  b.box(0x846c5c, u, 0.261, d, len - 0.018, 0.522, 1.02)
+  for (let i = 0; i < 7; i++) {
+    if (corner) {
+      for (const side of [-1, 1])
+        for (let k = 0; k < 6; k++)
+          b.box(
+            [0xa16a55, 0xb9795e, 0xad745c][(i + k) % 3],
+            u + side * (len / 2 + 0.003),
+            0.037 + i * 0.074,
+            d + (k - 2.5) * 0.173,
+            0.014,
+            0.067,
+            0.167,
+          )
+    }
+    const n = corner ? 10 : 5
+    for (let j = 0; j < n; j++)
+      b.box(
+        [0xba7b5e, 0x9f6956, 0xbd836f, 0xaf7661][(i + j * 3) % 4],
+        u + len * ((j + 0.5) / n - 0.5),
+        0.037 + i * 0.074,
+        d,
+        len / n - 0.006,
+        0.067,
+        1.041,
+      )
+  }
+  if (corner) {
+    b.box(0xe4e0cb, u, 0.37, d - 0.524, 0.289, 0.181, 0.022)
+    for (let i = 0; i < 4; i++)
+      b.box(0x79695e, u, 0.318 + i * 0.031, d - 0.537, 0.232, 0.007, 0.005)
+  }
+  b.box(0xc6937e, u, 0.531, d, len + 0.043, 0.06, 1.084)
   b.pot(bronze, u, 0.774, d, 0.343, 0.458, 0.427, 0, 12)
   b.pot(bronze, u, 3.48, d, 0.132, 5, 0.602, metal, 12)
   for (const h of [1.107, 1.336, 4.811, 5.723, 5.961]) b.pot(dark, u, h, d, 0.163, 0.077, 1, metal)

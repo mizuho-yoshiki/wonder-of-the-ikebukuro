@@ -18,7 +18,7 @@ import {
 } from './west'
 import { crossings } from './traffic/network'
 import { crosswalks } from './crosswalks.ts'
-import { accessCovers, tactile } from './tactile.ts'
+import { accessCovers, refugeTiles, tactile } from './tactile.ts'
 import { well } from './district'
 import { elevation } from './pavement'
 import * as T from 'three'
@@ -337,6 +337,11 @@ function surface(
     stroke([west(x, d), west(u, z)], width, '#9e7061')
   }
   p.restore()
+  for (const { x, z, rows } of refugeTiles) {
+    p.fillStyle = '#d2b773'
+    const h = rows === 7 ? 0.64 : 0.32
+    p.fillRect(x - 0.275, z - h / 2, 0.55, h)
+  }
   for (const line of tactile) stroke(line, 0.36, '#d2b773')
   for (const [x, z] of accessCovers) {
     p.fillStyle = '#494744'
@@ -466,6 +471,13 @@ export function ground(w: World, city: any) {
       grid=pt*vec2(2.61,2.52);
       if(pt.y> -34.)grid=pt*vec2(7.6,5.6);
    }
+   // Rectangular grey paving along Metropolitan-dori, as seen in the
+   // hotel walking guide. Keep the road and yellow strip free of seams.
+   if(pt.x>35.9 && pt.x<44. && pt.y> -56. && pt.y< -20. && mapped.a>.86){
+      grid=mat2(1.,-.028,.028,1.)*pt*vec2(4.96,8.1);
+      grid.x+=.5*mod(floor(grid.y),2.);
+      if(paving.r-paving.b<.10)paving*=vec3(.87,.91,.96);
+   }
    // The small square setts share the anti-aliased joints and rain detail.
    if(mapped.a<.75) grid=mat2(.821,.571,-.571,.821)*pt*8.6;
    float detail=1.-smoothstep(.095,.66,aa*mix(4.,6.4,step(17.42,radial)*step(radial,31.)));
@@ -477,6 +489,7 @@ export function ground(w: World, city: any) {
    vec4 stone=texture2D(grain,(floor(grid)+.5)/256.);
    float gravel=.54+.42*fine.r+.28*med.g+.22*large.r;
    float road=smoothstep(.073,.12,paving.r)*smoothstep(.30,.475,mapped.a);
+   road*=1.-smoothstep(.27,.38,paving.r-paving.b);
    float shade=1.+detail*road*((stone.r-.5)*.248-.52*(1.-joint));
    if(radial<32. && mapped.a>.86){
       shade*=.99+.115*(fine.b-.5)+.052*(med.g-.5);
@@ -499,7 +512,7 @@ export function ground(w: World, city: any) {
    shade*=(1.-.42*shadeEdge)*(1.-.33*taxiRoof);
    float stationU=us-${stationOffset};
    float roof=(1.-smoothstep(1.4,2.5,ws))*step(-13.5,ws)*step(-19.95,stationU)*step(stationU,26.58);
-   if(ws>1.02&&ws<31.41&&us> -19.9&&us<58.96&&paving.r>.20){
+   if(ws>1.02&&ws<31.41&&us> -19.9&&us<58.96&&paving.r>.20&&paving.r<.57){
      vec2 bond=vec2(us,ws)*vec2(4.92,9.12);
      bond.x+=.5*mod(floor(bond.y),2.);
      vec2 fw=max(fwidth(bond),vec2(.001));

@@ -72,8 +72,9 @@ export const hours: Record<string, [number, number]> = {
   pottery: [10, 19],
   pharmacy: [8, 22],
   curry: [11, 22],
-  tea: [10, 19],
-  sushi: [11, 23],
+  // The two legacy bay IDs now form one convenience store.
+  tea: [0, 24],
+  sushi: [0, 24],
   produce: [8, 19],
   soba: [6, 23],
   cafe: [7, 22],

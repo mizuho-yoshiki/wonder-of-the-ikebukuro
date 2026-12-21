@@ -1,3 +1,5 @@
+import { metroWalk } from '../src/metroWalk.ts'
+import { troughs } from '../src/approachLayout.ts'
 import { readFileSync } from 'node:fs'
 import { front as gameFront, nishiike, walkway } from '../src/nishiike.ts'
 import {
@@ -28,6 +30,34 @@ import { curve, wayfinder } from '../src/parkCorner.ts'
 import { comparison, average } from './photo5.mjs'
 const city = JSON.parse(readFileSync(new URL('../public/city.json', import.meta.url)))
 export const sources = {
+  hotel: [
+    'ホテルメトロポリタン｜駅からのご案内・丸ノ内線からの⑤〜⑧',
+    'https://ikebukuro.metropolitan.jp/feature/access_from_station.html',
+  ],
+  roads: [
+    '豊島区｜バリアフリー基本構想・生活関連経路',
+    'https://www.city.toshima.lg.jp/documents/15443/ikebukuro-barifuri2019.pdf',
+  ],
+  west43: [
+    '豊島区｜西池袋043・バス通りの角',
+    'https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090043',
+  ],
+  dragon: ['ぐるなび｜祥龍房の所在地', 'https://r.gnavi.co.jp/est8z8bc0000/'],
+  beef: [
+    '庄やグループ｜神田の肉バル RUMP CAP',
+    'https://www.daisyo.co.jp/whatsnew/new_img/smp/tenpo.php?code=1958',
+  ],
+  statue: [
+    '豊島区｜平和の像と非核都市宣言の碑',
+    'https://www.city.toshima.lg.jp/026/2008171617.html',
+  ],
+  art: [
+    '豊島区｜池袋西口公園に「平和の像」を設置',
+    'https://adeac.jp/toshima-history/catalog/gp1990081502',
+  ],
+  cast: ['戦跡紀行｜2021年3月の像と碑', 'https://senseki-kikou.net/?p=19228'],
+  casting: ['提供資料｜平和の像の正面と2019年12月の横からの街路画像'],
+  rear: ['提供資料｜カフェ棟・舞台棟の道路側、2025年11月の街路画像'],
   plate: ['国交省 PLATEAU｜豊島区 2025年度', 'https://www.mlit.go.jp/plateau/open-data/'],
   gsi: [
     '地理院タイル｜全国最新写真・シームレス',
@@ -579,23 +609,23 @@ add(
 )
 add(
   'park-art',
-  '南口の像と台座',
+  '竹内不忘「平和の像」と台座',
   'B',
-  'parkgreen',
+  'peace',
   block(bronze.x, bronze.z, 1.3, 1.3).map(toLocal),
-  'plan parkPrize',
-  '南口左側の台座・植え込み・掲示面の順。',
-  '像の形と銘板は簡略化。側面と背面が必要。',
+  'plan parkPrize statue art cast casting',
+  '1990年設置。高く掲げた左手と右足脇の鳩、縦の銘板、向かって左の傾斜碑と奥の手すり。',
+  '寸法と背面の造形、宣言碑の文字、隣の分別表示は推定・簡略化。',
 )
 add(
   'park-back',
   '舞台棟と通用口',
   'B',
-  'parkback',
+  'backstage',
   parcel('95f29087'),
-  'plate plan parkPrize',
-  '舞台棟外形と図面上の搬入口・楽屋口。',
-  '両翼の扉と背面ルーバーの色、庇、足元は公道側写真待ち。',
+  'plate plan parkPrize rear',
+  '舞台裏の菱形の外装、窓の上下、換気口、上階の三角格子。歩道境の植え込みと鎖。',
+  '車に隠れた足元、両翼の開口と庇の詳細、夜間の照度は推定。',
   '95f29087',
 )
 add(
@@ -613,14 +643,14 @@ add(
   'park-east',
   'カフェ裏の歩道と植栽',
   'B',
-  'parkpath',
+  'parkdoors',
   rimBeds
     .slice(0, 2)
     .flat()
     .map(([, p]) => toLocal(p)),
-  'plan parkPrize plate',
-  '歩道側の植栽の切れ目、建物の弧と並木。',
-  '木陰に隠れる道路側の開口・設備とトイレまでの経路を確認。',
+  'plan parkPrize plate rear',
+  '道路側の扉、換気口、壁の菱目、丸い照明、植え込みの切れ目と並木。',
+  '樹木の陰の窓数、開口の正確な幅と案内表示の細部は未確定。',
   undefined,
   'line',
 )
@@ -690,6 +720,64 @@ for (const [part, title, sites, tenants] of [
     )
   }
 }
+add(
+  'metropolitan',
+  '眼鏡店経由の歩道と分岐',
+  'B',
+  'metroroute',
+  metroWalk.map(toLocal),
+  'plate plan hotel gsi roads cornerView descent',
+  '道路端と横断先、眼鏡店を回る歩道と点字のT字を確認。',
+  '途中の屈曲、線の離れ、警告ブロックの枚数は推定。',
+  undefined,
+  'line',
+)
+add(
+  'store-715',
+  '豊島会館・コンビニと祥龍房',
+  'B',
+  'marketlane',
+  parcel('263ed88b'),
+  'plate hotel dragon beef',
+  'コンビニの帯看板、店頭の青い箱、二階の中華料理と隣棟の黄色い袖看板。',
+  '商品、営業時間、窓の区切り、近隣の一部の店はゲーム用。',
+  '263ed88b',
+)
+add(
+  'metro-pots',
+  '沿道のプランターと鎖',
+  'B',
+  'streetshop',
+  troughs.map(toLocal),
+  'hotel plate',
+  '店前の黒い鉢の列、鎖、歩道側の標識と店先の間隔。',
+  '移動できる鉢の数、植物、のぼりの文言・位置は仮定。',
+  undefined,
+  'line',
+)
+add(
+  'glass-return',
+  'ガラスの階段室と屋根',
+  'B',
+  'glasssteps',
+  parcel('29c0a6a7'),
+  'plate west43 hotel',
+  'ガラス越しの階段、正面の縦看板と角の地下入口の屋根。',
+  '踊り場の寸法、階数と看板、地下への開口方向は推定。',
+  '29c0a6a7',
+)
+add(
+  'plaza-approach',
+  '駅前交差点と街灯の基壇',
+  'B',
+  'arcadereturn',
+  crossings[5].map(toLocal),
+  'plate hotel photo gsi',
+  '横断先の赤茶の街灯台、警告板、ガードパイプと柱の関係。',
+  '基壇の寸法、標識の本文、横断帯端の位置を広場側の側面から再確認。',
+  undefined,
+  'line',
+)
 export const records = rows
 export function mapData() {
   return {

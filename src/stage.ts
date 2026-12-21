@@ -239,6 +239,58 @@ export function stage(w: World): void {
     shape.quaternion.setFromUnitVectors(up, v.sub(u).normalize())
   }
 
+  const cladding = cafeCladding()
+  const glazing = cafeGlazing(w)
+  const concrete = m(0x948f8a, 0.84)
+  const darkFrame = m(0x242529, 0.51, 0.22)
+  const frost = m(0x9ca5a0, 0.33, 0.21)
+  w.light((night) => frost.emissive.setHex(night ? 0x383427 : 0))
+  function wall(
+    g: T.Group,
+    x: number,
+    y: number,
+    z: number,
+    width: number,
+    height: number,
+    yaw = 0,
+    offset = 0,
+  ) {
+    const shape = new T.PlaneGeometry(width, height)
+    const uv = shape.attributes.uv
+    for (let i = 0; i < uv.count; i++)
+      uv.setXY(
+        i,
+        (offset + uv.getX(i) * width) / 0.6364,
+        (y - height * 0.5 + uv.getY(i) * height) / 0.6364,
+      )
+    const panel = new T.Mesh(shape, cladding)
+    panel.position.set(x, y, z)
+    panel.rotation.y = yaw
+    g.add(panel)
+  }
+  // The high-level vents above the café service doors and the four
+  // taller windows backstage share a dark frame and a deep metal sill.
+  function vent(g: T.Group, y: number, width: number, height: number, ratio: number) {
+    const top = y + height / 2,
+      split = top - height * ratio
+    box(g, reveal, 0, y, 0.028, width, height, 0.086)
+    if (ratio < 1) {
+      const h = height * (1 - ratio)
+      box(g, frost, 0, split - h / 2, 0.074, width - 0.098, h - 0.083, 0.016)
+      strip(g, glazing, 0, split - h / 2, 0.085, width - 0.098, h - 0.083)
+      box(g, steel, 0, split, 0.089, width, 0.042, 0.051)
+    }
+    const n = Math.ceil((height * ratio) / 0.081)
+    for (let j = 0; j < n; j++) {
+      const h = top - ((j + 0.5) * height * ratio) / n
+      box(g, darkFrame, 0, h, 0.094, width - 0.07, 0.022, 0.082).rotation.x = 0.59
+      strip(g, stone, 0, h - 0.018, 0.138, width - 0.07, 0.018)
+    }
+    for (const side of [-1, 1])
+      box(g, darkFrame, (side * (width - 0.021)) / 2, y, 0.097, 0.044, height, 0.104)
+    box(g, darkFrame, 0, top, 0.101, width + 0.032, 0.041, 0.121)
+    box(g, steel, 0, y - height / 2, 0.111, width + 0.044, 0.047, 0.155)
+  }
   // Local +Z points from fountain towards the backstage service entrance.
   const t = new T.Group()
   const angle = (-5 * PI) / 24,
@@ -259,7 +311,7 @@ export function stage(w: World): void {
   box(t, stone, 0, 0.588, 20.95, 14.35, 0.024, 7)
   box(t, satin, 0, 0.57, 17.44, 14.35, 0.035, 0.03)
   for (let i = -5; i <= 5; i++) box(t, steel, i * 1.2, 0.601, 20.95, 0.013, 0.002, 6.96)
-  box(t, steel, 0, 10.18, 22.82, 13.55, 0.38, 12.8).rotation.x = 0.04
+  box(t, steel, 0, 10.205, 22.12, 13.55, 0.38, 11.4).rotation.x = 0.04
   box(t, steel, 0, 8.56, 17.23, 13.7, 3.76, 1.21)
   box(t, reveal, 0, 8.51, 16.61, 10.99, 3.05, 0.1)
   strip(t, ledWall, 0, 8.51, 16.55, 10.8, 2.88, PI)
@@ -268,15 +320,9 @@ export function stage(w: World): void {
   // Deep timber proscenium. The hall behind it remains visible above the screen.
   box(t, wood, 0, 2.36, 24.49, 11.76, 3.57, 0.19)
   strip(t, lattice, 0, 2.36, 24.375, 11.61, 3.55, PI)
-  strip(t, pane, 0, 6.93, 28.88, 11.75, 5.91)
   box(t, steel, 0, 4.12, 24.38, 11.81, 0.12, 0.14)
-  for (const h of [4.37, 6.2, 7.98, 9.8]) box(t, steel, 0, h, 28.87, 11.91, 0.11, 0.13)
   for (let i = 0; i < 6; i++) {
     const a = -5.85 + i * 1.95
-    rod(t, steel, [a, 4.33, 28.82], [a + 1.95, 7.98, 28.82], 0.085)
-    rod(t, steel, [a + 1.95, 4.33, 28.82], [a, 7.98, 28.82], 0.085)
-    rod(t, steel, [a, 7.98, 28.82], [a + 0.975, 9.8, 28.82], 0.084)
-    rod(t, steel, [a + 1.95, 7.98, 28.82], [a + 0.975, 9.8, 28.82], 0.084)
     box(t, light, a + 0.975, 0.66, 24.08, 0.21, 0.085, 0.14)
   }
   for (const s of [-1, 1]) {
@@ -324,8 +370,9 @@ export function stage(w: World): void {
       }
     }
     box(wing, steel, 0, 5.2, 5, 0.53, 9.91, 0.58)
-    box(t, steel, s * 6.48, 7.07, 26.47, 1.2, 5.89, 5.22)
-    box(t, steel, s * 8.79, 9.93, 26.56, 4.47, 0.48, 3.62)
+    box(t, steel, s * 10.87, 6.9, 26.1, 1.26, 5.6, 0.126, -s * 0.595)
+    box(t, steel, s * 6.35, 7.07, 25.46, 0.24, 5.89, 2.94)
+    box(t, steel, s * 8.79, 9.93, 25.11, 4.47, 0.48, 2.15)
   }
   // Lighting battens, yokes and lenses.
   for (const z of [17.84, 20.04, 22.74]) {
@@ -393,45 +440,59 @@ export function stage(w: World): void {
   // through-route behind the stage. Leave the passage to the south clear.
   service(group(t, 11.09, 0, 25.25, PI / 2 + 0.38), true)
   const con = 0.765 / 12
+  const length = 30.06 * 2 * Math.tan(con / 2)
   for (let k = -6; k < 6; k++) {
-    const a = (k + 0.5) * con
-    const back = group(t, 0, 0, 0, a)
-    const length = 30.06 * 2 * Math.tan(con / 2)
+    const back = group(t, 0, 0, 0, (k + 0.5) * con)
     box(back, stone, 0, 2, 27.68, length, 4, 4.6)
-    box(back, steel, 0, 4.02, 27.68, length + 0.01, 0.21, 4.76)
-    box(back, reveal, 0, 1.41, 30, length, 2.64, 0.084)
-    box(back, wood, 0, 2.61, 30.06, length - 0.15, 0.14, 0.08)
-    if (k === -5) {
-      service(group(back, 0, 0, 30.057), false)
-    } else {
-      // Alternate service grilles and recessed panes. The vertical mullions
-      // cast short shadows against the reveals instead of a black flat wall.
-      if (k === -2 || k === 2 || k === 3) {
-        box(back, steel, 0, 1.46, 30.051, 1.187, 1.56, 0.036)
-        for (let i = 0; i < 15; i++)
-          box(back, stone, 0, 0.8 + i * 0.094, 30.084, 1.104, 0.028, 0.065).rotation.x = 0.24
-      } else {
-        for (let j = 0; j < 10; j++)
-          box(back, steel, 0.19 * j - 0.855, 1.25, 30.066, 0.078, 2.4, 0.143).rotation.y = 0.37
+    box(back, concrete, 0, 0.3, 30.005, length, 0.6, 0.088)
+    box(back, darkFrame, 0, 0.6, 30.061, length, 0.058, 0.069)
+    wall(back, 0, 2.329, 30.04, length + 0.003, 3.46, 0, k * length)
+    box(back, steel, 0, 4.056, 27.78, length + 0.011, 0.156, 4.75)
+    box(back, darkFrame, 0, 4.121, 30.147, length + 0.025, 0.055, 0.057)
+    if (k === -5) service(group(back, 0, 0, 30.067), false)
+  }
+  // Sheet 2 has four openings at ±1.5 m and ±4.45 m from the axis.
+  // A single wide louvre is visible on the loading side of the curve.
+  for (const u of [-4.45, -1.49, 1.49, 4.45, 8.95]) {
+    const g = group(t, 0, 0, 0, Math.asin(u / 30.06))
+    const frame = group(g, 0, 0, 30.065)
+    if (u > 8) vent(frame, 2.01, 1.88, 1.06, 1)
+    else vent(frame, 2.007, 1.065, 1.68, 0.334)
+  }
+
+  // The section on sheet 4 steps the rear stage back approximately 2.2 m
+  // from the dressing-room wall. Keep the void all the way to the proscenium.
+  // The two short triangles cap the 2.4 m triangular timber bays.
+  const pitch = 0.765 / 8
+  for (let i = 0; i < 8; i++) {
+    const back = group(t, 0, 0, 0, (i - 3.5) * pitch)
+    const r = 27.83,
+      half = r * Math.tan(pitch / 2),
+      width = 2 * half
+    box(back, steel, 0, 9.828, r - 1.29, width + 0.064, 0.324, 3.19)
+    box(back, darkFrame, 0, 9.681, r + 0.19, width + 0.064, 0.099, 0.253)
+    if (i === 0) {
+      wall(back, 0, 6.91, r, width, 5.61)
+      box(back, stone, 0, 6.9, r - 0.36, width, 5.6, 0.65)
+      continue
+    }
+    strip(back, glazing, 0, 6.908, r, width, 5.555)
+    for (const y of [4.169, 4.713, 7.113, 7.657, 9.621])
+      box(back, darkFrame, 0, y, r + 0.035, width + 0.015, 0.069, 0.089)
+    for (const u of [-half, half]) box(back, darkFrame, u, 6.909, r, 0.062, 5.567, 0.116)
+    for (const side of [-1, 1]) {
+      const x = half * side
+      const beam = (u: number, y: number, v: number, h: number) => {
+        rod(back, wood, [u, y, r - 0.143], [v, h, r - 0.143], 0.139)
+        rod(back, darkFrame, [u, y, r + 0.036], [v, h, r + 0.036], 0.078)
       }
-      box(back, stone, 0, 0.078, 30.08, length, 0.156, 0.138)
+      beam(x, 4.713, 0, 7.113)
+      beam(x, 4.713, 0, 4.169)
+      beam(x, 7.113, 0, 7.657)
+      beam(x, 9.621, 0, 7.657)
     }
-    box(back, steel, -length * 0.5, 1.992, 30.021, 0.045, 3.98, 0.109)
-    box(back, reveal, 0, 3.576, 29.994, length, 0.014, 0.048)
-    if (k === -4 || k === 4) {
-      box(back, steel, -0.813, 2.071, 30.122, 0.116, 3.982, 0.114)
-      for (const h of [0.52, 1.92, 3.66]) box(back, satin, -0.813, h, 30.129, 0.143, 0.034, 0.142)
-    }
-    box(back, satin, 0, 2.92, 30.06, 0.4, 0.16, 0.21)
-    box(back, light, 0, 2.86, 30.11, 0.34, 0.07, 0.18)
-    if (Math.abs(a) < 0.207) {
-      box(back, steel, 0, 6.91, 29.98, 0.11, 5.67, 0.15)
-      box(back, steel, 0, 9.73, 29.64, length + 0.02, 0.28, 0.87)
-      strip(back, pane, 0, 6.91, 29.89, length, 5.57)
-    } else {
-      box(back, steel, 0, 6.89, 28.71, length, 5.59, 2.48)
-      box(back, stone, 0, 6.83, 29.97, length - 0.08, 4.95, 0.09)
-    }
+    box(back, wood, 0, 9.482, r - 1.314, 0.128, 0.21, 2.572)
+    box(back, light, 0, 9.467, r - 0.416, 0.228, 0.038, 0.113)
   }
   w.batch(t)
 
@@ -449,9 +510,7 @@ export function stage(w: World): void {
   const entryAngle = from + 2 * inc
   sliding(w, polar(18.81, entryAngle), Math.PI / 2 - entryAngle, 0.149, 2.39, 'cafe')
   const screens = new Batch(0, w.mobile)
-  const rail = m(0x222227, 0.44, 0.33)
-  const glazing = cafeGlazing(w)
-  const cladding = cafeCladding()
+  const rail = darkFrame
   const soffit = cafeRoof - 0.22
   const lamp = new T.MeshBasicMaterial({ color: 0xfff1d2, toneMapped: false })
 
@@ -479,24 +538,6 @@ export function stage(w: World): void {
           rod(g, rail, [x, mid, 0.16 * face], [x + width * 0.5 * d, mid + side * rise, 0], 0.064)
       }
     }
-  }
-  function wall(
-    g: T.Group,
-    x: number,
-    y: number,
-    z: number,
-    width: number,
-    height: number,
-    yaw = 0,
-  ) {
-    const shape = new T.PlaneGeometry(width, height)
-    const uv = shape.attributes.uv
-    for (let i = 0; i < uv.count; i++)
-      uv.setXY(i, (uv.getX(i) * width) / 1.24, (uv.getY(i) * height) / 1.11)
-    const panel = new T.Mesh(shape, cladding)
-    panel.position.set(x, y, z)
-    panel.rotation.y = yaw
-    g.add(panel)
   }
   // The front grid spans sixteen Vs in two rows. Keep the lower twelve
   // walkable bays and the existing sliding door on their original centres.
@@ -537,15 +578,155 @@ export function stage(w: World): void {
     }
     if (i !== 2) box(g, rail, 18.976, 1.365, -edge / 2, 0.121, 2.37, 0.062)
 
-    // The road-facing service wall is opaque in both end views. The rear
-    // panel joints are a continuation, not a guess at additional entrances.
-    const backWidth = width(25.11)
-    wall(g, 25.1, soffit * 0.5, 0, backWidth, soffit, PI / 2)
-    box(g, steel, 25.1, 0.168, 0, 0.11, 0.335, backWidth)
-    box(g, rail, 25.1, 2.59, 0, 0.205, 0.125, backWidth + 0.02)
+    // The rear is read from the other side of the road, so left is
+    // south. Clip the bottom panels at the open return of the first door.
+    const backWidth = width(25.1)
+    const center = (count - i - 0.5) * backWidth
+    const gap = 0.16 * count * backWidth - center
+    const lo = T.MathUtils.clamp(gap - 0.863, -backWidth / 2, backWidth / 2)
+    const hi = T.MathUtils.clamp(gap + 0.863, -backWidth / 2, backWidth / 2)
+    const lower = (u: number, v: number) => {
+      if (v - u < 0.002) return
+      const z = -(u + v) / 2
+      wall(g, 25.1, 1.125, z, v - u + 0.001, 2.25, PI / 2, center + u)
+      box(g, steel, 25.1, 0.094, z, 0.128, 0.188, v - u + 0.003)
+    }
+    lower(-backWidth / 2, lo)
+    lower(hi, backWidth / 2)
+    wall(
+      g,
+      25.1,
+      (2.25 + soffit) / 2,
+      0,
+      backWidth + 0.001,
+      soffit - 2.25,
+      PI / 2,
+      center - backWidth / 2,
+    )
+    const overhang = i === 0 || i === count - 1
+    const extension = i === 0 ? -0.15 : i === count - 1 ? 0.15 : 0
+    box(g, rail, 25.4, 2.59, extension, 0.874, 0.102, width(25.84) + (overhang ? 0.3 : 0))
+    box(g, reveal, 25.838, 2.546, extension, 0.029, 0.049, width(25.84) + (overhang ? 0.3 : 0))
     box(g, steel, 25.12, cafeRoof - 0.105, 0, 0.398, 0.215, backWidth + 0.024)
-    box(g, steel, 25.1, soffit * 0.5, -backWidth / 2, 0.026, soffit, 0.02)
   }
+  function rear(u: number, radius = 25.123) {
+    const a = from + span * (1 - u)
+    return group(cafe, radius * Math.cos(a), 0, radius * Math.sin(a), PI / 2 - a)
+  }
+  // Door positions along the arc come from the road-side reference. These
+  // are boundary details, not additional paths through the café's kitchen.
+  const silver = m(0xc6b7a5, 0.43, 0.25)
+  silver.map = canvas(128, 256, (c) => {
+    const grad = c.createLinearGradient(0, 0, 37, 256)
+    grad.addColorStop(0, '#a4a19e')
+    grad.addColorStop(0.13, '#e7e5e0')
+    grad.addColorStop(0.38, '#ffffff')
+    grad.addColorStop(0.67, '#eceae7')
+    grad.addColorStop(1, '#c1bfbc')
+    c.fillStyle = grad
+    c.fillRect(0, 0, 128, 256)
+    c.fillStyle = 'rgba(47,39,29,.048)'
+    for (let i = 0; i < 256; i++) c.fillRect(0, i, 128, 0.46 + 0.41 * Math.sin(i * 49.6))
+  })
+  const icons = new T.MeshBasicMaterial({
+    map: canvas(256, 128, (c) => {
+      c.fillStyle = c.strokeStyle = '#242a31'
+      c.lineWidth = 8
+      c.lineCap = 'round'
+      c.beginPath()
+      c.arc(64, 20, 12, 0, PI * 2)
+      c.fill()
+      c.fillRect(46, 35, 36, 41)
+      for (const d of [-1, 1]) {
+        c.beginPath()
+        c.moveTo(64 + 9 * d, 70)
+        c.lineTo(64 + 9 * d, 115)
+        c.moveTo(64 + 26 * d, 74)
+        c.lineTo(64 + 24 * d, 44)
+        c.lineTo(64 + d * 16, 39)
+        c.stroke()
+      }
+      c.beginPath()
+      c.arc(178, 22, 10, 0, PI * 2)
+      c.fill()
+      c.beginPath()
+      c.arc(177, 82, 29, 0.26, 4.38)
+      c.stroke()
+      c.beginPath()
+      c.moveTo(178, 39)
+      c.lineTo(182, 69)
+      c.lineTo(214, 69)
+      c.lineTo(230, 101)
+      c.lineTo(241, 96)
+      c.moveTo(181, 50)
+      c.lineTo(207, 50)
+      c.stroke()
+    }),
+    alphaTest: 0.3,
+  })
+  function silverDoor(u: number, width: number, open: boolean, symbol?: number) {
+    const g = rear(u)
+    const half = width * 0.5
+    if (open) {
+      // Just enough depth to see the lit return past the stowed panel.
+      box(g, reveal, 0, 1.177, -0.545, width, 2.274, 0.065)
+      box(g, wood, -0.42, 1.169, -0.462, 0.966, 2.212, 0.048)
+      box(g, stone, -half + 0.016, 1.169, -0.219, 0.066, 2.244, 0.508)
+      box(g, steel, 0, 2.245, -0.192, width, 0.114, 0.494)
+      box(g, light, -0.423, 2.182, -0.134, 0.579, 0.019, 0.056)
+      box(g, stone, 0, 0.207, -0.185, width, 0.048, 0.529)
+    }
+    box(g, reveal, 0, 2.25, 0.042, width + 0.12, 0.109, 0.146)
+    box(g, silver, 0, 2.26, 0.118, width + 0.056, 0.072, 0.02)
+    box(g, satin, 0, 0.089, 0.064, width + 0.066, 0.178, 0.173)
+    for (const d of [-1, 1]) {
+      box(g, steel, half * d, 1.134, 0.04, 0.086, 2.25, 0.119)
+      box(g, silver, half * d, 1.128, 0.108, 0.049, 2.236, 0.031)
+      if (open && d < 0) continue
+      box(g, silver, (d * half) / 2, 1.171, 0.022, half - 0.044, 2.092, 0.048)
+      box(g, satin, (d * half) / 2, 0.211, 0.059, half - 0.048, 0.157, 0.026)
+      box(g, darkFrame, d * 0.046, 1.137, 0.054, 0.017, 2.101, 0.024)
+      box(g, darkFrame, d * 0.119, 1.08, 0.053, 0.052, 0.339, 0.012)
+      box(g, satin, d * 0.119, 1.08, 0.077, 0.025, 0.318, 0.032)
+    }
+    if (symbol !== undefined) {
+      const p = strip(g, icons, half * 0.5, 1.645, 0.07, 0.226, 0.226)
+      p.geometry = p.geometry.clone()
+      const uv = p.geometry.attributes.uv
+      for (let k = 0; k < uv.count; k++) uv.setX(k, (symbol + uv.getX(k)) * 0.5)
+    }
+  }
+  silverDoor(0.16, 1.766, true, 0)
+  silverDoor(0.316, 1.612, false)
+  silverDoor(0.76, 1.861, false, 1)
+  for (const u of [0.644, 0.91]) {
+    const g = rear(u)
+    box(g, reveal, 0, 1.118, 0.021, 0.929, 2.246, 0.069)
+    box(g, steel, 0, 2.211, 0.087, 0.967, 0.102, 0.102)
+    box(g, stone, 0, 2.252, 0.143, 0.966, 0.016, 0.018)
+    for (const d of [-1, 1]) box(g, darkFrame, 0.447 * d, 1.081, 0.078, 0.046, 2.162, 0.095)
+    box(g, darkFrame, 0, 1.096, 0.069, 0.818, 2.113, 0.036)
+    box(g, satin, 0, 0.023, 0.092, 0.887, 0.041, 0.103)
+    box(g, steel, 0, 0.128, 0.088, 0.79, 0.156, 0.012)
+    box(g, satin, -0.299, 1.044, 0.103, 0.054, 0.138, 0.031)
+    box(g, reveal, -0.299, 1.011, 0.121, 0.018, 0.021, 0.01)
+    box(g, silver, -0.299, 1.077, 0.137, 0.037, 0.036, 0.067)
+    box(g, silver, -0.242, 1.077, 0.168, 0.138, 0.026, 0.026)
+    for (const h of [0.357, 1.074, 1.86]) box(g, satin, 0.416, h, 0.122, 0.024, 0.122, 0.035)
+  }
+  for (const u of [0.12, 0.36, 0.83]) {
+    const g = rear(u)
+    const ring = new T.Mesh(new T.CylinderGeometry(0.127, 0.134, 0.111, 16), darkFrame)
+    ring.position.set(0, 2.383, 0.064)
+    ring.rotation.x = PI / 2
+    g.add(ring)
+    const globe = new T.Mesh(new T.SphereGeometry(0.107, 12, 6), light)
+    globe.scale.z = 0.46
+    globe.position.set(0, 2.383, 0.121)
+    g.add(globe)
+  }
+  for (const u of [0.155, 0.31, 0.64, 0.78])
+    vent(rear(u), 3.758, (u < 0.5 ? 0.04 : 0.06) * span * 25.1, 0.916, 0.486)
   // The two end walls are half window, half metal shingles. The gabled
   // louvre is on the south end only (Toshima Nishikebukuro album 019/020).
   for (const side of [-1, 1]) {

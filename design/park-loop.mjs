@@ -23,7 +23,7 @@ export function parkLoopMap() {
     .join('')
   const route = path.map(at).join(' ')
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 548" role="img" aria-labelledby="loopTitle">
- <title id="loopTitle">池袋西口公園の一周経路と追加資料の希望箇所</title>
+ <title id="loopTitle">池袋西口公園の一周経路と追加写真の照合箇所</title>
  <rect width="740" height="548" rx="14" fill="#e8eeeb"/>
  <g font-family="Noto Sans CJK JP,sans-serif" text-anchor="middle" font-size="15" fill="#213e44">
  <path fill="#fdfbf4" d="M160 48H545L575 78V489H150V395L270 57Z"/>
@@ -56,6 +56,6 @@ export function parkLoopMap() {
  </g>
  <path d="M24 36H56" stroke="#137876" stroke-width="4"/><text x="130" y="41">点検路　約229 m</text>
  <circle cx="40" cy="66" r="4" fill="#253536"/><text x="91" y="72">車止め</text>
- <text x="562" y="526" fill="#4d696e" font-size="13">ゲーム内の配置図　／　橙の番号は写真の希望箇所</text>
+ <text x="562" y="526" fill="#4d696e" font-size="13">ゲーム内の配置図　／　橙の番号は追加写真の照合箇所</text>
  </g></svg>\n`
 }

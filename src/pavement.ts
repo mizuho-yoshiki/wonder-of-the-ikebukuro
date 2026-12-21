@@ -1,6 +1,7 @@
 import { gateYaw, localWest } from './west.ts'
 import { parkZ } from './pavingPlan.ts'
-import { accessCovers, relief, warning } from './tactile.ts'
+import { accessCovers, landingYaw, refugeTiles, relief, warning } from './tactile.ts'
+import { approachKerbs, droppedKerbs } from './crosswalks.ts'
 import * as T from 'three'
 import type { World } from './world'
 
@@ -46,7 +47,7 @@ export function pavement(w: World) {
     ] as const) {
       const obj = new T.Mesh(new T.CircleGeometry(r, 36), m)
       obj.rotation.x = -Math.PI / 2
-      obj.position.set(x, y, z)
+      obj.position.set(x, elevation(x, z) + y, z)
       g.add(obj)
     }
     for (let i = 0; i < 25; i++) {
@@ -91,12 +92,10 @@ export function pavement(w: World) {
       )
     }
   }
-  for (const [x, z] of warning) {
-    const [u, d] = localWest(x, z)
-    const yaw = u >= -20 && u <= 46 && d >= -13 && d < 32 ? gateYaw : 0
-    bar(ochre, x, z, 0.55, 0.64, 0.014, yaw)
+  function plate(x: number, z: number, yaw: number, rows = 7) {
+    bar(ochre, x, z, 0.55, rows === 7 ? 0.64 : 0.32, 0.016, yaw, 0.011)
     for (let a = -3; a <= 3; a++)
-      for (let b = -3; b <= 3; b++)
+      for (let b = -(rows - 1) / 2; b < rows / 2; b++)
         bar(
           ochre,
           x + a * 0.077 * Math.cos(yaw) + b * 0.083 * Math.sin(yaw),
@@ -108,9 +107,14 @@ export function pavement(w: World) {
           0.014,
         )
   }
+  for (const p of warning) {
+    const [u, d] = localWest(...p)
+    plate(...p, landingYaw(p) ?? (u >= -20 && u <= 46 && d >= -13 && d < 32 ? gateYaw : 0))
+  }
+  for (const { x, z, rows } of refugeTiles) plate(x, z, 0, rows)
   // Raised kerbs run on the pavement side of the road boundary and
   // stop before the openings, including the crossing by the theatre.
-  function kerb(x: number, z: number, u: number, v: number) {
+  function kerb(x: number, z: number, u: number, v: number, height = 0.094) {
     const length = Math.hypot(u - x, v - z)
     const count = Math.max(1, Math.round(length))
     for (let i = 0; i < count; i++) {
@@ -121,9 +125,9 @@ export function pavement(w: World) {
         z + t * (v - z),
         0.205,
         length / count - 0.02,
-        0.047,
+        height / 2,
         Math.atan2(u - x, v - z),
-        0.094,
+        height,
       )
     }
   }
@@ -132,8 +136,8 @@ export function pavement(w: World) {
   kerb(-12.65, -40.28, 2.11, -40.01)
   kerb(2.11, -40.01, 13.64, -39.99)
   // Round the end of the bus loop, following the mapped road boundary.
-  kerb(17.86, -40.14, 19.38, -40.48)
-  kerb(19.38, -40.48, 22.5, -41.52)
+  kerb(18.24, -40.2, 19.38, -40.42)
+  kerb(19.38, -40.42, 22.5, -41.52)
   kerb(22.5, -41.52, 24.14, -42.27)
   kerb(24.14, -42.27, 25.45, -43)
   kerb(25.45, -43, 27.57, -44.62)
@@ -150,17 +154,10 @@ export function pavement(w: World) {
   kerb(31.24, 11, 29.03, 22.05)
   kerb(36.44, -43.94, 36.51, parkZ - 2.5)
   kerb(36.73, parkZ + 2.5, 37.22, -25.99)
-  // Keep the splayed footway by the vending machine level across the
-  // dropped kerb. The far side begins at the turn towards the arcade.
-  kerb(30, -89.79, 40.49, -83.59)
-  kerb(40.49, -83.59, 41.68, -82.54)
-  kerb(41.68, -82.54, 42.03, -81.74)
-  kerb(32.6, -67.5, 33.75, -68.66)
-  kerb(33.75, -68.66, 40.32, -76.53)
-  kerb(47.81, -67.71, 51.04, -71.39)
-  kerb(54.72, -74.54, 56.19, -75.46)
-  kerb(56.19, -75.46, 57.84, -75.82)
-  kerb(57.84, -75.82, 60.31, -75.93)
+  for (const line of approachKerbs)
+    for (let i = 1; i < line.length; i++) kerb(...line[i - 1], ...line[i])
+  for (const line of droppedKerbs)
+    for (let i = 1; i < line.length; i++) kerb(...line[i - 1], ...line[i], 0.014)
   // Scattered curled leaves around tree wells, all in one draw call.
   const leafMat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide })
   const v: number[] = [],

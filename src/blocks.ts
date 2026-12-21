@@ -1,4 +1,5 @@
 import { arcadeStairs } from './arcadeStairs.ts'
+import { westCanopy, westCorner } from './westCorner.ts'
 import { eyewear, glassesCorner } from './shops/eyewear.ts'
 import { shopPlan, streetside } from './shops/neighbours.ts'
 import { arcade, entrances } from './west.ts'
@@ -518,6 +519,7 @@ function building(
     : item.p.slice().reverse()
   if (p.length < 3) return
   if (id === '713c2da5') return arcadeStairs(world)
+  if (id === 'a267374d') return westCanopy(world, p, h)
   if (h < 3.6 && near && p.every(([, z]) => z < -30)) return shelter(world, out, p, h)
   const games = id === nishiike
   world.polygon(games ? shopFootprint(p) : p)
@@ -578,6 +580,7 @@ function building(
       continue
     const { len, at, block } = edge(out, a, b)
     if (len < 0.015) continue
+    const corner = westCorner(world, id, a, b, h, base)
     const [x, z] = at(len / 2)
     const facing = (b[1] - a[1]) * x - (b[0] - a[0]) * z > 0
     const focal =
@@ -663,6 +666,7 @@ function building(
           }
           if (!street) {
             stats.utility++
+            if (corner) continue // Recessed entrance on the bus-street return.
             out.wall(l, r, -0.08, base + 0.01, stone, cornice, 0.74)
             if (focal && w > 2.8) {
               // Service doors, rainwater leaders, recessed louvres.
@@ -722,6 +726,7 @@ function building(
         }
       } else out.wall(a, b, -0.08, base, stone, cornice, 0.45)
     }
+    if (corner) continue
     if (len < 1.35 && !curve) {
       out.wall(a, b, base || -0.08, h, stone, cornice, 0.68)
       if (focal && len > 0.6) block(0.12, 1, 0.09, h - 1, 0.02, 0.09, 0x67686b)

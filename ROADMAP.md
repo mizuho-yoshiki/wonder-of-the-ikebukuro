@@ -2,7 +2,7 @@
 
 [本番で歩く](https://wonder-of-the-ikebukuro.vercel.app/) ・ [各版のガイド](docs/README.md) ・ [実景の制作手順](design/workflow.md) ・ [配信手順](docs/deployment.md)
 
-**現在は v1.2.17。フェーズ2では歩いて見える街の細部を優先しています。** 西口公園の全周を一度通して整え、駅前・南側の通りも含めて[10経路・61区間](design/output/walks.md)を往復点検できます。公園の追加資料を待ちながら、次は駅までの道を見直します。ロータリー側の地下入口2か所は引き続き保留です。
+**現在は v1.2.18。フェーズ2では歩いて見える街の細部を優先しています。** 公園の全周に加え、駅までの2経路を整えました。街全体で[11経路・81区間](design/output/walks.md)を往復点検できます。次は駅前から南側の通りへ進みます。ロータリー側の地下入口2か所は資料待ちです。
 
 完成形は、昭和後期・現在・約50年後の池袋を行き来する長編ミステリーです。未来で街の一部が消えた理由を追い、過去への介入で結末が変わります。事件を追わずに散歩を続けることもできます。
 
@@ -22,6 +22,7 @@
 | v1.2.15 | タクシーの乗車順と車列、公園の車止めと駅前の植栽、南側の立体店舗5軒 | [乗車列](https://wonder-of-the-ikebukuro.vercel.app/?spot=taxiline&sky=day) ・ [花壇](https://wonder-of-the-ikebukuro.vercel.app/?spot=islandflowers&sky=day&season=summer) ・ [ガイド PDF](docs/guides/v1.2.15.pdf) |
 | v1.2.16 | 西口公園のポールと鎖、歩いた地点の共有、街路の往復点検 | [劇場側](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkfold&sky=day&season=summer&people=off) ・ [カフェ側](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkchain&sky=day&season=autumn&people=off) ・ [ガイド PDF](docs/guides/v1.2.16.pdf) |
 | v1.2.17 | 西口公園の南口、舞台棟の両翼、カフェの両面、ベンチと冬の並木 | [南口の比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkgate&season=winter&compare=1) ・ [散策ガイド](docs/guides/v1.2.17.pdf) |
+| v1.2.18 | 公園から西口中央へ。メトロポリタン通りとバス停経由、平和の像と公園の建物裏 | [2経路の図](design/output/approach.svg) ・ [散策ガイド](docs/guides/v1.2.18.pdf) |
 
 地上の対象範囲は東西228m・南北210mの矩形です。建物内に入れる範囲は限られます。駅中央の地下と広場側の地下通路はまだつながっていません。季節は東京の暦に合わせ、[自動進行](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&cycle=1)では朝・昼・夕・夜・雨が約3分で一巡します。
 
@@ -54,8 +55,8 @@
 - [x] **公園外周**　劇場側の折れとカフェ側の隅切りを施設図面と2方向から照合。点字の位置と歩道の鎖を修正。[配置図](design/output/park.svg)
 - [x] **拡張前の検査**　ゲーム内から場所と向きをコピー可能にし、10経路の固定物との衝突、横断歩道9か所の通り抜け、信号付き7か所の警告ブロックを検査に追加。[手順](design/workflow.md)
 - [x] **西口公園を一周**　園名板と車止め、舞台脇・裏手、劇場側のベンチ、カフェテラスと外周の並木を調整。豊島区の写真019・020を追加。22区間は足元の検査と画面の照合を分けて記録。[配置図](design/output/park-loop.svg)
-- [ ] **公園で写真を待つ箇所**　カフェ裏の外壁と案内の向き、楽屋口と搬入口の仕上げ。南側の像も背面は未確認。[必要な方向と根拠](design/sources.md#西口公園を一周する)
-- [ ] **次は公園から駅まで**　横断歩道の両端、縁石、柵の切れ目、点字の分岐を一続きに照合。自販機の角からも逆向きに確認し、資料が足りない箇所を区別する。
+- [x] **公園の追加写真**　カフェ棟の扉、舞台裏の菱形の壁と三角格子、平和の像と非核都市宣言碑を更新。両翼の開口や像の背面は一部推定。[資料と残る不明点](design/sources.md#公園から池袋駅西口へ)
+- [x] **公園から駅まで**　横断口3か所、バス通りの安全島、店前の点字の分岐を調整。ホテルの連続写真と豊島区の記録写真で、コンビニ前、眼鏡店角、駅からの逆方向と自販機の角を照合。[駅まで歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=metroroute&sky=day)
 - [ ] **駅前から南側の通り**　駅前の屋根・花壇・案内板の裏と、角の店の側面・足元・隣棟との隙間を確認。昼と雨の夜のスマホ実機で描画の切り替わりも見る。人の動きの追加とエリア拡張は街の点検を優先した後に進める。
 
 - [x] **駅から横断歩道まで**　[広場から見た3本の柱](https://wonder-of-the-ikebukuro.vercel.app/?spot=piers&sky=day&people=off)を同じ面に揃え、中央・右の2本を階段側の列と揃えた。右の壁までの幅は模型上で約1.6m。[昇降機脇](https://wonder-of-the-ikebukuro.vercel.app/?spot=square&sky=day)から茶色の帯、点字の分岐と横断歩道への経路を確認。隠れた部分は推定。

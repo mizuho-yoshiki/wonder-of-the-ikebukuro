@@ -1,4 +1,4 @@
-import { trading } from '../timetable.ts'
+import { trading, hours } from '../timetable.ts'
 import { nameplates, notice } from './hours.ts'
 import * as T from 'three'
 import type { World } from '../world'
@@ -58,7 +58,9 @@ export class Batch {
       v = this.point,
       n = this.normal
     const q =
-      rotation instanceof T.Quaternion ? rotation : this.rot.setFromEuler(this.angles.set(...rotation))
+      rotation instanceof T.Quaternion
+        ? rotation
+        : this.rot.setFromEuler(this.angles.set(...rotation))
     this.transform.compose(v.set(...at), q, n.set(...size))
     this.normals.getNormalMatrix(this.transform)
     const p = shape.attributes.position,
@@ -79,7 +81,9 @@ export class Batch {
       let b = 0.74 + 0.26 * n.y + 0.1 * n.z - 0.17 * n.x
       if (kind === metal)
         b *=
-          0.72 + 0.25 * Math.sin(n.x * 12) + 0.68 * Math.abs(n.y * 0.68 - n.x * 0.52 + n.z * 0.45) ** 12
+          0.72 +
+          0.25 * Math.sin(n.x * 12) +
+          0.68 * Math.abs(n.y * 0.68 - n.x * 0.52 + n.z * 0.45) ** 12
       if (kind === print) b = 1.06
       if (kind === light) b = 1.66
       this.color.push(tint.r * b, tint.g * b, tint.b * b)
@@ -262,8 +266,8 @@ export class Store {
   random() {
     return (this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0) / 4294967296
   }
-  pane(x: number, y: number, z: number, width: number, height: number, yaw = 0) {
-    this.panes.add(sheet, 0xffffff, [x, y, z], [width, height, 1], 0, [0, yaw, 0])
+  pane(x: number, y: number, z: number, width: number, height: number, yaw = 0, tilt = 0) {
+    this.panes.add(sheet, 0xffffff, [x, y, z], [width, height, 1], 0, [tilt, yaw, 0])
   }
   private leaves: { batch: number; from: number; to: number; shift: number }[] = []
   leaf(shift: number) {
@@ -309,7 +313,8 @@ export class Store {
     // Avoid capturing source mesh arrays in the update callbacks.
     const world = this.world
     const extra = ['bakery', 'books', 'bottles'].includes(key)
-    const closed = key === 'mart' ? null : this.shutter(key, closedSign, assets.tex)
+    const openAllDay = hours[key]?.[0] === 0 && hours[key][1] === 24
+    const closed = openAllDay ? null : this.shutter(key, closedSign, assets.tex)
     world.tick(() => {
       const phase = world.business?.phase(key) ?? 1
       const slide =
@@ -338,6 +343,7 @@ export class Store {
       updateDetail(camera, origin, mobile, near)
     })
     this.world.scene.add(g)
+    return g
   }
   private shutter(key: string, closedSign: Label | undefined, tex: T.Texture) {
     const b = new Batch(0, this.world.mobile),
@@ -356,7 +362,10 @@ export class Store {
     b.box(0x514132, 0.75, 1.489, 0.09, 0.65, 0.421, 0.058)
     b.sign(closedSign ?? notice(key), 0.75, 1.489, 0.123, 0.61, 0.376)
     const mesh = b.mesh(
-      new T.MeshBasicMaterial({ map: closedSign ? tex : nameplates(this.world), vertexColors: true }),
+      new T.MeshBasicMaterial({
+        map: closedSign ? tex : nameplates(this.world),
+        vertexColors: true,
+      }),
     )
     // Translate rigid slats behind the housing, clip above the lintel.
     const mat = mesh.material as T.MeshBasicMaterial

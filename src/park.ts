@@ -1,5 +1,7 @@
+import { troughs } from './approachLayout.ts'
+import { elevation } from './pavement.ts'
 import { parkFittings } from './parkFittings.ts'
-import { beds, southPosts, wingPosts } from './parkBoundary.ts'
+import { beds, bronze, tablet, casework, southPosts, wingPosts } from './parkBoundary.ts'
 import { west, winterLights } from './west'
 import { parkAccessBounds, parkPosts, parkStands } from './parkAccess.ts'
 import * as T from 'three'
@@ -19,16 +21,16 @@ const planting: [number, number, number][] = [
   [816, 197, 7.6],
   [1094, 347, 7.8],
   [1140, 321, 8.1],
-  [1171, 423, 7.6],
-  [1173, 477, 7.4],
-  [1173, 523, 7.2],
-  [1164, 566, 7.3],
-  [1151, 612, 7.6],
+  [1163, 423, 7.6],
+  [1169, 477, 7.4],
+  [1168, 523, 7.2],
+  [1151, 590, 7.3],
+  [1144, 622, 7.6],
   [1136, 659, 7.0],
   [861, 750, 7.9],
   [914, 748, 8.4],
   [959, 727, 7.8],
-  [1026, 787, 7.8],
+  [979, 775, 7.8],
   [965, 787, 7.5],
   [916, 795, 7.4],
   [881, 800, 7.0],
@@ -518,9 +520,9 @@ export function park(w: World) {
           )
           const az = random() * tau
           if (
-            Math.hypot(p.x - 12.48, p.z - 25.04) < 1.01 ||
-            Math.hypot(p.x - 13.18, p.z - 26.166) < 0.77 ||
-            (p.x > 13.59 && p.x < 15 && p.z > 26.84)
+            Math.hypot(p.x - bronze.x, p.z - bronze.z) < 1.01 ||
+            Math.hypot(p.x - tablet.x, p.z - tablet.z) < 0.77 ||
+            Math.hypot(p.x - casework.x, p.z - casework.z) < 1.1
           )
             continue
           frond(p, h * 2.54, az, 0.12 + delta() * 0.39, t)
@@ -529,6 +531,20 @@ export function park(w: World) {
             frond(p.clone().addScaledVector(up, 0.148), h * 2.36, az + 1.12, 1.42, t)
         }
       }
+    }
+  }
+  for (const [x, z] of troughs) {
+    const y = elevation(x, z)
+    for (let j = 0; j < (w.mobile ? 22 : 32); j++) {
+      const p = new V(x + delta() * 0.178, y + 0.65 + delta() * 0.108, z + delta() * 0.439)
+      const tint = new T.Color().setHSL(
+        0.247 + delta() * 0.036,
+        0.468,
+        0.298 + delta() * 0.086,
+        T.SRGBColorSpace,
+      )
+      frond(p, 0.77 + random() * 0.245, random() * tau, delta() * 0.43, tint)
+      if (j % 2 === 0) frond(p, 0.74, random() * tau, 1.32, tint)
     }
   }
   const wood = new T.MeshPhongMaterial({ map: bark, vertexColors: true, shininess: 3 })
@@ -695,7 +711,6 @@ export function park(w: World) {
     [904, 121],
     [1181, 290],
     [1173, 643],
-    [646, 789],
   ]) {
     const x = X(px),
       z = Z(pz)

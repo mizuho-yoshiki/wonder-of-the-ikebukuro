@@ -1,3 +1,4 @@
+import { metroWalk } from './metroWalk.ts'
 import { underArcadeRoof } from './arcadeSteps.ts'
 import { booth } from './square.ts'
 import { insideGame, local as nishiikeLocal } from './nishiike.ts'
@@ -36,6 +37,20 @@ const labels = [
   ['カフェ', 'counter', 30, 26],
 ] as const
 const groups = [
+  [
+    '公園から駅へ　メトロポリタン通り',
+    [
+      'metroroute',
+      'marketlane',
+      'streetshop',
+      'parkreturn',
+      'gamewalk',
+      'gatewalk',
+      'arcadereturn',
+      'glasssteps',
+    ],
+  ],
+  ['公園の南側と舞台裏', ['peace', 'parkdoors', 'backstage']],
   [
     '西口公園を一周',
     [
@@ -128,6 +143,8 @@ function areaName(x: number, z: number) {
   if (inCafe(x, z)) return 'カフェ店内'
   if (inHall(x, z)) return '劇場アトリウム'
   if (x > 45 && Math.abs(z + 15.5) < 4.7) return '東の路地'
+  if (x > 35 && x < 44 && z > -62 && z < -27) return 'メトロポリタン通り'
+  if (Math.hypot(x - 12.48, z - 25.04) < 6.7) return '西口公園　平和の像'
   if (z < -35) return '公園北側'
   if (x < -31) return '東京芸術劇場前'
   if (x > 31) return '公園東側'
@@ -263,7 +280,7 @@ function base(city: District) {
     polygon([...ring(19), ...ring(25).reverse()], '#b58d58') +
     '<circle cx="-64.6" cy="4.2" r="8" fill="#303947" stroke="#d4ad6a" stroke-width=".6"/>' +
     '<circle r="17.7" fill="none" stroke="#86ad9d" stroke-width=".8"/><circle r="5.3" fill="#669ba4" stroke="#9ad1d4" stroke-width=".58"/>' +
-    '<path d="M-46 -3 L-37 -10 L-16 -13 L-6 -7 L4 -7 L15 -3 L18 -2 M0 -7 L0 -32 L-6 -38 M15 -3 L27 -25 L26.8 -39.8 L39 -39.8 L40 -15 L55 -15 L79 -16 M40 -15 L39 14" fill="none" stroke="#cdd6da" stroke-opacity=".5" stroke-width=".72" stroke-dasharray="1.2 1.75"/>' +
+    '<path d="M-46 -3 L-37 -10 L-16 -13 L-6 -7 L4 -7 L15 -3 L18 -2 M0 -7 L0 -32 L-6 -38 M15 -3 L27 -25 L26.8 -39.8 L40 -39.8 L40 -15 L55 -15 L79 -16 M40 -15 L39 14" fill="none" stroke="#cdd6da" stroke-opacity=".5" stroke-width=".72" stroke-dasharray="1.2 1.75"/>' +
     polygon(
       [
         entry(subway.left, foot),
@@ -273,6 +290,9 @@ function base(city: District) {
       ],
       '#69593f',
     ) +
+    '<polyline points="' +
+    metroWalk.map((p) => p.join(',')).join(' ') +
+    '" stroke="#f5cc81" stroke-width="1.35" stroke-dasharray="2 1.8" fill="none" />' +
     '<polyline points="' +
     [...stationWalk, ...stationPath].map((p) => p.join(',')).join(' ') +
     '" stroke="#f5cc81" stroke-width="1.35" stroke-dasharray="2 1.8" fill="none" />' +
@@ -334,7 +354,7 @@ export function cartography(city: District) {
           )
         })
         .join('') +
-      '</div><div class="mapkey">地名を押すと移動します。金色の点線は公園から駅の地下1階までの散歩道です。水色は広場の階段とエレベーターを結ぶ地下通路です。</div>'
+      '</div><div class="mapkey">地名を押すと移動します。金色の点線は公園から駅へ向かう2つの道です。店沿いの道とバス停経由の道は駅前で合流します。水色は広場の階段とエレベーターを結ぶ地下通路です。</div>'
     )
   }
 }

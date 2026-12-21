@@ -7,6 +7,85 @@ type Span = [number, number]
 type Crossing = [Point, Point]
 type Mark = { i: number; x: number; z: number; angle: number; width: number; depth: number }
 
+// PLATEAU traf_11774599, traf_15ebd132 and traf_0784d63b. The kerb is
+// centred just inside the footway. Split the raised edge at the actual
+// opening on each side, including the long return past the subway stairs.
+export const approachKerbs: Point[][] = [
+  [
+    [3.7, -67.15],
+    [13.68, -67.05],
+  ],
+  [
+    [18.32, -67.01],
+    [22.07, -66.97],
+    [31.76, -67.35],
+    [32.56, -67.5],
+    [33.75, -68.68],
+    [40.32, -76.53],
+  ],
+  [
+    [30, -89.79],
+    [40.49, -83.59],
+    [41.68, -82.54],
+    [42.03, -81.74],
+  ],
+  [
+    [36.44, -43.94],
+    [36.16, -51.46],
+    [36.73, -53.99],
+    [37.18, -55.49],
+    [39.61, -58.37],
+    [47.84, -67.69],
+    [50.88, -71.2],
+  ],
+  [
+    [54.72, -74.54],
+    [56.19, -75.46],
+    [57.84, -75.82],
+    [62.19, -75.79],
+    [65.82, -74.14],
+    [68.72, -72.4],
+  ],
+  [
+    [72.39, -69.09],
+    [74.57, -66.46],
+  ],
+]
+
+// Low, flush stones across the six landings. The last one follows the
+// square's paving edge (the modern plaza replaces part of the old road).
+export const droppedKerbs: Point[][] = [
+  [
+    [13.64, -39.99],
+    [16.54, -40.02],
+    [18.24, -40.2],
+  ],
+  [
+    [13.68, -67.05],
+    [18.32, -67.01],
+  ],
+  [
+    [42.03, -81.74],
+    [42.22, -81.26],
+    [42.26, -80.35],
+    [41.83, -78.7],
+    [41.07, -77.4],
+    [40.32, -76.53],
+  ],
+  [
+    [50.88, -71.2],
+    [51.61, -72.04],
+    [53.55, -73.8],
+    [54.72, -74.54],
+  ],
+  [
+    [68.72, -72.4],
+    [68.99, -72.24],
+    [72.39, -69.09],
+  ],
+  [west(44.73, 20.89), west(43.55, 26.14)],
+]
+
 // Two short, unsignalled crossings on the side roads.
 const sideStreets: Crossing[] = [
   [west(-30.95, 13.02), west(-21, 13.02)],

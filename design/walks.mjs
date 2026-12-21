@@ -1,5 +1,6 @@
 // Field checks use the same game coordinates as the walking tests. Keep
 // landmarks here independent of the props to catch accidental shifts.
+import { metroWalk } from '../src/metroWalk.ts'
 import { stationWalk } from '../src/west.ts'
 import { placeLink } from '../src/placeLink.ts'
 
@@ -76,6 +77,12 @@ export const walks = [
       [9.48, -13.77],
     ],
     inspect: '案内板の足元、余分なポール、点字分岐からの抜け',
+  },
+  {
+    title: 'メトロポリタン通りから西口中央へ',
+    spot: 'metroroute',
+    path: [...metroWalk, ...stationWalk.slice(11)],
+    inspect: '店前のプランター、眼鏡店角の点字分岐、階段の裏、横断先の広場',
   },
   {
     title: '公園から西口中央へ',

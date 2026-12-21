@@ -136,6 +136,20 @@ async function check(mobile) {
     { lines: [...ribs()], warning },
   )
   assert.deepEqual(obstructed, [])
+  // A single malformed primitive can break frustum culling for its entire batch.
+  const malformed = await page.evaluate(() => {
+    const seen = new Set()
+    const failed = []
+    window.cityWorld.scene.traverse((o) => {
+      const a = o.geometry?.attributes.position?.array
+      if (!a || seen.has(a)) return
+      seen.add(a)
+      if (!a.every(Number.isFinite))
+        failed.push(o.name || o.parent?.name || 'vertices: ' + a.length / 3)
+    })
+    return failed
+  })
+  assert.deepEqual(malformed, [])
   // Inspect live static geometry, including every prop registered in the
   // renderer. A sideways slide or a fallback landing is a failed route.
   const block = await page.evaluate((routes) => {
@@ -609,6 +623,17 @@ async function check(mobile) {
     'parkterrace',
     'parkgreen',
     'parkavenue',
+    'metroroute',
+    'marketlane',
+    'streetshop',
+    'parkreturn',
+    'gamewalk',
+    'gatewalk',
+    'arcadereturn',
+    'glasssteps',
+    'peace',
+    'parkdoors',
+    'backstage',
   ]) {
     await step(2)
     assert.equal(new URL(page.url()).searchParams.get('spot'), label)

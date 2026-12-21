@@ -40,27 +40,39 @@ export function cafeGlazing(w: World) {
   return glass
 }
 
-// Shallow diagonal standing seams, seen on both end walls. A tiny repeating
-// swatch keeps each wall a single plane irrespective of the number of joints.
+// Pressed 45 cm squares. The broad, dark folded lip shades the narrower
+// return below it. This keeps the seams readable from across the street
+// after mip filtering without adding a mesh for each plate.
 export function cafeCladding() {
   const tile = document.createElement('canvas')
   tile.width = tile.height = 256
   const c = tile.getContext('2d')!
-  const grad = c.createLinearGradient(0, 0, 256, 256)
-  grad.addColorStop(0, '#626268')
-  grad.addColorStop(0.5, '#69696c')
-  grad.addColorStop(1, '#626268')
+  const grad = c.createLinearGradient(0, 0, 0, 256)
+  grad.addColorStop(0, '#56565a')
+  grad.addColorStop(0.5, '#6b6a6c')
+  grad.addColorStop(1, '#56565a')
   c.fillStyle = grad
   c.fillRect(0, 0, 256, 256)
-  for (const dy of [2, 0]) {
-    c.strokeStyle = dy ? '#a19e9d' : '#303036'
-    c.lineWidth = dy ? 1.84 : 2.45
+  c.fillStyle = 'rgba(25,23,23,.135)'
+  c.beginPath()
+  c.moveTo(0, 0)
+  c.lineTo(256, 0)
+  c.lineTo(0, 256)
+  c.lineTo(256, 256)
+  c.fill()
+  for (const [dy, width, shade] of [
+    [-5, 14, '#444347'],
+    [7, 4, '#a7a5a2'],
+    [0, 7.3, '#1d1b1d'],
+  ] as const) {
+    c.strokeStyle = shade
+    c.lineWidth = width
     c.beginPath()
     for (const i of [-256, 0, 256]) {
-      c.moveTo(i, dy)
-      c.lineTo(i + 256, 256 + dy)
-      c.moveTo(i, 256 + dy)
-      c.lineTo(i + 256, dy)
+      c.moveTo(i - 22, dy - 22)
+      c.lineTo(i + 278, 278 + dy)
+      c.moveTo(i - 22, 278 + dy)
+      c.lineTo(i + 278, dy - 22)
     }
     c.stroke()
   }

@@ -1,3 +1,4 @@
+import { approach } from './approach'
 import { placeLink, readPose, type Pose } from './placeLink.ts'
 import { rainScene } from './rainStops'
 import { arcadeStair, arcadeYaw, arcadeRun, arcadeDepth } from './arcadeSteps.ts'
@@ -205,6 +206,7 @@ async function run() {
   changeSeason()
   pavement(w)
   railings(w)
+  approach(w)
   const lift = station(w)
   const floorAt = (ax: number, az: number) => floorHeight(ax, az) + lift.floor(ax, az)
   const liftButton = $<HTMLButtonElement>('lift')

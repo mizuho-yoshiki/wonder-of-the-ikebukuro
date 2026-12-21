@@ -3,6 +3,8 @@ import type { World } from '../world'
 import type { Point } from '../bounds'
 import { elevation } from '../pavement.ts'
 import { Store, materials, wood, metal, tile, light } from './mesh.ts'
+import { metroDoor, metroMarket } from './metroMarket.ts'
+import { metroSigns } from './metroSigns.ts'
 import { nameplates, ticket, title } from './hours.ts'
 const oak = 0x936140,
   cedar = 0xc89c6a,
@@ -17,27 +19,38 @@ export function parcelShop(id: string, x: number, j: number) {
 }
 export function shopRow(w: World, camera: T.Camera) {
   const ink = materials(w, nameplates(w))
+  const metro = materials(w, metroSigns(w.mobile))
   return (k: number, a: Point, b: Point) => {
     const x = (a[0] + b[0]) * 0.5,
       z = (a[1] + b[1]) * 0.5,
       width = Math.hypot(a[0] - b[0], a[1] - b[1])
+    // Both PLATEAU bays on this frontage use the same floor datum. Store
+    // keys remain stable so previous entry points and the two workers survive.
+    const joint = k === 0 ? b : a
+    const y = k < 2 ? elevation(...joint) : elevation(x, z)
     const s = new Store(
       w,
-      new T.Vector3(x, elevation(x, z), z),
+      new T.Vector3(x, y, z),
       -Math.atan2(b[1] - a[1], b[0] - a[0]),
       width,
       324 + k * 597,
     )
+    if (k < 2) {
+      metroMarket(s, k === 1)
+      const group = s.finish(rowKeys[k], metro, camera)
+      group.userData.streetDoor = metroDoor + (k === 0 ? width : 0)
+      return
+    }
     const h = width / 2,
       key = rowKeys[k],
       base = s.base,
       g = s.goods,
       f = s.small,
       box = base.box.bind(base)
-    const color = [0x384f3e, 0x242936, 0x843229, 0x532f21][k],
-      frame = k === 1 ? cedar : k === 2 ? iron : oak
+    const color = k === 2 ? 0x843229 : 0x532f21,
+      frame = k === 2 ? iron : oak
     box(0x4b4238, 0, 0.016, -1.57, width, 0.112, 3.31, tile)
-    box(k === 1 ? 0xc99a68 : 0x87715c, 0, 1.48, -3.12, width, 3, 0.14, k === 1 ? wood : tile)
+    box(0x87715c, 0, 1.48, -3.12, width, 3, 0.14, tile)
     box(iron, 0, 2.9, -1.37, width, 0.154, 3.56)
     for (const side of [-1, 1]) {
       box(frame, side * (h - 0.062), 1.434, -1.52, 0.126, 2.98, 3.22, wood)
@@ -54,14 +67,16 @@ export function shopRow(w: World, camera: T.Camera) {
     }
     // Sliding door on the left, unobstructed aisle from the back counter.
     const door = -1.638
-    for (const u of [door - 0.578, door + 0.578]) box(frame, u, 1.44, 0.066, 0.068, 2.83, 0.108, wood)
+    for (const u of [door - 0.578, door + 0.578])
+      box(frame, u, 1.44, 0.066, 0.068, 2.83, 0.108, wood)
     const finish = s.leaf(1.103)
     s.pane(door, 1.28, 0.114, 1.08, 2.29)
     box(iron, door, 0.194, 0.117, 1.12, 0.24, 0.077)
     box(frame, door + 0.51, 1.28, 0.103, 0.057, 2.561, 0.072)
     box(0xb5a681, door - 0.432, 1.22, 0.185, 0.049, 0.52, 0.064, metal)
-    if (k === 1 || k === 3)
-      for (let i = 0; i < 7; i++) box(frame, door - 0.47 + 0.158 * i, 1.274, 0.112, 0.03, 2.48, 0.044)
+    if (k === 3)
+      for (let i = 0; i < 7; i++)
+        box(frame, door - 0.47 + 0.158 * i, 1.274, 0.112, 0.03, 2.48, 0.044)
     finish()
     const right = h - 0.16,
       left = -1.04,
@@ -76,7 +91,7 @@ export function shopRow(w: World, camera: T.Camera) {
       }
     }
     box(frame, 0, 2.606, 0.062, width, 0.388, 0.13, wood)
-    if (k === 3 || k === 1) {
+    if (k === 3) {
       for (let j = 0; j < 8; j++) {
         const x = -h + ((j + 0.5) * width) / 8
         box(color, x, 2.369, 0.334, width / 8 - 0.028, 0.541, 0.043)
@@ -90,7 +105,7 @@ export function shopRow(w: World, camera: T.Camera) {
         const u = j * 0.782 - 0.594
         base.pot(iron, u, 0.344, -0.879, 0.069, 0.58, 1, metal)
         base.pot(iron, u, 0.106, -0.879, 0.231, 0.062)
-        base.pot(k === 1 ? 0x4b3431 : 0xb83b25, u, 0.632, -0.879, 0.216, 0.091, 0.97, wood)
+        base.pot(0xb83b25, u, 0.632, -0.879, 0.216, 0.091, 0.97, wood)
         g.pot(iron, u, 1.19, -1.88, 0.065, 0.19)
         g.pot(0xbf3424, u, 1.299, -1.88, 0.067, 0.035)
         g.pot(ivory, u + 0.149, 1.155, -1.78, 0.052, 0.123)
@@ -103,65 +118,25 @@ export function shopRow(w: World, camera: T.Camera) {
           )
         g.pot(0x392014, u - 0.134, 1.16, -1.713, 0.071, 0.15)
       }
-      if (k === 1) {
-        s.pane(0.536, 1.31, -1.33, 3.062, 0.349)
-        box(iron, 0.53, 1.505, -1.54, 3.126, 0.033, 0.437)
-        box(0xffdc92, 0.53, 1.47, -1.36, 3.086, 0.023, 0.021, light)
-        for (let j = 0; j < 16; j++) {
-          const u = j * 0.184 - 0.846
-          g.box(0x245734, u, 1.098, -1.51, 0.183, 0.052, 0.312)
-          for (let r = 0; r < 3; r++)
-            g.oval(
-              [0xe38568, 0xa5342e, 0xf6d0b3, 0xe3b150][Math.floor(j / 4)],
-              u,
-              1.152 + 0.036 * r,
-              -1.511,
-              0.079,
-              0.043,
-              0.136,
-              0.13,
-            )
-        }
-      } else {
-        // Ticket machine, bowls on the pass, and a hanging paper lantern.
-        box(0xb3b1a8, 1.958, 1.032, -0.52, 0.718, 1.94, 0.418, metal)
-        for (let i = 0; i < 5; i++)
-          for (let j = 0; j < 5; j++)
-            g.box(
-              j === 1 ? 0xffce75 : 0xf3e9d3,
-              1.7 + i * 0.128,
-              1.29 + j * 0.108,
-              -0.291,
-              0.112,
-              0.087,
-              0.041,
-              light,
-            )
-        for (let j = 0; j < 3; j++) {
-          g.pot(ivory, j * 0.336 - 0.677, 1.166, -1.466, 0.069, 0.135, 1.7)
-          g.pot(0x57331c, j * 0.336 - 0.677, 1.236, -1.466, 0.103, 0.008)
-        }
-        base.oval(0xe65528, 2.532, 1.937, 0.494, 0.184, 0.341, 0.184, 0, 0, light, true)
+      // Ticket machine, bowls on the pass, and a hanging paper lantern.
+      box(0xb3b1a8, 1.958, 1.032, -0.52, 0.718, 1.94, 0.418, metal)
+      for (let i = 0; i < 5; i++)
+        for (let j = 0; j < 5; j++)
+          g.box(
+            j === 1 ? 0xffce75 : 0xf3e9d3,
+            1.7 + i * 0.128,
+            1.29 + j * 0.108,
+            -0.291,
+            0.112,
+            0.087,
+            0.041,
+            light,
+          )
+      for (let j = 0; j < 3; j++) {
+        g.pot(ivory, j * 0.336 - 0.677, 1.166, -1.466, 0.069, 0.135, 1.7)
+        g.pot(0x57331c, j * 0.336 - 0.677, 1.236, -1.466, 0.103, 0.008)
       }
-    } else if (k === 0) {
-      for (let j = 0; j < 4; j++) {
-        box(oak, 0.203, 0.87 + j * 0.443, -2.75, 4.129, 0.069, 0.485, wood)
-        for (let i = 0; i < 17; i++) {
-          const u = i * 0.233 - 1.65,
-            y = 1.069 + j * 0.443
-          g.pot([0x556449, 0xa48c4c, 0x445e55, 0x723925][(i >> 2) % 4], u, y, -2.609, 0.092, 0.294)
-          g.pot(0xc9af70, u, y + 0.149, -2.609, 0.094, 0.038, 1, metal)
-          f.box(0xf5e6c3, u, y, -2.51, 0.04, 0.153, 0.008)
-        }
-      }
-      box(oak, 0.575, 0.54, -1.61, 3.15, 0.941, 0.652, wood)
-      for (let i = 0; i < 7; i++) {
-        const u = i * 0.445 - 0.773
-        base.pot(0xaeb2a3, u, 0.414, -0.471, 0.209, 0.686, 1, metal)
-        base.pot(0x495f3d, u, 0.763, -0.471, 0.202, 0.026)
-        g.sign(ticket(i % 4), u, 0.629, -0.249, 0.221, 0.112)
-        g.box(0xc1ab7d, u, 0.763, -0.456, 0.054, 0.029, 0.29, 0, 0.55)
-      }
+      base.oval(0xe65528, 2.532, 1.937, 0.494, 0.184, 0.341, 0.184, 0, 0, light, true)
     } else {
       for (let j = 0; j < 12; j++) {
         const u = ((j - 5.5) * width) / 12

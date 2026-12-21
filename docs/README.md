@@ -22,6 +22,7 @@
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
 | [v1.2.17](guides/v1.2.17.pdf) | 豊島区の写真019・020との比較、修正前後、追加資料の希望箇所 | [冬の南口](../design/views/1.2.17.jpg) ・ [一周の配置図](../design/output/park-loop.svg) |
+| [v1.2.18](guides/v1.2.18.pdf) | 公園から西口中央へ、駅からの逆方向、平和の像と公園の建物裏 | [通りから見たリング](../design/views/1.2.18.jpg) ・ [2経路の図](../design/output/approach.svg) |
 | [v1.2.16](guides/v1.2.16.pdf) | 西口公園の2方向の修正前後、配置図、散策中のリンク共有 | [鎖越しの広場](../design/views/1.2.16.jpg) ・ [街路の点検表](../design/output/walks.md) |
 | [v1.2.15](guides/v1.2.15.pdf) | タクシーの乗車順、リング前と三角花壇の修正前後、南側の通り5軒 | [タクシー乗り場](../design/views/1.2.15.jpg) ・ [検証](../design/shops.md) |
 | [v1.2.14](guides/v1.2.14.pdf) | バスの乗降、信号待ち、自販機の角の修正前後と北の細道5軒 | [停留所](../design/views/1.2.14.jpg) ・ [検証](../design/shops.md) |

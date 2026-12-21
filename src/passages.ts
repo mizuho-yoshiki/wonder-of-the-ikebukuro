@@ -131,7 +131,7 @@ const lines: Stop[][] = [
   // Promenade, approaching the cycle entrances and the two street crossings.
   [
     plaza(40.8, 7.68, 3),
-    plaza(41.49, 19.3),
+    plaza(41.8, 19.3),
     plaza(42.2, 23.5, 4),
     plaza(37.5, 27.49),
     plaza(37.24, 29.36, 7),

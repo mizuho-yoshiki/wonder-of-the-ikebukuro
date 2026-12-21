@@ -167,7 +167,7 @@ test('実際の建物から33軒生成し、歩道、店前の当たり判定、
       Object.values(w.scene.userData.services).reduce((a, b) => a + b, 0),
       120,
     )
-    assert.equal(spots.length, 110)
+    assert.equal(spots.length, 121)
     for (const p of spots.slice(59)) assert.ok(w.clear(p.x, p.z), p.name)
     const frame = (x) => {
       camera.position.set(x, 1.61, -29)

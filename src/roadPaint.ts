@@ -58,7 +58,13 @@ export function paintRotary(p: CanvasRenderingContext2D) {
     [59.27, 3.37],
   ]
   fill('#55565a', ...edge.slice(0, 9), [34.6, 34.25], [30, 41.58], [20, 40.7], [-27, 41.3])
-  line('#dbceba', 0.23, ...edge.map(([x, z]) => [x + 0.13, z + 0.19]))
+  // The interrupted lip follows the raised sections in rotary.ts.
+  // Leave the return open onto the approach from the game arcade and
+  // at the second crossing on the taxi side.
+  const lipLine = edge.map(([x, z]) => [x + 0.13, z + 0.19])
+  line('#dbceba', 0.23, ...lipLine.slice(0, 8))
+  line('#dbceba', 0.23, ...lipLine.slice(9, 13))
+  line('#dbceba', 0.23, ...lipLine.slice(13))
 
   // Flared concrete island with a white painted nose pointing into the junction.
   fill('#a4a39b', ...median)

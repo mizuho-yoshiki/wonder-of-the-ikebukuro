@@ -122,6 +122,7 @@ export function atmosphere(w: World, renderer: T.WebGLRenderer, camera: T.Perspe
    (world.y<4.5&&abs(u-${booth.u + stationOffset})<1.66&&abs(v-${(exits[1][1] - 0.3).toFixed(3)})<2.38)||
    (u> -5.68&&u<41.42&&v<2.2&&v> -41.&&world.y<4.1)||(min(local.x,local.y)>0.&&max(local.x,local.y)<41.5)||
    (r>18.74&&r<25.2&&a>-.251&&a<.515&&world.y<${cafeRoof})||
+   (r>25.1&&r<25.84&&a>-.263&&a<.527&&world.y<2.64)||
    ${parasolGLSL}||
    ${extraRoofGLSL};
  vec4 pos=modelViewMatrix*vec4(p,1.);

@@ -1,5 +1,6 @@
+import { monument } from './bronze.ts'
 import * as T from 'three'
-import { beds, boards, bronze, casework, parkBoundaryBounds } from './parkBoundary.ts'
+import { beds, boards, casework, tablet, parkBoundaryBounds } from './parkBoundary.ts'
 import type { World } from './world.ts'
 import type { Point } from './bounds.ts'
 import { Batch, metal } from './shops/mesh.ts'
@@ -29,27 +30,22 @@ function signs() {
   c.fillRect(0, 0, 1024, 360)
   line('池 袋 西 口 公 園', 512, 156, 62, '#fff6d7', 900)
   line('I K E B U K U R O   N I S H I G U C H I   P A R K', 512, 234, 31, '#f4e9c8', 928)
-  for (let i = 0; i < 4; i++) {
+  // Three separate apertures, with small vertical waste sorting cards.
+  for (let i = 0; i < 3; i++) {
     const a = 22 + i * 249
-    c.fillStyle = ['#e4eeee', '#f5efe0', '#dfebef', '#e4e4d8'][i]
+    c.fillStyle = '#f7f6ef'
     c.fillRect(a, 391, 222, 356)
-    const col = ['#17736a', '#653847', '#2d6687', '#2d4446'][i]
-    c.fillStyle = col
-    c.fillRect(a, 391, 222, 21)
-    line(['池袋西口公園', '園内のお願い', 'GLOBAL RING', 'お知らせ'][i], a + 111, 460, 31, col, 206)
-    if (!i) {
-      line('開園時間', a + 111, 545, 27, col, 202)
-      line('5:00 – 翌 1:00', a + 111, 603, 28, col, 212)
-    } else {
-      c.strokeStyle = col
-      c.lineWidth = 4
-      for (let k = 0; k < 4; k++) {
-        c.beginPath()
-        c.ellipse(a + 111, 534 + k * 9, 78, 30, 0.14 * i, 0, Math.PI * 2)
-        c.stroke()
-      }
+    const col = ['#704739', '#343b3a', '#315369'][i]
+    const title = ['もえるごみ', 'びん・かん', 'ペットボトル'][i]
+    for (const [j, ch] of Array.from(title).entries()) line(ch, a + 148, 448 + 48 * j, 41, col, 53)
+    for (let j = 0; j < 3; j++) {
+      c.fillStyle = col
+      c.beginPath()
+      c.arc(a + 60, 477 + j * 85, 23, 0, 2 * Math.PI)
+      c.fill()
+      c.fillStyle = '#fff'
+      c.fillRect(a + 50, 464 + j * 85, 20, 26)
     }
-    for (let j = 0; j < 7; j++) c.fillRect(a + 17, 635 + j * 12, j % 3 === 0 ? 129 : 188, 4)
   }
   c.fillStyle = '#5d7779'
   c.fillRect(1040, 0, 496, 768)
@@ -84,96 +80,6 @@ function signs() {
   t.colorSpace = T.SRGBColorSpace
   t.anisotropy = 4
   return t
-}
-
-// Hand-shaped, patinated silhouette from two oblique views. The plaque is
-// deliberately blank: its inscription and the far side are not legible.
-function monument(w: World) {
-  const g = new T.Group()
-  const { x, z, yaw } = bronze
-  g.position.set(x, 0, z)
-  g.rotation.y = yaw
-  const slab = document.createElement('canvas')
-  slab.width = slab.height = 256
-  const ctx = slab.getContext('2d')!
-  const dots = ctx.createImageData(256, 256)
-  for (let i = 0; i < dots.data.length; i += 4) {
-    const n =
-      Math.sin(i * 0.464) * 13 + Math.sin(i * i * 0.716) * 27 + Math.cos((i % 1024) * 0.07) * 3
-    const base = 165 + n - 48 * Math.pow(i / dots.data.length, 7)
-    dots.data.set([base + 12, base + 9, base, 255], i)
-  }
-  ctx.putImageData(dots, 0, 0)
-  const granite = new T.CanvasTexture(slab)
-  granite.colorSpace = T.SRGBColorSpace
-  const stone = new T.MeshStandardMaterial({ map: granite, roughness: 0.84 })
-  const alloy = new T.MeshStandardMaterial({ color: 0x425f57, roughness: 0.55, metalness: 0.28 })
-  const copper = new T.MeshStandardMaterial({ color: 0x42352c, roughness: 0.42, metalness: 0.25 })
-  function block(
-    m: T.Material,
-    y: number,
-    d: number,
-    width: number,
-    height: number,
-    depth: number,
-  ) {
-    const q = new T.Mesh(new T.BoxGeometry(width, height, depth), m)
-    q.position.set(0, y, d)
-    g.add(q)
-  }
-  block(copper, 0.044, 0, 1.28, 0.088, 1.17)
-  block(stone, 0.83, 0, 1.23, 1.56, 1.12)
-  block(stone, 1.646, 0, 1.07, 0.086, 1.017)
-  block(alloy, 1.73, 0, 0.98, 0.09, 0.93)
-  block(copper, 1.04, 0.565, 0.171, 0.628, 0.036)
-  block(copper, 1.6, -0.126, 0.42, 0.028, 0.27)
-  type Vec = [number, number, number]
-  const sphere = new T.SphereGeometry(1, 12, 9)
-  function form(at: Vec, size: Vec, rz = 0, m = alloy) {
-    const p = new T.Mesh(sphere, m)
-    p.position.set(...at)
-    p.scale.set(...size)
-    p.rotation.z = rz
-    g.add(p)
-  }
-  function span(a: Vec, b: Vec, lo: number, hi: number) {
-    const from = new T.Vector3(...a),
-      to = new T.Vector3(...b)
-    const s = new T.Mesh(new T.CylinderGeometry(hi, lo, from.distanceTo(to), 11), alloy)
-    s.position.lerpVectors(from, to, 0.5)
-    s.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), to.sub(from).normalize())
-    g.add(s)
-  }
-  for (const sign of [-1, 1]) {
-    const foot: Vec = [sign * 0.365, 1.85, sign * 0.153]
-    const knee: Vec = [sign * 0.254 - 0.038, 2.21, 0.068 + sign * 0.122]
-    form(foot, [0.082, 0.059, 0.164])
-    span(foot, knee, 0.047, 0.088)
-    form(knee, [0.089, 0.098, 0.086])
-    span(knee, [sign * 0.089 - 0.08, 2.59, 0.01], 0.088, 0.134)
-  }
-  form([-0.08, 2.59, 0], [0.214, 0.18, 0.148])
-  span([-0.08, 2.58, 0], [0.024, 2.998, 0.02], 0.162, 0.188)
-  form([0.021, 2.985, 0.01], [0.248, 0.118, 0.145])
-  span([0.03, 3, 0.01], [0.065, 3.162, 0.025], 0.081, 0.074)
-  form([0.07, 3.221, 0.049], [0.113, 0.151, 0.122], -0.23)
-  form([0.056, 3.269, 0.014], [0.115, 0.125, 0.119], -0.23)
-  form([0.1, 3.219, 0.156], [0.025, 0.038, 0.031])
-  for (const s of [-1, 1]) {
-    const shoulder: Vec = [s * 0.195 + 0.02, 2.984, 0.026]
-    const elbow: Vec = s < 0 ? [-0.439, 2.872, 0.048] : [0.469, 3.033, 0.013]
-    const hand: Vec = s < 0 ? [-0.684, 2.694, 0.164] : [0.591, 3.31, 0.019]
-    form(shoulder, [0.091, 0.102, 0.091])
-    span(shoulder, elbow, 0.086, 0.056)
-    form(elbow, [0.059, 0.063, 0.062])
-    span(elbow, hand, 0.06, 0.035)
-    form(hand, [0.083, 0.041, 0.061], s < 0 ? 0.58 : 0.11)
-  }
-  // Small raised ornament on the outstretched hand.
-  form([0.587, 3.411, 0], [0.133, 0.061, 0.056], 0.12)
-  form([0.683, 3.476, 0], [0.049, 0.052, 0.045])
-  form([0.523, 3.499, 0], [0.165, 0.043, 0.072], -0.68)
-  w.batch(g)
 }
 
 export function parkFittings(w: World) {
@@ -263,17 +169,17 @@ export function parkFittings(w: World) {
   const { x, z, yaw } = casework
   const C = Math.cos(yaw),
     S = Math.sin(yaw)
-  b.box(ink, x, 0.627, z, 2.03, 1.245, 0.605, 0, yaw)
-  b.box(lip, x, 1.265, z, 2.05, 0.052, 0.631, metal, yaw)
-  for (let i = 0; i < 4; i++) {
-    const d = (i - 1.5) * 0.483
-    b.box(black, x + C * d + S * 0.306, 1.018, z - S * d + C * 0.306, 0.376, 0.178, 0.029, 0, yaw)
+  b.box(ink, x, 0.627, z, 1.87, 1.245, 0.605, 0, yaw)
+  b.box(lip, x, 1.265, z, 1.91, 0.052, 0.631, metal, yaw)
+  for (let i = 0; i < 3; i++) {
+    const d = (i - 1) * 0.584
+    b.box(black, x + C * d + S * 0.306, 1.018, z - S * d + C * 0.306, 0.426, 0.162, 0.029, 0, yaw)
     panel(
       g,
       x + C * d + S * 0.307,
       0.646,
       z - S * d + C * 0.307,
-      0.309,
+      0.471,
       0.504,
       i * 249 + 20,
       388,
@@ -282,10 +188,39 @@ export function parkFittings(w: World) {
       yaw,
     )
   }
-  // The low stone pedestal alongside the bronze, and a recessed grille.
-  b.box(0xaba99f, 13.18, 0.381, 26.166, 0.902, 0.762, 0.869, 0, yaw)
-  for (let i = -6; i <= 6; i++)
-    b.box(lip, 13.18 + C * i * 0.055, 0.77, 26.166 - S * i * 0.055, 0.031, 0.019, 0.648, 0, yaw)
+  // Small sloping stone with a recessed tablet beside the statue.
+  const u = tablet.x,
+    v = tablet.z
+  b.box(0xa7a69f, u, 0.353, v, 0.91, 0.706, 0.858, 0, yaw)
+  const tilt = new T.Quaternion().setFromEuler(new T.Euler(0.43, yaw, 0, 'YXZ'))
+  const slab = new T.BoxGeometry()
+  b.add(slab, 0xbebdb8, [u, 0.755, v], [0.905, 0.32, 0.8], 0, tilt)
+  b.add(slab, 0x6d6354, [u + S * 0.073, 0.913, v + C * 0.073], [0.716, 0.033, 0.595], metal, tilt)
+  for (let i = -10; i <= 10; i++) {
+    const t = i * 0.03
+    b.add(
+      slab,
+      0xc5b690,
+      [u + S * 0.08 + C * t, 0.931, v + C * 0.08 - S * t],
+      [i === 10 ? 0.016 : 0.008, 0.006, i === 10 ? 0.37 : 0.493],
+      metal,
+      tilt,
+    )
+  }
+  // Slender rails on the edges of the path between the planting strips.
+  for (const [index, edge] of [
+    [2, 0],
+    [3, 1],
+  ]) {
+    let last: Point | undefined
+    for (const row of beds[index]) {
+      const [u, v] = row[edge]
+      const p: Point = [u, v + (edge ? -0.03 : 0.07)]
+      b.rod(ink, [p[0], 0.03, p[1]], [p[0], 0.877, p[1]], 0.019, metal)
+      if (last) b.rod(ink, [last[0], 0.875, last[1]], [p[0], 0.875, p[1]], 0.023, metal)
+      last = p
+    }
+  }
   // Each section has independent kerbs and a shared soil surface.
   const soil = new T.MeshStandardMaterial({ color: 0x443931, roughness: 1, side: T.DoubleSide })
   for (const bed of beds) {

@@ -20,8 +20,8 @@ export const workers: Staff[] = [
   ['books', -0.38, -2.71, 5, '#e9ceaa'],
   ['bakery', -0.43, -2.73, 17, '#e3dbce'],
   ['bottles', -0.42, -2.74, 6, '#414d5a'],
-  ['tea', 0.34, -2.217, 12, '#e0d6c5'],
-  ['sushi', 0.248, -2.49, 11, '#eeeae5'],
+  ['tea', 0.34, -2.1, 12, '#3a795e'],
+  ['sushi', 0.754, -2.079, 11, '#3a795e'],
   ['produce', 0.567, -2.481, 6, '#507351'],
   ['soba', 0.39, -2.496, 5, '#e2decc'],
   ['mart', -2.16, -2.971, 6, '#448f80'],
@@ -43,8 +43,6 @@ const doors: Record<string, number> = {
   pottery: -1.14,
   pharmacy: -1.14,
   curry: -1.14,
-  tea: -1.638,
-  sushi: -1.638,
   produce: -1.638,
   soba: -1.638,
   izakaya: 0.33,
@@ -66,7 +64,7 @@ export function shiftWalk(
 ) {
   const north = northSites.find((site) => site.key === key)
   const south = southSites.find((site) => site.key === key)
-  const u = north?.door ?? south?.door ?? doors[key] ?? 0
+  const u = shop.userData.streetDoor ?? north?.door ?? south?.door ?? doors[key] ?? 0
   const lane = u === -1.185
   const side = lane ? -2.39 : ['bottles', 'bakery', 'books'].includes(key) ? -1.41 : u
   const points = [
