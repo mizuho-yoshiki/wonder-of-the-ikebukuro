@@ -9,6 +9,12 @@
 | ビルド | リポジトリ直下で Node.js 24、`npm ci --include=dev`、`npm run deploy:check` |
 | 出力 | `dist/`。静的ファイルのみ |
 
+## Node.js のバージョン
+
+[package.json](../package.json) の `engines.node` と Vercel のプロジェクト設定「Node.js Version」はともに `24.x` です。異なる場合は `engines.node` が優先され、Vercel に「Node.js Version Override」と表示されます。
+
+次のメジャー版に移行する際は、[公式のサポート期間](https://github.com/nodejs/Release#release-schedule)を確認し、新しい Node.js で `npm ci` と `npm run deploy:check` を実行します。ロックファイルのルート、開発手順、Vercel の設定も同じ版に揃え、次の自動ビルドのログで上書き警告がないことを確認します。
+
 ## 初回連携
 
 このリポジトリは個人所有です。[Vercel の接続条件](https://vercel.com/docs/git/vercel-for-github#personal-account-repositories)により、初回接続や再接続には所有者の GitHub アカウントが必要です。候補にリポジトリが出ない場合は、Vercel の [Authentication](https://vercel.com/account/settings/authentication) で GitHub の接続先が `mizuho-yoshiki` か確認します。
