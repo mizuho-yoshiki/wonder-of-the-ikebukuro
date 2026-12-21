@@ -38,6 +38,12 @@ export function sculpture(w: World) {
     `,
       )
   }
+  // Viewpoint 026 in the sculpture's frame. Moving a section along its
+  // line of sight preserves the calibrated silhouette from the theatre.
+  const front = new T.Vector3(-14.669 - pedestal.x, 1.56, -28.916 - pedestal.z).applyAxisAngle(
+    new T.Vector3(0, 1, 0),
+    -pedestal.yaw,
+  )
   function fold(shape: T.Shape, depth: number, z: number, tilt: number, twist: number) {
     const geo = new T.ExtrudeGeometry(shape, {
       depth,
@@ -52,7 +58,18 @@ export function sculpture(w: World) {
     for (let j = 0; j < p.count; j++) {
       const x = p.getX(j),
         y = p.getY(j)
-      p.setZ(j, p.getZ(j) - depth / 2 + z + x * tilt + twist * Math.sin((y - 2.5) * 1.5))
+      // From the bus promenade the crooked shoulder projects out beyond
+      // the stem and the long tip folds back. Preserve the theatre-side outline.
+      const shoulder = -0.93 * Math.sin(Math.PI * T.MathUtils.smoothstep(y, 2.17, 4.76))
+      const tip = 0.82 * T.MathUtils.smoothstep(y, 4.17, 6.98)
+      const back = p.getZ(j) - depth / 2 + z + x * tilt + twist * Math.sin((y - 2.5) * 1.5)
+      const fraction = (shoulder + tip) / front.z
+      p.setXYZ(
+        j,
+        x + (front.x - x) * fraction,
+        y + (front.y - y) * fraction,
+        back + (front.z - back) * fraction,
+      )
     }
     geo.computeVertexNormals()
     g.add(new T.Mesh(geo, alloy))
@@ -65,6 +82,7 @@ export function sculpture(w: World) {
   leg.bezierCurveTo(-0.24, 2.41, -0.45, 2.49, -0.59, 2.58)
   leg.lineTo(0.04, 3.035)
   leg.bezierCurveTo(0.34, 2.92, 0.336, 2.61, 0.336, 2.37)
+  leg.lineTo(0.336, 2.17)
   leg.lineTo(0.336, 0.08)
   leg.closePath()
   fold(leg, 0.72, 0.03, 0.06, 0.045)

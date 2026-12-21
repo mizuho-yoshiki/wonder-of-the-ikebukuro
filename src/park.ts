@@ -355,6 +355,12 @@ export function park(w: World) {
         T.SRGBColorSpace,
       )
       const t = new V(x + cos(a) * 0.39, h - 0.1, z + sin(a) * 0.39)
+      // Keep random draws stable for the rest of the avenue. The exposed
+      // tree wells along the theatre promenade have a bare soil ring.
+      if (road && pz < 130 && pz > 50) {
+        for (let i = 0; i < 4; i++) random()
+        continue
+      }
       frond(t, h * 1.82, a + 1.41, delta() * 0.6, col)
       frond(t, h * 1.75, a, delta() * 0.8, col)
     }
@@ -532,15 +538,11 @@ export function park(w: World) {
 
   function bollard(x: number, z: number) {
     contact(x, z, 0.25, 0.25)
-    put(group, dark, x, 0.4, z, 0.081, 0.8, 0.081, unit)
+    put(group, dark, x, 0.4, z, 0.103, 0.8, 0.103, unit)
     put(group, steel, x, 0.027, z, 0.156, 0.05, 0.156, unit)
-    put(group, band, x, 0.724, z, 0.083, 0.04, 0.083, unit)
+    put(group, band, x, 0.768, z, 0.105, 0.014, 0.105, unit)
   }
   for (const [px, pz] of [
-    [558, 166],
-    [601, 165],
-    [644, 166],
-    [688, 165],
     [1154, 696],
     [1143, 741],
     [1129, 781],
@@ -590,7 +592,8 @@ export function park(w: World) {
     frame.rotation.y = yaw
     group.add(frame)
     contact(x, z, width * 0.78, 0.48, yaw)
-    put(frame, yellow, 0, 0.584, 0, width, 0.12, 0.078)
+    put(frame, yellow, 0, 0.553, 0, width, 0.219, 0.088)
+    put(frame, yellow, 0, 0.67, 0, width * 0.83, 0.041, 0.086)
     for (const side of [-1, 1]) {
       const u = side * (width / 2 - 0.155)
       for (const face of [-1, 1]) {
@@ -613,7 +616,7 @@ export function park(w: World) {
         ).rotation.x = PI / 2
       }
       put(frame, grey, u + side * 0.014, 0.2, 0, 0.022, 0.027, 0.26)
-      put(frame, notice, -width * 0.208, 0.584, side * 0.04, 0.32, 0.106, 1, decal).rotation.y =
+      put(frame, notice, 0, 0.555, side * 0.045, 0.639, 0.206, 1, decal).rotation.y =
         side < 0 ? PI : 0
     }
   }

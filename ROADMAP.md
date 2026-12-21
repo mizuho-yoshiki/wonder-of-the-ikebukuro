@@ -2,7 +2,7 @@
 
 [本番で歩く](https://wonder-of-the-ikebukuro.vercel.app/) ・ [各版のガイド](docs/README.md) ・ [実景の制作手順](design/workflow.md) ・ [配信手順](docs/deployment.md)
 
-**現在は v1.2.15。フェーズ2で現代の街と人の一日を作っています。** 西口のタクシー乗り場、広場の三角花壇、西口公園の車止め、南側の通りの店先を更新しました。ロータリー側の地下入口2か所は資料待ちです。
+**現在は v1.2.16。フェーズ2では人の新しい動きより、歩いて見える街の細部を優先します。** まず西口公園の外周を修正し、駅前・南側の通りも含めて[9経路・39区間](design/output/walks.md)を繰り返し確認できるようにしました。ロータリー側の地下入口2か所は資料待ちです。
 
 完成形は、昭和後期・現在・約50年後の池袋を行き来する長編ミステリーです。未来で街の一部が消えた理由を追い、過去への介入で結末が変わります。事件を追わずに散歩を続けることもできます。
 
@@ -20,6 +20,7 @@
 | v1.2.13 | 公園の駅側の角と横断歩道、案内板を読む人の寄り道、混雑時の傘の間隔 | [横断歩道](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkedge&sky=day) ・ [案内板](https://wonder-of-the-ikebukuro.vercel.app/?spot=busmap&sky=day) ・ [ガイド PDF](docs/guides/v1.2.13.pdf) |
 | v1.2.14 | バスの乗降、夕方の待機列、横断口と柵の修正、北の細道の立体店舗5軒 | [バス停](https://wonder-of-the-ikebukuro.vercel.app/?spot=boarding&sky=day) ・ [信号待ち](https://wonder-of-the-ikebukuro.vercel.app/?spot=waiting&sky=dusk) ・ [ガイド PDF](docs/guides/v1.2.14.pdf) |
 | v1.2.15 | タクシーの乗車順と車列、公園の車止めと駅前の植栽、南側の立体店舗5軒 | [乗車列](https://wonder-of-the-ikebukuro.vercel.app/?spot=taxiline&sky=day) ・ [花壇](https://wonder-of-the-ikebukuro.vercel.app/?spot=islandflowers&sky=day&season=summer) ・ [ガイド PDF](docs/guides/v1.2.15.pdf) |
+| v1.2.16 | 西口公園のポールと鎖、歩いた地点の共有、街路の往復点検 | [劇場側](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkfold&sky=day&season=summer&people=off) ・ [カフェ側](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkchain&sky=day&season=autumn&people=off) ・ [ガイド PDF](docs/guides/v1.2.16.pdf) |
 
 地上の対象範囲は東西228m・南北210mの矩形です。建物内に入れる範囲は限られます。駅中央の地下と広場側の地下通路はまだつながっていません。季節は東京の暦に合わせ、[自動進行](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&cycle=1)では朝・昼・夕・夜・雨が約3分で一巡します。
 
@@ -49,7 +50,10 @@
 - [x] **タクシーの乗車列**　乗客が後部ドアから乗り、着席してドアが閉まると発車。後続車は前の車との距離を保ち、同じ乗車位置へ。晴天と雨天で先頭の交代を検証。
 - [x] **公園と駅前の足元**　写真の赤丸にあった8本を撤去し、広場側の車止めと黄色いスタンドを再配置。駐輪場脇の花壇は駅前と同じ葉と花の造形に統一。
 - [x] **南側の通り**　平面5区画を立体化。路面の立体店舗は計33軒。実景照合マップに公園、花壇と合わせて7件を追加。
-- [ ] **次の確認**　スマホ実機で雨のタクシー乗り場から花壇、飲食店街、公園角、バスの乗降まで続けて歩き、フレーム落ちと傘の接触を確認。自販機の角は現地写真で柵の端と点字の分岐を照合する。
+- [x] **公園外周**　劇場側の折れとカフェ側の隅切りを施設図面と2方向から照合。点字の位置と歩道の鎖を修正。[配置図](design/output/park.svg)
+- [x] **拡張前の検査**　ゲーム内から場所と向きをコピー可能にし、9経路の固定物との衝突、横断歩道9か所の通り抜け、信号付き7か所の警告ブロックを検査に追加。[手順](design/workflow.md)
+- [ ] **次は公園から駅まで**　横断歩道の両端、縁石、柵の切れ目、点字の分岐を一続きに照合。自販機の角からも逆向きに確認し、資料が足りない箇所を区別する。
+- [ ] **駅前から南側の通り**　駅前の屋根・花壇・案内板の裏と、角の店の側面・足元・隣棟との隙間を確認。昼と雨の夜のスマホ実機で描画の切り替わりも見る。人の動きの追加とエリア拡張は街の点検を優先した後に進める。
 
 - [x] **駅から横断歩道まで**　[広場から見た3本の柱](https://wonder-of-the-ikebukuro.vercel.app/?spot=piers&sky=day&people=off)を同じ面に揃え、中央・右の2本を階段側の列と揃えた。右の壁までの幅は模型上で約1.6m。[昇降機脇](https://wonder-of-the-ikebukuro.vercel.app/?spot=square&sky=day)から茶色の帯、点字の分岐と横断歩道への経路を確認。隠れた部分は推定。
 - [x] **車道側から広場へ**　[駅前信号](https://wonder-of-the-ikebukuro.vercel.app/?spot=rotaryapproach&sky=day)と[駐車場入口](https://wonder-of-the-ikebukuro.vercel.app/?spot=parking&sky=day)から確認。タクシー専用帯と横断歩道を残し、出庫路に張り出していた分離帯の形状と白線・矢印・標識を修正。[照合メモ](design/rotary-check.md)

@@ -1,10 +1,10 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.15
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.16
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
-[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [写真5の視点](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) ・ [v1.2.15 散策ガイド PDF](docs/guides/v1.2.15.pdf)
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [写真5の視点](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) ・ [v1.2.16 散策ガイド PDF](docs/guides/v1.2.16.pdf)
 
-![西口広場で後部ドアを開けたタクシーと屋根の下に並ぶ人たち](design/views/1.2.15.jpg)
+![車道側の鎖と、カフェから西口公園の角を回る細いポール](design/views/1.2.16.jpg)
 
 ## 開発資料を探す
 
@@ -17,7 +17,17 @@
 | 店舗モデル | [店舗の設計](design/shops.md) |
 | 開発環境、テスト、本番配信 | [開発と検証](#開発と検証) ・ [Vercel連携](docs/deployment.md) |
 
-GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.15.pdf) から各地点を直接開けます。
+GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.16.pdf) から各地点を直接開けます。
+
+## v1.2.16　公園の角を両側から見る
+
+[劇場側の並木と黒いオブジェ](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkfold&sky=day&season=summer&people=off) ・ [カフェ側の鎖越しに見るリング](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkchain&sky=day&season=autumn&people=off) ・ [ゲーム内配置図](design/output/park.svg)
+
+散策マップの「西口公園の外周」に2地点を追加し、計100地点になりました。劇場側の植栽で曲がり、カフェ側の角を斜めに通るポールを、歩道の鎖付きの列から分けました。2枚目の視点から歩き出すとカメラは歩道に戻ります。
+
+- 気になる場所では右上のメニューから **「この場所のリンクをコピー」**。ゲーム内の立ち位置・向き・画角・季節・時刻・天気などを記録します。自動送信はありません。コピーできない端末では表示されたURLを選択できます。
+- リンクは現行版を開きます。人や車の瞬間の位置、画面の縦横比は記録しません。比較用の固定視点では開始地点を再現します。修正前の見え方を残すにはスクリーンショットも保存してください。
+- [9経路・39区間の点検表](design/output/walks.md) からは、人を隠して同じ区間の両端を昼・雨の夜に開けます。[区間の追加手順](design/workflow.md)
 
 ## v1.2.15　駅前でタクシーを待つ人たち
 

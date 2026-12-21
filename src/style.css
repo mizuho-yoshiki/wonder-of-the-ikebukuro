@@ -420,6 +420,15 @@ h2 {
   min-height: 54px;
   font-size: 14px;
 }
+#placeURL {
+  width: 100%;
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  padding: 8px;
+  font-size: 16px;
+  color: white;
+  background: #1b2830;
+}
 #contents small {
   font-size: 11px;
   color: #bdc6d2;

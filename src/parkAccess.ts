@@ -1,22 +1,36 @@
 import type { Bounds, Point } from './bounds.ts'
 
-// The stands belong at the plaza edge, behind the tactile fork, not beside
-// the road railing. Spacing and the last return are estimates from the
-// park plan and the station-side view towards GLOBAL RING.
-export const parkPosts: Point[] = [
-  ...Array.from({ length: 11 }, (_, i): Point => [2.05 + 2.1 * i, -30.84]),
-  [24.53, -29.36],
+// Sheet 1, 2019 GLOBAL RING site plan. Local metres from the fountain.
+// The dark centres on the inside of the boundary form FOUR runs. Use
+// endpoints and counts, not a row parallel to the edge of a photograph.
+// Each bend is a single socket shared by the two adjacent runs.
+export const parkEdges: { key: string; end: Point; intervals: number }[] = [
+  { key: 'theatre', end: [-12.721, -30.301], intervals: 25 },
+  { key: 'promenade', end: [22.885, -29.763], intervals: 18 },
+  { key: 'corner', end: [28.158, -24.431], intervals: 4 },
+  { key: 'cafe', end: [28.236, -9.858], intervals: 8 },
+  { key: 'cafeEnd', end: [28.251, -7.86], intervals: 1 },
 ]
+export const parkPosts: Point[] = [[-29.85, 16.673]]
+for (const {
+  end: [x, z],
+  intervals,
+} of parkEdges) {
+  const [u, v] = parkPosts.at(-1)!
+  for (let i = 1; i <= intervals; i++)
+    parkPosts.push([u + ((x - u) * i) / intervals, v + ((z - v) * i) / intervals])
+}
 
-// Leave the station path (x=16) and the map-to-fountain diagonal open.
-export const parkStands = [1, 2, 3, 4, 10].map((i) => {
+// Removable stands. The gap along the chamfer faces the stage. Keep
+// the tactile fork, station path and the map-to-fountain diagonal free.
+export const parkStands = [25, 35, 36, 37, 38, 45, 46, 47, 49].map((i) => {
   const [x, z] = parkPosts[i],
     [u, v] = parkPosts[i + 1]
   return {
     x: (x + u) / 2,
     z: (z + v) / 2,
     yaw: Math.atan2(z - v, u - x),
-    width: Math.hypot(u - x, v - z) * 0.7,
+    width: Math.hypot(u - x, v - z) * 0.73,
   }
 })
 

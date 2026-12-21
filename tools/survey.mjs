@@ -1,3 +1,5 @@
+import { parkMap } from '../design/park-map.mjs'
+import { walksReport } from '../design/walks.mjs'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { mapData } from '../design/survey.mjs'
 import { report } from '../design/photo5.mjs'
@@ -21,6 +23,8 @@ writeFileSync(
   ),
 )
 writeFileSync(new URL('photo5.md', output), report())
+writeFileSync(new URL('walks.md', output), walksReport(version))
+writeFileSync(new URL('park.svg', output), parkMap())
 console.log(
   '西口照合図',
   version,

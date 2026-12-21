@@ -1,3 +1,4 @@
+import { placeLink, readPose, type Pose } from './placeLink.ts'
 import { rainScene } from './rainStops'
 import { arcadeStair, arcadeYaw, arcadeRun, arcadeDepth } from './arcadeSteps.ts'
 import { playbill } from './playtimes'
@@ -64,6 +65,7 @@ import {
   PersonStanding,
   GalleryHorizontalEnd,
   ScanLine,
+  Link2,
   Columns2,
   Footprints,
   Users,
@@ -128,6 +130,7 @@ const icons = {
   run: Footprints,
   gallery: GalleryHorizontalEnd,
   reset: ScanLine,
+  link: Link2,
   screen: Expand,
   coffee: Coffee,
   users: Users,
@@ -323,6 +326,7 @@ async function run() {
     const u = new URL(location.href)
     u.searchParams.set('spot', spotKey(i))
     u.searchParams.delete('demo')
+    u.searchParams.delete('here')
     u.searchParams.set('sky', weather)
     if (w.detailedShops) u.searchParams.delete('detail')
     else u.searchParams.set('detail', 'flat')
@@ -394,7 +398,7 @@ async function run() {
     arm = third ? 3.6 : 0
     drawIcons()
   }
-  function position(j: number, sky?: Weather) {
+  function position(j: number, sky?: Weather, saved?: Pose) {
     turnInCar = undefined
     lift.reset()
     liftButton.hidden = true
@@ -478,6 +482,13 @@ async function run() {
         show('橙のリュックの人を追ってみよう')
       } else show('カフェは閉店中です。メニューから待ち合わせを再生できます')
     }
+    if (saved && !closedEntry(w.minute, 0, 0, saved.x, saved.z)) {
+      x = saved.x
+      z = saved.z
+      yaw = face = saved.yaw
+      pitch = saved.pitch
+      aerial = 0
+    }
     if (inHall(x, z) && !trading('desk', w.minute)) {
       ;[x, z] = w.land(...hall(door, -1.75))
       yaw = face = -Math.atan2(303, 122)
@@ -505,6 +516,12 @@ async function run() {
     view()
     updateUrl()
     projection()
+    if (saved && x === saved.x && z === saved.z) {
+      // An explicit saved view has priority over the preset on a tall screen.
+      zoom = saved.fov - (third ? (cam.aspect < 0.85 ? 77 : 64) : cam.fov)
+      cam.fov = saved.fov
+      cam.updateProjectionMatrix()
+    }
     if (split) {
       real.src = './refs/' + s.ref + '.jpg'
       real.alt = s.name
@@ -690,6 +707,9 @@ async function run() {
     $('sheetTitle').textContent = '池袋駅と西口公園を歩く'
     $('contents').innerHTML =
       `<button class="line" id="places"><i data-icon="map"></i>散策マップを開く</button>
+ <button class="line" id="copyPlace"><i data-icon="link"></i>この場所のリンクをコピー</button>
+ <p id="placeStatus" role="status" hidden></p>
+ <input id="placeURL" aria-label="この場所のリンク" type="text" readonly hidden>
  <button class="line" id="align"><i data-icon="reset"></i>この地点の構図に戻す</button>
  <button class="line" id="hide"><i data-icon="screen"></i>画面の表示を隠す</button>
  <p>${mobile ? '左のスティックで歩き、スワイプした方向を見ます。足あとのボタンで走りに切り替えます。' : 'W A S D・矢印キーで移動、Shift で走ります。ドラッグした方向を見て、ホイールでズーム、V で視点を切り替えます。'}<br>「実景と比較」で写真と同じ構図に戻り、境界線を動かして見比べられます。</p>
@@ -745,10 +765,43 @@ async function run() {
  <p>西口公園と池袋駅西口（中央）を歩く散策版です。中央階段を上がり、黄色い案内板を抜けると屋外広場です。右手の花壇を回り、平屋根の階段から地下1階へ下りると、短い通路の奥にエレベーターがあります。中に入って行き先をタップするか、Eキーを押すと乗れます。カフェは7時から22時、隣のびゅうプラザは9時から19時まで入れます。寸法や内装には推定が含まれます。資料写真は2021〜2022年の風景です。<br><a href="./credits.html" target="_blank" rel="noopener">地図・写真の出典と再現範囲 ↗</a></p>
  <p>車道沿いの屋根2か所は、いただいた情報をもとに地下駐輪場の入口として描いています。現地の表示と地下での接続先は未確認です。</p>
  <p>駅から広場に出て左手の第一西池ビルでは、10時から24時までゲームセンターの1階を歩けます。夕方には仕事帰りの2人が立ち寄ります。内装と人物は創作です。</p>
- <small>Wonder of the Ikebukuro　v1.2.15</small>`
+ <small>Wonder of the Ikebukuro　v1.2.16</small>`
     for (const [index, [slug, minute]] of scenes.entries()) {
       document.querySelector<HTMLButtonElement>('[data-scene="' + index + '"]')!.onclick = () =>
         watchScene(slug, minute)
+    }
+    $('copyPlace').onclick = async () => {
+      const status = $('placeStatus')
+      const field = $<HTMLInputElement>('placeURL')
+      status.hidden = false
+      field.hidden = true
+      if (lift.basement || lift.transport || lift.canRide(x, z)) {
+        status.textContent = 'エレベーターで地上に戻り、外でコピーしてください。'
+        return
+      }
+      const href = placeLink(location.href, {
+        spot: spotKey(i),
+        sky: weather,
+        season: w.season,
+        minute: w.minute,
+        people: populated,
+        third,
+        detail: w.detailedShops,
+        pose: aerial || split ? undefined : { x, z, yaw, pitch, fov: cam.fov },
+      })
+      try {
+        await navigator.clipboard.writeText(href)
+        status.textContent =
+          aerial || split
+            ? 'この散策地点のリンクをコピーしました。'
+            : '立ち位置と向き、時刻、季節、天気を含むリンクをコピーしました。'
+      } catch {
+        status.textContent = 'リンクを選択してコピーしてください。'
+        field.value = href
+        field.hidden = false
+        field.focus()
+        field.select()
+      }
     }
     const clock = $<HTMLInputElement>('gameTime')
     for (const sky of ['dusk', 'rain'] as const) {
@@ -1205,13 +1258,14 @@ async function run() {
       )
     }
     const high = aerial * aerial * (3 - 2 * aerial)
+    const shift = spots[i].offset ?? overviewShift
     cam.position.set(
-      x - Math.sin(yaw) * reach * (1 - high) + high * overviewShift[0],
+      x - Math.sin(yaw) * reach * (1 - high) + high * shift[0],
       floor +
         high * (spots[i].overlook ?? 0) +
         (1 - high) *
           Math.max(0.45, (split ? 1.56 : 1.61) + reach * (0.143 - 0.29 * Math.sin(pitch))),
-      z + Math.cos(yaw) * reach * (1 - high) + high * overviewShift[1],
+      z + Math.cos(yaw) * reach * (1 - high) + high * shift[1],
     )
     // A level gaze follows the slope as the stairs enter view. Deliberate
     // upward or downward swipes and fixed photo angles take precedence.
@@ -1282,7 +1336,11 @@ async function run() {
   })
   canvas.addEventListener('webglcontextrestored', () => location.reload())
   resize()
-  position(i, weather)
+  const saved =
+    initialSplit || args.has('demo')
+      ? undefined
+      : readPose(args.get('here'), (ax, az) => lift.clear(w, ax, az))
+  position(i, weather, saved)
   const demo = args.get('demo')
   if (spotKey(i) === 'records' && (demo === 'open' || demo === 'close'))
     replayStore(demo === 'open')

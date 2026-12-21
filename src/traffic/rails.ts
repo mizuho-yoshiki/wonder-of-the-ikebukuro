@@ -35,8 +35,8 @@ export const runs: Run[] = [
   [[39.35, -75.7], [39.97, -76.44], 'pipe'],
   [[30, -89.35], [40.4, -83.35], 'frame'],
   [[40.4, -83.35], [41.47, -82.4], 'frame'],
-  [[30.57, -37.29], [31.32, -21.86], 'frame'],
-  [[31.32, -21.86], [31.68, -6.38], 'frame'],
+  [[30.57, -37.29], [31.32, -21.86], 'chain'],
+  [[31.32, -21.86], [31.68, -6.38], 'chain'],
   [[31.71, -4.87], [31.8, 2.03], 'frame'],
   [[31.8, 2.03], [31.28, 9.03], 'frame'],
   [[31.19, 9.73], [28.76, 22.05], 'pipe'],
@@ -93,7 +93,12 @@ export function railings(w: World) {
       if (kind === 'chain') {
         const h = (t: number) => 0.747 - 0.212 * 4 * t * (1 - t)
         for (let i = 0; i < 8; i++)
-          b.rod(0x514d46, point(j + i / 8, h(i / 8)), point(j + (i + 1) / 8, h((i + 1) / 8)), 0.013)
+          b.rod(
+            x > 30 && z < 0 && z >= -37.3 ? 0x939490 : 0x514d46,
+            point(j + i / 8, h(i / 8)),
+            point(j + (i + 1) / 8, h((i + 1) / 8)),
+            0.013,
+          )
       } else {
         // point() takes a fraction of the panel, not metres. Pipe ends
         // enter the post even where the splayed footway needs short panels.

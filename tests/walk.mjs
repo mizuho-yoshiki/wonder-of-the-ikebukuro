@@ -1,3 +1,4 @@
+import { walks, directionLink } from '../design/walks.mjs'
 import { booth } from '../src/square.ts'
 import {
   stationPath,
@@ -10,7 +11,7 @@ import {
   facade,
 } from '../src/west.ts'
 import { journeys } from '../src/passages.ts'
-import { spots, spotKey } from '../src/shots.ts'
+import { spots, spotKey, nearby, shots } from '../src/shots.ts'
 import { front, gameDoor } from '../src/nishiike.ts'
 import { ribs, warning } from '../src/tactile.ts'
 // Repeatable input/logic pass against the production build. No test code is shipped.
@@ -135,6 +136,41 @@ async function check(mobile) {
     { lines: [...ribs()], warning },
   )
   assert.deepEqual(obstructed, [])
+  // Inspect live static geometry, including every prop registered in the
+  // renderer. A sideways slide or a fallback landing is a failed route.
+  const block = await page.evaluate((routes) => {
+    const w = window.cityWorld
+    for (const [i, { path }] of routes.entries()) {
+      for (let j = 1; j < path.length; j++) {
+        for (const [a, b] of [
+          [path[j - 1], path[j]],
+          [path[j], path[j - 1]],
+        ]) {
+          const end = w.move(...a, b[0] - a[0], b[1] - a[1])
+          if (!w.clear(...a) || Math.hypot(end[0] - b[0], end[1] - b[1]) > 0.001)
+            return { i, j, a, b, end }
+        }
+      }
+    }
+  }, walks)
+  if (block) {
+    const r = walks[block.i]
+    assert.fail(
+      r.title +
+        ' 区間 ' +
+        block.j +
+        ' ' +
+        JSON.stringify(block.end) +
+        ' ' +
+        directionLink(r.spot, block.a, block.b),
+    )
+  }
+  console.log(
+    mode,
+    'walk checks',
+    walks.length,
+    walks.reduce((n, r) => n + r.path.length - 1, 0),
+  )
   const residents = () =>
     page.evaluate(() => {
       const world = window.cityWorld
@@ -275,7 +311,13 @@ async function check(mobile) {
   assert.equal(await page.locator('#compare').isVisible(), true)
   await click('[data-time=rain]')
   await click('#gallery')
-  assert.equal(await page.locator('.stops button').count(), 92)
+  const listed = await page
+    .locator('.stops button')
+    .evaluateAll((nodes) => nodes.map((n) => Number(n.dataset.place)).sort((a, b) => a - b))
+  assert.deepEqual(
+    listed,
+    nearby.map((_, i) => shots.length + i),
+  )
   await click('[data-place="7"]')
   for (const name of ['izakaya', 'mart', 'ramen', 'gyoza', 'rice', 'flowers']) {
     await step()
@@ -555,6 +597,8 @@ async function check(mobile) {
     'tantan',
     'capsule',
     'islandflowers',
+    'parkfold',
+    'parkchain',
   ]) {
     await step(2)
     assert.equal(new URL(page.url()).searchParams.get('spot'), label)
@@ -1207,6 +1251,43 @@ async function check(mobile) {
     unsafe: false,
   })
   console.log(mode, 'taxi pickups', pickups)
+  await rainyPlace('parkchain')
+  const overlook = await step(3)
+  assert.ok(Math.abs(overlook[0] - 32.02) < 0.02)
+  await page.keyboard.down('w')
+  await step(66)
+  await page.keyboard.up('w')
+  await step(14)
+  const initialPose = await page.evaluate(() => [...window.eye, ...window.look])
+  assert.ok(initialPose[0] < 29.9)
+  // Exercise the selectable field as well as the Clipboard API.
+  await page.evaluate((fallback) => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: fallback
+        ? undefined
+        : {
+            writeText: async (url) => {
+              window.link = url
+            },
+          },
+    })
+  }, mobile)
+  await click('#how')
+  await click('#copyPlace')
+  const link = mobile
+    ? await page.locator('#placeURL').inputValue()
+    : await page.evaluate(() => window.link)
+  assert.ok(new URL(link).searchParams.has('here'))
+  await page.goto(link)
+  await page.waitForSelector('#boot[hidden]', { state: 'attached' })
+  await page.waitForFunction(() => !!window.loop)
+  await step(3)
+  const restoredPose = await page.evaluate(() => [...window.eye, ...window.look])
+  assert.ok(
+    restoredPose.every((v, j) => Math.abs(v - initialPose[j]) < 0.002),
+    JSON.stringify({ initialPose, restoredPose }),
+  )
+  console.log(mode, 'copied viewpoint restored', link)
   assert.deepEqual(errors, [])
   assert.equal(await page.evaluate(() => localStorage.length), 0)
   console.log('PASS', mode, 'walk', moved.toFixed(2), 'm', ...angles)

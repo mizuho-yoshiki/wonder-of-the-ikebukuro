@@ -36,7 +36,8 @@ const labels = [
   ['カフェ', 'counter', 30, 26],
 ] as const
 const groups = [
-  ['タクシーと広場', ['taxiline', 'ringwalk', 'islandflowers']],
+  ['西口公園の外周', ['parkfold', 'parkchain', 'ringwalk']],
+  ['タクシーと広場', ['taxiline', 'islandflowers']],
   ['南側の通り', ['cycles', 'taiyaki', 'film', 'tantan', 'capsule']],
   ['バスと横断歩道', ['boarding', 'waiting', 'junction']],
   ['北の細道', ['barber', 'parlor', 'bouquet', 'tsukemen', 'guitar']],

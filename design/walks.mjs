@@ -1,0 +1,163 @@
+// Field checks use the same game coordinates as the walking tests. Keep
+// landmarks here independent of the props to catch accidental shifts.
+import { stationWalk } from '../src/west.ts'
+import { placeLink } from '../src/placeLink.ts'
+
+export const walks = [
+  {
+    title: '劇場側の並木から案内板へ',
+    spot: 'parkfold',
+    path: [
+      [-28, -34.4],
+      [-12, -34.4],
+      [16, -34.35],
+      [22, -36],
+      [26.8, -39.8],
+    ],
+    inspect: '樹木と点字の間隔、植栽角の向こうへ続く細いポール',
+  },
+  {
+    title: 'カフェ側の歩道',
+    spot: 'parkchain',
+    path: [
+      [29.6, -37.2],
+      [29.28, -29.8],
+      [29.28, -14],
+      [28.98, -8],
+    ],
+    inspect: '鎖は車道側、独立したポールは広場側。照明柱と点字の間隔',
+  },
+  {
+    title: 'オブジェ脇から植栽の外縁へ',
+    spot: 'parkfold',
+    path: [
+      [-23.65, -33.69],
+      [-13.1, -22],
+    ],
+    inspect: '黒い像の奥でポールがつながり、折れた先が木の左まで延びるか',
+  },
+  {
+    title: 'カフェ側の隅切りからリングへ',
+    spot: 'parkchain',
+    path: [
+      [29.9, -32.14],
+      [20.82, -24.25],
+      [13, -17.5],
+    ],
+    inspect: '黄色いスタンド間の開口と、振り返った時の車道との距離',
+  },
+  {
+    title: '劇場と広場の境界',
+    spot: 'parkfold',
+    path: [
+      [-29.4, 10],
+      [-23.5, -5],
+      [-17.7, -19],
+      [-14, -30.5],
+    ],
+    inspect: '劇場側から見たポールの間隔と曲がり、ベンチの端',
+  },
+  {
+    title: '駅側の点字分岐からリングへ',
+    spot: 'ringwalk',
+    path: [
+      [16, -34.35],
+      [16, -26],
+      [12, -17],
+    ],
+    inspect: '駅から正面に抜ける動線と黄色いスタンドの切れ目',
+  },
+  {
+    title: '案内板から噴水へ',
+    spot: 'ringwalk',
+    path: [
+      [26.73, -40.98],
+      [21.71, -29.63],
+      [9.48, -13.77],
+    ],
+    inspect: '案内板の足元、余分なポール、点字分岐からの抜け',
+  },
+  {
+    title: '公園から西口中央へ',
+    spot: 'station',
+    path: stationWalk,
+    inspect: '横断先の点字の接続、歩道の縁、柱と駅の入口',
+  },
+  {
+    title: '南側の通り',
+    spot: 'cycles',
+    path: [
+      [34.29, 45.39],
+      [34.29, 54],
+      [52.33, 55.79],
+      [66.99, 54.39],
+      [74.84, 53.13],
+      [82.34, 52.24],
+    ],
+    inspect: '店の角、ガラス越しの奥行き、夜の閉店前後の灯り',
+  },
+]
+
+export function directionLink(spot, [x, z], [u, v], wet = false) {
+  return placeLink('https://wonder-of-the-ikebukuro.vercel.app/', {
+    spot,
+    sky: wet ? 'rain' : 'day',
+    season: 'summer',
+    minute: wet ? 1210 : 724,
+    people: false,
+    third: false,
+    detail: true,
+    pose: { x, z, yaw: Math.atan2(u - x, z - v), pitch: -0.125, fov: 69 },
+  })
+}
+
+export function walksReport(version) {
+  const list = [
+    '# 池袋の街路を往復する　v' + version,
+    '',
+    '進む方向と逆方向の視点をそろえた確認用のリンク集です。人を非表示にして、足元や物の重なりを確認できます。各地点からは通常どおり自分で歩けます。リンクは現在の本番版を開きます。',
+    '',
+    '気になった位置でメニューを開き「この場所のリンクをコピー」を押すと、ゲーム内の位置と向きを記録できます。気になる箇所を変える前に同じリンクで撮影し、変更後は逆方向からも確認します。',
+    '',
+    '## 確認区間',
+    '',
+    '| 通り | 片道 | 目で確認すること |',
+    '| --- | ---: | --- |',
+  ]
+  const steps = []
+  let sum = 0,
+    count = 0
+  for (const { title, spot, path, inspect } of walks) {
+    steps.push('## ' + title, '', inspect, '', '| 区間 | 昼 | 雨の夜 |', '| --- | --- | --- |')
+    let length = 0
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1],
+        b = path[i]
+      length += Math.hypot(b[0] - a[0], b[1] - a[1])
+      const views = (wet) =>
+        '[往路](' +
+        directionLink(spot, a, b, wet) +
+        ') ・ [復路](' +
+        directionLink(spot, b, a, wet) +
+        ')'
+      steps.push('| ' + i + ' | ' + views(false) + ' | ' + views(true) + ' |')
+      count++
+    }
+    steps.push('')
+    sum += length
+    list.push('| [' + title + '](#' + title + ') | ' + length.toFixed(1) + ' m | ' + inspect + ' |')
+  }
+  list.push(
+    '',
+    walks.length +
+      '経路、' +
+      count +
+      '区間。片道の合計はゲーム内で約' +
+      Math.round(sum) +
+      ' mです。区間が重なる場所を含みます。',
+    '',
+    'ブラウザテストでは各区間を両方向にたどり、固定物に当たらず通れるかを検査します。写真との一致や夜間の見え方は目視で確認します。通行人と走行中の車はこの検査の対象外です。',
+    '',
+  )
+  return list.concat(steps).join('\n')
+}

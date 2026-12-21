@@ -5,6 +5,9 @@ import { parkAccessBounds, parkPosts, parkStands } from '../src/parkAccess.ts'
 import { cornerBounds, curve, wayfinder } from '../src/parkCorner.ts'
 import { boardStop, parkWalk } from '../src/parkWalk.ts'
 import { tactile } from '../src/tactile.ts'
+import { audiencePaths } from '../src/audiencePaths.ts'
+import { runs } from '../src/traffic/rails.ts'
+import { spotKey, spots } from '../src/shots.ts'
 import { stationWalk } from '../src/west.ts'
 
 const w = new Bounds()
@@ -26,8 +29,8 @@ test('案内板・車道柵は残し、点字脇の旧ポール位置から通�
 })
 
 test('広場境界のスタンドの間を抜けて、駅・案内板から噴水側へ歩ける', () => {
-  assert.equal(parkPosts.length, 12)
-  assert.equal(parkStands.length, 5)
+  assert.equal(parkPosts.length, 57)
+  assert.equal(parkStands.length, 9)
   for (const p of parkPosts) assert.ok(!w.clear(...p, 0.02))
   for (const { x, z, width, yaw } of parkStands)
     for (const t of [-0.48, 0, 0.48])
@@ -36,8 +39,38 @@ test('広場境界のスタンドの間を抜けて、駅・案内板から噴�
   open([29.33, -40.44], [0, 0], 0.39)
   open(parkWalk.stops[boardStop], parkWalk.stops[7], 0.48)
   open(parkWalk.stops[7], parkWalk.stops[8], 0.48)
-  for (let i = 5; i < 10; i++) {
-    const x = (parkPosts[i][0] + parkPosts[i + 1][0]) / 2
-    open([x, -32], [x, -29], 0.75)
+  for (const path of audiencePaths) {
+    for (let j = 1; j < path.length; j++) open(path[j - 1], path[j], 0.55)
   }
+  for (const key of ['parkfold', 'parkchain']) {
+    const { x, z, yaw } = spots.find((_, i) => spotKey(i) === key)
+    open([x, z], [x + 17 * Math.sin(yaw), z - 17 * Math.cos(yaw)], 0.38)
+  }
+})
+
+test('劇場側の折れとカフェ側の隅切りは施設図の目印を共有し、車道の鎖と区別する', () => {
+  // Independent observations on the site plan, in metres at the basin origin.
+  const marks = [
+    [-29.85, 16.67],
+    [-21.63, -5.87],
+    [-12.72, -30.3],
+    [3.11, -30.06],
+    [22.89, -29.76],
+    [25.52, -27.1],
+    [28.16, -24.43],
+    [28.2, -17.15],
+    [28.25, -7.86],
+  ]
+  for (const [x, z] of marks)
+    assert.equal(parkPosts.filter(([u, v]) => Math.hypot(x - u, z - v) < 0.025).length, 1)
+  for (const [i, [x, z]] of parkPosts.entries()) {
+    for (const [u, v] of parkPosts.slice(i + 1)) assert.ok(Math.hypot(x - u, z - v) > 1.79)
+    if (i > 0) assert.ok(Math.hypot(x - parkPosts[i - 1][0], z - parkPosts[i - 1][1]) < 2.02)
+  }
+  for (const z of [-32, -21, -11])
+    assert.ok(
+      runs.some(
+        ([[x, a], [u, b], style]) => style === 'chain' && x > 30 && u < 32 && a <= z && b >= z,
+      ),
+    )
 })

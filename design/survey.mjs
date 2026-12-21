@@ -19,6 +19,7 @@ import { tactile } from '../src/tactile.ts'
 import { plazaBands, plazaOutline } from '../src/pavingPlan.ts'
 import { crossings } from '../src/traffic/network.ts'
 import { berth } from '../src/traffic/busExchange.ts'
+import { runs } from '../src/traffic/rails.ts'
 import { parkPosts } from '../src/parkAccess.ts'
 import { southSites } from '../src/shops/southSites.ts'
 import { northSites } from '../src/shops/northSites.ts'
@@ -54,6 +55,8 @@ export const sources = {
   nishiike: ['提供写真｜第一西池ビル正面、撮影年月未確認'],
   taito: ['タイトー｜池袋西口店の所在地・営業時間・外観', 'https://www.taito.co.jp/store/00002136'],
   plan: ['グローバルリング｜施設図面', 'https://globalring-theatre.com/information/dl.php'],
+  theatreLine: ['提供資料｜2022年8月の街路画像。黒いオブジェ側からの赤線'],
+  cafeLine: ['提供資料｜11月の街路画像。鎖越しの赤線、年未確定'],
   parkFront: ['提供写真｜GLOBAL RING 正面と旧版の比較、撮影日不明'],
   bedView: ['提供画像｜駐輪場脇と駅前の植栽を比較した旧版のゲーム画面'],
   parkEdge: ['提供資料｜西口公園北東角、2025年11月の街路画像'],
@@ -474,10 +477,49 @@ add(
   'リング正面の車止め',
   'B',
   'ringwalk',
-  parkPosts.map(toLocal),
-  'plate plan parkFront',
-  '広場と歩道の境界に黒いポールと黄色いスタンド。中央を空けて配置。',
-  '両端の位置と間隔、可動スタンドの常設状況を確認。',
+  parkPosts.slice(25, 44).map(toLocal),
+  'plate plan parkFront theatreLine cafeLine',
+  '施設図面の植栽角とカフェ側の隅切りの間に並ぶ。駅からの正面は開ける。',
+  '可動スタンドの増減と仮設時の取り外し範囲を確認。',
+  undefined,
+  'line',
+)
+add(
+  'theatre-posts',
+  '黒いオブジェと植栽の角',
+  'B',
+  'parkfold',
+  parkPosts.slice(0, 26).map(toLocal),
+  'plate plan theatreLine',
+  '植栽の手前で正面の列と折れ、オブジェの広場側へ。施設図面の点列を採用。',
+  '劇場奥側の終端、撮影時に外していたポールの位置を確認。',
+  undefined,
+  'line',
+)
+add(
+  'cafe-posts',
+  'カフェ側の隅切り',
+  'B',
+  'parkchain',
+  parkPosts.slice(43).map(toLocal),
+  'plate plan cafeLine parkFront',
+  '斜めの短い区間を挟んで二度曲がり、カフェの横へ続く。点字は外側。',
+  'カフェに近い側の終端、広場側のスタンドの配置を照合。',
+  undefined,
+  'line',
+)
+const chains = runs.filter(
+  ([[x, z], , kind]) => kind === 'chain' && x > 30 && x < 32 && z >= -37.3 && z < -6,
+)
+add(
+  'cafe-chain',
+  'カフェ側の車道沿いの鎖',
+  'B',
+  'parkchain',
+  [chains[0][0], ...chains.map(([, b]) => b)].map(toLocal),
+  'plate plan cafeLine',
+  '歩道と車道の境界に沿った太いポールとたるむ鎖。広場のポールとは別の列。',
+  '端と継ぎ目、現在の鎖の長さを路上からの写真と照合。',
   undefined,
   'line',
 )

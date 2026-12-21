@@ -16,8 +16,9 @@ export const tactile: Point[][] = [
     [27.25, -37.92],
     [27.48, -35.78],
     [27.48, -33.5],
-    [27.25, -29.8],
-    [27.25, -14],
+    // Between the inner line of removable posts and the kerb chain.
+    [29.28, -29.8],
+    [29.28, -14],
     [28.98, -10],
     [28.98, 11],
     [28.42, 15],

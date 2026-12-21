@@ -16,6 +16,7 @@ export type Shot = {
   pitch: number
   fov: number
   overlook?: number
+  offset?: [number, number]
 }
 function look(
   ref: string,
@@ -1113,6 +1114,31 @@ export const nearby = [
       0.76,
       96,
     ),
+  },
+  {
+    slug: 'parkfold',
+    icon: 'lane',
+    place: look(
+      '',
+      'オブジェと植栽の角',
+      'THEATRE SIDE',
+      'day',
+      -23.65,
+      -33.69,
+      -10.26,
+      -18.83,
+      1.56,
+      87.5,
+    ),
+  },
+  {
+    slug: 'parkchain',
+    icon: 'lane',
+    place: {
+      ...look('', '鎖越しの広場', 'CAFÉ SIDE', 'day', 29.9, -32.14, 14.79, -19.04, 1.56, 97.45),
+      overlook: 1.96,
+      offset: [2.12, -1.11] as [number, number],
+    },
   },
 ]
 export const spots = [...shots, ...nearby.map((s) => s.place)]
