@@ -8,6 +8,8 @@ import {
   bays,
   beds,
   facade,
+  gateAxes,
+  sideLane,
   lanterns,
 } from '../src/west.ts'
 import { booth } from '../src/square.ts'
@@ -27,6 +29,9 @@ export const sources = {
   stair: ['提供写真｜階段上・スターバックス'],
   hope: ['東武ホープセンター｜アクセス', 'https://tobuhopecenter.jp/info/access/'],
   car: ['池袋西口公共地下駐車場｜駅前信号', 'https://www.tobu-p.com/access.html'],
+  exit: ['公共地下駐車場｜ゲート正面', 'https://tobu-p.com/images/mainimg6.png'],
+  b1: ['東武ホープセンター｜地下街の案内図', 'https://tobuhopecenter.jp/floorguide/'],
+  bike: ['公共地下駐車場｜二輪の利用条件', 'https://tobu-p.com/price.html'],
   town: [
     '豊島区｜西池袋の記録写真',
     'https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html',
@@ -80,12 +85,39 @@ facade.pillars.forEach((u, i) =>
     'post' + i,
     '中央出口の黄柱 ' + (i + 1),
     'B',
-    'plazafront',
-    block(u + stationOffset, i === 1 ? facade.middleDepth : -0.69, 1.37, 1.3),
+    'piers',
+    block(u + stationOffset, facade.frontRow, 1.37, 1.3),
     'photo front stair plate',
-    '通路の左右とガラス棟に対する正面位置を照合。',
-    '階段側から見た奥行きと縁石・腰掛けを確認。',
+    '3本の正面を揃え、中央・右の柱は階段側の柱と同じ軸に配置。',
+    '柱の正確な間隔・寸法、右通路の壁までの実幅は未測量。',
   ),
+)
+gateAxes.forEach((u, i) =>
+  add(
+    'inner' + i,
+    '階段側の角柱 ' + (i + 1),
+    'B',
+    'westexit',
+    block(u + stationOffset, facade.rearRow, 1.47, 1.52),
+    'stair user',
+    '階段上の写真で案内板と茶色の角柱を確認。正面の黄柱と前後に揃えた。',
+    '案内板の高さと前後の柱間隔は推定。',
+  ),
+)
+add(
+  'right-lane',
+  '正面右端の通り抜け',
+  'B',
+  'piers',
+  [
+    [sideLane + stationOffset, 1],
+    [sideLane + stationOffset, -11],
+  ],
+  'stair user',
+  '正面から見て右端に通路。柱の足元と壁の間を往復可能。',
+  '幅は模型上で約1.6m。現地の柱脚と壁面の距離は未測量。',
+  null,
+  'line',
 )
 const ids = ['d2a4191c', '1b2a73d1', '5afeed75', '5655440b', 'c1fbe727']
 for (const [i, [u, z]] of exits.entries()) {
@@ -93,7 +125,7 @@ for (const [i, [u, z]] of exits.entries()) {
   add(
     bike ? 'cycle' + i : 'hope' + i,
     bike
-      ? (i === 3 ? '北側' : '公園側') + 'の駐輪場入口'
+      ? (i === 3 ? '北側' : '公園側') + 'の車道沿いの屋根'
       : ['JR前', '公園側', '北側'][i] + 'の地下街入口',
     'B',
     ['jrfront', 'hope', 'panorama', 'cycle-north', 'cycle-south'][i],
@@ -156,9 +188,9 @@ add(
   'median',
   '中央分離帯',
   'B',
-  'panorama',
+  'rotaryapproach',
   median,
-  'photo car',
+  'photo car exit',
   '進入路を分ける分離帯。乗り場なし。',
   '先端の輪郭と白線の切れ目を真横から確認。',
 )
@@ -166,7 +198,7 @@ add(
   'lanes',
   '駐車場とタクシーの進入路',
   'B',
-  'panorama',
+  'rotaryapproach',
   [
     [12.2, 32.1],
     [21, 32.9],
@@ -174,7 +206,7 @@ add(
     [24, 38.7],
     [12.2, 38.83],
   ],
-  'photo car hope',
+  'photo car hope exit',
   '隣り合う2車線の路面表示と分岐方向。',
   '駐車場側とタクシー側の幅員は推定。',
 )
@@ -267,16 +299,19 @@ add(
   '入口とガラスの割付は推定。',
   'ceb28e30',
 )
-add(
-  'cycle-b1',
-  '地下駐輪場の下端',
-  'D',
-  'cycle-south',
-  block(exits[4][0] + stationOffset + 5.18, exits[4][1], 2.4, 2.8),
-  'user',
-  '模型の階段の先に設けた仮の駐輪区画。',
-  '内部と扉・自転車配置の根拠が必要。地上の位置評価とは別。',
-)
+for (const i of [3, 4]) {
+  const north = i === 3
+  add(
+    north ? 'cycle-north-b1' : 'cycle-b1',
+    (north ? '北側' : '公園側') + 'の階段下（仮）',
+    'D',
+    north ? 'cycle-north' : 'cycle-south',
+    block(exits[i][0] + stationOffset + (north ? -5.18 : 5.18), exits[i][1], 2.4, 2.8),
+    'user b1 bike',
+    '駐輪区画は提供情報に基づく仮置き。地下街の案内図には駐車場への経路あり。',
+    '屋根と案内図を対応させる出口番号が未確認。入口表示と階段下の施設名を別々に確認する。',
+  )
+}
 add(
   'passage',
   '地下の連絡通路',

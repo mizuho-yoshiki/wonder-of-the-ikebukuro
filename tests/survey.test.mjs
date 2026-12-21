@@ -4,7 +4,7 @@ import { nearby } from '../src/shots.ts'
 import { comparison, average } from '../design/photo5.mjs'
 import { mapData } from '../design/survey.mjs'
 import { plazaOutline, plazaBands } from '../src/pavingPlan.ts'
-import { tactile } from '../src/tactile.ts'
+import { tactile, warning, relief } from '../src/tactile.ts'
 import { west, localWest, stationOffset } from '../src/west.ts'
 import { booth } from '../src/square.ts'
 
@@ -63,4 +63,21 @@ test('広場の舗装・点字の案内は実際の地面を描くデータと�
   )
   assert.deepEqual(toLane[0], west(33.97, 21.64))
   assert.ok(toLane.at(-1).every(Number.isFinite))
+  for (const junction of [west(7.73, 13), west(33.97, 13), west(33.97, 21.64), west(lift, 13)]) {
+    assert.equal(
+      warning.filter(([x, z]) => Math.hypot(x - junction[0], z - junction[1]) < 0.001).length,
+      1,
+    )
+    for (const [x, z, u, v] of relief()) {
+      const t = Math.max(
+        0,
+        Math.min(
+          1,
+          ((junction[0] - x) * (u - x) + (junction[1] - z) * (v - z)) /
+            ((u - x) ** 2 + (v - z) ** 2),
+        ),
+      )
+      assert.ok(Math.hypot(x + t * (u - x) - junction[0], z + t * (v - z) - junction[1]) > 0.28)
+    }
+  }
 })

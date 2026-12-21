@@ -434,6 +434,12 @@ async function run() {
     $('english').textContent = s.caption
     if (!automatic || split) setWeather(sky ?? s.weather, sky === weather ? w.minute : undefined)
     else advanceTime(0)
+    if (spotKey(i) === 'appointment' && !split && populated) {
+      if (trading('cafe', w.minute)) {
+        life.appointment(weather === 'rain')
+        show('橙のリュックの人を追ってみよう')
+      } else show('カフェは閉店中です。メニューから待ち合わせを再生できます')
+    }
     if (inHall(x, z) && !trading('desk', w.minute)) {
       ;[x, z] = w.land(...hall(door, -1.75))
       yaw = face = -Math.atan2(303, 122)
@@ -575,6 +581,7 @@ async function run() {
           (el.onclick = () => {
             sheet.close()
             const j = Number(el.dataset.place ?? el.dataset.pin ?? el.dataset.photo)
+            if (spotKey(j) === 'appointment') populated = true
             if (j === meetIndex) {
               populated = true
               life.meet()
@@ -634,6 +641,11 @@ async function run() {
  <button class="line" id="audio"  aria-pressed="${!!audio?.on}">環境音・足音　${audio?.on ? 'オン　／　消す' : 'オフ　／　鳴らす'}</button>
  <button class="line" id="population">歩行者と店員　${populated ? '表示中　／　隠す' : '非表示　／　表示する'}</button>
  <section class="climate">
+  <h3>橙のリュックの人</h3>
+  <p>待ち合わせからカフェ、帰り道まで歩いて追えます。雨の日はどこで待つでしょう。</p>
+  <div class="clockSettings"><button id="visitDry">晴れの昼</button><button id="visitWet">雨の夜</button></div>
+ </section>
+ <section class="climate">
   <h3>東の路地　店先の比較</h3>
   <p>古書店・パン屋・酒店を同じ位置から見比べられます。3店とも開いているのは11時から19時前です。</p>
   <div class="clockSettings">
@@ -644,8 +656,21 @@ async function run() {
  </section>
  <button id="quality" class="line">画質　${quality === 1 ? '標準　／　軽量にする' : '軽量　／　標準に戻す'}</button>
  <p>西口公園と池袋駅西口（中央）を歩く散策版です。中央階段を上がり、黄色い案内板を抜けると屋外広場です。右手の花壇を回り、平屋根の階段から地下1階へ下りると、短い通路の奥にエレベーターがあります。中に入って行き先をタップするか、Eキーを押すと乗れます。カフェは7時から22時、隣のびゅうプラザは9時から19時まで入れます。寸法や内装には推定が含まれます。資料写真は2021〜2022年の風景です。<br><a href="./credits.html" target="_blank" rel="noopener">地図・写真の出典と再現範囲 ↗</a></p>
- <small>Wonder of the Ikebukuro　v1.2.8</small>`
+ <p>車道沿いの屋根2か所は、いただいた情報をもとに地下駐輪場の入口として描いています。現地の表示と地下での接続先は未確認です。</p>
+ <small>Wonder of the Ikebukuro　v1.2.9</small>`
     const clock = $<HTMLInputElement>('gameTime')
+    for (const sky of ['day', 'rain'] as const) {
+      $(sky === 'day' ? 'visitDry' : 'visitWet').onclick = () => {
+        sheet.close()
+        populated = true
+        automatic = false
+        setWeather(sky)
+        position(
+          spots.findIndex((_, n) => spotKey(n) === 'appointment'),
+          sky,
+        )
+      }
+    }
     clock.oninput = () => {
       const m = readMinute(clock.value)
       $('schedule').textContent =

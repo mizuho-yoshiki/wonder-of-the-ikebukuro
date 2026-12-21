@@ -4,6 +4,7 @@ export const board: Record<string, Label> = {
   garage: [0, 0, 1120, 262],
   gate: [0, 268, 1120, 122],
   height: [0, 397, 702, 86],
+  left: [940, 680, 172, 80],
   pickup: [1126, 0, 918, 175],
   stand: [1126, 184, 918, 163],
   vertical: [1126, 354, 141, 661],
@@ -70,15 +71,31 @@ export function rotaryArt() {
   text('池袋西口 公共地下駐車場', 684, 177, 38, 732)
   text('HOPE CENTER   ・   東武百貨店', 684, 227, 36, 705)
   panel('gate', '#244594')
-  text('IN   ↓', 111, 62, 68, 185)
-  text('池袋西口  公共地下駐車場', 572, 62, 66, 717, yellow)
+  text('IN', 188, 62, 79, 133)
+  text('池袋西口', 426, 62, 75, 259, yellow)
+  text('都市計画', 618, 42, 35, 106, yellow)
+  text('公共地下', 618, 84, 35, 106, yellow)
+  text('駐車場', 787, 62, 75, 203, yellow)
+  p.fillStyle = white
+  p.beginPath()
+  p.arc(988, 61, 48, 0, 7)
+  p.fill()
   p.fillStyle = '#c62922'
   p.beginPath()
-  p.arc(1032, 61, 49, 0, 7)
+  p.arc(988, 61, 43, 0, 7)
   p.fill()
-  rect(white, 996, 51, 72, 17)
+  rect(white, 952, 51, 72, 17)
   panel('height', '#ffd438')
-  text('▼  高さ制限   2.0 m  ▼', 351, 43, 65, 633, '#a42116')
+  text('高さ制限  2.0M', 351, 43, 65, 633, '#a42116')
+  panel('left', blue)
+  rect(white, 36, 34, 117, 12)
+  p.beginPath()
+  p.moveTo(55, 16)
+  p.lineTo(19, 40)
+  p.lineTo(55, 64)
+  p.lineWidth = 12
+  p.strokeStyle = white
+  p.stroke()
   panel('pickup', white)
   car(107, 93, 1.45, navy)
   text('タクシーのりば', 498, 66, 78, 578, navy)
@@ -134,7 +151,7 @@ export function rotaryArt() {
   car(144, 208, 1.79, blue)
   panel('parking', blue)
   text('P', 110, 106, 205, 191)
-  text('24h', 153, 197, 47, 96)
+
   p.beginPath()
   p.moveTo(184, 228)
   p.lineTo(61, 300)
@@ -149,12 +166,13 @@ export function rotaryArt() {
   p.strokeStyle = '#cc382b'
   p.stroke()
   panel('parkingInfo', '#235d9f')
-  rect('#f5f4ea', 18, 16, 361, 265)
-  text('P', 192, 126, 211, 295, blue)
-  text('24 時間営業', 196, 239, 46, 334, blue)
-  text('池袋西口', 199, 334, 65, 354)
-  text('公共地下駐車場', 199, 406, 53, 364)
-  text('P A R K I N G', 199, 474, 29, 340)
+  rect(yellow, 275, 122, 107, 340)
+  text('P', 329, 245, 209, 97, blue)
+  text('24H', 329, 397, 76, 96, blue)
+  text('池袋西口  公共地下駐車場', 199, 62, 78, 383)
+  text('24 時間営業', 139, 214, 85, 244)
+  text('HOPE CENTER', 139, 343, 57, 227)
+  text('東武百貨店', 139, 424, 64, 221)
   const map = new T.CanvasTexture(c)
   map.anisotropy = 4
   map.colorSpace = T.SRGBColorSpace

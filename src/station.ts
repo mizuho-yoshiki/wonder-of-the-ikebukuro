@@ -1,4 +1,4 @@
-import { facade, lanterns, beds } from './west'
+import { facade, gateAxes, gateCenter, lanterns, beds } from './west'
 import { wings, glassTower, towerGraphic } from './tower'
 import { stationAnchor } from './west'
 import { rotary, rotaryArt } from './rotary'
@@ -207,26 +207,24 @@ export function station(w: World) {
     box(0x635d58, u, 0.116, d + 0.18, wide, 0.23, 0.082, metal)
     hit(u, d + 0.103, wide, 0.21)
   }
-  for (const x of [26.48]) {
-    box(0xccc4b8, x, 1.92, -8.22, 0.2, 3.92, 10.52, tile)
-    box(0x544f49, x, 0.17, -8.22, 0.23, 0.34, 10.52, metal)
-    hit(x, -8.22, 0.26, 10.52)
+  for (const x of [facade.wall]) {
+    box(0xccc4b8, x, 1.92, -6.75, 0.2, 3.92, 13.5, tile)
+    box(0x544f49, x, 0.17, -6.75, 0.23, 0.34, 13.5, metal)
+    hit(x, -6.75, 0.26, 13.5)
   }
   // Two transverse beams and columns visible from the escalator and
   // from the pavement. Direction panels face a person coming up from B1.
-  for (const row of [-0.69, -5.45]) {
+  for (const row of [facade.frontRow, facade.rearRow]) {
     box(0xb6b1a5, 18.8, 3.713, row, 15.57, 0.274, 1.36)
     for (const s of [-1, 1]) {
       box(iron, 18.8, 3.606, row + 0.626 * s, 15.58, 0.138, 0.119, metal)
       box(0xfff8ea, 18.8, 3.572, row + 0.48 * s, 15.39, 0.052, 0.119, light)
     }
-    const us = row > -3 ? [-19.36, -12.15, ...facade.pillars] : [16.27, 22.69]
+    const us = row === facade.frontRow ? [-19.36, -12.15, ...facade.pillars] : gateAxes
     for (const u of us) {
-      const middle = u === facade.pillars[1]
-      const wide = middle ? 1.19 : u >= 13 ? 1.373 : 1.077
-      const z = middle ? facade.middleDepth : row
-      if (middle) box(0xa49d93, u, 3.707, z + 0.873, 1.36, 0.276, 2.83)
-      if (z < -3) {
+      const wide = u >= 13 ? 1.373 : 1.077
+      const z = row
+      if (row === facade.rearRow) {
         box(0x9b927f, u, 1.891, z, 1.378, 3.785, 1.452, tile)
         box(0x43372f, u, 1.444, z, 1.436, 2.894, 1.48)
         box(0x897f75, u, 0.086, z, 1.471, 0.175, 1.516, metal)
@@ -234,7 +232,7 @@ export function station(w: World) {
         for (const side of [-1, 1]) {
           box(0x25201d, u, 1.528, z + side * 0.758, 0.85, 1.464, 0.038)
           signs.sign(
-            poster(u < 19 ? 0 : 1),
+            poster(u < gateCenter ? 0 : 1),
             u,
             1.535,
             z + side * 0.785,
@@ -256,7 +254,7 @@ export function station(w: World) {
         }
         continue
       }
-      if (z > -3 && u > 11) {
+      if (u > 11) {
         const x = u
         box(0xb7b3ae, u, 1.89, z, wide, 3.81, 1.296, tile)
         box(0x433c3a, u, 0.174, z, wide + 0.055, 0.349, 1.333, metal)
@@ -310,15 +308,16 @@ export function station(w: World) {
   }
   // The wayfinding panel hangs in front of the nearer piers. A separate
   // dark crossbeam carries advertisements behind them, as seen from B1.
-  for (const u of [16.87, 21.51]) body.pot(silver, u, 3.623, -8.005, 0.031, 0.49, 1, metal)
-  box(iron, tobuCenter, 3.074, -8.005, 6.224, 0.876, 0.148, metal)
-  signs.sign(panel(2), tobuCenter, 3.07, -8.087, 6.143, 0.813, Math.PI)
-  signs.sign(guideboard, tobuCenter, 3.087, -7.923, 4.252, 0.779)
-  box(0x322c2b, 19.48, 2.865, -5.14, 5.13, 0.867, 0.22)
-  signs.sign(panel(7), 19.48, 2.84, -5.259, 4.218, 0.651, Math.PI)
-  signs.sign(guideboard, 19.48, 2.853, -5.018, 3.997, 0.729)
+  for (const u of gateAxes) body.pot(silver, u, 3.623, -7.63, 0.031, 0.49, 1, metal)
+  box(iron, gateCenter, 3.074, -7.63, 6.224, 0.876, 0.148, metal)
+  signs.sign(panel(2), gateCenter, 3.07, -7.712, 6.143, 0.813, Math.PI)
+  signs.sign(guideboard, gateCenter, 3.087, -7.548, 4.252, 0.779)
+  const span = gateAxes[1] - gateAxes[0] - 1.395
+  box(0x322c2b, gateCenter, 2.865, -5.14, span, 0.867, 0.22)
+  signs.sign(panel(7), gateCenter, 2.84, -5.259, span - 0.12, 0.651, Math.PI)
+  signs.sign(guideboard, gateCenter, 2.853, -5.018, 3.997, 0.729)
   for (const j of [-1, 0, 1]) {
-    box(0xd1cabc, 19.48 + j * 1.621, 3.454, -5.097, 1.59, 0.309, 0.12)
+    box(0xd1cabc, gateCenter + (j * span) / 3, 3.454, -5.097, span / 3 - 0.025, 0.309, 0.12)
   }
   // The two northern bays retain their existing door and shutter.
   for (let j = 0; j < 2; j++) {

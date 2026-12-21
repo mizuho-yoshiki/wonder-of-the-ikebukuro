@@ -1,12 +1,13 @@
-import { gateYaw, inPorch } from './west.ts'
-import { accessCovers, ribs, warning } from './tactile.ts'
+import { gateYaw, localWest } from './west.ts'
+import { accessCovers, relief, warning } from './tactile.ts'
 import * as T from 'three'
 import type { World } from './world'
 
 // Keep the mapped plaza level. Approximate the approach slope using the
 // road surface heights at the bus loop and south approach, in local metres.
 export function elevation(x: number, z: number) {
-  const north = T.MathUtils.smoothstep(-z, 39, 59) * (0.35 - 0.16 * T.MathUtils.smoothstep(x, -53, 32))
+  const north =
+    T.MathUtils.smoothstep(-z, 39, 59) * (0.35 - 0.16 * T.MathUtils.smoothstep(x, -53, 32))
   const south =
     T.MathUtils.smoothstep(z, 32, 61) * (0.08 + 0.149 * (1 - T.MathUtils.smoothstep(x, -37, 26)))
   return north - south
@@ -61,7 +62,7 @@ export function pavement(w: World) {
     bar(rim, x, z, 0.02, 0.709, 0.011)
   }
   // Raised tactile ribs and warning studs by the pedestrian crossings.
-  for (const [x1, z1, x2, z2] of ribs()) {
+  for (const [x1, z1, x2, z2] of relief()) {
     const a = Math.atan2(z1 - z2, x2 - x1)
     for (const d of [-0.128, -0.043, 0.043, 0.128]) {
       bar(
@@ -77,7 +78,8 @@ export function pavement(w: World) {
     }
   }
   for (const [x, z] of warning) {
-    const yaw = inPorch(x, z) || (x > 86 && z < -65) ? gateYaw : 0
+    const [u, d] = localWest(x, z)
+    const yaw = u >= -20 && u <= 46 && d >= -13 && d < 32 ? gateYaw : 0
     bar(ochre, x, z, 0.55, 0.64, 0.014, yaw)
     for (let a = -3; a <= 3; a++)
       for (let b = -3; b <= 3; b++)

@@ -1,5 +1,14 @@
 import { booth } from '../src/square.ts'
-import { stationPath, stationWalk, localEntry, atStation, stationAt, west } from '../src/west.ts'
+import {
+  stationPath,
+  stationWalk,
+  localEntry,
+  atStation,
+  stationAt,
+  west,
+  sideLane,
+  facade,
+} from '../src/west.ts'
 import { journeys } from '../src/passages.ts'
 import { spots } from '../src/shots.ts'
 import { ribs, warning } from '../src/tactile.ts'
@@ -265,7 +274,7 @@ async function check(mobile) {
   assert.equal(await page.locator('#compare').isVisible(), true)
   await click('[data-time=rain]')
   await click('#gallery')
-  assert.equal(await page.locator('.stops button').count(), 58)
+  assert.equal(await page.locator('.stops button').count(), 61)
   await click('[data-place="7"]')
   for (const name of ['izakaya', 'mart', 'ramen', 'gyoza', 'rice', 'flowers']) {
     await step()
@@ -349,7 +358,7 @@ async function check(mobile) {
   await step()
   assert.equal(new URL(page.url()).searchParams.get('spot'), 'atrium')
   const district = await page.evaluate(
-    ({ walk, routes, pointsToCheck }) => {
+    ({ walk, routes, pointsToCheck, piers }) => {
       const w = window.cityWorld,
         points = [],
         failed = []
@@ -371,6 +380,10 @@ async function check(mobile) {
         x * Math.sin(0.13) + z * Math.cos(0.13),
       ]
       travel('park / west gate', walk)
+      for (const { core, edge } of piers) {
+        if (core.some((p) => w.clear(...p, 0.02)) || edge.some((p) => !w.clear(...p, 0.02)))
+          failed.push({ name: 'pillar footprint', core, edge })
+      }
       travel('west gate / park', [...walk].reverse())
       routes.forEach((line, i) => travel('commuter' + i, line))
       for (const s of pointsToCheck) if (!w.clear(s.x, s.z)) failed.push(s.name)
@@ -404,8 +417,23 @@ async function check(mobile) {
     },
     {
       walk: [...stationWalk, ...stationPath],
+      piers: facade.pillars.flatMap((u, i) =>
+        (i ? [facade.frontRow, facade.rearRow] : [facade.frontRow]).map((d) => ({
+          core: [-0.67, 0.67].map((dx) => stationAt(u + dx, d)),
+          edge: [-0.82, 0.82].map((dx) => stationAt(u + dx, d)),
+        })),
+      ),
       routes: [
         ...journeys.map((q) => q.pts),
+        ...[-0.36, 0, 0.36].map((offset) =>
+          [3, -11, 3].map((d) => stationAt(sideLane + offset, d)),
+        ),
+        [
+          stationAt(booth.u, 9.96),
+          stationAt(booth.u, 13),
+          west(33.97, 13),
+          ...stationWalk.slice(11, 14).reverse(),
+        ],
         [stationAt(19.65, 13), west(18.13, 16.65), west(18.13, 23.05), west(27.9, 23.22)],
         [west(0.41, 20.4), west(0.41, 23.35), west(-9.1, 23.35)],
         [
@@ -416,9 +444,9 @@ async function check(mobile) {
           west(25.6, 49.24),
         ],
         [
-          stationAt(19.19, 16),
-          stationAt(19.19, -12.35),
-          stationAt(19.19, -8.88),
+          stationAt(19.78, 16),
+          stationAt(19.78, -12.35),
+          stationAt(19.78, -8.88),
           stationAt(12.32, -8.88),
           stationAt(8, -8.88),
           stationAt(8, -9.8),
@@ -482,6 +510,9 @@ async function check(mobile) {
     'panorama',
     'cycle-north',
     'cycle-south',
+    'piers',
+    'rotaryapproach',
+    'appointment',
   ]) {
     await step(2)
     assert.equal(new URL(page.url()).searchParams.get('spot'), label)
@@ -829,6 +860,18 @@ async function check(mobile) {
   await click('[data-time=day]')
   await step(18)
   assert.ok(!(await visible('station/december')))
+  for (const wet of [false, true]) {
+    await click('#how')
+    await click(wet ? '#visitWet' : '#visitDry')
+    const stage = async (frames) => {
+      await step(frames)
+      return page.evaluate(() => window.cityWorld.scene.getObjectByName('walker/11').userData.visit)
+    }
+    assert.equal(await stage(183), 'chat')
+    assert.equal(await stage(wet ? 393 : 490), 'order')
+    assert.equal(await stage(362), 'home')
+    assert.equal(await stage(430), 'done')
+  }
   assert.deepEqual(errors, [])
   assert.equal(await page.evaluate(() => localStorage.length), 0)
   console.log('PASS', mode, 'walk', moved.toFixed(2), 'm', ...angles)

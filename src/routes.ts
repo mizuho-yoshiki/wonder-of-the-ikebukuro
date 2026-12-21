@@ -1,4 +1,5 @@
 import { hall } from './district.ts'
+import { appointment, customerId, friendId } from './appointment.ts'
 import type { Weather } from './calendar.ts'
 import type { Bounds, Point } from './bounds.ts'
 type Stop = [number, number, number?, number?] // x, z, dwell in seconds, gaze angle
@@ -414,7 +415,8 @@ const extras: Tour[] = [
 ]
 export function footfall(id: number, m: number) {
   const hour = m / 60
-  const between = (a: number, b: number) => Number(a < b ? hour >= a && hour < b : hour >= a || hour < b)
+  const between = (a: number, b: number) =>
+    Number(a < b ? hour >= a && hour < b : hour >= a || hour < b)
   switch (id) {
     case 51:
     case 55:
@@ -479,7 +481,11 @@ export function route(w: Bounds, from: Point, to: Point): Point[] {
         const p: Point = [best.p[0] + x * 0.75, best.p[1] + z * 0.75]
         const key = Math.round((p[0] * 4) / 3) * 512 + Math.round((p[1] * 4) / 3)
         const cost = best.cost + (x * z === 0 ? 0.75 : 1.061)
-        if ((visited.get(key) ?? Infinity) <= cost || !w.clear(...p, 0.42) || !clearLine(w, best.p, p))
+        if (
+          (visited.get(key) ?? Infinity) <= cost ||
+          !w.clear(...p, 0.42) ||
+          !clearLine(w, best.p, p)
+        )
           continue
         visited.set(key, cost)
         open.push({ p, cost, estimate: cost + distance(p, to), back: best })
@@ -517,6 +523,9 @@ export function procession(world: Bounds, mobile: boolean) {
   })
   // Selecting the dedicated observation point starts just this encounter again.
   const opening = agents.slice(0, 2).map((a) => ({ ...a }))
+  const customer = agents.find((a) => a.tour.actor === customerId)!
+  const friendVisitor = agents.find((a) => a.tour.actor === friendId)!
+  const visit = appointment(customer, friendVisitor, (from, to) => route(w, from, to))
   function meet() {
     opening.forEach((a, i) => Object.assign(agents[i], a, { path: [] }))
   }
@@ -536,18 +545,26 @@ export function procession(world: Bounds, mobile: boolean) {
     if (wet === rain) return
     rain = wet
     for (const a of agents) {
-      if (!a.tour.cover) continue
+      if (
+        !a.tour.cover ||
+        (a === customer && visit.stage() !== 'done') ||
+        (a === friendVisitor && visit.together())
+      )
+        continue
       a.sheltering = wet
       a.path = route(w, a.p, wet ? w.land(...a.tour.cover) : a.stops[a.index].p)
       a.standing = !a.path.length
       a.wait = 0
     }
   }
-  function step(dt: number, player: Point, evening: boolean, paused?: Set<number>) {
+  function step(dt: number, player: Point, evening: boolean, paused?: Set<number>, minute = 0) {
+    visit.step(dt, minute, rain)
     const together =
       agents[0].index === 1 && agents[1].index === 1 && agents[0].standing && agents[1].standing
     for (const [i, a] of agents.entries()) {
       if (paused?.has(a.tour.actor)) continue
+      if ((visit.stage() !== 'done' && a === customer) || (a === friendVisitor && visit.together()))
+        continue
       const stop = a.stops[a.index],
         friend = agents[1 - i]
       a.chat = i < 2 && together
@@ -627,5 +644,5 @@ export function procession(world: Bounds, mobile: boolean) {
       for (const a of agents) if (a.tour.schedule) a.wait = Math.min(1 + (a.tour.actor % 4), a.wait)
     }
   }
-  return { agents, step, weather, meet, timeOfDay }
+  return { agents, step, weather, meet, timeOfDay, visit }
 }

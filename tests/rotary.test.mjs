@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { nearby } from '../src/shots.ts'
 import { Bounds } from '../src/bounds.ts'
 import { west, localWest, median, garage, gateYaw } from '../src/west.ts'
 import { network, crossings } from '../src/traffic/network.ts'
@@ -41,4 +42,29 @@ test('タクシーが分離帯を回る間も、車体が横断歩道や駐車�
     }
   }
   assert.ok(approached)
+})
+
+test('ゲートから出庫用停止線まで、右車線が黄縁石で塞がれない', () => {
+  const island = new Bounds()
+  island.polygon(median.map((p) => west(...p)))
+  for (let i = 0; i <= 65; i++) {
+    const u = garage.lip + i * 0.1
+    assert.ok(!island.clear(...west(u, 29.78), 0.02), '黄縁石が途切れる')
+    assert.ok(island.clear(...west(u, 31.42), 1.13), '右車線の幅が不足')
+  }
+})
+
+test('駅前信号の歩道から駐車場、専用帯、分離帯と横断歩道の手前を見渡せる', () => {
+  const { place } = nearby.find((s) => s.slug === 'rotaryapproach')
+  const bearing = ([x, z]) => Math.atan2(x - place.x, place.z - z) - place.yaw
+  const halfFov = Math.atan(1.5 * Math.tan((place.fov * Math.PI) / 360))
+  const gate = bearing(west(garage.lip - 1.28, garage.d))
+  const taxi = bearing(west(19.72, 37.711))
+  const entry = bearing(west(22.91, 34.83))
+  const sign = bearing(west(27.77, 34.21))
+  assert.ok(-halfFov < gate && gate < taxi && taxi < entry && entry < sign && sign < halfFov)
+  const [a, b] = crossings[6]
+  const crossing = a.map((t, i) => t + (b[i] - t) * 0.2)
+  assert.ok(Math.abs(bearing(crossing)) < halfFov)
+  assert.ok(Math.hypot(place.x - a[0], place.z - a[1]) > 2)
 })

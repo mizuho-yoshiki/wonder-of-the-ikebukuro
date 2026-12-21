@@ -1,4 +1,4 @@
-import { gateYaw, west, garage, rank, median } from './west'
+import { gateYaw, west, garage, rank, median } from './west.ts'
 
 // The station signal looks into three paths. From the avenue inwards they
 // are the red taxi approach, the garage entrance and the departing taxis.
@@ -53,9 +53,8 @@ export function paintRotary(p: CanvasRenderingContext2D) {
   line(
     white,
     0.15,
-    [11.82, 31.34],
-    [18.25, 31.56],
-    [21, 32.05],
+    [18.47, 30.44],
+    [21, 31.53],
     [23.5, 33.3],
     [27.92, 36.45],
     [29.46, 33.7],
@@ -78,6 +77,16 @@ export function paintRotary(p: CanvasRenderingContext2D) {
   )
   for (let i = -15; i < 13; i += 3.35) line(white, 0.17, [i, 28.94], [i, 28.27])
 
+  // The loading area is red just past the garage exit in the reverse view.
+  fill(
+    '#93493f',
+    [12.1, 29.02],
+    [18.77, 29.14],
+    [21.61, 29.39],
+    [21.2, 26.1],
+    [19.7, 25.83],
+    [12.1, 25.95],
+  )
   // Return on the north side of the garage, away from the junction.
   p.setLineDash([1.17, 1])
   line(
@@ -117,15 +126,15 @@ export function paintRotary(p: CanvasRenderingContext2D) {
   line(white, 0.16, [-23, 39.33], ...outer)
   // Diagonal teeth lead in from the left edge of the ramp. Keep the
   // lettering readable in the space between the two guide lines.
-  line(white, 0.15, [11.72, 34.13], [17.91, 34.71], [20.45, 35.17], [22.56, 35.95], [24.79, 37.39])
-  for (let i = 0; i < 17; i++) {
-    const t = i / 16,
-      u = 12.24 + t * 11.66
+  line(white, 0.15, [18.33, 35.87], [20.45, 35.17], [22.56, 35.95], [24.79, 37.39])
+  for (let i = 0; i < 9; i++) {
+    const t = i / 8,
+      u = 18.84 + t * 5.17
     line(
       white,
       0.235,
       [u - 0.36, 36.08 + 0.97 * t ** 4],
-      [u + 0.23, 34.28 + 1.04 * t + 1.45 * t ** 4],
+      [u + 0.23, 35.22 + 0.72 * Math.abs(1 - t * 3) + 0.32 * t ** 4],
     )
   }
   // An unraised white hatched taper separates through traffic from the
@@ -178,7 +187,29 @@ export function paintRotary(p: CanvasRenderingContext2D) {
   }
   const north = -Math.PI / 2
   arrow(-15.8, rank.back, Math.PI)
-  arrow(garage.lip + 4.56, 33.03, Math.PI + 0.048, 1.07)
+  // In front of the gate the inbound and outbound lanes are separate.
+  // The exit has two narrow rows of edge bars, not a zebra crossing.
+  const { lip, d } = garage
+  line(white, 0.145, [lip, d], [18.2, d], [20.72, 32.57], [22.88, 33.56], [25.68, 35.42])
+  line(white, 0.14, [14.27, d], [18.21, d + 0.32], [20.72, 32.57])
+  line(white, 0.24, [18.12, d], [18.12, 30.3])
+  for (let i = 0; i < 11; i++) {
+    const u = lip + 0.33 + i * 0.545
+    line(white, 0.22, [u, d], [u, d - 0.49])
+    line(white, 0.22, [u, 30.16 + i * 0.018], [u, 30.65 + i * 0.018])
+  }
+  letters('止まれ', 15.05, 31.42, -north, 1.43)
+  arrow(lip + 1.39, 34.27, Math.PI, 0.555)
+  p.save()
+  p.translate(lip + 3.8, 34.24)
+  p.rotate(north)
+  p.font = 'bold 32px "Noto Sans CJK JP",sans-serif'
+  p.textAlign = 'center'
+  p.textBaseline = 'middle'
+  p.scale(0.032, 0.041)
+  p.fillStyle = '#d8ae69'
+  p.fillText('徐 行', 0, 0, 72)
+  p.restore()
   letters('駐車場', 22.91, 34.83, north + 0.45, 1.32)
   letters('タクシー専用', 19.72, 37.711, north + 0.086, 1.5)
   letters('乗車場', rank.u, rank.d, -north)

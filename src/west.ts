@@ -130,9 +130,16 @@ export const facade = {
   panel: -11.4 - stationOffset,
   panelWidth: 14.54,
   jr: 16.24 - stationOffset,
-  pillars: [14.34, 18.08, 25.12],
-  middleDepth: -2.73,
+  // Three equal-depth piers. The last two define both sides of the passage
+  // all the way to the stair. Never project the middle pier independently.
+  pillars: [14.16, 18.36, 23.98],
+  frontRow: -1.38,
+  rearRow: -5.45,
+  wall: 26.48,
 }
+export const gateAxes = facade.pillars.slice(1)
+export const gateCenter = (gateAxes[0] + gateAxes[1]) / 2
+export const sideLane = (gateAxes[1] + 0.74 + facade.wall - 0.13) / 2
 export const beds = [
   [-11.7, 16.47, 7.5, 2.45],
   [exits[1][0] - 0.22, exits[1][1] + 2.91, 7.82, 1.905],
@@ -165,9 +172,9 @@ export const median: Point[] = [
   [27.41, 35.51],
   [27.15, 35.53],
   [23.6, 33.02],
-  [21.03, 31.74],
-  [18.25, 31.28],
-  [11.65, 31.09],
+  [21.03, 31.21],
+  [18.25, 30.13],
+  [11.65, 29.95],
 ]
 export function underShelter(x: number, z: number) {
   if (x < 78 || x > 99 || z > -85 || z < -130) return false

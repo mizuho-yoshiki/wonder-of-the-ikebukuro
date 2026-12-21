@@ -1,4 +1,5 @@
 import { visibility } from './commuting.ts'
+import { customerId, friendId } from './appointment'
 import { passengers } from './passengers'
 import { commute, type Person } from './departures'
 import type { Point } from './bounds'
@@ -52,7 +53,9 @@ export async function streets(
       w.season,
       color,
       id,
-      [12, 6, 4, 14, 0, 9, 7, 10, 13, 8, 11, 10, 6, 12, 3, 5, 11, 6, 4, 13, 0, 9, 2, 1][staff.length],
+      [12, 6, 4, 14, 0, 9, 7, 10, 13, 8, 11, 10, 6, 12, 3, 5, 11, 6, 4, 13, 0, 9, 2, 1][
+        staff.length
+      ],
       undefined,
       true,
     )
@@ -74,7 +77,9 @@ export async function streets(
       w.season,
       coat,
       id,
-      [12, 6, 4, 14, 0, 9, 7, 10, 13, 8, 11, 10, 6, 12, 3, 5, 11, 6, 4, 13, 0, 9, 2, 1][staff.length],
+      [12, 6, 4, 14, 0, 9, 7, 10, 13, 8, 11, 10, 6, 12, 3, 5, 11, 6, 4, 13, 0, 9, 2, 1][
+        staff.length
+      ],
       undefined,
       true,
     )
@@ -137,7 +142,14 @@ export async function streets(
     evening = n
   })
   const eye = cam.position
-  const update = (dt: number, x: number, z: number, visible: boolean, sky: Weather, split = false) => {
+  const update = (
+    dt: number,
+    x: number,
+    z: number,
+    visible: boolean,
+    sky: Weather,
+    split = false,
+  ) => {
     if (wardrobe !== w.season) {
       wardrobe = w.season
       next = 0
@@ -190,7 +202,7 @@ export async function streets(
           trip.seat,
         )
     }
-    if (dt > 0) movement.step(dt, [x, z], evening, paused)
+    if (dt > 0) movement.step(dt, [x, z], evening, paused, w.minute)
     for (const [i, a] of agents.entries()) {
       const who = people[i]
       if (leaving.has(who)) continue
@@ -198,7 +210,15 @@ export async function streets(
         d = Math.hypot(px - eye.x, pz - eye.z)
       const id = a.tour.actor,
         limit = w.mobile ? 56 : 84
-      const target = [23, 26, 29].includes(id) ? 1 : footfall(id, w.minute)
+      const visiting =
+        (movement.visit.stage() !== 'done' && id === customerId) ||
+        (movement.visit.together() && id === friendId)
+      if (id === customerId) {
+        who.root.userData.departing =
+          movement.visit.stage() === 'leave' && !trading('cafe', w.minute) ? 'cafe' : undefined
+        who.root.userData.visit = movement.visit.stage()
+      }
+      const target = visiting || [23, 26, 29].includes(id) ? 1 : footfall(id, w.minute)
       const level = levels[i] ?? target
       levels[i] = level + Math.sign(target - level) * Math.min(dt * 0.51, Math.abs(target - level))
       const density = levels[i] * (1 - ramp(d, limit - 14, limit))
@@ -261,5 +281,12 @@ export async function streets(
       .find((o) => o.model.root.name === 'staff/records')
       ?.walk?.(opening ? 0 : 1, opening, t, 0, true)
   }
-  return { update, blocks: road.blocks, meet: movement.meet, restartClosing, replayShop }
+  return {
+    update,
+    blocks: road.blocks,
+    meet: movement.meet,
+    restartClosing,
+    replayShop,
+    appointment: movement.visit.replay,
+  }
 }

@@ -1,10 +1,10 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.8
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.9
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
-[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [写真5の視点](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) ・ [v1.2.8 比較ガイド PDF](docs/guides/v1.2.8.pdf)
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [写真5の視点](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) ・ [v1.2.9 比較ガイド PDF](docs/guides/v1.2.9.pdf)
 
-![池袋駅西口（中央）からロータリーまでの俯瞰](design/views/1.2.8.jpg)
+![池袋駅西口（中央）からロータリーまでの俯瞰](design/views/1.2.9.jpg)
 
 ## 開発資料を探す
 
@@ -17,7 +17,15 @@
 | 店舗モデル | [店舗の設計](design/shops.md) |
 | 開発環境、テスト、本番配信 | [開発と検証](#開発と検証) ・ [Vercel連携](docs/deployment.md) |
 
-GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは PDF の2ページ目で赤と青の目印を比較できます。
+GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [比較ガイド PDF](docs/guides/v1.2.9.pdf) から各地点を直接開けます。
+
+## v1.2.9　階段上の柱と西口を歩く人
+
+- [広場から駅へ](https://wonder-of-the-ikebukuro.vercel.app/?spot=piers&sky=day&people=off) は3本の黄柱と右側の通路を見比べる地点です。スマホは横画面がおすすめです。[階段から見返す](https://wonder-of-the-ikebukuro.vercel.app/?spot=westexit&sky=day&people=off)と、茶色い角柱の間からガラスのエレベーターが見えます。
+- [駅から広場へ](https://wonder-of-the-ikebukuro.vercel.app/?spot=square&sky=day) 点字ブロックをたどり、[駅前信号から](https://wonder-of-the-ikebukuro.vercel.app/?spot=rotaryapproach&sky=day) 駐車場の入出庫路と分離帯を見返せます。[公式写真との照合](design/rotary-check.md)
+- 車道沿いの屋根2か所に描いた駐輪場の表示と地下の区画は仮の表現です。[資料台帳](design/sources.md) と [照合マップ](design/output/survey.html) で、地上の屋根と未確認の接続先を分けました。
+- [晴れの昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=appointment&sky=day) と [雨の夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=appointment&sky=rain) に、橙のリュックの人が友人と会い、カフェに寄って公園北側へ戻ります。右上メニューの「橙のリュックの人」から何度でも見られます。ゲーム内の服装は季節で変わります。
+- 全67地点。PCとスマホ相当のChromiumで、柱と通路の当たり判定、点字の分岐、住人の晴雨両方の行程を確認しました。俯瞰の[9点のずれ](design/output/photo5.md)は平均4.7pxです。前版の3.8pxから増えたのは、正面と階段上の柱の並びを優先したためです。
 
 ## v1.2.8　写真5による再照合
 

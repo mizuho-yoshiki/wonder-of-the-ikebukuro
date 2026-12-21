@@ -11,6 +11,7 @@ import { heroBoot, jacket, satchel, scarf, tailoring, trimDetails } from './trav
 import { identity, lids, skinTone } from './complexion'
 import { portrait, neck } from './portrait'
 import { hand, layers, openCanopy, shoe } from './rainwear'
+import { customerId } from '../appointment'
 const fabricCanvas = canvas(256)
 const rand = rng(47)
 const fibers = fabricCanvas.createImageData(256, 256)
@@ -37,7 +38,11 @@ grad.addColorStop(0.48, '#02040db1')
 grad.addColorStop(1, '#08041200')
 shade.fillStyle = grad
 shade.fillRect(0, 0, 80, 80)
-const shadowMat = new T.MeshBasicMaterial({ map: texture(shade), transparent: true, depthWrite: false })
+const shadowMat = new T.MeshBasicMaterial({
+  map: texture(shade),
+  transparent: true,
+  depthWrite: false,
+})
 // The outer transform belongs to the pedestrian controller. Only the
 // clothing rig is replaced, leaving gait, routes, seats and positions intact.
 export function actor(
@@ -82,7 +87,15 @@ function rig(
   const root = group(parent),
     body = group(root),
     chest = group(body, 0, 0.92, 0)
-  const { height, joint, torso, hips, depth, arm: thickness, bend } = physique(index, likeness, hero)
+  const {
+    height,
+    joint,
+    torso,
+    hips,
+    depth,
+    arm: thickness,
+    bend,
+  } = physique(index, likeness, hero)
   body.scale.y = seated ? 1 : height
   chest.scale.set(torso, 1, depth)
   root.userData.stature = height
@@ -224,6 +237,20 @@ function rig(
           box([chest, '#e6d1a9', -0.086, y, -0.19, 0.098, 0.006, 0.003]).rotation.z = -0.16
       }
     }
+  }
+  // The same canvas backpack identifies the cafe regular across seasons.
+  if (!hero && !staff && index === customerId) {
+    for (const side of [-1, 1]) {
+      const s = 0.137 * side
+      rod(chest, '#66412a', [s, 0.461, 0.128], [s, 0.506, -0.109], 0.019)
+      rod(chest, '#784731', [s, 0.506, -0.109], [s, 0.19, -0.151], 0.018)
+      rod(chest, '#66412a', [s, 0.19, -0.151], [s * 1.53, 0.096, 0.107], 0.015)
+    }
+    round([chest, '#ab551f', 0, 0.24, 0.216, 0.348, 0.429, 0.185])
+    round([chest, '#ed9929', 0, 0.264, 0.252, 0.331, 0.377, 0.14])
+    round([chest, '#de7e1c', 0, 0.152, 0.322, 0.276, 0.155, 0.046])
+    box([chest, '#613d26', 0, 0.194, 0.347, 0.241, 0.012, 0.011])
+    box([chest, '#fff0d5', 0, 0.34, 0.326, 0.073, 0.049, 0.013])
   }
   batch(chest)
   const pack = hero ? group(chest) : null
@@ -451,7 +478,16 @@ function rig(
       box([page, '#fcf2d4', 0, 0, 0, 0.13, 0.176, 0.01])
       box([page, '#524235', 0, 0.056, 0.006, 0.084, 0.012, 0.001])
       for (let j = 0; j < 10; j++)
-        box([page, '#7c7063', 0, 0.039 - 0.009 * j, 0.006, 0.082 + 0.014 * Math.cos(j), 0.003, 0.001])
+        box([
+          page,
+          '#7c7063',
+          0,
+          0.039 - 0.009 * j,
+          0.006,
+          0.082 + 0.014 * Math.cos(j),
+          0.003,
+          0.001,
+        ])
       if (side > 0) {
         box([page, '#e9bb80', 0, 0.053, -0.015, 0.102, 0.013, 0.003])
         box([page, '#e9bb80', 0, 0.034, -0.015, 0.071, 0.006, 0.003])

@@ -2,7 +2,7 @@
 
 [本番で歩く](https://wonder-of-the-ikebukuro.vercel.app/) ・ [各版のガイド](docs/README.md) ・ [実景の制作手順](design/workflow.md) ・ [配信手順](docs/deployment.md)
 
-**現在は v1.2.8。現代の池袋駅西口で、街と人の再現を進めています。** 次は西口広場を歩行者の目線で確かめ、地上と地下のつながりや住人の過ごし方を詰めます。
+**現在は v1.2.9。現代の街と人の一日を作る段階です。** 西口中央の柱、広場から横断歩道までの足元、ロータリー、住人の待ち合わせを見直しました。車道沿いの地下入口は引き続き調査します。
 
 完成形は、昭和後期・現在・約50年後の池袋を行き来する長編ミステリーです。未来で街の一部が消えた理由を追い、過去への介入で結末が変わります。事件を追わずに散歩を続けることもできます。
 
@@ -13,6 +13,7 @@
 | v0.5.0〜v0.6.0 | 西口公園、劇場前、カフェ、立体店舗、噴水と待ち合わせ | [公園の雨の夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&sky=rain) |
 | v1.0.0〜v1.1.1 | 劇場1階、季節の服装、店の開閉、車両と信号、横断する人 | [劇場](https://wonder-of-the-ikebukuro.vercel.app/?spot=atrium&sky=day) ・ [閉店風景](https://wonder-of-the-ikebukuro.vercel.app/?spot=records&demo=close) |
 | v1.2.0〜v1.2.8 | 公園から駅への約170m、西口中央の階段、地下1階の一部、広場とロータリー | [公園から駅へ](https://wonder-of-the-ikebukuro.vercel.app/?spot=towest&sky=day) ・ [駅前の俯瞰](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) |
+| v1.2.9 | 中央出口の柱と通路、駐車場の入出庫路、晴雨で変わる住人の待ち合わせ | [階段上](https://wonder-of-the-ikebukuro.vercel.app/?spot=westexit&sky=day) ・ [比較ガイド PDF](docs/guides/v1.2.9.pdf) |
 
 地上の対象範囲は東西228m・南北210mの矩形です。建物内に入れる範囲は限られます。駅中央の地下と広場側の地下通路はまだつながっていません。季節は東京の暦に合わせ、[自動進行](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&cycle=1)では朝・昼・夕・夜・雨が約3分で一巡します。
 
@@ -30,10 +31,10 @@
 
 ## 次に西口で確かめること
 
-- [ ] **駅から横断歩道まで**　[中央出口](https://wonder-of-the-ikebukuro.vercel.app/?spot=plazafront&sky=day)から歩き、黄色い柱、ガラスの昇降機、点字ブロックの分岐、茶色のタイル帯を同じ視点で照合する。
-- [ ] **車道側から広場へ**　[地下駐車場入口](https://wonder-of-the-ikebukuro.vercel.app/?spot=parking&sky=day)と中央分離帯の先端、タクシー専用帯、横断歩道の並びを逆方向から確認する。
-- [ ] **地上と地下の対応**　車道沿いの屋根2か所は、入口表示と地下の行き先を別々に確認する。仮配置の通路は、公開図面などで接続先が分かってから延ばす。
-- [ ] **一人の過ごし方**　時間帯で行き先が変わる16人から一人を選び、晴天と雨天で移動、待ち合わせ、退店、帰路を追う。次の街区へ広げる前に、同じ経路をPCとスマホで試す。
+- [x] **駅から横断歩道まで**　[広場から見た3本の柱](https://wonder-of-the-ikebukuro.vercel.app/?spot=piers&sky=day&people=off)を同じ面に揃え、中央・右の2本を階段側の列と揃えた。右の壁までの幅は模型上で約1.6m。[昇降機脇](https://wonder-of-the-ikebukuro.vercel.app/?spot=square&sky=day)から茶色の帯、点字の分岐と横断歩道への経路を確認。隠れた部分は推定。
+- [x] **車道側から広場へ**　[駅前信号](https://wonder-of-the-ikebukuro.vercel.app/?spot=rotaryapproach&sky=day)と[駐車場入口](https://wonder-of-the-ikebukuro.vercel.app/?spot=parking&sky=day)から確認。タクシー専用帯と横断歩道を残し、出庫路に張り出していた分離帯の形状と白線・矢印・標識を修正。[照合メモ](design/rotary-check.md)
+- [ ] **地上と地下の対応（調査継続）**　[北側](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-north&sky=day)と[公園側](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-south&sky=day)の屋根を地理データと照合し、地下街の案内図と駐車場の利用案内を確認。入口表示と階段下の接続先は両方とも未確定。屋根ごとに表示が読める地上写真と、下りた先の施設名・出口番号の組が分かってから通路を延ばす。[資料台帳](design/sources.md)
+- [x] **一人の過ごし方**　16人から橙のリュックの人を選び、[晴れの昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=appointment&sky=day)は噴水側、[雨の夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=appointment&sky=rain)はパラソルの下で友人と会うようにした。カフェに寄って公園北側に戻るまでをPCとスマホ相当のChromiumで確認。スマホ実機での確認はこれから。
 
 ## 街区を追加するたびに残す記録
 

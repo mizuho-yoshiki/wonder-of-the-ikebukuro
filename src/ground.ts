@@ -384,8 +384,9 @@ export function ground(w: World, city: any) {
      outgoingLight+=night*gravel*(shine*exp(-.151*pow(abs(laneZ-.6),2.))+.03)*(.75-.48*rain);
    }
    if(stationU> -3.8 && roof>.0){
-      vec2 column=vec2(abs(abs(stationU-(ws< -3.25?19.48:${((facade.pillars[1] + facade.pillars[2]) / 2).toFixed(3)}))-(ws< -3.25?3.21:${((facade.pillars[2] - facade.pillars[1]) / 2).toFixed(3)})),abs(abs(ws+3.07)-2.38));
-      float occlusion=smoothstep(.0,1.35,length(max(column-vec2(.666,.645),vec2(.0))));
+      vec2 column=vec2(min(abs(stationU-${facade.pillars[1]}),abs(stationU-${facade.pillars[2]})),min(abs(ws+${-facade.frontRow}),abs(ws+${-facade.rearRow})));
+      vec2 leftPier=abs(vec2(stationU-${facade.pillars[0]},ws+${-facade.frontRow}));
+      float occlusion=smoothstep(.0,1.35,min(length(max(column-vec2(.69,.67),vec2(.0))),length(max(leftPier-vec2(.69,.67),vec2(.0)))));
       float doorlight=exp(-.46*length(max(vec2(stationU-11.1,ws+3.65),vec2(0.))));
       vec3 hall=paving*shade*gravel*vec3(1.01,.984,.898)*(.66+.16*pow(cos(stationU*.864),4.));
       if(stationU>3.4 && stationU<12.2 && ws> -3.69 && ws<1.08){

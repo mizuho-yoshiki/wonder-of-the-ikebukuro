@@ -45,7 +45,7 @@ function parking(w: World, b: Batch) {
     box(cream, x, 0.79, v, len + 0.024, 0.116, 0.368)
     for (let u = back + 0.23; u < lip; u += 1.737) box(0x8a8a81, u, 0.655, v, 0.014, 0.236, 0.336)
     // Inside stripe and amber wheel kerbs follow the actual descent.
-    strip(0x888687, x, -0.128, d + sign * 3.009, len, 1.19, 0.058)
+    strip(0xb8b6ad, x, -0.136, d + sign * 3.009, len, 1.19, 0.058)
     strip(0xce4e59, x, 0.49, d + sign * 2.988, len, 0.17, 0.04)
     strip(0xde9527, x, 0.065, d + sign * 2.883, len, 0.133, 0.214)
     strip(0xd4d2c3, x, 0.014, d + sign * 2.58, len, 0.022, 0.109)
@@ -60,8 +60,6 @@ function parking(w: World, b: Batch) {
       box(0xffdaa1, u, -0.097, d + sign * 2.688, 0.83, 0.06, 0.072, light)
       box(0x484647, u - 0.534, -0.051, d + sign * 1.46, 0.155, 0.15, 2.94)
     }
-    for (let i = 0; i < 5; i++)
-      strip(0xc9c6b7, lip - i * 0.23 - 0.49, 0.015, d + sign * 1.44, 0.107, 0.019, 1.8)
   }
   // Low-level side lights lead the eye into the tunnel, below the lintel.
   for (let i = 0; i < 8; i++) {
@@ -80,18 +78,18 @@ function parking(w: World, b: Batch) {
   box(0x232933, deck + 0.159, 0.023, d, 0.024, 0.1, 6.12)
   for (const v of [-2.95, 2.95]) {
     box(0x68685f, deck - 0.39, 1.49, d + v, 0.121, 1.65, 0.158, metal)
-    box(0x324365, lip - 1.3, 1.74, d + v, 0.137, 3.498, 0.128, metal)
+    box(0x606464, lip - 1.3, 1.56, d + v, 0.137, 3.12, 0.128, metal)
     box(steel, lip - 1.3, 0.641, d + v, 0.171, 1.28, 0.17, metal)
   }
   // The fascia reads from the incoming (+u) end of the ramp.
   box(0x153773, deck - 0.122, 1.62, d, 0.441, 1.45, 6.22)
   b.sign(board.garage, deck + 0.103, 1.62, d, 6.19, 1.425, pi / 2)
-  box(0x1e3876, lip - 1.28, 3.246, d, 0.21, 0.691, 6.486)
-  b.sign(board.gate, lip - 1.168, 3.25, d, 6.48, 0.679, pi / 2)
-  box(0xecc63e, lip - 1.259, 2.639, d + 1.49, 0.115, 0.386, 2.96)
-  b.sign(board.height, lip - 1.194, 2.64, d + 1.49, 2.952, 0.374, pi / 2)
+  box(0x1e3876, lip - 1.28, 3.012, d, 0.21, 0.485, 6.486)
+  b.sign(board.gate, lip - 1.168, 3.012, d, 6.48, 0.48, pi / 2)
+  box(0xecc63e, lip - 1.259, 2.484, d + 1.49, 0.115, 0.317, 2.61)
+  b.sign(board.height, lip - 1.194, 2.484, d + 1.49, 2.603, 0.309, pi / 2)
   for (const z of [0.31, 2.57])
-    b.rod(ink, [lip - 1.28, 2.742, d + z], [lip - 1.28, 3, d + z], 0.023)
+    b.rod(ink, [lip - 1.28, 2.604, d + z], [lip - 1.28, 3, d + z], 0.023)
   box(0x636660, lip - 0.08, 0.001, d, 0.31, 0.061, 6.05)
   for (let i = -36; i <= 36; i++)
     box(0x303235, lip - 0.08, 0.032, d + i * 0.081, 0.247, 0.012, 0.034)
@@ -327,7 +325,7 @@ function divider(w: World, b: Batch) {
     for (let k = 0; k < n; k++) {
       const a = (k + 0.5) / n
       b.box(
-        k % 2 ? 0xc2bdb1 : 0xaaa89d,
+        Math.max(u, v) <= 18.5 ? 0xddaa48 : k % 2 ? 0xc2bdb1 : 0xaaa89d,
         u + (v - u) * a,
         0.089,
         d + (e - d) * a,
@@ -346,14 +344,14 @@ function divider(w: World, b: Batch) {
   b.box(0xb1aba1, u, 0.246, d, 0.713, 0.193, 0.66, 0, angle)
   b.pot(steel, u, 0.582, d, 0.063, 0.651, 1, metal)
   b.pot(0x7f8582, u, 0.447, d, 0.101, 0.386, 1, metal)
-  b.box(steel, u, 1.624, d, 1.01, 1.593, 0.091, metal, angle)
+  b.box(steel, u, 1.468, d, 0.704, 1.235, 0.091, metal, angle)
   b.sign(
     board.parking,
     u + 0.052 * Math.sin(angle),
-    1.624,
+    1.468,
     d + 0.052 * Math.cos(angle),
-    0.974,
-    1.548,
+    0.675,
+    1.196,
     angle,
   )
   for (const y of [1.118, 1.9])
@@ -362,12 +360,36 @@ function divider(w: World, b: Batch) {
       u - 0.085 * Math.sin(angle),
       y,
       d - 0.085 * Math.cos(angle),
-      0.886,
+      0.671,
       0.088,
       0.102,
       metal,
       angle,
     )
+  // The parking arrow is a low sign. Above it, two direction signs
+  // share a separate mast on the island at the station signal.
+  const mast = (right: number, front: number, y: number): V => [
+    26.89 + right * Math.cos(angle) + front * Math.sin(angle),
+    y,
+    33.86 - right * Math.sin(angle) + front * Math.cos(angle),
+  ]
+  b.pot(dark, ...mast(0, 0, 1.93), 0.078, 3.62, 1, metal)
+  b.box(dark, ...mast(0, 0, 3.16), 1.24, 0.056, 0.054, 0, angle)
+  b.box(steel, ...mast(-0.48, 0.069, 3.16), 0.858, 0.41, 0.082, metal, angle)
+  b.sign(board.left, ...mast(-0.48, 0.114, 3.16), 0.835, 0.394, angle)
+  const disk = new T.CircleGeometry(1, 24)
+  for (const [tint, z, r] of [
+    [0xd7dbd9, 0.074, 0.324],
+    [0xc52824, 0.104, 0.288],
+  ]) {
+    b.add(disk, tint, mast(0.495, z, 3.16), [r, r, 1], 0, [0, angle, 0])
+  }
+  b.add(disk, steel, mast(0.495, 0.072, 3.16), [0.324, 0.324, 1], metal, [0, angle + pi, 0])
+  disk.dispose()
+  b.box(cream, ...mast(0.495, 0.124, 3.16), 0.458, 0.078, 0.015, 0, angle)
+  b.pot(cream, 27.987, 1.455, 33.605, 0.043, 2.62)
+  b.box(0xeaa824, 27.987, 1.657, 33.605, 0.321, 0.837, 0.169, 0, angle)
+  b.box(steel, 27.987, 2.776, 33.605, 0.449, 0.039, 0.337, 0, angle, 0.44)
   // Service cabinet visible behind the P sign in the station approach view.
   const cabinetAngle = pi / 2 - 0.445
   b.box(0x7c7167, 22.35, 0.233, 31.367, 1.292, 0.144, 0.654, 0, cabinetAngle)
@@ -375,13 +397,17 @@ function divider(w: World, b: Batch) {
   b.box(steel, 22.35, 1.963, 31.367, 1.189, 0.088, 0.59, metal, cabinetAngle)
   for (let j = 0; j < 7; j++)
     b.box(0x95989a, 22.603, 1.33 + 0.055 * j, 31.49, 0.716, 0.019, 0.023, metal, cabinetAngle)
-  // Small guide at the ramp end and breakaway reflectors.
-  b.box(0x555d61, 13.19, 0.815, 30.41, 1.336, 1.303, 0.148, metal, 0.679)
-  b.sign(board.parkingInfo, 13.243, 0.815, 30.474, 1.291, 1.266, 0.679)
+  // A low blue guide along the yellow kerb faces the parking approach.
+  for (const u of [12.56, 13.84]) b.pot(steel, u, 0.571, 29.78, 0.038, 0.818, 1, metal)
+  b.box(0x555d61, 13.2, 0.928, 29.78, 1.824, 0.841, 0.093, metal, 0.05)
+  b.sign(board.parkingInfo, 13.203, 0.928, 29.834, 1.809, 0.826, 0.05)
+  // White reverse face and blue rim of the freestanding board.
+  b.box(0x235390, 17.952, 0.787, 29.85, 0.089, 1.23, 0.496, 0, -0.23)
+  b.box(steel, 17.9, 0.787, 29.84, 0.028, 1.15, 0.421, metal, -0.23)
+  b.pot(cream, 17.86, 0.808, 29.832, 0.033, 1.32)
   for (const [x, z] of [
     [24.41, 32.49],
     [21.39, 30.781],
-    [16.04, 30.343],
   ]) {
     b.pot(steel, x, 0.505, z, 0.073, 0.721, 1, metal)
     for (const y of [0.648, 0.791]) b.pot(0xf5ce58, x, y, z, 0.079, 0.079)

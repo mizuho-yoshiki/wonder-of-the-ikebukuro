@@ -7,8 +7,8 @@ const template = readFileSync(new URL('survey.html', dir), 'utf8')
 const { version } = JSON.parse(readFileSync(new URL('../package.json', dir)))
 // Frozen, HUD-free, 3:2 game captures. Never embed reference photography.
 const frames =
-  version === '1.2.8'
-    ? ['1.2.7', '1.2.8'].map(
+  version === '1.2.9'
+    ? ['1.2.7', version].map(
         (v) =>
           'data:image/jpeg;base64,' +
           readFileSync(new URL('views/' + v + '.jpg', dir)).toString('base64'),

@@ -29,6 +29,9 @@ import {
   exits,
   rank,
   gateYaw,
+  facade,
+  sideLane,
+  gateAxes,
   bays,
   underShelter,
 } from '../src/west.ts'
@@ -39,6 +42,18 @@ import { spots, references, start, spotKey } from '../src/shots.ts'
 
 const station = city.buildings.find((b) => b.id.startsWith('bldg_fb241b42'))
 const dist = ([x, z], [a, b]) => Math.hypot(x - a, z - b)
+test('正面3本は同じ面、中央と右は階段上まで同じ軸に並び、右の通路幅が残る', () => {
+  const front = facade.pillars.map((u) => stationAt(u, facade.frontRow))
+  assert.equal(front.length, 3)
+  assert.deepEqual(gateAxes, facade.pillars.slice(1))
+  const axis = front[2].map((v, j) => v - front[0][j])
+  for (const [i, u] of gateAxes.entries()) {
+    const along = stationAt(u, facade.rearRow).map((v, j) => v - front[i + 1][j])
+    assert.ok(Math.abs(along[0] * axis[0] + along[1] * axis[1]) < 1e-8)
+  }
+  assert.ok(sideLane - gateAxes[1] - 0.74 >= 0.8)
+  assert.ok(facade.wall - 0.13 - sideLane >= 0.8)
+})
 test('駅舎の両端はPLATEAUの外周に合い、中央の開口から地下まで歩行できる', () => {
   const src = structuredClone(station.p)
   for (const [u, corner] of [
@@ -72,7 +87,7 @@ test('公園から駅までの歩行案内と全ての駅前の散策地点が�
   }
   assert.ok(len > 145 && len < 156)
   assert.ok(inPorch(...stationWalk.at(-1)))
-  assert.equal(spots.length, 64)
+  assert.equal(spots.length, 67)
   assert.equal(references.length, 10)
   for (const [id, ref] of Object.entries({
     station: '042',
@@ -101,6 +116,9 @@ test('公園から駅までの歩行案内と全ての駅前の散策地点が�
     panorama: '',
     'cycle-north': '',
     'cycle-south': '',
+    piers: '',
+    rotaryapproach: '',
+    appointment: '',
     porch: '',
     avenue: '',
     towest: '',
