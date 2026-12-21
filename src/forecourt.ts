@@ -16,6 +16,7 @@ import {
 import {
   brick,
   brushed,
+  enamel,
   inside,
   paving,
   panelSign,
@@ -88,53 +89,90 @@ function stairhouses(b: Batch, g: Batch) {
     // parallel rails follow the slope down to the public landing.
     for (const side of [-1, 1]) {
       const d = z + side * 1.54
-      box(0xdbd5bc, x, -1.715, d, 8.04, 5.06, 0.196, tile)
+      box(0xdbd5bc, x, -1.715, d, 8.04, 5.06, 0.196, f.cycle ? tile : enamel)
       box(0xbab59c, x, 0.79, d, 8.084, 0.116, 0.259, brushed)
       box(0xdadad0, x, 0.863, d, 8.13, 0.057, 0.29)
       box(0xc5c1ad, x, -0.076, d + side * 0.099, 8.09, 0.303, 0.038)
       for (const dy of [0.66, 0.934]) {
         const q = z + side * 1.253
         b.rod(steel, [lip - 0.17 * s, dy, q], [lip + 0.023 * s, dy, q], 0.033, brushed)
-        b.rod(steel, [lip, dy, q], [lip + 7.12 * s, dy + lower, q], 0.035, brushed)
+        b.rod(steel, [lip, dy, q], [lip + run * s, dy + lower, q], 0.035, brushed)
         b.rod(
           steel,
-          [lip + 7.12 * s, dy + lower, q],
+          [lip + run * s, dy + lower, q],
           [lip + 7.59 * s, dy + lower, q],
           0.036,
           brushed,
         )
         for (let j = 0; j <= 6; j++) {
-          const a = lip + j * 1.15 * s,
-            y = dy - 0.69 * j
+          const t = j / 6,
+            a = lip + t * run * s,
+            y = dy + t * lower
           b.rod(charcoal, [a, y, q], [a, y - 0.122, d], 0.019)
         }
       }
       box(cap, x, 2.868, d, 8.183, 0.14, 0.119, metal)
-      box(0xfff4d9, x, 2.779, d - side * 0.212, 7.679, 0.043, 0.111, light)
+      // Linear fixtures sit in trays on the underside, clear of the beams.
+      const lamps = d - side * 0.212
+      for (const offset of [-2.52, 0, 2.52]) {
+        box(0x8c8c81, x + offset, 2.859, lamps, 2.36, 0.105, 0.179)
+        box(0xfff4d9, x + offset, 2.79, lamps, 2.28, 0.043, 0.111, light)
+      }
       const count = 2
       for (let j = 0; j <= count; j++) {
         const u = x - 3.893 + (7.786 * j) / count
         box(cap, u, 1.836, d, 0.092, 2.07, 0.107, brushed)
         box(steel, u, 1.279, d + side * 0.062, 0.043, 0.706, 0.033)
+        box(0x9a998c, u, 0.952, d, 0.155, 0.124, 0.176, metal)
+        box(cap, u, 2.787, d, 0.188, 0.062, 0.158)
       }
       box(0xf5edd6, x, 3.016, z + side * 1.78, 8.49, 0.185, 0.143)
       box(0xbcb59c, x, 2.935, z + side * 1.773, 8.46, 0.068, 0.158)
+      box(0xf5edd6, x + side * 4.196, 3.002, z, 0.089, 0.21, 3.565)
+      box(0x716e63, x + side * 4.189, 2.895, z, 0.105, 0.045, 3.579)
     }
     box(0xbcbfbb, x, 2.989, z, 8.369, 0.161, 3.574)
     box(0xd5c9ac, x, 3.114, z, 8.48, 0.093, 3.658, metal)
-    for (let j = -12; j <= 12; j++) box(0x777770, x + j * 0.326, 2.9, z, 0.016, 0.021, 3.469)
-    for (const side of [-1, 1]) {
-      if (side === s) continue
-      const y = 2.637
-      const edge = x + 3.91 * side
-      box(0x463931, edge, y, z, 0.103, 0.574, 2.49, metal)
-      b.sign(placard(f.cycle ? 1 : 0), edge + side * 0.063, y, z, 2.441, 0.54, turn * side)
-      box(steel, edge, 2.318, z, 0.137, 0.052, 2.58, metal)
+    if (f.cycle) {
+      for (let j = -12; j <= 12; j++) box(0x777770, x + j * 0.326, 2.9, z, 0.016, 0.021, 3.469)
+    } else {
+      for (let j = -2; j <= 2; j++) {
+        box(0x777770, x + j * 1.38, 2.9, z, 0.015, 0.021, 3.469)
+        box(0xb2a989, x + j * 1.38, 3.167, z, 0.036, 0.024, 3.65)
+      }
+      box(0x777770, x, 2.9, z, 8.369, 0.017, 0.019)
+    }
+    // The open end is opposite the direction of descent. A narrower sign
+    // hangs between posts on the three roofs nearest the station facade.
+    const edge = x - 3.91 * s
+    const span = f.cycle ? 2.49 : 1.78
+    const height = f.cycle ? 0.574 : 0.414
+    const y = 2.35 + height / 2
+    box(0x665c50, edge, y, z, 0.103, height, span, metal)
+    b.sign(
+      placard(f.cycle ? 1 : 0),
+      edge - s * 0.063,
+      y,
+      z,
+      span - 0.049,
+      height - 0.034,
+      -turn * s,
+    )
+    box(steel, edge, 2.337, z, 0.137, 0.035, span + 0.043, metal)
+    if (!f.cycle) {
+      box(0xb8b5aa, edge + s * 0.054, y, z, 0.018, height - 0.041, span - 0.047)
+      for (const side of [-1, 1]) {
+        const at = z + side * 0.612
+        box(steel, edge, 2.841, at, 0.035, 0.179, 0.035, metal)
+        box(charcoal, edge + s * 0.069, y, at, 0.029, height + 0.02, 0.033)
+        box(steel, edge, 2.767, at, 0.155, 0.037, 0.071, metal)
+      }
     }
     const end = x + 3.93 * s
-    box(0xb0ada4, end, 0.345, z, 0.141, 0.86, 3.051, tile)
+    box(0xb0ada4, end, 0.345, z, 0.141, 0.86, 3.051, f.cycle ? tile : enamel)
     box(steel, end, 0.798, z, 0.203, 0.067, 3.11, metal)
     g.box(0x95b2ae, end, 1.56, z, 0.037, 1.5, 2.922)
+    box(cap, end, 2.31, z, 0.093, 0.074, 3.092, metal)
     for (const dz of [-0.73, 0.73]) box(cap, end, 1.55, z + dz, 0.068, 1.51, 0.062, metal)
     box(0x464341, end, -0.458, z, 0.205, 0.823, 3.196)
     b.sign(placard(f.cycle ? 1 : 0), end - s * 0.114, -0.46, z, 2.822, 0.664, -turn * s)

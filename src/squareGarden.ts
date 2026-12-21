@@ -1,8 +1,8 @@
 import * as T from 'three'
 import type { Point } from './bounds.ts'
 import type { World } from './world'
-import { Batch, light, metal } from './shops/mesh.ts'
-import { brick, foliage, petals, plaque } from './squareArt.ts'
+import { Batch, light, metal, wood } from './shops/mesh.ts'
+import { brick, foliage, petals, plaque, sandstone } from './squareArt.ts'
 import { islandBed, beds, lanterns, stationAt, stationOffset, gateYaw } from './west.ts'
 
 const leaves = [0x435831, 0x667738, 0x444b21, 0x687940, 0x61722a, 0x386135]
@@ -262,7 +262,7 @@ export function garden(w: World, b: Batch) {
     const owls = d > 14,
       h = owls ? 0.426 : 0.415
     w.box(...stationAt(x, d), len, width, gateYaw)
-    box(owls ? 0x9c5f46 : 0xb4a48e, x, h / 2, d, len, h, width, brick)
+    box(owls ? 0x9c5f46 : 0xbeb2a3, x, h / 2, d, len, h, width, owls ? brick : sandstone)
     box(0x483b31, x, 0.048, d, len + 0.035, 0.117, width + 0.035)
     box(0x392f24, x, h, d, len - 0.16, 0.072, width - 0.125)
     for (const s of [-1, 1]) {
@@ -272,7 +272,6 @@ export function garden(w: World, b: Batch) {
     if (owls) family(b, x, d)
     else {
       const z = d + width / 2
-      for (let j = 0; j < 5; j++) box(0x887969, x, 0.083 * j + 0.054, z + 0.012, len, 0.016, 0.025)
       for (const sign of [-1, 1]) {
         const a = x + sign * 1.63
         for (let j = 0; j < 13; j++) {
@@ -296,20 +295,43 @@ export function garden(w: World, b: Batch) {
         }
       }
       if (x < 0) {
+        // A slatted seat on four steel brackets within the original footprint.
         for (let j = 0; j < 4; j++)
-          box(0x694333, x, 0.471, z + 0.039 + j * 0.091, 4.534, 0.104, 0.082)
+          box(
+            j % 2 ? 0x865a41 : 0x794833,
+            x,
+            0.485,
+            z + 0.04 + j * 0.082,
+            4.534,
+            0.081,
+            0.076,
+            wood,
+          )
+        for (const offset of [-2.09, -0.71, 0.71, 2.09]) {
+          const u = x + offset
+          box(coal, u, 0.42, z + 0.151, 0.077, 0.05, 0.31, metal)
+          box(coal, u, 0.27, z + 0.015, 0.102, 0.255, 0.043, metal)
+          box(coal, u, 0.289, z + 0.147, 0.046, 0.044, 0.338, metal, 0, -0.76)
+          if (!b.mobile)
+            for (let j = 0; j < 4; j++)
+              box(0xa89880, u, 0.525, z + 0.04 + j * 0.082, 0.015, 0.006, 0.015, metal)
+        }
         w.box(...stationAt(x, z + 0.128), 4.56, 0.394, gateYaw)
       }
     }
     const count = Math.ceil(len * 4)
     for (let j = 0; j < count; j++) {
       const a = x + ((j - (count - 1) / 2) * (len - 0.49)) / (count - 1)
-      const high = owls ? Math.abs(a - x) > 2.16 : true
+      // Leave the brickwork at the lantern feet exposed on the rotary side.
+      const nearLamp =
+        !owls && lanterns.some(([u, v]) => Math.abs(a - u) < 0.78 && Math.abs(d - v) < 0.5)
+      const high = owls ? Math.abs(a - x) > 2.16 : !nearLamp
       if (high) {
         const y = h + 0.128 + 0.169 * (0.5 + 0.5 * Math.sin(j * 1.89))
         for (let k = 0; k < 4; k++) shrub(b, a, y, d - 0.31 + k * 0.209, j, k)
       }
       for (const s of [-1, 1]) {
+        if (nearLamp && s > 0) continue
         const z = d + s * (width / 2 - 0.31)
         border(b, a, h, z, j, s + 1)
       }
@@ -317,8 +339,21 @@ export function garden(w: World, b: Batch) {
   }
   for (const [u, d] of lanterns) {
     w.box(...stationAt(u, d), 0.72, 0.72, gateYaw)
-    box(0x955944, u, 0.284, d, 0.709, 0.575, 0.709, brick)
-    box(0xb09c8b, u, 0.572, d, 0.746, 0.043, 0.746)
-    b.pot(0x594943, u, 0.779, d, 0.298, 0.381, 0.52, metal)
+    const raised = beds.some(
+      ([x, z, len, width]) => Math.abs(u - x) < len / 2 && Math.abs(d - z) < width / 2,
+    )
+    const base = raised ? 0.273 : 0
+    box(0xa76851, u, base + 0.284, d, 0.709, 0.575, 0.709, brick)
+    box(0xb09c8b, u, base + 0.572, d, 0.746, 0.043, 0.746)
+    b.pot(0x594943, u, base + 0.779, d, 0.298, 0.381, 0.52, metal)
+    if (raised) {
+      box(0x675d51, u, 0.655, d + 0.355, 0.457, 0.209, 0.024)
+      box(0xd8cfc1, u, 0.655, d + 0.371, 0.429, 0.188, 0.012)
+      if (!b.mobile)
+        for (const side of [-1, 1]) {
+          box(0x756656, u + side * 0.19, 0.655, d + 0.377, 0.013, 0.013, 0.007)
+          box(0x9a8f7d, u, 0.655 + side * 0.022, d + 0.377, 0.208 + side * 0.061, 0.013, 0.007)
+        }
+    }
   }
 }

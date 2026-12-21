@@ -6,7 +6,7 @@
 
 [制作手順](../design/workflow.md) に調査、役割、確認基準をまとめています。[資料台帳](../design/sources.md) は使用箇所と保留事項、[地理データ](../design/data.md) は対象範囲と座標、[店舗設計](../design/shops.md) は建物の作り方を確認する資料です。
 
-- [街路の点検表](../design/output/walks.md) では10経路・61区間を両方向から、昼・雨の夜で確認できます。[西口公園の配置図](../design/output/park.svg) の矢印は新しい2視点です。
+- [街路の点検表](../design/output/walks.md) では14経路・99区間を両方向から、昼・雨の夜で確認できます。[西口公園の配置図](../design/output/park.svg) の矢印は新しい2視点です。
 - [実景照合マップ](../design/output/survey.html) をダウンロードしてブラウザで開くと、各地点の評価や根拠を確認できます。「写真5の目印9点」では版を切り替えられます。
 - [比較表](../design/output/photo5.md) は配置変更とカメラ変更の効果を分けて示しています。調整時の参考写真は同梱していません。
 - [西池袋の写真索引](photo-index.csv) は豊島区の公開ページへのリンク集です。収集時の確認状況を残しています。出典と採用範囲については [ゲームのクレジット](../public/credits.html) を確認してください。
@@ -21,8 +21,9 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
-| [v1.2.17](guides/v1.2.17.pdf) | 豊島区の写真019・020との比較、修正前後、追加資料の希望箇所 | [冬の南口](../design/views/1.2.17.jpg) ・ [一周の配置図](../design/output/park-loop.svg) |
+| [v1.2.19](guides/v1.2.19.pdf) | 東武アネックスの昼と雨夜、駅前と南の通りの新旧比較、スマホの縦画面 | [ガラスの角](../design/views/1.2.19.jpg) ・ [独立レビュー](../design/reviews/v1.2.19.md) |
 | [v1.2.18](guides/v1.2.18.pdf) | 公園から西口中央へ、駅からの逆方向、平和の像と公園の建物裏 | [通りから見たリング](../design/views/1.2.18.jpg) ・ [2経路の図](../design/output/approach.svg) |
+| [v1.2.17](guides/v1.2.17.pdf) | 豊島区の写真019・020との比較、修正前後、追加資料の希望箇所 | [冬の南口](../design/views/1.2.17.jpg) ・ [一周の配置図](../design/output/park-loop.svg) |
 | [v1.2.16](guides/v1.2.16.pdf) | 西口公園の2方向の修正前後、配置図、散策中のリンク共有 | [鎖越しの広場](../design/views/1.2.16.jpg) ・ [街路の点検表](../design/output/walks.md) |
 | [v1.2.15](guides/v1.2.15.pdf) | タクシーの乗車順、リング前と三角花壇の修正前後、南側の通り5軒 | [タクシー乗り場](../design/views/1.2.15.jpg) ・ [検証](../design/shops.md) |
 | [v1.2.14](guides/v1.2.14.pdf) | バスの乗降、信号待ち、自販機の角の修正前後と北の細道5軒 | [停留所](../design/views/1.2.14.jpg) ・ [検証](../design/shops.md) |

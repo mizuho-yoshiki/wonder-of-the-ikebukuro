@@ -50,6 +50,11 @@ const groups = [
       'glasssteps',
     ],
   ],
+  ['駅前広場の屋根と花壇', ['plazaseat', 'plazalamp', 'roofback']],
+  [
+    '東武アネックスと南側の通り',
+    ['annex', 'annexcorner', 'annexdoor', 'southfork', 'cyclereturn', 'southwall', 'southback'],
+  ],
   ['公園の南側と舞台裏', ['peace', 'parkdoors', 'backstage']],
   [
     '西口公園を一周',

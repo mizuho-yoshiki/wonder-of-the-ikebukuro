@@ -11,7 +11,7 @@ import * as T from 'three'
 import { Batch, metal, light, tile } from './shops/mesh'
 import type { World } from './world'
 import { stationAt, gateYaw, winterLights, tobuCenter, hallBack } from './west'
-import { lettering, signArea } from './westSigns'
+import { lettering, plazaSigns, signArea } from './westSigns'
 import { elevation } from './pavement'
 
 const coal = 0x25272d,
@@ -387,16 +387,31 @@ export function station(w: World) {
     signs.sign(poster(u > 5 ? 0 : 1), u + 0.419, 3.227, d - 0.003, 0.621, 1.054, Math.PI)
     b(iron, u + 0.4, 2.68, d, 0.721, 0.039, 0.057, metal)
   }
-  for (const [u, d, idx] of [
-    [13.56, 16.77, 3],
-    [1.31, 15.84, 6],
-    [-12.68, 11.18, 7],
-  ]) {
+  for (const [u, d, front, back] of plazaSigns) {
     post(u, d, 0.114)
     plaza.pot(iron, u, 1.563, d, 0.071, 3.146, 1, metal)
+    plaza.pot(iron, u, 0.13, d, 0.114, 0.26, 0.85, metal)
+    plaza.pot(silver, u, 0.27, d, 0.093, 0.026, 1, metal)
+    plaza.pot(silver, u, 2.543, d, 0.113, 0.054, 1, metal)
+    b(iron, u, 2.508, d, 0.305, 0.117, 0.132)
     b(iron, u, 2.931, d, 3.05, 0.746, 0.134)
-    plaza.sign(signArea(idx), u, 2.931, d + 0.077, 2.88, 0.558)
-    plaza.sign(signArea(idx), u, 2.931, d - 0.077, 2.88, 0.558, Math.PI)
+    for (const side of [-1, 1]) {
+      b(silver, u, 2.931 + side * 0.342, d, 3.064, 0.039, 0.163, metal)
+      b(silver, u + side * 1.487, 2.931, d, 0.04, 0.646, 0.157, metal)
+      const face = d + side * 0.077
+      plaza.sign(
+        signArea(side > 0 ? front : back),
+        u,
+        2.931,
+        face,
+        2.88,
+        0.558,
+        side > 0 ? 0 : Math.PI,
+      )
+      if (!w.mobile)
+        for (const x of [-1.486, 1.486])
+          for (const y of [-0.281, 0.281]) b(coal, u + x, 2.931 + y, face, 0.022, 0.022, 0.018)
+    }
   }
   set(signs, 'lettering', art)
   set(plaza, 'square')

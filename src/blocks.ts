@@ -1,3 +1,5 @@
+import { annex, annexId } from './shops/annex.ts'
+import { southTiers, southUpper, southReturn } from './shops/southReturns.ts'
 import { arcadeStairs } from './arcadeStairs.ts'
 import { westCanopy, westCorner } from './westCorner.ts'
 import { eyewear, glassesCorner } from './shops/eyewear.ts'
@@ -522,18 +524,20 @@ function building(
   if (id === 'a267374d') return westCanopy(world, p, h)
   if (h < 3.6 && near && p.every(([, z]) => z < -30)) return shelter(world, out, p, h)
   const games = id === nishiike
+  if (id === annexId) return annex(world, out, p, h)
   world.polygon(games ? shopFootprint(p) : p)
-  out.cap(p, h, 0x77797e)
   const seed = parseInt(id, 16) || 1
   if (games) firstNishiike(world)
   if (id === glassesCorner) stats.models++
   const rng = random(seed)
-  const brick = id === '451041c9',
-    silver = id === '02711809'
-  const style = brick ? 1 : silver || games || id === glassesCorner ? 7 : seed % 8
+  const brick = id === '451041c9'
+  const style = brick ? 1 : games || id === glassesCorner ? 7 : seed % 8
   const cornice = trim[style]
   const floors = Math.max(1, Math.round(h / 3.45))
   const base = near && h > 6 ? 3.82 : 0
+  const tiers = base ? southTiers(id, p, h) : undefined
+  if (tiers) southUpper(id, tiers, base, out, (a, b) => edge(out, a, b))
+  else out.cap(p, h, 0x77797e)
   const floorHeight = (h - base) / Math.max(1, floors - 1)
   const upper = floors - (base ? 1 : 0)
   // Only one public address per building. Reserve *all* returns of a modelled
@@ -588,19 +592,6 @@ function building(
       ((Math.hypot(x, z) < 103 && (facing || (x > 46 && z > -25 && z < 9))) ||
         (z < -90 && facing && x > -44 && z > -151))
     const curve = brick && z < 40
-    const cylinder = silver && z < 38.95 && x < 2
-    if (cylinder) {
-      // The aluminium-clad service tower at the left of the stage.
-      const c = 0xaeb6bd
-      const view = (a[0] + b[0] + 1) / 8
-      const shade = Math.min(1, 0.54 + 0.46 * Math.exp(-5 * (view + 0.25) ** 2))
-      const tint = new T.Color(c).multiplyScalar(shade).getHex()
-      out.wall(a, b, -0.28, h, stone, tint, 0.55)
-      for (let f = 1; f <= floors; f++)
-        block(0, (f * h) / floors - 0.045, len, 0.05, 0, 0.024, 0x737878)
-      block(0, h - 0.36, len, 0.16, 0, 0.065, 0x8c999f, lamp)
-      continue
-    }
     const localStyle = curve && x < -15.7 ? 0 : style
     const windowArea = front(localStyle)
     let showSign = false
@@ -643,6 +634,7 @@ function building(
                 ? (['wall', 'plant', 'wall', 'bins'][n % 4] as 'wall' | 'plant' | 'bins')
                 : undefined))
           const street = facesRoad(l, r)
+          const detailed = tiers && southReturn(id, i, j, edge(out, l, r))
           if (street && service) {
             stats.utility++
             out.wall(
@@ -654,7 +646,7 @@ function building(
               [0x96938a, 0x95867a, 0x827e7a, 0xaaa9a6][n % 4],
               0.84,
             )
-            if (focal) {
+            if (focal && !detailed) {
               block(u, 0.012, w, 0.183, 0, 0.047, 0x534f4e)
               block(u, 0.18, 0.093, 3.61, 0.01, 0.09, 0x69675e)
               block(u, 3.32, w, 0.113, 0, 0.165, 0x716f68)
@@ -666,7 +658,7 @@ function building(
           }
           if (!street) {
             stats.utility++
-            if (corner) continue // Recessed entrance on the bus-street return.
+            if (corner || detailed) continue // Recessed entrance on the bus-street return.
             out.wall(l, r, -0.08, base + 0.01, stone, cornice, 0.74)
             if (focal && w > 2.8) {
               // Service doors, rainwater leaders, recessed louvres.
@@ -726,7 +718,7 @@ function building(
         }
       } else out.wall(a, b, -0.08, base, stone, cornice, 0.45)
     }
-    if (corner) continue
+    if (corner || tiers) continue
     if (len < 1.35 && !curve) {
       out.wall(a, b, base || -0.08, h, stone, cornice, 0.68)
       if (focal && len > 0.6) block(0.12, 1, 0.09, h - 1, 0.02, 0.09, 0x67686b)
@@ -767,7 +759,7 @@ function building(
         block(u - 0.07, base, 0.14, h - base, 0, 0.14, style === 1 ? 0x935139 : rib)
       }
     }
-    if (games || i !== primary || !showSign || curve || silver || len < 4.8 || upper < 2) continue
+    if (games || i !== primary || !showSign || curve || len < 4.8 || upper < 2) continue
     if (rng() < 0.76) {
       const w = Math.min(9, len * 0.73)
       const y = h - 3.8

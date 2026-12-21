@@ -1,10 +1,10 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.18
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.19
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
-[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [公園から駅へ](https://wonder-of-the-ikebukuro.vercel.app/?spot=metroroute&sky=day) ・ [v1.2.18 散策ガイド PDF](docs/guides/v1.2.18.pdf)
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [東武アネックス](https://wonder-of-the-ikebukuro.vercel.app/?spot=annexcorner&sky=day) ・ [v1.2.19 散策ガイド PDF](docs/guides/v1.2.19.pdf)
 
-![メトロポリタン通りの店先から公園へ。点字の分岐と通行標識、植え込みの先に見えるグローバルリング](design/views/1.2.18.jpg)
+![公園南側の通りから見上げる東武アネックス。ガラスの折れ目と二面の案内板](design/views/1.2.19.jpg)
 
 ## 開発資料を探す
 
@@ -17,7 +17,15 @@
 | 店舗モデル | [店舗の設計](design/shops.md) |
 | 開発環境、テスト、本番配信 | [開発と検証](#開発と検証) ・ [Vercel連携](docs/deployment.md) |
 
-GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.18.pdf) から各地点を直接開けます。
+GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.19.pdf) から各地点を直接開けます。
+
+## v1.2.19　駅前広場と、公園の南に立つ東武アネックス
+
+[公園から見上げる](https://wonder-of-the-ikebukuro.vercel.app/?spot=annex&sky=day) ・ [雨夜の角](https://wonder-of-the-ikebukuro.vercel.app/?spot=annexcorner&sky=rain) ・ [駅前のひさし](https://wonder-of-the-ikebukuro.vercel.app/?spot=roofback&sky=day) ・ [南の路地](https://wonder-of-the-ikebukuro.vercel.app/?spot=southwall&sky=day)
+
+- 東武アネックスは街路側の6段と銀色の円塔を再現。看板のある角から丸いひさしの下へ回り込めます。内部の探索は対象外です。
+- 駅前は花壇やベンチ、階段の屋根と案内板の裏を更新。南の3棟は高さと壁の戻りを修正し、路地の5店は軒と足元を作り込みました。路地の店舗は創作です。
+- 10地点を追加して散策地点は131か所。実景写真との比較は従来の12地点です。[実景資料](design/sources.md) ・ [街路の点検表](design/output/walks.md) ・ [Codex と Claude Code の独立レビューと修正内容](design/reviews/v1.2.19.md)
 
 ## v1.2.18　公園から池袋駅西口へ
 

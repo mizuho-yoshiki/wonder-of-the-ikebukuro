@@ -30,6 +30,19 @@ import { curve, wayfinder } from '../src/parkCorner.ts'
 import { comparison, average } from './photo5.mjs'
 const city = JSON.parse(readFileSync(new URL('../public/city.json', import.meta.url)))
 export const sources = {
+  annex: ['オフィスナビ｜東武アネックスの外観', 'https://www.office-navi.jp/building/02020755/'],
+  annexRoad: [
+    'ホテルメトロポリタン｜JR南改札から⑥〜⑧',
+    'https://ikebukuro.metropolitan.jp/feature/access_from_station.html',
+  ],
+  annexPast: [
+    '豊島区｜西池袋045・エソラ池袋',
+    'https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090045',
+  ],
+  esola: [
+    'Esola 池袋｜1階フロアガイド',
+    'https://www.metropro-sc.jp/esola-ikebukuro/shop/floor.jsp?fid=1f',
+  ],
   hotel: [
     'ホテルメトロポリタン｜駅からのご案内・丸ノ内線からの⑤〜⑧',
     'https://ikebukuro.metropolitan.jp/feature/access_from_station.html',
@@ -606,6 +619,69 @@ add(
   '裏側の材質・掲示の内容は仮。',
   undefined,
   'line',
+)
+add(
+  'tobu-annex',
+  '東武アネックスの角',
+  'A',
+  'annex',
+  parcel('02711809'),
+  'plate annex annexRoad annexPast',
+  '公園側の角の六段と北面の円塔。北面から東面へ回る二面の案内、緑金のガラス、曲面の庇。',
+  '旧写真の紫看板と黒い館名には年代差。屋上設備、1階の柱・奥行きは推定。',
+  '02711809',
+)
+add(
+  'annex-walk',
+  '南の横断口とアネックスの軒下',
+  'B',
+  'annexdoor',
+  [
+    [23.15, 36.91],
+    [21.48, 37.4],
+    [17.84, 37.5],
+    [14, 37.7],
+    [10, 36.7],
+    [7.15, 36.04],
+  ].map(toLocal),
+  'plate annex annexRoad',
+  '横断口から角柱とテナント案内の間へ。東側に鎖の柵と赤い郵便ポスト。',
+  '点字の経路、鎖の本数とポストの位置は推定。',
+  undefined,
+  'line',
+)
+add(
+  'south-return',
+  '南東街区の低い角と隣棟',
+  'B',
+  'cyclereturn',
+  parcel('33ee260d'),
+  'plate annexPast esola',
+  '東側の大きな棟の手前に低い角。南西の張り出しと上端を二段に分けた。',
+  '用途・扉・配管・軒下は写真不足のため創作。',
+  '33ee260d',
+)
+add(
+  'south-east',
+  '南側の通りに面する高層棟',
+  'B',
+  'southwall',
+  parcel('24c06550'),
+  'plate esola annexPast',
+  '南東の面取りと低層部、路地から見える高さの違い。',
+  '商業施設の敷地境界は保留。沿道の店舗は創作。',
+  '24c06550',
+)
+add(
+  'south-opposite',
+  '南の路地を挟む向かいの棟',
+  'C',
+  'southback',
+  parcel('418d6d1d'),
+  'plate',
+  '南の路地沿いの壁線と屋根の段差。',
+  '外装、路面店と隣棟の隙間の用途は推定。',
+  '418d6d1d',
 )
 add(
   'park-art',

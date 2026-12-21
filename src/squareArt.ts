@@ -132,7 +132,9 @@ export const brick = 11,
   paving = 13,
   brushed = 14,
   inside = 15,
-  petals = 16
+  petals = 16,
+  enamel = 17,
+  sandstone = 18
 export function squareMaterial(w: World) {
   const mat = new T.MeshBasicMaterial({ vertexColors: true, map: squareArt() })
   const night = { value: 0 },
@@ -177,10 +179,30 @@ export function squareMaterial(w: World) {
      shade*=.87+.128*sin(dot(floor(uv),vec2(114.,6.723)))+.14*grain;
      shade*=1.-.45*max(gap.x,gap.y)*(1.-smoothstep(.22,.8,max(fw.x,fw.y)));
   }
+  // Smooth panels with narrow joints below the roof, and rough horizontal
+  // stone courses on all four sides of the station planters.
+  if(abs(k-17.)<.1 || abs(k-18.)<.1){
+     bool stone=k>17.5;
+     vec2 cell=stone?st*vec2(1.21,12.):st*vec2(1.67,1.);
+     if(stone)cell.x+=.35*floor(cell.y);
+     vec2 fw=max(fwidth(cell),vec2(.0005));
+     vec2 gap=1.-smoothstep(vec2(0.),vec2(.009,.065)+fw*.65,abs(fract(cell+.5)-.5));
+     gap*=1.-smoothstep(vec2(.06),vec2(.42),fw);
+     if(stone){
+        shade*=.83+.31*grain+.08*sin(34.*floor(cell.y))-.34*gap.y-.23*gap.x;
+     }else{
+        shade*=.91+.055*grain+.04*cos(floor(cell.x)*13.89)-.49*gap.x;
+        shade*=1.-.22*smoothstep(.62,.765,v.y);
+     }
+  }
   if(abs(k-13.)<.1){
      vec2 coord=v.xz*2.1;
      vec2 grout=1.-smoothstep(vec2(.0),.013+fwidth(coord),abs(fract(coord)-.5));
      shade*=1.-.28*max(grout.x,grout.y);
+  }
+  if(abs(k-1.)<.1){
+     float rings=(v.z+v.y)*292.+sin(4.*v.x);
+     shade*=.94+.13*grain+.11*sin(rings)*(1.-smoothstep(.6,3.,fwidth(rings)));
   }
   if(abs(k-12.)<.1||abs(k-16.)<.1){
     vec3 p=floor(v*vec3(32.,38.,31.));

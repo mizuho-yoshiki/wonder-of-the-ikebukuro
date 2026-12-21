@@ -1,6 +1,7 @@
 import { booth } from './square.ts'
 import { metroWalk } from './metroWalk.ts'
 import { parkCrossing } from './pavingPlan.ts'
+import { cafeWest, cafeEast, cafeFork, shopDoor, shopTurn, southWalk } from './southWalk.ts'
 import { exits, stationWalk, west, stationAt, entry } from './west.ts'
 import type { Point } from './bounds'
 
@@ -15,6 +16,7 @@ const machineTurn: Point = [39.92, -79.57]
 const arcadeTurn: Point = [54.52, -71.82]
 const plazaLanding: Point = [76.62, -76.39]
 const lastFork = metroWalk.at(-3)!
+const annexBend: Point = [22.05, 41.37]
 export const tactile: Point[][] = [
   [
     [-31, -34.35],
@@ -42,7 +44,7 @@ export const tactile: Point[][] = [
     [16, -39.31],
   ],
   [junction, parkCrossing[0]],
-  [cafeJunction, [27.89, 24.83]],
+  [cafeJunction, cafeWest],
   [...stationWalk.slice(2, 6), machineTurn, stationWalk[6]],
   [stationWalk[7], arcadeTurn, stationWalk[8], lastFork, metroWalk.at(-2)!],
   [plazaLanding, ...stationWalk.slice(12)],
@@ -61,10 +63,7 @@ export const tactile: Point[][] = [
   [west(7.73, 13), west(7.73, 24.91)],
   [entry(3.1, -4.8), entry(4.68, -4.8)],
   [parkCrossing[1], metroWalk[3]],
-  [
-    [33.8, 25.91],
-    [36.24, 26.35],
-  ],
+  [cafeEast, cafeFork],
   [
     [-31, -34.35],
     [-31.2, -39.79],
@@ -77,13 +76,17 @@ export const tactile: Point[][] = [
     [60.6, -101.58],
     [59, -103.94],
   ],
+  // Landing and return from the unsignalled street to the arcade.
+  [[23.12, 36.94], [22.67, 39.9], annexBend, [16.36, 55.15], [15.41, 54.57]],
   // Shop-side T junction and the return on the south side of the stairs.
   // Both walks share the last fork and the strip to the station crossing.
-  [[40, -25], ...metroWalk.slice(3, -2)],
+  [...southWalk].reverse().concat(metroWalk.slice(3, -2)),
 ]
 export const warning: Point[] = [
   ...tactile.slice(1, 4).flat(),
+  annexBend,
   south,
+  shopTurn,
   stationWalk[3],
   stationWalk[4],
   machineTurn,
@@ -109,6 +112,10 @@ const stationYaw = Math.atan2(
   stationWalk[11][0] - stationWalk[10][0],
 )
 export function landingYaw(p: Point) {
+  if ([cafeWest, cafeEast, cafeFork].includes(p))
+    return Math.atan2(cafeWest[1] - cafeEast[1], cafeEast[0] - cafeWest[0])
+  if (p === shopTurn || p === shopDoor)
+    return Math.atan2(shopTurn[1] - shopDoor[1], shopDoor[0] - shopTurn[0])
   if ([machineTurn, stationWalk[6], stationWalk[7], arcadeTurn].includes(p)) return machineYaw
   if ([lastFork, metroWalk.at(-2), plazaLanding].includes(p)) return stationYaw
 }

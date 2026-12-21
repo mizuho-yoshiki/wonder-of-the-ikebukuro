@@ -10,6 +10,7 @@ import { parkAccessBounds } from '../src/parkAccess.ts'
 import { plazaOutline } from '../src/pavingPlan.ts'
 import { paintParkCrossing } from '../src/roadPaint.ts'
 import { squareBounds } from '../src/square.ts'
+import { cafeEast, cafeFork, shopDoor, shopTurn, southKerbs, southWalk } from '../src/southWalk.ts'
 import { streetlife } from '../src/streetlife.ts'
 import { ribs, tactile, warning } from '../src/tactile.ts'
 import { crossings, signal, signalPost } from '../src/traffic/network.ts'
@@ -88,6 +89,56 @@ function straight(a, b, label) {
   )
 }
 
+test('カフェ東の誘導路は公園北側から自転車店までつながり、歩道上ですれ違える', () => {
+  const footway = new Bounds()
+  for (const { type, p } of city.roads) if (type.startsWith('歩')) footway.polygon(p)
+  assert.ok(tactile.some((line) => line[0] === cafeEast && line[1] === cafeFork))
+  const through = tactile.find((line) => line.includes(shopDoor))
+  assert.deepEqual(through.slice(0, southWalk.length), [...southWalk].reverse())
+  assert.ok(through.some(([x, z]) => x === 40 && z < -35))
+  for (const point of [cafeEast, cafeFork, shopTurn, shopDoor]) assert.ok(warning.includes(point))
+  for (let i = 1; i < southWalk.length; i++) {
+    const [x, z] = southWalk[i - 1],
+      [u, v] = southWalk[i]
+    const count = Math.ceil(Math.hypot(u - x, v - z) * 10)
+    for (let j = 0; j <= count; j++) {
+      const a = x + ((u - x) * j) / count,
+        b = z + ((v - z) * j) / count
+      assert.ok(street.clear(a, b, 1.2) && asphalt.clear(a, b, 1.2), coords([a, b]))
+      for (const offset of [-0.36, 0, 0.36]) assert.ok(!footway.clear(a + offset, b, 0))
+    }
+  }
+  // Continue along both sides of the walking lane past the shop window.
+  for (const side of [-0.6, 0.6]) {
+    const start = [shopTurn[0] + side, shopTurn[1]],
+      end = [34.29 + side, 45.39]
+    straight(start, end, '西池サイクル前')
+    straight(end, start, '西池サイクル前')
+  }
+})
+
+test('メトロポリタン通り南の縁石は幅を含めて車道・柵を外し、横断帯では切り下げる', () => {
+  const { x, z, dx, dz } = signal(1)
+  const dropped = new Set()
+  for (const { low, path, width = 0.205 } of southKerbs) {
+    for (let i = 1; i < path.length; i++) {
+      const [a, b] = path[i - 1],
+        [u, v] = path[i]
+      const n = Math.ceil(Math.hypot(u - a, v - b) * 25)
+      for (let j = 0; j <= n; j++) {
+        const p = a + ((u - a) * j) / n,
+          q = b + ((v - b) * j) / n
+        assert.ok(street.clear(p, q, width / 2) && asphalt.clear(p, q, width / 2), coords([p, q]))
+        if (Math.abs((p - x) * dz - (q - z) * dx) < 1.9) {
+          assert.ok(low)
+          dropped.add(p < 30 ? 'park' : 'shops')
+        }
+      }
+    }
+  }
+  assert.equal(dropped.size, 2)
+})
+
 test('全横断歩道の中央と左右の通行帯を歩道から対岸まで往復できる', (t) => {
   for (const [i, bars] of Object.entries(zebras)) {
     const label = '横断歩道 ' + i
@@ -153,4 +204,28 @@ test('信号付き横断の両岸で白線の中心軸が警告ブロックに�
     straight(ends[0], ends[1], '横断歩道 ' + i)
   }
   t.diagnostic('信号付き横断 ' + crossings.length + ' か所、誘導路 ' + paths.length + ' 区間')
+})
+
+test('東武アネックスの角から円塔側へ車道に出ずに往復できる', () => {
+  const path = [
+    [23.15, 36.91],
+    [21.48, 37.4],
+    [17.84, 37.5],
+    [14, 37.7],
+    [10, 36.7],
+    [7.15, 36.04],
+  ]
+  for (let i = 1; i < path.length; i++) {
+    const [x, z] = path[i - 1],
+      [a, b] = path[i]
+    for (let n = 0; n <= 100; n++) {
+      const px = x + ((a - x) * n) / 100,
+        pz = z + ((b - z) * n) / 100
+      assert.ok(street.clear(px, pz, 0.39) && asphalt.clear(px, pz, 0.39), coords([px, pz]))
+    }
+    straight(path[i - 1], path[i], '入口')
+    straight(path[i], path[i - 1], '入口')
+  }
+  assert.ok(!street.clear(20.96, 41.6), '角柱')
+  assert.ok(!street.clear(18.23, 52.49), '郵便ポスト')
 })

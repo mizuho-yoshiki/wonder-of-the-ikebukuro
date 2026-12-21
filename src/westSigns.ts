@@ -1,5 +1,12 @@
 import * as T from 'three'
 import type { Label } from './shops/signs'
+// Local u, d, then the two faces. +u is to the right when looking
+// towards the station. The same destination reads left on the reverse.
+export const plazaSigns = [
+  [13.56, 16.77, 3, 4],
+  [1.31, 15.84, 6, 16],
+  [-12.68, 11.18, 7, 7],
+] as const
 export const signArea = (i: number): Label =>
   i === 0
     ? [0, 0, 1024, 218]
@@ -9,7 +16,7 @@ export const signArea = (i: number): Label =>
         ? [0, 368, 1024, 124]
         : i < 7
           ? [0, 512 + (i - 3) * 124, 800, 124]
-          : [1024 + ((i - 7) % 2) * 512, Math.floor((i - 7) / 2) * 204, 512, 204]
+          : [1024 + ((i - 7) % 2) * 512, Math.floor((i - 7) / 2) * 204, 512, i === 16 ? 80 : 204]
 export function lettering() {
   const sheet = document.createElement('canvas')
   sheet.width = 2048
@@ -17,7 +24,15 @@ export function lettering() {
   const p = sheet.getContext('2d')!
   p.fillStyle = '#fff'
   p.fillRect(964, 510, 58, 56)
-  function title(t: string, x: number, y: number, w: number, size: number, color: string, weight = 600) {
+  function title(
+    t: string,
+    x: number,
+    y: number,
+    w: number,
+    size: number,
+    color: string,
+    weight = 600,
+  ) {
     p.font = weight + ' ' + size + 'px sans-serif'
     p.textAlign = 'center'
     p.fillStyle = color
@@ -25,10 +40,25 @@ export function lettering() {
   }
   const signs = [
     ['池 袋 駅', 'Ikebukuro Station', '#a2aab1', '#ffffff'],
-    ['↑　JR線　 東武東上線　 地下鉄', 'JR Lines      Tobu Tojo Line      Subway', '#18242a', '#fffcef'],
+    [
+      '↑　JR線　 東武東上線　 地下鉄',
+      'JR Lines      Tobu Tojo Line      Subway',
+      '#18242a',
+      '#fffcef',
+    ],
     ['西 口 （ 中 央 ）', 'West Exit (Central)', '#ecebe0', '#213234'],
-    ['西口公園　東京芸術劇場　→', 'West Gate Park     Tokyo Metropolitan Theatre', '#14344d', '#ffffff'],
-    ['↑  地下通路　 地下鉄', 'Underground Passage   /   Subway', '#172636', '#effbff'],
+    [
+      '西口公園　東京芸術劇場　→',
+      'West Gate Park     Tokyo Metropolitan Theatre',
+      '#14344d',
+      '#ffffff',
+    ],
+    [
+      '←　西口公園　東京芸術劇場',
+      'West Gate Park     Tokyo Metropolitan Theatre',
+      '#14344d',
+      '#ffffff',
+    ],
     ['東 武 百 貨 店', 'TOBU     I K E B U K U R O', '#233048', '#f5f0e8'],
     ['←  バスのりば　 タクシー', 'Bus Stops    /    Taxi', '#20313f', '#fffef0'],
     ['池 袋 駅', 'WEST   /   CENTRAL', '#194738', '#fbfefc'],
@@ -40,7 +70,7 @@ export function lettering() {
     ['T O B U', 'IKEBUKURO', '#313449', '#ffeee8'],
     ['珈 琲 室', 'COFFEE  &  TOAST', '#5c4033', '#fff0d0'],
     ['西 口 交 番', 'K O B A N', '#2c3943', '#fcfaff'],
-    ['西池袋一丁目', 'Nishi-Ikebukuro 1', '#214539', '#fcfbfa'],
+    ['バスのりば　 タクシー  →', 'Bus Stops    /    Taxi', '#20313f', '#fffef0'],
   ]
   for (const [i, [jp, en, bg, fg]] of signs.entries()) {
     const [x, y, w, h] = signArea(i)

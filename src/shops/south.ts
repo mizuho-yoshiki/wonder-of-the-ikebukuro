@@ -42,6 +42,13 @@ export function southShops(w: World, camera: T.Camera) {
       box(wall, sign * (h - 0.063), 1.406, -1.658, 0.125, 2.878, 3.537, finish)
       box(charcoal, sign * (h - 0.148), 0.152, -1.63, 0.061, 0.17, 3.352)
       box(frame, sign * (h - 0.118), 1.468, 0.043, 0.224, 2.949, 0.251, wood)
+      // Foot guards sit behind the roller shutter. Brackets meet the
+      // projecting canopies above its travel, clear of the moving leaves.
+      box(charcoal, sign * (h - 0.118), 0.187, 0.087, 0.234, 0.362, 0.186, metal)
+      box(trim, sign * (h - 0.118), 0.36, 0.176, 0.235, 0.024, 0.018, metal)
+      const bracket = sign * (h - 0.167)
+      bld.rod(charcoal, [bracket, 2.86, 0.558], [bracket, 3.16, 0.356], 0.026)
+      box(charcoal, bracket, 2.851, 0.574, 0.058, 0.055, 0.46, metal)
       box(trim, sign * (h - 0.131), 1.604, 0.178, 0.027, 2.153, 0.018, metal)
     }
     // Left sliding leaf stays behind the display uprights. A full-width
@@ -51,6 +58,7 @@ export function southShops(w: World, camera: T.Camera) {
     box(frame, (door - 0.65 - h) / 2, 1.398, 0.018, h + door - 0.65, 2.795, 0.174, wood)
     for (const sign of [-1, 1]) box(frame, door + 0.646 * sign, 1.384, 0.056, 0.083, 2.769, 0.132)
     box(charcoal, door, 0.072, 0.024, 1.29, 0.061, 0.297, metal)
+    for (const d of [0.084, 0.121, 0.158]) box(0xb0aea3, door, 0.106, d, 1.216, 0.009, 0.012, metal)
     const slide = shop.leaf(1.194)
     shop.pane(door, 1.334, -0.047, 1.196, 2.468)
     for (const sign of [-1, 1]) {

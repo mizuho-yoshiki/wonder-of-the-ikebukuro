@@ -2,6 +2,7 @@ import { gateYaw, localWest } from './west.ts'
 import { parkZ } from './pavingPlan.ts'
 import { accessCovers, landingYaw, refugeTiles, relief, warning } from './tactile.ts'
 import { approachKerbs, droppedKerbs } from './crosswalks.ts'
+import { southKerbs } from './southWalk.ts'
 import * as T from 'three'
 import type { World } from './world'
 
@@ -38,6 +39,7 @@ export function pavement(w: World) {
     obj.rotation.y = angle
     obj.scale.set(a, depth, b)
     g.add(obj)
+    return obj
   }
   for (const [x, z] of accessCovers) {
     for (const [r, y, m] of [
@@ -80,7 +82,7 @@ export function pavement(w: World) {
   for (const [x1, z1, x2, z2] of relief()) {
     const a = Math.atan2(z1 - z2, x2 - x1)
     for (const d of [-0.128, -0.043, 0.043, 0.128]) {
-      bar(
+      const rib = bar(
         ochre,
         (x1 + x2) / 2 + d * Math.sin(a),
         (z1 + z2) / 2 + d * Math.cos(a),
@@ -90,6 +92,13 @@ export function pavement(w: World) {
         a,
         0.011,
       )
+      // Follow the grade towards the cycle shop instead of burying the
+      // uphill ends of the relief in the pavement.
+      if (Math.max(z1, z2) > 32) {
+        const rise = elevation(x2, z2) - elevation(x1, z1)
+        rib.rotateZ(Math.atan2(rise, rib.scale.x))
+        rib.scale.x = Math.hypot(rib.scale.x, rise)
+      }
     }
   }
   function plate(x: number, z: number, yaw: number, rows = 7) {
@@ -114,7 +123,7 @@ export function pavement(w: World) {
   for (const { x, z, rows } of refugeTiles) plate(x, z, 0, rows)
   // Raised kerbs run on the pavement side of the road boundary and
   // stop before the openings, including the crossing by the theatre.
-  function kerb(x: number, z: number, u: number, v: number, height = 0.094) {
+  function kerb(x: number, z: number, u: number, v: number, height = 0.094, width = 0.205) {
     const length = Math.hypot(u - x, v - z)
     const count = Math.max(1, Math.round(length))
     for (let i = 0; i < count; i++) {
@@ -123,7 +132,7 @@ export function pavement(w: World) {
         concrete,
         x + t * (u - x),
         z + t * (v - z),
-        0.205,
+        width,
         length / count - 0.02,
         height / 2,
         Math.atan2(u - x, v - z),
@@ -158,6 +167,9 @@ export function pavement(w: World) {
     for (let i = 1; i < line.length; i++) kerb(...line[i - 1], ...line[i])
   for (const line of droppedKerbs)
     for (let i = 1; i < line.length; i++) kerb(...line[i - 1], ...line[i], 0.014)
+  for (const { low, path, width } of southKerbs)
+    for (let i = 1; i < path.length; i++)
+      kerb(...path[i - 1], ...path[i], low ? 0.014 : 0.094, width)
   // Scattered curled leaves around tree wells, all in one draw call.
   const leafMat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide })
   const v: number[] = [],

@@ -634,6 +634,16 @@ async function check(mobile) {
     'peace',
     'parkdoors',
     'backstage',
+    'plazaseat',
+    'plazalamp',
+    'roofback',
+    'annex',
+    'annexcorner',
+    'annexdoor',
+    'southfork',
+    'cyclereturn',
+    'southwall',
+    'southback',
   ]) {
     await step(2)
     assert.equal(new URL(page.url()).searchParams.get('spot'), label)
