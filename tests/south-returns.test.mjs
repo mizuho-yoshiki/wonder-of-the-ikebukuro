@@ -62,5 +62,5 @@ test('側面の造作は店舗5軒に重ならず、歩行者の高さで壁か�
       }
     }
   }
-  assert.equal(bays, 14)
+  assert.equal(bays, 16)
 })

@@ -1,3 +1,4 @@
+import { planeTrees } from './clockWalk.ts'
 import { troughs } from './approachLayout.ts'
 import { elevation } from './pavement.ts'
 import { parkFittings } from './parkFittings.ts'
@@ -329,7 +330,7 @@ export function park(w: World) {
     contact(x, z, 1.42, 1.42)
     const well = !road && pz < 700 && !(px > 1120 && pz > 395)
     const planter = !road && !well
-    const roadBase = z < -65 ? 0.19 : 0
+    const roadBase = z > 30 && road ? elevation(x, z) : z < -65 ? 0.19 : 0
     if (!planter) {
       disc(x, roadBase + 0.018, z, well ? 1.04 : 0.824, steel)
       disc(x, roadBase + 0.022, z, well ? 1.013 : 0.799, well ? grate : gravel)
@@ -342,7 +343,7 @@ export function park(w: World) {
       0.55 + delta() * 0.04,
       T.SRGBColorSpace,
     )
-    const base = new V(x, 0, z)
+    const base = new V(x, road ? roadBase : 0, z)
     const crotch = base.clone().add(new V(delta() * 0.14, 1.75 + random() * 0.55, delta() * 0.14))
     const mid = crotch
       .clone()
@@ -431,7 +432,11 @@ export function park(w: World) {
         0.54 + delta() * 0.09,
         T.SRGBColorSpace,
       )
-      const t = new V(x + cos(a) * 0.39, h - 0.1, z + sin(a) * 0.39)
+      const t = new V(
+        x + cos(a) * 0.39,
+        h - 0.1 + (road && z > 30 ? roadBase : 0),
+        z + sin(a) * 0.39,
+      )
       // Keep random draws stable for the rest of the avenue. The exposed
       // tree wells along the theatre promenade have a bare soil ring.
       if (road && pz < 130 && pz > 50) {
@@ -448,6 +453,8 @@ export function park(w: World) {
   for (const [x, z] of [west(-16.17, 18.04), [63.42, -110.1], [67.96, -125.57], [73.16, -138.89]]) {
     tree(x * 11.27 + 860.5, z * 11.27 + 486.5, 7.32 + random() * 1.43, true)
   }
+  for (const [x, z] of planeTrees)
+    tree(x * 11.27 + 860.5, z * 11.27 + 486.5, 5.46 + random() * 0.9, true)
   // Cool blue seasonal lights in the district's winter photographs 019/020.
   const stringGeo = new T.BufferGeometry()
   stringGeo.setAttribute('position', new T.Float32BufferAttribute(diodes, 3))

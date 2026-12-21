@@ -1,3 +1,4 @@
+import { clockCrossings } from './clockWalk.ts'
 import type { Point } from './bounds.ts'
 import { plazaOutline } from './pavingPlan.ts'
 import { west } from './west.ts'
@@ -86,13 +87,14 @@ export const droppedKerbs: Point[][] = [
   [west(44.73, 20.89), west(43.55, 26.14)],
 ]
 
-// Two short, unsignalled crossings on the side roads.
+// Short, unsignalled crossings on the side roads.
 const sideStreets: Crossing[] = [
   [west(-30.95, 13.02), west(-21, 13.02)],
   [
     [23.068, 29.9],
     [23.132, 35.9],
   ],
+  ...clockCrossings,
 ]
 
 // Distance along each pedestrian route covered by the stopping lanes.

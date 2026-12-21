@@ -1,10 +1,10 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.19
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.20
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
-[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [東武アネックス](https://wonder-of-the-ikebukuro.vercel.app/?spot=annexcorner&sky=day) ・ [v1.2.19 散策ガイド PDF](docs/guides/v1.2.19.pdf)
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [南側の街時計と横断口](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day) ・ [画面とレビュー記録](design/reviews/v1.2.20.md)
 
-![公園南側の通りから見上げる東武アネックス。ガラスの折れ目と二面の案内板](design/views/1.2.19.jpg)
+![南側の街時計と横断口](design/views/1.2.20.jpg)
 
 ## 開発資料を探す
 
@@ -18,6 +18,12 @@
 | 開発環境、テスト、本番配信 | [開発と検証](#開発と検証) ・ [Vercel連携](docs/deployment.md) |
 
 GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.19.pdf) から各地点を直接開けます。
+
+## v1.2.20　南側の街時計と横断口
+
+写真をもとに時計の両側の鎖と歩道を整え、点字を店側につなぎました。針はゲーム内時刻に連動します。低い棟の自転車店は創作です。
+
+[昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=rain) ・ [独立レビューと修正](design/reviews/v1.2.20.md)
 
 ## v1.2.19　駅前広場と、公園の南に立つ東武アネックス
 

@@ -1,4 +1,4 @@
-# 池袋の街路を往復する　v1.2.19
+# 池袋の街路を往復する　v1.2.20
 
 進む方向と逆方向の視点をそろえた確認用のリンク集です。人を非表示にして、足元や物の重なりを確認できます。各地点からは通常どおり自分で歩けます。リンクは現在の本番版を開きます。
 
@@ -8,6 +8,7 @@
 
 | 通り | 片道 | 目で確認すること |
 | --- | ---: | --- |
+| [アネックスから時計とプラザの角へ](#アネックスから時計とプラザの角へ) | 40.7 m | 鐘の下の植栽、二つの横断帯、鎖が通り道を遮らないか。東西で空と建物の順序を比べる。 |
 | [駅前の花壇から階段の裏へ](#駅前の花壇から階段の裏へ) | 32.0 m | 花壇の石縁と腰掛け、街灯の台座、往復で矢印の向きが揃うか |
 | [公園南口から東武アネックスの軒下へ](#公園南口から東武アネックスの軒下へ) | 24.2 m | 横断口から角柱の内側へ。銀の円塔側で路面に押し出されないか |
 | [カフェ前から通りを渡って自転車店へ](#カフェ前から通りを渡って自転車店へ) | 32.1 m | 車道では点字が途切れ、店側の分岐と低い縁石を通って南へ歩けるか |
@@ -23,9 +24,23 @@
 | [南側の通り](#南側の通り) | 57.0 m | 店の角、ガラス越しの奥行き、夜の閉店前後の灯り |
 | [西口公園を一周](#西口公園を一周) | 228.8 m | 劇場側から舞台棟裏の狭い歩道を通り、カフェの車道側を回って駅側の並木から出発点に戻れるか |
 
-14経路、99区間。片道の合計はゲーム内で約861 mです。区間が重なる場所を含みます。
+15経路、106区間。片道の合計はゲーム内で約902 mです。区間が重なる場所を含みます。
 
 ブラウザテストでは各区間を両方向にたどり、固定物に当たらず通れるかを検査します。写真との一致や夜間の見え方は目視で確認します。通行人と走行中の車はこの検査の対象外です。
+
+## アネックスから時計とプラザの角へ
+
+鐘の下の植栽、二つの横断帯、鎖が通り道を遮らないか。東西で空と建物の順序を比べる。
+
+| 区間 | 昼 | 雨の夜 |
+| --- | --- | --- |
+| 1 | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day&season=summer&at=12%3A04&people=off&here=17.8%2C48.9%2C0.58749%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day&season=summer&at=12%3A04&people=off&here=20.81%2C44.38%2C-2.5541%2C-0.125%2C69) | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=rain&season=summer&at=20%3A10&people=off&here=17.8%2C48.9%2C0.58749%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=rain&season=summer&at=20%3A10&people=off&here=20.81%2C44.38%2C-2.5541%2C-0.125%2C69) |
+| 2 | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day&season=summer&at=12%3A04&people=off&here=20.81%2C44.38%2C1.96068%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day&season=summer&at=12%3A04&people=off&here=28.5%2C47.54%2C-1.18091%2C-0.125%2C69) | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=rain&season=summer&at=20%3A10&people=off&here=20.81%2C44.38%2C1.96068%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=rain&season=summer&at=20%3A10&people=off&here=28.5%2C47.54%2C-1.18091%2C-0.125%2C69) |
+| 3 | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day&season=summer&at=12%3A04&people=off&here=28.5%2C47.54%2C1.96123%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day&season=summer&at=12%3A04&people=off&here=34.38%2C49.96%2C-1.18036%2C-0.125%2C69) | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=rain&season=summer&at=20%3A10&people=off&here=28.5%2C47.54%2C1.96123%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=rain&season=summer&at=20%3A10&people=off&here=34.38%2C49.96%2C-1.18036%2C-0.125%2C69) |
+| 4 | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day&season=summer&at=12%3A04&people=off&here=34.38%2C49.96%2C2.74407%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day&season=summer&at=12%3A04&people=off&here=36.45%2C54.89%2C-0.39752%2C-0.125%2C69) | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=rain&season=summer&at=20%3A10&people=off&here=34.38%2C49.96%2C2.74407%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=rain&season=summer&at=20%3A10&people=off&here=36.45%2C54.89%2C-0.39752%2C-0.125%2C69) |
+| 5 | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day&season=summer&at=12%3A04&people=off&here=36.45%2C54.89%2C3.00553%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day&season=summer&at=12%3A04&people=off&here=37.47%2C62.34%2C-0.13607%2C-0.125%2C69) | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=rain&season=summer&at=20%3A10&people=off&here=36.45%2C54.89%2C3.00553%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=rain&season=summer&at=20%3A10&people=off&here=37.47%2C62.34%2C-0.13607%2C-0.125%2C69) |
+| 6 | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day&season=summer&at=12%3A04&people=off&here=37.47%2C62.34%2C-1.70598%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day&season=summer&at=12%3A04&people=off&here=32.25%2C63.05%2C1.43561%2C-0.125%2C69) | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=rain&season=summer&at=20%3A10&people=off&here=37.47%2C62.34%2C-1.70598%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=rain&season=summer&at=20%3A10&people=off&here=32.25%2C63.05%2C1.43561%2C-0.125%2C69) |
+| 7 | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day&season=summer&at=12%3A04&people=off&here=32.25%2C63.05%2C-1.73263%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day&season=summer&at=12%3A04&people=off&here=29.8%2C63.45%2C1.40896%2C-0.125%2C69) | [往路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=rain&season=summer&at=20%3A10&people=off&here=32.25%2C63.05%2C-1.73263%2C-0.125%2C69) ・ [復路](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=rain&season=summer&at=20%3A10&people=off&here=29.8%2C63.45%2C1.40896%2C-0.125%2C69) |
 
 ## 駅前の花壇から階段の裏へ
 

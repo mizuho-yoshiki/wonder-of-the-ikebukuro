@@ -1,3 +1,4 @@
+import { timepiece, atDial, clockAxis } from '../src/clockWalk.ts'
 import { metroWalk } from '../src/metroWalk.ts'
 import { troughs } from '../src/approachLayout.ts'
 import { readFileSync } from 'node:fs'
@@ -621,6 +622,30 @@ add(
   'line',
 )
 add(
+  'bellclock',
+  '二灯と鐘の街時計',
+  'B',
+  'clockbell',
+  [atDial(2.635), timepiece].map(toLocal),
+  'annex annexRoad plate',
+  '文字盤、白い球灯と鐘、右の花壇と低い鎖の位置関係。',
+  '向き・寸法・時計の面数や石鳥の造形は推定。',
+  undefined,
+  'line',
+)
+add(
+  'clock-crossings',
+  '時計脇の二つの横断口',
+  'B',
+  'clockwalk',
+  clockAxis.map(toLocal),
+  'plate annex annexRoad',
+  '道路の隅切りに沿った鎖と横断の先に並木。',
+  '白線・点字ブロックの本数、並木の間隔は推定。',
+  undefined,
+  'line',
+)
+add(
   'tobu-annex',
   '東武アネックスの角',
   'A',
@@ -658,7 +683,7 @@ add(
   parcel('33ee260d'),
   'plate annexPast esola',
   '東側の大きな棟の手前に低い角。南西の張り出しと上端を二段に分けた。',
-  '用途・扉・配管・軒下は写真不足のため創作。',
+  'エソラ西隣。公式1階図で独立棟の用途は確認できず、自転車店は創作。',
   '33ee260d',
 )
 add(
@@ -668,18 +693,18 @@ add(
   'southwall',
   parcel('24c06550'),
   'plate esola annexPast',
-  '南東の面取りと低層部、路地から見える高さの違い。',
+  '写真045のエソラの黒い下層、白い館名、薄青のパネルと北端の水平帯。',
   '商業施設の敷地境界は保留。沿道の店舗は創作。',
   '24c06550',
 )
 add(
   'south-opposite',
   '南の路地を挟む向かいの棟',
-  'C',
-  'southback',
+  'B',
+  'esolasky',
   parcel('418d6d1d'),
-  'plate',
-  '南の路地沿いの壁線と屋根の段差。',
+  'plate annexPast',
+  '写真045のガラス格子と段状の屋根を南の路地側から照合。',
   '外装、路面店と隣棟の隙間の用途は推定。',
   '418d6d1d',
 )

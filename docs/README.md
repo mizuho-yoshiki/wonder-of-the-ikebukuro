@@ -21,6 +21,7 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
+| [v1.2.20](../design/reviews/v1.2.20.md) | 二灯と鐘、石鳥の花壇、2方向の横断、エソラとプラザ側の格子屋根 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=day) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=clockbell&sky=rain) |
 | [v1.2.19](guides/v1.2.19.pdf) | 東武アネックスの昼と雨夜、駅前と南の通りの新旧比較、スマホの縦画面 | [ガラスの角](../design/views/1.2.19.jpg) ・ [独立レビュー](../design/reviews/v1.2.19.md) |
 | [v1.2.18](guides/v1.2.18.pdf) | 公園から西口中央へ、駅からの逆方向、平和の像と公園の建物裏 | [通りから見たリング](../design/views/1.2.18.jpg) ・ [2経路の図](../design/output/approach.svg) |
 | [v1.2.17](guides/v1.2.17.pdf) | 豊島区の写真019・020との比較、修正前後、追加資料の希望箇所 | [冬の南口](../design/views/1.2.17.jpg) ・ [一周の配置図](../design/output/park-loop.svg) |

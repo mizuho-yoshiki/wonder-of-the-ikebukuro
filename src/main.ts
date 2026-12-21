@@ -1,3 +1,4 @@
+import { streetClock } from './streetClock.ts'
 import { approach } from './approach'
 import { placeLink, readPose, type Pose } from './placeLink.ts'
 import { rainScene } from './rainStops'
@@ -205,6 +206,7 @@ async function run() {
   }
   changeSeason()
   pavement(w)
+  streetClock(w)
   railings(w)
   approach(w)
   const lift = station(w)

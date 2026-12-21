@@ -1,3 +1,5 @@
+import { atDial, clockBollards, clockCrossings, planeTrees } from '../src/clockWalk.ts'
+import { hands, streetClock } from '../src/streetClock.ts'
 import { before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -12,7 +14,7 @@ import { paintParkCrossing } from '../src/roadPaint.ts'
 import { squareBounds } from '../src/square.ts'
 import { cafeEast, cafeFork, shopDoor, shopTurn, southKerbs, southWalk } from '../src/southWalk.ts'
 import { streetlife } from '../src/streetlife.ts'
-import { ribs, tactile, warning } from '../src/tactile.ts'
+import { ribs, tactile, warning, landingYaw } from '../src/tactile.ts'
 import { crossings, signal, signalPost } from '../src/traffic/network.ts'
 import { railings } from '../src/traffic/rails.ts'
 import { west } from '../src/west.ts'
@@ -45,6 +47,7 @@ before(() => {
     })
     blocks(w, city, new T.PerspectiveCamera())
     streetlife(w)
+    streetClock(w)
     railings(w)
     parkAccessBounds(w)
     parkBoundaryBounds(w)
@@ -63,7 +66,7 @@ before(() => {
   }
 })
 
-// The park corner is painted separately. Read both sources so the two
+// The park corner is painted separately. Read both sources so the four
 // unsignalled side roads are checked even though they have no NPC routes.
 const paint = crosswalks(city.roads, crossings)
 paintParkCrossing({
@@ -228,4 +231,29 @@ test('東武アネックスの角から円塔側へ車道に出ずに往復で�
   }
   assert.ok(!street.clear(20.96, 41.6), '角柱')
   assert.ok(!street.clear(18.23, 52.49), '郵便ポスト')
+})
+
+test('時計下の花壇の四隅と鎖は通り抜けず、二つの横断口と最初の隙間は通れる', () => {
+  for (const u of [0.525, 2.635])
+    for (const v of [-0.505, 0.505]) {
+      assert.equal(street.clear(...atDial(u, v), 0.255), false)
+      assert.equal(street.clear(...atDial(u, v + Math.sign(v) * 0.31), 0.255), true)
+    }
+  for (let i = 1; i < clockBollards.length; i++) {
+    const [a, c] = clockBollards[i - 1],
+      [u, v] = clockBollards[i]
+    assert.equal(street.clear((a + u) / 2, (c + v) / 2), i === 1)
+  }
+  for (const [a, b] of clockCrossings) {
+    assert.ok(warning.includes(a) && warning.includes(b))
+    const yaw = Math.atan2(a[1] - b[1], b[0] - a[0])
+    for (const tile of [a, b]) assert.equal(landingYaw(tile), yaw)
+    straight(a, b, '時計前の横断')
+    straight(b, a, '時計前の横断')
+  }
+  for (const p of planeTrees.filter(([, z]) => z < 64))
+    assert.ok(asphalt.clear(...p, 0.61) && street.clear(...p, 0.61), coords(p))
+  assert.deepEqual(hands(720), [0, 0])
+  assert.deepEqual(hands(180.71), [Math.PI / 2, 0])
+  assert.ok(Math.abs(hands(755)[0] - (35 * Math.PI) / 360) < 1e-8)
 })

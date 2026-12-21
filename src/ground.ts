@@ -314,6 +314,52 @@ function surface(
       0.13,
       white,
     )
+  // The hotel approach shows faded red inlays in the grey paving.
+  // Trace the PLATEAU return so the pattern stops at the curved kerb.
+  if (!local) {
+    p.save()
+    path([
+      [28.74, 42.89],
+      [26.77, 48.7],
+      [26.71, 49.64],
+      [26.88, 51.21],
+      [27.56, 52.83],
+      [28.56, 54.17],
+      [30.24, 55.38],
+      [31.87, 55.99],
+      [33.36, 56.13],
+      [42.92, 54.71],
+      [42.67, 52.65],
+      [39.13, 49.48],
+      [38.06, 30.85],
+      [31.32, 34.34],
+    ])
+    p.closePath()
+    p.clip()
+    p.fillStyle = '#9c9590'
+    p.fill()
+    p.translate(34.38, 49.96)
+    p.rotate(0.39)
+    for (let i = -6; i <= 6; i++) {
+      stroke(
+        [
+          [-22, 4 * i + 1.83],
+          [22, 4 * i + 1.83],
+        ],
+        0.22,
+        '#926f62',
+      )
+      stroke(
+        [
+          [4 * i + 2, -22],
+          [4 * i + 2, 22],
+        ],
+        0.22,
+        '#926f62',
+      )
+    }
+    p.restore()
+  }
   paintRotary(p)
   paintParkCrossing(p)
   for (const { x, z, angle, width, depth } of marks) {

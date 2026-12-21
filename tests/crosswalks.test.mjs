@@ -17,7 +17,7 @@ const onWalk = (x, z, r) => !plaza.clear(x, z, 0) || asphalt.clear(x, z, r)
 
 test('交差点の白線と停止線は車道の中だけに描き、歩道、広場、安全島を除外する', () => {
   const paint = crosswalks(city.roads, crossings)
-  for (let i = 1; i <= 8; i++) assert.ok(paint.filter((m) => m.i === i && m.depth > 1).length >= 4)
+  for (let i = 1; i <= 10; i++) assert.ok(paint.filter((m) => m.i === i && m.depth > 1).length >= 4)
   for (const { i, x, z, width, depth, angle } of paint) {
     for (let j = 0; j <= 10; j++)
       for (let k = 0; k <= 10; k++) {

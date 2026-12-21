@@ -183,6 +183,71 @@ export function southUpper(
       const a = p[i],
         b = p[(i + 1) % p.length]
       const { len, at, block } = edge(a, b)
+      // Toshima album 045: horizontal slots around the dark north return,
+      // blue-grey panels over the solid base and a vertical strip of lights.
+      const west = id === tower && a[0] === 46.34 && b[0] < 49
+      if (west || (id === corner && (i === 1 || i === 2 || i === 3))) {
+        out.wall(a, b, bottom, top, undefined, 0x282935, 0.78)
+        if (west && bottom > 10) {
+          const columns = 7,
+            high = top - bottom
+          const bands = Math.ceil(high / 2.24)
+          for (let j = 0; j < bands; j++) {
+            const y = bottom + (high * j) / bands
+            for (let col = 0; col < columns; col++) {
+              const pitch = len / columns,
+                x = col * pitch
+              const tone = (col + 2 * j) % 5
+              const colour = [0x9eafbe, 0xb1bdc9, 0x919da9, 0x9faab9, 0x92a4b4][tone]
+              out.wall(
+                at(x + 0.018, 0.036),
+                at(x + pitch - 0.018, 0.036),
+                y + 0.022,
+                y + high / bands - 0.022,
+                undefined,
+                colour,
+                0.88,
+              )
+            }
+          }
+        } else if (west) {
+          for (let j = 1; j < 8; j++) block((j * len) / 8, 8.25, 0.18, 6.55, 0, 0.08, 0x90939c)
+        }
+        continue
+      }
+      if (id === tower && a[0] === 52.63 && b[0] === 46.34) {
+        out.wall(a, b, bottom, top, undefined, 0x151723)
+        for (let y = bottom; y + 0.84 < top; y += 1.78) block(0, y, len, 0.84, 0, 0.12, 0x50515c)
+        continue
+      }
+      // The north-west side of the stepped Metropolitan Plaza atrium
+      // has a steel grid running up the returns, not apartment windows.
+      if (id === terraces && a[0] < 64 && b[0] < 64 && Math.min(a[1], b[1]) < 80 && len > 1.2) {
+        const bays = Math.ceil(len / 1.38),
+          levels = Math.ceil((top - bottom) / 1.52)
+        out.wall(a, b, bottom, top, undefined, 0x435259, 0.7)
+        for (let j = 0; j < bays; j++) {
+          const u = (j * len) / bays
+          for (let r = 0; r < levels; r++) {
+            const y = bottom + (r * (top - bottom)) / levels
+            const tone = [0x63757d, 0x647978, 0x415961, 0x788782, 0x485959][(r + j * 3 + i) % 5]
+            out.wall(
+              at(u, 0.019),
+              at(u + len / bays, 0.019),
+              y,
+              y + (top - bottom) / levels,
+              undefined,
+              tone,
+              0.74,
+            )
+          }
+          block(u, bottom, 0.065, top - bottom, 0, 0.091, 0xdedcd2)
+        }
+        for (let r = 0; r < levels; r++)
+          block(0, bottom + ((top - bottom) * r) / levels, len, 0.065, 0, 0.088, 0xc8cbc9)
+        block(0, top - 0.115, len, 0.115, 0, 0.145, 0xcbcbc7)
+        continue
+      }
       // PLATEAU shows continuous pale bands along the long southern wall.
       const glazed = id === tower && len > 7
       if (!rows || len < 1.6) {
@@ -245,10 +310,24 @@ export function southReturn(id: string, i: number, j: number, e: Edge) {
   const lane = id === tower && i === 2 && (j === 1 || j === 2)
   const folded = id === terraces && i >= 16 && i <= 21
   const film = id === terraces && i === 15 && (j === 2 || j === 3)
+  // Steel-and-glass porch facing the park. This face ends just beyond the map.
+  if (id === terraces && i === 22) {
+    block(0, -0.18, w, 4, 0, 0.04, 0x22282d)
+    for (let n = 0; n < 4; n++) {
+      const pitch = w / 4
+      block(n * pitch, 0.12, pitch - 0.05, 2.91, 0.04, 0.012, n % 3 ? 0x40505c : 0x888374)
+      block(n * pitch, 0, 0.078, 3.2, 0.06, 0.082, 0xc3bba7)
+      block(n * pitch, 2.67, pitch, 0.038, 0.06, 0.043, 0x978870)
+    }
+    block(0, 3.36, w, 0.42, 0.032, 1.27, 0xbcc3c1)
+    block(0, 3.3, w, 0.061, 0.05, 1.17, 0x55595b)
+    for (const x of [0.19, w - 0.66]) block(x, -0.14, 0.47, 3.43, 0.06, 0.104, 0xd9dcd7)
+    return true
+  }
   if (!cycle && !lane && !folded && !film) return false
   const charcoal = 0x353b3b,
     trim = 0xc1b9aa
-  block(0, -0.16, w, 3.98, 0, 0.019, cycle ? 0xa6a091 : lane ? 0x91867e : 0xbdbab1)
+  block(0, -0.16, w, 3.98, 0, 0.019, cycle ? 0x393944 : lane ? 0x91867e : 0xbdbab1)
   block(0, -0.05, w, 0.28, 0.019, 0.048, charcoal)
   block(0, 0.23, w, 0.04, 0.019, 0.06, trim)
   block(0, 3.27, w, 0.08, 0.019, 0.158, charcoal)
