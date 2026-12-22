@@ -261,7 +261,7 @@ test('実際の建物から34軒生成し、移設4店の歩道・外形、雨�
       Object.values(w.scene.userData.services).reduce((a, b) => a + b, 0),
       101,
     )
-    assert.equal(spots.length, 170)
+    assert.equal(spots.length, 175)
     checkRelocatedShops(w, city)
     for (const p of spots.slice(59)) assert.ok(w.clear(p.x, p.z), p.name)
     const frame = (x) => {

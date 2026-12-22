@@ -87,7 +87,7 @@ test('公園から駅までの歩行案内と全ての駅前の散策地点が�
   }
   assert.ok(len > 196 && len < 197)
   assert.ok(inPorch(...stationWalk.at(-1)))
-  assert.equal(spots.length, 170)
+  assert.equal(spots.length, 175)
   assert.equal(references.length, 12)
   for (const [id, ref] of Object.entries({
     station: '042',
@@ -248,7 +248,7 @@ test('乗車口の先頭は順に発車し、駐車場の壁と分離帯の外�
   }
   assert.deepEqual([...visits], [0, 1, 2, 3, 4])
 })
-test('ロータリーは駐輪場の間にタクシー乗り場が一つあり、分離帯には乗り場や撮影地点がない', () => {
+test('ロータリーは駐車場階段と地下通路の間にタクシー乗り場が一つあり、分離帯には乗り場や撮影地点がない', () => {
   for (const { u, d } of bays) {
     assert.ok(underShelter(...west(u, d)))
     assert.ok(!underShelter(...west(u, d + 2)))

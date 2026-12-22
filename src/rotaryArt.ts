@@ -7,10 +7,7 @@ export const board: Record<string, Label> = {
   left: [940, 680, 172, 80],
   pickup: [1126, 0, 918, 175],
   stand: [1126, 184, 918, 163],
-  vertical: [1126, 354, 141, 661],
   info: [1276, 354, 343, 661],
-  fare: [1625, 354, 418, 661],
-  blue: [0, 503, 288, 335],
   parking: [302, 503, 219, 333],
   parkingInfo: [535, 503, 398, 508],
   vacancy: [711, 397, 407, 86],
@@ -106,48 +103,32 @@ export function rotaryArt() {
   text('TAXI', 130, 81, 77, 191, yellow)
   rect('#b69a68', 251, 28, 4, 106)
   text('タクシーのりば', 579, 81, 90, 560)
-  panel('vertical', white)
-  text('TAXI', 70, 48, 49, 114, navy)
-  car(70, 138, 0.95, navy)
-  Array.from('タクシーのりば').forEach((t, i) => {
-    p.save()
-    p.translate(71, 227 + i * 62)
-    if (t === 'ー') p.rotate(Math.PI / 2)
-    text(t, 0, 0, 55, 104, navy)
-    p.restore()
-  })
-  panel('info', white)
-  rect(blue, 0, 0, 343, 154)
-  text('のりば案内', 171, 58, 47, 318)
-  text('INFORMATION', 171, 113, 27, 318)
-  for (let i = 0; i < 6; i++) {
-    const y = 175 + i * 79
-    rect(i % 2 ? '#dfebee' : '#f6f2e6', 15, y, 313, 71)
-    text(
-      ['池袋駅西口', '西口公園', '東京芸術劇場', '東武百貨店', '地下駐車場', '地下鉄のりば'][i],
-      159,
-      y + 26,
-      26,
-      194,
-      navy,
-    )
-    text(['↑', '↖', '←', '→', '↓', '→'][i], 293, y + 31, 31, 47, blue)
-    rect('#909e9d', 69, y + 51, 166, 3)
+  // Long dark panel with two seals, a yellow TAXI band and queue pictograms.
+  panel('info', '#222343')
+  for (const [y, r] of [
+    [91, 76],
+    [224, 49],
+  ]) {
+    p.strokeStyle = '#dfc891'
+    p.lineWidth = 6
+    p.beginPath()
+    p.arc(171, y, r, 0, Math.PI * 2)
+    p.stroke()
+    car(171, y, r / 76, '#c7ba85')
   }
-  panel('fare', '#eee9da')
-  rect(navy, 0, 0, 418, 112)
-  text('タクシーのご案内', 209, 37, 40, 390)
-  text('TAXI INFORMATION', 209, 83, 24, 350)
-  for (let i = 0; i < 3; i++) {
-    const y = 138 + i * 168
-    text(['乗車のご案内', 'お忘れもの', 'お問い合わせ'][i], 208, y + 21, 26, 370, navy)
-    for (let j = 0; j < 6; j++)
-      rect(j ? '#898d88' : '#35434e', 28, y + 44 + j * 17, j === 5 ? 234 : 358, j ? 4 : 6)
+  rect('#d9b352', 15, 295, 313, 94)
+  text('TAXI', 171, 344, 81, 296, navy)
+  text('優良タクシーのりば', 171, 429, 26, 310, '#ffefcf')
+  rect('#d9b352', 15, 484, 313, 166)
+  for (let j = 0; j < 3; j++) {
+    const at = 72 + j * 99
+    p.fillStyle = navy
+    p.beginPath()
+    p.arc(at, 522, 16, 0, 2 * Math.PI)
+    p.fill()
+    rect(navy, at - 20, 542, 40, 44)
+    for (const dx of [-18, 3]) rect(navy, at + dx, 583, 15, 36)
   }
-  panel('blue', blue)
-  text('TAXI', 144, 57, 79, 252)
-  rect(white, 21, 112, 246, 196)
-  car(144, 208, 1.79, blue)
   panel('parking', blue)
   text('P', 110, 106, 205, 191)
 
@@ -187,8 +168,7 @@ export function rotaryArt() {
   text('入口', 144, 84, 116, 244, '#275a94')
   panel('thankYou', '#e3e0d6')
   for (const [i, c] of Array.from('ありがとう').entries()) text(c, 107, 32 + i * 37, 34, 39, navy)
-  for (const [i, c] of Array.from('ございました').entries())
-    text(c, 53, 52 + i * 30, 26, 31, '#81817d')
+  for (const [i, c] of Array.from('ございました').entries()) text(c, 53, 52 + i * 30, 26, 31, '#81817d')
   const map = new T.CanvasTexture(c)
   map.anisotropy = 4
   map.colorSpace = T.SRGBColorSpace

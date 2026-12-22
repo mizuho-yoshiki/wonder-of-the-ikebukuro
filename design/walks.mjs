@@ -1,7 +1,18 @@
 // Field checks use the same game coordinates as the walking tests. Keep
 // landmarks here independent of the props to catch accidental shifts.
 import { metroWalk } from '../src/metroWalk.ts'
-import { west, stationAt, sideLane, plazaWalk, stationCrossing, stationWalk } from '../src/west.ts'
+import {
+  west,
+  stationAt,
+  sideLane,
+  plazaWalk,
+  stationCrossing,
+  stationWalk,
+  crossingFork,
+  rotaryElbow,
+  rotaryCrossing,
+  plazaLanding,
+} from '../src/west.ts'
 import { placeLink } from '../src/placeLink.ts'
 
 import { hall } from '../src/district.ts'
@@ -63,11 +74,11 @@ export const walks = [
       west(13.6, 24.1),
       west(11.15, 24.17),
       west(11.15, 21.23),
-      west(7.73, 21.23),
-      west(7.73, 24.87),
+      west(8.41, 21.23),
+      west(8.41, 24.6),
     ],
     inspect:
-      '前後の庇、タクシーのりばの縦看板、車両の進む方向、駐車場の赤帯と青い案内。走行レーンには入らない。',
+      '屋根上のパネル、タクシーのりばの縦長の案内、車両の進む方向、駐車場の赤帯と青い案内。走行レーンには入らない。',
   },
   {
     title: '西口から二つの横断口と分離帯へ',
@@ -85,7 +96,7 @@ export const walks = [
       west(37.07, 30.97),
     ],
     inspect:
-      '公園へ向かう横断歩道と駐車場側の横断歩道で、点字・警告ブロック・縁石・白線の順に確認。',
+      '従来の経路で広場の通行幅と分離帯の見通しを確認。新しい点字の分岐は「昇降機の正面から二つの横断口を往復」でたどる。',
   },
   {
     title: '公園から劇場の両扉を通って並木へ',
@@ -120,8 +131,7 @@ export const walks = [
       hall(11, 54),
       hall(17, 54),
     ],
-    inspect:
-      '北側の植栽・曲面と木のテラス、白い角の先のガラス庇、車寄せの植栽の間。既存の西端で引き返す。',
+    inspect: '北側の植栽・曲面と木のテラス、白い角の先のガラス庇、車寄せの植栽の間。既存の西端で引き返す。',
   },
   {
     title: '劇場の掲示板から北の曲面沿いへ',
@@ -175,8 +185,7 @@ export const walks = [
       hall(6.25, 47.67),
       hall(6.25, 49.64),
     ],
-    inspect:
-      '中央の植栽の左を回り込み、3段を上がって手すり沿いに下りる。左右の丸窓、段鼻と扉の納まり。',
+    inspect: '中央の植栽の左を回り込み、3段を上がって手すり沿いに下りる。左右の丸窓、段鼻と扉の納まり。',
   },
   {
     title: '劇場東の駐輪列から丸窓の扉へ',
@@ -190,8 +199,7 @@ export const walks = [
       hall(45.55, -9.92),
       hall(45.55, -5.02),
     ],
-    inspect:
-      '自転車の間から4段上がり、丸柱の間と黒い扉の手前へ。外階段を見上げてから路地を振り返る。',
+    inspect: '自転車の間から4段上がり、丸柱の間と黒い扉の手前へ。外階段を見上げてから路地を振り返る。',
   },
   {
     title: 'バス停の裏から北の並木へ',
@@ -413,6 +421,39 @@ export const walks = [
     ],
     inspect: '劇場側から舞台棟裏の狭い歩道を通り、カフェの車道側を回って駅側の並木から出発点に戻れるか',
   },
+  {
+    title: '駐車場の階段からタクシー乗り場を抜けて地下通路口へ',
+    spot: 'taxinorth',
+    path: [
+      west(-1.86, 23.35),
+      west(0.28, 23.81),
+      west(3.44, 23.81),
+      west(6.51, 23.81),
+      west(8.41, 23.81),
+      west(10.35, 23.73),
+      west(13.6, 24.1),
+      west(16.91, 24.14),
+      west(19.42, 23.22),
+      west(21.27, 23.22),
+    ],
+    inspect: '北の駐車場表示、待機列の横、案内板の下端、南の駅名標と手すり。階段の先は点検範囲外。',
+  },
+  {
+    title: '昇降機の正面から二つの横断口を往復',
+    spot: 'liftfork',
+    path: [
+      west(37.1, 10.42),
+      west(37.1, 13),
+      plazaWalk[2],
+      plazaWalk[1],
+      crossingFork,
+      plazaLanding,
+      crossingFork,
+      rotaryElbow,
+      rotaryCrossing[1],
+    ],
+    inspect: '茶色の帯、点字の分岐、街灯の台座、二つの横断歩道の向き。各警告板で折り返す。',
+  },
 ]
 
 export function directionLink(spot, [x, z], [u, v], wet = false) {
@@ -452,11 +493,7 @@ export function walksReport(version) {
         b = path[i]
       length += Math.hypot(b[0] - a[0], b[1] - a[1])
       const views = (wet) =>
-        '[往路](' +
-        directionLink(spot, a, b, wet) +
-        ') ・ [復路](' +
-        directionLink(spot, b, a, wet) +
-        ')'
+        '[往路](' + directionLink(spot, a, b, wet) + ') ・ [復路](' + directionLink(spot, b, a, wet) + ')'
       steps.push('| ' + i + ' | ' + views(false) + ' | ' + views(true) + ' |')
       count++
     }

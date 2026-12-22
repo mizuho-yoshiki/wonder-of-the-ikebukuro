@@ -23,15 +23,7 @@ function parking(w: World, b: Batch) {
   // Two-lane sunken approach. Keep a small overlap under the asphalt cut.
   const grade = 0.163,
     slope = Math.atan(grade)
-  const strip = (
-    color: number,
-    u: number,
-    h: number,
-    v: number,
-    l: number,
-    t: number,
-    width: number,
-  ) => {
+  const strip = (color: number, u: number, h: number, v: number, l: number, t: number, width: number) => {
     box(color, u, (u - lip) * grade + h, v, l / Math.cos(slope), t, width, 0, 0, 0, slope)
   }
   w.box(...west(x, d), len + 0.16, half * 2 + 0.58, gateYaw)
@@ -141,11 +133,9 @@ function parking(w: World, b: Batch) {
   b.sign(board.gate, lip - 1.168, 3.012, d, 6.48, 0.48, pi / 2)
   box(0xecc63e, lip - 1.259, 2.484, d + 1.49, 0.115, 0.317, 2.61)
   b.sign(board.height, lip - 1.194, 2.484, d + 1.49, 2.603, 0.309, pi / 2)
-  for (const z of [0.31, 2.57])
-    b.rod(ink, [lip - 1.28, 2.604, d + z], [lip - 1.28, 3, d + z], 0.023)
+  for (const z of [0.31, 2.57]) b.rod(ink, [lip - 1.28, 2.604, d + z], [lip - 1.28, 3, d + z], 0.023)
   box(0x636660, lip - 0.08, 0.001, d, 0.31, 0.061, 6.05)
-  for (let i = -36; i <= 36; i++)
-    box(0x303235, lip - 0.08, 0.032, d + i * 0.081, 0.247, 0.012, 0.034)
+  for (let i = -36; i <= 36; i++) box(0x303235, lip - 0.08, 0.032, d + i * 0.081, 0.247, 0.012, 0.034)
   // Flared honeycomb ventilation clusters: each cell has its own hexagonal
   // barrel, rolled rim, dark recessed grille and parallel blades.
   const tilt = 0.77,
@@ -169,17 +159,7 @@ function parking(w: World, b: Batch) {
       b.add(rim, 0xe6e2d8, pos(1.23), [1, 1, 1], 0, rot)
       b.add(cell, 0x23272a, pos(1.287), [1, 1, 1], 0, rot)
       for (let h = -4; h <= 4; h++)
-        box(
-          0x444849,
-          ...pos(1.301, h * 0.115),
-          0.047,
-          0.025,
-          1.268 - Math.abs(h) * 0.117,
-          0,
-          0,
-          0,
-          -tilt,
-        )
+        box(0x444849, ...pos(1.301, h * 0.115), 0.047, 0.025, 1.268 - Math.abs(h) * 0.117, 0, 0, 0, -tilt)
     }
   }
 }
@@ -189,8 +169,6 @@ function shelter(w: World, b: Batch, glass: Batch, x: number, z: number) {
     paint = 0x392f2b
   const half = 4.68
   const width = half * 2
-  const side = z - 1.06
-  const seat = x - 1.436
   const frame = (dx: number, d: number) => {
     const u = x + dx
     w.disc(...west(u, d), 0.107)
@@ -203,16 +181,19 @@ function shelter(w: World, b: Batch, glass: Batch, x: number, z: number) {
     }
     box(dark, u, 0.154, d, 0.19, 0.308, 0.211, metal)
     box(steel, u, 0.339, d, 0.13, 0.038, 0.156)
-    box(paint, u, 2.705, z, 0.097, 0.124, 2.77)
     b.rod(paint, [u, 2.177, d], [u, 2.696, d + (d > z ? -1 : 1) * 0.684], 0.043)
   }
-  for (const du of [-half + 0.23, 0.01, half - 0.23]) frame(du, side)
-
-  for (const du of [-half + 0.23, 0.01, half - 0.23]) frame(du, z + 1.06)
+  // Each pair of posts supports one transverse beam on the roof centreline.
+  for (const du of [-half + 0.23, 0.01, half - 0.23]) {
+    frame(du, z - 1.06)
+    frame(du, z + 1.06)
+    box(paint, x + du, 2.705, z, 0.097, 0.124, 2.77)
+  }
   // Laminated, barrel-vaulted bronze glass. Curved ribs share the panel edges.
   const roof = (v: number) => 2.798 + 0.329 * (1 - (v / 1.53) ** 2)
   const slices = b.mobile ? 12 : 20
   const segment = 3.06 / slices
+  const ribStep = b.mobile ? 2 : 1
   for (let i = 0; i < slices; i++) {
     const v = (i - slices / 2) * segment,
       end = v + segment,
@@ -230,25 +211,16 @@ function shelter(w: World, b: Batch, glass: Batch, x: number, z: number) {
       0,
       Math.atan2(h - r, segment),
     )
-    for (let j = -4; j <= 4; j++) {
+    for (let j = -4; j <= 4; j += ribStep) {
       const u = x + ((half - 0.029) * j) / 4
       b.rod(bronze, [u, h + 0.012, z + v], [u, r + 0.012, z + end], j % 4 ? 0.026 : 0.055)
     }
   }
-  for (let j = -3; j < 1; j++) {
-    const u = x + (j - 0.5) * 1.096
-    glass.box(0x9caba9, u, 1.534, side, 1.069, 2.197, 0.027)
-    box(bronze, u - 0.543, 1.518, side, 0.041, 2.211, 0.041)
-    for (const y of [0.444, 1.102, 1.19, 2.607])
-      box(y > 1 && y < 2 ? cream : bronze, u, y, side, 1.097, 0.033, 0.04)
-  }
-  w.box(...west(x - 2.19, side), 4.4, 0.072, gateYaw)
   for (const s of [-1, 1]) {
     box(paint, x, 2.794, z + 1.492 * s, width + 0.06, 0.19, 0.138)
     box(steel, x, 2.891, z + 1.49 * s, width + 0.11, 0.037, 0.174, metal)
     box(0x373133, x + s * 2.241, 2.66, z, 2.023, 0.093, 0.227)
-    for (const dx of [-0.051, 0.051])
-      box(0xffedc9, x + s * 2.241, 2.595, z + dx, 1.951, 0.046, 0.071, light)
+    for (const dx of [-0.051, 0.051]) box(0xffedc9, x + s * 2.241, 2.595, z + dx, 1.951, 0.046, 0.071, light)
     for (let i = -4; i <= 4; i++)
       box(0x594f49, x + s * 2.241 + i * 0.21, 2.569, z, 0.021, 0.019, 0.211, metal)
   }
@@ -268,53 +240,70 @@ function shelter(w: World, b: Batch, glass: Batch, x: number, z: number) {
     for (const face of [-1, 1])
       b.add(fascia, paint, [u + 0.042 * face, 0, z], [1, 1, 1], 0, [0, (face * pi) / 2, 0])
     box(paint, u, 2.699, z, 0.084, 0.05, 3.065)
-    b.sign(
-      s === 1 ? board.pickup : board.stand,
-      u + s * 0.051,
-      2.854,
-      z,
-      2.132,
-      0.315,
-      (s * pi) / 2,
-    )
+    b.sign(s === 1 ? board.pickup : board.stand, u + s * 0.051, 2.854, z, 2.132, 0.315, (s * pi) / 2)
     box(0x433b3a, x, 2.65, z + s * 1.068, width, 0.076, 0.051)
   }
   fascia.dispose()
-  // Oiled wood seat, separate curved arms, steel feet, anti-slip trim.
-  for (let i = 0; i < 6; i++) {
-    box(i % 2 ? 0x7d5139 : 0x65402e, seat, 0.458, z - 0.619 + i * 0.092, 2.691, 0.074, 0.08)
-    if (i < 4)
+  // July 2019 oblique view: open waiting area on both sides. The narrow
+  // panel hangs from the park end, alongside the kerb-side column.
+  const u = x + half - 0.23
+  const dz = z + 0.65
+  box(paint, u, 1.537, dz, 0.115, 2.216, 0.671)
+  box(0x241f20, u, 1.549, dz, 0.127, 2.112, 0.598)
+  for (const sign of [-1, 1]) {
+    b.sign(board.info, u + sign * 0.067, 1.744, dz, 0.54, 1.655, (sign * pi) / 2)
+    box(0x776461, u, 1.543, dz + sign * 0.317, 0.141, 2.168, 0.023, metal)
+  }
+  w.box(...west(u, dz), 0.146, 0.67, gateYaw)
+  solarPanel(b, u, z, roof)
+}
+
+// July 2019 photo, taxi24. Keep the cells and supports in one solid batch.
+function solarPanel(b: Batch, u: number, z: number, roof: (offset: number) => number) {
+  const box = b.box.bind(b)
+  const angle = -0.81,
+    cx = u - 0.032
+  for (const side of [-0.354, 0.354]) {
+    const at = z + side
+    b.rod(dark, [cx, roof(side), at], [cx, 3.672, at], 0.042, metal)
+    b.rod(steel, [cx, 3.23, at], [cx - 0.281, 3.94, at], 0.022, metal)
+    b.rod(steel, [cx, 3.29, at], [cx + 0.244, 3.461, at], 0.022, metal)
+  }
+  box(steel, cx, 3.694, z, 0.986, 0.065, 1.246, metal, 0, 0, angle)
+  if (b.mobile) {
+    box(
+      0x23354c,
+      cx - Math.sin(angle) * 0.038,
+      3.694 + Math.cos(angle) * 0.038,
+      z,
+      0.94,
+      0.013,
+      1.176,
+      metal,
+      0,
+      0,
+      angle,
+    )
+    return
+  }
+  for (let i = 0; i < 5; i++) {
+    const local = (i - 2) * 0.188
+    const a = cx + Math.cos(angle) * local - Math.sin(angle) * 0.038
+    const h = 3.694 + Math.sin(angle) * local + Math.cos(angle) * 0.038
+    for (let j = 0; j < 6; j++)
       box(
-        0x754831,
-        seat,
-        0.653 + i * 0.096,
-        z - 0.679 - i * 0.017,
-        2.691,
-        0.083,
-        0.047,
+        (i + j) % 3 ? 0x23354c : 0x283d54,
+        a,
+        h,
+        z + (j - 2.5) * 0.196,
+        0.181,
+        0.013,
+        0.19,
+        metal,
         0,
         0,
-        -0.171,
+        angle,
       )
-  }
-  for (const dx of [-1.291, -0.441, 0.441, 1.291]) {
-    const u = seat + dx
-    box(dark, u, 0.241, z - 0.391, 0.074, 0.472, 0.089, metal)
-    box(steel, u, 0.061, z - 0.391, 0.126, 0.122, 0.477, metal)
-    b.rod(dark, [u, 0.423, z - 0.128], [u, 0.676, z - 0.178], 0.029)
-    b.rod(dark, [u, 0.676, z - 0.178], [u, 0.681, z - 0.648], 0.029)
-    b.rod(dark, [u, 0.423, z - 0.65], [u, 0.997, z - 0.731], 0.034)
-  }
-  w.box(...west(seat, z - 0.409), 2.72, 0.739, gateYaw)
-  const info = x + half - 1
-  box(paint, info, 1.571, side, 0.852, 1.59, 0.115)
-  b.sign(board.info, info, 1.571, side - 0.062, 0.797, 1.532, pi)
-  b.sign(board.fare, info, 1.571, side + 0.062, 0.797, 1.532)
-  box(paint, info, 2.522, side, 0.049, 0.353, 0.091)
-  w.box(...west(info, side), 0.87, 0.123, gateYaw)
-  for (const s of [-1, 1]) {
-    box(0x907963, info + s * 0.426, 1.571, side, 0.046, 1.623, 0.133, metal)
-    box(0x7b716c, info, 1.571 + s * 0.793, side, 0.881, 0.039, 0.134, metal)
   }
 }
 function lantern(w: World, b: Batch, u: number, d: number) {
@@ -351,8 +340,7 @@ function lantern(w: World, b: Batch, u: number, d: number) {
   }
   if (corner) {
     b.box(0xe4e0cb, u, 0.37, d - 0.524, 0.289, 0.181, 0.022)
-    for (let i = 0; i < 4; i++)
-      b.box(0x79695e, u, 0.318 + i * 0.031, d - 0.537, 0.232, 0.007, 0.005)
+    for (let i = 0; i < 4; i++) b.box(0x79695e, u, 0.318 + i * 0.031, d - 0.537, 0.232, 0.007, 0.005)
   }
   b.box(0xc6937e, u, 0.531, d, len + 0.043, 0.06, 1.084)
   b.pot(bronze, u, 0.774, d, 0.343, 0.458, 0.427, 0, 12)
@@ -412,15 +400,7 @@ function divider(w: World, b: Batch) {
   b.pot(steel, u, 0.582, d, 0.063, 0.651, 1, metal)
   b.pot(0x7f8582, u, 0.447, d, 0.101, 0.386, 1, metal)
   b.box(steel, u, 1.468, d, 0.704, 1.235, 0.091, metal, angle)
-  b.sign(
-    board.parking,
-    u + 0.052 * Math.sin(angle),
-    1.468,
-    d + 0.052 * Math.cos(angle),
-    0.675,
-    1.196,
-    angle,
-  )
+  b.sign(board.parking, u + 0.052 * Math.sin(angle), 1.468, d + 0.052 * Math.cos(angle), 0.675, 1.196, angle)
   for (const y of [1.118, 1.9])
     b.box(
       0x767a7a,
@@ -491,8 +471,7 @@ function divider(w: World, b: Batch) {
   b.box(0x235390, 17.952, 0.787, 29.85, 0.089, 1.23, 0.496, 0, -0.23)
   b.box(steel, 17.9, 0.787, 29.84, 0.028, 1.15, 0.421, metal, -0.23)
   b.pot(cream, 18.06, 0.808, 29.878, 0.033, 1.32)
-  for (const y of [0.31, 0.78, 1.274])
-    b.box(0x5e8eb4, 18.014, y, 29.864, 0.051, 0.038, 0.499, 0, -0.23)
+  for (const y of [0.31, 0.78, 1.274]) b.box(0x5e8eb4, 18.014, y, 29.864, 0.051, 0.038, 0.499, 0, -0.23)
   for (const [x, z] of [
     [24.41, 32.49],
     [21.39, 30.781],
@@ -545,7 +524,6 @@ export function rotary(w: World, mat: T.Material) {
       )
   }
   for (const [u, z] of [
-    [16.63, 24.82],
     [32.16, 29.97],
     [43.59, 26.63],
     [45.12, 20.84],
@@ -555,28 +533,6 @@ export function rotary(w: World, mat: T.Material) {
     b.pot(dark, u, 0.384, z, 0.086, 0.768, 0.91, metal)
     b.pot(steel, u, 0.764, z, 0.091, 0.084, 0.914, metal)
     for (const h of [0.584, 0.678]) b.pot(0xf2d380, u, h, z, 0.087, 0.041)
-  }
-  // Wrap the road-side end column. A freestanding second post here
-  // obscured the vertical sign and pinched the space for boarding.
-  for (const { u: x, d: z } of bays) {
-    const u = x + 4.45,
-      d = z + 1.06
-    w.box(...west(u, d), 0.43, 0.43, gateYaw)
-    b.box(bronze, u, 1.284, d, 0.348, 2.568, 0.355)
-    b.box(steel, u, 0.154, d, 0.403, 0.308, 0.402, metal)
-    for (const yaw of [0, pi / 2, pi, -pi / 2]) {
-      const px = u + Math.sin(yaw) * 0.18,
-        pz = d + Math.cos(yaw) * 0.181
-      b.sign(board.vertical, px, 1.259, pz, 0.344, 1.852, yaw)
-      b.sign(board.blue, px, 2.373, pz, 0.324, 0.331, yaw)
-    }
-    // Low cabinet beneath the fare board, out of the aisle.
-    const info = x + 3.68,
-      side = z - 1.06
-    w.box(...west(info, side), 0.87, 0.36, gateYaw)
-    b.box(0x61473b, info, 0.366, side, 0.831, 0.732, 0.317)
-    b.box(steel, info, 0.742, side, 0.863, 0.034, 0.35, metal)
-    b.box(ink, info, 0.58, side + 0.16, 0.32, 0.079, 0.018)
   }
   const opaque = b.mesh(mat)
   opaque.castShadow = true

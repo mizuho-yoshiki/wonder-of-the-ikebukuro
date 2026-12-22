@@ -4,8 +4,18 @@ import { nearby } from '../src/shots.ts'
 import { comparison, average } from '../design/photo5.mjs'
 import { mapData } from '../design/survey.mjs'
 import { plazaOutline, plazaBands } from '../src/pavingPlan.ts'
-import { tactile, warning, relief } from '../src/tactile.ts'
-import { west, localWest, stationOffset } from '../src/west.ts'
+import { tactile, warning, relief, boardingU } from '../src/tactile.ts'
+import {
+  west,
+  localWest,
+  stationOffset,
+  crossingFork,
+  plazaWalk,
+  rotaryElbow,
+  stationCrossing,
+  rotaryCrossing,
+  plazaLanding,
+} from '../src/west.ts'
 import { booth } from '../src/square.ts'
 
 test('写真5の赤と青の9点は前後と左右の順序を維持し、同一カメラでも旧配置より近い', () => {
@@ -15,9 +25,7 @@ test('写真5の赤と青の9点は前後と左右の順序を維持し、同一
   assert.ok(p.hope2.x < p.panel.x && p.hope2.y > p.panel.y)
   assert.ok(p.hope0.x < p.jr.x && p.jr.x < p.hope1.x)
   assert.ok(p.jr.y < p.hope0.y && p.hope0.y < p.hope1.y)
-  assert.ok(
-    p.hope1.x < p.post0.x && p.post0.x < p.lift.x && p.lift.x < p.post1.x && p.post1.x < p.post2.x,
-  )
+  assert.ok(p.hope1.x < p.post0.x && p.post0.x < p.lift.x && p.lift.x < p.post1.x && p.post1.x < p.post2.x)
   assert.ok(p.lift.y > p.post2.y)
   assert.ok(average('placement') < average('before'))
   assert.ok(average('after') < average('placement'))
@@ -58,26 +66,69 @@ test('広場の舗装・点字の案内は実際の地面を描くデータと�
         line.slice(-2).every(([u]) => Math.abs(u - lift) < 0.01),
     ),
   )
-  const toLane = tactile.find((line) =>
-    line.some(([x, z]) => Math.abs(localWest(x, z)[1] - 29.15) < 0.01),
+  assert.ok(
+    tactile.some(
+      (line) => line[0] === crossingFork && line[1] === rotaryElbow && line[2] === rotaryCrossing[1],
+    ),
   )
-  assert.deepEqual(toLane[0], west(33.97, 21.64))
-  assert.ok(toLane.at(-1).every(Number.isFinite))
-  for (const junction of [west(7.73, 13), west(33.97, 13), west(33.97, 21.64), west(lift, 13)]) {
-    assert.equal(
-      warning.filter(([x, z]) => Math.hypot(x - junction[0], z - junction[1]) < 0.001).length,
-      1,
-    )
+  for (const junction of [
+    west(boardingU, 13),
+    west(33.97, 13),
+    plazaWalk[1],
+    crossingFork,
+    rotaryElbow,
+    west(lift, 13),
+  ]) {
+    assert.equal(warning.filter(([x, z]) => Math.hypot(x - junction[0], z - junction[1]) < 0.001).length, 1)
     for (const [x, z, u, v] of relief()) {
       const t = Math.max(
         0,
         Math.min(
           1,
-          ((junction[0] - x) * (u - x) + (junction[1] - z) * (v - z)) /
-            ((u - x) ** 2 + (v - z) ** 2),
+          ((junction[0] - x) * (u - x) + (junction[1] - z) * (v - z)) / ((u - x) ** 2 + (v - z) ** 2),
         ),
       )
       assert.ok(Math.hypot(x + t * (u - x) - junction[0], z + t * (v - z) - junction[1]) > 0.28)
     }
+  }
+})
+
+test('二つの横断口は分岐を共有し、最後の直線が白線の中心軸に沿う', () => {
+  for (const [[far, near], turn, landing] of [
+    [stationCrossing, crossingFork, plazaLanding],
+    [rotaryCrossing, rotaryElbow, rotaryCrossing[1]],
+  ]) {
+    const [x, z] = landing
+    const dx = far[0] - near[0],
+      dz = far[1] - near[1]
+    assert.ok(Math.abs((x - turn[0]) * dz - (z - turn[1]) * dx) < 1e-6)
+    assert.ok(((x - turn[0]) * dx + (z - turn[1]) * dz) / Math.hypot(dx, dz) > 3)
+    assert.ok(
+      tactile.some((line) =>
+        line.some((p, i) => p === landing && (line[i - 1] === turn || line[i + 1] === turn)),
+      ),
+    )
+  }
+})
+
+test('ロータリーの地上案内と階段下の確度を分け、分岐は現行の通行座標を使う', () => {
+  const byId = Object.fromEntries(mapData().records.map((r) => [r.id, r]))
+  assert.match(byId.cycle3.title, /地下駐車場/)
+  assert.match(byId.cycle4.title, /地下通路/)
+  for (const [id, ref] of [
+    ['cycle3', 'north24'],
+    ['cycle4', 'south24'],
+  ]) {
+    assert.ok(byId[id].refs.includes(ref))
+    assert.equal(byId[id].rank, 'A')
+  }
+  for (const id of ['cycle-north-b1', 'cycle-b1']) {
+    assert.equal(byId[id].rank, 'D')
+    assert.doesNotMatch(byId[id].known, /駐輪/)
+  }
+  const points = byId['plaza-landings'].shape
+  for (const [i, end] of [plazaLanding, crossingFork, rotaryElbow, rotaryCrossing[1]].entries()) {
+    const [u, v] = localWest(...end)
+    assert.ok(Math.hypot(u - points[i][0], v - points[i][1]) < 0.01)
   }
 })

@@ -13,6 +13,7 @@ import {
   squareBounds,
   transition,
   parkFlight,
+  parkingHoop,
 } from './square'
 import {
   brick,
@@ -21,8 +22,8 @@ import {
   inside,
   paving,
   panelSign,
-  plaque,
   placard,
+  plaque,
   squareMaterial,
 } from './squareArt'
 import { garden } from './squareGarden'
@@ -34,63 +35,40 @@ const steel = 0xb7b9b8,
   blue = 0x354859
 const turn = Math.PI / 2
 
-// A short, closed view into the rack area below the square. The separator
-// matches the end collider so ground-level pedestrians can still cross above.
-function cycleLanding(b: Batch, end: number, z: number, s: number) {
+// A shallow return at the end of the modelled flight. The rail coincides
+// with squareBounds. Do not imply a connection between the two basements.
+function lowerLanding(b: Batch, end: number, z: number, s: number) {
   const box = b.box.bind(b)
-  const mid = end + s * 1.37
-  box(0x7a8079, mid, lower - 0.071, z, 2.8, 0.14, 3.14, paving)
-  box(0xbabcb2, mid, -1.08, z, 2.88, 0.44, 3.14, inside)
-  box(0x424e50, end + s * 2.76, -2.73, z, 0.14, 3.27, 3.18)
-  box(0xebe7ce, mid, -1.34, z, 0.27, 0.062, 2.38, light)
-  box(0x006858, end + s * 2.66, -2.14, z, 0.077, 0.61, 3.12)
-  b.sign(placard(1), end + s * 2.61, -2.14, z, 2.79, 0.485, -s * turn)
+  const mid = end + s * 1.18
+  box(0x777571, mid, lower - 0.079, z, 2.4, 0.14, 3.14, paving)
+  box(0x9c978b, mid, -1.08, z, 2.41, 0.44, 3.14, inside)
+  box(0x756f61, end + s * 2.36, -2.73, z, 0.14, 3.27, 3.18, enamel)
+  for (const dx of [0.38, 1.81]) {
+    box(0x555652, end + s * dx, -1.34, z, 0.2, 0.08, 2.17)
+    box(0xfff1ce, end + s * dx, -1.39, z, 0.156, 0.043, 2.04, light)
+  }
   for (const a of [-1, 1]) {
-    box(0x969994, mid, -2.73, z + a * 1.51, 2.88, 3.27, 0.17, tile)
-    box(0x175947, mid, -3.09, z + a * 1.41, 2.88, 0.23, 0.042)
+    box(0xaba591, mid, -2.73, z + a * 1.51, 2.4, 3.27, 0.17, enamel)
+    box(0x4b453e, mid, lower + 0.16, z + a * 1.41, 2.4, 0.32, 0.04)
     b.pot(steel, end, lower + 0.45, z + a * 1.21, 0.047, 0.9, 1, metal)
   }
-  for (const y of [0.43, 0.84])
+  for (const y of [0.43, 0.88])
     b.rod(steel, [end, lower + y, z - 1.23], [end, lower + y, z + 1.23], 0.033, metal)
-  for (let j = 0; j < 3; j++) {
-    const u = end + s * (0.618 + j * 0.82),
-      d = z + 0.29 * (j - 1)
-    type Pair = [number, number]
-    const point = ([t, y]: Pair): [number, number, number] => [u, lower + y, d + t]
-    const rod = (a: Pair, bp: Pair, col: number, r = 0.021) => b.rod(col, point(a), point(bp), r)
-    for (const wheel of [-0.535, 0.535]) {
-      const at = (k: number): Pair => [
-        wheel + 0.326 * Math.cos((k * Math.PI) / 8),
-        0.346 + 0.326 * Math.sin((k * Math.PI) / 8),
-      ]
-      for (let i = 0; i < 16; i++) {
-        rod(at(i), at(i + 1), 0x23262b, 0.024)
-        if (!(i % 2)) rod([wheel, 0.346], at(i), steel, 0.006)
-      }
-    }
-    const frame = [0xb7c3ca, 0xbc5635, 0x315975][j]
-    rod([-0.535, 0.346], [-0.125, 0.755], frame)
-    rod([-0.535, 0.346], [-0.028, 0.321], steel)
-    rod([-0.13, 0.87], [-0.028, 0.321], frame)
-    rod([-0.028, 0.321], [0.36, 0.704], frame)
-    rod([0.535, 0.346], [0.278, 1.096], steel)
-    box(0x22252a, u, lower + 0.886, d - 0.154, 0.168, 0.085, 0.252)
-    box(0x252b29, u, lower + 1.096, d + 0.278, 0.54, 0.046, 0.062)
-    box(0x5e6264, u, lower + 0.865, d + 0.57, 0.346, 0.193, 0.345, metal)
-    box(charcoal, u, lower + 0.965, d + 0.57, 0.29, 0.009, 0.296)
-  }
 }
+
 function stairhouses(b: Batch, g: Batch) {
   const box = b.box.bind(b)
   for (const f of stairs) {
     const { direction: s, lip, z, x, index } = f
     const parkSide = index === 1
+    const roadside = f.destination !== 'hope'
+    const north = f.destination === 'parking'
     const cap = 0xe5dcbe
     // The treads run from each open end. Low tiled cheek walls, lights and
     // parallel rails follow the slope down to the public landing.
     for (const side of [-1, 1]) {
       const d = z + side * 1.54
-      box(0xdbd5bc, x, -1.715, d, 8.04, 5.06, 0.196, f.cycle ? tile : enamel)
+      box(0xdbd5bc, x, -1.715, d, 8.04, 5.06, 0.196, enamel)
       box(0xbab59c, x, 0.79, d, 8.084, 0.116, 0.259, brushed)
       box(0xdadad0, x, 0.863, d, 8.13, 0.057, 0.29)
       box(0xc5c1ad, x, -0.076, d + side * 0.099, 8.09, 0.303, 0.038)
@@ -98,13 +76,7 @@ function stairhouses(b: Batch, g: Batch) {
         const q = z + side * 1.253
         b.rod(steel, [lip - 0.17 * s, dy, q], [lip + 0.023 * s, dy, q], 0.033, brushed)
         b.rod(steel, [lip, dy, q], [lip + run * s, dy + lower, q], 0.035, brushed)
-        b.rod(
-          steel,
-          [lip + run * s, dy + lower, q],
-          [lip + 7.59 * s, dy + lower, q],
-          0.036,
-          brushed,
-        )
+        b.rod(steel, [lip + run * s, dy + lower, q], [lip + 7.59 * s, dy + lower, q], 0.036, brushed)
         for (let j = 0; j <= 6; j++) {
           const t = j / 6,
             a = lip + t * run * s,
@@ -119,9 +91,9 @@ function stairhouses(b: Batch, g: Batch) {
         box(0x8c8c81, x + offset, 2.859, lamps, 2.36, 0.105, 0.179)
         box(0xfff4d9, x + offset, 2.79, lamps, 2.28, 0.043, 0.111, light)
       }
-      const count = 2
-      for (let j = 0; j <= count; j++) {
-        const u = x - 3.893 + (7.786 * j) / count
+      const postSpans = 2
+      for (let j = 0; j <= postSpans; j++) {
+        const u = x - 3.893 + (7.786 * j) / postSpans
         box(cap, u, 1.836, d, 0.092, 2.07, 0.107, brushed)
         box(steel, u, 1.279, d + side * 0.062, 0.043, 0.706, 0.033)
         box(0x9a998c, u, 0.952, d, 0.155, 0.124, 0.176, metal)
@@ -134,7 +106,7 @@ function stairhouses(b: Batch, g: Batch) {
     }
     box(0xbcbfbb, x, 2.989, z, 8.369, 0.161, 3.574)
     box(0xd5c9ac, x, 3.114, z, 8.48, 0.093, 3.658, metal)
-    if (f.cycle) {
+    if (roadside) {
       for (let j = -12; j <= 12; j++) box(0x777770, x + j * 0.326, 2.9, z, 0.016, 0.021, 3.469)
     } else {
       for (let j = -2; j <= 2; j++) {
@@ -146,12 +118,12 @@ function stairhouses(b: Batch, g: Batch) {
     // The open end is opposite the direction of descent. A narrower sign
     // hangs between posts on the three roofs nearest the station facade.
     const edge = x - 3.91 * s
-    const span = f.cycle ? 2.49 : 1.78
-    const height = f.cycle ? 0.574 : 0.414
+    const span = roadside ? (north ? 2.24 : 1.97) : 1.78
+    const height = roadside ? 0.565 : 0.414
     const y = 2.35 + height / 2
     box(0x665c50, edge, y, z, 0.103, height, span, metal)
     b.sign(
-      placard(f.cycle ? 1 : 0),
+      placard(north ? 1 : roadside ? 4 : 0),
       edge - s * 0.063,
       y,
       z,
@@ -160,7 +132,7 @@ function stairhouses(b: Batch, g: Batch) {
       -turn * s,
     )
     box(steel, edge, 2.337, z, 0.137, 0.035, span + 0.043, metal)
-    if (!f.cycle) {
+    if (!roadside) {
       box(0xb8b5aa, edge + s * 0.054, y, z, 0.018, height - 0.041, span - 0.047)
       for (const side of [-1, 1]) {
         const at = z + side * 0.612
@@ -170,13 +142,14 @@ function stairhouses(b: Batch, g: Batch) {
       }
     }
     const end = x + 3.93 * s
-    box(0xb0ada4, end, 0.345, z, 0.141, 0.86, 3.051, f.cycle ? tile : enamel)
+    box(0xb0ada4, end, 0.345, z, 0.141, 0.86, 3.051, enamel)
     box(steel, end, 0.798, z, 0.203, 0.067, 3.11, metal)
-    g.box(0x95b2ae, end, 1.56, z, 0.037, 1.5, 2.922)
-    box(cap, end, 2.31, z, 0.093, 0.074, 3.092, metal)
-    for (const dz of [-0.73, 0.73]) box(cap, end, 1.55, z + dz, 0.068, 1.51, 0.062, metal)
+    if (!roadside) g.box(0x95b2ae, end, 1.56, z, 0.037, 1.5, 2.922)
+    if (!roadside) box(cap, end, 2.31, z, 0.093, 0.074, 3.092, metal)
+    if (!roadside) for (const dz of [-0.73, 0.73]) box(cap, end, 1.55, z + dz, 0.068, 1.51, 0.062, metal)
     box(0x464341, end, -0.458, z, 0.205, 0.823, 3.196)
-    b.sign(placard(f.cycle ? 1 : 0), end - s * 0.114, -0.46, z, 2.822, 0.664, -turn * s)
+    // Only the parking stair has a legible orange Hope Center board.
+    b.sign(placard(north ? 7 : roadside ? 5 : 0), end - s * 0.114, -0.46, z, 2.822, 0.664, -turn * s)
     // Rolled top rail, panel clips, drainage seams and a narrow fascia.
     for (const side of [-1, 1]) {
       box(0x878274, x, 3.123, z + side * 1.82, 8.482, 0.039, 0.029, brushed)
@@ -184,11 +157,9 @@ function stairhouses(b: Batch, g: Batch) {
         const sx = x + du,
           sd = z + side * 1.54
         box(0xb5ae9c, sx, 2.762, sd, 0.282, 0.069, 0.201, brushed)
-        for (const h of [1.01, 2.744])
-          box(0x726d5d, sx, h, sd + side * 0.079, 0.04, 0.038, 0.027, metal)
+        for (const h of [1.01, 2.744]) box(0x726d5d, sx, h, sd + side * 0.079, 0.04, 0.038, 0.027, metal)
       }
-      for (let j = 1; j < 8; j++)
-        box(0x8d8475, x + j - 4, 3.011, z + side * 1.853, 0.012, 0.156, 0.006)
+      for (let j = 1; j < 8; j++) box(0x8d8475, x + j - 4, 3.011, z + side * 1.853, 0.012, 0.156, 0.006)
       for (const h of [0.66, 0.934]) {
         const dz = z + side * 1.253
         b.rod(
@@ -200,7 +171,7 @@ function stairhouses(b: Batch, g: Batch) {
         )
       }
     }
-    if (!f.cycle) {
+    if (!roadside) {
       // Cream infills at the top and sides of the suspended name panel.
       box(0xd4cab2, edge + s * 0.088, 2.619, z, 0.051, 0.536, 3.022, enamel)
       box(0x766e61, edge - s * 0.011, 2.318, z, 0.156, 0.022, 3.07, brushed)
@@ -213,77 +184,45 @@ function stairhouses(b: Batch, g: Batch) {
       box(0x494943, u - s * tread * 0.37, y + 0.004, z, 0.042, 0.015, 2.899)
       for (const k of [-1, 1]) box(0xddd7bc, u + k * 0.086, y + 0.007, z, 0.011, 0.014, 2.93)
       if (j % 4 === 0)
-        for (const sign of [-1, 1])
-          box(0xffebbd, u, y + 0.235, z + sign * 1.435, 0.184, 0.053, 0.043, light)
+        for (const sign of [-1, 1]) box(0xffebbd, u, y + 0.235, z + sign * 1.435, 0.184, 0.053, 0.043, light)
     }
     box(0x928a72, lip - s * 0.263, 0.003, z, 0.443, 0.01, 2.848)
     for (let i = 0; i < 6; i++)
       for (let j = 0; j < 34; j++)
-        b.pot(
-          0xc9a346,
-          lip - s * (0.083 + i * 0.071),
-          0.012,
-          z - 1.31 + j * 0.079,
-          0.014,
-          0.012,
-          1,
-          0,
-          5,
-        )
+        b.pot(0xc9a346, lip - s * (0.083 + i * 0.071), 0.012, z - 1.31 + j * 0.079, 0.014, 0.012, 1, 0, 5)
     box(0xbfb5a5, end - 0.231 * s, lower - 0.069, z, 1.156, 0.131, 3.061, paving)
-    if (f.cycle) {
-      // The channel follows the stair noses. Its two raised lips guide a tyre.
-      const span = Math.hypot(run, lower),
-        angle = Math.atan2(s * lower, run)
-      for (const a of [-1, 1]) {
-        const track = z + a * 1.028
-        box(
-          0x868e91,
-          lip + (s * run) / 2,
-          lower / 2 + 0.019,
-          track,
-          span,
-          0.048,
-          0.193,
-          brushed,
-          0,
-          0,
-          angle,
-        )
-        for (const k of [-1, 1])
-          box(
-            0xd5d9da,
-            lip + (s * run) / 2,
-            lower / 2 + 0.053,
-            track + k * 0.087,
-            span,
-            0.075,
-            0.016,
-            brushed,
-            0,
-            0,
-            angle,
-          )
-        box(0x5a6360, x, 2.584, z + a * 1.54, 3.71, 0.504, 0.096)
-        b.sign(placard(1), x, 2.584, z + a * 1.6, 3.62, 0.443, a > 0 ? 0 : Math.PI)
+    if (roadside) {
+      // Only the end facing the taxi rank carries a suspended sign.
+      // Seams, the cream soffit and the recessed pipes are visible from the street.
+      for (const side of [-1, 1]) {
+        const dz = z + side * 1.54
+        b.rod(0xaba38a, [edge + s * 0.14, 0.902, dz], [edge + s * 0.14, 2.9, dz], 0.033)
+        for (const h of [1.25, 2.48]) box(0x837d71, edge + s * 0.139, h, dz, 0.091, 0.033, 0.09, brushed)
+        for (let j = -6; j <= 6; j++)
+          box(0xaca18b, x + j * 0.6, 0.363, dz + side * 0.099, 0.009, 0.735, 0.007)
       }
-      for (let j = -6; j <= 6; j++) box(0xa8abac, x, 3.17, z + j * 0.271, 8.45, 0.044, 0.038, metal)
-      box(0xbfc3c3, x, 3.153, z, 8.45, 0.034, 3.615, brushed)
-      cycleLanding(b, end, z, s)
+      if (north) {
+        const { u, d, width } = parkingHoop
+        const radius = width / 2 - 0.025
+        for (const a of [-1, 1]) b.pot(steel, u, 0.176, d + a * radius, 0.026, 0.352, 1, brushed)
+        const arc = (j: number): [number, number, number] => [
+          u,
+          0.351 + radius * Math.sin((j * Math.PI) / 12),
+          d + radius * Math.cos((j * Math.PI) / 12),
+        ]
+        for (let j = 0; j < 12; j++) b.rod(steel, arc(j), arc(j + 1), 0.026, brushed)
+        box(0x53322a, u, 0.318, d, 0.046, 0.243, width - 0.05)
+        box(0xe4d4bf, u, 0.441, d, 0.052, 0.016, width - 0.049, metal)
+      }
+      // Shallow metal roof with perimeter drip edge.
+      for (let j = -6; j <= 6; j++) box(0xa8abac, x, 3.187, z + j * 0.271, 8.45, 0.024, 0.021, metal)
+      box(0xbfc3c3, x, 3.157, z, 8.45, 0.034, 3.615, brushed)
+      lowerLanding(b, end, z, s)
     } else if (!parkSide) {
       // Only the park-side Hope entrance connects to the lift.
       box(0x22252b, end, -2.57, z, 0.154, 3.44, 3.052)
       for (let i = 0; i < 28; i++)
-        box(
-          i % 2 ? 0x797773 : 0x96948e,
-          end - 0.096 * s,
-          -4.143 + i * 0.102,
-          z,
-          0.066,
-          0.096,
-          2.855,
-          metal,
-        )
+        box(i % 2 ? 0x797773 : 0x96948e, end - 0.096 * s, -4.143 + i * 0.102, z, 0.066, 0.096, 2.855, metal)
       b.sign(placard(3), end - 0.141 * s, -1.621, z, 2.741, 0.48, -turn * s)
     }
   }
@@ -328,8 +267,7 @@ function entranceArch(b: Batch, g: Batch) {
     g.box(0x8fdad2, x, y, d - 0.34, 0.218, 0.035, 4.68, 0, 0, 0, -a)
     for (const z of [d - 2.646, d - 1.49, d + 0.02, d + 1.27, d + 1.975]) {
       box(mullion, x, y + 0.027, z, 0.224, 0.067, 0.057, brushed, 0, 0, -a)
-      if (z > d + 1.94 || z < d - 2.64)
-        box(steel, x, y + 0.068, z, 0.22, 0.018, 0.066, metal, 0, 0, -a)
+      if (z > d + 1.94 || z < d - 2.64) box(steel, x, y + 0.068, z, 0.22, 0.018, 0.066, metal, 0, 0, -a)
     }
     const upper = spring + Math.sqrt(canopyRadius ** 2 - (bay * j) ** 2)
     for (const z of [d - 2.59, d + 1.949])
@@ -383,15 +321,7 @@ export function forecourt(w: World) {
         0.717,
         sign > 0 ? Math.PI : 0,
       )
-      b.sign(
-        placard(sign > 0 ? 6 : 2),
-        a,
-        -3.121,
-        dz - sign * 0.184,
-        0.976,
-        0.243,
-        sign > 0 ? Math.PI : 0,
-      )
+      b.sign(placard(sign > 0 ? 6 : 2), a, -3.121, dz - sign * 0.184, 0.976, 0.243, sign > 0 ? Math.PI : 0)
     }
     for (let j = -2; j <= 2; j++)
       box(milk, hall + j * 0.877, -1.305, d + sign * 0.921, 0.813, 0.043, 0.132, light)
@@ -510,17 +440,7 @@ export function forecourt(w: World) {
       const at = (side * span) / 4,
         half = span / 4 - 0.003
       for (const dir of [-1, 1]) {
-        jamb(
-          leaf,
-          0xcdc9c0,
-          at + (dir * (half + 0.139)) / 2,
-          1.109,
-          0,
-          half - 0.139,
-          2.218,
-          0.068,
-          brushed,
-        )
+        jamb(leaf, 0xcdc9c0, at + (dir * (half + 0.139)) / 2, 1.109, 0, half - 0.139, 2.218, 0.068, brushed)
         jamb(leaf, 0x37403e, at + dir * 0.137, 1.21, 0, 0.018, 1.447, 0.076)
         jamb(leaf, 0x37403e, at, 1.21 + dir * 0.719, 0, 0.273, 0.018, 0.076)
       }
@@ -553,8 +473,7 @@ export function forecourt(w: World) {
   carGlass.box(tint, end - 0.166, 1.11, d, 0.023, 2.249, 2.978)
   carGlass.box(tint, u, 1.115, back + 0.169, 2.905, 2.257, 0.022)
   for (const x of [door + 0.11, end - 0.161]) {
-    for (const z of [back + 0.152, front - 0.164])
-      cab(steel, x, 1.11, z, 0.087, 2.268, 0.087, brushed)
+    for (const z of [back + 0.152, front - 0.164]) cab(steel, x, 1.11, z, 0.087, 2.268, 0.087, brushed)
   }
   for (const y of [0.177, 0.914, 2.089]) {
     cab(0x647e7d, end - 0.166, y, d, 0.073, y < 0.5 ? 0.352 : 0.079, 2.986, brushed)
@@ -562,8 +481,7 @@ export function forecourt(w: World) {
   }
   // Stainless frame and the upper machinery screen behind the green glazing.
   for (const x of [door + 0.24, end - 0.24]) {
-    for (const z of [back + 0.147, front - 0.211])
-      box(mullion, x, 1.658, z, 0.113, 3.269, 0.121, brushed)
+    for (const z of [back + 0.147, front - 0.211]) box(mullion, x, 1.658, z, 0.113, 3.269, 0.121, brushed)
   }
   for (let i = 0; i < 7; i++) {
     box(0x6d8988, u, 2.735 + i * 0.052, back + 0.46, 2.4, 0.026, 0.151, metal)
@@ -597,10 +515,8 @@ export function forecourt(w: World) {
     if (!nearby) return
     for (const a of doors) {
       const shift = a.level === lift.height ? a.side * span * 0.52 * lift.slide : 0
-      a.mesh.position.x =
-        anchor[0] + (a.level === 0 ? Math.cos(gateYaw) : Math.sin(gateYaw)) * shift
-      a.mesh.position.z =
-        anchor[1] + (a.level === 0 ? -Math.sin(gateYaw) : Math.cos(gateYaw)) * shift
+      a.mesh.position.x = anchor[0] + (a.level === 0 ? Math.cos(gateYaw) : Math.sin(gateYaw)) * shift
+      a.mesh.position.z = anchor[1] + (a.level === 0 ? -Math.sin(gateYaw) : Math.cos(gateYaw)) * shift
     }
     cabin.position.y = 0.19 + lift.height
     carWindows.position.y = cabin.position.y

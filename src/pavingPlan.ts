@@ -38,8 +38,10 @@ export const plazaOutline: Point[] = [
 ]
 type Band = [number, number, number, number, number]
 export const plazaBands: Band[] = [
-  ...[-18.62, -12.31, -6, 0.31, 6.62, 12.93, 19.24, 25.55, 31.86, 38.17, 44.48, 50.79, 57.1].map(
-    (u): Band => [u, 1, u, 32, 0.61],
+  // Wider brick courses flanking the central guidance strip and running
+  // past the outside of the lift. Spacing is inferred from the two high views.
+  ...[-18.62, -12.31, -6, 0.31, 6.62, 12.93, 19.24, 25.55, 31.86, 38.87, 45.18, 51.49, 57.8].map(
+    (u): Band => [u, 1, u, 32, 0.82],
   ),
-  ...[2.12, 7.28, 12.44, 17.6, 22.76, 27.92].map((d): Band => [-21, d, 60, d, 0.57]),
+  ...[1.97, 6.94, 11.91, 16.88, 22.98, 27.95].map((d): Band => [-21, d, 60, d, 0.76]),
 ]

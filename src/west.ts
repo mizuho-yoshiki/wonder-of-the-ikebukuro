@@ -5,10 +5,7 @@ import type { Point } from './bounds.ts'
 export const gateYaw = Math.atan2(-44.57, -18.7)
 const c = Math.cos(gateYaw),
   s = Math.sin(gateYaw)
-export const west = (u: number, d: number): Point => [
-  115.08 + c * u + s * d,
-  -107.31 - s * u + c * d,
-]
+export const west = (u: number, d: number): Point => [115.08 + c * u + s * d, -107.31 - s * u + c * d]
 export const localWest = (x: number, z: number): Point => [
   c * (x - 115.08) - s * (z + 107.31),
   s * (x - 115.08) + c * (z + 107.31),
@@ -43,12 +40,8 @@ export const coffee = {
 // Rotate the front around the stair-side corner. The public entrance stays fixed.
 export const hatchAngle = 0.42
 export const counterPoint = (u: number, d: number): Point => [
-  coffee.right +
-    (u - coffee.right) * Math.cos(hatchAngle) +
-    (d - coffee.front) * Math.sin(hatchAngle),
-  coffee.front -
-    (u - coffee.right) * Math.sin(hatchAngle) +
-    (d - coffee.front) * Math.cos(hatchAngle),
+  coffee.right + (u - coffee.right) * Math.cos(hatchAngle) + (d - coffee.front) * Math.sin(hatchAngle),
+  coffee.front - (u - coffee.right) * Math.sin(hatchAngle) + (d - coffee.front) * Math.cos(hatchAngle),
 ]
 export const travelDoor = { u: -2.33, d: -1.045, half: 1.04 }
 export function inTravel(x: number, z: number) {
@@ -116,14 +109,17 @@ export function inPorch(x: number, z: number) {
   const [u, v] = atStation(x, z)
   return (u > -20 && u < 26.6 && v < 2.2 && v > (u < -4 ? -8 : hallBack)) || belowStation(x, z) >= 0
 }
-// First row at JR, then the two cycle stairs beside the taxi lane.
-export const exits: Point[] = [
-  [13.29 - stationOffset, 7.3],
-  [26.04 - stationOffset, 7.76],
-  [-7.03 - stationOffset, 7.53],
-  [-6.12 - stationOffset, 23.35],
-  [25.6 - stationOffset, 23.22],
-]
+// First row at JR, then the two pedestrian entrances beside the taxi lane.
+// The roof centres use the station frame. The destinations describe the
+// visible signs only (north24 / south24 in design/survey.mjs), not B1 links.
+export const entrancePlans = [
+  { u: 13.29, d: 7.3, direction: -1, destination: 'hope' },
+  { u: 26.04, d: 7.76, direction: 1, destination: 'hope' },
+  { u: -7.03, d: 7.53, direction: -1, destination: 'hope' },
+  { u: -6.12, d: 23.35, direction: -1, destination: 'parking' },
+  { u: 25.6, d: 23.22, direction: 1, destination: 'station' },
+] as const
+export const exits: Point[] = entrancePlans.map(({ u, d }) => [u - stationOffset, d])
 // The five facade marks and three planter/roof pairs are measured in the
 // station frame. Drawings, navigation, winter lighting and survey use these.
 export const facade = {
@@ -228,9 +224,18 @@ function setback([a, b]: [Point, Point], amount: number): Point {
 }
 export const plazaLanding = setback(stationCrossing, 0.535)
 export const streetLanding = setback([stationCrossing[1], stationCrossing[0]], 0.7)
+// Both last runs approach the zebra on its centre line. Work backwards
+// from the crossings, leaving the lamp plinth between the two arms. Distances
+// and bends are estimates from the two elevated views (rotary24), not surveys.
+export const crossingFork = setback(stationCrossing, 5.135)
+const [junctionU, junctionD] = localWest(...crossingFork)
+const [kerbU, kerbD] = localWest(...rotaryCrossing[1])
+const [oppositeU, oppositeD] = localWest(...rotaryCrossing[0])
+const crossingSlope = (kerbD - oppositeD) / (kerbU - oppositeU)
+export const rotaryElbow = west(junctionU, kerbD + (junctionU - kerbU) * crossingSlope)
 export const plazaWalk: Point[] = [
-  west(41.44, 21.64),
-  west(33.97, 21.64),
+  crossingFork,
+  west(33.97, junctionD),
   west(33.97, 13),
   stationAt(19.65, -1.79),
   stationAt(entrance.u + 3.1, -2.94),

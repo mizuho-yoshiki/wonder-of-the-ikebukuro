@@ -19,7 +19,7 @@ import {
 } from './west'
 import { crossings } from './traffic/network'
 import { crosswalks } from './crosswalks.ts'
-import { accessCovers, refugeTiles, tactile } from './tactile.ts'
+import { accessCovers, plazaTile, refugeTiles, tactile } from './tactile.ts'
 import { lobby } from './atriumLayout.ts'
 import { angle, hall, well } from './district'
 import { courtCentre, pitch, pier, pierInset, sideCovers } from './theatreCourt'
@@ -445,7 +445,10 @@ function surface(
     const h = rows === 7 ? 0.64 : 0.32
     p.fillRect(x - 0.275, z - h / 2, 0.55, h)
   }
-  for (const line of tactile) stroke(line, 0.36, '#d2b773')
+  for (const line of tactile) {
+    // Weathered buff tiles in the square, more saturated courses in the park.
+    stroke(line, 0.36, plazaTile(...line[0]) ? '#ddc999' : '#d2b773')
+  }
   for (const [x, z] of accessCovers) {
     p.fillStyle = '#494744'
     p.beginPath()

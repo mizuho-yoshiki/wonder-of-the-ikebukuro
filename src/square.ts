@@ -1,17 +1,14 @@
 import { directory } from './plazaDirectory.ts'
-import { gateYaw, atStation, lower, stationAt, exits } from './west.ts'
+import { gateYaw, atStation, lower, stationAt, entrancePlans, exits } from './west.ts'
 import type { Bounds, Point } from './bounds.ts'
 
-// Distinguish the two cycle ramps by the taxi lane from the three station-side roofs.
+// The signs identify the destinations above ground. No through route is assumed at B1.
 // The flights face the open walking lanes, with steps away from the station exits.
-export const stairs = exits.map(([x, z], index) => ({
-  x,
-  z,
-  direction: [0, 2, 3].includes(index) ? -1 : 1,
-  index,
-  cycle: index >= 3,
-  lip: x - ([0, 2, 3].includes(index) ? -1 : 1) * 3.78,
-}))
+export const stairs = entrancePlans.map(({ direction, destination }, index) => {
+  const [x, z] = exits[index]
+  return { x, z, direction, index, destination, lip: x - direction * 3.78 }
+})
+export const parkingHoop = { u: stairs[3].lip + 0.285, d: stairs[3].z + 1.949, width: 0.662 }
 export const steps = 26,
   run = 7.12,
   tread = run / steps
@@ -92,8 +89,7 @@ export class PlazaLift {
     const floor = this.basement ? lower : 0
     if (near && !this.moving && this.height !== floor) this.start(floor, false)
     const target = near && !this.moving ? 1 : 0
-    this.slide +=
-      Math.sign(target - this.slide) * Math.min(Math.abs(target - this.slide), dt * 1.68)
+    this.slide += Math.sign(target - this.slide) * Math.min(Math.abs(target - this.slide), dt * 1.68)
     if (this.moving && this.slide <= 0) {
       this.travel = Math.min(1, this.travel + dt / 3.16)
       this.height = this.from + (this.to - this.from) * smooth(this.travel)
@@ -164,6 +160,8 @@ export function squareBounds(w: Bounds) {
     for (const side of [-1, 1]) hit(f.x, f.z + side * 1.547, 8.02, 0.262)
     hit(f.x + f.direction * 3.947, f.z, 0.152, 3.151)
   }
+  // Low hoop on the car-park side of the north entrance.
+  hit(parkingHoop.u, parkingHoop.d, 0.086, parkingHoop.width)
   hit(directory.u, directory.d + 0.07, 0.21, directory.width + 0.31)
   const { u, d, w: wide, front, span } = booth
   for (const side of [-1, 1]) {

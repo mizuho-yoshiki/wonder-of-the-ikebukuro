@@ -1,10 +1,10 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.23
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.24
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
-[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [駅前広場](https://wonder-of-the-ikebukuro.vercel.app/?spot=gatefront&sky=day&season=autumn&people=off) ・ [画面とレビュー記録](design/reviews/v1.2.23.md)
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [タクシー乗り場](https://wonder-of-the-ikebukuro.vercel.app/?spot=taxiend&sky=day&season=autumn&people=off) ・ [画面とレビュー記録](design/reviews/v1.2.24.md)
 
-![花壇と昇降機の間から見る池袋駅西口](design/views/1.2.23.jpg)
+![車道沿いの優良タクシーのりばから池袋駅西口を見る](design/views/1.2.24.jpg)
 
 ## 開発資料を探す
 
@@ -18,6 +18,14 @@
 | 開発環境、テスト、本番配信 | [開発と検証](#開発と検証) ・ [Vercel連携](docs/deployment.md) |
 
 GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.19.pdf) から各地点を直接開けます。
+
+## v1.2.24　西口の通し点検
+
+[新旧の比較と散策ガイド PDF](docs/guides/v1.2.24.pdf) ・ [全31経路](design/output/walks.md) ・ [広場の点字の分岐](https://wonder-of-the-ikebukuro.vercel.app/?spot=liftfork&sky=day&people=off) ・ [雨の横断口から駅へ](https://wonder-of-the-ikebukuro.vercel.app/?spot=crossreturn&sky=rain&people=off)
+
+[北の階段](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-north&sky=day)には「池袋西口 地下駐車場」、[南の階段](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-south&sky=day)には電車のマークと「池袋駅」の案内があります。どちらも階段下で折り返します。従来の地点リンクは引き続き使用できます。
+
+[北から乗り場を通り抜ける](https://wonder-of-the-ikebukuro.vercel.app/?spot=taxinorth&sky=day)と、柱に沿った縦長の案内と[三角花壇の黒い柵](https://wonder-of-the-ikebukuro.vercel.app/?spot=passagefront&sky=day)が続きます。公園と駅を結ぶ二つの道は、[カフェ側](https://wonder-of-the-ikebukuro.vercel.app/?spot=metroroute&sky=day)と[劇場側](https://wonder-of-the-ikebukuro.vercel.app/?spot=station&sky=day)から確認できます。
 
 ## v1.2.23　西口階段からロータリーへ
 
@@ -99,7 +107,7 @@ GitHub は HTML を実行しません。照合マップはファイル画面の�
 | --- | --- |
 | [タクシーを待つ列](https://wonder-of-the-ikebukuro.vercel.app/?spot=taxiline&sky=day) ・ [雨の日](https://wonder-of-the-ikebukuro.vercel.app/?spot=taxiline&sky=rain) | その場で20秒ほど待つと、先頭の人が乗り、次の車と列が順に前へ。地点を選び直すと最初から見られます。 |
 | [リング正面の歩道](https://wonder-of-the-ikebukuro.vercel.app/?spot=ringwalk&sky=day) | 道路沿いの柵から案内板まで歩道を見渡し、中央の通り道から広場へ入れます。 |
-| [駐輪場脇の花壇](https://wonder-of-the-ikebukuro.vercel.app/?spot=islandflowers&sky=day&season=summer) | 三角形の花壇の葉と花を、奥の駅前花壇と見比べられます。 |
+| [地下通路入口脇の花壇](https://wonder-of-the-ikebukuro.vercel.app/?spot=islandflowers&sky=day&season=summer) | 三角形の花壇の葉と花を、奥の駅前花壇と見比べられます。 |
 | [西池サイクル](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycles&sky=day) ・ [鯛焼き こがね](https://wonder-of-the-ikebukuro.vercel.app/?spot=taiyaki&sky=day) ・ [光映カメラ](https://wonder-of-the-ikebukuro.vercel.app/?spot=film&sky=day) | 自転車の壁掛け、鯛のうろこ、陳列棚のレンズを近くから。 |
 | [担々麺 紅蓮](https://wonder-of-the-ikebukuro.vercel.app/?spot=tantan&sky=night) ・ [カプセル横丁](https://wonder-of-the-ikebukuro.vercel.app/?spot=capsule&sky=dusk) | 夕方から夜に店内の明かりを見比べてください。 |
 
@@ -162,7 +170,7 @@ GitHub は HTML を実行しません。照合マップはファイル画面の�
 
 - [広場から駅へ](https://wonder-of-the-ikebukuro.vercel.app/?spot=piers&sky=day&people=off) は3本の黄柱と右側の通路を見比べる地点です。スマホは横画面がおすすめです。[階段から見返す](https://wonder-of-the-ikebukuro.vercel.app/?spot=westexit&sky=day&people=off)と、茶色い角柱の間からガラスのエレベーターが見えます。
 - [駅から広場へ](https://wonder-of-the-ikebukuro.vercel.app/?spot=square&sky=day) 点字ブロックをたどり、[駅前信号から](https://wonder-of-the-ikebukuro.vercel.app/?spot=rotaryapproach&sky=day) 駐車場の入出庫路と分離帯を見返せます。[公式写真との照合](design/rotary-check.md)
-- 車道沿いの屋根2か所に描いた駐輪場の表示と地下の区画は仮の表現です。[資料台帳](design/sources.md) と [照合マップ](design/output/survey.html) で、地上の屋根と未確認の接続先を分けました。
+- 当時の駐輪場の仮表示は v1.2.24 に撤去しました。[資料台帳](design/sources.md) と [照合マップ](design/output/survey.html) で、地上の表示と未確認の接続先を分けています。
 - [晴れの昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=appointment&sky=day) と [雨の夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=appointment&sky=rain) に、橙のリュックの人が友人と会い、カフェに寄って公園北側へ戻ります。右上メニューの「橙のリュックの人」から何度でも見られます。ゲーム内の服装は季節で変わります。
 - 全67地点。PCとスマホ相当のChromiumで、柱と通路の当たり判定、点字の分岐、住人の晴雨両方の行程を確認しました。俯瞰の[9点のずれ](design/output/photo5.md)は平均4.7pxです。前版の3.8pxから増えたのは、正面と階段上の柱の並びを優先したためです。
 
@@ -173,11 +181,11 @@ GitHub は HTML を実行しません。照合マップはファイル画面の�
 - [車の地下駐車場](https://wonder-of-the-ikebukuro.vercel.app/?spot=parking&sky=day) では、入口を示す白線と矢印、赤いタクシー専用帯、分離帯上のP標識を調整。タクシーは専用帯を通って戻ります。実際の回送経路や地下への走行は再現対象外です。
 - [西口の実景照合マップ](design/output/survey.html) と [目印の計算表](design/output/photo5.md) は開発用の別ファイルです。Node.js 24 と npm で `npm ci` の後、`npm run survey` で更新できます。[手順と役割](design/workflow.md)・[使用資料と追加調査](design/sources.md) も参照してください。写真に写らない区間、寸法、看板の一部は推定です。
 
-## v1.2.7　西口広場と地下駐輪場
+## v1.2.7　西口広場と車道沿いの階段（当時の仮配置）
 
 [写真5に合わせた俯瞰](https://wonder-of-the-ikebukuro.vercel.app/?spot=panorama&sky=day) では、JRと東武の看板から広場の縁に向かって屋根の位置を見比べられます。移動を始めると歩道に降ります。駅ビルは北側の高層棟、ガラスの中央棟、通りに沿って折れる低層棟を作り分けました。
 
-- [北側](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-north&sky=day) と [公園側](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-south&sky=day) の緑の案内が地下駐輪場です。正面に歩くと階段下の柵まで下りられます。駐輪区画内には入れません。
+- [北側](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-north&sky=day) と [公園側](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-south&sky=day) の階段を追加。当時は駐輪場と仮定しており、現在は写真に合わせて駐車場と駅の地下通路の案内に更新済みです。
 - [タクシー乗り場](https://wonder-of-the-ikebukuro.vercel.app/?spot=taxi&sky=day) は濃い色の屋根の1か所です。車線間の島は中央分離帯とし、短い横断歩道、歩行者の経路、乗車用設備を撤去しました。地下駐車場入口の視点は広場側になりました。
 - 地点は全64か所、実景比較は10か所です。提供された写真は位置合わせにのみ使い、配布物には収録していません。広告、店の細部、地下の意匠は創作です。寸法は実測値ではありません。
 

@@ -687,6 +687,11 @@ async function check(mobile) {
     'rampview',
     'plazareturn',
     'plazatower',
+    'liftfork',
+    'crossreturn',
+    'taxiend',
+    'taxinorth',
+    'passagefront',
   ]) {
     await step(2)
     assert.equal(new URL(page.url()).searchParams.get('spot'), label)

@@ -24,7 +24,7 @@ function advance(car, pos, meters, seconds, hz = 30, axis = gateYaw) {
   return pos
 }
 
-test('地下街3か所と駐輪場2か所の階段は入口から下り、側面と奥の壁を通り抜けない', () => {
+test('駅側3か所と駐車場・地下通路の階段は入口から下り、側面と奥の壁を通り抜けない', () => {
   for (const f of stairs) {
     for (const t of [0, 0.5, 1]) {
       const p = stationAt(f.lip + run * t * f.direction, f.z)
@@ -87,13 +87,64 @@ test('広場を正面から見た時の店舗・地下入口・エレベータ�
   assert.ok(inTravel(...stationAt(travelDoor.u, travelDoor.d - 0.5)))
   assert.ok(!inTravel(...stationAt(travelDoor.u, travelDoor.d + 0.5)))
   assert.ok(stairs[1].x + 4 < 19.65 && booth.door > 19.65 && booth.front > booth.d)
-  assert.equal(stairs.filter((f) => !f.cycle).length, 3)
   assert.deepEqual(
-    stairs.filter((f) => f.cycle).map((f) => f.direction),
+    stairs.slice(3).map((f) => f.destination),
+    ['parking', 'station'],
+  )
+  assert.equal(stairs.filter((f) => f.destination === 'hope').length, 3)
+  assert.deepEqual(
+    stairs.filter((f) => f.destination !== 'hope').map((f) => f.direction),
     [-1, 1],
   )
-  for (const f of stairs) assert.equal(f.cycle, f.z > booth.front + 8)
+  for (const f of stairs) assert.equal(f.destination !== 'hope', f.z > booth.front + 8)
   assert.ok(!w.clear(...stationAt(booth.u, booth.d - 1.56)))
   assert.ok(!w.clear(...stationAt(booth.door, booth.d)))
   for (let d = 0; d < 16; d += 0.1) assert.ok(w.clear(...stationAt(19.65, d), 0.55))
+})
+
+test('階段の吊り下げ案内と奥の看板はそれぞれのテクスチャ範囲内に描く', async (t) => {
+  const { squareArt, placard } = await import('../src/squareArt.ts')
+  const labels = []
+  const stack = []
+  let x = 0,
+    y = 0,
+    sx = 1,
+    sy = 1
+  const context = new Proxy(
+    {
+      save() {
+        stack.push([x, y, sx, sy])
+      },
+      restore() {
+        ;[x, y, sx, sy] = stack.pop()
+      },
+      translate(a, b) {
+        x += a * sx
+        y += b * sy
+      },
+      scale(a, b) {
+        sx *= a
+        sy *= b
+      },
+      fillText(text, u, v) {
+        labels.push([text, x + u * sx, y + v * sy])
+      },
+    },
+    { get: (target, key) => target[key] ?? (() => {}) },
+  )
+  const original = globalThis.document
+  t.after(() => {
+    if (original === undefined) delete globalThis.document
+    else globalThis.document = original
+  })
+  globalThis.document = { createElement: () => ({ getContext: () => context }) }
+  squareArt().dispose()
+  function words(index) {
+    const [x, y, w, h] = placard(index)
+    return labels.filter(([, a, b]) => a > x && a < x + w && b > y && b < y + h).map(([word]) => word)
+  }
+  assert.deepEqual(words(1), ['P', '池 袋 西 口', '地下駐車場'])
+  assert.deepEqual(words(4), ['池袋駅', 'Ikebukuro Sta.'])
+  assert.deepEqual(words(5), [])
+  assert.deepEqual(words(7), ['TOBU', 'HOPE CENTER'])
 })

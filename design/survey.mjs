@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { front as gameFront, nishiike, walkway } from '../src/nishiike.ts'
 import {
   localWest,
+  crossingFork, plazaLanding, rotaryCrossing, rotaryElbow, plazaWalk,
   stationOffset,
   exits,
   median,
@@ -20,7 +21,7 @@ import {
 } from '../src/west.ts'
 import { directory } from '../src/plazaDirectory.ts'
 import { plazaTiers } from '../src/shops/southSkyline.ts'
-import { booth } from '../src/square.ts'
+import { booth, stairs } from '../src/square.ts'
 import { tactile } from '../src/tactile.ts'
 import { plazaBands, plazaOutline } from '../src/pavingPlan.ts'
 import { crossings } from '../src/traffic/network.ts'
@@ -123,6 +124,10 @@ export const sources = {
   front: ['提供写真1〜4｜駅正面・広場'],
   gateApproach:['地下駐車場｜駅側の分離帯','https://www.tobu-p.com/images/03_entrance.png'],
   hopeCanopy:['Wikimedia Commons｜ホープセンター入口 2009年','https://commons.wikimedia.org/wiki/File:Tobu_hope_center_entrance_ikebukuro_toshima_tokyo_2009.JPG'],
+  rotary24: ['提供写真｜写真5と2024年4月の俯瞰、昇降機から二つの横断口'],
+  taxi24: ['提供写真｜2019年7月、車道越しに公園側から見た優良タクシーのりば'],
+  north24: ['提供写真｜北の階段正面、池袋西口 地下駐車場と橙の掲示'],
+  south24: ['提供写真｜2019年7月、駅の地下通路入口と三角花壇'],
   stair: ['提供写真｜階段上・スターバックス'],
   hope: ['東武ホープセンター｜アクセス', 'https://tobuhopecenter.jp/info/access/'],
   car: ['池袋西口公共地下駐車場｜駅前信号', 'https://www.tobu-p.com/access.html'],
@@ -157,7 +162,7 @@ export const sources = {
   theatreLine: ['提供資料｜2022年8月の街路画像。黒いオブジェ側からの赤線'],
   cafeLine: ['提供資料｜11月の街路画像。鎖越しの赤線、年未確定'],
   parkFront: ['提供写真｜GLOBAL RING 正面と旧版の比較、撮影日不明'],
-  bedView: ['提供画像｜駐輪場脇と駅前の植栽を比較した旧版のゲーム画面'],
+  bedView: ['提供画像｜地下通路入口脇と駅前の植栽を比較した旧版のゲーム画面'],
   parkEdge: ['提供資料｜西口公園北東角、2025年11月の街路画像'],
   gameCorner: ['提供画像｜青い自販機の前、旧版のゲーム画面。現地写真ではない'],
 }
@@ -243,21 +248,24 @@ add(
 )
 const ids = ['d2a4191c', '1b2a73d1', '5afeed75', '5655440b', 'c1fbe727']
 for (const [i, [u, z]] of exits.entries()) {
-  const bike = i >= 3
+  const destination = stairs[i].destination
+  const roadside = destination !== 'hope'
+  const north = destination === 'parking'
   add(
-    bike ? 'cycle' + i : 'hope' + i,
-    bike
-      ? (i === 3 ? '北側' : '公園側') + 'の車道沿いの屋根'
+    roadside ? 'cycle' + i : 'hope' + i,
+    roadside
+      ? north ? '北側の階段｜池袋西口 地下駐車場' : '南側の階段｜池袋駅 地下通路'
       : ['JR前', '公園側', '北側'][i] + 'の地下街入口',
-    'B',
+    roadside ? 'A' : 'B',
     ['jrfront', 'hope', 'panorama', 'cycle-north', 'cycle-south'][i],
     block(u + stationOffset, z, 8.48, 3.66),
-    bike ? 'photo plate user' : 'photo front plate hope',
-    bike
-      ? '外形は地理データ、駐輪場という用途は提供情報に基づく。'
+    roadside ? 'rotary24 plate ' + (north ? 'north24 taxi24' : 'south24') : 'photo front plate hope',
+    roadside
+      ? north ? '南向き。赤いPと地下駐車場の表記、奥に橙のTOBU HOPE CENTER。'
+        : '北向き。黒い鉄道ピクトと池袋駅の和英表示。車道側には三角花壇と黒い柵。'
       : '駅前の平屋根と階段の手前の植栽を確認。',
-    bike
-      ? '入口名・用途と自転車用の溝を現地の掲示で確認。'
+    roadside
+      ? '地上の掲示を確認。小さな区画表示・出口番号と階段下の接続先は未確認。'
       : '向き・屋根高と入口番号を入口側から確認。',
     ids[i],
   )
@@ -287,13 +295,13 @@ for (const [i, [x, z, l, w]] of beds.entries()) {
 }
 add(
   'taxi',
-  'タクシー乗り場',
-  'B',
-  'taxi',
+  '優良タクシーのりば',
+  'A',
+  'taxiend',
   block(bays[0].u, bays[0].d, 9.36, 3.02),
-  'photo plate gsi exit',
-  '左右の銀色屋根に挟まれた濃色の屋根と車列。乗車位置や列の向きはゲーム内で推定。',
-  '列の先頭と案内板を歩道から正面撮影。',
+  'photo plate gsi exit taxi24 rotary24',
+  '二つの階段の間。濃茶の柱、開放された待ち場、縦長の案内、屋根上の傾斜板と乗り場の点字。',
+  '北からの掲示、点字の終端と停車した車の扉の距離、現在の設備は未確認。',
   'eda76564',
 )
 add(
@@ -350,10 +358,10 @@ add(
   'B',
   'square',
   [
-    [0.31, 17.6],
-    [33.97, 17.6],
+    [0.31, 16.88],
+    [33.97, 16.88],
   ],
-  'photo front',
+  'photo front rotary24',
   '帯の向き、床の色と出入口の見通しを照合。',
   '目地の幅、遠い部分のピッチと石の色は推定。',
   null,
@@ -363,12 +371,9 @@ add(
   'tactile',
   '中央出口からの点字ブロック',
   'B',
-  'square',
-  [
-    [33.97, 2],
-    [33.97, 21.64],
-  ],
-  'photo front stair',
+  'liftfork',
+  plazaWalk.slice(0,4).map(p => localWest(...p)),
+  'photo front stair rotary24',
   '出口正面の直線と、昇降機前の分岐を確認。',
   '人や車に隠れた分岐・警告ブロックを追加照合。',
   null,
@@ -425,13 +430,13 @@ for (const i of [3, 4]) {
   const north = i === 3
   add(
     north ? 'cycle-north-b1' : 'cycle-b1',
-    (north ? '北側' : '公園側') + 'の階段下（仮）',
+    (north ? '北側' : '南側') + 'の階段下（仮）',
     'D',
     north ? 'cycle-north' : 'cycle-south',
     block(exits[i][0] + stationOffset + (north ? -5.18 : 5.18), exits[i][1], 2.4, 2.8),
-    'user b1 bike',
-    '駐輪区画は提供情報に基づく仮置き。地下街の案内図には駐車場への経路あり。',
-    '屋根と案内図を対応させる出口番号が未確認。入口表示と階段下の施設名を別々に確認する。',
+    north ? 'north24 b1 car' : 'south24 b1',
+    '階段から見える踊り場までを仮置き。地下の接続は実装していない。',
+    north ? '地下駐車場から地下街に通じるか、階段を下りた先の案内を照合。' : '地下通路の合流位置と出口番号を下から照合。',
   )
 }
 add(
@@ -886,7 +891,7 @@ add(
 )
 add(
   'island-bed',
-  '駐輪場脇の三角花壇',
+  '地下通路入口脇の三角花壇',
   'B',
   'islandflowers',
   islandBed,
@@ -1148,9 +1153,9 @@ add(
   'plaza-landings',
   '駅とロータリーの横断口',
   'B',
-  'plazareturn',
-  [[43.88, 23.72], [41.44, 21.64], [33.97, 21.64], [33.97, 29.15], [37.07, 30.97]],
-  'photo gateApproach plate',
+  'crossreturn',
+  [plazaLanding, crossingFork, rotaryElbow, rotaryCrossing[1]].map(p => localWest(...p)),
+  'photo gateApproach plate rotary24',
   '白線の向きと点字の終端をそろえ、縁石の切れ目に接続。',
   '横断口までの分岐と警告板の向きを足元の写真で再照合。',
   undefined,

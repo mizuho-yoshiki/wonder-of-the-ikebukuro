@@ -6,7 +6,7 @@ import { foliage, petals } from '../src/squareArt.ts'
 import { garden } from '../src/squareGarden.ts'
 import { stationAt, west } from '../src/west.ts'
 
-test('駐輪場脇の三角花壇は葉と花を駅前と同じ材質で描き、歩道側にはみ出さない', () => {
+test('地下通路脇の三角花壇は葉と花を駅前と同じ材質で描き、歩道側にはみ出さない', () => {
   const counts = []
   for (const mobile of [true, false]) {
     const w = new Bounds()

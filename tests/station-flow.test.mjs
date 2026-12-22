@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { stationDensity } from '../src/passages.ts'
+import { boardingU } from '../src/tactile.ts'
 import { stationFlow } from '../src/stationFlow.ts'
 import {
   atStation,
@@ -117,7 +118,7 @@ test('雨の夜は2人だけが入口と誘導路をよけて屋根に入り、�
     const taxi = atRoof[1],
       jr = atRoof[6]
     assert.ok(underShelter(taxi.x, taxi.z))
-    assert.ok(Math.abs(localWest(taxi.x, taxi.z)[0] - 7.73) > 0.6)
+    assert.ok(Math.abs(localWest(taxi.x, taxi.z)[0] - boardingU) > 0.6)
     assert.ok(inPorch(jr.x, jr.z))
     assert.ok(Math.abs(atStation(jr.x, jr.z)[0] - travelDoor.u) > travelDoor.half + 0.45)
     const later = step(60)

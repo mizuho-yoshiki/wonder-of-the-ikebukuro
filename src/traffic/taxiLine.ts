@@ -2,7 +2,7 @@ import { gateYaw, rank, west, stationOffset } from '../west.ts'
 import { squareHeight, stairs } from '../square.ts'
 
 // Distances along the station frontage. The queue feeds in from the
-// sheltered exit to the north, clear of its wall, the bench and the studs.
+// sheltered exit to the north, clear of its wall, the canopy posts and the studs.
 type Cab = {
   rankIndex: number
   s: number

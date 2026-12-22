@@ -1,7 +1,7 @@
 import { vestibule, porchEnd } from './theatreCourt'
 import { metroWalk } from './metroWalk.ts'
 import { underArcadeRoof } from './arcadeSteps.ts'
-import { booth } from './square.ts'
+import { booth, squareStair, stairs } from './square.ts'
 import { insideGame, local as nishiikeLocal } from './nishiike.ts'
 import {
   west,
@@ -50,6 +50,11 @@ const groups = [
       'rampview',
       'plazareturn',
       'plazatower',
+      'liftfork',
+      'crossreturn',
+      'taxiend',
+      'taxinorth',
+      'passagefront',
     ],
   ],
   [
@@ -123,7 +128,7 @@ const groups = [
   ],
   ['西口の屋外広場', ['square', 'hope', 'lift', 'owls', 'beds']],
   [
-    'ロータリー・タクシー・駐輪場',
+    'ロータリー・タクシー・地下入口',
     [
       'panorama',
       'cycle-north',
@@ -143,16 +148,7 @@ const groups = [
   ],
   [
     '劇場の館内と両側の通り',
-    [
-      'atriumview',
-      'hallleft',
-      'hallright',
-      'wellside',
-      'westdoors',
-      'westwalk',
-      'eaststeps',
-      'eastlane',
-    ],
+    ['atriumview', 'hallleft', 'hallright', 'wellside', 'westdoors', 'westwalk', 'eaststeps', 'eastlane'],
   ],
   ['劇場と公園', ['atrium', 'gallery', 'meet', 'appointment']],
   ['北の店と裏通り', ['sushi', 'produce', 'soba', 'service']],
@@ -175,8 +171,9 @@ function areaName(x: number, z: number) {
   if (stationHeight(x, z) < 0) return '池袋駅西口（中央） 階段'
   const [u, d] = localWest(x, z)
   if (d > 29.2 && d < 36.1 && u > -16 && u < 22.6) return '西口地下駐車場 入口'
-  if (d > 21.5 && d < 25.2 && (Math.abs(u + 6.12) < 4.12 || Math.abs(u - 25.6) < 4.12))
-    return '池袋駅西口 地下駐輪場'
+  const entrance = squareStair(x, z)?.f.destination
+  if (entrance === 'parking') return '池袋西口 地下駐車場への階段'
+  if (entrance === 'station') return '池袋駅 地下通路への階段'
   if (d > 21.96 && d < 26.45 && u > -1.86 && u < 13.3) return '池袋駅西口 タクシー乗り場'
   if (d > 23 && d < 48 && u > -22 && u < 41) return '西口駅前ロータリー'
   if (d > 1.95 && d < 23 && u > -18 && u < 43) return '池袋駅西口 駅前広場'
@@ -269,8 +266,8 @@ function base(city: District) {
         ),
       )
       .join('') +
-    exits
-      .map(([x, d]) =>
+    stairs
+      .map(({ x, z: d, destination }) =>
         polygon(
           [
             stationAt(x - 4, d - 1.63),
@@ -278,7 +275,7 @@ function base(city: District) {
             stationAt(x + 4, d + 1.63),
             stationAt(x - 4, d + 1.63),
           ],
-          '#b1a388',
+          destination === 'parking' ? '#84b8f0' : destination === 'station' ? '#f79963' : '#b1a388',
         ),
       )
       .join('') +
@@ -419,7 +416,7 @@ export function cartography(city: District) {
           )
         })
         .join('') +
-      '</div><div class="mapkey">地名を押すと移動します。金色の点線は公園から駅へ向かう2つの道です。劇場側で渡って北のバス停を通る道と、店沿いの道が駅前で合流します。水色は広場の階段とエレベーターを結ぶ地下通路です。</div>'
+      '</div><div class="mapkey">地名を押すと移動します。金色の点線は公園から駅へ向かう2つの道です。劇場側で渡って北のバス停を通る道と、店沿いの道が駅前で合流します。水色の破線は広場の階段とエレベーターを結ぶ地下通路です。車道沿いの青は地下駐車場への階段、橙は池袋駅の地下通路入口です。</div>'
     )
   }
 }

@@ -35,37 +35,69 @@ export function squareArt() {
     navy = '#153144'
   const titles = [
     ['東武ホープセンター', 'TOBU  HOPE  CENTER', red],
-    ['地下駐輪場  出入口', 'BICYCLE   PARKING   /   B1', '#006755'],
+    ['池 袋 西 口', '地下駐車場', '#e8e5d9'],
     ['エレベーター', 'ELEVATOR     1F  ⇄  B1', navy],
     ['東武ホープセンター', 'TOBU  HOPE  CENTER', navy],
-    ['池袋駅 西口広場', 'WEST EXIT SQUARE', '#324349'],
-    ['エレベーター  →', 'ELEVATOR   /   B1', navy],
+    ['池袋駅', 'Ikebukuro Sta.', '#edeae1'],
+    ['', '', '#e9e4d7'],
     ['西口広場・バスのりば', 'WEST EXIT   /   BUS', navy],
-    ['フクロウ親子の花壇', 'IKEBUKURO    •    WEST GATE', '#453932'],
+    ['TOBU', 'HOPE CENTER', '#bf5326'],
   ]
   for (const [i, [jp, en, bg]] of titles.entries()) {
     const [x, y] = placard(i)
     rect(x, y, 1024, 124, bg)
-    if (i === 1) {
+    if (i === 1 || i === 4) {
+      // Two separate double-line signs in the same atlas. The small exit
+      // numbers aren't legible in the supplied views.
       c.save()
-      c.translate(x + 42, y + 12)
-      c.lineWidth = 7
-      c.strokeStyle = '#fff'
-      c.lineJoin = 'round'
-      c.lineCap = 'round'
-      for (const u of [34, 146]) {
+      c.translate(x, y)
+      c.scale(2, 1)
+      const ink = '#202428'
+      if (i === 1) {
+        c.fillStyle = '#b94736'
         c.beginPath()
-        c.arc(u, 65, 27, 0, 2 * Math.PI)
-        c.stroke()
+        c.arc(70, 62, 40, 0, 2 * Math.PI)
+        c.fill()
+        label('P', 70, 86, 63, 58)
+        label(jp, 267, 53, 42, 287, ink)
+        label(en, 267, 104, 44, 292, ink)
+        rect(458, 14, 35, 36, '#39725c')
+      } else {
+        rect(62, 15, 92, 94, ink)
+        rect(81, 29, 54, 54, '#f9f8ea')
+        rect(86, 38, 44, 20, ink)
+        for (const u of [93, 123]) {
+          rect(u - 4, 68, 8, 8, ink)
+          rect(u - 4, 83, 8, 11, '#f9f8ea')
+        }
+        rect(84, 91, 48, 3, '#f9f8ea')
+        c.textAlign = 'left'
+        c.fillStyle = ink
+        c.font = 'bold 56px sans-serif'
+        c.fillText(jp, 172, 65, 268)
+        c.font = 'bold 36px sans-serif'
+        c.fillText(en, 172, 105, 309)
       }
-      c.stroke(
-        new Path2D(
-          'M34 65 L68 24 L84 65 Z M55 11 H76 M63 11 L68 24 H127 L84 65 M146 65 L121 7 H142',
-        ),
-      )
       c.restore()
-      label(jp, x + 610, y + 68, 64, 738)
-      label(en, x + 610, y + 107, 30, 733, '#d1efde')
+    } else if (i === 5) {
+      // South entrance: the July 2019 photo only resolves two symbols
+      // and an orange band. Do not assign a destination below the stairs.
+      rect(x, y + 67, 1024, 57, '#c65c2b')
+      rect(x + 37, y + 7, 46, 23, '#43504b')
+      c.fillStyle = '#a84d39'
+      c.beginPath()
+      c.arc(x + 60, y + 48, 12, 0, Math.PI * 2)
+      c.fill()
+    } else if (i === 7) {
+      c.save()
+      c.translate(x, y)
+      c.scale(2, 1)
+      label(jp, 256, 38, 30, 151, '#fff3d5', 500)
+      c.font = '54px serif'
+      c.fillStyle = '#fff3d5'
+      c.textAlign = 'center'
+      c.fillText(en, 256, 99, 451)
+      c.restore()
     } else if (i === 0) {
       label('TOBU', x + 516, y + 36, 31, 208, '#f6d5af')
       label('Hope Center', x + 512, y + 103, 74, 715, '#fff8e8')
@@ -78,17 +110,14 @@ export function squareArt() {
     const [x, y] = plaque(i)
     rect(x, y, 290, 201, '#e4dfd2')
     label(
-      ['池袋の緑', 'ふくろう親子', 'モザイカルチャー', '花とみどり', '季節の手入れ', '西口の広場'][
-        i
-      ],
+      ['池袋の緑', 'ふくろう親子', 'モザイカルチャー', '花とみどり', '季節の手入れ', '西口の広場'][i],
       x + 145,
       y + 35,
       24,
       243,
       '#3e4337',
     )
-    for (let k = 0; k < 8; k++)
-      rect(x + 18, y + 56 + k * 12, 105 + ((k * 13 + i * 5) % 28), 4, '#685e51')
+    for (let k = 0; k < 8; k++) rect(x + 18, y + 56 + k * 12, 105 + ((k * 13 + i * 5) % 28), 4, '#685e51')
     rect(x + 164, y + 55, 110, 96, ['#92a877', '#8d9071', '#96a467'][i % 3])
     for (let j = 0; j < 18; j++) {
       c.beginPath()

@@ -1,11 +1,4 @@
-import {
-  glassDoor,
-  dialLanding,
-  dialFork,
-  laneLanding,
-  plazaEnd,
-  clockCrossings,
-} from './clockWalk.ts'
+import { glassDoor, dialLanding, dialFork, laneLanding, plazaEnd, clockCrossings } from './clockWalk.ts'
 import { booth, stairs } from './square.ts'
 import { metroWalk } from './metroWalk.ts'
 import { parkCrossing } from './pavingPlan.ts'
@@ -21,9 +14,12 @@ import {
   stationCrossing,
   plazaLanding,
   rotaryCrossing,
+  rotaryElbow,
+  crossingFork,
   theatreCrossing,
   theatreTurn,
   west,
+  localWest,
 } from './west.ts'
 import type { Point } from './bounds'
 
@@ -37,10 +33,23 @@ const cafeJunction: Point = [23.66, 24.06]
 const machineTurn: Point = [39.92, -79.57]
 const arcadeTurn: Point = [54.52, -71.82]
 const stairFork = stationAt(5.84, stairs[1].z)
-const taxiBend = west(33.97, 29.15)
+const clockBend: Point = [16.36, 55.15]
+// taxi24 shows the rank marker near the south posts. It is not a cab door.
+export const boardingU = 8.41
+const taxiFork = west(boardingU, 13)
+const taxiStop = west(boardingU, 24.6)
+// rotary24: the last legs follow the two zebra axes. The exact joint
+// positions and tile dimensions cannot be read from the elevated views.
+const stationGuide = [plazaLanding, ...plazaWalk]
+const rotaryGuide = [crossingFork, rotaryElbow, rotaryCrossing[1]]
 const head = (i: number) => stationAt(stairs[i].lip - 0.79 * stairs[i].direction, stairs[1].z)
 const lastFork = metroWalk.at(-3)!
 const annexBend: Point = [22.05, 41.37]
+// Both the ground paint and raised tiles use this area for the pale plaza finish.
+export function plazaTile(x: number, z: number) {
+  const [u, d] = localWest(x, z)
+  return u > -20 && u < 46 && d > 1 && d < 32
+}
 export const tactile: Point[][] = [
   [
     theatreTurn,
@@ -67,21 +76,21 @@ export const tactile: Point[][] = [
   [cafeJunction, cafeWest],
   [...northWalk, machineTurn, cornerCrossing[0]],
   [cornerCrossing[1], arcadeTurn, arcadeBend, lastFork, metroWalk.at(-2)!],
-  [plazaLanding, ...plazaWalk],
+  stationGuide,
   // The pale line crosses in front of all three beds. Keep the central
   // approach straight and branch at the rotary, outside the lift entrance.
   [
     west(-18.9, 13),
-    west(7.73, 13),
+    taxiFork,
     stationAt(5.84, 13),
-    west(33.97, 13),
+    plazaWalk[2],
     stationAt(booth.u, 13),
     stationAt(booth.u, exits[1][1] + 2.2),
   ],
   [stationAt(5.84, 13), stairFork, head(1)],
   [stairFork, head(0)],
-  [west(33.97, 21.64), taxiBend, rotaryCrossing[1]],
-  [west(7.73, 13), west(7.73, 24.91)],
+  rotaryGuide,
+  [taxiFork, taxiStop],
   [entry(3.1, -4.8), entry(4.68, -4.8)],
   [parkCrossing[1], metroWalk[3]],
   [cafeEast, cafeFork],
@@ -92,7 +101,7 @@ export const tactile: Point[][] = [
     [59, -103.94],
   ],
   // Landing and return from the unsignalled street to the arcade.
-  [[23.12, 36.94], [22.67, 39.9], annexBend, glassDoor, [16.36, 55.15], [15.41, 54.57]],
+  [[23.12, 36.94], [22.67, 39.9], annexBend, glassDoor, clockBend, [15.41, 54.57]],
   [dialLanding, dialFork, laneLanding],
   [shopTurn, dialFork],
   [plazaEnd, [32.25, 63.05], [29.8, 63.45]],
@@ -115,7 +124,9 @@ export const warning: Point[] = [
   west(33.97, 13),
   stationAt(booth.u, 13),
   stairFork,
-  taxiBend,
+  clockBend,
+  rotaryElbow,
+  plazaWalk[1],
   ...tactile.slice(1).flatMap((line) => [line[0], line.at(-1)!]),
 ].filter((p, i, all) => all.findIndex((q) => p[0] === q[0] && p[1] === q[1]) === i)
 
@@ -130,9 +141,8 @@ const stationYaw = Math.atan2(
   stationCrossing[1][0] - stationCrossing[0][0],
 )
 export function landingYaw(p: Point) {
-  for (const [a, b] of clockCrossings)
-    if (p === a || p === b) return Math.atan2(a[1] - b[1], b[0] - a[0])
-  if (p === rotaryCrossing[1]) {
+  for (const [a, b] of clockCrossings) if (p === a || p === b) return Math.atan2(a[1] - b[1], b[0] - a[0])
+  if (p === rotaryCrossing[1] || p === rotaryElbow) {
     const [a, b] = rotaryCrossing
     return Math.atan2(a[1] - b[1], b[0] - a[0])
   }
@@ -141,7 +151,7 @@ export function landingYaw(p: Point) {
   if (p === shopTurn || p === shopDoor)
     return Math.atan2(shopTurn[1] - shopDoor[1], shopDoor[0] - shopTurn[0])
   if ([machineTurn, ...cornerCrossing, arcadeTurn].includes(p)) return machineYaw
-  if ([lastFork, metroWalk.at(-2), plazaLanding].includes(p)) return stationYaw
+  if ([lastFork, metroWalk.at(-2), plazaLanding, plazaWalk[0]].includes(p)) return stationYaw
 }
 
 // PLATEAU traf_753dca0a. Use a short plate on the narrower of the two
@@ -185,6 +195,5 @@ export const accessCovers: Point[] = [
   [25.06, -68.33],
 ]
 export function* ribs() {
-  for (const line of tactile)
-    for (let i = 1; i < line.length; i++) yield [...line[i - 1], ...line[i]]
+  for (const line of tactile) for (let i = 1; i < line.length; i++) yield [...line[i - 1], ...line[i]]
 }

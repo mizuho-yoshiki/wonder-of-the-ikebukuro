@@ -1,6 +1,6 @@
 import { gateYaw, localWest } from './west.ts'
 import { parkZ } from './pavingPlan.ts'
-import { accessCovers, landingYaw, refugeTiles, relief, warning } from './tactile.ts'
+import { accessCovers, landingYaw, plazaTile, refugeTiles, relief, warning } from './tactile.ts'
 import { approachKerbs, droppedKerbs } from './crosswalks.ts'
 import { southKerbs } from './southWalk.ts'
 import * as T from 'three'
@@ -9,10 +9,8 @@ import type { World } from './world'
 // Keep the mapped plaza level. Approximate the approach slope using the
 // road surface heights at the bus loop and south approach, in local metres.
 export function elevation(x: number, z: number) {
-  const north =
-    T.MathUtils.smoothstep(-z, 39, 59) * (0.35 - 0.16 * T.MathUtils.smoothstep(x, -53, 32))
-  const south =
-    T.MathUtils.smoothstep(z, 32, 61) * (0.08 + 0.149 * (1 - T.MathUtils.smoothstep(x, -37, 26)))
+  const north = T.MathUtils.smoothstep(-z, 39, 59) * (0.35 - 0.16 * T.MathUtils.smoothstep(x, -53, 32))
+  const south = T.MathUtils.smoothstep(z, 32, 61) * (0.08 + 0.149 * (1 - T.MathUtils.smoothstep(x, -37, 26)))
   return north - south
 }
 
@@ -23,6 +21,13 @@ export function pavement(w: World) {
   const rim = new T.MeshStandardMaterial({ color: 0x666462, roughness: 0.62, metalness: 0.26 })
   const iron = new T.MeshPhongMaterial({ color: 0x444646, shininess: 17 })
   const ochre = new T.MeshPhongMaterial({ color: 0xc8a357, shininess: 9 })
+  const buff = new T.MeshPhongMaterial({ color: 0xd7be84, shininess: 9 })
+  // The ground shader catches the lamp pools, but its raised guide tiles
+  // are a separate batch. Carry a little of that warm bounce onto the relief.
+  w.light((night, rain) => {
+    buff.emissive.setHex(night ? (rain ? 0x382c12 : 0x291e0b) : 0)
+  })
+  const guideMaterial = (x: number, z: number) => (plazaTile(x, z) ? buff : ochre)
   const concrete = new T.MeshStandardMaterial({ color: 0x9a9694 })
   function bar(
     m: T.Material,
@@ -83,7 +88,7 @@ export function pavement(w: World) {
     const a = Math.atan2(z1 - z2, x2 - x1)
     for (const d of [-0.128, -0.043, 0.043, 0.128]) {
       const rib = bar(
-        ochre,
+        guideMaterial(x1, z1),
         (x1 + x2) / 2 + d * Math.sin(a),
         (z1 + z2) / 2 + d * Math.cos(a),
         Math.hypot(x2 - x1, z2 - z1),
@@ -102,11 +107,12 @@ export function pavement(w: World) {
     }
   }
   function plate(x: number, z: number, yaw: number, rows = 7) {
-    bar(ochre, x, z, 0.55, rows === 7 ? 0.64 : 0.32, 0.016, yaw, 0.011)
+    const material = guideMaterial(x, z)
+    bar(material, x, z, 0.55, rows === 7 ? 0.64 : 0.32, 0.016, yaw, 0.011)
     for (let a = -3; a <= 3; a++)
       for (let b = -(rows - 1) / 2; b < rows / 2; b++)
         bar(
-          ochre,
+          material,
           x + a * 0.077 * Math.cos(yaw) + b * 0.083 * Math.sin(yaw),
           z + b * 0.083 * Math.cos(yaw) - a * 0.077 * Math.sin(yaw),
           0.036,
@@ -163,13 +169,11 @@ export function pavement(w: World) {
   kerb(31.24, 11, 29.03, 22.05)
   kerb(36.44, -43.94, 36.51, parkZ - 2.5)
   kerb(36.73, parkZ + 2.5, 37.22, -25.99)
-  for (const line of approachKerbs)
-    for (let i = 1; i < line.length; i++) kerb(...line[i - 1], ...line[i])
+  for (const line of approachKerbs) for (let i = 1; i < line.length; i++) kerb(...line[i - 1], ...line[i])
   for (const line of droppedKerbs)
     for (let i = 1; i < line.length; i++) kerb(...line[i - 1], ...line[i], 0.014)
   for (const { low, path, width } of southKerbs)
-    for (let i = 1; i < path.length; i++)
-      kerb(...path[i - 1], ...path[i], low ? 0.014 : 0.094, width)
+    for (let i = 1; i < path.length; i++) kerb(...path[i - 1], ...path[i], low ? 0.014 : 0.094, width)
   // Scattered curled leaves around tree wells, all in one draw call.
   const leafMat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide })
   const v: number[] = [],

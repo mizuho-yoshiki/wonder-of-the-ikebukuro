@@ -18,8 +18,13 @@ export const runs: Run[] = [
   [west(-18.5, 25.11), west(-14.12, 25.06), 'pipe'],
   [west(-2.17, 25.64), west(0.28, 25.13), 'pipe'],
   [west(0.28, 25.13), west(4.22, 25.016), 'pipe'],
-  [west(12.46, 24.89), west(16.26, 24.79), 'pipe'],
-  [west(16.28, 24.79), west(21.28, 24.84), 'pipe'],
+  // Black three-bar rail from the open rank past the station stairs.
+  // Follow the sloping roadside edge of the triangular bed, stopping
+  // before the bollard at the zebra. The cut-out is the taxi door.
+  [west(10.93, 24.89), west(16.26, 24.79), 'pipe'],
+  [west(16.26, 24.79), west(21.28, 24.84), 'pipe'],
+  [west(21.28, 24.84), west(22.12, 24.94), 'pipe'],
+  [west(22.12, 24.94), west(31.43, 29.59), 'pipe'],
   [west(39.43, 30.81), west(41.82, 29.62), 'frame'],
   [west(41.82, 29.62), west(43.15, 26.74), 'frame'],
   [west(44.56, 20.63), west(44.77, 16.43), 'frame'],
@@ -95,7 +100,8 @@ export function railings(w: World) {
         pz = z + ((v - z) * t) / count
       return [px, elevation(px, pz) + h, pz]
     }
-    const c = kind === 'chain' ? 0x6a6660 : ink
+    const parkChain = kind === 'chain' && x > 30 && x < 32 && z < 10 && z >= -37.3
+    const c = kind === 'chain' && !parkChain ? 0x6a6660 : ink
     w.box((x + u) / 2, (z + v) / 2, length + 0.09, 0.114, a)
     for (let j = 0; j <= count; j++) {
       const [px, y, pz] = point(j, 0)
@@ -114,7 +120,7 @@ export function railings(w: World) {
         const h = (t: number) => 0.747 - 0.212 * 4 * t * (1 - t)
         for (let i = 0; i < 8; i++)
           b.rod(
-            x > 30 && z < 0 && z >= -37.3 ? 0x939490 : 0x514d46,
+            parkChain ? 0x939490 : 0x514d46,
             point(j + i / 8, h(i / 8)),
             point(j + (i + 1) / 8, h((i + 1) / 8)),
             0.013,

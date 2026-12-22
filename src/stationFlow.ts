@@ -78,7 +78,7 @@ function rainStop(id: number, path: (typeof paths)[number]) {
   const stop = taxi ? 0 : path.legs.length
   const leg = taxi ? 0 : stop - 1
   const regular = path.legs[leg]
-  const spot = taxi ? west(8.51, 23.51) : stationAt(-0.65, -0.31)
+  const spot = taxi ? west(9.25, 23.51) : stationAt(-0.65, -0.31)
   const look = taxi ? west(8.26, 27.45) : stationAt(-1.78, 4.26)
   const p = taxi ? spot : regular.p
   const next = taxi ? regular.next : spot
