@@ -27,6 +27,7 @@ export const finish = {
   jr: 27,
   pier: 28,
   trim: 29,
+  silverPanel: 31,
 }
 
 // Keep the reflected shapes broad and dim. These represent the opposing
@@ -118,6 +119,14 @@ export const facadeFinish = `
    float fleck=fract(dot(fract(floor(a*187.)*.317),vec3(42.41,13.17,83.99)));
    shade*=.81+.32*closeUp*(fleck-.5)-.39*max(joint.x,joint.y);
    shade*=.76+.24*smoothstep(.31,.64,a.y);
+ }
+ // The broad satin panels in photo 042 reflect the sky as one soft gradient.
+ // Only the narrow rolled edges below them have a sharp highlight.
+ if(abs(k-${finish.silverPanel}.)<.1){
+   float bay=floor((a.x-(${facade.panel}))/${facade.panelWidth / 12});
+   float sky=smoothstep(3.7,7.,a.y-1.6*eye.y);
+   shade=.82+.15*sky+.025*cos(4.2*bay);
+   diffuseColor.rgb+=vec3(.058,.074,.092)*sky*(1.-abs(eye.z));
  }
  if(abs(k-${finish.trim}.)<.1){
    float shine=.5+.5*sin(12.*eye.x+eye.y*7.+a.y*14.);

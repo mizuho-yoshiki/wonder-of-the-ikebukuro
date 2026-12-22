@@ -191,7 +191,8 @@ export function station(w: World) {
   box(0x53595d, fascia, 5.33, 1.16, panelWidth, 3.54, 2.977)
   for (let i = 0; i < 12; i++) {
     const x = fascia + ((i - 5.5) * panelWidth) / 12
-    for (const y of [4.55, 6.17]) box(0xb1b4b8, x, y, 2.711, panelWidth / 12 - 0.024, 1.584, 0.098, finish.trim)
+    for (const y of [4.55, 6.17])
+      box(0xb1b4b8, x, y, 2.711, panelWidth / 12 - 0.024, 1.584, 0.098, finish.silverPanel)
     if (i % 2) box(0x616368, x + panelWidth / 24, 5.19, 2.77, 0.061, 1.92, 0.03, metal)
   }
   for (const side of [-1, 1]) {

@@ -194,8 +194,8 @@ add(
   'B',
   'panorama',
   block(wall, 1.47, facade.panelWidth, 2.66),
-  'plate photo front',
-  '北棟の端と最初の階段屋根との重なりを照合。',
+  'plate photo front stationDusk',
+  '北棟の端と階段屋根の重なり、夕景の銀色の面と細い縦の継ぎ目を照合。',
   '壁面の真下から、角の奥行きと柱を確認。',
 )
 add(
