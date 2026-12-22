@@ -301,7 +301,8 @@ footer {
 #boot span {
   margin-top: 14px;
 }
-#boot small {
+#boot small,
+#boot #status {
   margin-top: 15px;
   letter-spacing: 0.14em;
   font-size: 11px;
@@ -914,3 +915,58 @@ h2 {
 }
 #lift[hidden] {display:none}
 @media (max-height:520px) {#lift{bottom:78px}}
+
+#boot.failed {
+  padding: 20px;
+  overflow-y: auto;
+  touch-action: pan-y;
+  align-content: safe center;
+}
+#boot.failed progress {
+  display: none;
+}
+#boot.failed b {
+  font-size: clamp(18px, 6vw, 45px);
+}
+#boot.failed #status {
+  width: min(25rem, 100%);
+  margin-top: 28px;
+  padding: 20px;
+  border: 1px solid #ffffff22;
+  border-radius: 16px;
+  background: #ffffff08;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  line-height: 1.75;
+  color: #e8edf3;
+  text-align: center;
+}
+#status strong {
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+}
+#status p {
+  margin: 9px 0 16px;
+  text-align: left;
+}
+#status button {
+  margin: auto;
+  min-height: 44px;
+  padding: 8px 22px;
+  color: #172636;
+  font-weight: 600;
+  background: var(--gold);
+}
+#status small {
+  display: block;
+  color: #b4bdc7;
+}
+@media (max-height: 525px) {
+  #boot.failed > :is(img, b, span) {
+    display: none;
+  }
+  #boot.failed #status {
+    margin: 0;
+  }
+}

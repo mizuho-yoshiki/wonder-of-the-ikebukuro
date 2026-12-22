@@ -6,6 +6,7 @@ const version = gameVersion(packageVersion)
 
 export default defineConfig({
   base: './',
+  define: { __GAME_VERSION__: JSON.stringify(version) },
   plugins: [
     {
       name: 'game-version',

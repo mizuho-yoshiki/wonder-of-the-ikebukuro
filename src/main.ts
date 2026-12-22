@@ -1,3 +1,4 @@
+import { gameContext, bootProblem, type BootStage } from './startup.ts'
 import { northStreet } from './northStreet.ts'
 import { streetClock } from './streetClock.ts'
 import { approach } from './approach'
@@ -166,23 +167,79 @@ const progress = async (n: number, txt: string) => {
   $('status').textContent = txt
   await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
 }
+let bootStage: BootStage = 'ui'
+function bootFailure(stage: BootStage, retry?: () => void) {
+  const chrome = /Chrome\//.test(navigator.userAgent) && !/Edg\//.test(navigator.userAgent)
+  const problem = bootProblem(stage, chrome)
+  const status = $('status')
+  const title = document.createElement('strong')
+  title.textContent = problem.title
+  const detail = document.createElement('p')
+  detail.textContent = problem.detail
+  const button = document.createElement('button')
+  button.textContent = retry ? '軽量設定で再試行' : '再読み込み'
+  button.onclick = () => {
+    button.disabled = true
+    if (retry) retry()
+    else location.reload()
+  }
+  const code = document.createElement('small')
+  const progress = $<HTMLProgressElement>('load')
+  code.textContent = `v${__GAME_VERSION__}　${problem.code}　進捗 ${progress.value}/${progress.max}`
+  status.replaceChildren(title, detail, button, code)
+  $('boot').classList.add('failed')
+  button.focus()
+}
+async function initGraphics(lite: boolean) {
+  let canvas = $<HTMLCanvasElement>('city')
+  const retrying = () => {
+    $('status').textContent = '軽量設定で描画を再試行しています'
+  }
+  for (;;) {
+    const graphics = await gameContext(canvas, lite, retrying)
+    if (graphics) {
+      try {
+        const renderer = new T.WebGLRenderer({ canvas, context: graphics.context })
+        renderer.setClearColor(0x0d1219)
+        return { canvas, renderer, reduced: graphics.reduced }
+      } catch (error) {
+        console.error(error)
+      }
+    }
+    // Only a renderer failure after a successful standard context gets
+    // another automatic attempt. Otherwise wait for an explicit retry.
+    if (!graphics || graphics.reduced) {
+      await new Promise<void>((resolve) => bootFailure('graphics', resolve))
+      $('boot').classList.remove('failed')
+    }
+    retrying()
+    lite = true
+    // A lost context stays bound to its canvas. No input handlers are installed yet.
+    const fresh = canvas.cloneNode(false) as HTMLCanvasElement
+    canvas.replaceWith(fresh)
+    canvas = fresh
+  }
+}
 async function run() {
   drawIcons()
-  const canvas = $<HTMLCanvasElement>('city')
+  const args = new URL(location.href).searchParams
   const mobile = matchMedia('(pointer:coarse)').matches || innerWidth < 700
-  const w = new World(mobile),
+  bootStage = 'graphics'
+  const { canvas, renderer, reduced } = await initGraphics(args.get('lite') === '1')
+  bootStage = 'map'
+  $('status').textContent = '地図を読み込んでいます'
+  const response = await fetch('./city.json')
+  if (!response.ok) throw Error('city.json: HTTP ' + response.status)
+  const data = await response.text()
+  bootStage = 'data'
+  const city = JSON.parse(data)
+  if (!Array.isArray(city?.buildings) || !Array.isArray(city?.roads)) throw Error('Invalid city.json')
+  bootStage = 'scene'
+  const w = new World(mobile || reduced),
     cam = new T.PerspectiveCamera(60, 1, 0.055, 515)
-  const renderer = new T.WebGLRenderer({
-    canvas,
-    antialias: true,
-    powerPreference: 'high-performance',
-    alpha: false,
-  })
-  renderer.setClearColor(0x0d1219)
-  const city = await fetch('./city.json').then((r) => r.json())
   await progress(2, '西池袋の街区を配置しています')
   const mood = atmosphere(w, renderer, cam)
-  w.detailedShops = new URL(location.href).searchParams.get('detail') !== 'flat'
+  w.detailedShops = args.get('detail') !== 'flat'
   blocks(w, city, cam)
   streetlife(w)
   const mirror = ground(w, city)
@@ -192,7 +249,6 @@ async function run() {
   theatre(w)
   await progress(6, '木々とベンチを配置しています')
   const foliage = park(w)
-  const args = new URL(location.href).searchParams
   let chosen = seasonChoice(
     args.get('season') ??
       (['lights', 'parkgate', 'parkcafe'].includes(args.get('spot') ?? '') ? 'winter' : null),
@@ -255,7 +311,7 @@ async function run() {
     py = 0,
     split = false,
     hidden = false,
-    quality = 1
+    quality = reduced ? 0.68 : 1
   let tick = 0,
     then = 0,
     walking = false,
@@ -793,7 +849,7 @@ async function run() {
  <p>西口公園と池袋駅西口（中央）を歩く散策版です。中央階段を上がり、黄色い案内板を抜けると屋外広場です。右手の花壇を回り、平屋根の階段から地下1階へ下りると、短い通路の奥にエレベーターがあります。中に入って行き先をタップするか、Eキーを押すと乗れます。カフェは7時から22時、隣のびゅうプラザは9時から19時まで入れます。寸法や内装には推定が含まれます。資料写真は2021〜2022年の風景です。<br><a href="./credits.html" target="_blank" rel="noopener">地図・写真の出典と再現範囲 ↗</a></p>
  <p>タクシー乗り場を挟む階段は、北側が「池袋西口 地下駐車場」、南の公園側が「池袋駅」の地下通路入口です。どちらも階段下で折り返します。地下でのつながりは確認中です。</p>
  <p>駅から広場に出て左手の第一西池ビルでは、10時から24時までゲームセンターの1階を歩けます。夕方には仕事帰りの2人が立ち寄ります。内装と人物は創作です。</p>
- <small>Wonder of the Ikebukuro　v1.2.16</small>`
+ <small>Wonder of the Ikebukuro　v${__GAME_VERSION__}</small>`
     for (const [index, [slug, minute]] of scenes.entries()) {
       document.querySelector<HTMLButtonElement>('[data-scene="' + index + '"]')!.onclick = () =>
         watchScene(slug, minute)
@@ -1382,6 +1438,5 @@ async function run() {
 }
 run().catch((e) => {
   console.error(e)
-  $('status').innerHTML =
-    '街を読み込めませんでした。<br>WebGL 2 対応のブラウザでお試しください。<button onclick="location.reload()">再読み込み</button>'
+  bootFailure(bootStage)
 })

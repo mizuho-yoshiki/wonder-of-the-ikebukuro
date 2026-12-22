@@ -1,7 +1,7 @@
 {
   "name": "wonder-of-the-ikebukuro",
   "private": true,
-  "version": "1.2.24",
+  "version": "1.2.24+1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs",
+    "test:startup": "node tests/startup.mjs",
     "test:browser": "node tests/walk.mjs",
     "vercel:connect": "node tools/vercel.mjs connect",
     "deploy:verify": "node --use-env-proxy tools/vercel.mjs verify",

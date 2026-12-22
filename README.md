@@ -1,10 +1,20 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.24
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.24.1
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
 [ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [タクシー乗り場](https://wonder-of-the-ikebukuro.vercel.app/?spot=taxiend&sky=day&season=autumn&people=off) ・ [画面とレビュー記録](design/reviews/v1.2.24.md)
 
 ![車道沿いの優良タクシーのりばから池袋駅西口を見る](design/views/1.2.24.jpg)
+
+## 3D 描画を開始できないとき
+
+v1.2.24.1 から、通常画質で起動できない場合は軽量設定とブラウザの既定値を自動で試します。[最初から軽量設定で開く](https://wonder-of-the-ikebukuro.vercel.app/?lite=1)こともできます。地点リンクには `&lite=1` を追加してください。どちらも WebGL 2 が必要です。
+
+- 一時的な失敗なら、画面の「軽量設定で再試行」で同じ場所から起動できます。
+- Chrome で続く場合は、アドレスバーに `chrome://settings/system` と入力し、グラフィック アクセラレーションをオンにして Chrome を完全に再起動してください。すでにオンの場合も再起動をお試しください。
+- 改善しない場合は `chrome://gpu` の「Graphics Feature Status」で WebGL 2 の状態を確認し、その行とゲーム画面の版・エラー表示だけをお知らせください。Chrome が描画を無効にしている場合、ゲームから有効化はできません。
+
+[起動時の検査とレビュー](design/reviews/v1.2.24.1.md)
 
 ## 開発資料を探す
 
@@ -303,6 +313,7 @@ Node.js 24 と npm を使います。地理データと資料写真を同梱し�
 - npm ci で依存を復元し、npm run dev で開発用サーバーを起動します。
 - npm run deploy:check でテスト、型検査、本番ビルド、配布ファイルの検査を行います。外部への配信はありません。
 - npm run preview でビルドした dist を配信します。直接ファイルを開くと地図の読み込みが制限されるため HTTP で開きます。
+- ビルド後の `npm run test:startup` で WebGL 無効時の案内、取得の遅延、手動再試行、描画器の初期化、軽量起動、通信・データ異常を検査します。成功時には WebGL 2 の実描画ができる Chromium が必要です。
 - ビルド後の npm run test:browser で Chromium による PC とスマホの操作・遷移を検査します。CHROME 環境変数で実行ファイルを指定できます。既定では描画命令を省略します。npm run test:browser -- --render で描画結果も保存できます。OUT で出力先を指定できます。
 - `npm run survey` で [照合マップ](design/output/survey.html) と [写真5の計算表](design/output/photo5.md) を再生成します。変更時は元データと生成結果を同じコミットで更新します。
 
