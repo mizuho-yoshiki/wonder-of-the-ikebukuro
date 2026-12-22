@@ -2,12 +2,17 @@ import { paintDirectory } from './plazaDirectory.ts'
 import * as T from 'three'
 import type { Label } from './shops/signs'
 import type { World } from './world'
+import type { stairs } from './square.ts'
 
 export const placard = (i: number): Label => [(i % 2) * 1024, Math.floor(i / 2) * 124, 1024, 124]
-// The two panels share the old north fascia's atlas slot, with a gutter for mipmaps.
-export function northSign(row: 'rail' | 'hope'): Label {
+// Both roadside staircases share these two panels, with a gutter for mipmaps.
+function roadsideSign(row: 'rail' | 'hope'): Label {
   const [x, y] = placard(7)
   return [x + (row === 'rail' ? 4 : 516), y + 2, 504, 120]
+}
+const twoTier = { rail: roadsideSign('rail'), hope: roadsideSign('hope') }
+export function stairBoard(destination: (typeof stairs)[number]['destination']) {
+  return destination === 'parking' || destination === 'station' ? twoTier : undefined
 }
 export const plaque = (i: number): Label => [(i % 3) * 294, 500 + Math.floor(i / 3) * 203, 290, 201]
 export const panelSign = (i: number): Label => [1030 + i * 250, 508, 240, 440]
@@ -44,11 +49,13 @@ export function squareArt() {
     ['エレベーター', 'ELEVATOR     1F  ⇄  B1', navy],
     ['東武ホープセンター', 'TOBU  HOPE  CENTER', navy],
     ['池袋駅', 'Ikebukuro Sta.', '#edeae1'],
-    ['', '', '#e9e4d7'],
+    null, // Keep slot 5 vacant so the other atlas coordinates stay fixed.
     ['西口広場・バスのりば', 'WEST EXIT   /   BUS', navy],
     ['TOBU', 'HOPE CENTER', '#bf5326'],
   ]
-  for (const [i, [jp, en, bg]] of titles.entries()) {
+  for (const [i, title] of titles.entries()) {
+    if (!title) continue
+    const [jp, en, bg] = title
     const [x, y] = placard(i)
     rect(x, y, 1024, 124, bg)
     if (i === 1 || i === 4) {
@@ -84,18 +91,9 @@ export function squareArt() {
         c.fillText(en, 172, 105, 309)
       }
       c.restore()
-    } else if (i === 5) {
-      // South entrance: the July 2019 photo only resolves two symbols
-      // and an orange band. Do not assign a destination below the stairs.
-      rect(x, y + 67, 1024, 57, '#c65c2b')
-      rect(x + 37, y + 7, 46, 23, '#43504b')
-      c.fillStyle = '#a84d39'
-      c.beginPath()
-      c.arc(x + 60, y + 48, 12, 0, Math.PI * 2)
-      c.fill()
     } else if (i === 7) {
       // August 2020 reference at a different entrance. The six captions are
-      // illustrative. No exit number or direction is confirmed at this stair.
+      // illustrative. No exit number or direction is confirmed for either stair.
       rect(x, y, 512, 124, '#f5f3ec')
       rect(x + 12, y + 61, 488, 2, '#d0cec6')
       const lines = [
