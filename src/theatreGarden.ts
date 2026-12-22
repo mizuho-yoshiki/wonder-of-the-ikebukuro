@@ -1,4 +1,5 @@
 import * as T from 'three'
+import type { Habit } from './treeSeasons.ts'
 import type { Batch } from './shops/mesh.ts'
 import type { World } from './world.ts'
 import type { Point } from './bounds.ts'
@@ -37,13 +38,21 @@ export function finishTheatreBed(w: World, b: Batch, name: string, at: Point, ya
   beds.delete(b)
 }
 
-type Frond = (p: T.Vector3, size: number, angle: number, lift: number, tint: T.Color) => void
+type Frond = (
+  p: T.Vector3,
+  size: number,
+  angle: number,
+  lift: number,
+  tint: T.Color,
+  habit: Habit,
+) => void
 // Reuse the park's four twig patterns, seasonal colours and single canopy
 // draw call. Crossed branches fill the sides, then a flatter one caps the
 // hedge so it stays dense from eye level and the upper gallery.
 export function theatreLeaves(w: World, frond: Frond) {
   const tint = new T.Color()
   for (const { centre, phase, tree } of groves.get(w) ?? []) {
+    const habit: Habit = tree ? 'sapling' : 'hedge'
     const size = (tree ? 1.13 : 0.86) + 0.085 * Math.sin(phase)
     centre.y += 0.04 * Math.cos(phase * 3.17)
     tint.setHSL(
@@ -52,11 +61,11 @@ export function theatreLeaves(w: World, frond: Frond) {
       (tree ? 0.5 : 0.34) + 0.061 * Math.cos(phase * 1.63),
       T.SRGBColorSpace,
     )
-    frond(centre, size, phase, 0.12 + 0.26 * Math.cos(phase), tint)
-    frond(centre, size, phase + 1.56, 0.43 + 0.4 * Math.sin(phase), tint)
-    if (!w.mobile) frond(centre, size * 1.08, phase + 0.71, -0.56, tint)
+    frond(centre, size, phase, 0.12 + 0.26 * Math.cos(phase), tint, habit)
+    frond(centre, size, phase + 1.56, 0.43 + 0.4 * Math.sin(phase), tint, habit)
+    if (!w.mobile) frond(centre, size * 1.08, phase + 0.71, -0.56, tint, habit)
     centre.y += size * (tree ? 0.09 : 0.205)
-    frond(centre, size, phase + 1.19, 1.39, tint)
+    frond(centre, size, phase + 1.19, 1.39, tint, habit)
   }
   groves.delete(w)
 }

@@ -174,47 +174,5 @@ export function pavement(w: World) {
     for (let i = 1; i < line.length; i++) kerb(...line[i - 1], ...line[i], 0.014)
   for (const { low, path, width } of southKerbs)
     for (let i = 1; i < path.length; i++) kerb(...path[i - 1], ...path[i], low ? 0.014 : 0.094, width)
-  // Scattered curled leaves around tree wells, all in one draw call.
-  const leafMat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide })
-  const v: number[] = [],
-    colors: number[] = []
-  let seed = 511
-  const rand = () => (seed = Math.imul(seed, 16807) >>> 0) / 4294967296
-  for (const [cx, cz] of [
-    [-21, -2],
-    [-14, -21],
-    [-10, -24],
-    [21, -11],
-    [26, 3],
-    [8, 22],
-    [1, 24],
-    [-21, 9],
-  ]) {
-    for (let i = 0; i < 26; i++) {
-      const x = cx + (rand() - 0.5) * 6,
-        z = cz + (rand() - 0.5) * 7,
-        a = rand() * Math.PI
-      const l = 0.031 + rand() * 0.047
-      for (const b of [-1, 1])
-        for (const [dx, dz, dy] of [
-          [-1, 0, 0.003],
-          [0.1, 0.41 * b, 0.019],
-          [1, 0, 0.002],
-        ]) {
-          v.push(
-            x + (dx * Math.cos(a) + dz * Math.sin(a)) * l,
-            0.01 + dy,
-            z + (dz * Math.cos(a) - dx * Math.sin(a)) * l,
-          )
-          const light = 0.36 + rand() * 0.4
-          colors.push(0.32 * light, 0.19 * light, 0.033 * light)
-        }
-    }
-  }
-  const geo = new T.BufferGeometry()
-  geo.setAttribute('position', new T.Float32BufferAttribute(v, 3))
-  geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-  g.add(new T.Mesh(geo, leafMat))
-  w.light((night) => leafMat.color.setScalar(night ? 0.21 : 1))
   w.batch(g)
 }

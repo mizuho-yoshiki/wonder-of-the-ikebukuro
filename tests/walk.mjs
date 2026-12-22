@@ -236,6 +236,7 @@ async function check(mobile) {
             world.clear(a.position.x, a.position.z) &&
             Math.hypot(a.position.x, a.position.z) > 5.48,
         ),
+        litter: world.scene.getObjectByName('Trees / litter').geometry.drawRange.count,
         leaves: world.scene.getObjectByName('Zelkova / crowns').geometry.drawRange.count,
       }
     })
@@ -413,10 +414,12 @@ async function check(mobile) {
   assert.ok((await residents()).visible)
   await click('#how')
   await page.locator('#season').selectOption('winter')
-  const winter = (await residents()).leaves
+  const winter = await residents()
   await click('#how')
   await page.locator('#season').selectOption('autumn')
-  assert.ok(winter < (await residents()).leaves)
+  const autumn = await residents()
+  assert.ok(winter.leaves < autumn.leaves)
+  assert.ok(winter.litter > 0 && winter.litter < autumn.litter)
   await click('#how')
   await click('#cycle')
   assert.equal(new URL(page.url()).searchParams.get('cycle'), '1')

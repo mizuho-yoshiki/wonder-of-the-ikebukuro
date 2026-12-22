@@ -1,10 +1,10 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.3.0
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.3.1
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
-[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [駅前広場](https://wonder-of-the-ikebukuro.vercel.app/?spot=gatefront&sky=day&season=autumn&people=off) ・ [画面とレビュー記録](design/reviews/v1.3.0.md) ・ [新旧比較 PDF](docs/guides/v1.3.0.pdf)
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [駅前広場](https://wonder-of-the-ikebukuro.vercel.app/?spot=gatefront&sky=day&season=autumn&people=off) ・ [秋の公園](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkgate&sky=day&season=autumn&people=off) ・ [画面とレビュー記録](design/reviews/v1.3.1.md) ・ [四季と新旧比較 PDF](docs/guides/v1.3.1.pdf)
 
-![花壇の脇からJRと東武の駅名標、緑のガラス屋根を望む](design/views/1.3.0.jpg)
+![秋の公園南口から、常緑の木々と色づいた並木越しにGLOBAL RINGを見る](design/views/1.3.1.jpg)
 
 [南側階段の案内板を見る](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-south&sky=day&people=off&here=83.84895,-92.89007,-2.74433,0.102,47) ・ [北側階段の案内板を見る](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-north&sky=day&people=off&here=95.83103,-121.78445,0.39726,0.102,47) ・ [v1.2.24.3 の照合記録](design/reviews/v1.2.24.3.md)
 
@@ -30,6 +30,12 @@ v1.2.24.1 から、通常画質で起動できない場合は軽量設定とブ�
 | 開発環境、テスト、本番配信 | [開発と検証](#開発と検証) ・ [Vercel連携](docs/deployment.md) |
 
 GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.19.pdf) から各地点を直接開けます。
+
+## v1.3.1　四季の樹木・植え込み・落ち葉
+
+西口公園の南口で、同じ木を [春](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkgate&sky=day&season=spring&people=off) ・ [夏](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkgate&sky=day&season=summer&people=off) ・ [秋](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkgate&sky=day&season=autumn&people=off) ・ [冬](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkgate&sky=day&season=winter&people=off) の順に見比べられます。[冬の点灯と豊島区の写真を並べる](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkgate&sky=night&season=winter&people=off&compare=1) と、枝が透ける木と葉が残る木の位置を確認できます。
+
+[劇場側の木のベンチ](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkbench&sky=day&season=autumn&people=off)では植穴の縁に落ち葉が寄ります。秋も濃い緑が残る[カフェ棟の通り側](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkdoors&sky=day&season=autumn&people=off)から、[劇場通りの黄緑の並木](https://wonder-of-the-ikebukuro.vercel.app/?spot=westwalk&sky=day&season=autumn&people=off)や[駅前の低い花と円錐形の刈り込み](https://wonder-of-the-ikebukuro.vercel.app/?spot=plantwalk&sky=day&season=autumn&people=off)へ移動できます。樹種や季節ごとの葉の量、花の色は推定です。
 
 ## v1.3.0　駅の窓と広場の足元
 

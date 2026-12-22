@@ -142,14 +142,17 @@ export function squareArt() {
     const [x, y] = plaque(i)
     rect(x, y, 290, 201, '#e4dfd2')
     label(
-      ['池袋の緑', 'ふくろう親子', 'モザイカルチャー', '花とみどり', '季節の手入れ', '西口の広場'][i],
+      ['池袋の緑', 'ふくろう親子', 'モザイカルチャー', '花とみどり', '季節の手入れ', '西口の広場'][
+        i
+      ],
       x + 145,
       y + 35,
       24,
       243,
       '#3e4337',
     )
-    for (let k = 0; k < 8; k++) rect(x + 18, y + 56 + k * 12, 105 + ((k * 13 + i * 5) % 28), 4, '#685e51')
+    for (let k = 0; k < 8; k++)
+      rect(x + 18, y + 56 + k * 12, 105 + ((k * 13 + i * 5) % 28), 4, '#685e51')
     rect(x + 164, y + 55, 110, 96, ['#92a877', '#8d9071', '#96a467'][i % 3])
     for (let j = 0; j < 18; j++) {
       c.beginPath()
@@ -211,13 +214,15 @@ export function squareMaterial(w: World) {
   mat.onBeforeCompile = (p) => {
     Object.assign(p.uniforms, { night, season, wet })
     p.vertexShader =
-      toEye + 'attribute float surface; varying vec4 place;\n' +
+      toEye +
+      'attribute float surface; varying vec4 place;\n' +
       p.vertexShader.replace(
         '#include <begin_vertex>',
         '#include <begin_vertex>\n place=vec4(position,surface);' + localEye,
       )
     p.fragmentShader =
-      toEye + 'varying vec4 place;uniform float night,season,wet;\n' +
+      toEye +
+      'varying vec4 place;uniform float night,season,wet;\n' +
       p.fragmentShader.replace(
         '#include <color_fragment>',
         `
@@ -271,13 +276,31 @@ export function squareMaterial(w: World) {
      shade*=.94+.13*grain+.11*sin(rings)*(1.-smoothstep(.6,3.,fwidth(rings)));
   }
   if(abs(k-12.)<.1||abs(k-16.)<.1){
-    vec3 p=floor(v*vec3(32.,38.,31.));
-    float leaf=fract(dot(fract(p*vec3(.343,.535,.846)),vec3(26.13,43.1,15.46)));
-    float close=1.-smoothstep(.035,.16,length(fwidth(v)));
-    shade*=.69+.35*grain+.23*max(0.,sin(3.5*v.y+v.z+v.x)) +close*(leaf-.36);
+    // The conical evergreens and the clipped border stay green through
+    // winter. Vary the tips and the light inside a spray independently.
+    float close=1.-smoothstep(.009,.063,length(footprint));
     if(k<13.){
-       diffuseColor.rgb*=season<.5?vec3(1.28,1.15,.99):season<1.5?vec3(.76,.95,.69):season<2.5?vec3(1.04,1.14,.81):vec3(.86,.89,.84);
-    }else if(season>2.5){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.67,.61,.33),.53);}
+       vec2 q=vec2(v.x-.64*v.z, v.y+.41*v.z+.28*v.x)*vec2(23.,34.);
+       q+=.32*sin(vec2(1.4,.95)*q.yx + sin(q*.68));
+       q.x+=.5*mod(floor(q.y),2.);
+       vec2 p=fract(q)-.5;
+       float seed=fract(dot(fract(floor(q)*vec2(.387,.627)),vec2(41.6,18.1)));
+       vec2 bias=vec2(seed-.5,fract(seed*17.63)-.5);
+       p+=bias*.31;
+       p.y+=p.x*bias.x*1.74;
+       p.x*=1.15+.54*bias.y;
+       float blade=1.-smoothstep(.046,.24,dot(p,p)+.15*abs(p.y));
+       float tip=blade*(.63+.54*seed-.42*p.y);
+       float light=.5+.5*sin(5.8*v.y+2.7*v.z+v.x+sin(v.x*9.));
+       shade*=.55+.29*light+.23*grain+close*(tip-.41)*.36;
+       shade*=.73+.27*smoothstep(.37,1.16,v.y);
+       diffuseColor.rgb*=season<.5?vec3(1.15,1.18,.97):season<1.5?vec3(.67,.94,.85):season<2.5?vec3(.85,.95,.9):vec3(.64,.78,.79);
+       diffuseColor.rgb+=vec3(.012,.025,.018)*tip*close;
+       shade+=wet*.18*blade*seed*close;
+    }else{
+       shade*=.9+.17*grain;
+       if(season>2.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.32,.15),.48);
+    }
     shade*=1.-wet*.11;
   }
   if(abs(k-14.)<.1||abs(k-2.)<.1){

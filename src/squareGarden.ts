@@ -290,7 +290,7 @@ export function garden(w: World, b: Batch) {
           // Broad base and tapering live tips in the pair of clipped evergreens.
           const r = 0.754 - 0.053 * j
           const y = 0.795 + j * 0.099
-          b.pot(j % 2 ? 0x88ab36 : 0x809f31, a, y, d, r, 0.145, 1 - 0.051 / r, foliage, 14)
+          b.pot(j % 2 ? 0x608134 : 0x577438, a, y, d, r, 0.145, 1 - 0.051 / r, foliage, 14)
           const count = Math.ceil(3 + 14 * r)
           for (let k = 0; k < count; k++) {
             const t = j * 2.41 + (k * Math.PI * 2) / count
@@ -302,7 +302,7 @@ export function garden(w: World, b: Batch) {
             ]
             const size = 0.064 + r * 0.108
             b.oval(
-              [0x759737, 0x87a532, 0x99b943, 0x668935][(j + k) % 4],
+              [0x5a823c, 0x769637, 0x8ca545, 0x507738][(j + k) % 4],
               ...at,
               size,
               0.098,
@@ -314,7 +314,7 @@ export function garden(w: World, b: Batch) {
             if (!b.mobile || k % 2 === 0)
               b.add(
                 foliageLow,
-                (j + k) % 2 ? 0xbbcf50 : 0x9cba43,
+                (j + k) % 2 ? 0x97b456 : 0x87a448,
                 [at[0], at[1] + 0.042, at[2]],
                 [size * 1.22, 0.115, size * 1.22],
                 foliage,
