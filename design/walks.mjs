@@ -1,12 +1,92 @@
 // Field checks use the same game coordinates as the walking tests. Keep
 // landmarks here independent of the props to catch accidental shifts.
 import { metroWalk } from '../src/metroWalk.ts'
-import { plazaWalk, stationCrossing, stationWalk } from '../src/west.ts'
+import { west, stationAt, sideLane, plazaWalk, stationCrossing, stationWalk } from '../src/west.ts'
 import { placeLink } from '../src/placeLink.ts'
 
 import { hall } from '../src/district.ts'
 
 export const walks = [
+  {
+    title: '西口階段上の柱と右の通路',
+    spot: 'gateout',
+    path: [
+      stationAt(21.02, -12.41),
+      stationAt(21.17, -7.62),
+      stationAt(21.17, -3.45),
+      stationAt(21.17, 0.88),
+      stationAt(sideLane, 1.45),
+      stationAt(sideLane, -3.6),
+      stationAt(sideLane, -7.06),
+    ],
+    inspect: '階段から黄色の案内と広告の間を見る。屋外で右に折れ、並んだ柱と壁の間を戻る。',
+  },
+  {
+    title: '柱の間から案内板と昇降機へ',
+    spot: 'plazainfo',
+    path: [
+      stationAt(21.17, -3.45),
+      stationAt(21.17, 0.88),
+      stationAt(19.65, 3.14),
+      stationAt(19.65, 8.45),
+      stationAt(18.56, 10.52),
+      stationAt(19.65, 13),
+      stationAt(22.78, 13),
+      stationAt(22.78, 10.17),
+    ],
+    inspect: '花壇の脇の案内図、段差のない乗り口、曲面ガラス越しの柱。地上の扉の前で戻る。',
+  },
+  {
+    title: '地下階段の背後から花壇前へ',
+    spot: 'plantwalk',
+    path: [
+      stationAt(19.65, 3.14),
+      stationAt(11.73, 3.66),
+      stationAt(5.84, 3.66),
+      stationAt(5.84, 7.76),
+      stationAt(5.84, 13),
+      stationAt(4.62, 13.93),
+      stationAt(-1.64, 13.35),
+      stationAt(-6.59, 13),
+    ],
+    inspect: '店舗側と花壇側の両方から階段の開口・看板の背・石の縁・ベンチを見る。',
+  },
+  {
+    title: '駅前広場からタクシー乗り場へ',
+    spot: 'cabstand',
+    path: [
+      west(33.97, 13),
+      west(33.97, 17.38),
+      west(27.07, 17.38),
+      west(20.05, 19.65),
+      west(13.6, 21.3),
+      west(13.6, 24.1),
+      west(11.15, 24.17),
+      west(11.15, 21.23),
+      west(7.73, 21.23),
+      west(7.73, 24.87),
+    ],
+    inspect:
+      '前後の庇、タクシーのりばの縦看板、車両の進む方向、駐車場の赤帯と青い案内。走行レーンには入らない。',
+  },
+  {
+    title: '西口から二つの横断口と分離帯へ',
+    spot: 'rampview',
+    path: [
+      west(33.97, 13),
+      west(33.97, 21.64),
+      west(41.44, 21.64),
+      west(43.39, 23.5),
+      west(41.44, 21.64),
+      west(33.97, 21.64),
+      west(33.97, 29.15),
+      west(33.44, 29.83),
+      west(33.97, 29.15),
+      west(37.07, 30.97),
+    ],
+    inspect:
+      '公園へ向かう横断歩道と駐車場側の横断歩道で、点字・警告ブロック・縁石・白線の順に確認。',
+  },
   {
     title: '公園から劇場の両扉を通って並木へ',
     spot: 'windlobby',

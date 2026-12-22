@@ -306,6 +306,9 @@ async function run() {
                   [
                     'landing',
                     'taxiline',
+                    'gateout',
+                    'gatefront',
+                    'cabstand',
                     'roastery',
                     'takeout',
                     'barber',
@@ -457,6 +460,21 @@ async function run() {
     pitch = s.pitch
     if (aerial && !s.ref && cam.aspect < 0.84) pitch = -0.092
     if (!third && cam.aspect < 0.65) {
+      // Tall screens crop the lift out of the oblique view from the plaza.
+      // Recede along the guide strip, keeping both doors and the directory.
+      if (spotKey(i) === 'gatefront') {
+        ;[x, z] = w.land(...stationAt(19.65, 20.78))
+        yaw = face = -gateYaw
+        pitch = 0.103
+      }
+      if (spotKey(i) === 'gateout') {
+        ;[x, z] = w.land(...stationAt(21.1, -13.31))
+        pitch = 0.104
+      }
+      if (spotKey(i) === 'cabstand') {
+        ;[x, z] = w.land(...west(15.45, 24.15))
+        yaw = face = -gateYaw - Math.PI / 2 - 0.052
+      }
       if (spotKey(i) === 'taxi') yaw = face = s.yaw - 0.08
       if (spotKey(i) === 'parking') {
         ;[x, z] = w.land(...west(19.48, 24.17))

@@ -427,11 +427,17 @@ function surface(
   path(plazaOutline.map(([u, d]) => west(u, d)))
   p.closePath()
   p.clip()
-  p.fillStyle = '#b1a597'
+  p.fillStyle = '#bbb2a4'
   p.fill()
   for (const [x, d, u, z, width] of plazaBands) {
     stroke([west(x, d), west(u, z)], width + 0.085, '#9b8475')
     stroke([west(x, d), west(u, z)], width, '#9e7061')
+  }
+  // Flush stones along the two dropped kerbs, cut to the same outline.
+  for (const edge of [plazaOutline.slice(9, 11), plazaOutline.slice(13, 16)]) {
+    const line = edge.map(([u, d]) => west(u, d))
+    stroke(line, 0.62, '#938679')
+    stroke(line, 0.55, '#ccc0aa')
   }
   p.restore()
   for (const { x, z, rows } of refugeTiles) {
@@ -542,7 +548,7 @@ export function ground(w: World, city: any) {
          (b<${foot} ? a>${subway.left} && a<${subway.right}:a>${stair.left} && a<${stair.right})) discard;
       ${exits.map(([u, d]) => 'if(abs(u - (' + u.toFixed(2) + '))<3.78 && abs(d-' + d.toFixed(2) + ')<1.432) discard;').join('\n')}
    }
-   if(distance(pt,vec2(${well[0]},${well[1]}))<${(lobby.radius+0.03).toFixed(3)}) discard;
+   if(distance(pt,vec2(${well[0]},${well[1]}))<${(lobby.radius + 0.03).toFixed(3)}) discard;
    vec4 mapped=texture2D(slab,pt*(7.5/2048.)+vec2(.4375,.625));
    vec3 paving=mapped.rgb;
    vec2 grid=mat2(.794,-.608,.608,.794)*pt*vec2(4.,3.8);
@@ -655,7 +661,17 @@ export function ground(w: World, city: any) {
      float brick=step(.076,paving.r-paving.g)*step(paving.r,.40);
      shade=mix(shade, .94+.14*large.r, .84);
      shade*=1.-brick*(.29*max(joint.x,joint.y)+.048*sin(dot(floor(bond),vec2(2.63,4.82)))*detail);
+     // Square stone joints meet the grid of half-brick courses.
+     vec2 slab=(vec2(us,ws)-vec2(.31,2.12))/vec2(1.05167,1.032);
+     vec2 px=max(fwidth(slab),vec2(.001));
+     vec2 seam=(1.-smoothstep(vec2(.001),.005+.54*px,abs(fract(slab+.5)-.5)))*(1.-smoothstep(vec2(.025),vec2(.21),px));
+     float aggregate=sin(dot(floor(slab),vec2(4.412,1.727)));
+     shade*=(1.-(1.-brick)*(.24*max(seam.x,seam.y)+.029*aggregate));
      gravel+=detail*(fine.g-.5)*.32;
+     if(ws<1.27&&ws>1.12&&stationU> -6.&&stationU<26.48){
+       float slot=step(.32,fract(us*23.))*(1.-smoothstep(.009,.038,fwidth(us)));
+       shade*=.61-.26*slot;
+     }
    }
    float bedDist=100.;
    ${beds.map(([x, d, l, w]) => 'bedDist=min(bedDist,max(abs(stationU-(' + x.toFixed(3) + '))-' + (l / 2).toFixed(3) + ',abs(ws-' + d.toFixed(3) + ')-' + (w / 2).toFixed(3) + '));').join('\n')}

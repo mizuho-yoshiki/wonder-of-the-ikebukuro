@@ -18,6 +18,8 @@ import {
   sideLane,
   lanterns,
 } from '../src/west.ts'
+import { directory } from '../src/plazaDirectory.ts'
+import { plazaTiers } from '../src/shops/southSkyline.ts'
 import { booth } from '../src/square.ts'
 import { tactile } from '../src/tactile.ts'
 import { plazaBands, plazaOutline } from '../src/pavingPlan.ts'
@@ -119,6 +121,8 @@ export const sources = {
   ],
   photo: ['提供写真5と比較画像｜撮影日未確定'],
   front: ['提供写真1〜4｜駅正面・広場'],
+  gateApproach:['地下駐車場｜駅側の分離帯','https://www.tobu-p.com/images/03_entrance.png'],
+  hopeCanopy:['Wikimedia Commons｜ホープセンター入口 2009年','https://commons.wikimedia.org/wiki/File:Tobu_hope_center_entrance_ikebukuro_toshima_tokyo_2009.JPG'],
   stair: ['提供写真｜階段上・スターバックス'],
   hope: ['東武ホープセンター｜アクセス', 'https://tobuhopecenter.jp/info/access/'],
   car: ['池袋西口公共地下駐車場｜駅前信号', 'https://www.tobu-p.com/access.html'],
@@ -274,7 +278,7 @@ for (const [i, [x, z, l, w]] of beds.entries()) {
     'garden' + i,
     ['フクロウ親子の花壇', '公園側の植栽', 'JR前の植栽', '北側の植栽'][i],
     'B',
-    i ? 'beds' : 'owls',
+    i === 2 ? 'plantwalk' : i ? 'beds' : 'owls',
     block(x + stationOffset, z, l, w),
     i ? 'front photo' : 'town photo',
     '植栽の輪郭・前面の仕上げを確認。',
@@ -287,7 +291,7 @@ add(
   'B',
   'taxi',
   block(bays[0].u, bays[0].d, 9.36, 3.02),
-  'photo plate gsi',
+  'photo plate gsi exit',
   '左右の銀色屋根に挟まれた濃色の屋根と車列。乗車位置や列の向きはゲーム内で推定。',
   '列の先頭と案内板を歩道から正面撮影。',
   'eda76564',
@@ -298,8 +302,8 @@ add(
   'A',
   'parking',
   block((garage.back + garage.lip) / 2, garage.d, garage.lip - garage.back, 2 * garage.half),
-  'plate photo car hope',
-  '換気口・入口表示と進入側からの車線構成を照合。',
+  'plate photo car hope exit gateApproach bike',
+  '換気口と入口表示、分離帯裏の白い看板、壁沿いの赤い帯と料金表示。',
   'ランプ勾配と壁高、現在の規制を確認。',
 )
 add(
@@ -1117,6 +1121,51 @@ add(
   '提供資料4（2019年12月）に見えるベージュの扉と縦長の窓。',
   '搬入口の幅と上階、現在の仕様は未確認。',
   '451041c9',
+)
+add(
+  'plaza-directory',
+  '公園側の花壇と案内図',
+  'B',
+  'plazainfo',
+  block(directory.u + stationOffset, directory.d + 0.07, 0.21, directory.width + 0.31),
+  'front photo',
+  '階段と花壇の端にある黒い案内図と方向板。右の柱との間に通り道がある。',
+  '案内はゲーム用に作図。支柱の間隔と板の裏側は未確認。',
+)
+add(
+  'plaza-stair-fork',
+  'JR前の階段口と点字の分岐',
+  'C',
+  'plantwalk',
+  [[17.85, exits[1][1]], [20.16, exits[1][1]], [20.16, 13]],
+  'front photo hopeCanopy',
+  '二つの屋根が向き合う空間と低い壁。2009年の入口写真は看板と縁の形の参考に限る。',
+  '分岐から階段上までの点字の取り回し、出口番号を確認。',
+  undefined,
+  'line',
+)
+add(
+  'plaza-landings',
+  '駅とロータリーの横断口',
+  'B',
+  'plazareturn',
+  [[43.88, 23.72], [41.44, 21.64], [33.97, 21.64], [33.97, 29.15], [37.07, 30.97]],
+  'photo gateApproach plate',
+  '白線の向きと点字の終端をそろえ、縁石の切れ目に接続。',
+  '横断口までの分岐と警告板の向きを足元の写真で再照合。',
+  undefined,
+  'line',
+)
+add(
+  'plaza-tiers',
+  'メトロポリタンプラザの上層部',
+  'B',
+  'plazatower',
+  plazaTiers[0].outline.map(toLocal),
+  'plate town',
+  '西池袋045に写るエソラ奥の青い折れ面と水平帯。PLATEAUの約83mの屋根を表示。',
+  '後方の設備・ガラスの分割・点灯は推定。屋上は歩行範囲外。',
+  'fb241b42',
 )
 export const records = rows
 export function mapData() {

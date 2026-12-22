@@ -14,21 +14,13 @@ export function hands(minute: number) {
 function dial(w: World) {
   const sheet = document.createElement('canvas')
   const scale = w.mobile ? 1 : 2
-  sheet.width = 512 * scale
+  sheet.width = 256 * scale
   sheet.height = 256 * scale
   const c = sheet.getContext('2d')!
   c.scale(scale, scale)
   const tex = new T.CanvasTexture(sheet)
   tex.colorSpace = T.SRGBColorSpace
-  c.fillStyle = '#fff'
-  c.fillRect(0, 0, 512, 256)
-  c.fillStyle = '#191b22'
-  c.fillRect(0, 0, 232, 108)
-  c.fillStyle = '#f3f4fa'
-  c.font = '500 55px sans-serif'
-  c.textAlign = 'center'
-  c.fillText('Esola', 116, 86)
-  c.translate(384, 128)
+  c.translate(128, 128)
   let last = -1
   function draw() {
     const m = Math.floor(w.minute)
@@ -91,7 +83,7 @@ function casework(b: Batch) {
   for (let i = 0; i < 4; i++) {
     const yaw = (i * Math.PI) / 2
     b.sign(
-      [1024, 0, 1024, 1024],
+      [0, 0, 2048, 1024],
       Math.sin(yaw) * 0.438,
       4.835,
       Math.cos(yaw) * 0.438,
@@ -184,16 +176,6 @@ export function streetClock(w: World) {
       c + (v - c) * t,
     ]
     for (let j = 0; j < 8; j++) rail.rod(silver, curve(j / 8), curve((j + 1) / 8), 0.011, metal)
-  }
-  // West elevation above the lower adjoining roof (PLATEAU 24c06550).
-  // Letter heights and spacings inferred from Toshima photograph 045.
-  {
-    const y = 39.03,
-      width = 4.72
-    rail.box(0x232733, 45.56, y, 44.95, 0.37, width * 0.49, width, metal, -0.099)
-    rail.sign([0, 0, 928, 430], 45.36, y, 44.97, width, width * 0.46, -Math.PI * 0.5 - 0.099)
-    for (const side of [-1, 1])
-      rail.rod(iron, [45.56, y, 44.95 + side * 1.94], [47.61, y - 0.8, 44.95 + side * 1.94], 0.052)
   }
   finish(w, rail, 'Service wall/Clock chain', [0, 0], 0, 0, texture)
 }

@@ -164,9 +164,11 @@ export function stationCafe(w: World) {
     hit(x, front - 0.036, wide, 0.746)
   }
   box(stone, hatch, 3.016, front, 5.221, 1.516, 0.392, 14)
-  box(0x484341, hatch, 0.486, front - 0.094, 5.202, 0.968, 0.522, 14)
+  box(0x534e4f, hatch, 0.486, front - 0.094, 5.202, 0.968, 0.522, 14)
   box(0x292726, hatch, 0.044, front + 0.166, 5.235, 0.089, 0.035, metal)
   for (let j = 0; j < 4; j++) box(0x252323, 6.05 + j * 1.31, 0.48, front + 0.172, 0.014, 0.96, 0.013)
+  box(0x978b7b, hatch, 0.897, front + 0.186, 5.153, 0.032, 0.037, metal)
+  box(iron, hatch, 0.857, front + 0.172, 5.153, 0.017, 0.014)
   box(0x392a23, hatch, 0.972, front - 0.047, 5.26, 0.108, 0.772, wood)
   box(oak, hatch, 1.031, front - 0.048, 5.272, 0.031, 0.801, wood)
   hit(hatch, front - 0.941, 5.419, 2.629)
@@ -175,7 +177,8 @@ export function stationCafe(w: World) {
   box(0xaa9981, hatch, 2.401, front + 0.405, 5.141, 0.074, 0.373, 0, 0, 0.419)
   box(0x9b8f7b, hatch, 2.289, front + 0.564, 5.123, 0.136, 0.037)
   for (const x of [5.423, 10.548]) box(steel, x, 2.457, front + 0.327, 0.041, 0.198, 0.284, metal)
-  main.sign(lettering, 6.893, 2.772, front + 0.205, 2.951, 0.379)
+  box(0x241f1d, 6.977, 2.788, front + 0.213, 2.812, 0.37, 0.081)
+  main.sign(lettering, 6.977, 2.793, front + 0.256, 2.796, 0.356)
   // Glazed sliding sashes, fixed side lights, brass lower tracks.
   for (const x of [5.599, 6.273, 8.478, 9.14, 10.385])
     box(iron, x, 1.657, front - 0.017, 0.038, 1.233, 0.048, metal)
@@ -198,7 +201,32 @@ export function stationCafe(w: World) {
     part(oak, x, 1.174, -5.482, 0.24, 0.253, 0.118)
     detail.sign(bag(j), x, 1.174, -5.41, 0.24, 0.253)
   }
-  for (const x of [5.95, 6.18, 6.41, 8.155, 8.311, 8.48]) {
+  // The outside photo shows a lit two-tier display behind the left
+  // pane and pumps between the till and pickup, all on the angled sill.
+  box(0x2e3032, 5.935, 1.379, front - 0.35, 0.61, 0.694, 0.05, metal)
+  for (const y of [1.078, 1.39, 1.714]) {
+    box(0x393633, 5.935, y, front - 0.196, 0.609, 0.028, 0.338)
+    part(ember, 5.935, y - 0.016, front - 0.057, 0.585, 0.011, 0.019, light)
+    if (y > 1.4) continue
+    for (let i = -1; i <= 1; i++) {
+      const x = 5.935 + i * 0.183
+      part(cream, x, y + 0.05, front - 0.039, 0.127, 0.06, 0.013, 0, 0, -0.14)
+      if (y < 1.2) {
+        detail.oval(0xc17d32, x, y + 0.083, front - 0.181, 0.083, 0.067, 0.109)
+      } else {
+        part(oak, x, y + 0.115, front - 0.158, 0.133, 0.197, 0.086)
+        detail.sign(bag(i + 1), x, y + 0.115, front - 0.109, 0.13, 0.193)
+      }
+    }
+  }
+  for (let i = 0; i < 4; i++) {
+    const x = 7.489 + i * 0.137
+    detail.pot(i % 2 ? 0x804329 : 0xb37235, x, 1.186, front - 0.178, 0.053, 0.293, 0.81)
+    detail.pot(cream, x, 1.225, front - 0.178, 0.051, 0.113)
+    detail.pot(steel, x, 1.389, front - 0.178, 0.017, 0.117, 1, metal)
+    part(cream, x, 1.445, front - 0.202, 0.028, 0.02, 0.087)
+  }
+  for (const x of [6.42, 6.57, 6.72, 8.155, 8.311, 8.48]) {
     const h = x < 7 ? 1 : 0
     for (let j = 0; j < 5 + 5 * h; j++)
       detail.pot(cream, x, 1.121 + j * 0.027, front + 0.073, 0.054, 0.154, 1.15)
@@ -230,10 +258,16 @@ export function stationCafe(w: World) {
       main.rod(iron, [x, 1.129, -2.723], [x, 0.018, -2.727 + side * 0.269], 0.023)
   }
   hit(10.01, -2.675, 0.879, 0.693)
+  for (const [r, depth, color] of [
+    [0.357, 0.355, 0x221f1e],
+    [0.339, 0.382, 0x175239],
+  ]) {
+    main.rod(color, [4.985, 1.885, front + 0.331], [4.985, 1.885, front + depth], r, 0, 32)
+  }
   main.add(
     new T.CircleGeometry(1, 36),
     0xffffff,
-    [4.985, 1.885, front + 0.346],
+    [4.985, 1.885, front + 0.385],
     [0.313, 0.313, 1],
     print,
     [0, 0, 0],

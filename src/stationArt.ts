@@ -6,7 +6,9 @@ import type { Label } from './shops/signs'
 export const poster = (i: number): Label => [i * 252, 0, 252, 448]
 export const flags = (i: number): Label => [1024 + i * 512, 0, 512, 366]
 export const panel = (i: number): Label =>
-  i >= 6 ? [(i - 6) * 468, 452, 467, 124] : [(i % 2) * 1024, i < 2 ? 580 : i < 4 ? 728 : 876, 1024, 148]
+  i >= 6
+    ? [(i - 6) * 468, 452, 467, 124]
+    : [(i % 2) * 1024, i < 2 ? 580 : i < 4 ? 728 : 876, 1024, 148]
 export const guideboard: Label = [1024, 368, 1024, 208]
 export function stationArt() {
   const sheet = document.createElement('canvas')
@@ -132,9 +134,9 @@ export function stationArt() {
     start(panel(i))
     box(bg, 0, 0, 1024, 148)
     if (i === 0) {
-      box('#797671', 0, 0, 1024, 148)
-      for (let j = 1; j < 12; j++) box('#5d5c59', j * 85, 0, 1.4, 148)
-      for (const y of [38, 131]) box('#66635e', 0, y, 1024, 1.2)
+      box('#697078', 0, 0, 1024, 148)
+      for (let j = 1; j < 12; j++) box('#4a5158', (j * 1024) / 12, 0, 1.4, 148)
+      for (const y of [57, 127]) box('#454c52', 0, y, 1024, 1.4)
       // The raised lettering has three distinct cap heights.
       for (const [dx, dy, c] of [
         [4, 7, '#222328'],
@@ -159,23 +161,37 @@ export function stationArt() {
       p.stroke()
       text('東京芸術劇場方面', 216, 72, 35, 260, fg)
       text('For Tokyo Metropolitan Theatre', 215, 110, 22, 257, fg)
-      text('西口（中央）', 504, 69, 48, 300, fg)
-      text('West Exit (Cntr.)', 504, 114, 34, 300, fg)
-      text('バス・タクシーのりば', 802, 72, 29, 268, fg)
-      text('Bus stop / TAXI stand', 802, 111, 22, 266, fg)
-      text('↑', 971, 106, 81, 81, fg)
+      text('西口（中央）', 487, 69, 48, 258, fg)
+      text('West Exit (Cntr.)', 487, 114, 34, 250, fg)
+      text('バス・タクシーのりば', 749, 72, 29, 236, fg)
+      text('Bus stop / TAXI stand', 749, 111, 24, 221, fg)
+      // Front-view pictograms are useful on a phone even when the
+      // secondary line is too small to read.
+      for (const x of [898, 945]) {
+        box(fg, x - 21, 47, 43, 55)
+        const bus = x === 898
+        box('#fff9e4', x - 15, bus ? 55 : 66, 31, bus ? 37 : 23)
+        box(fg, x - 12, bus ? 63 : 68, 25, bus ? 13 : 9)
+        for (const d of [-10, 10]) {
+          box('#fff9e4', x + d - 2, 88, 5, 6)
+          box(fg, x + d - 2, 82, 5, 4)
+        }
+        if (!bus) text('TAXI', x, 63, 13, 33)
+      }
+      text('↑', 991, 106, 78, 47, fg)
     } else if (i === 6) {
-      p.scale(467 / 1024, 124 / 148)
-      box('#87827b', 0, 0, 1024, 148)
-      for (let j = 0; j < 8; j++) box('#56514e', j * 128, 0, 2, 148)
-      text('T O B U', 512, 117, 114, 519, '#353043')
-      text('T O B U', 510, 113, 114, 519, '#423b50')
+      const pane = p.createLinearGradient(0, 0, 0, 124)
+      pane.addColorStop(0, '#7c8589')
+      pane.addColorStop(1, '#b6b2a8')
+      p.fillStyle = pane
+      p.fillRect(0, 0, 467, 124)
+      text('TAKANO', 234, 74, 31, 159, '#743743', 'serif')
     } else if (i === 7) {
       p.scale(467 / 1024, 124 / 148)
       for (const [j, l] of ['西口交番', '池袋西口公園', '東京芸術劇場'].entries()) {
         const left = j * 342
-        box(['#332c54', '#f6d138', '#ae3b49'][j], left, 0, 338, 108)
-        box('#efeee4', left, 108, 338, 40)
+        box(['#332c54', '#f6d138', '#ae3b49'][j], left + 8, 0, 324, 108)
+        box('#efeee4', left + 8, 108, 324, 40)
         text(l, left + 169, 74, 42, 299, j === 1 ? '#382829' : 'white')
         text(['POLICE BOX', 'WEST GATE PARK', 'THEATRE'][j], left + 169, 138, 23, 299, '#2e2e2e')
       }

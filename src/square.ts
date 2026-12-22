@@ -1,3 +1,4 @@
+import { directory } from './plazaDirectory.ts'
 import { gateYaw, atStation, lower, stationAt, exits } from './west.ts'
 import type { Bounds, Point } from './bounds.ts'
 
@@ -163,6 +164,7 @@ export function squareBounds(w: Bounds) {
     for (const side of [-1, 1]) hit(f.x, f.z + side * 1.547, 8.02, 0.262)
     hit(f.x + f.direction * 3.947, f.z, 0.152, 3.151)
   }
+  hit(directory.u, directory.d + 0.07, 0.21, directory.width + 0.31)
   const { u, d, w: wide, front, span } = booth
   for (const side of [-1, 1]) {
     hit(u + side * (wide / 2 - 0.073), d - 0.5, 0.167, 4.19)

@@ -196,16 +196,19 @@ export function southUpper(
       if (west || id === corner) {
         out.wall(a, b, bottom, top, undefined, 0x282935, 0.78)
         if (west && bottom > 10) {
-          const columns = 7,
+          const columns = 11,
             high = top - bottom
-          const bands = Math.ceil(high / 2.24)
+          const bands = Math.max(2, rows * 2)
           for (let j = 0; j < bands; j++) {
             const y = bottom + (high * j) / bands
             for (let col = 0; col < columns; col++) {
               const pitch = len / columns,
                 x = col * pitch
-              const tone = (col + 2 * j) % 5
-              const colour = [0x9eafbe, 0xb1bdc9, 0x919da9, 0x9faab9, 0x92a4b4][tone]
+              const tone = (col * 2 + j * 3 + (col >> 2)) % 5
+              const colour =
+                j % 2 === 0
+                  ? [0x9eb6bb, 0xb2c3c9, 0x96afbc, 0xa4c0c7, 0x91aaba][tone]
+                  : [0x70939e, 0x6690a6, 0x84a6b9, 0x648999, 0x8babc0][tone]
               out.wall(
                 at(x + 0.018, 0.036),
                 at(x + pitch - 0.018, 0.036),
@@ -217,9 +220,33 @@ export function southUpper(
               )
             }
           }
+          // The west elevation has a dark ventilation band at mid-height
+          // and a silver return at the upper setback (Takenaka facade photo).
+          if (bottom < 20) {
+            for (let j = 0; j < columns; j++)
+              block((j * len) / columns + 0.055, 25.49, len / columns - 0.11, 1.28, 0.05, 0.047, 0x515960)
+            for (let j = 1; j < 7; j++)
+              block(0, 25.49 + 0.17 * j, len, 0.025, 0.097, 0.032, 0x98a2a7)
+          } else {
+            block(0, top - 1.79, len, 1.79, 0.05, 0.13, 0xc5cccd)
+            block(len * 0.42, top - 1.63, len * 0.46, 1.45, 0.18, 0.04, 0xffffff, [1634, 1991, 312, 51])
+          }
         } else if (west) {
-          for (let j = 1; j < 8; j++) block((j * len) / 8, 8.25, 0.18, 6.55, 0, 0.08, 0x90939c)
+          for (let j = 1; j < 6; j++) {
+            const x = (j * len) / 6
+            block(x - 0.04, 7.31, 0.38, 7.78, 0, 0.046, 0x0e141c)
+            block(x, 7.4, 0.28, 7.6, 0.046, 0.034, 0x9bb2b9)
+            block(x, 10.87, 0.28, 0.07, 0.08, 0.03, 0x333338)
+          }
         }
+        continue
+      }
+      if (id === tower && a[0] === 52.09 && b[0] === 52.63) {
+        out.wall(a, b, bottom, top, undefined, 0x171922, 0.56)
+        for (let y = bottom; y + 0.73 < top; y += 1.78)
+          block(0, y, len, 0.73, 0, 0.17, 0x464956)
+        for (const x of [0, len - 0.36])
+          block(x, bottom, 0.36, top - bottom, 0, 0.21, 0x454858)
         continue
       }
       if (id === tower && a[0] === 52.63 && b[0] === 46.34) {

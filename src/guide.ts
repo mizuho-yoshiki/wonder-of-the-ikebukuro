@@ -39,6 +39,20 @@ const labels = [
 ] as const
 const groups = [
   [
+    '西口中央と駅前広場',
+    [
+      'gateout',
+      'gatefront',
+      'plazainfo',
+      'liftarch',
+      'plantwalk',
+      'cabstand',
+      'rampview',
+      'plazareturn',
+      'plazatower',
+    ],
+  ],
+  [
     '公園北のビルとバス通り',
     ['northrow', 'yakitori', 'shinto', 'northeaves', 'northstop', 'northwalk', 'northbend', 'northway'],
   ],

@@ -217,10 +217,17 @@ export const cornerCrossing: [Point, Point] = [
   [53.54, -72.34],
 ]
 export const arcadeBend: Point = [56, -73.5]
-export const stationCrossing: [Point, Point] = [
-  [70.8, -70.9],
-  west(43.88, 23.72),
-]
+export const stationCrossing: [Point, Point] = [[70.8, -70.9], west(43.88, 23.72)]
+// Centres of the warning tiles sit back from the painted limit of the crossing.
+export const rotaryCrossing: [Point, Point] = [west(25.6, 49.24), west(37.07, 30.97)]
+function setback([a, b]: [Point, Point], amount: number): Point {
+  const dx = b[0] - a[0],
+    dz = b[1] - a[1],
+    f = amount / Math.hypot(dx, dz)
+  return [b[0] + dx * f, b[1] + dz * f]
+}
+export const plazaLanding = setback(stationCrossing, 0.535)
+export const streetLanding = setback([stationCrossing[1], stationCrossing[0]], 0.7)
 export const plazaWalk: Point[] = [
   west(41.44, 21.64),
   west(33.97, 21.64),

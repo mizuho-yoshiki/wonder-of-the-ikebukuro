@@ -2,6 +2,7 @@ import { elevation } from './pavement.ts'
 import { northRow, northTop } from './shops/northRow.ts'
 import { annex, annexId } from './shops/annex.ts'
 import { esola } from './shops/esola.ts'
+import { skyWindows, plazaSkyline } from './shops/southSkyline.ts'
 import { southTiers, southUpper, southReturn } from './shops/southReturns.ts'
 import { arcadeStairs } from './arcadeStairs.ts'
 import { westCanopy, westCorner } from './westCorner.ts'
@@ -385,6 +386,9 @@ function sheets(mobile: boolean) {
   rect(...greyTile, '#bfc1c1')
   for (let y = 1992; y < 2043; y += 3) rect(870, y, 88, 0.66, '#858b8d')
   for (let x = 872; x < 957; x += 4) rect(x, 1990, 0.64, 54, '#909495')
+  skyWindows(rect)
+  rect(1632, 1990, 316, 54, '#c5cccd')
+  letters('Esola', 1790, 2017, 280, 49, '#1e242e', '#e7e3d8')
   rect(...stone, '#ffffff')
   rect(...lamp, '#fff8d1', '#ffe8a9')
   const texture = (g: CanvasRenderingContext2D) => {
@@ -611,6 +615,7 @@ function building(
   const games = id === nishiike
   if (id === annexId) return annex(world, out, p, h)
   if (id !== '33ee260d') world.polygon(games ? shopFootprint(p) : p)
+  const plazaEdges = id === 'fb241b42' ? plazaSkyline(out, p, h) : undefined
   const seed = parseInt(id, 16) || 1
   if (games) firstNishiike(world)
   if (id === glassesCorner) stats.models++
@@ -817,7 +822,7 @@ function building(
         }
       } else out.wall(a, b, -0.08, base, stone, cornice, 0.45)
     }
-    if (corner || tiers || north === 'upper') continue
+    if (corner || tiers || north === 'upper' || plazaEdges?.has(a)) continue
     if (len < 1.35 && !curve) {
       out.wall(a, b, base || -0.08, h, stone, cornice, 0.68)
       if (focal && len > 0.6) block(0.12, 1, 0.09, h - 1, 0.02, 0.09, 0x67686b)

@@ -2,6 +2,7 @@ import { facade, gateAxes, gateCenter, lanterns, beds } from './west'
 import { wings, glassTower, towerGraphic } from './tower'
 import { stationAnchor } from './west'
 import { rotary, rotaryArt } from './rotary'
+import { entranceMark, pierTrim, upperWindows } from './stationTrim'
 import { travelOffice } from './travel'
 import { forecourt } from './forecourt'
 import { stationCafe } from './stationCafe'
@@ -98,7 +99,16 @@ function facadeMaterial(w: World, map = lettering()) {
    }
    if(abs(k-2.)<.01)shade*=1.25+.31*sin(a.x*16.+a.y*31.+a.z*3.);
  }else shade*=.68+.32*smoothstep(.0,.7,a.y);
- if(abs(k-13.)<.01)shade*=1.-.5*max(0.,cos(a.x*116.))*(1.-smoothstep(.015,.068,fwidth(a.x)));
+ if(abs(k-13.)<.01){
+   float slit = max(0.,cos(a.x*116.));
+   shade*=.84-.51*slit*(1.-smoothstep(.015,.068,fwidth(a.x)));
+   float joint=abs(fract((a.z+.24)/1.62)-.5);
+   shade*=1.-.52*smoothstep(.493,.497,joint)*(1.-smoothstep(.01,.08,fwidth(a.z)));
+ }
+ if(abs(k-15.)<.01){
+   float gleam=.5+.5*cos(a.x*6.5+a.z*4.+a.y*.61);
+   shade*=.76+.52*gleam+.041*sin(138.*a.y)*(1.-smoothstep(.003,.031,fwidth(a.y)));
+ }
  if(abs(k-14.)<.01)shade*=.634+.52*fract(sin(dot(floor(a*168.),vec3(17.,113.,13.)))*517.74);
  diffuseColor.rgb*=ambient*shade;
  `,
@@ -133,30 +143,32 @@ export function station(w: World) {
   glassTower(tower, w)
   set(tower, 'tower', facadeMaterial(w, towerGraphic()))
   box(0x222631, 3.15, 5.95, -3.74, 47.25, 2.31, 8.41)
-  // High band of warm windows, backlit entrance name, strip of brushed aluminium.
-  box(0xcdb483, 2.83, 6.363, 0.485, 17.46, 1.036, 0.06, light)
-  for (let i = 0; i <= 12; i++) box(iron, -5.9 + i * 1.455, 6.35, 0.559, 0.061, 1.1, 0.149)
+  upperWindows(body, signs)
   box(coal, 3.2, 4.796, -3.31, 46.7, 1.76, 9.3)
-  box(0xddd7c9, 3.23, 3.915, -2.71, 46.64, 0.129, 10.33, tile)
+  box(0xc1bcb4, 3.23, 3.915, -2.71, 46.64, 0.129, 10.33, 13)
   for (let j = 0; j < 51; j++) {
     const x = -19.3 + j * 0.898
-    box(0x9b9c96, x, 3.844, -2.82, 0.02, 0.014, 10.1)
-    for (const z of [-6, -3.1, -0.2, 1.95]) body.pot(gold, x, 3.819, z, 0.086, 0.033, 1, light, 7)
+    if (j % 3 !== 1) continue
+    for (const z of [-6, -3.1, -0.2, 1.95]) {
+      if (x > 3.37 && x < 11.91 && z > -3.91) continue
+      body.pot(0x45443d, x, 3.843, z, 0.117, 0.026, 1, metal, 10)
+      body.pot(gold, x, 3.825, z, 0.078, 0.016, 1, light, 10)
+    }
   }
   for (const h of [3.836, 4.047]) box(iron, 3.28, h, 2.367, 46.63, 0.117, 0.212, metal)
   box(0x888e95, facade.jr, 4.892, 2.09, 13.38, 1.987, 1.005)
   body.sign(signArea(0), facade.jr, 4.897, 2.606, 13.318, 1.884)
   // Gridded stonework, the TOBU mark above the bilingual name, and the
   // dark ventilation strip set back from the projecting soffit.
-  box(0xaca49a, tobuCenter, 5.56, 1.285, 15.51, 3.178, 0.455)
+  box(0x82878d, tobuCenter, 5.56, 1.285, 15.51, 3.178, 0.455)
   box(0x26232a, tobuCenter, 4.036, 1.52, 15.52, 0.258, 0.08)
   box(0xbcb6b1, tobuCenter, 3.929, 1.884, 15.6, 0.175, 1.336)
-  signs.sign(panel(0), tobuCenter, 5.111, 1.54, 13.23, 1.862)
+  signs.sign(panel(0), tobuCenter, 5.422, 1.545, 13.23, 1.514)
   for (let k = -6; k <= 6; k++)
     box(0x595654, tobuCenter + k * 1.103, 5.584, 1.525, 0.023, 2.846, 0.025)
   for (let k = 0; k < 5; k++)
     box(0x605e5b, tobuCenter, 4.161 + k * 0.717, 1.521, 15.43, 0.023, 0.028)
-  signs.sign(panel(6), 23.65, 6.437, 1.57, 5.64, 0.968)
+  entranceMark(body)
   // Narrow ceiling ribs and recessed fluorescent grilles over the takeout counter.
   box(0x94928a, 7.64, 3.787, -0.85, 8.52, 0.11, 6.12, 13)
   for (const u of [5.92, 9.43, 15.64, 19.18, 22.74]) {
@@ -190,10 +202,10 @@ export function station(w: World) {
   }
   // Enlarge the covered square behind the threshold. Keep its central
   // lane clear all the way to the Tobu stair, including the warning tiles.
-  box(0xd7d3c9, 11.29, 3.915, -10.69, 30.6, 0.129, 5.8, tile)
+  box(0xccc5bc, 11.29, 3.915, -10.69, 30.6, 0.129, 5.8, 13)
   for (let i = 0; i < 19; i++) {
     const x = 10.33 + i * 0.898
-    box(0x999991, x, 3.844, -10.69, 0.023, 0.013, 5.83)
+    if (i % 3 !== 0) continue
     for (const z of [-8.8, -11.65]) body.pot(gold, x, 3.824, z, 0.081, 0.032, 1, light, 8)
   }
   for (const [lo, hi, d] of [
@@ -226,7 +238,8 @@ export function station(w: World) {
       const z = row
       if (row === facade.rearRow) {
         box(0x9b927f, u, 1.891, z, 1.378, 3.785, 1.452, tile)
-        box(0x43372f, u, 1.444, z, 1.436, 2.894, 1.48)
+        box(0x443a32, u, 1.444, z, 1.436, 2.894, 1.48, 15)
+        pierTrim(body, u, z)
         box(0x897f75, u, 0.086, z, 1.471, 0.175, 1.516, metal)
         hit(u, z, 1.46, 1.52)
         for (const side of [-1, 1]) {
@@ -265,10 +278,8 @@ export function station(w: World) {
         } else {
           box(0x45413e, u, 1.433, z - 0.677, wide + 0.06, 2.86, 0.111)
           signs.sign(poster(u < 19 ? 0 : 1), x, 1.581, z - 0.744, 0.877, 1.645, Math.PI)
-          box(0xe4dfce, x, 1.864, z + 0.656, 0.67, 0.924, 0.041)
+          box(0x605a54, x, 2.052, z + 0.68, 1.19, 2.96, 0.082, metal)
           signs.sign(poster(3), x, 2.05, z + 0.729, 1.16, 2.91)
-          for (let j = 0; j < 8; j++)
-            box(0x79736d, x, 2.19 - j * 0.086, z + 0.679, j % 3 ? 0.51 : 0.309, 0.019, 0.009)
           // Low, red stone seating blocks at the ends of the piers.
           box(0x875043, x, 0.252, z + 0.978, wide, 0.51, 0.666, 14)
           box(0x804237, x, 0.491, z + 0.978, wide + 0.018, 0.072, 0.702, 14)
@@ -308,16 +319,23 @@ export function station(w: World) {
   }
   // The wayfinding panel hangs in front of the nearer piers. A separate
   // dark crossbeam carries advertisements behind them, as seen from B1.
-  for (const u of gateAxes) body.pot(silver, u, 3.623, -7.63, 0.031, 0.49, 1, metal)
-  box(iron, gateCenter, 3.074, -7.63, 6.224, 0.876, 0.148, metal)
-  signs.sign(panel(2), gateCenter, 3.07, -7.712, 6.143, 0.813, Math.PI)
-  signs.sign(guideboard, gateCenter, 3.087, -7.548, 4.252, 0.779)
+  const signU = gateCenter + 0.31
+  for (const dir of [-1, 1]) {
+    const x = signU + dir * 2.34
+    body.pot(iron, x, 3.69, -7.63, 0.027, 0.325, 1, metal)
+    box(iron, x, 3.593, -7.63, 0.133, 0.052, 0.169, metal)
+  }
+  // Leave daylight between the wayfinding panel and the lower poster
+  // beam when viewed on the last step. Keep 2.36 m below the beam.
+  box(0x28282b, signU, 3.241, -7.63, 5.65, 0.68, 0.148)
+  signs.sign(panel(2), signU, 3.241, -7.712, 5.571, 0.608, Math.PI)
+  signs.sign(guideboard, signU, 3.241, -7.548, 3.269, 0.612)
   const span = gateAxes[1] - gateAxes[0] - 1.395
-  box(0x322c2b, gateCenter, 2.865, -5.14, span, 0.867, 0.22)
-  signs.sign(panel(7), gateCenter, 2.84, -5.259, span - 0.12, 0.651, Math.PI)
-  signs.sign(guideboard, gateCenter, 2.853, -5.018, 3.997, 0.729)
+  box(0x322c2b, gateCenter, 2.739, -5.14, span, 0.756, 0.22)
+  signs.sign(panel(7), gateCenter, 2.738, -5.259, span - 0.23, 0.593, Math.PI)
+  signs.sign(guideboard, gateCenter, 2.739, -5.018, 3.619, 0.677)
   for (const j of [-1, 0, 1]) {
-    box(0xd1cabc, gateCenter + (j * span) / 3, 3.454, -5.097, span / 3 - 0.025, 0.309, 0.12)
+    box(0xaaa497, gateCenter + (j * span) / 3, 3.364, -5.097, span / 3 - 0.025, 0.501, 0.12, 15)
   }
   // The two northern bays retain their existing door and shutter.
   for (let j = 0; j < 2; j++) {

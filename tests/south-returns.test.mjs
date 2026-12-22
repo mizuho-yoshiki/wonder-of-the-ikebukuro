@@ -3,6 +3,8 @@ import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { ShapeUtils, Vector2 } from 'three'
 import { southReturn, southTiers } from '../src/shops/southReturns.ts'
+import { arcade } from '../src/west.ts'
+import { plazaSkyline } from '../src/shops/southSkyline.ts'
 import { southSites } from '../src/shops/southSites.ts'
 
 const { buildings } = JSON.parse(readFileSync('public/city.json', 'utf8'))
@@ -56,10 +58,48 @@ test('側面の造作はプラザ側の10区画のみで、光映カメラに重
         })
         if (count) {
           bays++
-          assert.ok(!southSites.some(({ edge }) => edge[0] === id && edge[1] === a[0] && edge[2] === j))
+          assert.ok(
+            !southSites.some(({ edge }) => edge[0] === id && edge[1] === a[0] && edge[2] === j),
+          )
         }
       }
     }
     assert.equal(bays, id === '418d6d1d' ? 10 : 0, id)
   }
+})
+
+test('駅と一体のプラザだけを高さ別に分け、駅前の壁と地上の通行線を保つ', () => {
+  const { p, h } = parcels.get('fb241b42')
+  const original = structuredClone(p)
+  const roofs = new Map()
+  const touched = plazaSkyline(
+    {
+      wall(a, b, lo, top, uv) {
+        assert.ok(top > lo && lo >= -0.08)
+        assert.ok(a[1] > 74 && b[1] > 74)
+        if (uv) {
+          const [x, y, w, height] = uv
+          assert.ok(x >= 988 && x + w <= 1628 && y >= 1990 && y + height <= 2044)
+        }
+      },
+      cap(points, top) {
+        const v = points.map(([x, z]) => new Vector2(x, z))
+        const area = -ShapeUtils.area(v)
+        assert.ok(area > 0)
+        assert.equal(ShapeUtils.triangulateShape(v, []).length, points.length - 2)
+        roofs.set(top, area)
+      },
+    },
+    arcade(p),
+    28.55,
+  )
+  assert.equal(touched.size, 24)
+  assert.ok(touched.has(p[56]) && !touched.has(p[28]))
+  assert.deepEqual(p, original)
+  assert.deepEqual(
+    [...roofs.keys()].sort((a, b) => a - b),
+    [39.63, 42.4, 46.32, 82.97, 86.56, 90.59, 94.14, 98.49, h],
+  )
+  assert.ok(roofs.get(82.97) > roofs.get(86.56) && roofs.get(86.56) > roofs.get(90.59))
+  assert.ok(roofs.get(h) < 4)
 })

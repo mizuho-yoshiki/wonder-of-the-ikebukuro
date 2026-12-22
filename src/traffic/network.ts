@@ -3,7 +3,14 @@ import { berth, dwellSeconds } from './busExchange.ts'
 import { taxiLine, stopTime } from './taxiLine.ts'
 import { cornerWalker } from './cornerQueue.ts'
 import { parkCrossing } from '../pavingPlan.ts'
-import { west, rank, cornerCrossing, stationCrossing, theatreCrossing } from '../west.ts'
+import {
+  west,
+  rank,
+  cornerCrossing,
+  stationCrossing,
+  rotaryCrossing,
+  theatreCrossing,
+} from '../west.ts'
 import { CatmullRomCurve3, Vector3 } from 'three'
 import type { Point } from '../bounds.ts'
 
@@ -16,7 +23,7 @@ export const crossings: [Point, Point][] = [
   theatreCrossing,
   cornerCrossing,
   stationCrossing,
-  [west(25.6, 49.24), west(37.07, 30.97)],
+  rotaryCrossing,
 ]
 export function signal(i: number) {
   const [[x, z], [u, v]] = crossings[i],

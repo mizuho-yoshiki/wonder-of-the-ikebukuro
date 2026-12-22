@@ -13,6 +13,9 @@ export const board: Record<string, Label> = {
   blue: [0, 503, 288, 335],
   parking: [302, 503, 219, 333],
   parkingInfo: [535, 503, 398, 508],
+  vacancy: [711, 397, 407, 86],
+  gateSide: [0, 844, 288, 171],
+  thankYou: [944, 771, 159, 243],
 }
 // Original type and pictograms. Keep the blank swatch for untextured metal.
 export function rotaryArt() {
@@ -70,7 +73,7 @@ export function rotaryArt() {
   text('24 時間営業', 684, 78, 120, 790)
   text('池袋西口 公共地下駐車場', 684, 177, 38, 732)
   text('HOPE CENTER   ・   東武百貨店', 684, 227, 36, 705)
-  panel('gate', '#244594')
+  panel('gate', '#1561b4')
   text('IN', 188, 62, 79, 133)
   text('池袋西口', 426, 62, 75, 259, yellow)
   text('都市計画', 618, 42, 35, 106, yellow)
@@ -96,17 +99,13 @@ export function rotaryArt() {
   p.lineWidth = 12
   p.strokeStyle = white
   p.stroke()
-  panel('pickup', white)
-  car(107, 93, 1.45, navy)
-  text('タクシーのりば', 498, 66, 78, 578, navy)
-  text('T A X I     ・     乗 車 専 用', 496, 136, 34, 601, navy)
-  rect(blue, 785, 0, 133, 175)
-  text('1', 851, 91, 115, 106)
-  panel('stand', navy)
-  text('池袋駅 西口', 352, 61, 67, 610)
-  text('IKEBUKURO  WEST  EXIT', 352, 124, 31, 630)
-  rect('#a37e48', 702, 0, 216, 163)
-  text('TAXI', 810, 86, 61, 195)
+  // Narrow white lettering on the short, curved end facing the ramp.
+  panel('pickup', '#352f2e')
+  text('優良タクシーのりば', 459, 84, 112, 804)
+  panel('stand', '#352f2e')
+  text('TAXI', 130, 81, 77, 191, yellow)
+  rect('#b69a68', 251, 28, 4, 106)
+  text('タクシーのりば', 579, 81, 90, 560)
   panel('vertical', white)
   text('TAXI', 70, 48, 49, 114, navy)
   car(70, 138, 0.95, navy)
@@ -165,14 +164,31 @@ export function rotaryArt() {
   p.lineWidth = 16
   p.strokeStyle = '#cc382b'
   p.stroke()
+  // The entrance photograph still shows the older tariff. Use the
+  // operator's four-wheel price table for both time bands.
   panel('parkingInfo', '#235d9f')
-  rect(yellow, 275, 122, 107, 340)
-  text('P', 329, 245, 209, 97, blue)
-  text('24H', 329, 397, 76, 96, blue)
-  text('池袋西口  公共地下駐車場', 199, 62, 78, 383)
-  text('24 時間営業', 139, 214, 85, 244)
-  text('HOPE CENTER', 139, 343, 57, 227)
-  text('東武百貨店', 139, 424, 64, 221)
+  rect(yellow, 259, 138, 124, 343)
+  text('P', 318, 277, 302, 105, blue)
+  text('24H', 323, 425, 67, 101, blue)
+  text('池袋西口', 91, 69, 80, 164)
+  text('都市計画', 217, 43, 38, 73)
+  text('公共地下', 217, 90, 38, 73)
+  text('駐車場', 323, 69, 80, 119)
+  for (const [i, start] of ['6時〜24時', '0時〜6時'].entries()) {
+    const y = 169 + i * 173
+    text(start, 79, y, 47, 120)
+    text((i ? '60' : '30') + '分 / 350円', 132, y + 76, 82, 221)
+  }
+  panel('vacancy', '#2a2e2f')
+  for (let x = 5; x < 407; x += 10) for (let y = 5; y < 86; y += 9) rect('#404347', x, y, 4, 4)
+  text('空', 128, 44, 76, 114, '#fdb447')
+  text('車', 273, 44, 76, 114, '#ffefe1')
+  panel('gateSide', '#f4efe3')
+  text('入口', 144, 84, 116, 244, '#275a94')
+  panel('thankYou', '#e3e0d6')
+  for (const [i, c] of Array.from('ありがとう').entries()) text(c, 107, 32 + i * 37, 34, 39, navy)
+  for (const [i, c] of Array.from('ございました').entries())
+    text(c, 53, 52 + i * 30, 26, 31, '#81817d')
   const map = new T.CanvasTexture(c)
   map.anisotropy = 4
   map.colorSpace = T.SRGBColorSpace

@@ -1,10 +1,10 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.22.1
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.23
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
-[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [劇場の吹き抜け](https://wonder-of-the-ikebukuro.vercel.app/?spot=atriumview&sky=day&season=autumn&people=off) ・ [画面とレビュー記録](design/reviews/v1.2.22.1.md)
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [駅前広場](https://wonder-of-the-ikebukuro.vercel.app/?spot=gatefront&sky=day&season=autumn&people=off) ・ [画面とレビュー記録](design/reviews/v1.2.23.md)
 
-![東京芸術劇場のアトリウムと円形の吹き抜け](design/views/1.2.22.1.jpg)
+![花壇と昇降機の間から見る池袋駅西口](design/views/1.2.23.jpg)
 
 ## 開発資料を探す
 
@@ -18,6 +18,12 @@
 | 開発環境、テスト、本番配信 | [開発と検証](#開発と検証) ・ [Vercel連携](docs/deployment.md) |
 
 GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.19.pdf) から各地点を直接開けます。
+
+## v1.2.23　西口階段からロータリーへ
+
+[変更前後と散策ガイド（PDF）](docs/guides/v1.2.23.pdf) ・ [階段上](https://wonder-of-the-ikebukuro.vercel.app/?spot=gateout&sky=day&season=autumn&people=off) ・ [花壇脇の案内図](https://wonder-of-the-ikebukuro.vercel.app/?spot=plazainfo&sky=day&season=autumn&people=off) ・ [雨の昇降機](https://wonder-of-the-ikebukuro.vercel.app/?spot=liftarch&sky=rain&season=autumn&people=off) ・ [タクシーの列](https://wonder-of-the-ikebukuro.vercel.app/?spot=cabstand&sky=day&season=autumn&people=off) ・ [地下駐車場の入口](https://wonder-of-the-ikebukuro.vercel.app/?spot=rampview&sky=day&season=autumn&people=off) ・ [エソラの奥](https://wonder-of-the-ikebukuro.vercel.app/?spot=plazatower&sky=day&season=autumn&people=off)
+
+西口（中央）の階段を上ると、黄色い案内の下から柱越しにガラスの昇降機が見えます。右手のカフェを過ぎて花壇沿いに歩くと、茶色い屋根のタクシー乗り場です。[往復経路](design/output/walks.md)に5経路を追加しました。駅と広場の地下通路は引き続き別々です。
 
 ## v1.2.22.1　劇場に入って左右を見上げる
 

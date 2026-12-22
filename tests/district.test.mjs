@@ -61,7 +61,7 @@ test('カフェ北寄りの自動扉からカウンターと窓際を往復で�
 })
 test('全散策地点のURLは一意で、拡張した歩行範囲の内側にある', () => {
   const codes = spots.map((_, j) => spotKey(j))
-  assert.equal(new Set(codes).size, 161)
+  assert.equal(new Set(codes).size, 170)
   for (const [j, slug] of codes.entries()) {
     const { x, z } = spots[j]
     assert.equal(start('https://example.test/?spot=' + slug).i, j)

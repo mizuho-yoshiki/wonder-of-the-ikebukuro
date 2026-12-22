@@ -6,7 +6,7 @@ import {
   plazaEnd,
   clockCrossings,
 } from './clockWalk.ts'
-import { booth } from './square.ts'
+import { booth, stairs } from './square.ts'
 import { metroWalk } from './metroWalk.ts'
 import { parkCrossing } from './pavingPlan.ts'
 import { cafeWest, cafeEast, cafeFork, shopDoor, shopTurn, southWalk } from './southWalk.ts'
@@ -19,6 +19,8 @@ import {
   plazaWalk,
   stationAt,
   stationCrossing,
+  plazaLanding,
+  rotaryCrossing,
   theatreCrossing,
   theatreTurn,
   west,
@@ -34,7 +36,9 @@ const south: Point = [23.76, 29.06]
 const cafeJunction: Point = [23.66, 24.06]
 const machineTurn: Point = [39.92, -79.57]
 const arcadeTurn: Point = [54.52, -71.82]
-const plazaLanding: Point = [76.62, -76.39]
+const stairFork = stationAt(5.84, stairs[1].z)
+const taxiBend = west(33.97, 29.15)
+const head = (i: number) => stationAt(stairs[i].lip - 0.79 * stairs[i].direction, stairs[1].z)
 const lastFork = metroWalk.at(-3)!
 const annexBend: Point = [22.05, 41.37]
 export const tactile: Point[][] = [
@@ -74,8 +78,9 @@ export const tactile: Point[][] = [
     stationAt(booth.u, 13),
     stationAt(booth.u, exits[1][1] + 2.2),
   ],
-  [stationAt(5.84, 13), stationAt(5.84, exits[1][1]), stationAt(exits[1][0] - 4.34, exits[1][1])],
-  [west(33.97, 21.64), west(33.97, 29.15), west(37.07, 30.97)],
+  [stationAt(5.84, 13), stairFork, head(1)],
+  [stairFork, head(0)],
+  [west(33.97, 21.64), taxiBend, rotaryCrossing[1]],
   [west(7.73, 13), west(7.73, 24.91)],
   [entry(3.1, -4.8), entry(4.68, -4.8)],
   [parkCrossing[1], metroWalk[3]],
@@ -109,7 +114,8 @@ export const warning: Point[] = [
   metroWalk[10],
   west(33.97, 13),
   stationAt(booth.u, 13),
-  stationAt(5.84, exits[1][1]),
+  stairFork,
+  taxiBend,
   ...tactile.slice(1).flatMap((line) => [line[0], line.at(-1)!]),
 ].filter((p, i, all) => all.findIndex((q) => p[0] === q[0] && p[1] === q[1]) === i)
 
@@ -126,6 +132,10 @@ const stationYaw = Math.atan2(
 export function landingYaw(p: Point) {
   for (const [a, b] of clockCrossings)
     if (p === a || p === b) return Math.atan2(a[1] - b[1], b[0] - a[0])
+  if (p === rotaryCrossing[1]) {
+    const [a, b] = rotaryCrossing
+    return Math.atan2(a[1] - b[1], b[0] - a[0])
+  }
   if ([cafeWest, cafeEast, cafeFork].includes(p))
     return Math.atan2(cafeWest[1] - cafeEast[1], cafeEast[0] - cafeWest[0])
   if (p === shopTurn || p === shopDoor)

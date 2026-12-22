@@ -39,19 +39,42 @@ function parking(w: World, b: Batch) {
   strip(0xe6e6dc, x, 0.012, d, len, 0.015, 0.139)
   for (const sign of [-1, 1]) {
     const v = d + sign * (half + 0.129)
-    box(concrete, x, -1.933, v, len, 5.36, 0.325)
-    box(0x656364, x, 0.205, v, len, 0.44, 0.346)
-    box(0xc35e63, x, 0.471, v, len, 0.139, 0.352)
+    box(0xdeddd7, x, -1.933, v, len, 5.36, 0.325)
     box(cream, x, 0.79, v, len + 0.024, 0.116, 0.368)
-    for (let u = back + 0.23; u < lip; u += 1.737) box(0x8a8a81, u, 0.655, v, 0.014, 0.236, 0.336)
-    // Inside stripe and amber wheel kerbs follow the actual descent.
-    strip(0xb8b6ad, x, -0.136, d + sign * 3.009, len, 1.19, 0.058)
-    strip(0xce4e59, x, 0.49, d + sign * 2.988, len, 0.17, 0.04)
+    // The red band descends inside the ramp but stays level along the taxi
+    // lane. Wrap the bullnose on the inbound side back onto the outer wall.
+    const grey = 0x939495,
+      red = 0xd65a65
+    const outer = v + sign * 0.166
+    box(grey, x, 0.165, outer, len, 0.378, 0.017)
+    box(red, x, 0.412, outer, len, 0.124, 0.017)
+    if (sign === 1) {
+      for (const [h, t, k] of [
+        [0.174, 0.352, grey],
+        [0.412, 0.124, red],
+        [0.601, 0.254, 0xe0dcd0],
+        [0.79, 0.122, cream],
+      ]) {
+        b.pot(k, lip - 0.04, h, v, 0.205, t, 1, 0, 16)
+      }
+    }
+    for (let u = back + 0.23; u < lip; u += 1.737) {
+      box(0x9b978f, u, 0.402, v, 0.01, 0.798, 0.357)
+      box(0x8a8a81, u, 0.794, v, 0.012, 0.119, 0.376)
+    }
+    const inner = d + sign * 3.009
+    strip(grey, x, 0.08, inner, len, 0.64, 0.058)
+    strip(red, x, 0.45, inner - sign * 0.026, len, 0.129, 0.038)
     strip(0xde9527, x, 0.065, d + sign * 2.883, len, 0.133, 0.214)
     strip(0xd4d2c3, x, 0.014, d + sign * 2.58, len, 0.022, 0.109)
-    for (let u = back + 0.66; u < lip; u += 2.31) {
-      box(0x7b7973, u, 0.859, v, 0.268, 0.032, 0.214)
-      box(0xffae4c, u, 0.934, v, 0.049, 0.133, 0.149, light)
+    // Low conduit and clamps alongside the cabs, below the stripe.
+    if (sign === -1) {
+      const conduit = outer - 0.032
+      box(steel, x, 0.144, conduit, len, 0.038, 0.041, metal)
+      for (let u = back + 0.8; u < lip; u += 2.3) {
+        box(ink, u, 0.144, conduit, 0.038, 0.083, 0.069)
+        box(0xc2bfb8, u, 0.144, conduit - 0.039, 0.034, 0.061, 0.022)
+      }
     }
     // Concrete deck, portal ribs and recessed light strips.
     for (let i = 0; i < 8; i++) {
@@ -78,13 +101,43 @@ function parking(w: World, b: Batch) {
   box(0x232933, deck + 0.159, 0.023, d, 0.024, 0.1, 6.12)
   for (const v of [-2.95, 2.95]) {
     box(0x68685f, deck - 0.39, 1.49, d + v, 0.121, 1.65, 0.158, metal)
-    box(0x606464, lip - 1.3, 1.56, d + v, 0.137, 3.12, 0.128, metal)
-    box(steel, lip - 1.3, 0.641, d + v, 0.171, 1.28, 0.17, metal)
+    const u = lip - 1.3
+    b.pot(steel, u, 1.797, d + v, 0.103, 2.12, 1, metal)
+    b.pot(0x75797b, u, 0.989, d + v, 0.184, 0.379, 0.55, metal)
+    b.pot(0x868886, u, 0.837, d + v, 0.201, 0.076, 1, metal)
+    b.pot(0x707275, u, 2.653, d + v, 0.11, 0.24, 1.57, metal)
   }
   // The fascia reads from the incoming (+u) end of the ramp.
   box(0x153773, deck - 0.122, 1.62, d, 0.441, 1.45, 6.22)
   b.sign(board.garage, deck + 0.103, 1.62, d, 6.19, 1.425, pi / 2)
-  box(0x1e3876, lip - 1.28, 3.012, d, 0.21, 0.485, 6.486)
+  box(0x205795, lip - 1.28, 3.012, d, 0.21, 0.485, 6.486)
+  box(steel, lip - 1.28, 3.267, d, 0.245, 0.031, 6.51, metal)
+  box(0x153252, lip - 1.29, 2.764, d, 0.212, 0.035, 6.48)
+  // The left end of the gantry has a separate notice and occupancy
+  // panel. Its frame sits over the end of the wall, outside the car lane.
+  const mastU = lip - 0.39,
+    mastD = d + half + 0.126
+  b.pot(0xbd463b, mastU, 1.66, mastD, 0.065, 1.76)
+  b.pot(0xb04338, mastU, 1.013, mastD, 0.162, 0.343, 0.421)
+  box(0xb75b39, mastU, 2.697, mastD, 0.203, 0.414, 0.911)
+  b.sign(board.vacancy, mastU + 0.108, 2.697, mastD, 0.834, 0.359, pi / 2)
+  box(steel, mastU, 3.302, mastD, 0.069, 0.933, 0.059)
+  const disc = new T.CircleGeometry(1, 24)
+  for (const [k, dx, r] of [
+    [steel, -0.03, 0.271],
+    [0xc33932, 0.038, 0.266],
+    [0x234596, 0.044, 0.208],
+  ]) {
+    b.add(disc, k, [mastU + dx, 3.46, mastD], [r, r, 1], 0, [0, pi / 2, 0])
+  }
+  b.add(disc, steel, [mastU - 0.037, 3.46, mastD], [0.27, 0.27, 1], metal, [0, -pi / 2, 0])
+  box(0xc33932, mastU + 0.051, 3.46, mastD, 0.012, 0.064, 0.466, 0, 0, -0.76)
+  disc.dispose()
+  box(0x505453, mastU, 3.044, mastD, 0.111, 0.184, 0.544)
+  b.sign(board.gateSide, mastU + 0.06, 3.044, mastD, 0.531, 0.173, pi / 2)
+  b.pot(steel, lip + 0.176, 0.739, mastD, 0.024, 1.478)
+  b.rod(0xded2c1, [lip + 0.1, 1.22, mastD], [lip + 0.265, 1.22, mastD], 0.164, 0, 16)
+  b.rod(0xf48226, [lip + 0.254, 1.22, mastD], [lip + 0.287, 1.22, mastD], 0.129, light, 16)
   b.sign(board.gate, lip - 1.168, 3.012, d, 6.48, 0.48, pi / 2)
   box(0xecc63e, lip - 1.259, 2.484, d + 1.49, 0.115, 0.317, 2.61)
   b.sign(board.height, lip - 1.194, 2.484, d + 1.49, 2.603, 0.309, pi / 2)
@@ -133,7 +186,7 @@ function parking(w: World, b: Batch) {
 
 function shelter(w: World, b: Batch, glass: Batch, x: number, z: number) {
   const box = b.box.bind(b),
-    paint = bronze
+    paint = 0x392f2b
   const half = 4.68
   const width = half * 2
   const side = z - 1.06
@@ -141,7 +194,13 @@ function shelter(w: World, b: Batch, glass: Batch, x: number, z: number) {
   const frame = (dx: number, d: number) => {
     const u = x + dx
     w.disc(...west(u, d), 0.107)
-    box(paint, u, 1.397, d, 0.116, 2.812, 0.14)
+    box(paint, u, 1.397, d, 0.151, 2.812, 0.168)
+    box(0x54463c, u, 2.602, d, 0.192, 0.218, 0.209)
+    box(0x77736a, u, 2.687, d, 0.199, 0.031, 0.213, metal)
+    for (const s of [-1, 1]) {
+      box(0x63524a, u + s * 0.074, 1.421, d, 0.014, 2.149, 0.048)
+      box(0x77736a, u + s * 0.073, 0.025, d, 0.088, 0.05, 0.281, metal)
+    }
     box(dark, u, 0.154, d, 0.19, 0.308, 0.211, metal)
     box(steel, u, 0.339, d, 0.13, 0.038, 0.156)
     box(paint, u, 2.705, z, 0.097, 0.124, 2.77)
@@ -152,22 +211,24 @@ function shelter(w: World, b: Batch, glass: Batch, x: number, z: number) {
   for (const du of [-half + 0.23, 0.01, half - 0.23]) frame(du, z + 1.06)
   // Laminated, barrel-vaulted bronze glass. Curved ribs share the panel edges.
   const roof = (v: number) => 2.798 + 0.329 * (1 - (v / 1.53) ** 2)
-  for (let i = 0; i < 10; i++) {
-    const v = (i - 5) * 0.306,
-      end = v + 0.306,
+  const slices = b.mobile ? 12 : 20
+  const segment = 3.06 / slices
+  for (let i = 0; i < slices; i++) {
+    const v = (i - slices / 2) * segment,
+      end = v + segment,
       h = roof(v),
       r = roof(end)
     glass.box(
-      0x735149,
+      0x49484b,
       x,
       (h + r) * 0.5,
-      z + v + 0.153,
+      z + v + segment / 2,
       width,
       0.041,
-      Math.hypot(0.306, h - r) + 0.005,
+      Math.hypot(segment, h - r) + 0.005,
       0,
       0,
-      Math.atan2(h - r, 0.306),
+      Math.atan2(h - r, segment),
     )
     for (let j = -4; j <= 4; j++) {
       const u = x + ((half - 0.029) * j) / 4
@@ -186,8 +247,39 @@ function shelter(w: World, b: Batch, glass: Batch, x: number, z: number) {
     box(paint, x, 2.794, z + 1.492 * s, width + 0.06, 0.19, 0.138)
     box(steel, x, 2.891, z + 1.49 * s, width + 0.11, 0.037, 0.174, metal)
     box(0x373133, x + s * 2.241, 2.66, z, 2.023, 0.093, 0.227)
-    box(0xffedc9, x + s * 2.241, 2.595, z, 1.951, 0.054, 0.184, light)
+    for (const dx of [-0.051, 0.051])
+      box(0xffedc9, x + s * 2.241, 2.595, z + dx, 1.951, 0.046, 0.071, light)
+    for (let i = -4; i <= 4; i++)
+      box(0x594f49, x + s * 2.241 + i * 0.21, 2.569, z, 0.021, 0.019, 0.211, metal)
   }
+  // The short ends of the canopy are dark fascia boards. Keep the long
+  // edges clear, matching the open taxi boarding side in photo 5.
+  const outline = new T.Shape()
+  outline.moveTo(-1.53, 2.676)
+  outline.lineTo(1.53, 2.676)
+  for (let i = slices; i >= 0; i--) {
+    const v = i * segment - 1.53
+    outline.lineTo(v, roof(v))
+  }
+  outline.closePath()
+  const fascia = new T.ShapeGeometry(outline)
+  for (const s of [-1, 1]) {
+    const u = x + s * half
+    for (const face of [-1, 1])
+      b.add(fascia, paint, [u + 0.042 * face, 0, z], [1, 1, 1], 0, [0, (face * pi) / 2, 0])
+    box(paint, u, 2.699, z, 0.084, 0.05, 3.065)
+    b.sign(
+      s === 1 ? board.pickup : board.stand,
+      u + s * 0.051,
+      2.854,
+      z,
+      2.132,
+      0.315,
+      (s * pi) / 2,
+    )
+    box(0x433b3a, x, 2.65, z + s * 1.068, width, 0.076, 0.051)
+  }
+  fascia.dispose()
   // Oiled wood seat, separate curved arms, steel feet, anti-slip trim.
   for (let i = 0; i < 6; i++) {
     box(i % 2 ? 0x7d5139 : 0x65402e, seat, 0.458, z - 0.619 + i * 0.092, 2.691, 0.074, 0.08)
@@ -221,8 +313,8 @@ function shelter(w: World, b: Batch, glass: Batch, x: number, z: number) {
   box(paint, info, 2.522, side, 0.049, 0.353, 0.091)
   w.box(...west(info, side), 0.87, 0.123, gateYaw)
   for (const s of [-1, 1]) {
-    box(dark, x, 2.417, z + s * 1.306, 2.713, 0.526, 0.117)
-    b.sign(s > 0 ? board.stand : board.pickup, x, 2.417, z + s * 1.37, 2.661, 0.491, s > 0 ? 0 : pi)
+    box(0x907963, info + s * 0.426, 1.571, side, 0.046, 1.623, 0.133, metal)
+    box(0x7b716c, info, 1.571 + s * 0.793, side, 0.881, 0.039, 0.134, metal)
   }
 }
 function lantern(w: World, b: Batch, u: number, d: number) {
@@ -371,15 +463,36 @@ function divider(w: World, b: Batch) {
   b.box(0xe5e2d8, 22.35, 1.119, 31.367, 1.13, 1.664, 0.545, 0, cabinetAngle)
   b.box(steel, 22.35, 1.963, 31.367, 1.189, 0.088, 0.59, metal, cabinetAngle)
   for (let j = 0; j < 7; j++)
-    b.box(0x95989a, 22.603, 1.33 + 0.055 * j, 31.49, 0.716, 0.019, 0.023, metal, cabinetAngle)
+    b.box(0x95989a, 22.097, 1.33 + 0.055 * j, 31.244, 0.716, 0.019, 0.023, metal, cabinetAngle)
+  b.sign(
+    board.thankYou,
+    22.35 + 0.279 * Math.sin(cabinetAngle),
+    1.119,
+    31.367 + 0.279 * Math.cos(cabinetAngle),
+    1.09,
+    1.634,
+    cabinetAngle,
+  )
   // A low blue guide along the yellow kerb faces the parking approach.
   for (const u of [12.56, 13.84]) b.pot(steel, u, 0.571, 29.78, 0.038, 0.818, 1, metal)
   b.box(0x555d61, 13.2, 0.928, 29.78, 1.824, 0.841, 0.093, metal, 0.05)
   b.sign(board.parkingInfo, 13.203, 0.928, 29.834, 1.809, 0.826, 0.05)
+  // The exposed reverse of the price panel has two rails, metal braces
+  // and a cable run secured to the splitter, visible from the taxi stand.
+  for (const sign of [-1, 1]) {
+    b.box(0x2873ae, 13.2, 0.928 + sign * 0.408, 29.718, 1.848, 0.037, 0.059, 0, 0.05)
+    b.box(0x71777a, 13.2, 0.928 + sign * 0.232, 29.711, 1.813, 0.056, 0.057, metal, 0.05)
+    const u = 13.2 + sign * 0.618
+    b.box(0x8f979d, u, 0.803, 29.676 - sign * 0.031, 0.046, 1.235, 0.043, metal)
+    b.box(0x57575a, u, 0.18, 29.744, 0.149, 0.034, 0.249, metal)
+  }
+  b.box(0x435055, 12.22, 0.199, 29.726, 1.269, 0.066, 0.064)
   // White reverse face and blue rim of the freestanding board.
   b.box(0x235390, 17.952, 0.787, 29.85, 0.089, 1.23, 0.496, 0, -0.23)
   b.box(steel, 17.9, 0.787, 29.84, 0.028, 1.15, 0.421, metal, -0.23)
-  b.pot(cream, 17.86, 0.808, 29.832, 0.033, 1.32)
+  b.pot(cream, 18.06, 0.808, 29.878, 0.033, 1.32)
+  for (const y of [0.31, 0.78, 1.274])
+    b.box(0x5e8eb4, 18.014, y, 29.864, 0.051, 0.038, 0.499, 0, -0.23)
   for (const [x, z] of [
     [24.41, 32.49],
     [21.39, 30.781],
@@ -443,26 +556,27 @@ export function rotary(w: World, mat: T.Material) {
     b.pot(steel, u, 0.764, z, 0.091, 0.084, 0.914, metal)
     for (const h of [0.584, 0.678]) b.pot(0xf2d380, u, h, z, 0.087, 0.041)
   }
-  // Narrow numbered taxi flag visible from the station stairs.
-  for (const [u, d] of [[9.612, 25.31]]) {
-    w.box(...west(u, d), u < 12 ? 0.65 : 0.482, u < 12 ? 0.44 : 0.254, gateYaw)
-    b.box(bronze, u, 1.616, d, 0.45, 3.21, 0.232)
-    b.box(steel, u, 0.154, d, 0.514, 0.308, 0.299, metal)
-    b.box(ink, u, 2.989, d, 0.796, 0.932, 0.231)
-    if (u < 12) {
-      b.box(cream, u + 0.272, 1.49, d, 0.105, 1.908, 0.431)
-      b.sign(board.vertical, u + 0.328, 1.489, d, 0.415, 1.895, pi / 2)
+  // Wrap the road-side end column. A freestanding second post here
+  // obscured the vertical sign and pinched the space for boarding.
+  for (const { u: x, d: z } of bays) {
+    const u = x + 4.45,
+      d = z + 1.06
+    w.box(...west(u, d), 0.43, 0.43, gateYaw)
+    b.box(bronze, u, 1.284, d, 0.348, 2.568, 0.355)
+    b.box(steel, u, 0.154, d, 0.403, 0.308, 0.402, metal)
+    for (const yaw of [0, pi / 2, pi, -pi / 2]) {
+      const px = u + Math.sin(yaw) * 0.18,
+        pz = d + Math.cos(yaw) * 0.181
+      b.sign(board.vertical, px, 1.259, pz, 0.344, 1.852, yaw)
+      b.sign(board.blue, px, 2.373, pz, 0.324, 0.331, yaw)
     }
-    for (const sign of [-1, 1]) {
-      b.sign(board.vertical, u, 1.47, d + sign * 0.119, 0.389, 1.912, sign > 0 ? 0 : pi)
-      b.sign(board.blue, u, 2.989, d + sign * 0.122, 0.764, 0.889, sign > 0 ? 0 : pi)
-    }
-  }
-  for (const [u, z] of [[9.69, 24.249]]) {
-    w.box(...west(u, z), 0.48, 0.526, gateYaw)
-    b.box(0x8a654c, u, 0.42, z, 0.437, 0.843, 0.45)
-    b.box(steel, u, 0.842, z, 0.519, 0.05, 0.496, metal)
-    b.box(ink, u, 0.724, z - 0.228, 0.27, 0.112, 0.018)
+    // Low cabinet beneath the fare board, out of the aisle.
+    const info = x + 3.68,
+      side = z - 1.06
+    w.box(...west(info, side), 0.87, 0.36, gateYaw)
+    b.box(0x61473b, info, 0.366, side, 0.831, 0.732, 0.317)
+    b.box(steel, info, 0.742, side, 0.863, 0.034, 0.35, metal)
+    b.box(ink, info, 0.58, side + 0.16, 0.32, 0.079, 0.018)
   }
   const opaque = b.mesh(mat)
   opaque.castShadow = true

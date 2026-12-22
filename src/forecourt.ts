@@ -1,3 +1,4 @@
+import { plazaDirectory } from './plazaDirectory.ts'
 import * as T from 'three'
 import type { World } from './world'
 import { Batch, light, metal, tile } from './shops/mesh'
@@ -176,6 +177,35 @@ function stairhouses(b: Batch, g: Batch) {
     for (const dz of [-0.73, 0.73]) box(cap, end, 1.55, z + dz, 0.068, 1.51, 0.062, metal)
     box(0x464341, end, -0.458, z, 0.205, 0.823, 3.196)
     b.sign(placard(f.cycle ? 1 : 0), end - s * 0.114, -0.46, z, 2.822, 0.664, -turn * s)
+    // Rolled top rail, panel clips, drainage seams and a narrow fascia.
+    for (const side of [-1, 1]) {
+      box(0x878274, x, 3.123, z + side * 1.82, 8.482, 0.039, 0.029, brushed)
+      for (const du of [-3.893, 0, 3.893]) {
+        const sx = x + du,
+          sd = z + side * 1.54
+        box(0xb5ae9c, sx, 2.762, sd, 0.282, 0.069, 0.201, brushed)
+        for (const h of [1.01, 2.744])
+          box(0x726d5d, sx, h, sd + side * 0.079, 0.04, 0.038, 0.027, metal)
+      }
+      for (let j = 1; j < 8; j++)
+        box(0x8d8475, x + j - 4, 3.011, z + side * 1.853, 0.012, 0.156, 0.006)
+      for (const h of [0.66, 0.934]) {
+        const dz = z + side * 1.253
+        b.rod(
+          steel,
+          [lip - 0.166 * s, h, dz],
+          [lip - 0.166 * s, h - 0.069, dz + side * 0.213],
+          0.032,
+          brushed,
+        )
+      }
+    }
+    if (!f.cycle) {
+      // Cream infills at the top and sides of the suspended name panel.
+      box(0xd4cab2, edge + s * 0.088, 2.619, z, 0.051, 0.536, 3.022, enamel)
+      box(0x766e61, edge - s * 0.011, 2.318, z, 0.156, 0.022, 3.07, brushed)
+      for (const h of [1.316, 2.223]) box(steel, end, h, z, 0.078, 0.036, 3.037, brushed)
+    }
     for (let j = 0; j < steps; j++) {
       const u = lip + s * (j + 0.5) * tread,
         y = (lower * (j + 1)) / steps
@@ -259,6 +289,58 @@ function stairhouses(b: Batch, g: Batch) {
   }
 }
 
+const tint = 0x7fd6cc,
+  mullion = 0x306064
+
+function entranceArch(b: Batch, g: Batch) {
+  const { u, d } = booth
+  const box = b.box.bind(b)
+  const radius = 1.438,
+    spring = 2.033,
+    plane = d + 2.087,
+    canopyRadius = 1.695,
+    bay = 0.158
+  // Outer arch with steel springings. The two tubular ribs, green glass
+  // edges and service screen are visible independently from the exit.
+  const bow = (a: number): [number, number, number] => [
+    u + radius * Math.sin(a),
+    spring + radius * Math.cos(a),
+    plane,
+  ]
+  for (let j = -16; j < 16; j++)
+    b.rod(0x394d60, bow((j * Math.PI) / 32), bow(((j + 1) * Math.PI) / 32), 0.041, brushed, 8)
+  for (const side of [-1, 1]) {
+    const px = u + side * radius
+    b.rod(0x394d60, [px, 0.42, plane], [px, spring + 0.013, plane], 0.041, brushed, 10)
+    for (const y of [0.5, 1.07, 2.43]) box(steel, px, y, d + 1.982, 0.108, 0.063, 0.268, brushed)
+    for (const distance of [-2.6, -1.48, -0.34, 0.79, 1.91]) {
+      for (const y of [0.594, 2.322])
+        box(0xb9dcdb, u + side * 1.611, y, d + distance, 0.04, 0.097, 0.119, brushed)
+    }
+    for (let i = 0; i < 7; i++)
+      box(0x669c9b, u + side * 1.102, 2.78 + i * 0.054, d + 0.3, 0.035, 0.021, 2.648, brushed)
+  }
+  // Rounded glass canopy, end ribs and the ventilation louvres above the door.
+  for (let j = -9; j <= 9; j++) {
+    const a = j * 0.125
+    const x = u + canopyRadius * Math.sin(a),
+      y = spring + canopyRadius * Math.cos(a)
+    g.box(0x8fdad2, x, y, d - 0.34, 0.218, 0.035, 4.68, 0, 0, 0, -a)
+    for (const z of [d - 2.646, d - 1.49, d + 0.02, d + 1.27, d + 1.975]) {
+      box(mullion, x, y + 0.027, z, 0.224, 0.067, 0.057, brushed, 0, 0, -a)
+      if (z > d + 1.94 || z < d - 2.64)
+        box(steel, x, y + 0.068, z, 0.22, 0.018, 0.066, metal, 0, 0, -a)
+    }
+    const upper = spring + Math.sqrt(canopyRadius ** 2 - (bay * j) ** 2)
+    for (const z of [d - 2.59, d + 1.949])
+      g.box(tint, u + j * bay, (upper + 2.58) / 2, z, bay + 0.001, upper - 2.58, 0.021)
+  }
+  for (const z of [d - 2.602, d + 1.522]) {
+    box(0x374646, u, 2.907, z, 2.575, 0.61, 0.111)
+    for (let j = 0; j < 12; j++) box(0xc6c7b7, u, 2.638 + j * 0.05, z, 2.594, 0.019, 0.175, brushed)
+  }
+}
+
 export function forecourt(w: World) {
   const lift = new PlazaLift()
   squareBounds(w)
@@ -277,6 +359,7 @@ export function forecourt(w: World) {
   }
   stairhouses(b, g)
   garden(w, b)
+  plazaDirectory(b)
   // B1 public landing. The walls and upper-level pavement overlap in plan.
   const { door, u, d, w: width, l: depth, span } = booth
   const length = door - transition
@@ -321,8 +404,6 @@ export function forecourt(w: World) {
   const { front } = booth
   const end = u + width / 2,
     back = d - depth / 2
-  const tint = 0x5fafa9,
-    mullion = 0x306064
   for (const side of [-1, 1]) {
     const x = u + 1.57 * side
     box(0x995f4a, x, 0.19, d - 0.35, 0.36, 0.387, 4.62, brick)
@@ -343,30 +424,12 @@ export function forecourt(w: World) {
     box(0x965b45, u + 1.269 * side, 0.182, d + 1.83, 0.663, 0.361, 0.226, brick)
     box(0x715d51, u + 1.269 * side, 0.377, d + 1.83, 0.685, 0.035, 0.244)
     g.box(tint, u + side * 1.278, 1.509, d + 1.849, 0.514, 2.218, 0.018)
-    box(0x306664, u + side * 1.181, 1.753, front - 0.048, 0.672, 2.837, 0.095, brushed)
+    box(0x527778, u + side * 1.485, 1.753, front - 0.048, 0.084, 2.837, 0.095, brushed)
     for (let j = 0; j <= 3; j++) {
       box(mullion, u + 1.53 * side, 1.48, d - 2.36 + 1.19 * j, 0.092, 2.185, 0.119, metal)
     }
   }
-  // Rounded glass canopy, end ribs and the ventilation louvres above the door.
-  for (let j = -9; j <= 9; j++) {
-    const a = j * 0.125
-    const x = u + 1.695 * Math.sin(a),
-      y = 2.032 + 1.695 * Math.cos(a)
-    g.box(0x8fdad2, x, y, d - 0.34, 0.218, 0.035, 4.68, 0, 0, 0, -a)
-    for (const z of [d - 2.646, d - 1.49, d + 0.02, d + 1.27, d + 1.975]) {
-      box(mullion, x, y + 0.027, z, 0.224, 0.067, 0.057, brushed, 0, 0, -a)
-      if (z > d + 1.94 || z < d - 2.64)
-        box(steel, x, y + 0.068, z, 0.22, 0.018, 0.066, metal, 0, 0, -a)
-    }
-    const upper = 2.032 + Math.sqrt(1.695 ** 2 - (0.158 * j) ** 2)
-    for (const z of [d - 2.59, d + 1.949])
-      g.box(tint, u + j * 0.158, (upper + 2.58) / 2, z, 0.159, upper - 2.58, 0.021)
-  }
-  for (const z of [d - 2.602, d + 1.522]) {
-    box(0x374646, u, 2.907, z, 2.575, 0.61, 0.111)
-    for (let j = 0; j < 12; j++) box(0xc6c7b7, u, 2.638 + j * 0.05, z, 2.594, 0.019, 0.175, brushed)
-  }
+  entranceArch(b, g)
   box(0x864d39, u, 0.18, d - 2.581, 3.277, 0.37, 0.32, brick)
   g.box(tint, u, 1.496, d - 2.591, 3.09, 2.173, 0.027)
   for (let i = -2; i <= 2; i++) box(mullion, u + i * 0.62, 1.48, d - 2.59, 0.041, 2.226, 0.069)
@@ -385,6 +448,21 @@ export function forecourt(w: World) {
     for (let i = 0; i < 3; i++) {
       g.box(0x629fa5, x, 1.597, d + (i - 1) * 0.96, 0.024, 2.252, 0.919)
     }
+  }
+  const glazing = new T.MeshPhongMaterial({
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.215,
+    depthWrite: false,
+    shininess: 101,
+    specular: 0xb9e5e6,
+  })
+  function glazed(batch: Batch, name: string, order: number) {
+    const pane = install(batch, name, glazing)
+    // The opaque batches use baked lighting, so only glass needs normals.
+    pane.geometry.computeVertexNormals()
+    pane.renderOrder = order
+    return pane
   }
   const doors: { mesh: T.Mesh; level: number; side: number }[] = []
   for (const level of [0, lower]) {
@@ -418,19 +496,51 @@ export function forecourt(w: World) {
       b.sign(placard(2), u, 2.407, front + 0.1, 1.461, 0.236)
     }
     for (const side of [-1, 1]) {
-      jamb(b, ground ? 0x4d8583 : 0xb4bdb7, side * 1.139, 1.113, 0, 0.81, 2.238, 0.163, brushed)
+      if (ground) {
+        jamb(g, tint, side * 1.139, 1.113, -0.071, 0.81, 2.238, 0.021)
+        jamb(b, 0x89b4ae, side * 1.366, 1.113, -0.071, 0.052, 2.238, 0.082, metal)
+        for (const y of [0.56, 1.13, 1.646, 2.206])
+          jamb(b, steel, side * 1.116, y, -0.089, 0.67, 0.031, 0.046, brushed)
+      } else jamb(b, 0xb4bdb7, side * 1.139, 1.113, 0, 0.81, 2.238, 0.163, brushed)
       jamb(b, steel, side * (span / 2 + 0.047), 1.123, 0.089, 0.078, 2.254, 0.131, metal)
-      const leaf = new Batch(0, w.mobile)
-      const at = (side * span) / 4
-      jamb(leaf, 0xc9c7c1, at, 1.109, 0, span / 2 - 0.006, 2.219, 0.068, brushed)
-      jamb(leaf, 0x1f4042, at, 1.195, 0, 0.292, 1.593, 0.078)
-      jamb(leaf, 0x4b7774, at, 1.195, 0, 0.252, 1.55, 0.081, brushed)
-      jamb(leaf, 0x4b5352, 0.012 * side, 1.111, 0, 0.015, 2.223, 0.094)
-      doors.push({ mesh: install(leaf, 'lift-door'), level, side })
+      // Sliding leaves have genuine openings. Move panes and seals through
+      // the same transform on both floors so the car is visible on arrival.
+      const leaf = new Batch(0, w.mobile),
+        pane = new Batch(0, w.mobile)
+      const at = (side * span) / 4,
+        half = span / 4 - 0.003
+      for (const dir of [-1, 1]) {
+        jamb(
+          leaf,
+          0xcdc9c0,
+          at + (dir * (half + 0.139)) / 2,
+          1.109,
+          0,
+          half - 0.139,
+          2.218,
+          0.068,
+          brushed,
+        )
+        jamb(leaf, 0x37403e, at + dir * 0.137, 1.21, 0, 0.018, 1.447, 0.076)
+        jamb(leaf, 0x37403e, at, 1.21 + dir * 0.719, 0, 0.273, 0.018, 0.076)
+      }
+      jamb(leaf, 0xcdc9c0, at, 0.247, 0, 0.279, 0.494, 0.068, brushed)
+      jamb(leaf, 0xcdc9c0, at, 2.073, 0, 0.279, 0.29, 0.068, brushed)
+      jamb(leaf, 0x3d4241, side * 0.011, 1.109, 0, 0.016, 2.216, 0.066)
+      jamb(pane, tint, at, 1.21, 0, 0.266, 1.425, 0.016)
+      const mesh = install(leaf, 'lift-door'),
+        windowPane = glazed(pane, 'lift-pane', 2)
+      windowPane.position.set(0, 0, 0)
+      windowPane.rotation.set(0, 0, 0)
+      mesh.add(windowPane)
+      doors.push({ mesh, level, side })
     }
     jamb(b, steel, 1.03, 1.371, 0.113, 0.329, 1.62, 0.105, brushed)
     jamb(b, 0x182d33, 1.03, 1.241, 0.173, 0.138, 0.447, 0.025)
     jamb(b, 0xffdf8a, 1.03, 1.128, 0.191, 0.085, 0.079, 0.031, light)
+    jamb(b, steel, 1.03, 1.029, 0.191, 0.078, 0.029, 0.022, brushed)
+    for (const y of [0.825, 0.867, 0.909]) jamb(b, charcoal, 1.03, y, 0.17, 0.14, 0.012, 0.019)
+    for (let j = -2; j <= 2; j++) jamb(b, 0x655f57, 0, 0.014, j * 0.049, 1.45, 0.005, 0.008)
     const [x, z] = point(1.03, 0.181)
     b.sign(panelSign(ground ? 2 : 1), x, level + 1.796, z, 0.268, 0.482, ground ? 0 : -turn)
   }
@@ -471,25 +581,21 @@ export function forecourt(w: World) {
   box(0x202e31, u, lower - 0.186, d, width, 0.119, depth)
   const cabin = install(car, 'car')
   const shell = install(b, 'street')
-  const glass = install(
-    g,
-    'glass',
-    new T.MeshPhongMaterial({
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.227,
-      depthWrite: false,
-      shininess: 93,
-      specular: 0x90cdd8,
-    }),
-  )
-  const carWindows = install(carGlass, 'car-glass', glass.material)
+  const glass = glazed(g, 'glass', 3)
+  const carWindows = glazed(carGlass, 'car-glass', 1)
   shell.castShadow = true
+  let visible: boolean | undefined
   w.tick(() => {
     const nearby = w.walker.x > 32 && w.walker.z < -4
     // Keep the skyline and gardens present in long views across the station road.
+    glass.visible = shell.visible = w.walker.z < 12
+    if (nearby !== visible) {
+      visible = nearby
+      for (const a of doors) a.mesh.visible = nearby
+      cabin.visible = carWindows.visible = nearby
+    }
+    if (!nearby) return
     for (const a of doors) {
-      a.mesh.visible = nearby
       const shift = a.level === lift.height ? a.side * span * 0.52 * lift.slide : 0
       a.mesh.position.x =
         anchor[0] + (a.level === 0 ? Math.cos(gateYaw) : Math.sin(gateYaw)) * shift
@@ -497,9 +603,7 @@ export function forecourt(w: World) {
         anchor[1] + (a.level === 0 ? -Math.sin(gateYaw) : Math.cos(gateYaw)) * shift
     }
     cabin.position.y = 0.19 + lift.height
-    cabin.visible = carWindows.visible = nearby
     carWindows.position.y = cabin.position.y
-    glass.visible = shell.visible = w.walker.z < 12
   })
   return lift
 }

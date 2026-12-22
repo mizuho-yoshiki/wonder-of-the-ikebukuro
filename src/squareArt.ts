@@ -1,3 +1,4 @@
+import { paintDirectory } from './plazaDirectory.ts'
 import * as T from 'three'
 import type { Label } from './shops/signs'
 import type { World } from './world'
@@ -97,9 +98,9 @@ export function squareArt() {
     }
     label('T O S H I M A    •    I K E B U K U R O', x + 145, y + 184, 12, 244, '#44362e')
   }
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 3; i++) {
     const [x, y] = panelSign(i)
-    rect(x, y, 240, 440, i < 2 ? '#243234' : i === 2 ? '#1a455c' : '#913b27')
+    rect(x, y, 240, 440, i < 2 ? '#243234' : '#1a455c')
     if (i < 2) {
       label(i ? 'B1' : '1F', x + 120, y + 167, 108, 182, '#ffe4a2')
       label(i ? '地下街' : '西口広場', x + 120, y + 274, 40, 212)
@@ -122,6 +123,7 @@ export function squareArt() {
       label('ELEVATOR', x + 120, y + 383, 25, 201)
     }
   }
+  paintDirectory(c)
   const t = new T.CanvasTexture(page)
   t.colorSpace = T.SRGBColorSpace
   t.anisotropy = 4
@@ -189,7 +191,9 @@ export function squareMaterial(w: World) {
      vec2 gap=1.-smoothstep(vec2(0.),vec2(.009,.065)+fw*.65,abs(fract(cell+.5)-.5));
      gap*=1.-smoothstep(vec2(.06),vec2(.42),fw);
      if(stone){
-        shade*=.83+.31*grain+.08*sin(34.*floor(cell.y))-.34*gap.y-.23*gap.x;
+        float layer=sin(dot(floor(cell),vec2(9.17,34.)));
+        float stria=sin(287.*v.y+3.*grain)*(.5-.5*smoothstep(.003,.028,fwidth(v.y)));
+        shade*=.79+.33*grain+.14*layer+.17*stria-.44*gap.y-.25*gap.x;
      }else{
         shade*=.91+.055*grain+.04*cos(floor(cell.x)*13.89)-.49*gap.x;
         shade*=1.-.22*smoothstep(.62,.765,v.y);
@@ -210,7 +214,7 @@ export function squareMaterial(w: World) {
     float close=1.-smoothstep(.035,.16,length(fwidth(v)));
     shade*=.69+.35*grain+.23*max(0.,sin(3.5*v.y+v.z+v.x)) +close*(leaf-.36);
     if(k<13.){
-       diffuseColor.rgb*=season<.5?vec3(1.28,1.15,.99):season<1.5?vec3(.76,.95,.69):season<2.5?vec3(1.67,.84,.53):vec3(.88,.78,.86);
+       diffuseColor.rgb*=season<.5?vec3(1.28,1.15,.99):season<1.5?vec3(.76,.95,.69):season<2.5?vec3(1.04,1.14,.81):vec3(.86,.89,.84);
     }else if(season>2.5){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.67,.61,.33),.53);}
     shade*=1.-wet*.11;
   }

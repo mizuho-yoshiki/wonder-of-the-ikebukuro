@@ -272,25 +272,54 @@ export function garden(w: World, b: Batch) {
     if (owls) family(b, x, d)
     else {
       const z = d + width / 2
+      // The low stone coping is segmented on both the bench and flower sides.
+      for (const s of [-1, 1])
+        for (let j = -4; j <= 4; j++)
+          box(
+            0x917f6d,
+            x + (j * len) / 10,
+            h + 0.047,
+            d + s * (width - 0.125) * 0.5,
+            0.009,
+            0.003,
+            0.166,
+          )
       for (const sign of [-1, 1]) {
         const a = x + sign * 1.63
         for (let j = 0; j < 13; j++) {
-          const r = 0.825 - 0.051 * j
-          b.pot(j % 2 ? 0x95ac42 : 0x7b9533, a, 0.785 + j * 0.105, d, r, 0.196, 0.86, foliage, 10)
-          for (let k = 0; k < 7; k++) {
-            const t = j * 2.41 + k * 0.899
+          // Broad base and tapering live tips in the pair of clipped evergreens.
+          const r = 0.754 - 0.053 * j
+          const y = 0.795 + j * 0.099
+          b.pot(j % 2 ? 0x88ab36 : 0x809f31, a, y, d, r, 0.145, 1 - 0.051 / r, foliage, 14)
+          const count = Math.ceil(3 + 14 * r)
+          for (let k = 0; k < count; k++) {
+            const t = j * 2.41 + (k * Math.PI * 2) / count
+            const radius = r * (0.956 + 0.046 * Math.sin(k * 31 + j))
+            const at: [number, number, number] = [
+              a + radius * Math.cos(t),
+              y + 0.029 * Math.cos(j + 3 * k),
+              d + radius * Math.sin(t),
+            ]
+            const size = 0.064 + r * 0.108
             b.oval(
-              leaves[(j + k) % 6],
-              a + r * 0.869 * Math.cos(t),
-              0.814 + j * 0.105,
-              d + 0.83 * r * Math.sin(t),
-              r * 0.317,
-              0.122,
-              r * 0.284,
+              [0x759737, 0x87a532, 0x99b943, 0x668935][(j + k) % 4],
+              ...at,
+              size,
+              0.098,
+              size,
               t,
               0,
               foliage,
             )
+            if (!b.mobile || k % 2 === 0)
+              b.add(
+                foliageLow,
+                (j + k) % 2 ? 0xbbcf50 : 0x9cba43,
+                [at[0], at[1] + 0.042, at[2]],
+                [size * 1.22, 0.115, size * 1.22],
+                foliage,
+                [0, t, 0],
+              )
           }
         }
       }
