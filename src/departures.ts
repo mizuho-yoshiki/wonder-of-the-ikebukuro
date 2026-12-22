@@ -60,7 +60,7 @@ export function exitRoute(w: Bounds, id: Person, start: Point) {
 const settings: Record<Person, [number, number]> = {
   desk: [2.85, 1.36],
   cafe: [1.48, 1.28],
-  reader: [2.34, 1.12],
+  reader: [2.34, 1.19],
   23: [0.48, 1.27],
   26: [1.24, 1.45],
   29: [0.1, 1.51],

@@ -1,4 +1,5 @@
 import { hall } from './district'
+import { theatreLeaves } from './theatreGarden.ts'
 import { northTrees } from './northStreet.ts'
 import { planeTrees } from './clockWalk.ts'
 import { troughs } from './approachLayout.ts'
@@ -463,10 +464,11 @@ export function park(w: World) {
   // east gallery. These are estimates from ground-level street views.
   for (const [u, v, h] of [
     [9.1, 56.05, 7.45],
-    [18.6, 56.05, 7.66],
+    [22.25, 56.05, 7.66],
     [26, 56.05, 7.8],
     [35, -5.85, 8.24],
     [39.82, -9.75, 7.18],
+    [55.62, -15.69, 8.3],
   ]) {
     const [x, z] = hall(u, v)
     tree(x * 11.27 + 860.5, z * 11.27 + 486.5, h, true)
@@ -570,6 +572,10 @@ export function park(w: World) {
       if (j % 2 === 0) frond(p, 0.74, random() * tau, 1.32, tint)
     }
   }
+  // Adding theatre beds must not move the park's seeded scenery.
+  const beforeGarden = seed
+  theatreLeaves(w, frond)
+  seed = beforeGarden
   const wood = new T.MeshPhongMaterial({ map: bark, vertexColors: true, shininess: 3 })
   const leafMat = new T.MeshLambertMaterial({
     map: foliage,

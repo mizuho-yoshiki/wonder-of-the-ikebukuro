@@ -11,9 +11,8 @@ import {
   drum,
   hedges,
 } from './theatreCourt'
-import { shrub } from './squareGarden'
+import { theatreShrub as shrub, finishTheatreBed } from './theatreGarden.ts'
 import { Batch } from './shops/mesh'
-import { finish } from './fixtures'
 import { hallBounds, hall, door, angle } from './district'
 import { sliding } from './entrances'
 import { atrium } from './atrium'
@@ -377,21 +376,7 @@ export function theatre(w: World) {
       [0, 0, 1, 1, 1, 0],
     )
     beam(wing, frameDark, [0, sill, 0], [u(span), top, 0], 0.3)
-    // Rows of interior balconies, brass light troughs and shadowed galleries.
-    for (const y of [7.2, 11.2, 15.2, 19.2, 23.2, 27.2]) {
-      const f = (y - sill) / slope
-      const l = span - Math.max(0, f - 35)
-      const x = u(span - l / 2)
-      box(wing, bronze, x, y, -39.35, l, 0.4, 3.72)
-      box(wing, warm, x, y - 0.25, -37.53, l, 0.115, 0.15)
-      box(wing, chrome, x, y + 0.87, -37.6, l, 0.075, 0.08)
-      for (let d = 1; d < span; d += 3.6) box(wing, frameDark, u(d), y + 0.5, -37.62, 0.045, 0.8, 0.045)
-    }
-    for (let i = 0; i < 12; i++) {
-      const x = u(1.2 + i * 3.4)
-      box(wing, truss, x, 18.4, -39.14, 0.4, 23.3, 0.45)
-      box(wing, downlight, x + 0.22, 17.2, -39.0, 0.06, 19, 0.22)
-    }
+    // Upper galleries and their landings are made together in atrium.ts.
     for (let j = 1; j <= 28; j++) {
       const d = (j * span) / 28,
         x = u(d),
@@ -443,11 +428,13 @@ export function theatre(w: World) {
     if (sign === 1) face(frame, lettering, -5.8, 33.8, -41.45, 13.5, 2.52)
     // Recessed automatic doors, illuminated lobby and glass side panels.
 
-    box(wing, chrome, u(23.3), 3.98, -5, 37.1, 0.2, 4.0)
+    // End the soffit before the rising flights. The edge of the
+    // overhang at 3.84 leaves a full-height slot beside the glass.
+    box(wing, chrome, u(10.35), 3.98, -5, 11.2, 0.2, 4.0)
     for (let i = 0; i < 12; i++) {
       const x = u(4.5 + i * 3)
 
-      box(wing, warm, x, 3.84, -5.28, 2.12, 0.12, 0.23)
+      if (i < 4) box(wing, warm, x, 3.84, -5.28, 2.12, 0.12, 0.23)
       box(wing, downlight, u(2.2 + i * 3.2), 4.28, -0.89, 0.42, 0.03, 0.33)
     }
     // Polished veined stone beside the wind lobby, not a colonnade.
@@ -663,7 +650,7 @@ export function theatre(w: World) {
       for (let r = 0; r < 4; r++)
         shrub(planting, u - 0.51 + 0.49 * k, 0.46, v - 0.66 + 0.43 * r, k + j * 5, r)
   }
-  finish(w, planting, 'Theatre / forecourt', hall(0, 0), angle + Math.PI)
+  finishTheatreBed(w, planting, 'Theatre / forecourt', hall(0, 0), angle + Math.PI)
   sculpture(w)
   w.batch(frame)
 }

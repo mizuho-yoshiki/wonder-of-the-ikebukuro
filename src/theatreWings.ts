@@ -1,11 +1,18 @@
 import * as T from 'three'
+import { westSigns } from './theatreWestSigns.ts'
+import { westSteps } from './theatreWestFloor.ts'
+import { apron } from './theatreEastAccess.ts'
+import { eastCycles } from './theatreEastCycles.ts'
 import { angle, hall } from './district.ts'
 import { eastCovers, sideCovers } from './theatreCourt.ts'
 import type { Batch } from './shops/mesh.ts'
-import { shrub } from './squareGarden.ts'
+import { theatreShrub as shrub } from './theatreGarden.ts'
 import type { World } from './world'
 
-type Finishes = Record<'stone' | 'bronze' | 'truss' | 'chrome' | 'darkWindow', T.MeshStandardMaterial>
+type Finishes = Record<
+  'stone' | 'bronze' | 'truss' | 'chrome' | 'darkWindow',
+  T.MeshStandardMaterial
+>
 
 // Metres in the same frame as hall(). Heights and setbacks are reduced from
 // c99df6f4 LOD2. Open structures b81b6dfb and 98b7ddab have separate roofs.
@@ -38,7 +45,15 @@ export function theatreWings(w: World, frame: T.Group, materials: Finishes, plan
     frame.add(o)
     return o
   }
-  function box(m: T.Material, u: number, y: number, v: number, width: number, h: number, d: number) {
+  function box(
+    m: T.Material,
+    u: number,
+    y: number,
+    v: number,
+    width: number,
+    h: number,
+    d: number,
+  ) {
     const o = mesh(cube, m, u, y, v)
     o.scale.set(width, h, d)
     return o
@@ -61,7 +76,11 @@ export function theatreWings(w: World, frame: T.Group, materials: Finishes, plan
     for (let i = 0; i < uv.count; i++) {
       const side = i < 8,
         horizontal = i >= 8 && i < 16
-      uv.setXY(i, (uv.getX(i) * (side ? d : width)) / 5, (uv.getY(i) * (horizontal ? d : h - base)) / 5)
+      uv.setXY(
+        i,
+        (uv.getX(i) * (side ? d : width)) / 5,
+        (uv.getY(i) * (horizontal ? d : h - base)) / 5,
+      )
     }
     mesh(g, tile, (u0 + u1) / 2, (base + h) / 2, (v0 + v1) / 2)
     if (base <= 0) block((u0 + u1) / 2, (v0 + v1) / 2, width, d)
@@ -103,7 +122,8 @@ export function theatreWings(w: World, frame: T.Group, materials: Finishes, plan
     box(stone, 42.3, 39.37, v, 1.1, 16.16, 0.12)
   }
   for (const v of [19.48, 22.52]) {
-    mesh(new T.CylinderGeometry(1.03, 1.03, 2.1, 24), truss, 41.6, 50.48, v).rotation.z = Math.PI / 2
+    mesh(new T.CylinderGeometry(1.03, 1.03, 2.1, 24), truss, 41.6, 50.48, v).rotation.z =
+      Math.PI / 2
     mesh(new T.CircleGeometry(0.89, 24), midnight, 40.52, 50.48, v).rotation.y = Math.PI / 2
     mesh(new T.TorusGeometry(0.98, 0.09, 6, 24), chrome, 40.53, 50.48, v).rotation.y = Math.PI / 2
   }
@@ -111,20 +131,23 @@ export function theatreWings(w: World, frame: T.Group, materials: Finishes, plan
   // West wall and upper ribbon in the 2011 northwest view. The recessed
   // entrance and glazed marquise follow the public 1F and parking diagrams.
   wall(-4, 12.4, 41.5, 47, 36.83)
-  wall(12.4, 25.2, 41.5, 46.3, 36.83)
-  wall(12.4, 25.2, 46.3, 47, 36.83, 5.34)
+  wall(12.4, 25.2, 41.5, 44.72, 36.83)
+  wall(12.4, 25.2, 44.72, 47, 36.83, 5.34)
   wall(25.2, 42.4, 41.5, 47, 36.83)
   wall(42.4, 48.2, 41.5, 47.15, 37.07)
   wall(48.2, 57.5, 42.65, 49.1, 62.57)
   wall(57.5, 104.7, 42.68, 49.52, 56.77)
   for (const [u, y, width, h, n, rows] of [
+    [18.8, 7.72, 8.16, 4.69, 4, 4],
     [18.8, 15.65, 19.3, 11.1, 10, 8],
     [17.4, 24.2, 21.2, 1.49, 11, 1],
   ]) {
-    box(bronze, u, y, 47.12, width + 0.27, h + 0.31, 0.32)
+    box(bronze, u, y, 47.12, width + 0.27, h + 0.31, y < 10 ? 0.313 : 0.32)
     box(darkWindow, u, y, 47.29, width, h, 0.09)
-    for (let j = 1; j < n; j++) box(bronze, u - width / 2 + (width * j) / n, y, 47.38, 0.08, h, 0.13)
-    for (let j = 1; j < rows; j++) box(truss, u, y - h / 2 + (h * j) / rows, 47.36, width, 0.064, 0.11)
+    for (let j = 1; j < n; j++)
+      box(bronze, u - width / 2 + (width * j) / n, y, 47.38, 0.08, h, 0.13)
+    for (let j = 1; j < rows; j++)
+      box(truss, u, y - h / 2 + (h * j) / rows, 47.36, width, 0.064, 0.11)
   }
   // Rounded stair bay and paired round lights at street level.
   const bay = new T.Shape()
@@ -135,9 +158,11 @@ export function theatreWings(w: World, frame: T.Group, materials: Finishes, plan
   bay.quadraticCurveTo(-37, 50, -37, 48.72)
   bay.lineTo(-37, 46.9)
   bay.closePath()
-  const shell = new T.ExtrudeGeometry(bay, { depth: 1, bevelEnabled: false, curveSegments: 5 }).rotateX(
-    -Math.PI / 2,
-  )
+  const shell = new T.ExtrudeGeometry(bay, {
+    depth: 1,
+    bevelEnabled: false,
+    curveSegments: 5,
+  }).rotateX(-Math.PI / 2)
   const shaft = mesh(shell, stone, 0, 0, 0)
   shaft.scale.y = 30.11
   block(33.88, 48.5, 6.24, 3)
@@ -146,8 +171,28 @@ export function theatreWings(w: World, frame: T.Group, materials: Finishes, plan
     box(truss, 33.88 + side * 1.04, 15.34, 50.09, 0.064, 21, 0.07)
   }
   for (let k = 0; k < 22; k++) box(chrome, 33.88, 4.86 + k, 50.1, 4.18, 0.075, 0.16)
-  // The small round grilles are one course above the two portholes.
-  for (const u of [26.68, 29.06]) {
+  // Flared foot on the rounded stainless bay.
+  for (let i = 0; i < 3; i++) {
+    const u = 31.84 + i * 2.04
+    box(truss, u, 4.21, 50.35, 2.039, 0.089, 1.63).rotation.x = -0.88
+    box(chrome, u - 1.01, 4.23, 50.37, 0.062, 0.093, 1.63).rotation.x = -0.88
+  }
+  box(bronze, 33.88, 3.57, 50.87, 6.22, 0.094, 0.135)
+  box(truss, 33.88, 1.78, 50.44, 6.21, 3.56, 0.89)
+  block(33.88, 50.44, 6.21, 0.89)
+  // Two large portholes on each side of the vestibule. The upper
+  // air grilles are visible on the south (right) side only.
+  const porthole = darkWindow.clone()
+  porthole.color.setHex(0x202122)
+  w.light((night) => {
+    porthole.emissive.set(night ? 0x412e1f : 0x0c1018)
+  })
+  for (const u of [8.54, 10.92, 26.68, 29.06]) {
+    mesh(new T.CircleGeometry(0.937, 32), porthole, u, 2.29, 47.035).rotation.y = Math.PI
+    mesh(new T.TorusGeometry(0.947, 0.067, 6, 32), bronze, u, 2.29, 47.067).rotation.y = Math.PI
+    mesh(new T.TorusGeometry(0.883, 0.023, 4, 32), chrome, u, 2.29, 47.096).rotation.y = Math.PI
+    box(bronze, u, 2.29, 47.055, 1.79, 0.052, 0.03)
+    if (u < 18) continue
     mesh(new T.CircleGeometry(0.39, 20), bronze, u, 4.86, 47.027).rotation.y = Math.PI
     mesh(new T.TorusGeometry(0.39, 0.032, 4, 20), stoneJoint, u, 4.86, 47.05).rotation.y = Math.PI
     for (let j = -3; j <= 3; j++)
@@ -160,8 +205,6 @@ export function theatreWings(w: World, frame: T.Group, materials: Finishes, plan
         0.044,
         0.038,
       )
-    mesh(new T.CircleGeometry(0.94, 24), darkWindow, u, 2.29, 47.035).rotation.y = Math.PI
-    mesh(new T.TorusGeometry(0.947, 0.084, 6, 24), bronze, u, 2.29, 47.07).rotation.y = Math.PI
   }
   // Large staggered joints are visible over the much finer ceramic
   // cladding on the solid returns and at both sides of the west door.
@@ -182,40 +225,146 @@ export function theatreWings(w: World, frame: T.Group, materials: Finishes, plan
   // Floor diagram: the accessible door sits directly under this roof.
   // The other two west doors and their stairs are beyond the walk boundary.
   // Recess is an estimate. The closed leaves stop at the collision surface.
-  const westGlass = darkWindow.clone()
-  const light = new T.MeshBasicMaterial({ color: 0xece3cc })
-  w.light((night) => {
-    westGlass.emissive.set(night ? 0x856447 : 0x12212a)
-    light.color.set(night ? 0xffe9bf : 0xa79c83)
-  })
-  box(bronze, 18.8, 2.615, 46.32, 12.78, 5.25, 0.12)
-  box(westGlass, 18.8, 2.48, 46.4, 12.38, 4.91, 0.085)
-  block(18.8, 46.41, 12.8, 0.22)
-  for (let j = 0; j <= 10; j++) {
-    const u = 12.6 + j * 1.24
-    box(chrome, u, 2.51, 46.48, 0.085, 5.02, 0.136)
-    box(bronze, u, 4.02, 46.57, 0.135, 2.57, 0.14)
-    if (j % 2 === 1)
-      for (const k of [-1, 1]) {
-        box(chrome, u + k * 0.14, 1.13, 46.586, 0.032, 0.69, 0.039)
-        for (const y of [0.84, 1.42]) box(chrome, u + k * 0.14, y, 46.5, 0.035, 0.045, 0.15)
+  // The side ramps run along the west wall, leaving a broad, shallow
+  // flight in front of the glazed doors. Feet follow the continuous grade.
+  {
+    const { left, right, edge, run, riser, tread, count } = westSteps
+    const landing = riser * count,
+      entryWidth = right - left
+    box(tile, 18.8, landing / 2, (edge + 46.31) / 2, entryWidth, landing, edge - 46.31)
+    for (let i = 0; i < count; i++) {
+      const y = (count - i) * riser,
+        v = edge + tread * i
+      box(stoneJoint, 18.8, y / 2, v + tread / 2, entryWidth, y, tread)
+      box(bronze, 18.8, y - 0.031, v + tread + 0.003, entryWidth, 0.061, 0.01)
+      planting.box(0xe4e0d1, 18.8, y + 0.003, v + tread - 0.043, entryWidth, 0.006, 0.065)
+    }
+    for (const side of [-1, 1]) {
+      const start = side < 0 ? left : right
+      const ramp = new T.BoxGeometry(run, landing, edge - 47)
+      const p = ramp.attributes.position
+      for (let i = 0; i < p.count; i++) if (p.getX(i) * side < 0) p.setY(i, -landing / 2)
+      ramp.computeVertexNormals()
+      mesh(ramp, stoneJoint, start + (side * run) / 2, landing / 2, (edge + 47) / 2)
+      const sideV = edge - 0.05
+      for (let j = 0; j <= 5; j++) {
+        const u = start + (side * run * j) / 5
+        box(chrome, u, landing * (1 - j / 5) + 0.412, sideV, 0.058, 0.864, 0.057)
       }
-    if (j < 10) {
-      box(chrome, u + 0.62, 0.97, 46.49, 1.148, 0.037, 0.038)
-      for (let k = 1; k <= 5; k++) box(light, u + k * 0.207, 1.49, 46.49, 0.042, 0.042, 0.013)
+      for (const h of [0.67, 0.86]) {
+        beam(chrome, point(start, h + landing, sideV), point(start + side * run, h, sideV), 0.056)
+        beam(chrome, point(start, h + landing, sideV), point(start, h, edge + tread * count), 0.056)
+      }
+      box(chrome, start, 0.43, edge + tread * count, 0.06, 0.86, 0.06)
+      block(start + (side * run) / 2, sideV, run, 0.09)
+      block(start, edge + (tread * count) / 2, 0.09, tread * count + 0.12)
     }
   }
-  for (const h of [0.083, 2.7, 4.94]) box(chrome, 18.8, h, 46.536, 12.4, 0.094, 0.133)
-  for (let i = 0; i < 5; i++) box(light, 13.81 + i * 2.49, 5.275, 46.78, 1.4, 0.075, 0.157)
-  box(truss, 18.8, 0.029, 46.78, 12.78, 0.047, 0.57)
-  // Above the closed doors the transoms reflect the underside of the roof.
-  for (let i = 0; i < 10; i++) {
-    const u = 13.22 + i * 1.24
-    box(darkWindow, u, 3.86, 46.454, 1.097, 2.1, 0.016)
-    box(light, u, 4.59, 46.481, 0.94, 0.057, 0.015)
-    box(truss, u, 2.41, 46.51, 0.56, 0.061, 0.077)
-    if (i % 2 === 0) box(bronze, u, 2.61, 46.51, 1.18, 0.148, 0.125)
+  const westGlass = darkWindow.clone()
+  const frontPane = roof.clone()
+  frontPane.side = T.FrontSide
+  frontPane.opacity = 0.26
+  frontPane.color.setHex(0x7599a9)
+  const light = new T.MeshBasicMaterial({ color: 0xece3cc })
+  w.light((night) => {
+    westGlass.emissive.set(night ? 0x986b42 : 0x12212a)
+    light.color.set(night ? 0xffe9bf : 0xd7ccb7)
+  })
+  // Recessed metal-framed doors with darker fanlights up to the roof.
+  const westLabel = westSigns(frame, w.mobile)
+  const face = 46.64
+  for (const u of [13.56, 24.04]) wall(u - 1.16, u + 1.16, 44.72, 47, 5.34)
+  // A second line of frames behind the projecting silver doors keeps
+  // the vestibule legible as the viewer walks up the side ramp.
+  box(bronze, 18.8, 2.84, 44.75, 8.16, 5.3, 0.11)
+  box(stoneJoint, 18.8, 0.195, 45.52, 8.16, 0.39, 1.58)
+  box(truss, 18.8, 2.93, 45.61, 8.16, 0.106, 1.79)
+  for (let i = 0; i < 7; i++) {
+    const u = 15.32 + 1.16 * i
+    box(i === 0 || i === 6 ? truss : westGlass, u, 1.63, 44.83, 1.05, 2.36, 0.081)
+    box(chrome, u, 1.32, 44.88, 1.06, 0.046, 0.066)
+    if (i % 2) box(light, u, 2.86, 45.31, 0.95, 0.062, 0.13)
   }
+  block(18.8, 46.55, 8.16, 0.27)
+  for (let j = 0; j < 8; j++) {
+    const u = 15.23 + j * 1.02
+    box(frontPane, u, 1.6, 46.58, 0.977, 2.34, 0.021)
+    box(darkWindow, u, 4.04, 46.424, 1.01, 2.47, 0.064)
+    box(chrome, u, 0.47, face, 0.994, 0.117, 0.05)
+    box(truss, u, 2.61, face, 1.004, 0.117, 0.06)
+    for (let k = 0; k < 6; k++) box(light, u - 0.4 + k * 0.16, 1.44, face, 0.041, 0.041, 0.012)
+    if (j % 2 === 1)
+      for (const side of [-1, 1]) {
+        const x = u - 0.51 + side * 0.13
+        box(chrome, x, 1.47, face + 0.08, 0.035, 0.67, 0.04)
+        for (const y of [1.16, 1.79]) box(chrome, x, y, face - 0.06, 0.034, 0.032, 0.29)
+      }
+    if (j % 2 === 0) box(light, u + 0.51, 4.52, 46.473, 0.83, 0.039, 0.02)
+  }
+  for (let j = 0; j <= 8; j++) {
+    const u = 14.72 + j * 1.02
+    box(chrome, u, 1.53, 46.56, 0.081, 2.31, 0.256)
+    box(bronze, u, 4.02, 46.53, 0.093, 2.54, 0.212)
+  }
+  for (const h of [0.4, 2.81, 3.65, 5.23]) box(truss, 18.8, h, 46.592, 8.16, 0.105, 0.16)
+  box(chrome, 18.8, 3.03, face, 8.16, 0.355, 0.18)
+  westLabel('door', 18.8, 3.04, face + 0.099, 1.38, 0.305)
+  westLabel('title', 12.66, 2.24, 47.034, 1.34, 0.33)
+
+  // Red posts, guide and pavement in the two November street views.
+  // These are against the side of the flight or inside the planting strip.
+  const red = 0xbd1621
+  for (const [u, v, height, width, mark] of [
+    [24.73, 49.02, 2.57, 0.45, 'bus'],
+    [30.17, 50.91, 3.45, 0.76, 'post'],
+  ] as const) {
+    const h = height - 0.24
+    planting.box(red, u, 0.5 * height, v, width, height, 0.13)
+    planting.box(0xc2bcb9, u, 0.14, v, width + 0.04, 0.28, 0.164)
+    westLabel(mark, u, height - h / 2, v + 0.072, width, h)
+    westLabel(mark, u, height - h / 2, v - 0.072, width, h, 0)
+    block(u, v, width + 0.04, 0.21)
+  }
+  const pole = 4.91
+  planting.pot(red, pole, 2.2, 55.76, 0.053, 4.4)
+  planting.add(
+    new T.CylinderGeometry(0.41, 0.41, 0.12, 24),
+    red,
+    [pole, 4.42, 55.76],
+    [1, 1, 1],
+    0,
+    [0, 0, Math.PI / 2],
+  )
+  for (const side of [1, -1])
+    westLabel('hydrant', pole - 0.063 * side, 4.42, 55.76, 0.81, 0.81, (side * Math.PI) / 2)
+  block(pole, 55.76, 0.17, 0.17)
+  const umber = 0x4b3b39
+  planting.box(umber, 5.94, 1.77, 55.61, 0.118, 3.54, 0.118)
+  for (const h of [2.62, 3.31]) planting.box(umber, 5.94, h, 54.75, 0.088, 0.067, 1.71)
+  planting.box(umber, 5.94, 2.96, 54.26, 0.169, 0.74, 0.77)
+  westLabel('guide', 5.85, 2.96, 54.26, 0.745, 0.711, Math.PI / 2)
+  block(5.94, 55.61, 0.18, 0.18)
+  planting.box(umber, 1.23, 0.92, 51.72, 0.13, 1.84, 0.98)
+  westLabel('info', 1.159, 0.956, 51.72, 0.953, 1.729, Math.PI / 2)
+  block(1.23, 51.72, 0.17, 1.02)
+  // Slender bronze luminaire with an angled fin by the northwest corner.
+  planting.box(0x6b6051, -2.9, 2.42, 50.1, 0.2, 4.84, 0.64)
+  block(-2.9, 50.1, 0.22, 0.67)
+  for (let j = 0; j < 5; j++) {
+    planting.box(0x6b6051, -2.9, 3.88 - j * 0.32, 50.62, 0.22, 0.034, 0.42, 0, 0, 0.21)
+    box(light, -2.9, 3.84 - j * 0.32, 50.64, 0.12, 0.017, 0.28).rotation.x = -0.21
+  }
+
+  // The straight portion of the ochre guide runs parallel to the two
+  // hedge strips. End it at the directory and beyond the playable edge.
+  const path = 52.99
+  planting.box(0xc4a36c, 17.25, 0.008, path, 32.04, 0.014, 0.345)
+  for (let i = 0; i < 4; i++)
+    planting.box(0xddbd74, 17.25, 0.018, path + (i - 1.5) * 0.078, 32.04, 0.009, 0.029)
+  planting.box(0xe0bd79, 1.23, 0.015, path, 0.55, 0.026, 0.56)
+  for (let i = -3; i <= 3; i++)
+    for (let j = -3; j <= 3; j++)
+      planting.pot(0xf0cc80, 1.23 + i * 0.076, 0.031, path + j * 0.076, 0.016, 0.007, 1, 0, 6)
 
   // The paired hedges are split by the drop-off lane. The through sidewalk
   // at v=52.8..55.3 stays open across the full length of the canopy.
@@ -226,13 +375,22 @@ export function theatreWings(w: World, frame: T.Group, materials: Finishes, plan
     for (const k of [-1, 1]) {
       planting.box(0xb6b2a5, (u0 + u1) / 2, 0.094, v + k * 0.499, width, 0.188, 0.086)
       for (let i = 0; i < count; i++)
-        shrub(planting, u0 + 0.27 + (i * (width - 0.54)) / (count - 1), 0.33, v + k * 0.174, i, k + 1)
+        shrub(
+          planting,
+          u0 + 0.27 + (i * (width - 0.54)) / (count - 1),
+          0.33,
+          v + k * 0.174,
+          i,
+          k + 1,
+        )
     }
     block((u0 + u1) / 2, v, width, 1.08)
   }
   hedge(8.02, 26.9, 56.05)
   hedge(2.2, 11.1, 50.89)
   hedge(25.78, 31.2, 50.89)
+  // The centre bed leaves a walk-in gap at either end of the steps.
+  hedge(15.54, 22.87, 50.89)
   // Low bed and trunk between the first return and the turn of the stair.
   // Keep the approach between this bed and the foreground sculpture open.
   for (const v of [-8.61, -9.71, -10.81]) hedge(38.71, 41.38, v)
@@ -246,11 +404,24 @@ export function theatreWings(w: World, frame: T.Group, materials: Finishes, plan
   }
 
   // b81b6dfb: 8 m projection, 12.39 m wall edge and 7.18 m street edge.
-  const [north, south, rear, street] = sideCovers[0]
+  const [north, south, , street] = sideCovers[0]
+  const rear = 47
   const pitch = Math.atan2(5.21, street - rear)
   const length = Math.hypot(5.21, street - rear)
-  box(roof, (north + south) / 2, 9.785, (rear + street) / 2, south - north, 0.048, length).rotation.x =
-    -pitch
+  const canopy = roof.clone()
+  canopy.depthWrite = true
+  canopy.transparent = false
+  canopy.opacity = 1
+  canopy.color.setHex(0xa9ae99)
+  box(
+    canopy,
+    (north + south) / 2,
+    9.785,
+    (rear + street) / 2,
+    south - north,
+    0.092,
+    length,
+  ).rotation.x = -pitch
   for (const u of [north, south]) {
     const side = new T.Shape()
     side.moveTo(-47, 7.18)
@@ -264,20 +435,41 @@ export function theatreWings(w: World, frame: T.Group, materials: Finishes, plan
       box(bronze, u, 7.18 + j * 1.042, 47 + run / 2, 0.071, 0.073, run)
     }
   }
-  for (let k = 0; k <= 10; k++) {
-    const u = 12.4 + k * 1.28
-    box(bronze, u, 9.78, 51, 0.09, 0.12, length).rotation.x = -pitch
+  // Silver space frame with a lower grid offset by half a panel.
+  // Every lower node connects to all four corners of the grid above.
+  const railPitch = (south - north) / 8
+  for (let k = 0; k <= 8; k++) {
+    const u = north + railPitch * k
+    box(bronze, u, 9.785, 51, 0.084, 0.144, length).rotation.x = -pitch
+    box(bronze, 18.8, 12.39 - (5.21 * k) / 8, 47 + k, 12.9, 0.134, 0.088)
+    box(truss, u, 7.18, 51, 0.069, 0.08, 8.04)
     if (k % 2 === 0) {
-      beam(bronze, point(u, 7.18, 47), point(u, 7.18, 55), 0.105)
-      beam(bronze, point(u, 6.12, 47), point(u, 6.12, 53), 0.08)
-      beam(bronze, point(u, 6.12, 53), point(u, 7.18, 55), 0.08)
-      for (let j = 0; j < 6; j++) {
-        beam(bronze, point(u, j % 2 ? 6.12 : 7.18, 47 + j), point(u, j % 2 ? 7.18 : 6.12, 48 + j), 0.066)
-        beam(truss, point(u, 7.18, 48 + j), point(u, 12.39 - (5.21 * (j + 1)) / 8, 48 + j), 0.055)
+      for (let j = 0; j < 5; j++) {
+        const v = 47 + j * 1.6
+        beam(truss, point(u, 7.18, v), point(u, 12.39 - 1.042 * j, v), 0.06)
+        beam(truss, point(u, 7.18, v + 1.6), point(u, 12.39 - 1.042 * j, v), 0.062)
       }
     }
   }
-  for (let k = 0; k <= 8; k++) box(bronze, 18.8, 12.39 - (5.21 * k) / 8, 47 + k, 12.9, 0.09, 0.11)
+  for (let j = 0; j <= 5; j++) {
+    const v = 47 + j * 1.6
+    box(bronze, 18.8, 7.18, v, 12.89, 0.11, 0.098)
+    if (j === 5) break
+    box(chrome, 18.8, 5.91, v + 0.8, 11.2, 0.064, 0.064)
+    for (let i = 0; i < 8; i++) {
+      const u = north + (i + 0.5) * railPitch
+      if (!j) box(chrome, u, 5.91, 51, 0.057, 0.059, 6.4)
+      for (const du of [-0.5, 0.5])
+        for (const dv of [0, 1])
+          beam(
+            chrome,
+            point(u, 5.91, v + 0.8),
+            point(u + du * railPitch, 7.18, v + dv * 1.6),
+            0.063,
+          )
+      if (!w.mobile) mesh(new T.IcosahedronGeometry(0.109, 1), truss, u, 5.91, v + 0.8)
+    }
+  }
 
   // A second open terrace, 9de1668d, is visible beyond the west limit.
   // The end of the avenue must remain visible under its leading edge.
@@ -320,20 +512,22 @@ export function theatreWings(w: World, frame: T.Group, materials: Finishes, plan
   block(41.21, -4.39, 0.074, 2.72)
   // Shadowed panels and slatted returns below the landing. These are
   // closed service fronts; no access to the interiors or upper deck.
-  for (const [u, v, width] of [
-    [45.8, -4.29, 3.87],
-    [52.81, -6.46, 5.2],
-  ]) {
+  for (const [u, v, width] of [[52.81, -6.46, 5.2]]) {
     block(u, v - 0.092, width, 0.208)
     box(bronze, u, 1.75, v - 0.04, width, 3.7, 0.124)
-    for (let j = 0; j < 25; j++) box(truss, u, 0.079 + j * 0.138, v - 0.123, width - 0.17, 0.051, 0.103)
+    for (let j = 0; j < 25; j++)
+      box(truss, u, 0.079 + j * 0.138, v - 0.123, width - 0.17, 0.051, 0.103)
     for (const offset of [-0.5, 0, 0.5])
       box(chrome, u + offset * width, 1.77, v - 0.141, 0.055, 3.75, 0.112)
   }
   // A triangular metal hood on the east wall and projecting steel
   // galleries with circular cutouts in their suspension brackets.
   function projection(section: T.Shape, mat: T.Material, u: number, length: number) {
-    const g = new T.ExtrudeGeometry(section, { depth: length, bevelEnabled: false, curveSegments: 9 })
+    const g = new T.ExtrudeGeometry(section, {
+      depth: length,
+      bevelEnabled: false,
+      curveSegments: 9,
+    })
     mesh(g.rotateY(-Math.PI / 2), mat, u, 0, 0)
   }
   const hood = new T.Shape()
@@ -369,7 +563,8 @@ export function theatreWings(w: World, frame: T.Group, materials: Finishes, plan
     box(chrome, 68.11, y - 0.28, -9.08, 21.08, 0.072, 4.12)
     box(chrome, 68.11, y + 1.35, -11.02, 20.96, 0.121, 0.126)
     box(roof, 68.11, y + 0.8, -11.04, 20.92, 0.97, 0.023)
-    for (let j = 0; j <= 16; j++) box(chrome, 57.67 + j * 1.305, y + 0.7, -11.048, 0.061, 1.31, 0.092)
+    for (let j = 0; j <= 16; j++)
+      box(chrome, 57.67 + j * 1.305, y + 0.7, -11.048, 0.061, 1.31, 0.092)
     for (const u of [57.68, 78.52]) {
       box(chrome, u, y + 1.35, -9.1, 0.126, 0.121, 4.01)
       box(roof, u, y + 0.8, -9.05, 0.027, 0.97, 3.9)
@@ -378,23 +573,52 @@ export function theatreWings(w: World, frame: T.Group, materials: Finishes, plan
   }
   wall(78.6, 82.08, -8.74, -7.05, 29.07)
 
-  // 98b7ddab is a deck over the walk. View from the park shows the half
-  // landing and upper stairs. The return flight beneath it is inferred.
-  // The first two footprints are horizontal; the third is the stairwell.
+  // 98b7ddab. The upper run is street-side, the lower run faces the wall.
+  // East-side references, Dec 2019 and Nov 2025, show a level forecourt
+  // between the round columns and the porthole doors, above the footway.
+  const concrete = new T.MeshStandardMaterial({ color: 0xa19d96, roughness: 0.85 })
+  const lamp = new T.MeshBasicMaterial({ color: 0xbcb7a7 })
+  w.light((night) => lamp.color.set(night ? 0xffe4ae : 0xbcb7a7))
+  const fixture = new T.CylinderGeometry(0.127, 0.127, 0.034, 12)
+  const lens = new T.CylinderGeometry(0.102, 0.102, 0.033, 12)
+  function downlight(u: number, y: number, v: number) {
+    mesh(fixture, chrome, u, y, v)
+    mesh(lens, lamp, u, y - 0.011, v)
+  }
   function slab(u0: number, u1: number, v0: number, v1: number, y: number) {
     const width = u1 - u0,
       depth = v1 - v0,
       u = (u0 + u1) / 2,
       v = (v0 + v1) / 2
-    box(stone, u, y - 0.31, v, width, 0.62, depth)
-    box(bronze, u, y - 0.59, v, width - 0.012, 0.09, depth - 0.012)
-    for (let i = 1; i < width; i++) box(truss, u0 + i, y - 0.654, v, 0.038, 0.065, depth - 0.08)
+    box(concrete, u, y - 0.31, v, width, 0.62, depth)
+    box(truss, u, y - 0.602, v, width - 0.062, 0.109, depth - 0.062)
+    const nx = Math.ceil(width / 1.27),
+      nz = Math.ceil(depth / 1.43)
+    for (let i = 1; i < nx; i++)
+      box(bronze, u0 + (width * i) / nx, y - 0.66, v, 0.018, 0.012, depth - 0.08)
+    for (let i = 1; i < nz; i++)
+      box(bronze, u, y - 0.66, v0 + (depth * i) / nz, width - 0.08, 0.012, 0.018)
+    for (let i = 1; i < nx; i += 2) {
+      for (let j = 0; j < nz; j += 3)
+        downlight(u0 + (width * (i + 0.5)) / nx, y - 0.667, v0 + (depth * (j + 0.5)) / nz)
+    }
+    // Concrete expansion joints run up the street-facing fascia.
+    for (let i = 1; i < width / 1.8; i++)
+      box(stoneJoint, u0 + i * 1.8, y - 0.18, v0, 0.017, 0.85, 0.02)
   }
   function rail(start: number, v: number, end: number, t: number, y: number, h = y) {
     const n = Math.ceil(Math.hypot(end - start, t - v) / 1.65)
     for (let j = 0; j <= n; j++) {
       const f = j / n
-      box(chrome, start + (end - start) * f, y + (h - y) * f + 0.46, v + (t - v) * f, 0.069, 1.16, 0.071)
+      box(
+        chrome,
+        start + (end - start) * f,
+        y + (h - y) * f + 0.46,
+        v + (t - v) * f,
+        0.069,
+        1.16,
+        0.071,
+      )
     }
     for (const offset of [0.13, 0.92, 1.05])
       beam(
@@ -404,47 +628,178 @@ export function theatreWings(w: World, frame: T.Group, materials: Finishes, plan
         offset === 1.05 ? 0.114 : 0.074,
       )
   }
-  const deck = 6.53,
-    landing = 3.62,
-    turn = 35.85
-  const [main, link, stair] = eastCovers
-  slab(...main, deck)
-  slab(...link, deck)
-  slab(stair[0], turn, stair[2], stair[3], landing)
-  rail(42.48, -13.91, 42.48, -4.3, deck)
-  rail(42.5, -18.28, 48.83, -18.28, deck)
-  rail(48.83, -18.28, 48.83, -10.95, deck)
-  rail(48.96, -10.95, 57.51, -10.95, deck)
-  rail(33.1, -18.52, 33.1, -13.98, landing)
-  for (const v of [-18.52, -13.98]) rail(33.12, v, turn, v, landing)
-  const run = stair[1] - turn
-  for (const [v, h, count] of [
-    [-17.42, deck, 19],
-    [-15.08, 0, 22],
-  ]) {
-    for (let j = 0; j < count; j++) {
-      const y = landing + ((h - landing) * (j + 0.5)) / count
-      box(bronze, turn + (run * (j + 0.5)) / count, y - 0.187, v, run / count, 0.374, 2.32)
+  {
+    const deck = 6.53,
+      landing = 3.62,
+      turn = 35.85
+    const [main, link, stair] = eastCovers
+    slab(...main, deck)
+    slab(...link, deck)
+    slab(stair[0], turn, stair[2], stair[3], landing)
+    for (const [a, v, b, z, y] of [
+      [42.48, -13.91, 42.48, -4.3, deck],
+      [42.5, -18.28, 48.83, -18.28, deck],
+      [48.83, -18.28, 48.83, -10.95, deck],
+      [48.96, -10.95, 57.51, -10.95, deck],
+      [33.1, -18.52, 33.1, -13.98, landing],
+      [33.12, -18.52, turn, -18.52, landing],
+      [33.12, -13.98, turn, -13.98, landing],
+    ]) {
+      rail(a, v, b, z, y)
+      const width = Math.abs(a - b),
+        length = Math.abs(v - z)
+      box(roof, (a + b) / 2, y + 0.575, (v + z) / 2, width || 0.021, 0.637, length || 0.021)
+      box(concrete, (a + b) / 2, y + 0.117, (v + z) / 2, width || 0.178, 0.244, length || 0.178)
     }
-    for (const a of [v - 1.094, v + 1.094]) {
-      rail(turn, a, stair[1], a, landing, h)
-      beam(truss, point(turn, landing - 0.24, a), point(stair[1], h - 0.24, a), 0.36)
+    const run = stair[1] - turn
+    for (const [v, h, count] of [
+      [-17.42, deck, 19],
+      [-15.08, apron.level, 20],
+    ]) {
+      const rise = h - landing,
+        pitch = -Math.atan2(rise, run)
+      function slope(mat: T.Material, offset: number, z: number, height: number, depth: number) {
+        box(
+          mat,
+          turn + run / 2,
+          landing + rise / 2 + offset,
+          z,
+          Math.hypot(run, rise),
+          height,
+          depth,
+        ).rotation.z = pitch
+      }
+      slope(truss, -0.393, v, 0.32, 2.33)
+      for (let j = 0; j < count; j++) {
+        const y = landing + (rise * (j + (rise > 0 ? 1 : 0))) / count
+        const x = turn + (run * (j + 0.5)) / count
+        box(stoneJoint, x, y - 0.186, v, run / count, 0.372, 2.33)
+        box(
+          bronze,
+          x - (Math.sign(rise) * (run / count - 0.046)) / 2,
+          y - 0.011,
+          v,
+          0.052,
+          0.033,
+          2.25,
+        )
+        if (j % 4 === 0) {
+          const low = landing + (rise * (j + 0.5)) / count - 0.58
+          const seam = box(bronze, x, low + 0.011, v, 0.022, 0.038, 2.31)
+          seam.rotation.z = pitch
+          if (j % 8 === 0) downlight(x, low - 0.014, v)
+        }
+      }
+      for (const a of [v - 1.094, v + 1.094]) {
+        rail(turn, a, stair[1], a, landing, h)
+        slope(concrete, -0.162, a, 0.743, 0.172)
+        slope(roof, 0.584, a, 0.615, 0.021)
+      }
     }
-  }
-  // Only the low end of the return encroaches on headroom. Keep the
-  // path crossing the flight at u≈37 clear below its soffit.
-  block(40.36, -15.08, 4.42, 2.4)
-  rail(42.51, -16.2, 42.51, -13.96, 0)
-  for (const [u, v] of [
-    [33.74, -17.85],
-    [33.74, -14.74],
-    [43.26, -17.55],
-    [48.14, -17.55],
-    [48.15, -10.26],
-    [56.92, -10.17],
-  ]) {
-    const top = (u < turn ? landing : deck) - 0.59
-    box(stone, u, (top - 0.35) / 2, v, 0.64, top + 0.35, 0.64)
-    block(u, v, 0.64, 0.64)
+    // The first run lands flush on the plinth. The intervening gap in the
+    // guardrails faces the landing; upper-storey traversal is out of scope.
+    block(40.12, -15.08, 4.64, 2.4)
+    const joint = apron.north - stair[1]
+    box(stoneJoint, stair[1] + joint / 2, apron.level / 2, -15.08, joint, apron.level, 2.34)
+    block(stair[1] + joint / 2, -15.08, joint, 2.34)
+    // Round concrete piers, with the casting rings visible from the street.
+    for (const [u, v, r] of [
+      [33.74, -17.85, 0.31],
+      [33.74, -14.74, 0.31],
+      [43.08, -17.37, 0.358],
+      [48.03, -17.37, 0.358],
+      [48.15, -10.26, 0.32],
+      [56.92, -10.17, 0.32],
+    ]) {
+      const top = (u < turn ? landing : deck) - 0.64
+      mesh(new T.CylinderGeometry(r, r, top + 0.35, 18), concrete, u, (top - 0.35) / 2, v)
+      for (let y = 1.92; y < top; y += 1.68)
+        mesh(new T.CylinderGeometry(r + 0.006, r + 0.006, 0.027, 18), stoneJoint, u, y, v)
+      mesh(new T.CylinderGeometry(r + 0.041, r + 0.041, 0.101, 18), bronze, u, top - 0.047, v)
+      w.disc(...hall(u, v), r)
+    }
+
+    // Four shallow steps connect the street to the tiled approach, as in
+    // the side view looking south. Keep the path along v=-20 unobstructed.
+    const { north: lo, south: hi, toe, top, door, level, count } = apron
+    const center = (lo + hi) / 2,
+      width = hi - lo
+    const tread = (top - toe) / count
+    for (let i = 0; i < count; i++) {
+      const y = (level * (i + 1)) / count
+      const v = toe + i * tread
+      box(stoneJoint, center, y / 2 - 0.056, v + tread / 2, width, y + 0.112, tread)
+      box(bronze, center, y - 0.023, v + 0.019, width, 0.047, 0.046)
+      planting.box(0xe0dcd0, center, y + 0.003, v + 0.051, width, 0.006, 0.042)
+    }
+    box(stoneJoint, center, level / 2 - 0.077, (top + door) / 2, width, level + 0.154, door - top)
+    const pavers = Math.ceil((door - top) / 0.7)
+    for (let j = 0; j < pavers; j++) {
+      const l = (door - top) / pavers
+      box(truss, center, level, top + j * l, width, 0.005, 0.012)
+      for (let i = 0; i < 6; i++) {
+        const u = lo + ((i + 0.5) * width) / 6
+        if ((i * 7 + j * 13) % 9 < 3)
+          box(concrete, u, level + 0.0005, top + (j + 0.5) * l, width / 6 - 0.015, 0.005, l - 0.017)
+      }
+    }
+    for (let i = 1; i < 6; i++)
+      box(truss, lo + (i * width) / 6, level + 0.003, (top + door) / 2, 0.011, 0.007, door - top)
+    for (const u of [lo + 0.057, hi - 0.057]) {
+      block(u, (toe + door) / 2, 0.136, door - toe)
+      rail(u, toe, u, top, 0, level)
+      rail(u, top, u, u > center ? -13.91 : -16.22, level)
+      rail(u, -13.91, u, door, level)
+      box(roof, u, level + 0.509, (-13.91 + door) / 2, 0.024, 0.746, 13.91 + door)
+      box(concrete, u, level + 0.067, (-13.91 + door) / 2, 0.23, 0.169, 13.91 + door)
+    }
+    // Cool blue service cylinder just beyond the left-hand pier.
+    const drum = new T.MeshStandardMaterial({ color: 0x7295ae, metalness: 0.25, roughness: 0.45 })
+    mesh(new T.CylinderGeometry(0.774, 0.774, 6.46, 22), drum, 49.45, 2.902, -10.04)
+    for (let i = 1; i < 4; i++)
+      mesh(new T.CylinderGeometry(0.781, 0.781, 0.032, 22), truss, 49.45, 1.41 * i, -10.04)
+    w.disc(...hall(49.45, -10.04), 0.774)
+    // Short, dark pair of doors with circular windows and amber sidelights.
+    // Their function cannot be resolved from the two supplied photographs.
+    const eastGlass = new T.MeshStandardMaterial({ color: 0x8d725a, roughness: 0.36 })
+    w.light((night) => eastGlass.emissive.set(night ? 0x9a6e43 : 0x2c2117))
+    box(bronze, center, level + 1.44, -4.327, 3.08, 2.88, 0.128)
+    block(center, -4.407, 3.09, 0.238)
+    for (const s of [-1, 1]) {
+      const a = center + s * 0.547
+      box(midnight, a, level + 1.39, -4.402, 1.077, 2.78, 0.061)
+      mesh(new T.CircleGeometry(0.264, 24), eastGlass, a, level + 1.415, -4.453)
+      mesh(new T.TorusGeometry(0.266, 0.021, 5, 24), chrome, a, level + 1.415, -4.471)
+      box(chrome, center + s * 0.113, level + 1.07, -4.492, 0.032, 0.616, 0.038)
+      box(eastGlass, center + s * 1.305, level + 1.399, -4.4, 0.36, 2.8, 0.055)
+      box(chrome, center + s * 1.119, level + 1.4, -4.421, 0.036, 2.8, 0.042)
+    }
+    box(bronze, center + 2.005, level + 1.46, -4.319, 0.541, 0.585, 0.054)
+    for (let k = 0; k < 4; k++)
+      box(
+        chrome,
+        center + 2.005,
+        level + 1.58 - k * 0.071,
+        -4.351,
+        0.391 - 0.029 * (k % 3),
+        0.014,
+        0.016,
+      )
+    // The conifer in a dark container marks the south end of the steps.
+    const potU = 49.52,
+      potV = -13.3
+    planting.pot(0x403939, potU, 0.223, potV, 0.387, 0.566, 1.19)
+    planting.pot(0x392f29, potU, 0.5, potV, 0.47, 0.053)
+    planting.pot(0x493a2b, potU, 1.185, potV, 0.058, 1.45)
+    for (let j = 0; j < 6; j++) {
+      const n = 6 - j
+      for (let k = 0; k < n; k++) {
+        const a = j * 1.48 + (k * Math.PI * 2) / n
+        const r = 0.066 * (n - 1)
+        shrub(planting, potU + Math.cos(a) * r, 0.81 + 0.258 * j, potV + Math.sin(a) * r, j, k)
+      }
+    }
+    w.disc(...hall(potU, potV), 0.466)
+    eastCycles(w, frame)
   }
 }

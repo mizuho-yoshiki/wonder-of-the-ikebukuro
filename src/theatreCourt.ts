@@ -66,7 +66,7 @@ export const canopyRain = sideCovers
       i === 0
         ? '(12.39-.65125*(local.y-47.))'
         : i === 3
-          ? '(3.62+max(0.,local.x-35.85)*(local.y< -16.25?.444:-.553))'
+          ? '(3.62+max(0.,local.x-35.85)*(local.y< -16.25?.444:-.467))'
           : '6.53'
     return (
       '(local.x>=' +

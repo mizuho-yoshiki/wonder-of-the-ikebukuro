@@ -1,8 +1,7 @@
 import * as T from 'three'
 import { angle, hall } from './district.ts'
-import { finish } from './fixtures.ts'
 import { Batch, light, metal, wood } from './shops/mesh.ts'
-import { shrub } from './squareGarden.ts'
+import { theatreShrub as shrub, finishTheatreBed } from './theatreGarden.ts'
 import type { World } from './world.ts'
 
 // Local x is v from the centre of the bay. Positive z faces the garden (-u).
@@ -242,7 +241,7 @@ function garden(b: Batch) {
   b.box(0x8ba24e, 0, 0.089, 4.75, 8.49, 0.017, 2.4)
   for (let j = 0; j < 22; j++) {
     const x = (j - 10.5) * 0.36
-    b.oval(0x394d25, x, 0.344, 3.988, 0.392, 0.31, 0.426)
+    shrub(b, x, 0.309, 3.925, j, 1)
     shrub(b, x, 0.565 + 0.077 * Math.sin(j * 2), 3.99, j, 2)
     shrub(b, x, 0.324, 4.51 + 0.14 * Math.cos(j), j, 4)
     if (j % 3 !== 0) shrub(b, x, 0.296, 5.22, j, 3)
@@ -252,15 +251,16 @@ function garden(b: Batch) {
     const x = side * 3.42,
       z = 4.29
     b.rod(0x685341, [x, 0.1, z], [x + 0.08, 3.21, z - 0.1], 0.055)
-    for (const sign of [-1, 1]) b.rod(0xae8b61, [x + sign * 0.42, 0.11, z + 0.14], [x, 1.77, z], 0.032)
+    for (const sign of [-1, 1])
+      b.rod(0xae8b61, [x + sign * 0.42, 0.11, z + 0.14], [x, 1.77, z], 0.032)
     for (let k = 0; k < 10; k++) {
       const a = k * 2.4,
         dx = 0.39 * Math.cos(a),
         dz = 0.48 * Math.sin(a),
         h = 2.06 + 0.174 * k
       b.rod(0x65523f, [x + 0.05, h - 0.73, z - 0.04], [x + dx, h, z + dz], 0.019)
-      shrub(b, x + dx, h, z + dz, k, side + 3)
-      shrub(b, x + dx * 0.52, h - 0.16, z + dz * 0.53, k + 5, side + 2)
+      shrub(b, x + dx, h, z + dz, k, side + 3, 'sapling')
+      shrub(b, x + dx * 0.52, h - 0.16, z + dz * 0.53, k + 5, side + 2, 'sapling')
     }
   }
   // Welded wire lawn fence and handrail around the private terrace.
@@ -276,7 +276,8 @@ function garden(b: Batch) {
   }
   for (let i = -4; i <= 4; i++) b.pot(iron, i * 1.057, 0.53, 3.45, 0.023, 0.924, 1, metal)
   for (const side of [-1, 1])
-    for (let j = 0; j < 5; j++) b.pot(iron, 4.228 * side, 0.53, 2.21 - j * 1.29, 0.023, 0.924, 1, metal)
+    for (let j = 0; j < 5; j++)
+      b.pot(iron, 4.228 * side, 0.53, 2.21 - j * 1.29, 0.023, 0.924, 1, metal)
 }
 
 export function brasserie(w: World) {
@@ -318,7 +319,7 @@ export function brasserie(w: World) {
   table(b, 0, 2.052)
   parasol(b, 0, 0.89, 1)
   garden(b)
-  finish(w, b, 'BELG AUBE / terrace', hall(0, centre), yaw)
+  finishTheatreBed(w, b, 'BELG AUBE / terrace', hall(0, centre), yaw)
   // One continuous footprint behind the fence, including both rail returns.
   w.box(...hall(-1.42, centre), 9.16, width, angle)
 }

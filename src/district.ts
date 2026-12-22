@@ -1,3 +1,6 @@
+import { lobby, directories, bridgePiers } from './atriumLayout.ts'
+import { eastRise } from './theatreEastAccess.ts'
+import { westFloor } from './theatreWestFloor.ts'
 import { courtBounds, theatreCover, theatreEast, vestibule, porchEnd } from './theatreCourt.ts'
 import { deckBounds, parasolCover, terraceAt } from './cafeDeck.ts'
 import { extraRoof } from './shelterRoofs.ts'
@@ -14,17 +17,18 @@ import { elevation } from './pavement.ts'
 export const angle = Math.atan2(303, 122)
 const c = Math.cos(angle),
   s = Math.sin(angle)
-export const hall = (u: number, v: number): Point => [-41.88 - c * u - s * v, -11.97 + s * u - c * v]
+export const hall = (u: number, v: number): Point => [
+  -41.88 - c * u - s * v,
+  -11.97 + s * u - c * v,
+]
 export const foyer = (x: number, z: number): Point => [
   -(x + 41.88) * c + (z + 11.97) * s,
   -(x + 41.88) * s - (z + 11.97) * c,
 ]
 export const bar = terraceAt
 export const door = vestibule + 3 * 1.19
-export const well = hall(23.5, 15)
+export const well = hall(lobby.wellU, lobby.wellV)
 export const columns: Point[] = [
-  [13.2, 6.61],
-  [13.2, 25.4],
   [33.4, 12.6],
   [33.4, 25.4],
 ]
@@ -61,6 +65,8 @@ export function floorHeight(x: number, z: number) {
   if (x > 55 && x < 65 && z < -64) return arcadeHeight(x, z)
   if (x <= theatreEast) {
     const [u, v] = foyer(x, z)
+    if (v > 46) return westFloor(u, v)
+    if (u >= 42 && v < 0) return eastRise(u, v, elevation(x, z))
     const d = Math.min(u, v),
       along = Math.max(u, v)
     if (d >= 3.12 && along < 41.5) return 0.074
@@ -102,13 +108,26 @@ export function hallBounds(w: Bounds) {
   box(2.2, porchEnd, 2, 0.16)
   box(38.36, 22.2, 6.5, 38.6)
   box(22.2, 38.36, 38.6, 6.5)
-  box(27, 5.57, 15.9, 3.95)
-  box(5.65, 27, 3.92, 16)
-  w.disc(...well, 8.14)
+  // The steps and escalators lead beyond the playable ground floor.
+  const { left, right } = lobby
+  const buffer = 0.64
+  box(
+    (left.start + left.end - buffer) / 2,
+    (left.low + left.high) / 2,
+    left.end - left.start + buffer,
+    left.high - left.low,
+  )
+  box(
+    (right.low + right.high) / 2,
+    (right.start + right.end - buffer) / 2,
+    right.high - right.low,
+    right.end - right.start + buffer,
+  )
+  w.disc(...well, lobby.radius + 0.35)
   w.disc(...booth, 2.46)
-  box(20.5, 30.15, 14.1, 3.85)
-  box(17.42, 7.2, 2.56, 7.7)
-  for (const [u, v] of columns) w.disc(...hall(u, v), 0.51)
+  for (const { u, v, faceV } of directories) box(u, v, faceV ? 0.94 : 0.54, faceV ? 0.54 : 0.94)
+  for (const u of bridgePiers) w.disc(...hall(u, 31.54), 0.148)
+  for (const [u, v] of columns) w.disc(...hall(u, v), 0.265)
   for (const u of [11.4, 28.5]) box(u, 33, 3.8, 0.56)
   w.disc(...hall(11.71, 32.56), 0.243)
   for (const v of [9.5, 22.4, 29.5]) box(34.45, v, 0.82, 1.91)

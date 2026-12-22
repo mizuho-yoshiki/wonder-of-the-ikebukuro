@@ -1,3 +1,4 @@
+import { elevation } from './pavement.ts'
 import { northRow, northTop } from './shops/northRow.ts'
 import { annex, annexId } from './shops/annex.ts'
 import { esola } from './shops/esola.ts'
@@ -21,6 +22,7 @@ import { storefronts, tenancy } from './shops/street.ts'
 type Pt = [number, number]
 type Parcel = { id: string; p: Pt[]; h: number }
 type Region = [number, number, number, number]
+const greyTile: Region = [870, 1990, 88, 54]
 const stone: Region = [1990, 2020, 16, 16]
 const lamp: Region = [2020, 2020, 16, 16]
 const front = (i: number): Region => [(i % 4) * 512, (i >> 2) * 512, 512, 512]
@@ -380,6 +382,9 @@ function sheets(mobile: boolean) {
     rect(604, 1990 + j * 10, 222, 2, '#656567')
     rect(604, 1993 + j * 10, 222, 1, '#d1cec7')
   }
+  rect(...greyTile, '#bfc1c1')
+  for (let y = 1992; y < 2043; y += 3) rect(870, y, 88, 0.66, '#858b8d')
+  for (let x = 872; x < 957; x += 4) rect(x, 1990, 0.64, 54, '#909495')
   rect(...stone, '#ffffff')
   rect(...lamp, '#fff8d1', '#ffe8a9')
   const texture = (g: CanvasRenderingContext2D) => {
@@ -473,6 +478,83 @@ function edge(w: Walls, a: Pt, b: Pt) {
     return { p, q, r, s }
   }
   return { len, at, block }
+}
+
+// Theatre east lane, looking south (December 2019). The return is a
+// service entrance. Keep the curved park frontage on the other edges.
+function theatreLane(w: Walls, a: Pt, b: Pt, top: number) {
+  const { len, at, block } = edge(w, a, b)
+  const bay = len / 5
+  const facing = 0xe1d2c3
+  const teal = 0x445861
+  const start = 4.84
+  w.wall(a, b, -0.31, start, stone, facing, 0.72)
+  // Recessed doors, narrow pull handles and the darker delivery bay.
+  for (let j = 0; j < 5; j++) {
+    const x = j * bay
+    const bottom = elevation(...at(x + bay / 2))
+    const width = j === 4 ? 1.47 : 2.92
+    const lo = x + (bay - width) * 0.5
+    const half = width / 2
+    const seal = 0x58514b
+    block(lo, -0.28, width, 2.99 + bottom, 0, 0.012, seal)
+    if (j === 2) {
+      block(lo + 0.03, -0.27, width - 0.06, 2.92 + bottom, 0.012, 0.01, 0x232831)
+      block(lo + 0.08, 0.76, 1.08, 0.45, 0.022, 0.014, 0x254359)
+    }
+    for (let k = 0; k < 2; k++) {
+      if (j === 2 && k === 0) continue
+      const u = lo + half * k
+      block(u + 0.018, bottom + 0.016, half - 0.036, 2.65, 0.015, 0.032, 0xc3b5a4)
+      block(u + (k ? 0.12 : half - 0.16), bottom + 0.86, 0.038, 0.4, 0.047, 0.055, seal)
+    }
+    for (const [x0, x1] of [
+      [x, lo],
+      [lo + width, x + bay],
+    ]) {
+      block(x0, -0.29, x1 - x0, 2.99 + bottom, 0, 0.136, facing)
+      block(x0, -0.3, x1 - x0, 0.39 + bottom, 0.136, 0.01, 0x716a64)
+    }
+    block(x, bottom + 2.7, bay, 2.14 - bottom, 0, 0.136, facing)
+    block(x, 2.97, 0.014, 1.86, 0.136, 0.01, 0xaaa09b)
+    if (j < 4) {
+      block(x + 0.14, 1.06 + bottom, 0.43, 0.67, 0.137, 0.016, 0xdce1da)
+      for (let i = 0; i < 3; i++)
+        block(
+          x + 0.16,
+          1.14 + bottom + i * 0.239,
+          0.39,
+          0.072,
+          0.153,
+          0.008,
+          i === 1 ? 0x708691 : 0x487f6f,
+        )
+      block(x + 0.18, 2.52 + bottom, 0.32, 0.11, 0.136, 0.113, 0x63635e)
+      block(x + 0.193, 2.49 + bottom, 0.293, 0.06, 0.136, 0.124, 0xe7e6df, lamp)
+    }
+  }
+  for (const y of [3.41, 3.98, 4.62]) block(0, y, len, 0.023, 0.136, 0.019, 0xa79f96)
+  block(0, 3.44, len, 0.097, 0.136, 0.062, 0xe6d7c0)
+  block(0, 4.81, len, 0.093, 0.055, 0.114, 0xb9aea4)
+  // Reuse lit glass from the district atlas. Only the first two rows
+  // need deep sills and separate jambs from the street.
+  const rise = (top - start) / 9
+  for (let row = 0; row < 9; row++) {
+    const y = start + row * rise
+    for (let j = 0; j < 5; j++) {
+      const edgeX = j * bay
+      w.wall(at(edgeX), at(edgeX + bay), y, y + rise, greyTile, 0xffffff, 0.91)
+      const x = edgeX + 0.54
+      const sill = y + 0.27
+      const uv: Region = [1047 + (j % 4) * 128, 17 + (row % 4) * 128, 80, 67]
+      if (row < 2) {
+        block(x - 0.055, sill - 0.092, 1.37, 2.25, 0, 0.048, teal)
+        block(x - 0.083, sill - 0.11, 1.425, 0.091, 0, 0.139, 0x696f70)
+        block(x + 0.61, sill, 0.047, 2.09, 0.048, 0.042, teal)
+      }
+      w.wall(at(x, 0.055), at(x + 1.26, 0.055), sill, sill + 2.07, uv)
+    }
+  }
 }
 
 function shelter(world: World, m: Walls, p: Pt[], h: number, id: string) {
@@ -612,6 +694,11 @@ function building(
         const bays = Math.max(1, Math.round(len / 6.9))
         const w = len / bays
         const start = curve ? 4 : Math.floor(rng() * 8)
+        if (brick && a[0] === -32.12 && b[0] === -40.67) {
+          theatreLane(out, a, b, h)
+          stats.utility += bays
+          continue
+        }
         for (let j = 0; j < bays; j++) {
           const n = (start + j) % 8,
             u = w * j

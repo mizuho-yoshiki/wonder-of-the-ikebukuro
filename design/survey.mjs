@@ -32,6 +32,8 @@ import { curve, wayfinder } from '../src/parkCorner.ts'
 import { comparison, average } from './photo5.mjs'
 const city = JSON.parse(readFileSync(new URL('../public/city.json', import.meta.url)))
 export const sources = {
+  lobby: ['劇場内部の写真｜Morio 2015年7月', 'https://commons.wikimedia.org/wiki/File:Tokyo_Metropolitan_Theatre_interior_2015_July_1.jpg'],
+  lobbyPlan: ['劇場の沿革｜改修後の写真', 'https://www.geigeki.jp/about/development_history/'],
   theatreFront: ['東京芸術劇場｜正面全景', 'https://www.geigeki.jp/about/'],
   theatreDiagram: ['東京芸術劇場｜1階案内図', 'https://www.geigeki.jp/facilities/floor_map/'],
   theatreWest: [
@@ -1050,7 +1052,7 @@ add(
   'marquise',
   stage(12.4, 25.2, 47, 55),
   'plate theatreWest theatreDiagram',
-  '車寄せと三角トラスの屋根、壁側と車道側の植え込み。',
+  '2025年11月の提供資料2・3で、左右に2枚ずつの丸窓、庇と低段、点字、植え込みを確認。',
   '戸の細部、柵と点字の終端。西面の入館経路は未接続。',
   'b81b6dfb',
 )
@@ -1061,8 +1063,8 @@ add(
   'eastwing',
   stage(33, 48.9, -18.6, -13.9),
   'plate theatreEast town',
-  '上部の張り出しと外階段、踊り場、植え込み側の手すり。',
-  '下段の折り返し方、通用扉の用途と細部を確認。',
+  '2025年11月と2019年12月の提供資料1・4で丸柱、折り返し、駐輪場と黒い扉を照合。',
+  '東の丸窓扉の用途、段差の高さと駐輪台数は未確認。',
   '98b7ddab',
 )
 add(
@@ -1083,7 +1085,38 @@ add(
   stage(105.5, 133.75, -5, 49.6),
   'plate theatreDiagram theatreWest',
   '劇場通りから南へ回った先に駐車場の入口。位置のみ記録。',
-  '新しい写真で南側の段差と歩道を確認。現行版の歩行範囲外。',
+  '現行版の歩行範囲外。南側の段差と歩道はエリア拡張時に確認。',
+)
+add(
+  'atrium-left',
+  'アトリウムの左の上り口と吹き抜け',
+  'B',
+  'hallleft',
+  stage(15.48, 31.8, 4.33, 24.24),
+  'theatreDiagram lobby lobbyPlan',
+  '地下への下りと2階への上りは並行。上階の床を切り離した。',
+  '階高と吹き抜け半径、掲示位置。1階からのみ確認。',
+)
+add(
+  'atrium-right',
+  '固定階段と上階の踊り場',
+  'B',
+  'hallright',
+  stage(4.31, 14.08, 18.6, 35.25),
+  'theatreDiagram lobby lobbyPlan',
+  '右は階段とエスカレーターが隣り合う。5階への長い斜路は2階で向きを変える。',
+  '窓口の寸法と上階の奥行き。',
+)
+add(
+  'east-service',
+  '東の通りの向かいの搬入面',
+  'B',
+  'eastlane',
+  stage(43.04, 65.41, -28, -27.58),
+  'plate',
+  '提供資料4（2019年12月）に見えるベージュの扉と縦長の窓。',
+  '搬入口の幅と上階、現在の仕様は未確認。',
+  '451041c9',
 )
 export const records = rows
 export function mapData() {

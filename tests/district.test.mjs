@@ -61,7 +61,7 @@ test('カフェ北寄りの自動扉からカウンターと窓際を往復で�
 })
 test('全散策地点のURLは一意で、拡張した歩行範囲の内側にある', () => {
   const codes = spots.map((_, j) => spotKey(j))
-  assert.equal(new Set(codes).size, 153)
+  assert.equal(new Set(codes).size, 161)
   for (const [j, slug] of codes.entries()) {
     const { x, z } = spots[j]
     assert.equal(start('https://example.test/?spot=' + slug).i, j)
@@ -90,7 +90,7 @@ test('同じ人物の朝と夕方の行き先が異なり、時間変更でも�
 test('提灯、案内板、バスの行先やポスターの印刷範囲が重ならない', () => {
   const signs = [
     blank,
-    ...Array.from({ length: 20 }, (_, n) => plaque(n)),
+    ...Array.from({ length: 22 }, (_, n) => plaque(n)),
     ...Array.from({ length: 8 }, (_, n) => bill(n)),
     ...Array.from({ length: 6 }, (_, n) => lantern(n)),
   ]

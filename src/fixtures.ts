@@ -4,7 +4,8 @@ import type { Label } from './shops/signs'
 import type { World } from './world'
 import type { Point } from './bounds'
 
-export const plaque = (id: number): Label => [(id % 4) * 512, Math.floor(id / 4) * 96, 512, 96]
+export const plaque = (id: number): Label =>
+  id === 21 ? [512, 480, 444, 96] : [(id % 4) * 512, Math.floor(id / 4) * 96, 512, 96]
 export const bill = (id: number): Label => [id * 246, 628, 246, 378]
 export const lantern = (id: number): Label => [1050 + id * 124, 496, 124, 123]
 const boards = [
@@ -29,6 +30,7 @@ const boards = [
   ['営業中　OPEN', 'いらっしゃいませ'],
   ['ご案内　BUS STOP', 'の り ば　　１'],
   ['出口　降 車 口', 'EXIT'],
+  ['↑ 2F　プレイハウス', 'PLAYHOUSE   /   2F'],
 ]
 const paper = new WeakMap<World, T.CanvasTexture>()
 export function printed(world: World) {
@@ -92,10 +94,11 @@ export function printed(world: World) {
       '#ba291a',
       '#1d614e',
       '#9d382d',
+      '#303436',
     ][i]
     const ink = i === 10 ? '#202124' : i === 13 ? '#ffc454' : '#fff2dc'
     area(plaque(i), bg)
-    c.scale(1, 96 / 122)
+    c.scale(plaque(i)[2] / 512, 96 / 122)
     c.lineWidth = 2
     c.strokeStyle = ink
     c.strokeRect(8, 8, 496, 106)

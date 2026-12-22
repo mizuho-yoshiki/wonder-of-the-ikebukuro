@@ -1,12 +1,17 @@
+import { banners } from './atriumBanners.ts'
+import { flights } from './atriumFlights.ts'
+import { gallery } from './atriumGallery.ts'
+import { lobby } from './atriumLayout.ts'
 import * as T from 'three'
-import { Batch, metal, wood, light, tile } from './shops/mesh'
-import { finish, bill, plaque } from './fixtures'
-import { hall, angle, door, columns } from './district'
+import { Batch, metal, wood, light, tile } from './shops/mesh.ts'
+import { finish, bill, plaque } from './fixtures.ts'
+import { hall, angle, door, columns } from './district.ts'
 import type { World } from './world'
 
 // 1F interpretation based on the theatre's public floor diagram. The
 // gallery heights, lighting, temporary exhibits and joinery are estimates.
 export function atrium(w: World) {
+  const { wellU, wellV, radius } = lobby
   const b = new Batch(0, w.mobile)
   const brass = 0xc3a374,
     cream = 0xe5dbc5,
@@ -53,7 +58,7 @@ export function atrium(w: World) {
   base.lineTo(1.16, -7.96)
   base.closePath()
   const hole = new T.Path()
-  hole.absarc(23.5, -15, 7.79, 0, pi * 2, false)
+  hole.absarc(wellU, -wellV, radius, 0, pi * 2, false)
   base.holes.push(hole)
   const granite = new T.MeshBasicMaterial()
   const ambience = { value: 0 }
@@ -72,7 +77,7 @@ export function atrium(w: World) {
         '#include <color_fragment>',
         `
  vec2 p=floorXY;
- float r=distance(p,vec2(23.5,15.));
+ float r=distance(p,vec2(${wellU},${wellV.toFixed(2)}));
  vec2 a=abs(fract((p-3.2)*1.25)-.5), d=fwidth(p);
  float joint=1.-smoothstep(.493-max(d.x,d.y)*.8,.503,max(a.x,a.y));
  vec2 cell=floor((p-3.2)*1.25);
@@ -81,14 +86,15 @@ export function atrium(w: World) {
 bright*=.60+.4*joint;
  vec2 check=abs(fract((p-3.2)/4.)-.5);
  bright*=1.-.28*smoothstep(.485,.499,max(check.x,check.y));
- bright*=.43+.57*smoothstep(.41,1.46,min(distance(p,vec2(13.2,6.61)),distance(p,vec2(13.2,25.4))));
+ bright*=.72+.28*smoothstep(.2,2.35,min(distance(p,vec2(33.4,12.6)),distance(p,vec2(33.4,25.4))));
+ bright*=.69+.31*smoothstep(0.,1.4,max(17.6-max(p.x,p.y),min(p.x,p.y)-6.8));
  bright*=.71+.29*smoothstep(.7,2.8,distance(p,vec2(14.,15.)));
  bright*=.44+.56*smoothstep(7.74,9.37,r);
  bright*=.65+.35*smoothstep(2.35,3.65,distance(p,vec2(11.4,21.8)));
  bright*=.61+.39*smoothstep(.0,4.,35.-max(p.x,p.y));
- vec3 marble=vec3(.59,.49,.41)*bright;
- if(r<8.58||abs(r-10.)<.11||abs(r-10.52)<.053)marble*=vec3(.34,.35,.39);
- if(abs(r-8.65)<.043||abs(r-10.17)<.03)marble=vec3(.77,.52,.22);
+ vec3 marble=vec3(.69,.633,.54)*bright;
+ if(r<8.21||abs(r-8.56)<.017)marble*=vec3(.64,.63,.59);
+ if(max(p.x,p.y)<9.5 || min(p.x,p.y)<4.9) marble*=vec3(.72,.54,.49);
  marble*=mix(vec3(1.),vec3(.53,.44,.37),dusk);
  vec2 lamps=mod(p+1.75,3.5)-1.75;
  marble+=vec3(.124,.095,.064)*exp(-dot(lamps,lamps)*1.9);
@@ -101,84 +107,47 @@ bright*=.60+.4*joint;
   }
   const slab = new T.Mesh(new T.ShapeGeometry(base, 48), granite)
   slab.rotation.x = -pi / 2
-  slab.position.y = 0.074
+  slab.position.y = lobby.floor
   group.add(slab)
   // Drum lining, lights, curved balustrade and two flights in the well.
-  pot(iron, 23.5, -4.75, 15, 8, 0.3, 1, 0, 64)
+  pot(0xa85036, wellU, lobby.lower.bottom - 0.12, wellV, 8, 0.24, 1, tile, 64)
+  box(0xe9c369, 27.34, lobby.lower.bottom + 0.008, wellV, 3.7, 0.016, 0.21)
+  for (let i = 0; i < 6; i++) {
+    const z = wellV + 3.3 + (i % 2) * 1.41
+    pot(0x713124, 20.82 + Math.floor(i / 2) * 1.85, -4.22, z, 0.38, 0.48, 1, 0, 14)
+  }
   for (let i = 0; i < 80; i++) {
     const a = (i * pi) / 40,
       dx = Math.sin(a),
       dz = Math.cos(a)
     const part = (r: number, h: number, height: number, width: number, color: number, k = 0) => {
-      box(color, 23.5 + dx * r, h, 15 + dz * r, r * 0.0799, height, width, k, a)
+      box(color, wellU + dx * r, h, wellV + dz * r, r * 0.0799, height, width, k, a)
     }
-    part(7.87, -2.32, 4.7, 0.16, i % 5 === 0 ? stone : cream, tile)
+    part(7.87, -2.52, 4.12, 0.16, i % 8 === 0 ? 0x773d2b : 0x964838, wood)
+    part(7.87, -0.24, 0.54, 0.16, cream, tile)
     part(7.81, -0.34, 0.29, 0.11, rail, metal)
     part(7.82, -0.55, 0.08, 0.14, glow, light)
-    part(7.92, 0.107, 0.18, 0.32, iron)
     if (Math.abs(i - 60) > 2) {
+      part(7.92, 0.107, 0.18, 0.32, cream)
       part(8.025, 1.18, 0.083, 0.086, rail, metal)
+      part(8.025, 1.116, 0.04, 0.087, 0xd6d6d2)
       part(8.025, 0.351, 0.048, 0.048, brass, metal)
       if (i % 2 === 0) part(8.025, 0.723, 0.029, 0.054, steel, metal)
       rod(
         steel,
-        [23.5 + dx * 8.02, 0.12, 15 + dz * 8.02],
-        [23.5 + dx * 8.02, 1.162, 15 + dz * 8.02],
+        [wellU + dx * 8.02, 0.12, wellV + dz * 8.02],
+        [wellU + dx * 8.02, 1.162, wellV + dz * 8.02],
         0.026,
         metal,
       )
-      glass(23.5 + dx * 8.02, 0.69, 15 + dz * 8.02, 0.609, 0.92, a)
+      glass(wellU + dx * 8.02, 0.69, wellV + dz * 8.02, 0.609, 0.92, a)
     }
   }
 
-  function flight(a: number, z: number, h: number, len: number, rise: number) {
-    const n = Math.ceil(len / 0.347)
-    for (let i = 0; i < n; i++) {
-      const x = a + ((i + 0.5) * len) / n,
-        y = h + (rise * i) / n
-      box(0x4e5152, x, y - 0.108, z, len / n + 0.01, 0.219, 2.91, metal)
-      box(0xe3bd65, x - len / (2 * n), y + 0.007, z, 0.028, 0.019, 2.81)
-    }
-    const pitch = Math.atan2(rise, len),
-      length = Math.hypot(len, rise)
-    for (let i = -1; i < 2; i++) {
-      const zz = z + 1.41 * i
-      box(steel, a + len / 2, h + rise / 2 + 0.29, zz, length, 0.82, 0.131, metal, 0, 0, pitch)
-      box(0x879b9d, a + len / 2, h + rise / 2 + 0.74, zz, length, 0.53, 0.055, metal, 0, 0, pitch)
-      box(black, a + len / 2, h + rise / 2 + 1.01, zz, length + 0.12, 0.092, 0.127, 0, 0, 0, pitch)
-      box(glow, a + len / 2, h + rise / 2 - 0.06, zz + 0.071, length, 0.055, 0.027, light, 0, 0, pitch)
-    }
-    box(iron, a + len / 2, h + rise / 2 - 0.51, z, length, 0.66, 3.07, metal, 0, 0, pitch)
-    box(glow, a + len / 2, h + rise / 2 - 0.86, z, length, 0.029, 0.23, light, 0, 0, pitch)
-  }
-  flight(15.48, 15, 0.089, 10.31, -4.46)
-  flight(13.75, 30.17, 0.121, 13.85, 7.29)
-  flight(8.1, 31.95, 7.5, 26.72, 15.71)
-  box(iron, 17.34, 7.225, 32.53, 27.76, 0.39, 5.6, metal)
-  box(glow, 17.34, 7.01, 29.81, 27.76, 0.068, 0.086, light)
-  box(iron, 35.97, 23.1, 32.37, 3.97, 0.42, 5.3, metal)
-  for (const x of [7.63, 17.44, 25.3])
-    rod(steel, [x, 7.37 + (x - 8) * 0.58, 31.93], [x, 29.76, 31.93], 0.053, metal)
-  box(rail, 11.91, 8.39, 29.77, 11.18, 0.085, 0.083, metal)
-  for (let j = 0; j < 8; j++)
-    rod(brass, [6.43 + j * 1.48, 7.37, 29.77], [6.43 + j * 1.48, 8.41, 29.77], 0.029, metal)
-  glass(11.91, 7.91, 29.77, 11.18, 0.9)
+  flights(b)
+  gallery(b)
+  banners(group, b)
 
-  for (const [x, y, z, wide, tall] of [
-    [15.14, 2.6, 15, 3.37, 0.8],
-    [13.17, 2.76, 30, 3.8, 0.87],
-  ]) {
-    box(iron, x, y, z, 0.193, tall, wide, metal)
-    b.sign(plaque(z === 15 ? 17 : 3), x + 0.1, y, z, wide - 0.071, tall - 0.04, pi / 2)
-    b.sign(plaque(z === 15 ? 5 : 2), x - 0.1, y, z, wide - 0.071, tall - 0.04, -pi / 2)
-    for (const side of [-1, 1])
-      rod(
-        steel,
-        [x, y, z + side * wide * 0.46],
-        [x, Math.min(30, 6 + (x + z) * 0.59), z + side * wide * 0.46],
-        0.014,
-      )
-  }
   // Curved information desk. Original exhibition graphics printed on standing panels.
   const cx = 11.4,
     cz = 21.8
@@ -186,7 +155,7 @@ bright*=.60+.4*joint;
     const a = (i * pi) / 16
     if (i >= 19 && i <= 21) continue // staff passage on the diagonal
     for (const [r, h, height, width, color, k] of [
-      [2.12, 0.543, 0.94, 0.31, oak, wood],
+      [2.12, 0.543, 0.94, 0.31, 0xb5d6ce, tile],
       [2.12, 1.062, 0.095, 0.59, cream, 0],
       [2.16, 0.131, 0.076, 0.31, brass, metal],
       [2.296, 0.953, 0.04, 0.028, glow, light],
@@ -194,14 +163,16 @@ bright*=.60+.4*joint;
       box(color, cx + Math.sin(a) * r, h, cz + Math.cos(a) * r, r * 0.201, height, width, k, a)
     }
   }
-  pot(0xfef0d5, cx, 4.51, cz, 2.34, 0.62, 1, light, 48)
-  for (const y of [4.16, 4.85]) pot(brass, cx, y, cz, 2.39, 0.081, 1, metal, 48)
+  // Curved pale green counter and luminous fascia below the wood terrace.
+  pot(0xbddad3, cx, 3.45, cz, 2.37, 1.08, 1, 0, 48)
+  pot(0x9bbaba, cx, 4.85, cz, 2.35, 1.79, 1, tile, 48)
+  for (const y of [2.92, 3.97]) pot(glow, cx, y, cz, 2.38, 0.056, 1, light, 48)
   for (const a of [0, pi / 2, pi, -pi / 2]) {
     const dx = Math.sin(a),
       dz = Math.cos(a)
-    rod(iron, [cx + dx * 1.91, 4.72, cz + dz * 1.91], [cx + dx * 1.91, 22.86, cz + dz * 1.91], 0.02)
-    box(iron, cx + dx * 2.33, 4.52, cz + dz * 2.33, 2.4, 0.61, 0.18, metal, a)
-    b.sign(plaque(1), cx + dx * 2.431, 4.52, cz + dz * 2.431, 2.38, 0.584, a)
+    rod(steel, [cx + dx * 2, 1.08, cz + dz * 2], [cx + dx * 2, 5.97, cz + dz * 2], 0.064, metal)
+    box(0x344748, cx + dx * 2.3, 3.38, cz + dz * 2.3, 2.14, 0.54, 0.18, metal, a)
+    b.sign(plaque(a === pi / 2 ? 4 : 1), cx + dx * 2.4, 3.38, cz + dz * 2.4, 2.14, 0.5, a)
     const x = cx + dx * 2,
       z = cz + dz * 2
     box(black, x, 1.37, z, 0.48, 0.31, 0.07, 0, a)
@@ -220,13 +191,9 @@ bright*=.60+.4*joint;
       )
   }
   for (const [x, z] of columns) {
-    const h = Math.min(30.3, 5.74 + (x + z) * 0.59)
-    pot(cream, x, h / 2, z, 0.463, h, 1, 0, 24)
-    for (let i = 0; i < h; i += 1.73) pot(stone, x, i + 0.25, z, 0.467, 0.019, 1, 0, 24)
-    pot(iron, x, 0.28, z, 0.486, 0.415, 1, metal, 24)
-    pot(glow, x, h - 0.19, z, 0.506, 0.122, 1, light, 24)
+    pot(black, x, 3.02, z, 0.25, 6.04, 1, metal, 20)
   }
-  // Deep openings and the two long upper galleries.
+  // Recessed storefronts behind the two galleries.
   for (let side = 0; side < 2; side++) {
     const wall = (
       x: number,
@@ -262,33 +229,27 @@ bright*=.60+.4*joint;
       const x = 6.95 + i * 6.75
       wall(x, 1.74, 34.93, 6.19, 3.35, 0.23, 0x302622)
       wall(x, 1.09, 34.78, 6.04, 0.091, 0.56, cream)
-      if (!side || i === 0) label([7, 16, 4, 6, 7][i], x, 3.46, 34.68, 4.12, 0.879)
+      if (!side && (i === 1 || i === 3)) label(i === 1 ? 16 : 6, x, 3.46, 34.68, 4.12, 0.879)
       for (let j = 0; j < 6; j++) {
         wall(x - 2.83 + j * 1.12, 1.66, 34.705, 0.054, 3.18, 0.071, brass, metal)
         wall(x - 2.31 + j * 1.12, 2.91, 34.713, 0.77, 0.087, 0.059, glow, light)
       }
-      for (let j = 0; j < 3; j++) label((i + j) % 5, x - 1.92 + j * 1.94, 1.94, 34.79, 0.84, 1.32, true)
-    }
-    for (let y = 7.2; y <= 27.21; y += 4) {
-      wall(21, y + 1.86, 40.785, 37.7, 3.41, 0.48, 0x463732)
-      for (let i = 0; i < 10; i++) {
-        const x = 4.7 + i * 3.6
-        wall(x, y + 1.57, 38.05, 0.39, 3.78, 0.61, cream, tile)
-        wall(x + 1.76, y + 2.82, 38.36, 3.14, 0.13, 0.18, glow, light)
-        wall(x + 1.8, y + 0.58, 37.66, 3.22, 0.841, 0.139, rail, wood)
-        for (let j = 0; j < 3; j++) wall(x + 0.51 + j, y + 0.59, 37.56, 0.02, 0.726, 0.04, brass, metal)
+      if (i % 2 === 0) label((i + side) % 5, x - 1.92, 1.94, 34.79, 0.84, 1.32, true)
+      for (let j = 0; j < 3; j++) {
+        wall(x + 1.43, 1.36 + j * 0.379, 34.79, 2.69, 0.036, 0.128, steel, metal)
+        for (let k = 0; k < 8; k++)
+          wall(
+            x + 0.29 + 0.319 * k,
+            1.51 + j * 0.379,
+            34.795,
+            0.284,
+            0.242,
+            0.08,
+            [0x936151, 0xc4ab8e, 0x4b5e60, 0x685248][(k + i + j) % 4],
+          )
       }
     }
-    // Perimeter kiosks return towards the glazed front.
-    wall(27, 1.97, 5.59, 15.9, 3.94, 3.37, oak, wood)
-    wall(27, 1.66, 7.3, 15.7, 2.87, 0.12, iron)
-    for (let i = 0; i < 8; i++) {
-      const x = 20.57 + 1.81 * i
-      wall(x, 1.69, 7.418, 1.39, 2.08, 0.073, brass, metal)
-      if (side) b.sign(bill(i % 5), 7.47, 1.69, x, 1.31, 1.99, pi / 2)
-      else b.sign(bill((i + 2) % 5), x, 1.69, 7.47, 1.31, 1.99)
-    }
-    wall(27, 3.43, 7.296, 16, 0.11, 0.36, glow, light)
+    wall(21.2, 5.69, 35.67, 35.6, 0.6, 1.04, cream, tile)
     wall(door, 3.11, 1.33, 3.52, 0.688, 0.1, iron)
     if (side) b.sign(plaque(3), 1.39, 3.11, door, 3.47, 0.625, pi / 2)
     else b.sign(plaque(3), door, 3.11, 1.39, 3.47, 0.625)
@@ -302,28 +263,6 @@ bright*=.60+.4*joint;
     box(brass, 34.45, 1.44, v, 0.18, 2.57, 1.84, metal)
     b.sign(bill(v < 10 ? 0 : v < 24 ? 1 : 3), 34.348, 1.435, v, 1.74, 2.48, -pi / 2)
   }
-  // East stair and landing against the shop return.
-  for (let i = 0; i < 21; i++) {
-    const h = 0.165 * (i + 1)
-    box(cream, 17.42, 0.074 + h * 0.5, 10.84 - i * 0.307, 2.48, h, 0.319)
-    box(brass, 17.42, 0.087 + h, 11 - i * 0.307, 2.445, 0.02, 0.033, metal)
-  }
-  for (const side of [-1, 1]) {
-    const x = 17.42 + side * 1.22
-    rod(rail, [x, 1.18, 10.9], [x, 4.49, 4.68], 0.045, metal)
-    for (let j = 0; j <= 5; j++)
-      rod(
-        steel,
-        [x, 0.22 + j * 0.65, 10.9 - j * 1.24],
-        [x, 1.18 + j * 0.657, 10.9 - j * 1.24],
-        0.03,
-        metal,
-      )
-  }
-  box(cream, 17.42, 1.79, 3.98, 2.5, 3.5, 1.367)
-  box(cream, 20.75, 3.41, 4.61, 4.21, 0.27, 2.57)
-  flight(19.92, 5.33, 3.69, 7.37, 3.69)
-  box(iron, 31.37, 7.21, 5.52, 8.08, 0.36, 4.1)
   // Span the rear triangle along lines of constant x + z, parallel to the ridge.
   // The opposite diagonal crossed the sloping glass at the entrance.
   for (let j = 0; j < 13; j++) {

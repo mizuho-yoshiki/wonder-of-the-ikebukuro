@@ -670,7 +670,14 @@ async function check(mobile) {
     'eastwing',
     'wingreturn',
     'foyerout',
-
+    'atriumview',
+    'hallleft',
+    'hallright',
+    'wellside',
+    'westdoors',
+    'westwalk',
+    'eaststeps',
+    'eastlane',
   ]) {
     await step(2)
     assert.equal(new URL(page.url()).searchParams.get('spot'), label)

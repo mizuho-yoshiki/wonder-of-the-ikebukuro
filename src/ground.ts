@@ -20,6 +20,7 @@ import {
 import { crossings } from './traffic/network'
 import { crosswalks } from './crosswalks.ts'
 import { accessCovers, refugeTiles, tactile } from './tactile.ts'
+import { lobby } from './atriumLayout.ts'
 import { angle, hall, well } from './district'
 import { courtCentre, pitch, pier, pierInset, sideCovers } from './theatreCourt'
 import { elevation } from './pavement'
@@ -541,7 +542,7 @@ export function ground(w: World, city: any) {
          (b<${foot} ? a>${subway.left} && a<${subway.right}:a>${stair.left} && a<${stair.right})) discard;
       ${exits.map(([u, d]) => 'if(abs(u - (' + u.toFixed(2) + '))<3.78 && abs(d-' + d.toFixed(2) + ')<1.432) discard;').join('\n')}
    }
-   if(distance(pt,vec2(${well[0]},${well[1]}))<7.82) discard;
+   if(distance(pt,vec2(${well[0]},${well[1]}))<${(lobby.radius+0.03).toFixed(3)}) discard;
    vec4 mapped=texture2D(slab,pt*(7.5/2048.)+vec2(.4375,.625));
    vec3 paving=mapped.rgb;
    vec2 grid=mat2(.794,-.608,.608,.794)*pt*vec2(4.,3.8);
@@ -595,6 +596,25 @@ export function ground(w: World, city: any) {
    } else if(recess> -4. && along>0. && along<41.5) grid=theatre*vec2(2.4,2.4);
    // The small square setts share the anti-aliased joints and rain detail.
    if(mapped.a<.75) grid=mat2(.821,.571,-.571,.821)*pt*8.6;
+   // East service lane. Follow the PLATEAU kerb, with an inset brick
+   // footway and a painted line on the far side that jogs at the doors.
+   if(theatre.x>38. && theatre.x<71.3 && theatre.y< -19.0 && theatre.y> -27.15) {
+     float u=theatre.x, v=theatre.y;
+     float k=-21.35+.0133*(u-45.1);
+     if(v>=k && v<k+2.13){
+       grid=vec2(u*5.2,(v-k)*10.);
+       grid.x+=.5*mod(floor(grid.y),2.);
+       paving=vec3(.32,.233,.192);
+       if(v<k+.225||v>k+1.89) {
+         grid=vec2(u*1.64,(v-k)*4.55);
+         paving=vec3(.444,.425,.403);
+       } else if(abs(fract(u/7.)-.5)<.023 && v-k<1.75) paving=vec3(.53,.50,.44);
+     } else if (v<k) {
+       float stripe=abs(v-(-26.55+.91*smoothstep(42.,44.,u)+.013*(u-38.)));
+       float paint=1.-smoothstep(.045,.09+min(aa,.15),stripe);
+       paving=mix(paving,vec3(.88,.861,.79),paint);
+     }
+   }
    float detail=1.-smoothstep(.095,.66,aa*mix(4.,6.4,step(17.42,radial)*step(radial,31.)));
    vec2 edge=abs(fract(grid)-.5);
    float joint=(1.-smoothstep(.465,.5,max(edge.x,edge.y)));
