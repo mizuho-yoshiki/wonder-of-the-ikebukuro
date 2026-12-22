@@ -1,3 +1,4 @@
+import { finish, outerGlass } from '../src/westFinish.ts'
 import { walks, directionLink } from '../design/walks.mjs'
 import { booth } from '../src/square.ts'
 import {
@@ -152,6 +153,30 @@ async function check(mobile) {
     return failed
   })
   assert.deepEqual(malformed, [])
+  // Check the attribute on the compiled game meshes, including rotated
+  // panes. Inner windows must stay transparent when the lift car moves.
+  const materials = await page.evaluate(({ finish, outerGlass, booth }) => {
+    const scene = window.cityWorld.scene
+    const surfaces = (id) => scene.getObjectByName(id).geometry.attributes.surface.array
+    const { position: pos, surface } = scene.getObjectByName('square/glass').geometry.attributes
+    let roof = false, wall = false
+    for (let i = 0; i < surface.count; i++) {
+      if (surface.getX(i) !== outerGlass) continue
+      if (Math.abs(pos.getX(i) - booth.u) > 1.7 || Math.abs(pos.getZ(i) - booth.d) > 2.7)
+        return 'outside lift'
+      if (pos.getY(i) > 3.6 && Math.abs(pos.getZ(i) - booth.d) > 2.6) roof = true
+      if (pos.getY(i) < 1) wall = true
+    }
+    if (!wall || !roof) return 'missing outer pane'
+    for (const name of ['square/lift-pane', 'square/car-glass']) {
+      if (surfaces(name).includes(outerGlass)) return name
+    }
+    const facade = surfaces('station/front')
+    if (!facade.includes(finish.pane) || !facade.includes(finish.jr)) return 'JR and windows'
+    if (!surfaces('station/lettering').includes(finish.name)) return 'Tobu sign'
+    if (!surfaces('station/tower').includes(finish.curtain)) return 'Tobu tower'
+  }, { finish, outerGlass, booth })
+  assert.equal(materials, undefined)
   // Inspect live static geometry, including every prop registered in the
   // renderer. A sideways slide or a fallback landing is a failed route.
   const block = await page.evaluate((routes) => {

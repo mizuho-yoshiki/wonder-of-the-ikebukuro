@@ -1,3 +1,4 @@
+import { taxiApron, taxiKerb } from './taxiSurface.ts'
 import { gateYaw, west, garage, rank, median } from './west.ts'
 import { parkZ } from './pavingPlan.ts'
 
@@ -41,8 +42,8 @@ export function paintRotary(p: CanvasRenderingContext2D) {
     [-14, 25.6],
     [-12, 26.15],
     [-1, 26.13],
-    [1, 25.42],
-    [19.72, 25.09],
+    [taxiKerb[0], taxiKerb[1]],
+    [taxiKerb[2], taxiKerb[3]],
     [22, 25.44],
     [34.1, 31.57],
     [37.16, 31.97],
@@ -65,6 +66,8 @@ export function paintRotary(p: CanvasRenderingContext2D) {
   line('#dbceba', 0.23, ...lipLine.slice(0, 8))
   line('#dbceba', 0.23, ...lipLine.slice(9, 13))
   line('#dbceba', 0.23, ...lipLine.slice(13))
+
+  taxiApron(p)
 
   // Flared concrete island with a white painted nose pointing into the junction.
   fill('#a4a39b', ...median)

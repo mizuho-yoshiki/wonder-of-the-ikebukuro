@@ -1,3 +1,4 @@
+import { localEye, toEye } from './westFinish.ts'
 import { paintDirectory } from './plazaDirectory.ts'
 import * as T from 'three'
 import type { Label } from './shops/signs'
@@ -210,13 +211,13 @@ export function squareMaterial(w: World) {
   mat.onBeforeCompile = (p) => {
     Object.assign(p.uniforms, { night, season, wet })
     p.vertexShader =
-      'attribute float surface; varying vec4 place;\n' +
+      toEye + 'attribute float surface; varying vec4 place;\n' +
       p.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\n place=vec4(position,surface);',
+        '#include <begin_vertex>\n place=vec4(position,surface);' + localEye,
       )
     p.fragmentShader =
-      'varying vec4 place;uniform float night,season,wet;\n' +
+      toEye + 'varying vec4 place;uniform float night,season,wet;\n' +
       p.fragmentShader.replace(
         '#include <color_fragment>',
         `
@@ -227,6 +228,7 @@ export function squareMaterial(w: World) {
   float grain=fract(dot(fract(floor(v*162.)*vec3(.129,.523,.372)),vec3(3.128,12.39,54.365)));
   vec3 lights=mix(vec3(1.07,1.05,1.01),vec3(.31,.333,.439),night);
   float shade=.79+.20*smoothstep(-.06,.51,v.y)+.063*grain;
+  vec3 footprint=fwidth(v);
   float buried=1.-smoothstep(-1.,.12,v.y);
   if(abs(k-15.)<.1||buried>.0){
       lights=mix(lights,vec3(1.06,1.01,.91),k==15.?1.:buried);
@@ -279,8 +281,14 @@ export function squareMaterial(w: World) {
     shade*=1.-wet*.11;
   }
   if(abs(k-14.)<.1||abs(k-2.)<.1){
-    shade*=.97+.19*sin(v.y*8.+sin(st.x*5.))+.095*grain;
-    diffuseColor.rgb+=vec3(.075,.092,.108)*pow(abs(sin(1.57*st.x+v.y*.63)),14.);
+    // Soft vertical reflections in the doors and directional brushing at arm's length.
+    vec3 eye=normalize(toEye);
+    float facing=eye.x+.49*eye.z;
+    float band=.5+.5*sin(st.x*3.42-v.y*.87+5.4*facing);
+    float brush=sin(641.*v.y+sin(st.x*21.))*(1.-smoothstep(.001,.009,footprint.y));
+    shade*=.74+.34*band+.064*brush+.049*grain;
+    float rim=pow(band,9.);
+    diffuseColor.rgb+=vec3(.118,.14,.15)*rim*(.69+.31*wet);
   }
   if(k>11.9&&k<12.1&&v.z>14.){
     vec3 n=fract(floor(v*vec3(87.,113.,108.))*.417);

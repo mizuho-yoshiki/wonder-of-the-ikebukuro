@@ -110,8 +110,8 @@ export class Batch {
   ) {
     this.add(cube, c, [x, y, z], [width, height, d], k, [tilt, yaw, roll])
   }
-  sign(label: Label, x: number, y: number, z: number, width: number, h: number, yaw = 0, tilt = 0) {
-    this.add(sheet, 0xffffff, [x, y, z], [width, h, 1], print, [tilt, yaw, 0], label)
+  sign(label: Label, x: number, y: number, z: number, width: number, h: number, yaw = 0, tilt = 0, finish = print) {
+    this.add(sheet, 0xffffff, [x, y, z], [width, h, 1], finish, [tilt, yaw, 0], label)
   }
   pot(
     c: number,

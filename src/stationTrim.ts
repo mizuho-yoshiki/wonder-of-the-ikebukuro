@@ -3,16 +3,16 @@ import { panel } from './stationArt'
 import { facade, tobuCenter } from './west'
 
 // Entrance-level letters are seen from below. Give each stroke its own
-// dark return and an enamel face set forward of the wall joints.
+// silver return and an enamel face set forward of the wall joints.
 export function entranceMark(b: Batch) {
-  const navy = 0x294074,
-    scarlet = 0xb9454c
+  const navy = 0x4264a9,
+    scarlet = 0xc14d52
   const line = (x: number, y: number, dx: number, dy: number, tint = navy) => {
     const l = Math.hypot(dx, dy),
       angle = Math.atan2(dy, dx)
     const u = tobuCenter + 4.12 + x + dx / 2,
       h = 6.64 + y + dy / 2
-    b.box(0x242732, u, h, 1.604, l + 0.013, 0.099, 0.2, 0, 0, 0, angle)
+    b.box(0xc2c5c4, u, h, 1.604, l + 0.019, 0.128, 0.2, 0, 0, 0, angle)
     b.box(tint, u, h, 1.717, l + 0.008, 0.091, 0.038, 0, 0, 0, angle)
   }
   const arc = (cx: number, cy: number, r: number, start: number, end: number, tint = navy) => {

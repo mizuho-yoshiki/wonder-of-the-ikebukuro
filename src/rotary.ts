@@ -1,3 +1,4 @@
+import { taxiGrates, taxiKerb } from './taxiSurface.ts'
 import * as T from 'three'
 import { Batch, light, metal } from './shops/mesh'
 import { garage, median, bays, gateYaw, west } from './west'
@@ -490,13 +491,14 @@ export function rotary(w: World, mat: T.Material) {
   lantern(w, b, 40.3, 20)
   lantern(w, b, 35.94, 28.3)
   lantern(w, b, -14.6, 24.149)
+  taxiGrates(b)
   // Thin protective kerbs with dropped edges at all crossings.
   for (const [u, d, x, z] of [
     [-18, 25.66, -14, 25.61],
     [-14, 25.61, -12, 26.1],
     [-12, 26.1, -1, 26.1],
     [-1, 26.1, 1, 25.42],
-    [1, 25.42, 19.72, 25.09],
+    taxiKerb,
     [19.72, 25.09, 22, 25.44],
     [22, 25.44, 31.24, 30.12],
     [31.24, 30.12, 34.1, 31.57],

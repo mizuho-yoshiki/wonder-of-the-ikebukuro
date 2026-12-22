@@ -134,6 +134,7 @@ export const sources = {
   exit: ['公共地下駐車場｜ゲート正面', 'https://tobu-p.com/images/mainimg6.png'],
   b1: ['東武ホープセンター｜地下街の案内図', 'https://tobuhopecenter.jp/floorguide/'],
   bike: ['公共地下駐車場｜二輪の利用条件', 'https://tobu-p.com/price.html'],
+  stationDusk: ['豊島区｜西池袋042・駅前の夕景', 'https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090042'],
   town: [
     '豊島区｜西池袋の記録写真',
     'https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html',
@@ -203,9 +204,9 @@ add(
   'A',
   'jrfront',
   block(facade.jr + stationOffset, 1.53, 13.38, 2.16),
-  'plate front photo',
-  '駅名標を白い壁から離し、旅行窓口と地下入口の間隔を比較。',
-  '取付高さと壁からの張り出しを実測。',
+  'plate front photo rotary24 stationDusk',
+  '駅名標と白い壁の間隔。銀灰の帯と東武の濃い下地の違い、文字の背後の継ぎ目を比較。',
+  '取付高さ、張り出し、パネルの割付と縁の厚みは推定。',
 )
 facade.pillars.forEach((u, i) =>
   add(
@@ -276,9 +277,9 @@ add(
   'A',
   'lift',
   block(booth.u + stationOffset, booth.d - 0.34, 3.44, 4.7),
-  'plate front photo hope',
-  'ロータリー側の扉、曲面屋根とレンガの台座を確認。',
-  '写真を優先し元データの屋根中心から約2.7m移動。柱との距離と屋根の奥行きを確認。',
+  'plate front photo hope rotary24 south24',
+  'ロータリー側の金属扉、緑のアーチとガラスの押さえ、れんがの台座を比較。',
+  '元データの屋根中心から約2.7m移動。奥行き・柱との距離・夕方の透け方と雨天の映り込みは推定。',
   '455dcb31',
 )
 for (const [i, [x, z, l, w]] of beds.entries()) {
@@ -300,8 +301,8 @@ add(
   'taxiend',
   block(bays[0].u, bays[0].d, 9.36, 3.02),
   'photo plate gsi exit taxi24 rotary24',
-  '二つの階段の間。濃茶の柱、開放された待ち場、縦長の案内、屋根上の傾斜板と乗り場の点字。',
-  '北からの掲示、点字の終端と停車した車の扉の距離、現在の設備は未確認。',
+  '二つの階段の間。濃茶の柱、開いた待ち場、縦長の案内、屋根上の傾斜板、点字、縁石沿いの側溝と補修跡。',
+  '側溝の格子の間隔と補修範囲は推定。北からの掲示、点字の終端と停車した車の扉の距離、現況は未確認。',
   'eda76564',
 )
 add(
@@ -410,9 +411,9 @@ add(
   'A',
   'panorama',
   block(33.52, -3.2, 13.2, 6.2),
-  'front plate photo',
-  '中央棟・北棟・南棟の段差、正面、上部サイン。',
-  '高さ・外装材と右棟への折れ角を照合。広告は創作。',
+  'front plate photo rotary24 stationDusk',
+  '中央棟と両翼の段差、サイン、青黒いガラス、明るい窓枠と奥の暗さを昼と夕方で比較。',
+  '高さ・右棟への折れ角、ガラスの反射と点灯率は推定。広告は創作。',
   'fb241b42',
 )
 add(

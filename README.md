@@ -1,10 +1,10 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.24.3
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.3.0
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
-[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [タクシー乗り場](https://wonder-of-the-ikebukuro.vercel.app/?spot=taxiend&sky=day&season=autumn&people=off) ・ [画面とレビュー記録](design/reviews/v1.2.24.md)
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [駅前広場](https://wonder-of-the-ikebukuro.vercel.app/?spot=gatefront&sky=day&season=autumn&people=off) ・ [画面とレビュー記録](design/reviews/v1.3.0.md) ・ [新旧比較 PDF](docs/guides/v1.3.0.pdf)
 
-![車道沿いの優良タクシーのりばから池袋駅西口を見る](design/views/1.2.24.jpg)
+![花壇の脇からJRと東武の駅名標、緑のガラス屋根を望む](design/views/1.3.0.jpg)
 
 [南側階段の案内板を見る](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-south&sky=day&people=off&here=83.84895,-92.89007,-2.74433,0.102,47) ・ [北側階段の案内板を見る](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-north&sky=day&people=off&here=95.83103,-121.78445,0.39726,0.102,47) ・ [v1.2.24.3 の照合記録](design/reviews/v1.2.24.3.md)
 
@@ -30,6 +30,12 @@ v1.2.24.1 から、通常画質で起動できない場合は軽量設定とブ�
 | 開発環境、テスト、本番配信 | [開発と検証](#開発と検証) ・ [Vercel連携](docs/deployment.md) |
 
 GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.19.pdf) から各地点を直接開けます。
+
+## v1.3.0　駅の窓と広場の足元
+
+[夕方の記録写真とゲームを比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=station&sky=dusk&season=autumn&people=off&compare=1) ・ [昇降機のガラスと扉](https://wonder-of-the-ikebukuro.vercel.app/?spot=liftarch&sky=day&season=autumn&people=off) ・ [乗り場の側溝](https://wonder-of-the-ikebukuro.vercel.app/?spot=taxiend&sky=day&season=autumn&people=off&here=87.92849,-105.48236,-0.27816,-0.52,70.17762) ・ [雨の夜に横断口から見る](https://wonder-of-the-ikebukuro.vercel.app/?spot=crossreturn&sky=rain&season=autumn&people=off)
+
+写真5で東武の窓枠と暗い奥行き、JRと東武の駅名標の地色を見比べました。昇降機の周りを歩くと、見る角度でガラスの透け方と金属扉の光が変わります。広場の石とれんが、乗車帯、側溝の金属格子を描き分けました。映り込みや補修跡は写真を基にした近似です。
 
 ## v1.2.24　西口の通し点検
 

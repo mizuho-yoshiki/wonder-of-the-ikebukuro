@@ -1,3 +1,4 @@
+import { glassFinish, outerGlass, reflection } from './westFinish'
 import { plazaDirectory } from './plazaDirectory.ts'
 import * as T from 'three'
 import type { World } from './world'
@@ -239,8 +240,8 @@ function stairhouses(b: Batch, g: Batch) {
   }
 }
 
-const tint = 0x7fd6cc,
-  mullion = 0x306064
+const tint = 0x68a99a,
+  mullion = 0x2c4a49
 
 function entranceArch(b: Batch, g: Batch) {
   const { u, d } = booth
@@ -265,7 +266,7 @@ function entranceArch(b: Batch, g: Batch) {
     for (const y of [0.5, 1.07, 2.43]) box(steel, px, y, d + 1.982, 0.108, 0.063, 0.268, brushed)
     for (const distance of [-2.6, -1.48, -0.34, 0.79, 1.91]) {
       for (const y of [0.594, 2.322])
-        box(0xb9dcdb, u + side * 1.611, y, d + distance, 0.04, 0.097, 0.119, brushed)
+        box(0x9fa6a2, u + side * 1.611, y, d + distance, 0.04, 0.097, 0.119, brushed)
     }
     for (let i = 0; i < 7; i++)
       box(0x669c9b, u + side * 1.102, 2.78 + i * 0.054, d + 0.3, 0.035, 0.021, 2.648, brushed)
@@ -275,14 +276,14 @@ function entranceArch(b: Batch, g: Batch) {
     const a = j * 0.125
     const x = u + canopyRadius * Math.sin(a),
       y = spring + canopyRadius * Math.cos(a)
-    g.box(0x8fdad2, x, y, d - 0.34, 0.218, 0.035, 4.68, 0, 0, 0, -a)
+    g.box(0x7db3a8, x, y, d - 0.34, 0.218, 0.035, 4.68, outerGlass, 0, 0, -a)
     for (const z of [d - 2.646, d - 1.49, d + 0.02, d + 1.27, d + 1.975]) {
       box(mullion, x, y + 0.027, z, 0.224, 0.067, 0.057, brushed, 0, 0, -a)
       if (z > d + 1.94 || z < d - 2.64) box(steel, x, y + 0.068, z, 0.22, 0.018, 0.066, metal, 0, 0, -a)
     }
     const upper = spring + Math.sqrt(canopyRadius ** 2 - (bay * j) ** 2)
     for (const z of [d - 2.59, d + 1.949])
-      g.box(tint, u + j * bay, (upper + 2.58) / 2, z, bay + 0.001, upper - 2.58, 0.021)
+      g.box(tint, u + j * bay, (upper + 2.58) / 2, z, bay + 0.001, upper - 2.58, 0.021, outerGlass)
   }
   for (const z of [d - 2.602, d + 1.522]) {
     box(0x374646, u, 2.907, z, 2.575, 0.61, 0.111)
@@ -347,32 +348,35 @@ export function forecourt(w: World) {
     back = d - depth / 2
   for (const side of [-1, 1]) {
     const x = u + 1.57 * side
-    box(0x995f4a, x, 0.19, d - 0.35, 0.36, 0.387, 4.62, brick)
+    box(0x855644, x, 0.19, d - 0.35, 0.36, 0.387, 4.62, brick)
     box(0x604d42, x, 0.389, d - 0.35, 0.38, 0.046, 4.69, metal)
-    box(0x32645f, x, 2.591, d - 0.35, 0.115, 0.143, 4.641, brushed)
+    box(0x294b46, x, 2.591, d - 0.35, 0.115, 0.143, 4.641, brushed)
     box(steel, x, 2.487, d - 0.35, 0.119, 0.046, 4.646, metal)
     for (let k = 0; k <= 4; k++) {
       const z = d - 2.61 + k * 1.131
       box(mullion, x, 1.523, z, 0.067, 2.265, 0.069, brushed)
+      // Thin seals on both sides of the stainless cap. Stay within the clamps.
+      box(0x182d2d, x + side * 0.017, 1.501, z, 0.052, 2.173, 0.094)
+      box(0x8b9b96, x + side * 0.044, 1.501, z, 0.014, 2.161, 0.041, brushed)
       for (const y of [0.48, 2.454]) box(steel, x, y, z, 0.104, 0.09, 0.093, metal)
-      if (k < 4) g.box(tint, x, 1.532, z + 0.566, 0.017, 2.244, 1.116)
+      if (k < 4) g.box(tint, x, 1.532, z + 0.566, 0.017, 2.244, 1.116, outerGlass)
     }
     for (const z of [d - 2.59, d + 1.924]) {
       box(mullion, u, 2.58, z, 3.19, 0.061, 0.068, brushed)
       box(steel, u + 1.481 * side, 1.54, z, 0.065, 2.19, 0.047, metal)
     }
     // The brick curb returns on both sides of the sliding doors.
-    box(0x965b45, u + 1.269 * side, 0.182, d + 1.83, 0.663, 0.361, 0.226, brick)
+    box(0x82513e, u + 1.269 * side, 0.182, d + 1.83, 0.663, 0.361, 0.226, brick)
     box(0x715d51, u + 1.269 * side, 0.377, d + 1.83, 0.685, 0.035, 0.244)
-    g.box(tint, u + side * 1.278, 1.509, d + 1.849, 0.514, 2.218, 0.018)
-    box(0x527778, u + side * 1.485, 1.753, front - 0.048, 0.084, 2.837, 0.095, brushed)
+    g.box(tint, u + side * 1.278, 1.509, d + 1.849, 0.514, 2.218, 0.018, outerGlass)
+    box(0x3f5556, u + side * 1.485, 1.753, front - 0.048, 0.084, 2.837, 0.095, brushed)
     for (let j = 0; j <= 3; j++) {
       box(mullion, u + 1.53 * side, 1.48, d - 2.36 + 1.19 * j, 0.092, 2.185, 0.119, metal)
     }
   }
   entranceArch(b, g)
   box(0x864d39, u, 0.18, d - 2.581, 3.277, 0.37, 0.32, brick)
-  g.box(tint, u, 1.496, d - 2.591, 3.09, 2.173, 0.027)
+  g.box(tint, u, 1.496, d - 2.591, 3.09, 2.173, 0.027, outerGlass)
   for (let i = -2; i <= 2; i++) box(mullion, u + i * 0.62, 1.48, d - 2.59, 0.041, 2.226, 0.069)
   for (const dx of [-1.19, 1.19]) box(mullion, u + dx, 1.55, d - 2.05, 0.119, 2.92, 0.152, brushed)
   for (const y of [0.43, 2.52, 3.23]) box(mullion, u, y, d - 1.993, 2.78, 0.065, 0.09)
@@ -387,7 +391,7 @@ export function forecourt(w: World) {
     const x = u + s * 1.562
     for (const y of [0.49, 1.228, 2.239, 2.783]) box(mullion, x, y, d, 0.092, 0.059, depth, metal)
     for (let i = 0; i < 3; i++) {
-      g.box(0x629fa5, x, 1.597, d + (i - 1) * 0.96, 0.024, 2.252, 0.919)
+      g.box(0x547a7a, x, 1.597, d + (i - 1) * 0.96, 0.024, 2.252, 0.919)
     }
   }
   const glazing = new T.MeshPhongMaterial({
@@ -398,6 +402,16 @@ export function forecourt(w: World) {
     shininess: 101,
     specular: 0xb9e5e6,
   })
+  const glassNight = { value: 0 }, glassWet = { value: 0 }
+  glazing.customProgramCacheKey = () => 'west/laminated'
+  glazing.onBeforeCompile = (p) => {
+    Object.assign(p.uniforms, { glassNight, glassWet })
+    p.vertexShader = 'attribute float surface;varying vec4 glassSide;\n' +
+      p.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\nglassSide=vec4(position,surface);')
+    p.fragmentShader = reflection + 'varying vec4 glassSide;uniform float glassNight,glassWet;\n' +
+      p.fragmentShader.replace('#include <opaque_fragment>', glassFinish + '\n#include <opaque_fragment>')
+  }
   function glazed(batch: Batch, name: string, order: number) {
     const pane = install(batch, name, glazing)
     // The opaque batches use baked lighting, so only glass needs normals.
@@ -451,12 +465,12 @@ export function forecourt(w: World) {
       const at = (side * span) / 4,
         half = span / 4 - 0.003
       for (const dir of [-1, 1]) {
-        jamb(leaf, 0xcdc9c0, at + (dir * (half + 0.139)) / 2, 1.109, 0, half - 0.139, 2.218, 0.068, brushed)
+        jamb(leaf, 0xadb1b0, at + (dir * (half + 0.139)) / 2, 1.109, 0, half - 0.139, 2.218, 0.068, brushed)
         jamb(leaf, 0x37403e, at + dir * 0.137, 1.21, 0, 0.018, 1.447, 0.076)
         jamb(leaf, 0x37403e, at, 1.21 + dir * 0.719, 0, 0.273, 0.018, 0.076)
       }
-      jamb(leaf, 0xcdc9c0, at, 0.247, 0, 0.279, 0.494, 0.068, brushed)
-      jamb(leaf, 0xcdc9c0, at, 2.073, 0, 0.279, 0.29, 0.068, brushed)
+      jamb(leaf, 0xadb1b0, at, 0.247, 0, 0.279, 0.494, 0.068, brushed)
+      jamb(leaf, 0xadb1b0, at, 2.073, 0, 0.279, 0.29, 0.068, brushed)
       jamb(leaf, 0x3d4241, side * 0.011, 1.109, 0, 0.016, 2.216, 0.066)
       jamb(pane, tint, at, 1.21, 0, 0.266, 1.425, 0.016)
       const mesh = install(leaf, 'lift-door'),
@@ -515,6 +529,8 @@ export function forecourt(w: World) {
   shell.castShadow = true
   let visible: boolean | undefined
   w.tick(() => {
+    glassNight.value = w.illumination
+    glassWet.value = w.wetness
     const nearby = w.walker.x > 32 && w.walker.z < -4
     // Keep the skyline and gardens present in long views across the station road.
     glass.visible = shell.visible = w.walker.z < 12

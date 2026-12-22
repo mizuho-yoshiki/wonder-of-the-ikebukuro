@@ -134,9 +134,8 @@ export function stationArt() {
     start(panel(i))
     box(bg, 0, 0, 1024, 148)
     if (i === 0) {
-      box('#697078', 0, 0, 1024, 148)
-      for (let j = 1; j < 12; j++) box('#4a5158', (j * 1024) / 12, 0, 1.4, 148)
-      for (const y of [57, 127]) box('#454c52', 0, y, 1024, 1.4)
+      // A black mask lets the joint grid continue behind the letters.
+      box('#000', 0, 0, 1024, 148)
       // The raised lettering has three distinct cap heights.
       for (const [dx, dy, c] of [
         [4, 7, '#222328'],

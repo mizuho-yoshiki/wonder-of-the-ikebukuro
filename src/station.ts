@@ -1,3 +1,4 @@
+import { facadeFinish, finish, localEye, reflection, toEye } from './westFinish'
 import { facade, gateAxes, gateCenter, lanterns, beds } from './west'
 import { wings, glassTower, towerGraphic } from './tower'
 import { stationAnchor } from './west'
@@ -25,18 +26,22 @@ const coal = 0x25272d,
 function facadeMaterial(w: World, map = lettering()) {
   const m = new T.MeshBasicMaterial({ vertexColors: true, map })
   const dusk = { value: 0 }
-  w.tick(() => (dusk.value = w.illumination))
+  const wet = { value: 0 }
+  w.tick(() => {
+    dusk.value = w.illumination
+    wet.value = w.wetness
+  })
   m.customProgramCacheKey = () => 'station/west'
   m.onBeforeCompile = (p) => {
-    p.uniforms.dusk = dusk
+    Object.assign(p.uniforms, { dusk, wet })
     p.vertexShader =
-      'attribute float surface; varying vec4 st;\n' +
+      toEye + 'attribute float surface; varying vec4 st;\n' +
       p.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\nst=vec4(position,surface);',
+        '#include <begin_vertex>\nst=vec4(position,surface);' + localEye,
       )
     p.fragmentShader =
-      'uniform float dusk; varying vec4 st;\n' +
+      toEye + reflection + 'uniform float dusk, wet; varying vec4 st;\n' +
       p.fragmentShader.replace(
         '#include <color_fragment>',
         `
@@ -110,6 +115,7 @@ function facadeMaterial(w: World, map = lettering()) {
    shade*=.76+.52*gleam+.041*sin(138.*a.y)*(1.-smoothstep(.003,.031,fwidth(a.y)));
  }
  if(abs(k-14.)<.01)shade*=.634+.52*fract(sin(dot(floor(a*168.),vec3(17.,113.,13.)))*517.74);
+ ${facadeFinish}
  diffuseColor.rgb*=ambient*shade;
  `,
       )
@@ -155,19 +161,19 @@ export function station(w: World) {
       body.pot(gold, x, 3.825, z, 0.078, 0.016, 1, light, 10)
     }
   }
-  for (const h of [3.836, 4.047]) box(iron, 3.28, h, 2.367, 46.63, 0.117, 0.212, metal)
-  box(0x888e95, facade.jr, 4.892, 2.09, 13.38, 1.987, 1.005)
-  body.sign(signArea(0), facade.jr, 4.897, 2.606, 13.318, 1.884)
+  for (const h of [3.836, 4.047]) box(iron, 3.28, h, 2.367, 46.63, 0.117, 0.212, finish.trim)
+  box(0x747a85, facade.jr, 4.892, 2.09, 13.38, 1.987, 1.005)
+  body.sign(signArea(0), facade.jr, 4.897, 2.606, 13.318, 1.884, 0, 0, finish.jr)
   // Gridded stonework, the TOBU mark above the bilingual name, and the
   // dark ventilation strip set back from the projecting soffit.
-  box(0x82878d, tobuCenter, 5.56, 1.285, 15.51, 3.178, 0.455)
+  box(0x46484c, tobuCenter, 5.56, 1.285, 15.51, 3.178, 0.455, finish.cladding)
   box(0x26232a, tobuCenter, 4.036, 1.52, 15.52, 0.258, 0.08)
-  box(0xbcb6b1, tobuCenter, 3.929, 1.884, 15.6, 0.175, 1.336)
-  signs.sign(panel(0), tobuCenter, 5.422, 1.545, 13.23, 1.514)
+  box(0xbcb6b1, tobuCenter, 3.929, 1.884, 15.6, 0.175, 1.336, finish.trim)
+  signs.sign(panel(0), tobuCenter, 5.422, 1.545, 13.23, 1.514, 0, 0, finish.name)
   for (let k = -6; k <= 6; k++)
-    box(0x595654, tobuCenter + k * 1.103, 5.584, 1.525, 0.023, 2.846, 0.025)
+    box(0x282a2d, tobuCenter + k * 1.103, 5.584, 1.525, 0.023, 2.846, 0.025)
   for (let k = 0; k < 5; k++)
-    box(0x605e5b, tobuCenter, 4.161 + k * 0.717, 1.521, 15.43, 0.023, 0.028)
+    box(0x282a2d, tobuCenter, 4.161 + k * 0.717, 1.521, 15.43, 0.023, 0.028)
   entranceMark(body)
   // Narrow ceiling ribs and recessed fluorescent grilles over the takeout counter.
   box(0x94928a, 7.64, 3.787, -0.85, 8.52, 0.11, 6.12, 13)
@@ -185,7 +191,7 @@ export function station(w: World) {
   box(0x53595d, fascia, 5.33, 1.16, panelWidth, 3.54, 2.977)
   for (let i = 0; i < 12; i++) {
     const x = fascia + ((i - 5.5) * panelWidth) / 12
-    for (const y of [4.55, 6.17]) box(0xb1b4b8, x, y, 2.711, panelWidth / 12 - 0.024, 1.584, 0.098)
+    for (const y of [4.55, 6.17]) box(0xb1b4b8, x, y, 2.711, panelWidth / 12 - 0.024, 1.584, 0.098, finish.trim)
     if (i % 2) box(0x616368, x + panelWidth / 24, 5.19, 2.77, 0.061, 1.92, 0.03, metal)
   }
   for (const side of [-1, 1]) {
@@ -269,8 +275,8 @@ export function station(w: World) {
       }
       if (u > 11) {
         const x = u
-        box(0xb7b3ae, u, 1.89, z, wide, 3.81, 1.296, tile)
-        box(0x433c3a, u, 0.174, z, wide + 0.055, 0.349, 1.333, metal)
+        box(0xb7b3ae, u, 1.89, z, wide, 3.81, 1.296, finish.pier)
+        box(0x433c3a, u, 0.174, z, wide + 0.055, 0.349, 1.333, finish.trim)
         hit(u, z, wide + 0.066, 1.348)
         if (u === facade.pillars[0]) {
           signs.sign(poster(3), x, 1.806, z + 0.657, 1.02, 3.39)

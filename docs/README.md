@@ -6,6 +6,7 @@
 
 [制作手順](../design/workflow.md) に調査、役割、確認基準をまとめています。[資料台帳](../design/sources.md) は使用箇所と保留事項、[地理データ](../design/data.md) は対象範囲と座標、[店舗設計](../design/shops.md) は建物の作り方を確認する資料です。
 
+- [駅名標、ガラス屋根、側溝と雨の広場を新旧で比較（PDF・2ページ）](guides/v1.3.0.pdf)
 - [西口の通し点検と二つの階段、タクシー乗り場の新旧比較（PDF・2ページ）](guides/v1.2.24.pdf)
 - [駅の階段からタクシー乗り場まで。新旧画面と6地点（PDF・2ページ）](guides/v1.2.23.pdf)
 - [劇場の変更前後と外周の6地点（PDF・2ページ）](guides/v1.2.22.pdf)
@@ -25,6 +26,7 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
+| [v1.3.0](guides/v1.3.0.pdf) | 東武の窓、JRと東武の駅名標、昇降機、乗り場の足元 | [点検とレビュー](../design/reviews/v1.3.0.md) ・ [夕景写真と比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=station&sky=dusk&season=autumn&people=off&compare=1) |
 | [v1.2.24](guides/v1.2.24.pdf) | 駐車場と駅の階段、乗り場、点字と横断口 | [点検とレビュー](../design/reviews/v1.2.24.md) |
 | [v1.2.23](../design/reviews/v1.2.23.md) | 階段上と駅前広場、タクシー乗り場、エソラの奥 | [階段上](https://wonder-of-the-ikebukuro.vercel.app/?spot=gateout&sky=day&season=autumn&people=off) ・ [駅正面](https://wonder-of-the-ikebukuro.vercel.app/?spot=gatefront&sky=day&season=autumn&people=off) ・ [タクシー](https://wonder-of-the-ikebukuro.vercel.app/?spot=cabstand&sky=day&season=autumn&people=off) |
 | [v1.2.22.1](../design/reviews/v1.2.22.1.md) | 館内と植栽の変更前後、劇場通りと東の路地 | [吹き抜け](https://wonder-of-the-ikebukuro.vercel.app/?spot=hallleft&sky=day&people=off) ・ [西玄関](https://wonder-of-the-ikebukuro.vercel.app/?spot=westdoors&sky=day&people=off) ・ [駐輪場](https://wonder-of-the-ikebukuro.vercel.app/?spot=eastlane&sky=day&people=off) |

@@ -5,7 +5,7 @@ import { extraRoofGLSL } from './shelterRoofs.ts'
 import { arcadeAt, arcadeLength, arcadeYaw, roofHalf } from './arcadeSteps.ts'
 import { booth } from './square.ts'
 import { cos, sin, ox, oz } from './nishiike.ts'
-import { exits, stationOffset } from './west'
+import { bays, exits, gateYaw, stationOffset } from './west'
 import { trading } from './timetable.ts'
 import * as T from 'three'
 import type { World } from './world'
@@ -113,15 +113,16 @@ export function atmosphere(w: World, renderer: T.WebGLRenderer, camera: T.Perspe
  float r=length(world.xz);
  float a=atan(world.z,world.x);
  vec2 sf=world.xz-vec2(115.08,-107.31);
- float u=dot(sf,vec2(-.3869,.9221)),v=dot(sf,vec2(-.9221,-.3869));
+ vec2 westAxis=vec2(${Math.cos(gateYaw)},${-Math.sin(gateYaw)});
+ float u=dot(sf,westAxis),v=dot(sf,vec2(-westAxis.y,westAxis.x));
  vec2 arcadeDelta=world.xz-vec2(${ox},${oz});
  float gameX=dot(arcadeDelta,vec2(${cos},-${sin})),gameZ=dot(arcadeDelta,vec2(${sin},${cos}));
  vec2 arch=world.xz-vec2(${arcadeAt(0, 0).join(',')});
  vec2 along=vec2(${Math.cos(arcadeYaw)},${-Math.sin(arcadeYaw)});
  bool dry=(world.y<3.4&&dot(arch,along)>=0.&&dot(arch,along)<${arcadeLength}&&abs(dot(arch,vec2(-along.y,along.x)))<${roofHalf})||(world.y<3.37&&((gameZ<=0.&&gameZ> -8.8&&abs(gameX+1.25)<4.2)||(gameZ>0.&&gameZ<1.68&&abs(gameX-.87)<6.6)))||
- (world.y<3.35&&((abs(u-5.9)<4.68&&abs(v-23.977)<1.52)||
+ (world.y<3.35&&((abs(u-${bays[0].u})<4.68&&abs(v-${bays[0].d})<1.53)||
    ${exits.map(([u, d]) => '(abs(u-(' + (u + stationOffset).toFixed(3) + '))<4.21&&abs(v-' + d + ')<1.82)').join('||')}))||
-   (world.y<4.5&&abs(u-${booth.u + stationOffset})<1.66&&abs(v-${(exits[1][1] - 0.3).toFixed(3)})<2.38)||
+   (world.y<4.5&&abs(u-${booth.u + stationOffset})<1.66&&abs(v-${(booth.d - 0.34).toFixed(3)})<2.38)||
    (u> -5.68&&u<41.42&&v<2.2&&v> -41.&&world.y<4.1)||(min(local.x,local.y)>0.&&max(local.x,local.y)<41.5)||
    (r>18.74&&r<25.2&&a>-.251&&a<.515&&world.y<${cafeRoof})||
    (r>25.1&&r<25.84&&a>-.263&&a<.527&&world.y<2.64)||

@@ -1,3 +1,4 @@
+import { finish, wing } from './westFinish'
 import * as T from 'three'
 import type { World } from './world'
 import { stationOffset, stationAt, gateYaw } from './west'
@@ -7,10 +8,10 @@ import { Batch, light, metal, tile } from './shops/mesh'
 // wing ends at the glass tower; the lower south wing turns along the street.
 export function wings(b: Batch) {
   const box = b.box.bind(b)
-  const northScale = 1.152
+  const northScale = wing.rise
   function grid(start: number, count: number, floors: number, slope = 0) {
     const scale = floors > 6 ? northScale : 1
-    const span = 2.06,
+    const span = wing.pitch,
       width = span * count,
       angle = Math.atan(slope)
     const c = Math.cos(angle),
@@ -27,40 +28,40 @@ export function wings(b: Batch) {
     ) {
       box(col, start + x * c + z * s, 7 + (y - 7) * scale, z * c - x * s, w, h * scale, t, k, angle)
     }
-    const height = 3.925 * floors
+    const height = wing.storey * floors
     part(0xa5a9ae, width / 2, 7 + height / 2, -4.74, width, height, 9.67, tile)
     for (let level = 0; level < floors; level++) {
-      const y = 7.1 + 3.925 * level
+      const y = 7.1 + wing.storey * level
       part(0x34373d, width / 2, y + 1.54, 0.163, width, 3.39, 0.164)
-      part(0xbab9b5, width / 2, y - 0.36, 0.353, width, 0.78, 0.539)
-      part(0xeeeae1, width / 2, y + 0.022, 0.591, width, 0.204, 0.296)
-      part(0x888581, width / 2, y + 3.065, 0.427, width, 0.224, 0.442)
+      part(0xbab9b5, width / 2, y - 0.36, 0.353, width, 0.78, 0.539, finish.reveal)
+      part(0xeeeae1, width / 2, y + 0.022, 0.591, width, 0.204, 0.296, finish.reveal)
+      part(0x888581, width / 2, y + 3.065, 0.427, width, 0.224, 0.442, finish.reveal)
       for (let j = 0; j < count; j++) {
         const x = span * (j + 0.5)
-        const on = (j * 7 + level * 13 + floors) % 17 < 3
-        part(on ? 0x594f42 : 0x171c25, x, y + 1.52, 0.26, 1.86, 2.97, 0.072, on ? light : 0)
+        const on = (j * 7 + level * 13 + floors) % 17 < 2
+        part(on ? 0x322f2c : 0x171c25, x, y + 1.52, 0.26, 1.86, 2.97, 0.072, on ? finish.occupied : finish.pane)
         const blinds = (j * 13 + level * 3) % 11 === 1
-        if (blinds) part(0x67564c, x, y + 1.63, 0.311, 1.71, 2.6, 0.037)
+        if (blinds) part(0x484441, x, y + 1.63, 0.311, 1.71, 2.6, 0.037, finish.blind)
         else
           for (const dir of [-1, 1]) {
             part(
-              on ? 0x7f7368 : level < 2 ? 0x2b2b32 : 0x212936,
+              on ? 0x47423c : level < 2 ? 0x2b2b32 : 0x212936,
               x + dir * 0.45,
               y + 2.17,
               0.315,
               0.846,
               1.46,
               0.038,
-              on ? light : 0,
+              on ? finish.occupied : finish.pane,
             )
           }
         if (on) part(0xffefc9, x, y + 2.69, 0.37, 1.23, 0.052, 0.04, light)
         part(0x848789, x, y + 1.51, 0.37, 0.068, 2.89, 0.119, metal)
-        part(0xdeddd7, x - span * 0.5, y + 1.49, 0.463, 0.254, 3.149, 0.508, tile)
-        part(0xc9c9c5, x, y + 2.974, 0.476, 1.891, 0.156, 0.413)
+        part(0xdeddd7, x - span * 0.5, y + 1.49, 0.463, 0.254, 3.149, 0.508, finish.reveal)
+        part(0xc9c9c5, x, y + 2.974, 0.476, 1.891, 0.156, 0.413, finish.reveal)
         for (const dir of [-1, 1]) {
           const a = x + dir * 0.832
-          part(0xc4c4c1, a, y + 2.826, 0.496, 0.163, 0.19, 0.37)
+          part(0xc4c4c1, a, y + 2.826, 0.496, 0.163, 0.19, 0.37, finish.reveal)
         }
       }
     }
@@ -88,18 +89,18 @@ export function wings(b: Batch) {
     part(0x6b6e74, width / 2, 7.398 + height, 0.01, width, 0.174, 1.49, metal)
     part(0x41444a, width / 2, 5.51, 0.228, width, 2.963, 0.47)
   }
-  grid(-34.92, 23, 10)
+  grid(wing.north, 23, 10)
   // The return wall of the taller block is visible above the TOBU board.
   for (let j = 0; j < 10; j++) {
-    const y = 7 + (1.63 + 3.925 * j) * northScale
+    const y = 7 + (1.63 + wing.storey * j) * northScale
     box(0xd3d1cb, 12.572, y - 1.89, -4.65, 0.327, 0.628, 9.54)
     for (let k = 0; k < 4; k++) {
       box(0x222735, 12.584, y, -1.16 - k * 2.26, 0.086, 2.947, 1.918)
       box(0xb6b8b1, 12.693, y, -1.16 - k * 2.26, 0.133, 3.032, 0.08)
     }
   }
-  grid(25.94, 2, 6)
-  grid(30.06, 19, 6, 0.47)
+  grid(wing.south, 2, 6)
+  grid(wing.bend, 19, 6, wing.slope)
   // Ribbed service front on the north end and department store windows to
   // the south, on the building edge beyond the covered pedestrian area.
   for (let i = 0; i < 7; i++) {
@@ -305,7 +306,7 @@ export function glassTower(b: Batch, world: World) {
     const u = x + (j - 2.5) * 2.01
     for (let i = 0; i < 11; i++) {
       const y = 7.81 + i * 2.226
-      box(i < 5 ? 0x292c3a : i < 9 ? 0x354053 : 0x45597a, u, y, 1.129, 2.013, 2.21, 0.412)
+      box(i < 5 ? 0x292c3a : i < 9 ? 0x354053 : 0x45597a, u, y, 1.129, 2.013, 2.21, 0.412, finish.curtain)
       box(0x202733, u, y + 1.091, 1.375, 2.036, 0.064, 0.15)
     }
     box(0x232734, u + 0.999, 19.03, 1.42, 0.072, 24.37, 0.181)

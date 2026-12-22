@@ -25,7 +25,7 @@ export function pavement(w: World) {
   // The ground shader catches the lamp pools, but its raised guide tiles
   // are a separate batch. Carry a little of that warm bounce onto the relief.
   w.light((night, rain) => {
-    buff.emissive.setHex(night ? (rain ? 0x382c12 : 0x291e0b) : 0)
+    buff.emissive.setHex(night ? (rain ? 0x63512b : 0x31250f) : 0)
   })
   const guideMaterial = (x: number, z: number) => (plazaTile(x, z) ? buff : ochre)
   const concrete = new T.MeshStandardMaterial({ color: 0x9a9694 })

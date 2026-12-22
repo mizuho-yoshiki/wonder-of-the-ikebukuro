@@ -4,6 +4,7 @@ import { booth } from './square.ts'
 import { parkZ, plazaOutline, plazaBands } from './pavingPlan'
 import { paintParkCrossing, paintRotary } from './roadPaint'
 import {
+  bays,
   beds,
   facade,
   west,
@@ -17,6 +18,7 @@ import {
   foot,
   subway,
 } from './west'
+import { drainD, taxiKerb } from './taxiSurface.ts'
 import { crossings } from './traffic/network'
 import { crosswalks } from './crosswalks.ts'
 import { accessCovers, plazaTile, refugeTiles, tactile } from './tactile.ts'
@@ -484,6 +486,17 @@ function surface(
         p.fill()
       }
     p.restore()
+  } else {
+    // Encode the surveyed outline in the unused alpha of the detail map.
+    // The red taxi lane has similar RGB to brick, but is painted asphalt.
+    p.save()
+    p.globalCompositeOperation = 'destination-out'
+    p.globalAlpha = 0.5
+    p.fillStyle = '#000'
+    path(plazaOutline.map(([u, d]) => west(u, d)))
+    p.closePath()
+    p.fill()
+    p.restore()
   }
   const t = new T.CanvasTexture(c)
   t.flipY = false
@@ -640,47 +653,68 @@ export function ground(w: World, city: any) {
       if(radial>18. && radial<22.8 && pt.y>10. && pt.x>0.) shade*=.96;
    }
    vec2 st=pt-vec2(115.08,-107.31);
-   float ws=dot(st,vec2(-.9221,-.3869));
-   float us=dot(st,vec2(-.3869,.9221));
+   vec2 westAxis=vec2(${Math.cos(gateYaw)},${-Math.sin(gateYaw)});
+   float ws=dot(st,vec2(-westAxis.y,westAxis.x));
+   float us=dot(st,westAxis);
+   vec2 stationPixel=max(vec2(.0001),fwidth(vec2(us,ws)));
    if(us>${garage.back} && us<${garage.lip} && abs(ws-${garage.d})<${garage.half}) discard;
-   float taxiRoof=(1.-smoothstep(1.35,2.,abs(ws-23.98)))*
-    (1.-smoothstep(3.74,4.99,abs(us-5.9)));
+   float taxiRoof=1.-smoothstep(-.21,.24,max(abs(ws-${bays[0].d})-1.53,abs(us-${bays[0].u})-4.68));
    float shadeEdge=1.-smoothstep(.1,.92,max(abs(ws-32.65)-3.23,abs(us+1.8)-13.46));
    vec2 region=(vec2(us,ws)-vec2(-28.,12.))/vec2(80.,40.);
    float crop=1.-smoothstep(.452,.495,max(abs(region.x-.5),abs(region.y-.5)));
-   paving=mix(paving,texture2D(lanes,region).rgb,crop);
+   vec4 laneMap=texture2D(lanes,region);
+   paving=mix(paving,laneMap.rgb,crop);
+   bool onSquare=ws<12. ? mapped.a>.65 : laneMap.a<.75;
    if(ws>25.8&&ws<48.3&&us> -26.9&&us<50.5){
      shade=mix(shade,1.,crop);
      gravel*=.9+.15*med.r+.13*(fine.g-.5);
    }
-   shade*=(1.-.42*shadeEdge)*(1.-.33*taxiRoof);
+   // Damp aggregate along the gutter and a worn strip below the door.
+   float gutter=0.;
+   if(us>${taxiKerb[0].toFixed(3)} && us<${taxiKerb[2].toFixed(3)} && ws>25. && ws<29.){
+     float offset=ws-mix(${drainD(taxiKerb[0]).toFixed(3)},${drainD(taxiKerb[2]).toFixed(3)},(us-${taxiKerb[0].toFixed(3)})/${(taxiKerb[2] - taxiKerb[0]).toFixed(3)});
+     gutter=(1.-smoothstep(.17,.49,abs(offset)+.12*(med.r-.5)))*(1.-smoothstep(.19,.43,paving.r));
+     float asphalt=1.-smoothstep(.126,.21,paving.r);
+     gravel+=detail*asphalt*(fine.b-.5)*.39;
+     shade*=1.-.28*gutter-.085*asphalt*(1.-smoothstep(.05,.35,abs(offset-1.49)));
+   }
    float stationU=us-${stationOffset};
-   float roof=(1.-smoothstep(1.4,2.5,ws))*step(-13.5,ws)*step(-19.95,stationU)*step(stationU,26.58);
-   if(ws>1.02&&ws<31.41&&us> -19.9&&us<58.96&&paving.r>.20&&paving.r<.57){
+   float roof=(1.-smoothstep(2.02,2.54,ws))*step(-13.5,ws)*step(-19.95,stationU)*step(stationU,26.58);
+   float stoneRoughness=0.;
+   if(onSquare&&ws>1.02&&ws<31.58&&us> -19.9&&us<58.96&&paving.r>.20&&paving.r<.57){
      vec2 bond=vec2(us,ws)*vec2(4.92,9.12);
      bond.x+=.5*mod(floor(bond.y),2.);
-     vec2 fw=max(fwidth(bond),vec2(.001));
+     vec2 fw=stationPixel*vec2(4.92,9.12);
      vec2 joint=(1.-smoothstep(vec2(.009),.021+fw*.52,abs(fract(bond)-.5)))*(1.-smoothstep(vec2(.11),vec2(.92),fw));
      float brick=step(.076,paving.r-paving.g)*step(paving.r,.40);
-     shade=mix(shade, .94+.14*large.r, .84);
+     // Muted, coarse wash on the square. Preserve the relief of the buff
+     // guidance strip even in the bright reflections near the gate.
+     shade=mix(shade, .76+.17*large.r, .94);
+     float sett=fract(dot(floor(bond),vec2(.383,.769)));
+     shade*=1.+brick*(sett-.5)*.17*detail;
      shade*=1.-brick*(.29*max(joint.x,joint.y)+.048*sin(dot(floor(bond),vec2(2.63,4.82)))*detail);
      // Square stone joints meet the grid of half-brick courses.
      vec2 slab=(vec2(us,ws)-vec2(.31,2.12))/vec2(1.05167,1.032);
-     vec2 px=max(fwidth(slab),vec2(.001));
+     vec2 px=stationPixel/vec2(1.05167,1.032);
      vec2 seam=(1.-smoothstep(vec2(.001),.005+.54*px,abs(fract(slab+.5)-.5)))*(1.-smoothstep(vec2(.025),vec2(.21),px));
      float aggregate=sin(dot(floor(slab),vec2(4.412,1.727)));
      shade*=(1.-(1.-brick)*(.24*max(seam.x,seam.y)+.029*aggregate));
-     gravel+=detail*(fine.g-.5)*.32;
+     float grit=fract(fine.r*12.+med.g*5.);
+     gravel+=detail*((fine.g-.5)*.27+(grit-.5)*.22*(1.-smoothstep(.003,.016,aa)));
+     float recess=mix(max(seam.x,seam.y),max(joint.x,joint.y),brick);
+     stoneRoughness=.36+.26*brick+.29*recess;
+     stoneRoughness+=.17*(med.b-.5);
      if(ws<1.27&&ws>1.12&&stationU> -6.&&stationU<26.48){
-       float slot=step(.32,fract(us*23.))*(1.-smoothstep(.009,.038,fwidth(us)));
+       float slot=step(.32,fract(us*23.))*(1.-smoothstep(.009,.038,stationPixel.x));
        shade*=.61-.26*slot;
      }
    }
+   shade*=(1.-.42*shadeEdge)*(1.-.33*taxiRoof);
    float bedDist=100.;
    ${beds.map(([x, d, l, w]) => 'bedDist=min(bedDist,max(abs(stationU-(' + x.toFixed(3) + '))-' + (l / 2).toFixed(3) + ',abs(ws-' + d.toFixed(3) + ')-' + (w / 2).toFixed(3) + '));').join('\n')}
    float forecourt=1.-smoothstep(.0,.68,bedDist);
-   float canopy=(1.-smoothstep(1.58,2.2,abs(stationU-${booth.u})))*(1.-smoothstep(1.75,2.5,abs(ws-${exits[1][1]})));
-   ${exits.map(([u, d]) => 'canopy=max(canopy,(1.-smoothstep(4.,4.85,abs(stationU-(' + u.toFixed(3) + '))))*(1.-smoothstep(1.75,2.5,abs(ws-' + d + '))));').join('\n')}
+   float canopy=(1.-smoothstep(1.4,1.87,abs(stationU-${booth.u})))*(1.-smoothstep(2.09,2.58,abs(ws-${(booth.d - .34).toFixed(3)})));
+   ${exits.map(([u, d]) => 'canopy=max(canopy,(1.-smoothstep(3.97,4.49,abs(stationU-(' + u.toFixed(3) + '))))*(1.-smoothstep(1.56,2.08,abs(ws-' + d + '))));').join('\n')}
    shade*=1.-forecourt*.49-canopy*.36;
    float apron=(1.-smoothstep(.0,4.9,ws))*step(-20.4,us)*step(us,45.);
    shade*=1.-.38*apron;
@@ -698,7 +732,11 @@ export function ground(w: World, city: any) {
    if(pt.x< -35.){
      ${sideCovers.map(([l, r, b, t]) => 'porch=max(porch,1.-smoothstep(-.13,.13,max(abs(theatre.x-' + ((l + r) / 2).toFixed(3) + ')-' + ((r - l) / 2).toFixed(3) + ',abs(theatre.y-(' + ((b + t) / 2).toFixed(3) + '))-' + ((t - b) / 2).toFixed(3) + ')));').join('\n')}
    }
-   float wet=rain*(1.-porch)*(1.-roof)*(1.-canopy)*(1.-taxiRoof);
+   float exposure=(1.-porch)*(1.-roof)*(1.-canopy)*(1.-taxiRoof);
+   float wet=rain*exposure;
+   // Moisture lingers beside the drains. Paving joints break up reflections
+   // but a gloss remains on the stone faces. No extra reflection pass.
+   wet+=.53*rain*(1.-rain)*gutter*exposure;
    diffuseColor.rgb=paving*shade*gravel*(1.-.58*wet);
   `,
         )
@@ -783,7 +821,7 @@ export function ground(w: World, city: any) {
      vec2 ripple=q*(1.-smoothstep(.01,.043,abs(dp)))*sin(dp*90.)*(1.-tm)*step(.5,stone.b)*detail;
      vec2 warp=(med.xy-.5)*vec2(.014,.073)*(1.-.85*puddle)+(fine.rg-.5)*vec2(.012,.033)+ripple*.062;
      vec3 reflected=texture2D(refMap,clamp(uv+warp,.001,.999)).rgb;
-     outgoingLight+=reflected*wet*(.21+(.43-.153*(1.-smoothstep(6.,18.,distanceToHub)))*puddle)*gravel*shade*smoothstep(.0,.035,min(bound.x,bound.y))*(1.-smoothstep(.04,.27,abs(plaza.y-.19*smoothstep(42.,80.,-pt.y))));
+     outgoingLight+=reflected*wet*(1.-.82*stoneRoughness)*(.21+(.43-.153*(1.-smoothstep(6.,18.,distanceToHub)))*puddle)*gravel*shade*smoothstep(.0,.035,min(bound.x,bound.y))*(1.-smoothstep(.04,.27,abs(plaza.y-.19*smoothstep(42.,80.,-pt.y))));
    }
    #include <opaque_fragment>
   `,

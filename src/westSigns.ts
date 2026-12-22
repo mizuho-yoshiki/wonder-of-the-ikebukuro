@@ -79,11 +79,9 @@ export function lettering() {
     p.fillStyle = bg
     p.fillRect(0, 0, w, h)
     if (!i) {
-      for (let j = 1; j < 10; j++) {
-        p.fillStyle = '#828890'
-        p.fillRect((j * w) / 10, 0, 2, h)
-      }
-      p.fillRect(0, 110, w, 2)
+      // The stainless backing and its joints are shaded in station space.
+      p.fillStyle = '#000'
+      p.fillRect(0, 0, w, h)
       p.shadowColor = '#26282b'
       p.shadowOffsetY = 5
       p.shadowBlur = 4
