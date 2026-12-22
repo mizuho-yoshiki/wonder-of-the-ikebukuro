@@ -1,10 +1,12 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.24.1
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.2.24.2
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
 [ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [タクシー乗り場](https://wonder-of-the-ikebukuro.vercel.app/?spot=taxiend&sky=day&season=autumn&people=off) ・ [画面とレビュー記録](design/reviews/v1.2.24.md)
 
 ![車道沿いの優良タクシーのりばから池袋駅西口を見る](design/views/1.2.24.jpg)
+
+[北側階段の案内板を見る](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-north&sky=day&people=off&here=95.83103,-121.78445,0.39726,0.102,47) ・ [v1.2.24.2 の照合記録](design/reviews/v1.2.24.2.md)
 
 ## 3D 描画を開始できないとき
 

@@ -4,6 +4,11 @@ import type { Label } from './shops/signs'
 import type { World } from './world'
 
 export const placard = (i: number): Label => [(i % 2) * 1024, Math.floor(i / 2) * 124, 1024, 124]
+// The two panels share the old north fascia's atlas slot, with a gutter for mipmaps.
+export function northSign(row: 'rail' | 'hope'): Label {
+  const [x, y] = placard(7)
+  return [x + (row === 'rail' ? 4 : 516), y + 2, 504, 120]
+}
 export const plaque = (i: number): Label => [(i % 3) * 294, 500 + Math.floor(i / 3) * 203, 290, 201]
 export const panelSign = (i: number): Label => [1030 + i * 250, 508, 240, 440]
 export function squareArt() {
@@ -89,10 +94,38 @@ export function squareArt() {
       c.arc(x + 60, y + 48, 12, 0, Math.PI * 2)
       c.fill()
     } else if (i === 7) {
+      // August 2020 reference at a different entrance. The six captions are
+      // illustrative. No exit number or direction is confirmed at this stair.
+      rect(x, y, 512, 124, '#f5f3ec')
+      rect(x + 12, y + 61, 488, 2, '#d0cec6')
+      const lines = [
+        ['JR線', 'JR Lines', 'JR', '#328453'],
+        ['東武東上線', 'Tobu Tojo Line', 'TJ', '#23568e'],
+        ['西武池袋線', 'Seibu Ikebukuro Line', 'SI', '#176ca2'],
+        ['丸ノ内線', 'Marunouchi Line', 'M', '#c53236'],
+        ['有楽町線', 'Yurakucho Line', 'Y', '#b39851'],
+        ['副都心線', 'Fukutoshin Line', 'F', '#885135'],
+      ]
+      for (const [j, [name, english, symbol, color]] of lines.entries()) {
+        const u = x + 35 + (j % 3) * 162
+        const v = y + (j < 3 ? 34 : 90)
+        if (j < 3) {
+          rect(u - 17, v - 17, 34, 34, color)
+          label(symbol, u, v + 7, 21, 31)
+        } else {
+          c.beginPath()
+          c.arc(u, v, 15, 0, Math.PI * 2)
+          c.lineWidth = 6
+          c.strokeStyle = color
+          c.stroke()
+          label(symbol, u, v + 6, 19, 20, '#292829')
+        }
+        label(name, u + 82, v + 1, 21, 119, '#24262a', 700)
+        label(english, u + 82, v + 17, 13, 119, '#41464a', 500)
+      }
       c.save()
-      c.translate(x, y)
-      c.scale(2, 1)
-      label(jp, 256, 38, 30, 151, '#fff3d5', 500)
+      c.translate(x + 512, y)
+      label(jp, 256, 39, 30, 151, '#fff3d5', 500)
       c.font = '54px serif'
       c.fillStyle = '#fff3d5'
       c.textAlign = 'center'

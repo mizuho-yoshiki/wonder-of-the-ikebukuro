@@ -103,7 +103,7 @@ test('広場を正面から見た時の店舗・地下入口・エレベータ�
 })
 
 test('階段の吊り下げ案内と奥の看板はそれぞれのテクスチャ範囲内に描く', async (t) => {
-  const { squareArt, placard } = await import('../src/squareArt.ts')
+  const { squareArt, placard, northSign } = await import('../src/squareArt.ts')
   const labels = []
   const stack = []
   let x = 0,
@@ -140,11 +140,14 @@ test('階段の吊り下げ案内と奥の看板はそれぞれのテクスチ�
   globalThis.document = { createElement: () => ({ getContext: () => context }) }
   squareArt().dispose()
   function words(index) {
-    const [x, y, w, h] = placard(index)
+    const [x, y, w, h] = typeof index === 'number' ? placard(index) : northSign(index)
     return labels.filter(([, a, b]) => a > x && a < x + w && b > y && b < y + h).map(([word]) => word)
   }
   assert.deepEqual(words(1), ['P', '池 袋 西 口', '地下駐車場'])
   assert.deepEqual(words(4), ['池袋駅', 'Ikebukuro Sta.'])
   assert.deepEqual(words(5), [])
-  assert.deepEqual(words(7), ['TOBU', 'HOPE CENTER'])
+  assert.deepEqual(words('rail').filter((text) => text.endsWith('線')), [
+    'JR線', '東武東上線', '西武池袋線', '丸ノ内線', '有楽町線', '副都心線',
+  ])
+  assert.deepEqual(words('hope'), ['TOBU', 'HOPE CENTER'])
 })

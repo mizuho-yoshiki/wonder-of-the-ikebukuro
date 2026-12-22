@@ -21,6 +21,7 @@ import {
   enamel,
   inside,
   paving,
+  northSign,
   panelSign,
   placard,
   plaque,
@@ -147,9 +148,18 @@ function stairhouses(b: Batch, g: Batch) {
     if (!roadside) g.box(0x95b2ae, end, 1.56, z, 0.037, 1.5, 2.922)
     if (!roadside) box(cap, end, 2.31, z, 0.093, 0.074, 3.092, metal)
     if (!roadside) for (const dz of [-0.73, 0.73]) box(cap, end, 1.55, z + dz, 0.068, 1.51, 0.062, metal)
-    box(0x464341, end, -0.458, z, 0.205, 0.823, 3.196)
-    // Only the parking stair has a legible orange Hope Center board.
-    b.sign(placard(north ? 7 : roadside ? 5 : 0), end - s * 0.114, -0.46, z, 2.822, 0.664, -turn * s)
+    box(north ? 0xb0ada4 : 0x464341, end, -0.458, z, 0.205, 0.823, 3.196, north ? enamel : 0)
+    if (north) {
+      // Keep the bottom edge above the landing. The white panel sits on
+      // the parapet, directly over the orange panel on the lintel.
+      const face = end - s * 0.126
+      const width = 2.32
+      box(0x45413d, end - s * 0.09, -0.109, z, 0.062, 1.45, width + 0.072, metal)
+      b.sign(northSign('rail'), face, 0.242, z, width, 0.674, -turn * s)
+      b.sign(northSign('hope'), face, -0.46, z, width, 0.674, -turn * s)
+    } else {
+      b.sign(placard(roadside ? 5 : 0), end - s * 0.114, -0.46, z, 2.822, 0.664, -turn * s)
+    }
     // Rolled top rail, panel clips, drainage seams and a narrow fascia.
     for (const side of [-1, 1]) {
       box(0x878274, x, 3.123, z + side * 1.82, 8.482, 0.039, 0.029, brushed)
