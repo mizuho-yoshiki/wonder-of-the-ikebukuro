@@ -1,6 +1,6 @@
 # 街区を広げる前の負荷測定　v1.5.0
 
-店舗単体の新しい比較は [v1.5.2　OWNDAYSの横断口と窓際](reviews/v1.5.2.md#描画と検査) に収録。下記は人物を含む街区全体の測定。
+店舗単体の比較は [v1.5.2.1　眼鏡の描画と負荷](reviews/v1.5.2.1.md#描画と検査) と [v1.5.2　OWNDAYSの横断口と窓際](reviews/v1.5.2.md#描画と検査) に収録。下記は人物を含む街区全体の測定。
 
 [公園で計測を開始](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkfold&sky=day&season=spring&stats=1) ・ [雨の駅前で開始](https://wonder-of-the-ikebukuro.vercel.app/?spot=crossreturn&sky=rain&at=21:15&season=spring&stats=1) ・ [実景との照合](reviews/v1.5.0.md) ・ [散策ガイド](../docs/guides/v1.5.0.pdf)
 

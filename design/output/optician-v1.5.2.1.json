@@ -1,0 +1,267 @@
+{
+  "version": "1.5.2.1",
+  "shop": "blender",
+  "browser": "156.0.8078.79",
+  "samples": [
+    {
+      "phone": false,
+      "view": "corner",
+      "pose": [
+        42.45,
+        -75.5,
+        2.73357,
+        0.21613,
+        42.49102
+      ],
+      "pixels": [
+        1200,
+        800
+      ],
+      "compact": false,
+      "minute": 1054,
+      "bootMs": 17100,
+      "probeReadyMs": 17641,
+      "warm": [
+        3931.2,
+        3372.7
+      ],
+      "frames": [
+        {
+          "ms": 3456.7,
+          "calls": 175,
+          "triangles": 602955
+        },
+        {
+          "ms": 3507.9,
+          "calls": 175,
+          "triangles": 602955
+        },
+        {
+          "ms": 3618.7,
+          "calls": 175,
+          "triangles": 602955
+        },
+        {
+          "ms": 3656.2,
+          "calls": 175,
+          "triangles": 602955
+        },
+        {
+          "ms": 3330.7,
+          "calls": 175,
+          "triangles": 602955
+        },
+        {
+          "ms": 3667.6,
+          "calls": 175,
+          "triangles": 602955
+        }
+      ],
+      "bytes": 112091607,
+      "geometries": 934,
+      "textures": 35,
+      "shopBytes": 1892072,
+      "inputBytes": 2893508,
+      "shopAssets": [
+        490148,
+        127872,
+        77289
+      ]
+    },
+    {
+      "phone": false,
+      "view": "close",
+      "pose": [
+        50.52,
+        -63.44,
+        2.77639,
+        -0.20759,
+        55.02615
+      ],
+      "pixels": [
+        1200,
+        800
+      ],
+      "compact": false,
+      "minute": 1054,
+      "bootMs": 12736,
+      "probeReadyMs": 13276,
+      "warm": [
+        4478.4,
+        3375.3
+      ],
+      "frames": [
+        {
+          "ms": 3587.9,
+          "calls": 196,
+          "triangles": 607381
+        },
+        {
+          "ms": 3424.3,
+          "calls": 196,
+          "triangles": 607381
+        },
+        {
+          "ms": 3382.2,
+          "calls": 196,
+          "triangles": 613081
+        },
+        {
+          "ms": 3434.8,
+          "calls": 196,
+          "triangles": 613081
+        },
+        {
+          "ms": 3545.9,
+          "calls": 195,
+          "triangles": 613079
+        },
+        {
+          "ms": 3527.6,
+          "calls": 195,
+          "triangles": 613079
+        }
+      ],
+      "bytes": 114404679,
+      "geometries": 941,
+      "textures": 34,
+      "shopBytes": 1892072,
+      "inputBytes": 2893508,
+      "shopAssets": [
+        490148,
+        127872,
+        77289
+      ]
+    },
+    {
+      "phone": true,
+      "view": "corner",
+      "pose": [
+        42.45,
+        -75.5,
+        2.73357,
+        0.21613,
+        77
+      ],
+      "pixels": [
+        390,
+        844
+      ],
+      "compact": true,
+      "minute": 1054,
+      "bootMs": 9900,
+      "probeReadyMs": 10432,
+      "warm": [
+        1837.9,
+        1151
+      ],
+      "frames": [
+        {
+          "ms": 1188.8,
+          "calls": 114,
+          "triangles": 376446
+        },
+        {
+          "ms": 1315.3,
+          "calls": 114,
+          "triangles": 376446
+        },
+        {
+          "ms": 1184.2,
+          "calls": 114,
+          "triangles": 376446
+        },
+        {
+          "ms": 1207.9,
+          "calls": 114,
+          "triangles": 376446
+        },
+        {
+          "ms": 1140,
+          "calls": 115,
+          "triangles": 376448
+        },
+        {
+          "ms": 1101.8,
+          "calls": 115,
+          "triangles": 376448
+        }
+      ],
+      "bytes": 92078360,
+      "geometries": 842,
+      "textures": 27,
+      "shopBytes": 1892072,
+      "inputBytes": 2893508,
+      "shopAssets": [
+        490148,
+        127872,
+        77289
+      ]
+    },
+    {
+      "phone": true,
+      "view": "close",
+      "pose": [
+        50.52,
+        -63.44,
+        2.77639,
+        -0.20759,
+        55.02615
+      ],
+      "pixels": [
+        390,
+        844
+      ],
+      "compact": true,
+      "minute": 1054,
+      "bootMs": 9033,
+      "probeReadyMs": 9574,
+      "warm": [
+        1748.7,
+        1268.3
+      ],
+      "frames": [
+        {
+          "ms": 1235.1,
+          "calls": 89,
+          "triangles": 300314
+        },
+        {
+          "ms": 1398.6,
+          "calls": 89,
+          "triangles": 300314
+        },
+        {
+          "ms": 1345.8,
+          "calls": 89,
+          "triangles": 300314
+        },
+        {
+          "ms": 1249.8,
+          "calls": 89,
+          "triangles": 300314
+        },
+        {
+          "ms": 1161.9,
+          "calls": 89,
+          "triangles": 300314
+        },
+        {
+          "ms": 1238,
+          "calls": 89,
+          "triangles": 300314
+        }
+      ],
+      "bytes": 93202594,
+      "geometries": 842,
+      "textures": 21,
+      "shopBytes": 1892072,
+      "inputBytes": 2893508,
+      "shopAssets": [
+        490148,
+        127872,
+        77289
+      ]
+    }
+  ]
+}

@@ -1,14 +1,16 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.5.2
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.5.2.1
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
-[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ [開発ロードマップ](ROADMAP.md) ・ [店先を巡る](design/output/retail.md) ・ [v1.5.2　Blenderで作ったOWNDAYSを交差点と窓際で比較](design/reviews/v1.5.2.md)
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ [開発ロードマップ](ROADMAP.md) ・ [店先を巡る](design/output/retail.md) ・ [v1.5.2.1　OWNDAYSの修正前後](design/reviews/v1.5.2.1.md)
 
-[横断口で新旧を比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&shopview=corner&sky=dusk&season=autumn&people=off) ・ [公園側の店先](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&shopview=west&sky=day&season=autumn&people=off) ・ [窓際の眼鏡](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&shopview=close&sky=dusk&season=autumn&people=off) ・ [比較ガイド](docs/guides/v1.5.2.pdf) ・ [Blender編集データと手順](workbench/owndays/README.md)
+[駅側のショーウィンドウを縦画面で見る](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&sky=day&season=autumn&people=off&here=51.09375,-65.78259,2.86379,-0.43999,53)と、窓の左端で壁面棚と陳列台の間に空きが見えます。歩道に張り出していた窓の下枠を薄くし、フレームの形、色、並べ方を変えました。[窓際と歩行時の比較ガイド（2ページ）](docs/guides/v1.5.2.1.pdf)で直前の版と見比べられます。
 
-![西口のベルビルを横断口から見る](design/views/1.5.2.jpg)
+[横断口で新旧を比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&shopview=corner&sky=dusk&season=autumn&people=off) ・ [公園側の店先](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&shopview=west&sky=day&season=autumn&people=off) ・ [窓際の眼鏡](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&shopview=close&sky=dusk&season=autumn&people=off) ・ [歩いて近づく比較動画](design/views/1.5.2.1.mp4) ・ [Blender編集データと手順](workbench/owndays/README.md)
 
-比較リンクを開くと「旧版」と「試作」をその場で切り替えられます。PCは B キーでも操作できます。通常の散策では「操作方法と設定」から「OWNDAYS 池袋西口店」の比較地点を選べます。窓から見える内装の配置は推定で、入店はできません。
+![西口のベルビルを横断口から見る。初回試作 v1.5.2](design/views/1.5.2.jpg)
+
+比較リンクを開くと「旧版」（v1.5.1）と「試作」（v1.5.2.1）をその場で切り替えられます。PCは B キーでも操作できます。通常の散策では「操作方法と設定」から「OWNDAYS 池袋西口店」の比較地点を選べます。窓から見える内装の配置は推定で、入店はできません。上の横断口の画像は[初回試作 v1.5.2](design/reviews/v1.5.2.md)の記録です。
 
 [南側階段の案内板を見る](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-south&sky=day&people=off&here=83.84895,-92.89007,-2.74433,0.102,47) ・ [北側階段の案内板を見る](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-north&sky=day&people=off&here=95.83103,-121.78445,0.39726,0.102,47) ・ [v1.2.24.3 の照合記録](design/reviews/v1.2.24.3.md)
 

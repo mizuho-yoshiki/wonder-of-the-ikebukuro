@@ -359,6 +359,7 @@ async function run() {
       ) * quality
     renderer.setPixelRatio(dpr)
     renderer.setSize(W, H, false)
+    optician.setBufferHeight(renderer.domElement.height)
     canvas.style.width = W + 'px'
     canvas.style.height = H + 'px'
     canvas.style.margin = 'auto'

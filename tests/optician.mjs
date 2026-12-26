@@ -6,6 +6,7 @@ import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { shopPage, shopPoses } from '../tools/shop-page.mjs'
 import { spots } from '../src/shots.ts'
+import { frameStyles } from '../src/shops/opticianGallery.ts'
 
 const chromiumOptions = {
   executablePath: process.env.CHROME || '/usr/bin/chromium',
@@ -21,7 +22,7 @@ const ready = (p) =>
     timeout: 40000,
   })
 async function read(p) {
-  return p.evaluate(() => {
+  return p.evaluate((styles) => {
     const { cam, scene } = window.shop
     const named = (key) => scene.getObjectByName('bel/' + key)
     const slices = ['station', 'corner', 'park'].map((key) => {
@@ -34,6 +35,12 @@ async function read(p) {
         if (o.geometry.attributes.position.getY(index.getX(i)) > 31.8) floors++
       return [start, Math.min(count, index.count), upper, index.count, floors]
     })
+    let frames = 0,
+      tags = 0
+    named('model')?.traverseVisible((o) => {
+      if (styles.includes(o.material?.name)) frames += o.count
+      if (o.material?.name === 'Slip') tags += o.count
+    })
     return {
       pose: [cam.position.x, cam.position.z, -cam.rotation.y, cam.rotation.x, cam.fov].map(
         (x) => +x.toFixed(5),
@@ -42,12 +49,11 @@ async function read(p) {
       slices,
       present: !!named('model'),
       visible: named('model')?.visible ?? false,
-      fine: named('model/RimGold')?.visible ?? false,
-      far: named('model/Distant')?.visible ?? false,
+      stock: { frames, tags },
       old: new URL(location.href).searchParams.get('eyewear') === 'old',
       time: window.shop.world.minute,
     }
-  })
+  }, frameStyles)
 }
 async function photograph(p, name) {
   if (!out) return
@@ -102,7 +108,8 @@ async function normal(phone) {
   await step(p)
   const trial = await read(p)
   check(trial, true)
-  assert.ok(!trial.old && !trial.fine && trial.far)
+  assert.ok(!trial.old && trial.stock.tags === 0)
+  assert.ok(phone ? trial.stock.frames < 50 : trial.stock.frames > 100)
   assert.equal(trial.time, first.time)
   assert.deepEqual(trial.pose, corner)
   await photograph(p, label + '-new')
@@ -133,7 +140,7 @@ async function normal(phone) {
   const target = shopPoses.west.slice()
   if (phone) target[4] = 91
   assert.deepEqual(west.pose, target)
-  assert.ok(west.fine && !west.far)
+  assert.ok(west.stock.frames > 100)
   await photograph(p, label + '-west')
   await p.locator('#view').click()
   await menu(p, 'seeFrames')
@@ -141,7 +148,7 @@ async function normal(phone) {
   const windowView = await read(p)
   console.log(label, 'window', windowView.pose, windowView.height)
   assert.deepEqual(windowView.pose, shopPoses.close)
-  assert.ok(windowView.fine && !windowView.far)
+  assert.ok(windowView.stock.frames > 100 && windowView.stock.tags > 100)
   await photograph(p, label + '-window')
   await p.locator('#how').click()
   await p.keyboard.press('b')
@@ -157,7 +164,7 @@ async function normal(phone) {
   const back = await read(p)
   check(back, true)
   assert.deepEqual(back.pose, corner)
-  assert.ok(!back.fine && back.far)
+  assert.deepEqual(back.stock, trial.stock)
   for (let i = 0; i < 2; i++) {
     await p.locator('#gallery').click()
     const destination = spots.findIndex((s) => s.ref === '042')
@@ -176,7 +183,7 @@ async function normal(phone) {
     await step(p)
     const returned = await read(p)
     check(returned, true)
-    assert.ok(returned.fine)
+    assert.deepEqual(returned.stock, windowView.stock)
     assert.deepEqual(returned.pose, shopPoses.close)
     assert.equal(
       await p.evaluate(
@@ -187,6 +194,54 @@ async function normal(phone) {
   }
   assert.deepEqual(errors, [])
   console.log(label, 'two departures, reload and B/menu OK')
+  await p.close()
+}
+async function showcase() {
+  const { p, errors } = await shopPage(browser, {
+    phone: true,
+    sky: 'day',
+    view: 'showcase',
+    viewport: { width: 591, height: 979 },
+  })
+  await ready(p)
+  await step(p)
+  const report = await read(p)
+  console.log('station-side sill and tray', report.pose, report.height, report.stock)
+  assert.deepEqual(report.pose, shopPoses.showcase)
+  assert.ok(report.stock.frames > 90 && report.stock.tags > 90)
+  check(report, true)
+  await photograph(p, 'station-sill')
+  assert.deepEqual(errors, [])
+  await p.close()
+}
+async function denseScreen() {
+  const { p, errors } = await shopPage(browser, {
+    phone: true,
+    view: 'corner',
+    deviceScaleFactor: 3,
+    comparison: true,
+  })
+  await ready(p)
+  const samples = []
+  for (const mode of ['standard', 'reduced', 'restored']) {
+    if (mode !== 'standard') await menu(p, 'quality')
+    await step(p)
+    const { pose, stock } = await read(p)
+    const [width, height, triangles] = await p.evaluate(() => {
+      const { gpu } = window.shop
+      return [gpu.domElement.width, gpu.domElement.height, gpu.info.render.triangles]
+    })
+    console.log('phone DPR 3', mode, width, height, triangles, stock)
+    samples.push({ pose, stock, width, height })
+    if (mode !== 'restored') await photograph(p, 'dense-' + mode)
+  }
+  const [standard, reduced, restored] = samples
+  assert.deepEqual(restored, standard)
+  assert.deepEqual(reduced.pose, standard.pose)
+  assert.ok(standard.width > 390 && standard.width * standard.height <= 880000)
+  assert.ok(reduced.height < standard.height)
+  assert.ok(reduced.stock.frames < standard.stock.frames)
+  assert.deepEqual(errors, [])
   await p.close()
 }
 async function failed() {
@@ -227,9 +282,11 @@ async function failed() {
   await p.close()
 }
 try {
+  await showcase()
   await normal(true)
   await normal(false)
   await failed()
+  await denseScreen()
 } finally {
   await browser.close()
 }

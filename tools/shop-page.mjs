@@ -9,6 +9,7 @@ export const shopPoses = {
   west: [40.03, -61.57, 2.10951, 0.08282, 66.46014],
   close: [50.52, -63.44, 2.77639, -0.20759, 55.02615],
   door: [43.25, -59.8, 2.06221, -0.10311, 65.54626],
+  showcase: [51.09375, -65.78259, 2.86379, -0.43999, 53],
 }
 
 export async function shopPage(
@@ -23,6 +24,7 @@ export async function shopPage(
     comparison = false,
     people = false,
     viewport,
+    deviceScaleFactor = 1,
     fail = false,
   } = {},
 ) {
@@ -30,7 +32,7 @@ export async function shopPage(
     viewport: viewport ?? (phone ? { width: 390, height: 844 } : { width: 1200, height: 800 }),
     isMobile: phone,
     hasTouch: phone,
-    deviceScaleFactor: 1,
+    deviceScaleFactor,
   })
   const errors = [],
     assets = []

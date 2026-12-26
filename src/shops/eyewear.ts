@@ -2,6 +2,7 @@ import * as T from 'three'
 import { Batch, metal, light } from './mesh.ts'
 import type { World } from '../world'
 import type { Point } from '../bounds'
+import { coverageMask, facadeBlend } from './opticianLevel.ts'
 
 // Bel Building. Its short diagonal return is a third glazed bay, between the
 // two lettered fronts. Keep the survey polygon solid behind the shop windows.
@@ -114,18 +115,21 @@ function displays(w: World) {
   mat.onBeforeCompile = (s) => {
     s.uniforms.eNight = night
     s.uniforms.ePower = power
+    s.uniforms.belBlend = facadeBlend(w)
     s.vertexShader =
-      'attribute float surface; varying vec4 localShop;\n' +
+      'attribute float surface, lowerWall; varying float lowerFace; varying vec4 localShop;\n' +
       s.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\nlocalShop=vec4(position,surface);',
+        '#include <begin_vertex>\nlowerFace=lowerWall;localShop=vec4(position,surface);',
       )
     s.fragmentShader =
-      'uniform float eNight,ePower; varying vec4 localShop;\n' +
+      coverageMask +
+      'uniform float eNight,ePower,belBlend; varying float lowerFace; varying vec4 localShop;\n' +
       s.fragmentShader.replace(
         '#include <color_fragment>',
         `
   #include <color_fragment>
+  if(lowerFace>.5 && belBlend>0. && belSample()<belBlend) discard;
   vec3 p=localShop.xyz;
   float f=localShop.w;
   vec3 outdoor=mix(vec3(1.),vec3(.23,.31,.46),eNight);
@@ -237,11 +241,15 @@ export function eyewear(w: World, a: Point, b: Point, h: number) {
   const paneCount = Math.ceil(len / 1.45)
   for (let i = 0; i <= paneCount; i++)
     g.box(trim, (len * i) / paneCount, 5.88, 0.036, 0.066, 1.84, 0.083, metal)
-  let upperStart = 0
+  let upperStart = 0,
+    lowerVertices = 0
   const height = (h - 7.34) / 7
   for (let level = 0; level < 7; level++) {
     // Keep the upper six floors and neighbouring blade sign on both versions.
-    if (level === 1) upperStart = g.indices.length
+    if (level === 1) {
+      upperStart = g.indices.length
+      lowerVertices = g.position.length / 3
+    }
     const y = 7.34 + level * height
     wall(0xbdc4cd, y + height * 0.5, -0.127, height, 0.162)
     wall(level === 0 ? 0xa0a4ad : 0x657481, y + 1.68, -0.007, 2.38, 0.036, level === 0 ? 0 : 8)
@@ -267,6 +275,9 @@ export function eyewear(w: World, a: Point, b: Point, h: number) {
     g.box(0xccb2a2, 0.07, 4.84, 0.856, 0.12, 1.85, 0.02)
   }
   const mesh = g.mesh(displays(w))
+  const lower = new Uint8Array(g.position.length / 3)
+  lower.fill(1, 0, lowerVertices)
+  mesh.geometry.setAttribute('lowerWall', new T.BufferAttribute(lower, 1))
   mesh.userData.upperStart = upperStart
   mesh.name = 'bel/' + (wide ? 'park' : diagonal ? 'corner' : 'station')
   mesh.position.set(a[0], 0.17, a[1])

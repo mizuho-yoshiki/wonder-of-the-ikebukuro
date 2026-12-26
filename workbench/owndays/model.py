@@ -55,6 +55,8 @@ datum = Bay((0, 0), 0)
 station, ws = span(corners[3], corners[4])
 corner, wc = span(corners[4], corners[5])
 park, wp = span(corners[5], corners[0])
+# The pavement on this side is about 20 mm above the Bel Building datum.
+floor = 0.034
 # The surveyed 38.41 m maximum includes a penthouse. The six upper storeys
 # kept by Three.js start at the first division of the 31.89 m street wall.
 height = 7.34 + (31.89 - 7.34) / 7
@@ -395,7 +397,6 @@ def facade(f, L, side):
         # of offset sliding doors above an entry mat.
         for x in (start / 2, L - end / 2):
             box(f, 'Facade', graphite, x, 0.022, 1.23, start if x < L / 2 else end, 0.292, 2.52, 0.015)
-            box(f, 'Metal', trim, x, 0.012, 0.105, start + 0.04 if x < L / 2 else end + 0.04, 0.293, 0.21)
         lo, hi = start, L - end
         if is_short:
             cuts = [lo, 1.27, 2.41, hi]
@@ -405,17 +406,45 @@ def facade(f, L, side):
             entrance = 3.43
             box(f, 'Metal', 0xE1DFD6, entrance, 0.017, 2.316, 2.31, 0.117, 0.127, 0.009)
             box(f, 'Metal', soot, entrance, -0.059, 2.297, 0.25, 0.054, 0.08, 0.009)
-            box(f, 'Floor', 0x48433D, entrance, 0.648, 0.07, 1.92, 0.943, 0.016)
+            box(f, 'Floor', 0x48433D, entrance, 0.766, floor + 0.005, 1.84, 0.84, 0.01)
             for j in range(15):
-                box(f, 'Floor', 0x38342F, entrance, 0.24 + j * 0.056, 0.081, 1.87, 0.017, 0.004)
-        for j, (a, b) in enumerate(zip(cuts, cuts[1:])):
+                box(f, 'Floor', 0x38342F, entrance, 0.39 + j * 0.054, floor + 0.011, 1.8, 0.017, 0.003)
+        # A recessed shoe runs under the fixed glass, stopping at each jamb.
+        # The bronze floor track is confined to the door reveal. A wrapping
+        # metal plinth here looks like a second step out on the pavement.
+        posts = set()
+        for a, b in zip(cuts, cuts[1:]):
             is_door = abs((a + b) / 2 - entrance) < 1.0
             depth = 0.121 if is_door else 0.037
-            pane(f, 'Glazing', 0xABC7D0, (a + b) / 2, depth, 1.249, b - a - 0.023, 2.354)
+            top, bottom = (2.252, floor + 0.017) if is_door else (2.38, floor + 0.041)
+            pane(
+                f,
+                'Glazing',
+                0xABC7D0,
+                (a + b) / 2,
+                depth,
+                (top + bottom) / 2,
+                b - a - 0.023,
+                top - bottom,
+            )
             for x in (a, b):
-                box(f, 'Metal', 0xC6C6BA, x, depth, 1.23, 0.035, 0.068, 2.39, 0.005)
-                box(f, 'Metal', 0xF6F3E0, x - 0.012, depth - 0.044, 1.23, 0.008, 0.021, 2.38)
-            box(f, 'Metal', steel, (a + b) / 2, depth, 0.123, b - a, 0.093, 0.108)
+                if (x, depth) in posts:
+                    continue
+                posts.add((x, depth))
+                foot = floor + 0.005
+                box(f, 'Metal', 0xC6C6BA, x, depth, (top + foot) / 2, 0.035, 0.068, top - foot, 0.003)
+                box(
+                    f,
+                    'Metal',
+                    0xF6F3E0,
+                    x - 0.012,
+                    depth - 0.037,
+                    (top + foot) / 2,
+                    0.008,
+                    0.007,
+                    top - foot,
+                )
+            shoe(f, a, b, depth, is_door)
             if is_door:
                 for t in (-1, 1):
                     box(
@@ -429,13 +458,22 @@ def facade(f, L, side):
                         0.01,
                         0.049,
                     )
-                box(f, 'Metal', 0xF0ECE4, (a + b) / 2, depth - 0.007, 1.037, b - a - 0.036, 0.007, 0.012)
-        box(f, 'Metal', 0xAAA49A, mid, -0.03, 0.025, L, 0.26, 0.077)
+                box(
+                    f,
+                    'Metal',
+                    0xF0ECE4,
+                    (a + b) / 2,
+                    depth - 0.007,
+                    1.037,
+                    b - a - 0.036,
+                    0.007,
+                    0.012,
+                )
     else:
         # Short glazed returns, then a solid stepped corner pier, not a third door.
-        for x in [0.367, L - 0.367]:
-            pane(f, 'Glazing', 0xA1C9D0, x, 0.04, 1.228, 0.717, 2.399)
-            box(f, 'Metal', steel, x, 0.033, 0.112, 0.729, 0.088, 0.11)
+        for a, b in [(0.08, mid - 0.43), (mid + 0.43, L - 0.08)]:
+            pane(f, 'Glazing', 0xA1C9D0, (a + b) / 2, 0.037, 1.24, b - a, 2.33)
+            shoe(f, a, b, 0.037)
         box(f, 'Facade', soot, mid, 0.078, 1.24, 0.878, 0.409, 2.52, 0.027)
         box(f, 'Facade', 0x26262A, mid, -0.035, 3.633, 0.824, 0.159, 7.31, 0.008)
         box(f, 'Facade', 0x111118, mid, -0.136, 1.36, 0.793, 0.067, 1.929, 0.009)
@@ -471,93 +509,131 @@ def facade(f, L, side):
             box(f, 'Metal', 0xB4B4B6, x, -0.13, (7.34 + height) / 2, 0.107, 0.112, height - 7.34)
 
 
+def shoe(f, a, b, depth, door=False):
+    x, width = (a + b) / 2, b - a
+    # A matte return closes the gap to the paving. Only the narrow rail
+    # catches light from the street.
+    if door:
+        # A single narrow track. Keep the tread 4 mm above the slab so the
+        # two layers cannot flicker after GLB quantisation.
+        box(f, 'Floor', 0xCDBDA8, x, 0.079, floor - 0.021, width, 0.158, 0.05)
+        box(f, 'Metal', 0xA59D93, x, depth, floor + 0.011, width - 0.032, 0.043, 0.014)
+    else:
+        box(f, 'Facade', 0x474441, x, depth + 0.008, floor - 0.021, width, 0.071, 0.052)
+        box(f, 'Metal', 0xAA9E8C, x, depth, floor + 0.020, width - 0.002, 0.076, 0.032, 0.002)
+        box(f, 'Facade', soot, x, depth, floor + 0.039, width - 0.003, 0.025, 0.009)
+
+
 for f, L, side in [(station, ws, 'station'), (corner, wc, 'chamfer'), (park, wp, 'park')]:
     facade(f, L, side)
 
 
-# Display stock. Each style is built once. The .blend uses linked meshes,
-# the web export uses EXT_mesh_gpu_instancing, including the far silhouettes.
+# Each linked mesh carries its own front, temples and finish all the way out
+# to the last readable size in the game. No shared brown rectangle at a distance.
 def frames():
-    def rim(role, col, shape, t, shade=False):
+    def rim(role, col, shape, t, width, height, lift=0, shade=None, folded=False):
         prototypes.add(role)
         for k in (-1, 1):
-            ring = oval(k * 0.035, 0, 0.054, 0.044 if shape > 0.8 else 0.039, 13, shape, 0.001 * k)
-            ribbon(datum, role, col, ring, 0, t, 0.006, True)
+            # Swept corners on the brow frames, flat tops on the optical
+            # rectangles. Keep the hinges and bridge attached as size varies.
+            cx = k * (0.008 + width / 2)
+            ring = oval(cx, 0, width, height, 14 if shape > 0.8 else 12, shape)
+            ring = [(u, z + lift * (k * (u - cx) / width + 0.05)) for u, z in ring]
+            ribbon(datum, role, col, ring, 0, t, 0.005, True)
             if shade:
-                add(role, 0x363139, [datum(u, 0.001, z) for u, z in ring], [tuple(range(len(ring)))])
-            box(datum, role, 0xC8B492, k * 0.065, 0.002, 0.012, 0.009, 0.005, 0.004)
-            # Two folded planes for the temples. Tiny metal hinge and nose pads.
+                add(role, shade, [datum(u, 0.001, z) for u, z in ring], [tuple(range(len(ring)))])
+            outer = 0.008 + width
+            hinge = outer + 0.003
+            brow = 0.006 + lift / 2
+            # A metal pin and a folded temple with a darker ear tip.
+            pane(datum, role, 0xD2BC94, k * outer, -0.0004, brow, 0.009, 0.0035)
+            if folded:
+                # A second pair of hinges lies behind the lenses on a felt pad.
+                d = 0.014 + k * 0.003
+                box(datum, role, col, k * outer, d / 2, brow, 0.005, d, 0.005)
+                ribbon(
+                    datum,
+                    role,
+                    col,
+                    [(k * outer, brow), (-k * 0.026, 0.005), (-k * 0.054, -0.002)],
+                    d,
+                    0.004,
+                    0.003,
+                )
+                continue
             add(
                 role,
                 col,
                 [
-                    (k * 0.066, 0.002, 0.014),
-                    (k * 0.066, 0.086, 0.013),
-                    (k * 0.062, 0.128, -0.018),
-                    (k * 0.062, 0.126, -0.022),
-                    (k * 0.066, 0.085, 0.009),
-                    (k * 0.066, 0.002, 0.009),
-                    (k * 0.062, 0.001, 0.014),
-                    (k * 0.062, 0.086, 0.013),
+                    (k * x, d, z)
+                    for x, d, z in [
+                        (outer - 0.003, 0, brow + 0.002),
+                        (hinge, 0.003, brow + 0.002),
+                        (hinge, 0.081, 0.01),
+                        (hinge - 0.005, 0.121, -0.016),
+                        (hinge - 0.005, 0.121, -0.021),
+                        (hinge, 0.081, 0.006),
+                        (hinge, 0.003, brow - 0.003),
+                        (outer - 0.003, 0, brow - 0.003),
+                        (hinge - 0.003, 0.081, 0.01),
+                    ]
                 ],
-                [(0, 1, 4, 5), (1, 2, 3, 4), (0, 6, 7, 1)],
+                [(0, 1, 6, 7), (1, 2, 5, 6), (2, 3, 4, 5), (0, 8, 2, 1)],
             )
-            if not shade:
-                # A catch light across each lens, smaller than the frame itself.
-                add(
-                    role,
-                    0xD6CDB2,
-                    [
-                        (k * 0.035 - 0.017, 0.001, 0.008),
-                        (k * 0.035 - 0.01, 0.001, 0.013),
-                        (k * 0.035 - 0.003, 0.001, 0.014),
-                        (k * 0.035 - 0.011, 0.001, 0.011),
-                    ],
-                    [(0, 1, 2, 3)],
-                )
-        ribbon(datum, role, col, [(-0.009, 0.005), (0, 0.009), (0.009, 0.005)], 0, t, 0.004)
+            add(
+                role,
+                0x80756C if shade else 0xE3DCC8,
+                [
+                    (cx - 0.015, 0.0002, 0.004),
+                    (cx - 0.009, 0.0002, 0.01),
+                    (cx - 0.002, 0.0002, 0.011),
+                    (cx - 0.009, 0.0002, 0.008),
+                ],
+                [(0, 1, 2, 3)],
+            )
+        ribbon(datum, role, col, [(-0.010, 0.004), (0, 0.009), (0.010, 0.004)], 0, t, 0.004)
 
-    rim('RimGold', 0xA2743E, 0.99, 0.0023)
-    rim('RimBlack', 0x19151A, 0.75, 0.0036)
-    rim('Tortoise', 0x724732, 0.62, 0.004)
-    rim('Sun', 0x271F22, 0.86, 0.004, True)
-    prototypes.add('Distant')
-    for k in (-1, 1):
-        add(
-            'Distant',
-            0x4A3226,
-            [
-                (k * x, 0, y)
-                for x, y in [
-                    (0.006, 0.006),
-                    (0.009, 0.018),
-                    (0.062, 0.018),
-                    (0.061, 0.01),
-                    (0.056, -0.018),
-                    (0.016, -0.018),
-                    (0.019, -0.011),
-                    (0.051, -0.011),
-                    (0.054, 0.01),
-                    (0.015, 0.01),
-                ]
-            ],
-            [(0, 1, 2, 3), (3, 4, 7, 8), (4, 5, 6, 7), (0, 9, 6, 5)],
-        )
+    rim('RimGold', 0xB1874B, 1, 0.0023, 0.048, 0.044)
+    rim('RimBlack', 0x18181D, 0.55, 0.004, 0.055, 0.033)
+    rim('Tortoise', 0x814228, 0.74, 0.0041, 0.052, 0.041, 0.004)
+    rim('Brow', 0x8B3543, 0.87, 0.0035, 0.052, 0.036, 0.011)
+    rim('Titanium', 0x657988, 0.69, 0.0022, 0.051, 0.030)
+    rim('Sun', 0x211D24, 0.76, 0.0046, 0.056, 0.042, 0.002, 0x34343E)
+    rim('Tea', 0x9B633C, 1, 0.003, 0.049, 0.042, 0, 0x79513B)
+    rim('NavyFold', 0x2C425B, 0.52, 0.0042, 0.054, 0.035, folded=True)
+    rim('RoseFold', 0xBF665D, 0.96, 0.003, 0.05, 0.042, 0.004, folded=True)
     prototypes.add('Slip')
-    box(datum, 'Slip', 0xFCF9ED, 0, -0.024, -0.018, 0.067, 0.034, 0.006, pitch=0.58)
-    for k, y in enumerate([-0.009, -0.003, 0.005]):
-        pane(datum, 'Slip', 0x464038, -0.014, -0.041, -0.023 + y, 0.026 + 0.006 * k, 0.0019)
-    # A quiet contact edge on the individual resting pad.
+    # One angled price card sits on the same pad as the frame. The narrow
+    # printed lines follow its slope instead of floating out in front of it.
+    box(datum, 'Slip', 0xFAF7EF, 0, -0.018, -0.017, 0.059, 0.026, 0.003, pitch=0.36)
+    for k in [-1, 1]:
+        box(
+            datum,
+            'Slip',
+            0x635549,
+            -0.007,
+            -0.0195 + k * 0.004,
+            -0.0153 + k * 0.0015,
+            0.027 + k * 0.008,
+            0.0018,
+            0.0007,
+            pitch=0.36,
+        )
+    for h, w, col in [(-0.023, 0.067, 0xAB9D8A), (-0.022, 0.061, 0xDED1BD)]:
+        add(
+            'Slip',
+            col,
+            [(x, d, h) for x, d in [(-w, 0.002), (w, 0.002), (w * 0.95, 0.123), (-w * 0.95, 0.123)]],
+            [(0, 1, 2, 3)],
+        )
+    # A thin darker strip beneath the rims gives contact through the glass.
     add(
         'Slip',
-        0xC1AB91,
-        [(x, d, -0.023) for x, d in [(-0.06, 0.004), (0.06, 0.004), (0.068, 0.12), (-0.068, 0.12)]],
-        [(0, 1, 2, 3)],
-    )
-    add(
-        'Slip',
-        0xEADECC,
-        [(x, d, -0.022) for x, d in [(-0.049, 0.024), (0.049, 0.024), (0.054, 0.114), (-0.054, 0.114)]],
+        0xBCA98E,
+        [
+            (x, d, -0.021)
+            for x, d in [(-0.058, 0.003), (0.058, 0.003), (0.053, 0.022), (-0.053, 0.022)]
+        ],
         [(0, 1, 2, 3)],
     )
     # Inexpensive alternating leaves for the shop's planted column.
@@ -598,50 +674,134 @@ def frames():
         )
 
 
-def product(f, u, d, z, tilt=0, tinted=False):
-    style = 'Sun' if tinted else rng.choice(['RimBlack', 'Tortoise', 'RimGold', 'RimBlack'])
-    angle = f.angle + rng.uniform(-0.085, 0.085)
-    for r in [style, 'Distant', 'Slip']:
-        placements.append((r, f(u, d, z), angle, tilt, 1))
+# Plan the display in small collections. Neighbours usually share a colour
+# family. The window trays have more breathing room than the upper shelves.
+stock = random.Random(1521)
+collections = [
+    ('RimBlack', 'Titanium', 'RimBlack', 'Tortoise'),
+    ('RimGold', 'RimGold', 'Brow', 'Titanium'),
+    ('Brow', 'Tortoise', 'Brow', 'RimGold'),
+    ('Titanium', 'RimGold', 'RimBlack', 'Titanium'),
+    ('Tortoise', 'Tortoise', 'RimGold', 'RimBlack'),
+]
+suns = ('Sun', 'Tea', 'Sun', 'Tea')
+folds = ('NavyFold', 'RoseFold')
+
+
+def assortment(count, sunglasses=False, folded=False):
+    # Pick each row as a group. Let related pairs sit together, without a
+    # whole shelf or tray of identical silhouettes from independent draws.
+    pool = folds if folded else suns if sunglasses else stock.choice(collections)
+    row = []
+    while len(row) < count:
+        available = [style for style in pool if row[-2:] != [style, style]]
+        if len(set(pool)) >= 3 and len(set(row)) < 3 and len(row) >= count - 2:
+            available = [style for style in available if style not in row]
+        row.append(stock.choice(available))
+    return row
+
+
+def product(f, style, u, d, h, tilt=0, featured=False):
+    # d,h describe a contact on the shelf, not the centre of the lenses.
+    # Keep the card aligned with the fixture even if a frame is slightly turned.
+    scale = stock.uniform(0.89, 1.021)
+    angle = stock.uniform(-0.065, 0.065) if not featured else stock.choice([-0.10, 0.10])
+    lift = 0.0235 * scale
+    pad = f(u, d - sin(tilt) * lift, h + cos(tilt) * lift)
+    # The thick bottom rims need another fraction of a millimetre above
+    # the felt, independent of the position of the label and its pad.
+    point = f(u, d - sin(tilt) * (lift + 0.0007), h + cos(tilt) * (lift + 0.0007))
+    if style in folds:
+        point = f(
+            u, d + 0.045 * cos(tilt) - 0.021 * sin(tilt), h + 0.045 * sin(tilt) + 0.021 * cos(tilt)
+        )
+    placements.append((style, point, f.angle + angle, tilt - (1.06 if style in folds else 0), scale))
+    placements.append(('Slip', pad, f.angle, tilt, scale))
+
+
+def card(f, u, d, h, tint, wide=False):
+    # A small generic category card. No claims about prices or brand stock.
+    width = 0.155 if wide else 0.131
+    box(f, 'Stock', 0x7F7467, u, d, h + 0.006, width, 0.058, 0.012)
+    box(f, 'Wood', 0xFEFAF0, u, d, h + 0.067, width, 0.008, 0.117)
+    box(f, 'Stock', tint, u, d - 0.005, h + 0.093, width - 0.009, 0.003, 0.056)
+    for j in range(3):
+        box(
+            f,
+            'Stock',
+            0xA89580,
+            u - 0.012 * j,
+            d - 0.005,
+            h + 0.053 - 0.012 * j,
+            width - 0.039 - 0.024 * j,
+            0.003,
+            0.004,
+        )
+    for t in (-1, 1):
+        ribbon(
+            f,
+            'Stock',
+            0xFCF3D9,
+            oval(u + t * 0.021, h + 0.093, 0.033, 0.025, 10, 0.78),
+            d - 0.008,
+            0.0025,
+            0.001,
+            True,
+        )
+    box(f, 'Stock', 0xFCF3D9, u, d - 0.008, h + 0.095, 0.011, 0.002, 0.003)
 
 
 def credenza(f, width, rows=6, sunglasses=False):
     # Wall niches, smoked mirror strip, LED under each lip, replaceable
     # graphics in the header and cases on the two low shelves.
     mid = width * 0.5
-    box(f, 'Wood', 0xB69A82, mid, 0.221, 1.254, width, 0.138, 2.4)
+    box(f, 'Wood', 0xB69A82, mid, 0.221, 1.24, width, 0.138, 2.428)
     box(f, 'Diffuser', 0xFFEFD8, mid, 0.139, 1.295, width - 0.06, 0.045, 1.48)
     for k in range(2):
         x = k * (width - 0.035) + 0.0175
         box(f, 'Wood', 0xE6D4BC, x, -0.038, 1.26, 0.035, 0.43, 2.357, 0.005)
         box(f, 'Metal', 0xCAC5BB, x, -0.26, 1.26, 0.039, 0.027, 2.37)
-    box(f, 'Wood', 0x9B826E, mid, -0.04, 0.13, width, 0.41, 0.14)
+    box(f, 'Wood', 0x9B826E, mid, -0.04, 0.116, width, 0.41, 0.168)
     for h in [0.213, 0.411, 0.635]:
         box(f, 'Wood', alabaster, mid, -0.055, h, width, 0.371, 0.025)
-    for k in range(6):
+    for k in range(5):
         for h in [0.318, 0.515]:
             box(
                 f,
                 'Stock',
                 rng.choice([0x754335, 0x483334, 0xBC986D, 0x393D43, 0x976045]),
-                width * (k + 0.5) / 6,
+                width * (k + 0.5) / 5,
                 -0.083,
                 h,
                 0.127,
                 0.152,
                 0.161,
-                0.006,
             )
-    count = int((width - 0.044) / 0.159)
+    count = int((width - 0.078) / 0.162)
+    feature = stock.randrange(1, rows - 1)
+    dark_rows = stock.choice((1, 2, 2, 3)) if not sunglasses else rows - 1
     for i in range(rows):
         z = 0.683 + i * (1.348 / rows)
         box(f, 'Wood', 0xF6EADD, mid, -0.042, z, width - 0.04, 0.349, 0.031, 0.004)
         box(f, 'LED', light, mid, -0.174, z - 0.015, width - 0.065, 0.026, 0.011)
         box(f, 'Metal', 0xA3A099, mid, -0.213, z - 0.007, width - 0.07, 0.022, 0.012)
-        box(f, 'Warm', 0xEDD8AE, mid, -0.062, z + 0.029, width - 0.07, 0.163, 0.021)
-        for j in range(count):
-            u = 0.026 + (width - 0.052) * (j + 0.5) / count
-            product(f, u, -0.166, z + 0.064, tinted=(sunglasses or (i > 3 and j % 2 == 0)))
+        box(f, 'Warm', 0xEDD8AE, mid, -0.105, z + 0.029, width - 0.07, 0.201, 0.021)
+        span_count = count - stock.choice((0, 0, 1, 1, 2))
+        row = assortment(span_count, i >= rows - dark_rows, folded=i == feature and not sunglasses)
+        gap = stock.randrange(span_count) if span_count >= 4 and stock.random() < 0.4 else -1
+        sign = stock.choice((0, span_count - 1)) if i == feature else -1
+        for j in range(span_count):
+            u = 0.042 + (width - 0.084) * (j + 0.5) / span_count
+            if j == sign:
+                card(f, u, -0.139, z + 0.0395, stock.choice([0x804435, 0x53777C, 0x342F30]))
+            elif j != gap:
+                product(
+                    f,
+                    row[j],
+                    u + stock.uniform(-0.004, 0.004),
+                    stock.uniform(-0.164, -0.142),
+                    z + 0.0395,
+                )
 
     box(f, 'Wood', 0xEBE0D5, mid, -0.056, 2.033, width, 0.399, 0.047, 0.005)
     box(f, 'LED', light, mid, -0.186, 2.001, width - 0.071, 0.052, 0.017)
@@ -662,7 +822,7 @@ def credenza(f, width, rows=6, sunglasses=False):
 
 def island(f, w, mirror=True):
     # Sloping merchandising trays, lens cases and subtly raised paper tags.
-    box(f, 'Wood', 0x694937, 0, 0.046, 0.189, w - 0.097, 0.793, 0.278)
+    box(f, 'Wood', 0x694937, 0, 0.046, 0.175, w - 0.097, 0.793, 0.306)
     box(f, 'Wood', 0xD4BDA2, 0, 0.043, 0.505, w, 0.831, 0.63, 0.019)
     box(f, 'Wood', alabaster, 0, 0.043, 0.825, w + 0.034, 0.856, 0.079, 0.012)
     box(f, 'LED', light, 0, -0.403, 0.773, w - 0.031, 0.017, 0.021)
@@ -670,33 +830,114 @@ def island(f, w, mirror=True):
         x = w * (i - 1) / 3
         box(f, 'Wood', 0xDAC3A9, x, -0.38, 0.476, w / 3 - 0.015, 0.025, 0.521, 0.006)
         box(f, 'Metal', bronze, x, -0.398, 0.68, 0.12, 0.024, 0.013)
-    box(f, 'Wood', 0xCAB699, 0, -0.072, 0.95, w, 0.57, 0.086, pitch=0.307)
-    box(f, 'Diffuser', 0xFFEFCF, 0, -0.086, 0.999, w - 0.049, 0.537, 0.023, pitch=0.307)
-    n = int((w - 0.08) / 0.165)
-    for row in range(3):
-        d = -0.33 + 0.162 * row
-        z = 0.967 + row * 0.051
-        box(f, 'Wood', 0xDFCAB2, 0, d - 0.023, z - 0.029, w - 0.065, 0.012, 0.02)
-        for j in range(n):
-            x = (w - 0.1) * ((j + 0.5) / n - 0.5)
-            product(f, x, d, z, 0.307, tinted=(row == 2 and j % 4 == 0))
+    slope = 0.307
+    box(f, 'Wood', 0xCAB699, 0, -0.072, 0.95, w, 0.57, 0.086, pitch=slope)
+
+    def plane(s, h):
+        return (-0.072 + s * cos(slope) - h * sin(slope), 0.95 + s * sin(slope) + h * cos(slope))
+
+    # Shallow rectangular inserts like the white trays in the shop photos.
+    # Separate ranges by a raised rail and feature one style on a small riser.
+    bay_count = 3 if w > 2 else 2
+    span = (w - 0.046) / bay_count
+    feature_bay = stock.randrange(bay_count)
+    for i in range(bay_count):
+        center = span * (i + 0.5 - bay_count / 2)
+        width = span - 0.016
+        tint = stock.choice([0xF6F0E4, 0xFFF9EE, 0xEEE6DB])
+        box(f, 'Diffuser', tint, center, *plane(0, 0.052), width, 0.553, 0.018, pitch=slope)
+        box(
+            f, 'Wood', alabaster, center - span / 2, *plane(0, 0.064), 0.014, 0.564, 0.042, pitch=slope
+        )
+        for row in range(4):
+            box(
+                f,
+                'Wood',
+                tint,
+                center,
+                *plane((row - 1.5) * 0.18, 0.07),
+                width,
+                0.009,
+                0.018,
+                pitch=slope
+            )
+        columns = int(width / 0.164) - (1 if i == 1 and width > 0.8 else 0)
+        pitch = width / columns
+        for j in range(1, columns):
+            box(
+                f,
+                'Wood',
+                0xF7EDE3,
+                center - width / 2 + pitch * j,
+                *plane(0, 0.065),
+                0.005,
+                0.538,
+                0.008,
+                pitch=slope
+            )
+        # Keep related frames side by side instead of alternating every other pair.
+        groups = [
+            assortment(columns, folded=i == 0),
+            assortment(columns, folded=i == 2),
+            assortment(columns, i == 0 or stock.random() < 0.35),
+        ]
+        vacancy = stock.randrange(1, columns * 2 - 1) if i == 0 or i == bay_count - 1 else -1
+        for row, group in enumerate(groups):
+            s = (row - 1) * 0.18
+            for j in range(columns):
+                # On the two mirrored cases the shelf overhangs the back row.
+                # Put the raised pad in the middle so the temples clear it.
+                featured = i == feature_bay and row == (1 if mirror else 2) and j == columns // 2
+                if row * columns + j == vacancy and not featured:
+                    continue
+                x = center + pitch * (j + 0.5 - columns / 2)
+                lift = 0
+                if featured:
+                    lift = 0.047
+                    box(
+                        f,
+                        'Stock',
+                        0x554B42,
+                        x,
+                        *plane(s, 0.061 + lift / 2),
+                        0.15,
+                        0.166,
+                        lift,
+                        pitch=slope
+                    )
+                product(
+                    f,
+                    group[j],
+                    x + stock.uniform(-0.003, 0.003),
+                    *plane(s - 0.046 + stock.uniform(-0.004, 0.003), 0.061 + lift),
+                    slope,
+                    featured
+                )
+    box(f, 'Wood', alabaster, (w - 0.046) / 2, *plane(0, 0.064), 0.014, 0.564, 0.042, pitch=slope)
 
     # Tall rear edge and metal-framed display case only on selected counters.
     box(f, 'Wood', 0xB49778, 0, 0.249, 0.972, w, 0.125, 0.249)
     if not mirror:
+        card(f, -w * 0.08, 0.246, 1.0965, 0x887669 if w > 2 else 0x925242, True)
         return
     box(f, 'Metal', 0xB3A89B, 0, 0.242, 1.437, w + 0.009, 0.26, 0.046, 0.009)
     box(f, 'LED', ivory, 0, 0.132, 1.407, w - 0.04, 0.026, 0.026)
     pane(f, 'Mirror', 0xAEBEC6, 0, 0.262, 1.249, w - 0.047, 0.323)
     for k in [-1, 1]:
         box(f, 'Metal', steel, (w / 2 - 0.019) * k, 0.222, 1.237, 0.038, 0.2, 0.417, 0.006)
-    box(f, 'Metal', 0x968674, 0, 0.189, 1.123, w, 0.219, 0.018)
-    for j in range(n - 1):
-        product(f, (w - 0.183) * ((j + 0.5) / (n - 1) - 0.5), 0.102, 1.17, tinted=(j % 2 == 1))
+    box(f, 'Metal', 0x968674, 0, 0.199, 1.14, w, 0.212, 0.018)
+    count = int((w - 0.12) / 0.197)
+    row = assortment(count // 2) + [None] + assortment(count - count // 2 - 1, True)
+    for j in range(count):
+        x = (w - 0.12) * ((j + 0.5) / count - 0.5)
+        if j == count // 2:
+            card(f, x, 0.169, 1.149, 0xBA645A)
+        else:
+            product(f, row[j], x, 0.129, 1.149)
 
 
 def planting(f):
-    box(f, 'Wood', 0x483E30, 0, 0, 1.256, 0.58, 0.369, 2.389)
+    box(f, 'Wood', 0x344821, 0, 0, 1.239, 0.58, 0.369, 2.423)
     for i in range(7):
         for j in range(19):
             placements.append(
@@ -713,7 +954,7 @@ def planting(f):
 def seating(f):
     for k in [-1, 1]:
         for j in [-1, 1]:
-            box(f, 'Wood', 0xA67141, k * 0.59, j * 0.192, 0.194, 0.047, 0.056, 0.26)
+            box(f, 'Wood', 0xA67141, k * 0.59, j * 0.192, 0.176, 0.047, 0.056, 0.296)
     box(f, 'Stock', 0x212226, 0, 0, 0.372, 1.404, 0.544, 0.182, 0.031)
     for j in range(6):
         for k in range(2):
@@ -732,7 +973,7 @@ def seating(f):
 
 
 frames()
-slab('Floor', 0xCEBDA7, 0.062)
+slab('Floor', 0xCEBDA7, floor)
 slab('Wood', 0xF7ECDF, 2.51)
 # The existing building backs onto the next shop. Keep the window displays
 # inside the surveyed envelope and leave a strip behind the mullions.
@@ -742,10 +983,15 @@ for k in range(3):
     box(f, 'Upper', 0x272527, L / 2, 0.163, 3.84, L, 0.2, 2.73)
 for i in range(6):
     credenza(Bay((4.23 - i * 1.125, -5.59), pi), 1.123, 7, i == 0)
+# Start beyond the *back* of the angled station counter, not at the window.
+# Stop short of the perpendicular cabinets at the far end of this wall.
+counter = station.at(ws * 0.5, 0.806)
+side_start = min(counter(x, 0.471, 0)[1] for x in (-1.377, 1.377)) - 0.18
+side_pitch = (side_start + 5.21) / 4
 for i in range(4):
-    credenza(Bay((4.21, -0.39 - i * 1.18), -pi / 2), 1.177, 6, i == 2)
+    credenza(Bay((4.21, side_start - i * side_pitch), -pi / 2), side_pitch - 0.005, 6, i == 2)
 box(datum, 'Wood', 0xD3BAA1, 0.967, -5.979, 1.26, 6.994, 0.193, 2.47)
-island(station.at(ws * 0.5, 0.806), 2.72, False)
+island(counter, 2.72, False)
 island(park.at(1.224, 0.962), 1.75)
 island(park.at(5.551, 0.956), 1.757, False)
 island(Bay((1.96, -2.968), pi - 0.12), 2.12)
@@ -779,8 +1025,6 @@ for k, (role, position, angle, tilt, scale) in enumerate(placements):
     obj.location = position
     obj.rotation_euler = (tilt, 0, angle)
     obj.scale = (scale, scale, scale)
-    if role == 'Distant':
-        obj.hide_render = True
 for obj in prototype_objects.values():
     bpy.data.objects.remove(obj, do_unlink=True)
 bpy.context.view_layer.update()

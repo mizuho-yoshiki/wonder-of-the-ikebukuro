@@ -1,24 +1,41 @@
 import * as T from 'three'
+import { coverageMask } from './opticianLevel.ts'
+
+type Lighting = {
+  phase: T.Vector4
+  atlas: T.Texture
+  focus: T.Vector4
+  coverage: { value: number }
+  pixels: T.Vector2
+}
 
 // Specialise by finish so a small price tag never runs the street reflection
 // or wood grain calculations. Matching finishes share their compiled program.
 // Measurements are in metres after decoding the meshopt quantised matrices.
-const vary = 'varying vec3 shopPoint, shopNormal;\n'
+const vary = 'varying vec3 shopPoint, shopNormal; varying float finishTone;\n'
 const vertex = `
 #include <begin_vertex>
 vec4 point=vec4(position,1.);
 vec3 surfaceNormal=normal;
+finishTone=.5;
 #ifdef USE_INSTANCING
   point=instanceMatrix*point;
   surfaceNormal=mat3(instanceMatrix)*surfaceNormal;
+  // Use the transform, not gl_InstanceID. The culling pass repacks visible
+  // frames while walking, so the same pair must retain the same tint.
+  finishTone=fract(dot(instanceMatrix[3].xyz,vec3(4.271,2.756,3.332)));
 #endif
 shopPoint=(modelMatrix*point).xyz;
 shopNormal=normalize(mat3(modelMatrix)*surfaceNormal);
 `
 const common =
   vary +
+  coverageMask +
   `
 uniform vec4 shopPhase;
+uniform vec4 shopFocus;
+uniform float belBlend;
+uniform vec2 shopPixels;
 float grain(vec2 point){
   vec3 p=fract(vec3(point.xyx)*.1031);
   p+=dot(p,p.yzx+33.33);
@@ -48,10 +65,9 @@ vec3 street(vec3 p, vec3 r, float night, vec3 n){
 `
 
 function material(
-  phase: T.Vector4,
+  { phase, atlas, focus, coverage, pixels }: Lighting,
   kind: number,
   body: string,
-  atlas: T.Texture,
   transparent = false,
 ) {
   const mat = new T.MeshBasicMaterial({
@@ -62,10 +78,15 @@ function material(
     side: T.DoubleSide,
     forceSinglePass: true,
   })
-  mat.customProgramCacheKey = () => (transparent ? 'bel-panes-' : 'bel-finish-') + kind
+  const tiny = pixels.x > 0
+  mat.customProgramCacheKey = () =>
+    (transparent ? 'bel-panes-' : 'bel-finish-') + kind + (tiny ? '-detail' : '')
   mat.onBeforeCompile = (s) => {
     s.uniforms.streetAtlas = { value: atlas }
     s.uniforms.shopPhase = { value: phase }
+    s.uniforms.shopFocus = { value: focus }
+    s.uniforms.belBlend = coverage
+    s.uniforms.shopPixels = { value: pixels }
     s.vertexShader = vary + s.vertexShader.replace('#include <begin_vertex>', vertex)
     s.fragmentShader =
       common +
@@ -73,6 +94,17 @@ function material(
         '#include <color_fragment>',
         `
 #include <color_fragment>
+if(belBlend<1. && belSample()>=belBlend) discard;
+${
+  tiny
+    ? `
+// The measured limit is shared with the CPU. A stationary walker sees a
+// stable pattern. The colour and depth of surviving fragments stay intact.
+float widthPx=shopFocus.w/max(.001, distance(shopPoint,shopFocus.xyz));
+if(widthPx<shopPixels.y && belSample()>=smoothstep(shopPixels.x,shopPixels.y,widthPx)) discard;
+`
+    : ''
+}
 const float finish = ${kind}.;
 vec3 p=shopPoint-vec3(48.33,.17,-61.65);
 vec3 n=normalize(shopNormal);
@@ -154,6 +186,7 @@ if(finish<.5){
   col*=indoor*(orient+.22*abs(n.y));
 }else{
   float glint=pow(max(0.,dot(reflected,vec3(.178,.899,-.4))),12.);
+  col*=mix(vec3(.63,.79,1.08),vec3(1.19,.85,.60),finishTone);
   col=col*indoor*(.57+.58*orient)+indoor*(.029*edge+.183*glint);
 }
 diffuseColor.rgb=col;
@@ -174,8 +207,8 @@ const types: Record<string, number> = {
   Ivy: 9,
   Slip: 9,
 }
-export function finishShop(phase: T.Vector4, role: string, atlas: T.Texture) {
-  return material(phase, types[role] ?? 10, opaque, atlas)
+export function finishShop(light: Lighting, role: string) {
+  return material(light, types[role] ?? 10, opaque)
 }
 
 const glass = `
@@ -207,6 +240,6 @@ if(finish>.5){
   diffuseColor=vec4(sky+.39*drop+.024*vec3(.42,.67,.9),min(.94,reflectance+.18*drop));
 }
 `
-export function finishGlass(phase: T.Vector4, mirror: boolean, atlas: T.Texture) {
-  return material(phase, Number(mirror), glass, atlas, true)
+export function finishGlass(light: Lighting, mirror: boolean) {
+  return material(light, Number(mirror), glass, true)
 }

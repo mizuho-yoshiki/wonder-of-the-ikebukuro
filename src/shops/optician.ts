@@ -1,6 +1,7 @@
 import type * as T from 'three'
 import type { World } from '../world.ts'
 import type { Gallery } from './opticianGallery.ts'
+import { facadeBlend, fullDetail, loadAt, showroomShare, unloadAt } from './opticianLevel.ts'
 
 export type ShopPass = 'outside' | 'loading' | 'ready' | 'fallback'
 export const shopViews = {
@@ -14,8 +15,6 @@ export function shopPose(key: ShopView, portrait: boolean) {
   if (portrait && key !== 'close') return { ...pose, fov: key === 'corner' ? 77 : 91 }
   return pose
 }
-const enter = 53
-const leave = 72
 
 async function requestGallery() {
   const { loadGallery } = await import('./opticianGallery.ts')
@@ -35,7 +34,10 @@ export function mountOptician(
   )
   let state: ShopPass = 'outside'
   let gallery: Gallery | undefined
-  let applied = false
+  const blend = facadeBlend(w)
+  let arrival = 1
+  let waiting = 0
+  let bufferHeight = 800
   let distance = Infinity
   let legacy = original
   let retry = 0
@@ -49,24 +51,28 @@ export function mountOptician(
       start < (side.geometry.index?.count ?? 0)
     )
   })
-  function switchMesh() {
-    const next = !legacy && !!gallery
-    if (applied === next) return
-    for (const side of sides) {
-      const first = next ? side.userData.upperStart : 0
-      side.geometry.setDrawRange(first, side.geometry.index!.count - first)
+  function switchMesh(dt = 0) {
+    arrival = Math.min(1, arrival + dt * 2)
+    const next = !legacy && gallery ? showroomShare(distance) * arrival : 0
+    if ((blend.value === 1) !== (next === 1)) {
+      for (const side of sides) {
+        const first = next === 1 ? side.userData.upperStart : 0
+        side.geometry.setDrawRange(first, side.geometry.index!.count - first)
+      }
     }
+    blend.value = next
     if (gallery) {
-      if (next) gallery.update(w, distance, camera)
-      gallery.scene.visible = next
+      if (next > 0) gallery.update(w, camera, bufferHeight, next)
+      gallery.scene.visible = next > 0
     }
-    applied = next
   }
-  async function load() {
+  async function load(manual = false) {
     state = 'loading'
+    waiting = 0
+    const approaching = distance > fullDetail || failure > 0
     try {
       const model = await request()
-      if (distance > leave || legacy) {
+      if (distance > unloadAt || legacy) {
         model.dispose()
         state = 'outside'
         return
@@ -74,6 +80,9 @@ export function mountOptician(
       model.scene.visible = false
       gallery = model
       w.scene.add(model.scene)
+      // Fade after a visible wait, including an automatic retry nearby.
+      // An explicit comparison always selects the requested version immediately.
+      arrival = !manual && (approaching || waiting > 0.25) ? 0 : 1
       switchMesh()
       state = 'ready'
       failure = 0
@@ -82,16 +91,16 @@ export function mountOptician(
       // leave the old three sides intact. Back off after repeated failures.
       gallery?.dispose()
       gallery = undefined
-      applied = true
       switchMesh()
       state = 'fallback'
       retry = Math.min(90, 5 * 2 ** Math.min(5, failure++))
     }
   }
   w.tick((_, dt) => {
+    if (state === 'loading') waiting += dt
     const p = camera.position
     distance = Math.hypot(p.x - 48.33, p.z + 61.65)
-    if (gallery && distance > leave) {
+    if (gallery && distance > unloadAt) {
       const stale = gallery
       gallery = undefined
       switchMesh()
@@ -100,15 +109,18 @@ export function mountOptician(
     }
     if (!gallery && state !== 'loading') {
       retry -= dt
-      if (!legacy && distance < enter && retry <= 0) {
+      if (!legacy && distance < loadAt && retry <= 0) {
         if (valid) void load()
         else state = 'fallback'
       }
-    } else if (applied) {
-      gallery?.update(w, distance, camera)
+    } else if (gallery && !legacy) {
+      switchMesh(dt)
     }
   })
   return {
+    setBufferHeight(pixels: number) {
+      bufferHeight = Math.max(1, pixels)
+    },
     get original() {
       return legacy
     },
@@ -119,11 +131,12 @@ export function mountOptician(
       // The fallback already displays the old shop. A single click retries.
       if (state !== 'fallback' || legacy) legacy = !legacy
       retry = 0
+      arrival = 1
       switchMesh()
       if (legacy) return 'OWNDAYS　旧版（v1.5.1）'
       if (!valid) return 'OWNDAYS　この地図では旧版を表示'
-      if (distance >= enter && !gallery) return 'OWNDAYS　接近時に試作を表示'
-      if (state === 'fallback') void load()
+      if (distance >= loadAt && !gallery) return 'OWNDAYS　接近時に試作を表示'
+      if (!gallery && state !== 'loading') void load(true)
       return gallery ? 'OWNDAYS　Blender試作' : 'OWNDAYS　試作の読み込み中'
     },
   }

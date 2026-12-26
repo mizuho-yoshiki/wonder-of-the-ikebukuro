@@ -4,10 +4,11 @@ import { catalogue, shopLink, retailMap, retailReport } from '../design/retail.m
 import { start, spotKey, spots } from '../src/shots.ts'
 import { readPose } from '../src/placeLink.ts'
 import { Bounds } from '../src/bounds.ts'
+import { gameVersion } from '../tools/version.mjs'
 import { existsSync, readFileSync } from 'node:fs'
 
 const rows = catalogue()
-const version = JSON.parse(readFileSync('package.json')).version
+const version = gameVersion(JSON.parse(readFileSync('package.json')).version)
 test('店舗台帳で同一店の複数区画・専用施設・範囲外を区別する', () => {
   assert.equal(rows.length, 70)
   assert.equal(new Set(rows.map((r) => r.key)).size, rows.length)

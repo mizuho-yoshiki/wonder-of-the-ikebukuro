@@ -1,8 +1,8 @@
 # ベルビルの角をBlenderで編集する
 
-[v1.5.2の比較ガイド](../../docs/guides/v1.5.2.pdf) ・ [ゲームで比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&shopview=corner&sky=dusk&season=autumn&people=off) ・ [資料O1〜O3](../../design/sources.md#店舗の点検資料v151から)
+[v1.5.2.1の窓際と歩行時の比較](../../docs/guides/v1.5.2.1.pdf) ・ [初回試作 v1.5.2](../../docs/guides/v1.5.2.pdf) ・ [ゲームで比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&shopview=corner&sky=dusk&season=autumn&people=off) ・ [資料O1〜O3](../../design/sources.md#店舗の点検資料v151から)
 
-[owndays.blend](owndays.blend) を Blender 4.3.2 で開くと店全体を確認できる。カメラは横断口の `From crossing`、窓際の `Showcase`、公園側の `Entrance`、駅側の `From station`。眼鏡は形ごとにメッシュを共有する。眼鏡の簡略形 `Distant` はレンダー時に隠れる。スタジオの地面と光源は比較画像専用。
+[owndays.blend](owndays.blend) を Blender 4.3.2 で開くと店全体を確認できる。カメラは横断口の `From crossing`、窓際の `Showcase`、公園側の `Entrance`、駅側の `From station`。眼鏡は開いた7種と折りたたんだ2種で形ごとにメッシュを共有する。スタジオの地面と光源は比較画像専用。
 
 ## 編集から配信まで
 
@@ -22,18 +22,20 @@ blender --background --factory-startup --threads 2 --python-exit-code 1 \
   --python workbench/owndays/model.py -- workbench/owndays/output
 npx --yes --package=gltfpack@0.23.0 gltfpack \
   -i workbench/owndays/output/shop.glb -o workbench/owndays/output/owndays.glb \
-  -cc -vp 16 -vn 10 -km -mi
+  -cc -vp 16 -vn 10 -at 20 -ar 16 -as 20 -km -mi
 cmp src/models/owndays.glb workbench/owndays/output/owndays.glb
 ```
 
-同じ環境で再生成した場合に配信用GLBの一致を確認できる。意図的に変更した場合は、変更前をGitに残し、出力した `owndays.blend` をこのフォルダへ、`owndays.glb` を `src/models/` へコピー。照合用にレンダーするには末尾の出力フォルダに続けて `corner close door` のように指定する。比較時の画角と天候は [チェック記録](../../design/reviews/v1.5.2.md) に残す。
+同じ環境で再生成した場合に配信用GLBの一致を確認できる。傾斜台の台紙は薄いため、インスタンスの位置・回転・縮尺の精度指定も残す。意図的に変更した場合は、変更前をGitに残し、出力した `owndays.blend` をこのフォルダへ、`owndays.glb` を `src/models/` へコピー。照合用にレンダーするには末尾の出力フォルダに続けて `corner close door` のように指定する。[初回の比較](../../design/reviews/v1.5.2.md)と[窓際の再検査](../../design/reviews/v1.5.2.1.md)に画角と天候を記載。
 
 ## 座標と描画
 
 - 1単位を1mとする。地物 `cfb5cd6d` の頂点3→4が駅側、4→5が角、5→0が公園側。原点は頂点4と5の中点。Blender の (x, y, z) をゲームでは (48.33 + x, 0.17 + z, −61.65 − y) に置く。各間口の奥行きは店内方向が正。
 - PLATEAUの最高部38.41mは塔屋込み。ゲームの外壁31.89mから上階のピッチを取り、下から3層の上端を基部から10.847mにそろえる。既存の上6層と隣の袖看板は維持。壁を非表示にするのは、新しい全材質と反射画像がそろった後のみ。通行判定は旧版と共通で、入店はできない。
-- `gltfpack` の圧縮と繰り返し配置に、Three.js付属のMeshoptDecoderとGLTFLoaderを使用。眼鏡の4種類と値札は通常12m未満、軽量8.5m未満で精密表示。離れるときだけ1.6m長く維持し、簡略形は通常32m、軽量22mまで。モデル全体はカメラとの水平距離53m未満で読み、72mを超えたら解放。
-- 精密表示では、各眼鏡と値札の境界球を量子化解除後の位置に変換し、画面に入るものを描画する。濡れた路面は反射用カメラの画角が広いため、商品を省かない。材質ごとに照明の計算を絞り、天井や細い部品の両面を残す。
+- 店内には507本を配置。陳列台の傾きに沿って眼鏡と台紙を置き、鏡の下に棚がある台では中段に高さを持たせる。駅側の壁面棚は、窓際の台の最奥から18cm以上離して始める。敷居は室内の床より4mm高くし、圧縮後の面のちらつきを防ぐ。
+- `gltfpack` の圧縮と繰り返し配置に、Three.js付属のMeshoptDecoderとGLTFLoaderを使用。描画解像度と画角から、幅134mmの眼鏡が何画素に映るかを距離ごとに計算。遠ざかると値札は16〜9画素、フレームは9〜4.5画素の間で徐々に描く割合を下げる。色はそれぞれの配置に固定。視界に出入りしても変化しない。
+- 各眼鏡の境界球を復号後の座標に変換し、描画範囲を完全に外れるまで残す。濡れた路面には視界の外も映るため、反射時は画角による除外だけを止める。カメラと画質が変わらない間は配置の詰め直しを省く。
+- モデルは水平距離53m未満で読み、72m超で解放。[表示の割合](../../src/shops/opticianLevel.ts)は41〜52mで変化する。画面の同じ画素で旧版の下層と試作を排他的に描く。読み込みが遅れた場合は約0.5秒かけて試作に移る。比較ボタンを押した場合はそのまま切り替える。
 - 周辺建物や窓の向きを変えた場合だけ、`npm run build` 後に `node workbench/owndays/capture.mjs` で反射用画像を更新し、再ビルドする。窓の反射は近似で、歩行者や車の動き、季節ごとの植栽の変化は追わない。
 
 ## チェック
