@@ -4,7 +4,7 @@ import { catalogue, shopLink, retailMap, retailReport } from '../design/retail.m
 import { start, spotKey, spots } from '../src/shots.ts'
 import { readPose } from '../src/placeLink.ts'
 import { Bounds } from '../src/bounds.ts'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 
 const rows = catalogue()
 const version = JSON.parse(readFileSync('package.json')).version
@@ -52,8 +52,18 @@ test('店先ごとに昼夜の直通リンクを検査し、立体度と資料�
       }
     }
   }
-  assert.equal(readFileSync('design/output/retail.md', 'utf8'), retailReport(rows, version))
-  assert.equal(readFileSync('design/output/retail.svg', 'utf8'), retailMap(rows, version))
+  const report = retailReport(rows, version)
+  const svg = retailMap(rows, version)
+  assert.equal((svg.match(/<circle /g) ?? []).length, rows.length)
+  for (const r of rows) {
+    assert.ok(report.includes('| ' + r.key + ' |'), r.key)
+    assert.ok(svg.includes(r.key + '　' + r.note), r.key)
+  }
+  // Vercel deliberately excludes design/output. Also catch stale files in a checkout.
+  if (existsSync('design/output')) {
+    assert.equal(readFileSync('design/output/retail.md', 'utf8'), report)
+    assert.equal(readFileSync('design/output/retail.svg', 'utf8'), svg)
+  }
 })
 
 test('実在店の資料と仮店舗を分け、エソラ両面のカメラが各区画を向く', () => {
