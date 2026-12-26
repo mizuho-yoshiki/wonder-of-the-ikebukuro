@@ -27,32 +27,38 @@ function facadeMaterial(w: World, map = lettering()) {
   const m = new T.MeshBasicMaterial({ vertexColors: true, map })
   const dusk = { value: 0 }
   const wet = { value: 0 }
+  const offices = { value: 1 }
   w.tick(() => {
     dusk.value = w.illumination
     wet.value = w.wetness
+    offices.value = w.offices
   })
   m.customProgramCacheKey = () => 'station/west'
   m.onBeforeCompile = (p) => {
-    Object.assign(p.uniforms, { dusk, wet })
+    Object.assign(p.uniforms, { dusk, wet, offices })
     p.vertexShader =
-      toEye + 'attribute float surface; varying vec4 st;\n' +
+      toEye +
+      'attribute float surface; varying vec4 st;\n' +
       p.vertexShader.replace(
         '#include <begin_vertex>',
         '#include <begin_vertex>\nst=vec4(position,surface);' + localEye,
       )
     p.fragmentShader =
-      toEye + reflection + 'uniform float dusk, wet; varying vec4 st;\n' +
+      toEye +
+      reflection +
+      'uniform float dusk, wet, offices; varying vec4 st;\n' +
       p.fragmentShader.replace(
         '#include <color_fragment>',
         `
  #include <color_fragment>
  float k=st.w;
  vec3 a=st.xyz;
- vec3 ambient=mix(vec3(1.04,1.045,1.052),vec3(.215,.224,.28),dusk);
+ vec3 ambient=mix(vec3(1.04,1.045,1.052),vec3(.164,.176,.218),dusk);
  float edge=1.-smoothstep(0.,1.4,abs(a.z+.5));
  float inside=smoothstep(.1,2.1,-a.z)*(1.-step(3.95,a.y));
  ambient=mix(ambient,vec3(1.23,1.123,.93),inside*.91);
  float shade=.935+.055*sin(a.x*3.1)*cos(a.z*2.2);
+ if(a.y>7.0)ambient*=1.-.39*dusk;
  if(a.y>7.0)shade*=.65+.245*smoothstep(.08,.59,a.z);
  if(a.y>5.81 && abs(k-3.)<.01){
     diffuseColor.rgb*=mix(vec3(.195,.216,.252),vec3(.685,.677,.64),dusk);

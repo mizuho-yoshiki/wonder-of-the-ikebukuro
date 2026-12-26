@@ -11,7 +11,17 @@ export class BusinessDay {
   private progress: Record<string, number> = {}
   private advance = 0
   private keys = Object.keys(hours)
+  private referenceMinute: number | null = null
+  // A photograph has its own time. Reading it must not interrupt a staff
+  // member on their way to the shutter or advance the saved closing phase.
+  compare(minute: number | null) {
+    this.referenceMinute = minute
+  }
+  get comparing() {
+    return this.referenceMinute !== null
+  }
   step(minute: number, dt: number) {
+    if (this.comparing) return
     this.advance = dt / shiftSeconds
     for (const k of this.keys) {
       const to = Number(trading(k, minute)),
@@ -21,6 +31,7 @@ export class BusinessDay {
     }
   }
   holdForArrival(key: string) {
+    if (this.comparing) return
     // The employee must reach the door before the shutter is raised.
     this.progress[key] = Math.max(0, this.progress[key] - this.advance)
   }
@@ -28,6 +39,7 @@ export class BusinessDay {
     this.progress[k] = opening ? 0 : 1
   }
   phase(k: string) {
+    if (this.referenceMinute !== null) return Number(trading(k, this.referenceMinute))
     return this.progress[k] ?? 1
   }
   light(k: string) {

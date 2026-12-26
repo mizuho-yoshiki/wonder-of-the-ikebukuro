@@ -88,7 +88,9 @@ export const facadeFinish = `
        base+=vec3(.016,.022,.028)*smoothstep(.54,.69,course)*skyline;
      }else{
        base+=vec3(.068,.075,.079)*(strip+.65*(1.-smoothstep(.015,.053,abs(h-.36))));
-       base+=room*vec3(.22,.156,.087)*dusk*(.8+.2*cos(6.*x));
+       float delay=fract(dot(floor(vec2(x/${wing.pitch},y/${wing.storey})),vec2(.715,.381)));
+       float occupied=.09+.91*smoothstep(delay-.17,delay+.17,offices);
+       base+=room*vec3(.246,.189,.116)*dusk*occupied*(.8+.2*cos(6.*x));
      }
      diffuseColor.rgb=base;
      shade=occlusion;

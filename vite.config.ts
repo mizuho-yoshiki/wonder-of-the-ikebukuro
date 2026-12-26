@@ -1,3 +1,4 @@
+import { pavementRuns } from './src/pavementWater.ts'
 import { defineConfig } from 'vite'
 import { version as packageVersion } from './package.json'
 import { gameVersion } from './tools/version.mjs'
@@ -6,7 +7,10 @@ const version = gameVersion(packageVersion)
 
 export default defineConfig({
   base: './',
-  define: { __GAME_VERSION__: JSON.stringify(version) },
+  define: {
+    __GAME_VERSION__: JSON.stringify(version),
+    __PAVEMENT_RUNS__: JSON.stringify(pavementRuns()),
+  },
   plugins: [
     {
       name: 'game-version',

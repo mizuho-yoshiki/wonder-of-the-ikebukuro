@@ -250,7 +250,7 @@ async function check(mobile) {
   await step(83)
   assert.ok((await residents()).together, 'meeting at the fountain')
   await snap('meeting')
-  assert.equal(await page.locator('#hud svg').count(), 12)
+  assert.equal(await page.locator('#hud svg').count(), 13)
   async function swipe() {
     const view = () => page.evaluate(() => window.look)
     const [yaw, pitch] = await view()
@@ -325,6 +325,38 @@ async function check(mobile) {
   const after = await step()
   assert.ok(Math.hypot(before[0] - after[0], before[2] - after[2]) < 0.02)
   assert.equal(await page.locator('[data-time=rain]').getAttribute('aria-pressed'), 'true')
+  const climate = () =>
+    page.evaluate(() => {
+      const w = window.cityWorld
+      return [w.minute, w.precipitation, w.wetness, new URL(location.href).searchParams.get('sky')]
+    })
+  await click('[data-time=after]')
+  await step()
+  assert.deepEqual(await climate(), [1275, 0, 0.68, 'after'])
+  await click('#compare')
+  await step()
+  await click('#back')
+  await step()
+  assert.deepEqual(await climate(), [1275, 0, 0.68, 'after'])
+  for (const [button, rain, water, sky] of [
+    ['groundRain', 1, 1, 'rain'],
+    ['groundDamp', 0, 0.68, 'after'],
+    ['groundDry', 0, 0, 'dusk'],
+  ]) {
+    await click('#how')
+    await page.locator('#gameTime').fill('17:42')
+    await click('#' + button)
+    await step()
+    assert.deepEqual(await climate(), [1062, rain, water, sky])
+  }
+  await click('#how')
+  await click('#drying')
+  await step(60)
+  const drying = await climate()
+  assert.ok(drying[1] === 0 && drying[2] < 1 && drying[2] > 0.9)
+  await click('[data-time=rain]')
+  await step()
+  assert.deepEqual(await climate(), [1275, 1, 1, 'rain'])
   const angles = new Set()
   for (let i = 0; i < 6; i++) {
     await click('#gallery')

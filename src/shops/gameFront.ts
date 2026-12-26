@@ -29,6 +29,7 @@ function finish(
   night: { value: number },
   power: { value: number },
   screen: { value: number },
+  offices: { value: number },
 ) {
   const m = new T.MeshBasicMaterial({ map: tex, vertexColors: true })
   m.customProgramCacheKey = () => 'nishiike-metal'
@@ -36,6 +37,7 @@ function finish(
     s.uniforms.evening = night
     s.uniforms.supply = power
     s.uniforms.advert = screen
+    s.uniforms.offices = offices
     s.vertexShader =
       'attribute float surface; varying vec4 facePos;varying vec3 lookDir;\n' +
       s.vertexShader.replace(
@@ -46,7 +48,7 @@ function finish(
     lookDir=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;`,
       )
     s.fragmentShader =
-      'varying vec4 facePos;varying vec3 lookDir;uniform float evening,supply,advert;\n' +
+      'varying vec4 facePos;varying vec3 lookDir;uniform float evening,supply,advert,offices;\n' +
       s.fragmentShader.replace(
         '#include <color_fragment>',
         `
@@ -57,7 +59,7 @@ function finish(
     float indoor=1.-smoothstep(-.85,.02,v.z);
     float patio=1.-smoothstep(.05,1.42,v.z);
     float game=step(v.y,21.1)*step(abs(v.x+.7),4.22);
-    vec3 light=mix(vec3(1.),vec3(.29,.36,.53),evening);
+    vec3 light=mix(vec3(1.),vec3(.22,.273,.412),evening);
     if(abs(f-8.)<.2){
       vec2 seam=abs(fract(vec2(v.x*.84,v.y*1.19))-.5);
       light*=.99-.245*smoothstep(.48,.503,max(seam.x,seam.y))+.045*sin(35.*v.x+12.*v.y)+.03*cos(v.x*5.);
@@ -68,12 +70,13 @@ function finish(
       float band=smoothstep(.02,.08,fract(v.y*9.));
       light=vec3(1.1,1.38,1.65)*(.8+slit*.4+.42*eye.y)*(.9+band*.1);
       float room=step(.68,fract(sin(dot(floor(v.xy*vec2(.54,.2985)),vec2(117.,83.)))*5467.));
-      light=mix(light,vec3(.54,.68,.94)+vec3(5.8,3.1,1.45)*room*band,evening);
+      light=mix(light,vec3(.54,.68,.94)+vec3(5.8,3.1,1.45)*room*band*offices,evening);
     }
     if(abs(f-10.)<.2) light*=.35+.65*smoothstep(.09,.45,fract(v.y*14.));
     if(abs(f-5.)<.2){
       light=vec3(1.+.12*evening);
-      if (game>.5) light*=mix(.41,1.18,supply);
+      if (game>.5) light*=mix(.16,1.18,supply);
+      else light*=1.-.62*evening*(1.-offices);
       if (v.y>4.36&&v.y<10.23&&game>.5){
         light*=advert*(.93+.07*sin(v.y*275.));
       }
@@ -229,7 +232,8 @@ export function firstNishiike(w: World) {
   const dark = { value: 0 },
     power = { value: 1 }
   const screen = { value: 1 }
-  const mat = finish(art.tex, dark, power, screen)
+  const offices = { value: 1 }
+  const mat = finish(art.tex, dark, power, screen, offices)
   const group = new T.Group()
   group.position.set(ox, arcadeFloor, oz)
   group.rotation.y = bearing
@@ -249,6 +253,7 @@ export function firstNishiike(w: World) {
   let previous: number | undefined
   w.tick((_, dt) => {
     dark.value = w.illumination
+    offices.value = w.offices
     const active = w.business.phase('game')
     // Hold a raised door while a customer clears the thickness of the shutter.
     // Someone outside a locked door must not cause it to reopen.
@@ -259,8 +264,12 @@ export function firstNishiike(w: World) {
     power.value = Math.max(occupied ? 0.65 : 0, ramp(active, 0.38, 0.86))
     const target = occupied ? 0 : 1 - ramp(active, 0.02, 0.33)
     const from = previous ?? target
-    const closed = occupied ? 0 : from + T.MathUtils.clamp(target - from, -dt * 0.56, dt * 0.36)
-    previous = closed
+    const closed = w.business.comparing
+      ? target
+      : occupied
+        ? 0
+        : from + T.MathUtils.clamp(target - from, -dt * 0.56, dt * 0.36)
+    if (!w.business.comparing) previous = closed
     w.gameShutter = closed
     shutter.visible = closed > 0.001
     shutter.position.set(gameDoor, 3, 0.24)

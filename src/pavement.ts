@@ -9,8 +9,10 @@ import type { World } from './world'
 // Keep the mapped plaza level. Approximate the approach slope using the
 // road surface heights at the bus loop and south approach, in local metres.
 export function elevation(x: number, z: number) {
-  const north = T.MathUtils.smoothstep(-z, 39, 59) * (0.35 - 0.16 * T.MathUtils.smoothstep(x, -53, 32))
-  const south = T.MathUtils.smoothstep(z, 32, 61) * (0.08 + 0.149 * (1 - T.MathUtils.smoothstep(x, -37, 26)))
+  const north =
+    T.MathUtils.smoothstep(-z, 39, 59) * (0.35 - 0.16 * T.MathUtils.smoothstep(x, -53, 32))
+  const south =
+    T.MathUtils.smoothstep(z, 32, 61) * (0.08 + 0.149 * (1 - T.MathUtils.smoothstep(x, -37, 26)))
   return north - south
 }
 
@@ -24,8 +26,11 @@ export function pavement(w: World) {
   const buff = new T.MeshPhongMaterial({ color: 0xd7be84, shininess: 9 })
   // The ground shader catches the lamp pools, but its raised guide tiles
   // are a separate batch. Carry a little of that warm bounce onto the relief.
-  w.light((night, rain) => {
-    buff.emissive.setHex(night ? (rain ? 0x63512b : 0x31250f) : 0)
+  buff.emissive.setHex(0x72572b)
+  ochre.emissive.setHex(0x6c4e24)
+  w.tick(() => {
+    const bounce = w.illumination * (0.31 + 0.62 * w.wetness)
+    buff.emissiveIntensity = ochre.emissiveIntensity = bounce
   })
   const guideMaterial = (x: number, z: number) => (plazaTile(x, z) ? buff : ochre)
   const concrete = new T.MeshStandardMaterial({ color: 0x9a9694 })
@@ -169,10 +174,12 @@ export function pavement(w: World) {
   kerb(31.24, 11, 29.03, 22.05)
   kerb(36.44, -43.94, 36.51, parkZ - 2.5)
   kerb(36.73, parkZ + 2.5, 37.22, -25.99)
-  for (const line of approachKerbs) for (let i = 1; i < line.length; i++) kerb(...line[i - 1], ...line[i])
+  for (const line of approachKerbs)
+    for (let i = 1; i < line.length; i++) kerb(...line[i - 1], ...line[i])
   for (const line of droppedKerbs)
     for (let i = 1; i < line.length; i++) kerb(...line[i - 1], ...line[i], 0.014)
   for (const { low, path, width } of southKerbs)
-    for (let i = 1; i < path.length; i++) kerb(...path[i - 1], ...path[i], low ? 0.014 : 0.094, width)
+    for (let i = 1; i < path.length; i++)
+      kerb(...path[i - 1], ...path[i], low ? 0.014 : 0.094, width)
   w.batch(g)
 }

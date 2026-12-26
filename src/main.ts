@@ -42,7 +42,15 @@ import { streetlife } from './streetlife'
 import { inCafe, inHall, hall, bar, door, floorHeight } from './district'
 import { edgeDistance } from './bounds'
 import './style.css'
-import { cycleAt, seasonChoice, tokyoSeason, japanese, seasons } from './calendar'
+import {
+  cycleWater,
+  damp,
+  dryingSeconds,
+  parseDamp,
+  surfaceQuery,
+  waterLeft,
+} from './streetWeather.ts'
+import { seasonChoice, tokyoSeason, japanese, seasons } from './calendar'
 import { streets } from './life'
 import * as T from 'three'
 import {
@@ -50,6 +58,7 @@ import {
   Sunset,
   Moon,
   CloudRain,
+  CloudMoon,
   Menu,
   Landmark,
   Armchair,
@@ -113,6 +122,7 @@ const icons = {
   sunset: Sunset,
   moon: Moon,
   rain: CloudRain,
+  after: CloudMoon,
   menu: Menu,
   hall: Landmark,
   seat: Armchair,
@@ -233,7 +243,8 @@ async function run() {
   const data = await response.text()
   bootStage = 'data'
   const city = JSON.parse(data)
-  if (!Array.isArray(city?.buildings) || !Array.isArray(city?.roads)) throw Error('Invalid city.json')
+  if (!Array.isArray(city?.buildings) || !Array.isArray(city?.roads))
+    throw Error('Invalid city.json')
   bootStage = 'scene'
   const w = new World(mobile || reduced),
     cam = new T.PerspectiveCamera(60, 1, 0.055, 515)
@@ -285,10 +296,12 @@ async function run() {
     compare = $('split')
   $('refTotal').textContent = String(references.length)
   let { i, weather, third, compare: initialSplit } = start(location.href)
+  let remaining = args.get('sky') === 'after' && !automatic ? parseDamp(args.get('wet')) : 0
+  let drying: number | null = null
   const initialMinute =
     readMinute(args.get('at')) ?? (spotKey(i) === 'curtain' && !args.has('sky') ? 1120 : null)
-  if (initialMinute !== null && !automatic) weather = skyAt(initialMinute, weather === 'rain')
-  w.minute = initialMinute ?? preset[weather]
+  if (initialMinute !== null && !automatic && weather !== 'rain') weather = skyAt(initialMinute)
+  w.minute = initialMinute ?? (remaining ? preset.rain : preset[weather])
   let origin = weather
   let x = 0,
     z = 0,
@@ -396,14 +409,14 @@ async function run() {
     u.searchParams.set('spot', spotKey(i))
     u.searchParams.delete('demo')
     u.searchParams.delete('here')
-    u.searchParams.set('sky', weather)
+    surfaceQuery(u.searchParams, weather, automatic ? 0 : remaining)
     if (w.detailedShops) u.searchParams.delete('detail')
     else u.searchParams.set('detail', 'flat')
     if (chosen === 'local') u.searchParams.delete('season')
     else u.searchParams.set('season', chosen)
     if (automatic) u.searchParams.set('cycle', '1')
     else u.searchParams.delete('cycle')
-    if (!automatic && Math.floor(w.minute) !== preset[weather])
+    if (!automatic && Math.floor(w.minute) !== (remaining ? preset.rain : preset[weather]))
       u.searchParams.set('at', formatMinute(w.minute))
     else u.searchParams.delete('at')
     if (populated) u.searchParams.delete('people')
@@ -448,17 +461,25 @@ async function run() {
     life.restartClosing()
     closingIn = 2.7
   }
-  function setWeather(k: Weather, m = preset[k]) {
+  function setWeather(k: Weather, m = preset[k], water = 0) {
     closingIn = 0
     w.minute = m
     weather = k
-    mood(k)
+    remaining = k === 'rain' ? 0 : water
+    drying = null
+    const fall = Number(k === 'rain')
+    mood(fall, fall || remaining)
     markWeather()
   }
   function markWeather() {
     document
       .querySelectorAll<HTMLElement>('[data-time]')
-      .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.time === weather)))
+      .forEach((b) =>
+        b.setAttribute(
+          'aria-pressed',
+          String(b.dataset.time === (remaining > 0.002 ? 'after' : weather)),
+        ),
+      )
   }
   function view() {
     const b = $('view')
@@ -553,8 +574,16 @@ async function run() {
     $('number').textContent = String(references.indexOf(s) + 1).padStart(2, '0')
     $('name').textContent = s.name
     $('english').textContent = s.caption
-    if (!automatic || split) setWeather(sky ?? s.weather, sky === weather ? w.minute : undefined)
-    else advanceTime(0)
+    if (!automatic || split) {
+      const timer = drying
+      setWeather(
+        sky ?? s.weather,
+        sky === weather ? w.minute : undefined,
+        sky === weather ? remaining : 0,
+      )
+      if (remaining > 0) drying = timer
+    } else advanceTime(0)
+    w.business.compare(split ? w.minute : null)
     const rainyView = spotKey(i)
     if (rainyView === 'boarding' && !split) life.arrive()
     if (rainyView === 'taxiline' && !split) life.restartTaxi()
@@ -613,12 +642,14 @@ async function run() {
     }
   }
   function advanceTime(dt: number) {
-    elapsed = (elapsed + dt) % 180
-    const { from, to, blend } = cycleAt(origin, elapsed)
+    elapsed += dt
+    const { rain, water } = cycleWater(origin, elapsed)
     w.minute = clockAt(origin, elapsed)
-    mood(from, to, blend)
-    const next = blend < 0.5 ? from : to
-    if (weather !== next) {
+    mood(rain, water)
+    const next = rain > 0.05 ? 'rain' : skyAt(w.minute)
+    const wasDamp = remaining > 0.002
+    remaining = next !== 'rain' && water > rain ? water : 0
+    if (weather !== next || wasDamp !== remaining > 0.002) {
       weather = next
       markWeather()
       updateUrl()
@@ -626,11 +657,12 @@ async function run() {
   }
   function weatherButton(el: HTMLElement) {
     el.onclick = () => {
-      const k = el.dataset.time as Weather
+      const k = el.dataset.time as Weather | 'after'
       automatic = false
-      setWeather(k)
+      if (k === 'after') setWeather('night', preset.rain, damp)
+      else setWeather(k)
       updateUrl()
-      show(skies[k])
+      show(k === 'after' ? '雨上がりの夜' : skies[k])
     }
   }
   document.querySelectorAll<HTMLElement>('[data-time]').forEach(weatherButton)
@@ -647,6 +679,8 @@ async function run() {
         face: number
         third: boolean
         minute: number
+        remaining: number
+        drying: number | null
         weather: Weather
         walking: boolean
         lift: PlazaLift
@@ -658,6 +692,8 @@ async function run() {
       before = {
         lift: Object.assign(new PlazaLift(), lift),
         minute: w.minute,
+        remaining,
+        drying,
         i,
         x,
         z,
@@ -680,6 +716,8 @@ async function run() {
         const state = before
         third = state.third
         weather = state.weather
+        remaining = state.remaining
+        drying = state.drying
         w.minute = state.minute
         position(i, state.weather)
         Object.assign(lift, state.lift)
@@ -815,6 +853,13 @@ async function run() {
    <button id="cycle" aria-pressed="${automatic}">${automatic ? '今の時間で止める' : '時間と天気を動かす'}</button>
   </div>
   <p>自動で約3分の一日。時刻や天気を選ぶと固定します。劇場は9時、カフェは7時に開き、どちらも22時に閉まります。噴水は通常8〜20時の毎時00・20・40分から約11分間です。</p>
+  <h4>同じ時刻で路面を見比べる</h4>
+  <div class="clockSettings surfaceSettings">
+   <button id="groundDry" aria-pressed="${!automatic && weather !== 'rain' && !remaining}">乾いた道</button>
+   <button id="groundRain" aria-pressed="${!automatic && weather === 'rain'}">雨</button>
+   <button id="groundDamp" aria-pressed="${!automatic && !!remaining}">雨上がり</button>
+  </div>
+  <button class="line" id="drying"><i data-icon="after"></i>雨がやんでから乾くまで　45秒</button>
   <label>季節<select id="season">${(['local', ...seasons] as const).map((k) => `<option value="${k}" ${chosen === k ? 'selected' : ''}>${japanese[k]}${k === 'local' ? '（' + japanese[current] + '）' : ''}</option>`).join('')}</select></label>
  </section>
  <section class="climate">
@@ -866,6 +911,7 @@ async function run() {
       const href = placeLink(location.href, {
         spot: spotKey(i),
         sky: weather,
+        water: remaining,
         season: w.season,
         minute: w.minute,
         people: populated,
@@ -922,10 +968,23 @@ async function run() {
       const m = readMinute(clock.value)
       if (m === null) return
       automatic = false
-      setWeather(skyAt(m, weather === 'rain'), m)
+      setWeather(weather === 'rain' ? 'rain' : skyAt(m), m, remaining)
       sheet.close()
       updateUrl()
       show(formatMinute(m) + '　噴水 ' + fountainLabel(date, m))
+    }
+    for (const id of ['groundDry', 'groundRain', 'groundDamp', 'drying']) {
+      $(id).onclick = () => {
+        const m = readMinute(clock.value)
+        if (m === null) return
+        automatic = false
+        const water = id === 'drying' ? 1 : id === 'groundDamp' ? damp : 0
+        setWeather(id === 'groundRain' ? 'rain' : skyAt(m), m, water)
+        if (id === 'drying') drying = 0
+        sheet.close()
+        updateUrl()
+        show(formatMinute(m) + '　' + (id === 'drying' ? '雨がやみました' : $(id).textContent))
+      }
     }
     $('jetTest').onclick = () => {
       automatic = false
@@ -955,7 +1014,7 @@ async function run() {
       automatic = !automatic
       elapsed = 0
       origin = weather
-      setWeather(weather, automatic ? preset[weather] : w.minute)
+      setWeather(weather, automatic ? preset[weather] : w.minute, automatic ? 0 : remaining)
       sheet.close()
       updateUrl()
       show(automatic ? '時間と天気が変わります' : '光と天気を固定しました')
@@ -1391,7 +1450,17 @@ async function run() {
     if (!sheet.open && !split) {
       simulate(dt)
       if (automatic) advanceTime(dt)
-      else if (closingIn > 0 && (closingIn -= dt) <= 0) {
+      else if (drying !== null) {
+        drying += dt
+        remaining = waterLeft(drying)
+        if (drying >= dryingSeconds || remaining <= 0.002) {
+          remaining = 0
+          drying = null
+          markWeather()
+          updateUrl()
+        }
+        mood(0, remaining)
+      } else if (closingIn > 0 && (closingIn -= dt) <= 0) {
         setWeather('night', 1320)
         updateUrl()
         show('22:00　閉館・閉店の時間です')
@@ -1406,9 +1475,26 @@ async function run() {
     w.business.step(w.minute, sheet.open || split ? 0 : dt)
     tick += dt
     camera(dt)
-    life.update(sheet.open || split ? 0 : dt, x, z, populated && !split, weather, split)
+    life.update(
+      sheet.open || split ? 0 : dt,
+      x,
+      z,
+      populated && !split,
+      skyAt(w.minute, weather === 'rain'),
+      split,
+    )
     w.frame(tick, dt)
-    audio?.update(x, z, yaw, phase, power, w.wetness, sheet.open || split, w.flow, w.residents)
+    audio?.update(
+      x,
+      z,
+      yaw,
+      phase,
+      power,
+      w.precipitation,
+      sheet.open || split,
+      w.flow,
+      w.residents,
+    )
     mirror(renderer, cam, tick)
     renderer.render(scene, cam)
     requestAnimationFrame(loop)

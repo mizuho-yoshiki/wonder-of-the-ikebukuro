@@ -131,7 +131,8 @@ function displays(w: World) {
   vec3 tint=outdoor;
   if(p.y<7.35){
     if(p.z<-.12 || abs(f-3.)<.1 || abs(f-5.)<.1) {
-      tint=mix(.10*outdoor,vec3(1.10,.92,.68),ePower);
+      // Dark glass retains a little warm ambient light after closing.
+      tint=mix(.10*outdoor+eNight*vec3(.036,.023,.013),vec3(1.10,.92,.68),ePower);
       if(p.y>4.7)tint*=.54;
       if(p.y<2.42){
         float streak=smoothstep(.85,.96,fract(p.x*.41+p.y*.104));

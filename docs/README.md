@@ -6,6 +6,7 @@
 
 [制作手順](../design/workflow.md) に調査、役割、確認基準をまとめています。[資料台帳](../design/sources.md) は使用箇所と保留事項、[地理データ](../design/data.md) は対象範囲と座標、[店舗設計](../design/shops.md) は建物の作り方を確認する資料です。
 
+- [夕暮れから閉店後の灯り、雨と雨上がり（PDF・2ページ）](guides/v1.3.2.pdf)
 - [公園南口の四季と、カフェ棟・劇場通り・駅前の植栽の新旧比較（PDF・2ページ）](guides/v1.3.1.pdf)
 - [駅名標、ガラス屋根、側溝と雨の広場を新旧で比較（PDF・2ページ）](guides/v1.3.0.pdf)
 - [西口の通し点検と二つの階段、タクシー乗り場の新旧比較（PDF・2ページ）](guides/v1.2.24.pdf)
@@ -27,6 +28,7 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
+| [v1.3.2](guides/v1.3.2.pdf) | 駅と店舗の点灯、屋根際・横断口の雨、路面が乾く45秒 | [点検とレビュー](../design/reviews/v1.3.2.md) ・ [雨上がりの横断歩道](https://wonder-of-the-ikebukuro.vercel.app/?spot=crossing&sky=after&at=21:15&people=off) |
 | [v1.3.1](guides/v1.3.1.pdf) | 四季の樹冠、根元の草木と落ち葉、駅前の刈り込み | [点検とレビュー](../design/reviews/v1.3.1.md) ・ [冬の写真と比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkgate&sky=night&season=winter&people=off&compare=1) |
 | [v1.3.0](guides/v1.3.0.pdf) | 東武の窓、JRと東武の駅名標、昇降機、乗り場の足元 | [点検とレビュー](../design/reviews/v1.3.0.md) ・ [夕景写真と比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=station&sky=dusk&season=autumn&people=off&compare=1) |
 | [v1.2.24](guides/v1.2.24.pdf) | 駐車場と駅の階段、乗り場、点字と横断口 | [点検とレビュー](../design/reviews/v1.2.24.md) |

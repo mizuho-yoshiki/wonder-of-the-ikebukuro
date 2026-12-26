@@ -1,3 +1,4 @@
+import { surfaceQuery } from './streetWeather.ts'
 import type { Season, Weather } from './calendar.ts'
 import { formatMinute } from './timetable.ts'
 
@@ -5,6 +6,7 @@ export type Pose = { x: number; z: number; yaw: number; pitch: number; fov: numb
 type View = {
   spot: string
   sky: Weather
+  water?: number
   season: Season
   minute: number
   people: boolean
@@ -19,7 +21,7 @@ export function placeLink(url: string, v: View) {
   target.search = ''
   const q = target.searchParams
   q.set('spot', v.spot)
-  q.set('sky', v.sky)
+  surfaceQuery(q, v.sky, v.water)
   q.set('season', v.season)
   q.set('at', formatMinute(v.minute))
   if (!v.people) q.set('people', 'off')

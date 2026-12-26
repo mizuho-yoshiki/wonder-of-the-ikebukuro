@@ -970,3 +970,29 @@ h2 {
     margin: 0;
   }
 }
+
+.climate h4 {
+  margin: 16px 0 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.clockSettings.surfaceSettings {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#contents #drying {
+  font-size: 13px;
+  margin: 6px 0 15px;
+}
+@media (max-width: 475px) {
+  .brand img { display:none; }
+  .time button { width: 35px; }
+}
+@media (max-width: 375px) {
+  .time button { width: 31px; }
+  .brand span { font-size: 9px; letter-spacing: .05em; }
+}
+@media (max-width: 344px) {
+  .brand b { font-size: 13px; }
+  .brand span { display: none; }
+  .time button { width: 29px; }
+}

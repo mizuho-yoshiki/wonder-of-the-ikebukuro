@@ -1075,9 +1075,27 @@ export function blocks(
     specular: 0x151a1d,
     shininess: 14,
   })
-  w.light((night, rain) => {
-    material.emissiveIntensity = night ? (rain ? 0.89 : 0.76) : 0.092
-    material.shininess = rain ? 31 : 14
+  const offices = { value: 1 }
+  material.onBeforeCompile = (s) => {
+    s.uniforms.offices = offices
+    // The top half of this atlas contains upper-storey windows. Signage
+    // and street-level tenants have separate hours and never share this mask.
+    s.fragmentShader =
+      'uniform float offices;\n' +
+      s.fragmentShader.replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+       if (vEmissiveMapUv.y>.5) {
+         vec2 bay=floor(vEmissiveMapUv*vec2(16.,16.));
+         float late=fract(dot(bay,vec2(.618,.418)));
+         totalEmissiveRadiance*=.06+.94*smoothstep(late-.12,late+.12,offices);
+       }`,
+      )
+  }
+  w.tick(() => {
+    offices.value = w.offices
+    material.emissiveIntensity = 0.07 + (0.59 + 0.06 * w.wetness) * w.illumination
+    material.shininess = 14 + 17 * w.wetness
   })
   const near = new Walls(),
     far = new Walls()
@@ -1086,7 +1104,9 @@ export function blocks(
     // Model the theatre and its canopies together. A parcel extrusion would
     // turn the empty space under the western drop-off roof into a solid wall.
     if (
-      ['c99df6f4', '98b7ddab', 'b81b6dfb', '9de1668d', '77aafc1c', 'b3a249ef', '95f29087'].includes(id)
+      ['c99df6f4', '98b7ddab', 'b81b6dfb', '9de1668d', '77aafc1c', 'b3a249ef', '95f29087'].includes(
+        id,
+      )
     )
       continue
     if (entrances.has(id)) continue

@@ -207,13 +207,18 @@ export function ring(w: World) {
     depthWrite: false,
     forceSinglePass: true,
   })
+  panel.emissive.setHex(0xe3bd83)
+  const lineColor = new T.Color(0x8bb4f9),
+    lampColor = new T.Color(0xfff2ca)
   w.light((night) => {
-    panel.emissive.set(night ? 0xe2b47a : 0x000000)
-    panel.emissiveIntensity = night ? 0.69 : 0
-    strip.color.set(night ? 0x93bdff : 0x64646a)
-    warmed.color.set(night ? 0xfff2ca : 0xa99681)
     sign.map = signTextures[night ? 1 : 0]
-    lamp.material.opacity = night ? 0.93 : 0.025
+  })
+  w.tick(() => {
+    const dim = w.illumination
+    panel.emissiveIntensity = 0.57 * dim
+    strip.color.setHex(0x64646a).lerp(lineColor, dim)
+    warmed.color.setHex(0xa99681).lerp(lampColor, dim)
+    lamp.material.opacity = 0.025 + 0.905 * dim
   })
   for (let i = 0; i < 5; i++) {
     const N = w.mobile ? 156 : 240
@@ -588,13 +593,11 @@ function fountain(w: World, halo: T.Texture) {
   for (let i = 0; i < 10; i++) {
     mist.put(at((i * turn) / 10, 2.27, 0.18), 3.4, 2.6)
   }
-  w.light((isNight) => {
-    night.value = isNight ? 1 : 0
-
-    granite.emissiveIntensity = isNight ? 0.025 : 0
-    glass.color.set(isNight ? 0xd8f0ff : 0x9cb1bd)
-  })
+  const litGlass = new T.Color(0xd8f0ff)
   w.tick((seconds) => {
+    night.value = w.illumination
+    granite.emissiveIntensity = 0.025 * w.illumination
+    glass.color.setHex(0x9cb1bd).lerp(litGlass, w.illumination)
     time.value = seconds
     spray.visible = streams.visible = basin.visible = w.flow > 0
     spray.scale.y = streams.scale.y = w.flow

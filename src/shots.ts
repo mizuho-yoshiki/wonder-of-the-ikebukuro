@@ -279,10 +279,10 @@ export const nearby = [
       '西口のイルミネーション',
       'WINTER LIGHTS',
       'night',
-      ...stationAt(12.42, 16.46),
-      ...stationAt(-1.2, 1.09),
-      4.37,
-      77,
+      ...stationAt(9.1, 15.55),
+      ...stationAt(-0.95, 1.09),
+      4.67,
+      79,
     ),
   },
   {
@@ -2015,7 +2015,7 @@ export function start(url: string) {
   const weather = q.get('sky') ?? ''
   return {
     i,
-    weather: (Object.hasOwn(skies, weather) ? weather : spots[i].weather) as Weather,
+    weather: (weather === 'after' ? 'night' : Object.hasOwn(skies, weather) ? weather : spots[i].weather) as Weather,
     third: q.get('view') === 'third',
     compare: !!spots[i].ref && q.get('compare') === '1',
   }

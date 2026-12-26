@@ -6,7 +6,7 @@ import { arcadeAt, arcadeLength, arcadeYaw, roofHalf } from './arcadeSteps.ts'
 import { booth } from './square.ts'
 import { cos, sin, ox, oz } from './nishiike.ts'
 import { bays, exits, gateYaw, stationOffset } from './west'
-import { trading } from './timetable.ts'
+import { officesAt, twilight } from './streetWeather.ts'
 import * as T from 'three'
 import type { World } from './world'
 import type { Weather } from './calendar'
@@ -14,8 +14,8 @@ export type { Weather }
 const skies = {
   morning: [0xe9c99e, 0x619bcb, 0xffedd0, 0xffcf91, 1.51, 1.84, 0.0058, 0.81, 0, 0],
   day: [0xcddff5, 0x3280d4, 0xe4f1ff, 0xfff2db, 2.05, 2.45, 0.0049, 1, 0, 0],
-  dusk: [0xa5b4e9, 0x144eb8, 0xabbbe5, 0xffcca2, 1.21, 0.46, 0.006, 0.13, 1, 0],
-  night: [0x342f3b, 0x080e1a, 0x9b8da7, 0xb7d5ff, 0.52, 0.155, 0.006, 0, 1, 0],
+  dusk: [0x94a9ca, 0x315d94, 0xc2b5af, 0xffbb89, 1.09, 0.32, 0.0053, 0.23, 0.83, 0],
+  night: [0x302c34, 0x080d17, 0x928c91, 0xb7d5ff, 0.49, 0.14, 0.006, 0, 1, 0],
   rain: [0x293044, 0x0b1425, 0x9b8da7, 0xb7d5ff, 0.43, 0.155, 0.011, 0, 1, 1],
 }
 export function atmosphere(w: World, renderer: T.WebGLRenderer, camera: T.PerspectiveCamera) {
@@ -84,6 +84,7 @@ export function atmosphere(w: World, renderer: T.WebGLRenderer, camera: T.Perspe
     return p
   })
   w.tick(() => {
+    lights[3].intensity = 64 * w.illumination * (0.2 + 0.8 * w.business.light('desk'))
     lights[1].intensity = 45 * w.flow * w.illumination
     lights[2].intensity = w.business.light('cafe') * 60 * w.illumination
   })
@@ -150,39 +151,50 @@ export function atmosphere(w: World, renderer: T.WebGLRenderer, camera: T.Perspe
     drops.material.uniforms.time.value = t
   })
   const temp = new T.Color()
-  let last = ''
-  return (mode: Weather, next: Weather = mode, blend = 0) => {
-    const a = skies[mode],
-      b = skies[next]
-    const value = (i: number) => a[i] + (b[i] - a[i]) * blend
-    const color = (c: T.Color, i: number) => c.setHex(a[i]).lerp(temp.setHex(b[i]), blend)
-    const night = value(8),
-      rain = value(9)
-    color(fog.color, 0)
-    color(u.zenith.value, 1)
-    color(sky.groundColor, 2)
-    color(sun.color, 3)
+  let last = -1
+  const cloudColor = new T.Color()
+  return (rain: number, water: number) => {
+    const { from, to, t } = twilight(w.minute)
+    const a = skies[from],
+      b = skies[to]
+    const value = (i: number) => a[i] + (b[i] - a[i]) * t
+    const night = value(8)
+    const haze = Math.max(rain, 0.38 * water)
+    const color = (c: T.Color, i: number, overcast: number) => {
+      c.setHex(a[i]).lerp(temp.setHex(b[i]), t)
+      cloudColor.setHex(overcast).lerp(temp.setHex(skies.rain[i]), night)
+      c.lerp(cloudColor, haze)
+    }
+    color(fog.color, 0, 0xabb7c1)
+    color(u.zenith.value, 1, 0x768999)
+    color(sky.groundColor, 2, 0xcbd2de)
+    color(sun.color, 3, 0xe0ebff)
     sky.color.setHex(0xe4f1ff).lerp(temp.setHex(0x9bbce4), night)
-    sky.intensity = value(4)
-    sun.intensity = value(5)
-    fog.density = value(6)
-    u.cloud.value = value(7)
-    // Morning sun enters across the eastern street. Re-bake static shadows
-    // at a change of daylight direction, never on every frame of a transition.
-    const state = blend < 0.5 ? mode : next
+    sky.intensity = value(4) * (1 - 0.15 * haze)
+    sun.intensity = value(5) * (1 - 0.89 * haze)
+    fog.density = value(6) + 0.005 * haze
+    u.cloud.value = value(7) * (1 - 0.77 * haze)
+    // Change shadow direction only between broad daylight phases. Station
+    // signs and streetlights have a separate circuit from occupied offices.
+    const morning = w.minute < 615 && w.minute >= 285
+    const evening = w.minute >= 1008 || w.minute < 285
+    const state = (morning ? 1 : evening ? 2 : 0) + (night > 0.4 ? 4 : 0) + (rain > 0.05 ? 8 : 0)
     if (state !== last) {
-      const morning = state === 'morning'
-      sun.position.set(morning ? 52 : -25, morning ? 48 : 75, morning ? 24 : -29)
+      if (morning) sun.position.set(52, 48, 24)
+      else if (evening) sun.position.set(-67, 27, -21)
+      else sun.position.set(-25, 75, -29)
       u.sunRay.value.copy(sun.position).normalize()
       sun.position.add(sun.target.position)
-      w.set(skies[state][8] === 1, state === 'rain')
+      w.set(night > 0.4, rain > 0.05)
       renderer.shadowMap.needsUpdate = true
       last = state
     }
-    lights.forEach((p, i) => (p.intensity = night * [80, 45, 60, 64][i]))
+    lights[0].intensity = 80 * night
     drops.visible = rain > 0.002
     drops.material.uniforms.strength.value = rain
     w.illumination = night
-    w.wetness = rain
+    w.offices = officesAt(w.minute)
+    w.precipitation = rain
+    w.wetness = water
   }
 }

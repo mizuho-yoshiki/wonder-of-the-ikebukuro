@@ -1,3 +1,4 @@
+import { clipGround, pavingMask, waterUV } from './pavementWater.ts'
 import { beds as parkBeds, boards as parkBoards } from './parkBoundary.ts'
 import { arcadeCut } from './arcadeSteps.ts'
 import { booth } from './square.ts'
@@ -504,6 +505,8 @@ function surface(
   t.anisotropy = 4
   return t
 }
+declare const __PAVEMENT_RUNS__: readonly number[]
+
 function noise() {
   let s = 436
   const pixels = new Uint8Array(256 * 256 * 4)
@@ -532,6 +535,10 @@ export function ground(w: World, city: any) {
     lanes: { value: surface(city.roads, marks, true) },
     slab: { value: surface(city.roads, marks) },
     grain: { value: noise() },
+    shelter: { value: pavingMask(__PAVEMENT_RUNS__) },
+    shops: { value: new T.Vector3() },
+    fall: { value: 0 },
+    level: { value: 0 },
     refMap: { value: rt.texture },
     proj: { value: new T.Matrix4() },
     t: { value: 0 },
@@ -547,7 +554,7 @@ export function ground(w: World, city: any) {
         '#include <project_vertex>\nplaza=(modelMatrix*vec4(transformed,1.)).xyz;',
       )
     s.fragmentShader =
-      `varying vec3 plaza; uniform sampler2D slab,lanes,grain,refMap; uniform mat4 proj;uniform float t,night,rain,flow;uniform vec3 laneLights,parkLights,eastLights;\n` +
+      `varying vec3 plaza; uniform sampler2D slab,lanes,grain,refMap,shelter; uniform mat4 proj;uniform float t,night,rain,flow,fall,level;uniform vec3 shops,laneLights,parkLights,eastLights;\n` +
       s.fragmentShader
         .replace(
           '#include <map_fragment>',
@@ -713,7 +720,7 @@ export function ground(w: World, city: any) {
    float bedDist=100.;
    ${beds.map(([x, d, l, w]) => 'bedDist=min(bedDist,max(abs(stationU-(' + x.toFixed(3) + '))-' + (l / 2).toFixed(3) + ',abs(ws-' + d.toFixed(3) + ')-' + (w / 2).toFixed(3) + '));').join('\n')}
    float forecourt=1.-smoothstep(.0,.68,bedDist);
-   float canopy=(1.-smoothstep(1.4,1.87,abs(stationU-${booth.u})))*(1.-smoothstep(2.09,2.58,abs(ws-${(booth.d - .34).toFixed(3)})));
+   float canopy=(1.-smoothstep(1.4,1.87,abs(stationU-${booth.u})))*(1.-smoothstep(2.09,2.58,abs(ws-${(booth.d - 0.34).toFixed(3)})));
    ${exits.map(([u, d]) => 'canopy=max(canopy,(1.-smoothstep(3.97,4.49,abs(stationU-(' + u.toFixed(3) + '))))*(1.-smoothstep(1.56,2.08,abs(ws-' + d + '))));').join('\n')}
    shade*=1.-forecourt*.49-canopy*.36;
    float apron=(1.-smoothstep(.0,4.9,ws))*step(-20.4,us)*step(us,45.);
@@ -732,12 +739,23 @@ export function ground(w: World, city: any) {
    if(pt.x< -35.){
      ${sideCovers.map(([l, r, b, t]) => 'porch=max(porch,1.-smoothstep(-.13,.13,max(abs(theatre.x-' + ((l + r) / 2).toFixed(3) + ')-' + ((r - l) / 2).toFixed(3) + ',abs(theatre.y-(' + ((b + t) / 2).toFixed(3) + '))-' + ((t - b) / 2).toFixed(3) + ')));').join('\n')}
    }
-   float exposure=(1.-porch)*(1.-roof)*(1.-canopy)*(1.-taxiRoof);
-   float wet=rain*exposure;
-   // Moisture lingers beside the drains. Paving joints break up reflections
-   // but a gloss remains on the stone faces. No extra reflection pass.
-   wet+=.53*rain*(1.-rain)*gutter*exposure;
-   diffuseColor.rgb=paving*shade*gravel*(1.-.58*wet);
+   vec2 shelters=texture2D(shelter,${waterUV}).rg;
+   float guide=smoothstep(.12,.88,shelters.g);
+   // Airborne spray wets a short band inside the outer dripline. The dry
+   // core of each roof still excludes the mirror and all ripple rings.
+   float exposure=1.-max(max(porch,roof),max(max(canopy,taxiRoof),smoothstep(.24,1.,shelters.r)));
+   // Surveyed carriageway alpha separates off-white thermoplastic paint
+   // from the light stone paving and the buff tactile tiles.
+   float carriage=mix(1.-smoothstep(.37,.79,mapped.a),smoothstep(.64,.91,laneMap.a),crop);
+   float paint=carriage*smoothstep(.24,.57,min(paving.g,paving.b))*(1.-smoothstep(.05,.20,abs(paving.r-paving.b)));
+   // Stable hollows in world space. Aggregate dries first, joints and the
+   // gutter at the taxi stop stay wet. No noise threshold that jumps in time.
+   float poolNoise=large.b*.55+med.b*.11+large.r*.21+med.r*.13;
+   float hollow=smoothstep(.42,.69,poolNoise+.19*gutter);
+   float hold=clamp(.08+.71*hollow+.28*gutter+.19*stoneRoughness+.13*(1.-joint)*detail,0.,1.);
+   float soak=smoothstep(.71-.63*hold,1.-.37*hold,rain);
+   float wet=exposure*(.15*rain+.85*soak)*(1.-.49*guide)*(1.-.56*paint);
+   diffuseColor.rgb=paving*shade*gravel*(1.-.54*wet);
   `,
         )
         .replace(
@@ -757,7 +775,7 @@ export function ground(w: World, city: any) {
    if(along> -4.&&along<41.5&&recess> -6.&&recess<3.25) {
       float spill=exp(-.29*abs(recess-1.8))*(1.-smoothstep(9.,17.,along));
       float lamps=porch*exp(-2.*abs(recess-1.))*(.5+.5*cos(1.96*(along-2.2)));
-      outgoingLight+=night*vec3(.47,.318,.168)*shade*gravel*(.68*spill+.32*lamps);
+      outgoingLight+=night*(.14+.86*shops.z)*vec3(.47,.318,.168)*shade*gravel*(.68*spill+.32*lamps);
    }
    float pool=exp(-abs(r-17.)*.45);
    float light=parkLights.z*exp(-length(pt-vec2(17.,1.))*.28)+exp(-length(pt-vec2(-10.,15.))*.2);
@@ -770,14 +788,14 @@ export function ground(w: World, city: any) {
      float noodles=laneLights.z*exp(-.071*pow(abs(pt.x-72.1),2.));
      vec3 shine=vec3(.89,.176,.054)*redGlow+vec3(.64,.41,.18)*tea+vec3(.75,.44,.14)*noodles;
      shine+=vec3(.92,.22,.12)*pow(max(.0,cos((pt.x-49.)*.87)),5.)*.38;
-     outgoingLight+=night*gravel*(shine*exp(-.151*pow(abs(laneZ-.6),2.))+.03)*(.75-.48*rain);
+     outgoingLight+=night*gravel*(shine*exp(-.151*pow(abs(laneZ-.6),2.))+.03)*(.75-.48*wet);
    }
    if(stationU> -3.8 && roof>.0){
       vec2 column=vec2(min(abs(stationU-${facade.pillars[1]}),abs(stationU-${facade.pillars[2]})),min(abs(ws+${-facade.frontRow}),abs(ws+${-facade.rearRow})));
       vec2 leftPier=abs(vec2(stationU-${facade.pillars[0]},ws+${-facade.frontRow}));
       float occlusion=smoothstep(.0,1.35,min(length(max(column-vec2(.69,.67),vec2(.0))),length(max(leftPier-vec2(.69,.67),vec2(.0)))));
       float doorlight=exp(-.46*length(max(vec2(stationU-11.1,ws+3.65),vec2(0.))));
-      vec3 hall=paving*shade*gravel*vec3(1.01,.984,.898)*(.66+.16*pow(cos(stationU*.864),4.));
+      vec3 hall=paving*shade*gravel*vec3(1.01,.984,.898)*(.66+.16*pow(abs(cos(stationU*.864)),4.));
       if(stationU>3.4 && stationU<12.2 && ws> -3.69 && ws<1.08){
         vec2 grid=vec2(stationU,ws)*8.75;
         vec2 line=abs(fract(grid+.5)-.5);
@@ -792,7 +810,7 @@ export function ground(w: World, city: any) {
    if(abs(stationU-8.)<31.&&ws<22.&&ws> -13.5){
      float warmth=(1.-smoothstep(-1.,9.,ws))*(.41+.26*pow(.5+.5*cos(stationU*1.63),4.));
      outgoingLight+=night*gravel*shade*warmth*vec3(.46,.338,.235);
-     outgoingLight+=night*gravel*vec3(.082,.106,.151)*exp(-.065*pow(ws-13.,2.))*pow(.5+.5*cos((stationU-8.)*.52),4.);
+     outgoingLight+=night*gravel*vec3(.082,.106,.151)*exp(-.065*pow(abs(ws-13.),2.))*pow(.5+.5*cos((stationU-8.)*.52),4.);
    }
    if(pt.x>35. && pt.x<43.3 && pt.y> -44. && pt.y< -15.){
      float d=43.18-pt.x;
@@ -801,27 +819,58 @@ export function ground(w: World, city: any) {
      lightSpill+=vec3(.58,.74,.85)*(1.-smoothstep(2.52,4.41,abs(s+28.35)));
      lightSpill+=parkLights.y*vec3(1.,.34,.134)*(1.-smoothstep(1.31,3.25,abs(s+21.3)));
      float softness=exp(-.129*d*d)*smoothstep(.025,.62,d)*(.83+.17*cos(s*3.35));
-     outgoingLight+=night*lightSpill*softness*gravel*shade*(.21+.87*paving)*(1.-.58*rain);
+     outgoingLight+=night*lightSpill*softness*gravel*shade*(.21+.87*paving)*(1.-.58*wet);
    }
    if(pt.x>32. && pt.x<44. && pt.y> -14. && pt.y<18.){
      float d=mix(43.68,41.59-(pt.y-11.9)*.27,step(4.,pt.y))-pt.x;
      vec3 signs=eastLights.x*vec3(.99,.24,.076)*(1.-smoothstep(1.87,4.52,abs(pt.y+8.1)));
      signs+=eastLights.y*vec3(.93,.63,.28)*(1.-smoothstep(.89,3.03,abs(pt.y+1.81)));
      signs+=eastLights.z*vec3(.51,.69,.46)*(1.-smoothstep(2.1,4.52,abs(pt.y-11.27)));
-     outgoingLight+=night*signs*exp(-.14*d*d)*smoothstep(.04,.75,d)*gravel*shade*(.15+.73*paving)*(1.-.58*rain);
+     outgoingLight+=night*signs*exp(-.14*d*d)*smoothstep(.04,.75,d)*gravel*shade*(.15+.73*paving)*(1.-.58*wet);
    }
+   // Both glazed sides of the chamfered shop and the arcade are separate
+   // sources. The screen shuts down independently of the fixed street lights.
+   if(pt.x>37. && pt.x<78. && pt.y< -50. && pt.y> -73.){
+     vec2 corner=pt-vec2(47.35,-61.05);
+     float pane=distance(pt,vec2(49.31,-62.25)+vec2(3.68,.24)*clamp(dot(pt-vec2(49.31,-62.25),vec2(.2706,.01765)),0.,1.));
+     pane=min(pane,length(corner-vec2(-4.37,5.61)*clamp(dot(corner,vec2(-.0864,.1109)),0.,1.)));
+     pane=min(pane,length(corner-vec2(1.96,-1.2)*clamp(dot(corner,vec2(.371,-.227)),0.,1.)));
+     vec2 game=pt-vec2(65.555,-56.98);
+     float x=dot(game,vec2(-.9301,-.3673)) + 1.25;
+     float d=dot(game,vec2(.3673,-.9301));
+     float doors=(1.-smoothstep(2.91,5.38,abs(x)))*exp(-.23*d*d)*smoothstep(-.13,.14,d);
+     float store=exp(-.34*pane*pane)*(.84+.16*cos(corner.x*3.1+corner.y*2.77));
+     vec3 light=vec3(1.,.58,.205)*(.037+.963*shops.x)*store+vec3(.94,.3,.23)*shops.y*doors;
+     outgoingLight+=light*night*(.15+.77*paving)*shade*gravel*(1.-.43*wet);
+   }
+   // Light the approaches without concealing ribs or the warning studs.
+   outgoingLight+=guide*night*vec3(.042,.029,.009)*gravel;
+   outgoingLight+=paint*night*vec3(.144,.142,.132)*gravel;
    if(wet>.002){
      vec4 v=proj*vec4(plaza,1.);
      vec2 uv=v.xy/max(.01,v.w)*.5+.5;
      vec2 bound=.5-abs(uv-.5);
-     float puddle=smoothstep(.41,.66,large.b*.67+med.b*.13+large.r*.2);
+     float puddle=hollow*smoothstep(.06,.58,wet);
+     float intact=1.-fall;
+     float asphalt=1.-smoothstep(.12,.34,paving.r);
      float tm=fract(t*1.43+stone.b*14.);
      vec2 q=fract(grid)-.26-stone.ga*.48;
      float dp=length(q)-tm*.31;
      vec2 ripple=q*(1.-smoothstep(.01,.043,abs(dp)))*sin(dp*90.)*(1.-tm)*step(.5,stone.b)*detail;
-     vec2 warp=(med.xy-.5)*vec2(.014,.073)*(1.-.85*puddle)+(fine.rg-.5)*vec2(.012,.033)+ripple*.062;
-     vec3 reflected=texture2D(refMap,clamp(uv+warp,.001,.999)).rgb;
-     outgoingLight+=reflected*wet*(1.-.82*stoneRoughness)*(.21+(.43-.153*(1.-smoothstep(6.,18.,distanceToHub)))*puddle)*gravel*shade*smoothstep(.0,.035,min(bound.x,bound.y))*(1.-smoothstep(.04,.27,abs(plaza.y-.19*smoothstep(42.,80.,-pt.y))));
+     vec2 warp=(med.xy-.5)*vec2(.014,.073)*(1.-.85*puddle)+(fine.rg-.5)*vec2(.012,.035);
+     warp*=1.-.45*intact*puddle;
+     warp+=ripple*.087*fall;
+     vec2 pos=clamp(uv+warp,.001,.999);
+     vec3 reflected=texture2D(refMap,pos).rgb;
+     // Break up the reflected silhouette vertically on rougher stone.
+     vec2 scatter=vec2(.001,.012)*(.31+stoneRoughness)*(1.-.79*puddle);
+     reflected=mix(reflected,.5*(texture2D(refMap,pos+scatter).rgb+texture2D(refMap,pos-scatter).rgb),.49);
+     float facing=clamp((cameraPosition.y-plaza.y)/max(.01,length(cameraPosition-plaza)),.0,1.);
+     float spec=(.15+.34*puddle+.126*asphalt+.095*intact*puddle+.08*fall)*(1.-.57*facing);
+     spec*=1.-.66*paint;
+     spec*=1.-.16*(1.-smoothstep(6.,18.,distanceToHub));
+     float strength=spec*wet*(1.-.66*stoneRoughness)*(1.-.8*guide)*gravel*shade;
+     outgoingLight+=reflected*strength*smoothstep(.0,.035,min(bound.x,bound.y))*(1.-smoothstep(.04,.38,abs(plaza.y-level)));
    }
    #include <opaque_fragment>
   `,
@@ -841,29 +890,38 @@ export function ground(w: World, city: any) {
     uni.parkLights.value.set(on('izakaya'), on('ramen'), on('cafe'))
     uni.laneLights.value.set(on('charcoal'), on('records'), on('noodles'))
     uni.eastLights.value.set(on('gyoza'), on('rice'), on('flowers'))
+    uni.shops.value.set(on('glasses'), on('game'), on('desk'))
+    uni.fall.value = w.precipitation
     uni.t.value = t
     uni.night.value = w.illumination
     uni.rain.value = w.wetness
   })
   let last = -1
   return function mirrorPass(renderer: T.WebGLRenderer, cam: T.PerspectiveCamera, t: number) {
-    if (uni.rain.value <= 0.002 || cam.position.y < -0.5) {
+    const level = elevation(cam.position.x, cam.position.z)
+    if (uni.rain.value <= 0.002 || cam.position.y < level + 0.04) {
       last = -1
       return
     }
     if (last >= 0 && t - last < (w.mobile ? 0.086 : 0.035)) return
     last = t
     mirror.copy(cam)
-    mirror.position.y *= -1
+    uni.level.value = level
+    mirror.position.y = 2 * level - cam.position.y
     mirror.rotation.set(-cam.rotation.x, cam.rotation.y, 0, 'YXZ')
     mirror.fov = Math.min(124, cam.fov + 7)
     mirror.updateProjectionMatrix()
     mirror.updateMatrixWorld()
+    clipGround(mirror, level)
     uni.proj.value.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
     floor.visible = false
-    renderer.setRenderTarget(rt)
-    renderer.render(w.scene, mirror)
-    renderer.setRenderTarget(null)
-    floor.visible = true
+    const previous = renderer.getRenderTarget()
+    try {
+      renderer.setRenderTarget(rt)
+      renderer.render(w.scene, mirror)
+    } finally {
+      renderer.setRenderTarget(previous)
+      floor.visible = true
+    }
   }
 }

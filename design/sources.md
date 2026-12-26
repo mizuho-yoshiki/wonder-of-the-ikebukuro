@@ -374,3 +374,10 @@ v1.2.24.3 で同じ意匠を南側にも適用。2019年7月の south24 で見�
 | JR前・ロータリー | 提供写真5、2019年7月の乗り場と地下通路入口の写真、[豊島区・西池袋040](https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090040)。背の高い円錐形の刈り込み、低い縁の葉、淡色の花、フクロウ親子の表面 | 季節の植え替えは未確認。春と冬に腰掛けから花壇を撮った資料があれば花の色と量を調整できる |
 
 時期の異なる写真を外形と色の参考に使用。追加の写真データは配布せず、枝葉・樹皮・落ち葉はゲーム用に生成した。既存の記録写真の出典と利用条件は[写真索引](../docs/photo-index.csv)とゲーム内の資料欄に記載。落ち葉の分布は清掃時刻や実際の風向を測ったものではない。
+
+### v1.3.2　夕暮れから雨上がり
+
+- 豊島区デジタルアーカイブ「西池袋」の[042](https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090042)、[029](https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090029)、[021](https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090021)、[023](https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090023)。駅上階と街灯の明暗差、冬のJR駅名と青白い飾り、公園の輪の電球色と細い青、噴水・舞台の方向を参照。ゲームの時刻は写真の撮影時刻の復元ではない。
+- 提供の眼鏡店の角の夕景と駅前の俯瞰、劇場の正面・東西の写真。2面の窓の色、点字の分岐、道路と歩道の境界、庇の位置を確認。店舗・建物の閉店後の残光は推定。
+- Wikimedia Commons [池袋の雨の五差路、2026年4月23日](https://commons.wikimedia.org/wiki/File:Ikebukuro_gosaro_tijdens_een_regenachtige_avond,_-23_april_2026_17%EF%BC%9A02.jpg)（CC BY-SA 2.1 JP）は東口。雨のアスファルトと白線の明暗、店先の色が縦に延びる様子のみ参照。[池袋の街路、2008年2月10日](https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E4%BA%AC_%E6%B1%A0%E8%A2%8B_(2256295814).jpg)（CC BY 2.0）は一様に光らない濡れた舗装を参照。いずれも配置の根拠には使わず、写真や画素の配布・テクスチャ化なし。
+- 西口の降雨中と直後を同じ位置から写した写真は未確認。広場の勾配・水たまりの正確な位置、照度、乾燥時間も未測定。屋根の投影・縁・点字・路面の種類から比率を決め、ゲーム内で乾き方を短縮した。

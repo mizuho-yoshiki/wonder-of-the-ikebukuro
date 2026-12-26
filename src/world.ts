@@ -18,7 +18,9 @@ export class World extends Bounds {
   walker = new T.Vector3()
   scene = new T.Scene()
   illumination = 0
+  precipitation = 0
   wetness = 0
+  offices = 1
   private moods: ((night: boolean, rain: boolean) => void)[] = []
   private steps: ((seconds: number, dt: number) => void)[] = []
   constructor(public mobile: boolean) {

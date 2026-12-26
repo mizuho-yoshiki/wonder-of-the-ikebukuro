@@ -1,10 +1,10 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.3.1
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.3.2
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
-[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [駅前広場](https://wonder-of-the-ikebukuro.vercel.app/?spot=gatefront&sky=day&season=autumn&people=off) ・ [秋の公園](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkgate&sky=day&season=autumn&people=off) ・ [画面とレビュー記録](design/reviews/v1.3.1.md) ・ [四季と新旧比較 PDF](docs/guides/v1.3.1.pdf)
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [雨上がりの横断歩道](https://wonder-of-the-ikebukuro.vercel.app/?spot=crossing&sky=after&at=21:15&people=off) ・ [画面とレビュー記録](design/reviews/v1.3.2.md) ・ [夕暮れから閉店後の灯り、雨と雨上がり PDF](docs/guides/v1.3.2.pdf)
 
-![秋の公園南口から、常緑の木々と色づいた並木越しにGLOBAL RINGを見る](design/views/1.3.1.jpg)
+![眼鏡店の角。雨が上がった舗装にショーウィンドーの暖色が残る](design/views/1.3.2.jpg)
 
 [南側階段の案内板を見る](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-south&sky=day&people=off&here=83.84895,-92.89007,-2.74433,0.102,47) ・ [北側階段の案内板を見る](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-north&sky=day&people=off&here=95.83103,-121.78445,0.39726,0.102,47) ・ [v1.2.24.3 の照合記録](design/reviews/v1.2.24.3.md)
 
@@ -30,6 +30,12 @@ v1.2.24.1 から、通常画質で起動できない場合は軽量設定とブ�
 | 開発環境、テスト、本番配信 | [開発と検証](#開発と検証) ・ [Vercel連携](docs/deployment.md) |
 
 GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.19.pdf) から各地点を直接開けます。
+
+## v1.3.2　夕暮れから閉店後の灯り、雨と雨上がり
+
+[夕暮れの駅前と写真を並べる](https://wonder-of-the-ikebukuro.vercel.app/?spot=station&sky=dusk&season=autumn&people=off&compare=1) ・ [夜の眼鏡店](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&at=19:44&sky=after&season=autumn&people=off) ・ [閉店後の同じ角](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&at=00:30&sky=night&season=autumn&people=off) ・ [雨のバス停](https://wonder-of-the-ikebukuro.vercel.app/?spot=busroof&sky=rain)
+
+[公園東の横断歩道](https://wonder-of-the-ikebukuro.vercel.app/?spot=crossing&at=21:15&sky=rain&people=off)で「散歩の設定」を開くと、視点と時刻を保って乾いた道・雨・雨上がりを比べられます。「雨がやんでから乾くまで」で45秒間、白線の間や歩道のくぼみに残る光を追えます。水の引き方と店舗の消灯時刻は演出です。
 
 ## v1.3.1　四季の樹木・植え込み・落ち葉
 

@@ -62,9 +62,14 @@ export function atrium(w: World) {
   base.holes.push(hole)
   const granite = new T.MeshBasicMaterial()
   const ambience = { value: 0 }
-  w.tick(() => (ambience.value = w.illumination))
+  const house = { value: 1 }
+  w.tick(() => {
+    ambience.value = w.illumination
+    house.value = 1 - 0.83 * w.illumination * (1 - w.business.light('desk'))
+  })
   granite.onBeforeCompile = (shader) => {
     shader.uniforms.dusk = ambience
+    shader.uniforms.house = house
     shader.vertexShader =
       'varying vec2 floorXY;\n' +
       shader.vertexShader.replace(
@@ -72,7 +77,7 @@ export function atrium(w: World) {
         '#include <begin_vertex>\nfloorXY=position.xy*vec2(1.,-1.);',
       )
     shader.fragmentShader =
-      'varying vec2 floorXY;uniform float dusk;\n' +
+      'varying vec2 floorXY;uniform float dusk,house;\n' +
       shader.fragmentShader.replace(
         '#include <color_fragment>',
         `
@@ -102,7 +107,7 @@ bright*=.60+.4*joint;
  marble+=mix(vec3(.38,.46,.49),vec3(.083,.114,.152),dusk)*sun;
  float entry=1.-smoothstep(4.,12.,max(p.x,p.y));
  marble+=dusk*entry*vec3(.49,.324,.16)*(.8+.2*cos(p.x*4.));
- diffuseColor.rgb=marble;`,
+ diffuseColor.rgb=marble*house;`,
       )
   }
   const slab = new T.Mesh(new T.ShapeGeometry(base, 48), granite)

@@ -758,9 +758,8 @@ export function park(w: World) {
     depthWrite: false,
   })
   const plane = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)
-  w.light((night, rain) => {
+  w.light((night) => {
     wash.visible = night
-    wash.opacity = rain ? 0.97 : 0.86
     lineLight.color.setHex(night ? 0xffe9b6 : 0x5c534a)
   })
   const seat = new T.MeshStandardMaterial({ map: beam, roughness: 0.8 })
@@ -886,12 +885,17 @@ export function park(w: World) {
     disc(x + 1.52 * sin(pole.rotation.y), 0.026, z + 1.52 * cos(pole.rotation.y), 3.84, pools)
   }
   w.scene.add(flares)
-  w.light((night, rain) => {
+  w.light((night) => {
     light.color.set(night ? 0xffedc1 : 0xc3c4bd)
     pools.visible = flares.visible = night
-    pools.opacity = rain ? 0.84 : 0.59
-    seat.roughness = rain ? 0.36 : 0.8
-    seat.color.set(rain ? 0xc4b3ac : 0xffffff)
+  })
+  const dampWood = new T.Color(0xc4b3ac)
+  w.tick(() => {
+    const water = w.wetness
+    wash.opacity = 0.86 + 0.11 * water
+    pools.opacity = 0.59 + 0.25 * water
+    seat.roughness = 0.8 - 0.44 * water
+    seat.color.setHex(0xffffff).lerp(dampWood, water)
   })
 
   function bollard(x: number, z: number) {
