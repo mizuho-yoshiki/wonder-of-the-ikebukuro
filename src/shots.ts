@@ -795,7 +795,8 @@ export const nearby = [
       '西口の通勤時間',
       'WEST EXIT CROSSING',
       'morning',
-      ...front(1.67, 12.31),
+      65.74,
+      -66,
       ...front(-3.45, 20.94),
       1.78,
       86,
@@ -1103,12 +1104,34 @@ export const nearby = [
   {
     slug: 'tantan',
     icon: 'soup',
-    place: look('', '担々麺 紅蓮', 'DANDAN NOODLES', 'night', -62.12, -71.78, -60.06, -75.56, 1.85, 96),
+    place: look(
+      '',
+      '担々麺 紅蓮',
+      'DANDAN NOODLES',
+      'night',
+      -62.12,
+      -71.78,
+      -60.06,
+      -75.56,
+      1.85,
+      96,
+    ),
   },
   {
     slug: 'capsule',
     icon: 'store',
-    place: look('', 'カプセル横丁', 'CAPSULE TOYS', 'dusk', -58.96, -124.57, -57.31, -119.11, 1.66, 84),
+    place: look(
+      '',
+      'カプセル横丁',
+      'CAPSULE TOYS',
+      'dusk',
+      -58.96,
+      -124.57,
+      -57.31,
+      -119.11,
+      1.66,
+      84,
+    ),
   },
   {
     slug: 'islandflowers',
@@ -1572,7 +1595,18 @@ export const nearby = [
   {
     slug: 'northway',
     icon: 'lane',
-    place: look('', '劇場へ続くバス通り', 'ALONG THE MEDIAN', 'day', 22.5, -40.3, 7, -58.4, 3.21, 93),
+    place: look(
+      '',
+      '劇場へ続くバス通り',
+      'ALONG THE MEDIAN',
+      'day',
+      22.5,
+      -40.3,
+      7,
+      -58.4,
+      3.21,
+      93,
+    ),
   },
   {
     slug: 'esola',
@@ -2015,7 +2049,11 @@ export function start(url: string) {
   const weather = q.get('sky') ?? ''
   return {
     i,
-    weather: (weather === 'after' ? 'night' : Object.hasOwn(skies, weather) ? weather : spots[i].weather) as Weather,
+    weather: (weather === 'after'
+      ? 'night'
+      : Object.hasOwn(skies, weather)
+        ? weather
+        : spots[i].weather) as Weather,
     third: q.get('view') === 'third',
     compare: !!spots[i].ref && q.get('compare') === '1',
   }

@@ -381,3 +381,12 @@ v1.2.24.3 で同じ意匠を南側にも適用。2019年7月の south24 で見�
 - 提供の眼鏡店の角の夕景と駅前の俯瞰、劇場の正面・東西の写真。2面の窓の色、点字の分岐、道路と歩道の境界、庇の位置を確認。店舗・建物の閉店後の残光は推定。
 - Wikimedia Commons [池袋の雨の五差路、2026年4月23日](https://commons.wikimedia.org/wiki/File:Ikebukuro_gosaro_tijdens_een_regenachtige_avond,_-23_april_2026_17%EF%BC%9A02.jpg)（CC BY-SA 2.1 JP）は東口。雨のアスファルトと白線の明暗、店先の色が縦に延びる様子のみ参照。[池袋の街路、2008年2月10日](https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E4%BA%AC_%E6%B1%A0%E8%A2%8B_(2256295814).jpg)（CC BY 2.0）は一様に光らない濡れた舗装を参照。いずれも配置の根拠には使わず、写真や画素の配布・テクスチャ化なし。
 - 西口の降雨中と直後を同じ位置から写した写真は未確認。広場の勾配・水たまりの正確な位置、照度、乾燥時間も未測定。屋根の投影・縁・点字・路面の種類から比率を決め、ゲーム内で乾き方を短縮した。
+
+## v1.4.0 街を歩く人
+
+[紬の一日と点検記録](reviews/v1.4.0.md)では同じ道を歩く人の服の明度、立ち止まる場所、屋内と屋外の光を見比べた。人物の顔、日課、乗車順、公演や時刻は創作。実景写真は目視の資料に限り、画像や個人の容貌はゲームに転用していない。
+
+- [池袋駅西口、2026年3月26日16時22分](https://commons.wikimedia.org/wiki/File:Westzijde_van_station_Ikebukuro,_-26_maart_2026_16%EF%BC%9A22.jpg)（Wikimedia Commons、CC BY-SA 2.1 JP）。信号前の濃色の短い上着と生成り、デニム、白い靴、手荷物、渡り終えた人の広がり。工事中の仮囲いはゲームで採用した広場の時期と異なる。朝の人数は推定。
+- [劇場前、2024年5月](https://commons.wikimedia.org/wiki/File:Ikebukuro-Tokyo---2024-05_108.jpg)（同、CC BY 4.0）と[劇場の吹き抜け1](https://commons.wikimedia.org/wiki/File:Tokyo_Metropolitan_Theatre_interior_2015_July_1.jpg)・[2](https://commons.wikimedia.org/wiki/File:Tokyo_Metropolitan_Theatre_interior_2015_July_2.jpg)・[3](https://commons.wikimedia.org/wiki/File:Tokyo_Metropolitan_Theatre_interior_2015_July_3.jpg)・[4](https://commons.wikimedia.org/wiki/File:Tokyo_Metropolitan_Theatre_interior_2015_July_4.jpg)（同、CC BY-SA 4.0）。正面のガラス、広場の日中の余白、床から人物に回る光を参照。終演後の分散の方向や人数と夜間の明るさは推定。
+- [国際興業3012](https://commons.wikimedia.org/wiki/File:KokusaiKogyo_3012.JPG)・[3013](https://commons.wikimedia.org/wiki/File:Kokusaikogyo_3013.JPG)・[3036](https://commons.wikimedia.org/wiki/File:Kokusaikogyo_3036.JPG)（同、CC BY-SA 3.0）。前扉の位置と床の高さの見え方を確認。ゲーム内は既存の架空のバスで、路線や運行間隔の再現は対象外。
+- 豊島区の[西池袋027](https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090027)・[042](https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090042)、提供された西口公園と駅前の写真。公園で座る人と立ち話の間隔、駅の夕方の人影を参照。雨の日にどのパラソルが利用できるかは演出。

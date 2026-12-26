@@ -93,6 +93,8 @@ export function passengers(w: World, eye: T.Vector3, group: T.Group) {
       root.position.set(x, elevation(x, z) + stationHeight(x, z), z)
       root.rotation.y = yaw
       root.userData.shoulder = p.lane.shoulder
+      root.userData.lead = p.lane.lead
+      root.userData.settle = p.lane.settle
       root.userData.flow = a.direction
       root.userData.moving = a.moving
       root.userData.sheltering = a.sheltering

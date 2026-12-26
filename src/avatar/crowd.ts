@@ -18,20 +18,22 @@ function skinMaterial(inside: boolean, far: boolean) {
   const mat = fabric.clone()
   mat.customProgramCacheKey = () => 'street-' + Number(inside) + '-' + Number(far)
   const mix = { value: 0 },
-    amount = { value: 1 }
-  mat.userData = { mix, amount }
+    amount = { value: 1 },
+    lobby = { value: 0 }
+  mat.userData = { mix, amount, lobby }
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.meshBlend = mix
     shader.uniforms.amount = amount
+    shader.uniforms.lobby = lobby
     shader.vertexShader =
-      'varying float shopBounce;\n' +
+      'varying float shopBounce;uniform float lobby;\n' +
       shader.vertexShader.replace(
         '#include <project_vertex>',
         `
       #include <project_vertex>
       vec3 spot=(modelMatrix*vec4(transformed,1.)).xyz;
       float front=1.-smoothstep(1.,6.,abs(spot.x-42.4));
-      shopBounce=${inside ? '0.72' : '0.065+front*.32'};
+      shopBounce=${inside ? '0.72' : '0.065+front*.32+lobby*.44'};
     `,
       )
     shader.fragmentShader =
@@ -204,13 +206,14 @@ export function dressPedestrian(root: T.Group, joints: T.Group[], legs: T.Group[
   low.boundingSphere = suit.boundingSphere
   low.bind(suit.skeleton, new T.Matrix4())
   root.add(low)
-  return (distance: number, density: number) => {
+  return (distance: number, density: number, interior: boolean) => {
     const blend = T.MathUtils.smoothstep(distance, 17, 24)
     suit.visible = blend < 1
     low.visible = blend > 0
     for (const layer of [suit, low]) {
       layer.material.userData.mix.value = blend
       layer.material.userData.amount.value = density
+      layer.material.userData.lobby.value = Number(interior)
     }
   }
 }

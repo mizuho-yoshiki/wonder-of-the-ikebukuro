@@ -1,3 +1,4 @@
+import { walkSpeed, lookAhead } from './pace.ts'
 import { PersonalSpace, shoulderTurn } from './passing.ts'
 import { afterParkStop, parkWalk, readerId, shelterInRain } from './parkWalk.ts'
 import { rainViews, rainStops, type RainScene } from './rainStops.ts'
@@ -417,7 +418,8 @@ const extras: Tour[] = [
 ]
 export function footfall(id: number, m: number) {
   const hour = m / 60
-  const between = (a: number, b: number) => Number(a < b ? hour >= a && hour < b : hour >= a || hour < b)
+  const between = (a: number, b: number) =>
+    Number(a < b ? hour >= a && hour < b : hour >= a || hour < b)
   switch (id) {
     case 51:
     case 55:
@@ -483,7 +485,11 @@ export function route(w: Bounds, from: Point, to: Point): Point[] {
         const p: Point = [best.p[0] + x * 0.75, best.p[1] + z * 0.75]
         const key = Math.round((p[0] * 4) / 3) * 512 + Math.round((p[1] * 4) / 3)
         const cost = best.cost + (x * z === 0 ? 0.75 : 1.061)
-        if ((visited.get(key) ?? Infinity) <= cost || !w.clear(...p, 0.42) || !clearLine(w, best.p, p))
+        if (
+          (visited.get(key) ?? Infinity) <= cost ||
+          !w.clear(...p, 0.42) ||
+          !clearLine(w, best.p, p)
+        )
           continue
         visited.set(key, cost)
         open.push({ p, cost, estimate: cost + distance(p, to), back: best })
@@ -510,6 +516,9 @@ export function procession(world: Bounds, mobile: boolean) {
       wait: stops[0].wait,
       angle: stops[0].gaze ?? heading(p, stops[1].p),
       speed: 0,
+      lead: 0,
+      settle: 0,
+      pace: 0,
       stride: i * 3.02,
       path: [] as Point[],
       standing: true,
@@ -557,7 +566,11 @@ export function procession(world: Bounds, mobile: boolean) {
     // Otherwise a shopper takes one step out, then waits a second time.
     const stop = a.stops[a.index]
     const visited =
-      a.sheltering && a.refuge && stop.wait && distance(a.p, stop.p) < 1.8 && clearLine(w, a.p, stop.p)
+      a.sheltering &&
+      a.refuge &&
+      stop.wait &&
+      distance(a.p, stop.p) < 1.8 &&
+      clearLine(w, a.p, stop.p)
     a.refuge = undefined
     a.sheltering = false
     a.wait = 0
@@ -614,7 +627,7 @@ export function procession(world: Bounds, mobile: boolean) {
       a.sheltering = false
       a.index = index
       a.lastPeriod = period
-      a.speed = a.stuck = a.shoulder = 0
+      a.speed = a.stuck = a.shoulder = a.lead = a.settle = a.pace = 0
       resume(a)
       if (wet) takeCover(a)
       a.angle = heading(a.p, a.path[0] ?? a.stops[index].p)
@@ -705,11 +718,16 @@ export function procession(world: Bounds, mobile: boolean) {
       }
       a.shoulder = shoulderTurn(a.shoulder, bend, dt)
       const delta = turn(a.angle, desired)
-      a.angle += delta * (1 - Math.exp(-dt * 6.65))
+      a.lead = lookAhead(a.lead, -delta, dt)
+      // Turn into the free lane with the head leading the feet.
+      a.angle += Math.max(-dt * 4.45, Math.min(dt * 4.45, delta * (1 - Math.exp(-dt * 6.65))))
       if (Math.abs(delta) > 1.4) speed *= 0.12
-      a.speed += (speed - a.speed) * (1 - Math.exp(-dt * (target ? 5 : 12)))
+      const firstStep = target && a.speed < 0.62 && speed > 0.7 ? 1 - a.speed / 0.62 : 0
+      a.settle += (firstStep - a.settle) * (1 - Math.exp(-dt * 12))
+      a.speed = walkSpeed(a.speed, speed, dt)
       if (!target) {
         a.speed = 0
+        a.pace *= Math.exp(-dt * 11)
         continue
       }
       const d = a.speed * dt
@@ -723,7 +741,10 @@ export function procession(world: Bounds, mobile: boolean) {
         const candidate = w.move(...next, sx, sz)
         if (distance(candidate, p) < dt * 2.13) next = candidate
       }
-      a.stride += distance(p, next) * 4.1
+      const travel = distance(p, next)
+      a.stride += travel * (4.1 + 0.38 * Math.abs(a.shoulder))
+      const motion = dt > 0 ? Math.min(1, travel / (dt * 1.18)) : 0
+      a.pace += (motion - a.pace) * (1 - Math.exp(-dt * 14))
       a.stuck = distance(p, next) < 0.12 * dt ? a.stuck + dt : 0
       a.p = next
       if (a.stuck > 0.52) {

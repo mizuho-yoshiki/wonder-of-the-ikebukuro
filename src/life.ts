@@ -1,3 +1,4 @@
+import { dailyLife } from './dailyLife'
 import { visibility } from './commuting.ts'
 import { customerId, friendId } from './appointment'
 import { passengers } from './passengers'
@@ -34,6 +35,7 @@ export async function streets(
   w.residents = group
   w.scene.add(group)
   const road = traffic(w, cam.position, group)
+  const day = dailyLife(w, group, cam.position, road)
   const commutersAtStation = passengers(w, cam.position, group)
   const audience = audienceLife(w, cam.position, group, view.sees)
   const space = new PersonalSpace()
@@ -149,7 +151,14 @@ export async function streets(
     person.root.name = 'arcade/guest/' + i
     return person
   })
-  const outfits = [...road.outfits, ...readers, ...staff.map((s) => s.model), ...people, ...friends]
+  const outfits = [
+    ...road.outfits,
+    ...day.actors,
+    ...readers,
+    ...staff.map((s) => s.model),
+    ...people,
+    ...friends,
+  ]
   let wardrobe = w.season,
     next = outfits.length
   let wet = false,
@@ -167,6 +176,7 @@ export async function streets(
     visible: boolean,
     sky: Weather,
     split = false,
+    following = false,
   ) => {
     if (wardrobe !== w.season) {
       wardrobe = w.season
@@ -181,14 +191,31 @@ export async function streets(
     t += dt
     if (visible) {
       space.begin()
-      space.observe('player', x, z, w.walker.y, dt, wet && !covered(x, z))
+      if (!following) space.observe('player', x, z, w.walker.y, dt, wet && !covered(x, z))
+      // A passer-by can briefly stand between the travelling camera and
+      // its subject. Use the existing LOD stipple, leaving the path intact.
+      const dx = w.walker.x - eye.x,
+        dz = w.walker.z - eye.z
+      const len = Math.max(0.05, Math.hypot(dx, dz))
       for (const root of group.children) {
-        if (!root.visible) continue
         const p = root.position
+        let shade = 1
+        if (following && !root.name.startsWith('day/')) {
+          const rx = p.x - eye.x,
+            rz = p.z - eye.z
+          const along = (rx * dx + rz * dz) / len
+          if (along >= 0 && along < len - 0.15) {
+            const side = Math.abs(rx * dz - rz * dx) / len
+            shade = 0.16 + 0.84 * ramp(side, 0.22, 0.78)
+          }
+        }
+        root.userData.sight = following ? shade : 1
+        if (!root.visible) continue
         space.observe(root.name, p.x, p.z, p.y, dt, root.userData.umbrella > 0.44)
       }
     }
-    road.update(dt, x, z, wet, t, split)
+    road.update(dt, following ? Infinity : x, following ? Infinity : z, wet, t, split, day.crossing)
+    if (!split) day.update(dt, t, wet, space, following)
     visit.update(w.minute, dt, wet, w.gameShutter < 0.28)
     w.gameOccupied = visible && visit.occupied
     w.gamePlay = visible ? visit.play : 0
@@ -280,10 +307,12 @@ export async function streets(
       if (!who.root.visible) continue
       who.root.rotation.y = -a.angle
       who.root.userData.shoulder = visiting ? 0 : a.shoulder
+      who.root.userData.lead = visiting ? 0 : a.lead
+      who.root.userData.settle = visiting ? 0 : a.settle
       who.root.userData.rainPause = !!a.refuge && a.sheltering
       who.root.userData.moving = a.speed > 0.22
       if (id === readerId) who.root.userData.reading = a.standing && a.index === boardStop
-      const pace = Math.min(1, a.speed / 1.18)
+      const pace = visiting ? Math.min(1, a.speed / 1.18) : a.pace
       who.pose(a.stride, pace, 0, t, d, wet, a.chat || a.sheltering ? 1 : 0, density)
     }
     for (const reader of readers) {
@@ -332,6 +361,7 @@ export async function streets(
   }
   return {
     update,
+    day,
     blocks: road.blocks,
     arrive: road.arrive,
     restartTaxi: road.restartTaxi,

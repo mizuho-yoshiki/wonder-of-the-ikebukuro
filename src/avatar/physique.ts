@@ -19,13 +19,17 @@ export function physique(id: number, face: number, hero = false) {
   const older = [3, 6, 11, 15].includes(face)
   const [h, joint, torso, hips, depth, arm, bend] =
     builds[hero ? 0 : (id * 7 + face * 3) % builds.length]
+  // Stature, shoulder slope and build vary independently. Restrict this
+  // variation to a few cm to preserve rail, counter and seat clearances.
+  const spread = hero ? 0 : Math.sin(0.918 * id + 1.417 * face)
+  const stance = hero ? 0 : Math.cos(5.631 * id - face * 0.43)
   return {
-    height: hero ? 1 : h,
-    joint,
-    torso,
-    hips,
-    depth,
-    arm,
+    height: hero ? 1 : h + 0.013 * stance,
+    joint: joint + 0.004 * spread,
+    torso: torso + 0.027 * spread,
+    hips: hips + 0.028 * stance,
+    depth: depth - 0.034 * stance,
+    arm: arm + 0.028 * spread,
     bend: older ? Math.max(0.069, bend) : bend,
   }
 }

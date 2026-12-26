@@ -1,3 +1,5 @@
+import { Following, dailyMenu, closeDay } from './follow'
+import { chapter, type Chapter } from './errand'
 import { gameContext, bootProblem, type BootStage } from './startup.ts'
 import { northStreet } from './northStreet.ts'
 import { streetClock } from './streetClock.ts'
@@ -408,6 +410,8 @@ async function run() {
     const u = new URL(location.href)
     u.searchParams.set('spot', spotKey(i))
     u.searchParams.delete('demo')
+    if (following) u.searchParams.set('journey', following.chapter)
+    else u.searchParams.delete('journey')
     u.searchParams.delete('here')
     surfaceQuery(u.searchParams, weather, automatic ? 0 : remaining)
     if (w.detailedShops) u.searchParams.delete('detail')
@@ -824,6 +828,57 @@ async function run() {
         (slug === 'curtain' ? '西池のワルツ　' + playbill(minute).label : spots[i].name),
     )
   }
+  let following: Following | undefined
+  let resume:
+    | {
+        minute: number
+        weather: Weather
+        remaining: number
+        drying: number | null
+        automatic: boolean
+        populated: boolean
+        closingIn: number
+      }
+    | undefined
+  function watchDay(part: Chapter, rain: boolean) {
+    const [, start] = chapter(part)!
+    const minute =
+      part === 'bus' &&
+      (following?.chapter === 'late' ||
+        (!following && args.get('journey') === 'bus' && w.minute === 1320))
+        ? 1320
+        : start
+    resume ??= { minute: w.minute, weather, remaining, drying, automatic, populated, closingIn }
+    sheet.close()
+    resetInput()
+    populated = true
+    automatic = false
+    setWeather(rain ? 'rain' : skyAt(minute), minute)
+    const trip = life.day.begin(part, rain)
+    if (part === 'bus') life.arrive()
+    area.hidden = true
+    avatar.root.visible = false
+    $('toast').textContent = ''
+    following = new Following(trip, part, rain, watchDay, (wet) => {
+      setWeather(wet ? 'rain' : skyAt(w.minute), w.minute)
+      updateUrl()
+    })
+    updateUrl()
+  }
+  closeDay.onclick = () => {
+    if (!following || !resume) return
+    following.close()
+    following = undefined
+    const state = resume
+    resume = undefined
+    setWeather(state.weather, state.minute, state.remaining)
+    ;({ drying, automatic, populated, closingIn } = state)
+    area.hidden = hidden
+    projection()
+    resetInput()
+    updateUrl()
+    $('how').focus({ preventScroll: true })
+  }
   const help = () => {
     resetInput()
     $('sheetTitle').textContent = '池袋駅と西口公園を歩く'
@@ -835,6 +890,7 @@ async function run() {
  <button class="line" id="align"><i data-icon="reset"></i>この地点の構図に戻す</button>
  <button class="line" id="hide"><i data-icon="screen"></i>画面の表示を隠す</button>
  <p>${mobile ? '左のスティックで歩き、スワイプした方向を見ます。足あとのボタンで走りに切り替えます。' : 'W A S D・矢印キーで移動、Shift で走ります。ドラッグした方向を見て、ホイールでズーム、V で視点を切り替えます。'}<br>「実景と比較」で写真と同じ構図に戻り、境界線を動かして見比べられます。</p>
+ ${dailyMenu}
  <section class="climate">
   <h3>駅と劇場の一日</h3>
   <p>同じ場所で時間帯を見比べられます。劇場の「西池のワルツ」はゲーム内の公演です。</p>
@@ -899,6 +955,13 @@ async function run() {
       document.querySelector<HTMLButtonElement>('[data-scene="' + index + '"]')!.onclick = () =>
         watchScene(slug, minute)
     }
+    document.querySelectorAll<HTMLButtonElement>('[data-trip]').forEach((b) => {
+      b.onclick = () => {
+        const part = b.dataset.trip
+        if (part === 'rain') watchDay('meet', true)
+        else watchDay(chapter(part ?? null)![0], weather === 'rain')
+      }
+    })
     $('copyPlace').onclick = async () => {
       const status = $('placeStatus')
       const field = $<HTMLInputElement>('placeURL')
@@ -1179,6 +1242,13 @@ async function run() {
     if (e.pointerId !== drag) return
     // Same direction and base touch response as TOKYO SHIFT. Reduce travel when zoomed in.
     const gain = Math.min(1, cam.fov / 60)
+    if (following) {
+      following.orbit -= (e.clientX - px) * 0.006
+      following.pitch = clamp(following.pitch + (e.clientY - py) * 0.0015, -0.27, 0.39)
+      px = e.clientX
+      py = e.clientY
+      return
+    }
     turnInCar = undefined
     yaw += (e.clientX - px) * 0.0055 * gain
     pitch = clamp(pitch - (e.clientY - py) * 0.0034 * gain, -1.17, 1.39)
@@ -1190,11 +1260,19 @@ async function run() {
   }
   canvas.onwheel = (e) => {
     e.preventDefault()
+    if (following) {
+      following.zoom = clamp(following.zoom + e.deltaY * 0.04, -16, 19)
+      return
+    }
     zoom = clamp(zoom + e.deltaY * 0.04, -36, 46)
     projection()
   }
   window.onkeydown = (e) => {
     if (sheet.open || e.altKey || e.ctrlKey || e.metaKey) return
+    if (following) {
+      if (e.key === 'Escape') closeDay.click()
+      return
+    }
     const c = e.code
     if (e.key === 'Escape' && (split || hidden)) {
       if (split) toggleComparison()
@@ -1447,7 +1525,10 @@ async function run() {
     if (pause) return
     const dt = clamp((now - then) * 0.001, 0.001, 0.07)
     then = now
-    if (!sheet.open && !split) {
+    if (following) {
+      const m = following.time(w.minute, dt)
+      if (m !== undefined) setWeather(following.rain ? 'rain' : skyAt(m), m)
+    } else if (!sheet.open && !split) {
       simulate(dt)
       if (automatic) advanceTime(dt)
       else if (drying !== null) {
@@ -1474,7 +1555,8 @@ async function run() {
     first = false
     w.business.step(w.minute, sheet.open || split ? 0 : dt)
     tick += dt
-    camera(dt)
+    if (following) following.camera(cam, w, dt)
+    else camera(dt)
     life.update(
       sheet.open || split ? 0 : dt,
       x,
@@ -1482,14 +1564,15 @@ async function run() {
       populated && !split,
       skyAt(w.minute, weather === 'rain'),
       split,
+      !!following,
     )
     w.frame(tick, dt)
     audio?.update(
-      x,
-      z,
-      yaw,
+      w.walker.x,
+      w.walker.z,
+      following ? -cam.rotation.y : yaw,
       phase,
-      power,
+      following ? 0 : power,
       w.precipitation,
       sheet.open || split,
       w.flow,
@@ -1517,6 +1600,10 @@ async function run() {
   if (demo === 'exit' && ['counter', 'atrium'].includes(spotKey(i)))
     replayClosing(spotKey(i) === 'counter')
   if (initialSplit) toggleComparison()
+  else {
+    const part = chapter(args.get('journey'))
+    if (part) watchDay(part[0], weather === 'rain')
+  }
   await progress(9, '光と影を整えています')
   loop(performance.now())
   await progress(10, '池袋西口公園')

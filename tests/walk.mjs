@@ -1,3 +1,4 @@
+import { dayPaths } from '../src/errand.ts'
 import { finish, outerGlass } from '../src/westFinish.ts'
 import { walks, directionLink } from '../design/walks.mjs'
 import { booth } from '../src/square.ts'
@@ -147,38 +148,57 @@ async function check(mobile) {
       const a = o.geometry?.attributes.position?.array
       if (!a || seen.has(a)) return
       seen.add(a)
-      if (!a.every(Number.isFinite))
-        failed.push(o.name || o.parent?.name || 'vertices: ' + a.length / 3)
+      if (!a.every(Number.isFinite)) failed.push(o.name || o.parent?.name || 'vertices: ' + a.length / 3)
     })
     return failed
   })
   assert.deepEqual(malformed, [])
   // Check the attribute on the compiled game meshes, including rotated
   // panes. Inner windows must stay transparent when the lift car moves.
-  const materials = await page.evaluate(({ finish, outerGlass, booth }) => {
-    const scene = window.cityWorld.scene
-    const surfaces = (id) => scene.getObjectByName(id).geometry.attributes.surface.array
-    const { position: pos, surface } = scene.getObjectByName('square/glass').geometry.attributes
-    let roof = false, wall = false
-    for (let i = 0; i < surface.count; i++) {
-      if (surface.getX(i) !== outerGlass) continue
-      if (Math.abs(pos.getX(i) - booth.u) > 1.7 || Math.abs(pos.getZ(i) - booth.d) > 2.7)
-        return 'outside lift'
-      if (pos.getY(i) > 3.6 && Math.abs(pos.getZ(i) - booth.d) > 2.6) roof = true
-      if (pos.getY(i) < 1) wall = true
-    }
-    if (!wall || !roof) return 'missing outer pane'
-    for (const name of ['square/lift-pane', 'square/car-glass']) {
-      if (surfaces(name).includes(outerGlass)) return name
-    }
-    const facade = surfaces('station/front')
-    if (!facade.includes(finish.pane) || !facade.includes(finish.jr)) return 'JR and windows'
-    if (!surfaces('station/lettering').includes(finish.name)) return 'Tobu sign'
-    if (!surfaces('station/tower').includes(finish.curtain)) return 'Tobu tower'
-  }, { finish, outerGlass, booth })
+  const materials = await page.evaluate(
+    ({ finish, outerGlass, booth }) => {
+      const scene = window.cityWorld.scene
+      const surfaces = (id) => scene.getObjectByName(id).geometry.attributes.surface.array
+      const { position: pos, surface } = scene.getObjectByName('square/glass').geometry.attributes
+      let roof = false,
+        wall = false
+      for (let i = 0; i < surface.count; i++) {
+        if (surface.getX(i) !== outerGlass) continue
+        if (Math.abs(pos.getX(i) - booth.u) > 1.7 || Math.abs(pos.getZ(i) - booth.d) > 2.7)
+          return 'outside lift'
+        if (pos.getY(i) > 3.6 && Math.abs(pos.getZ(i) - booth.d) > 2.6) roof = true
+        if (pos.getY(i) < 1) wall = true
+      }
+      if (!wall || !roof) return 'missing outer pane'
+      for (const name of ['square/lift-pane', 'square/car-glass']) {
+        if (surfaces(name).includes(outerGlass)) return name
+      }
+      const facade = surfaces('station/front')
+      if (!facade.includes(finish.pane) || !facade.includes(finish.jr)) return 'JR and windows'
+      if (!surfaces('station/lettering').includes(finish.name)) return 'Tobu sign'
+      if (!surfaces('station/tower').includes(finish.curtain)) return 'Tobu tower'
+    },
+    { finish, outerGlass, booth },
+  )
   assert.equal(materials, undefined)
   // Inspect live static geometry, including every prop registered in the
   // renderer. A sideways slide or a fallback landing is a failed route.
+  const obstruction = await page.evaluate((branches) => {
+    for (const [branch, path] of Object.entries(branches)) {
+      for (let i = 1; i < path.length; i++) {
+        const [x, z] = path[i - 1]
+        const dx = path[i][0] - x,
+          dz = path[i][1] - z
+        const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.08))
+        for (let j = 0; j <= n; j++) {
+          const a = x + (dx * j) / n,
+            b = z + (dz * j) / n
+          if (!window.cityWorld.clear(a, b, 0.33)) return { branch, i, a, b }
+        }
+      }
+    }
+  }, dayPaths())
+  assert.equal(obstruction, undefined)
   const block = await page.evaluate((routes) => {
     const w = window.cityWorld
     for (const [i, { path }] of routes.entries()) {
@@ -233,8 +253,7 @@ async function check(mobile) {
         visible: layer.visible,
         valid: walkers.every(
           (a) =>
-            world.clear(a.position.x, a.position.z) &&
-            Math.hypot(a.position.x, a.position.z) > 5.48,
+            world.clear(a.position.x, a.position.z) && Math.hypot(a.position.x, a.position.z) > 5.48,
         ),
         litter: world.scene.getObjectByName('Trees / litter').geometry.drawRange.count,
         leaves: world.scene.getObjectByName('Zelkova / crowns').geometry.drawRange.count,
@@ -316,10 +335,7 @@ async function check(mobile) {
     await document.querySelector('#real').decode()
   })
   assert.equal((await residents()).visible, false)
-  assert.equal(
-    await page.locator('#frame').evaluate((el) => el.style.getPropertyValue('--part')),
-    '76%',
-  )
+  assert.equal(await page.locator('#frame').evaluate((el) => el.style.getPropertyValue('--part')), '76%')
   await snap('compare')
   await click('#back')
   const after = await step()
@@ -459,16 +475,7 @@ async function check(mobile) {
   await click('[data-time=rain]')
   assert.equal(new URL(page.url()).searchParams.get('cycle'), null)
   assert.equal(new URL(page.url()).searchParams.get('season'), 'autumn')
-  console.log(
-    mode,
-    'people',
-    initial.count,
-    'staff',
-    initial.staff,
-    'shops',
-    distance.toFixed(2),
-    'm',
-  )
+  console.log(mode, 'people', initial.count, 'staff', initial.staff, 'shops', distance.toFixed(2), 'm')
   await click('#gallery')
   assert.equal(await page.locator('.plan [data-pin]').count(), 9)
   assert.ok((await page.locator('.locator').textContent()).includes('現在地'))
@@ -554,9 +561,7 @@ async function check(mobile) {
           [gameDoor, 7],
         ].map(([u, d]) => front(u, d)),
         ...journeys.map((q) => q.pts),
-        ...[-0.36, 0, 0.36].map((offset) =>
-          [3, -11, 3].map((d) => stationAt(sideLane + offset, d)),
-        ),
+        ...[-0.36, 0, 0.36].map((offset) => [3, -11, 3].map((d) => stationAt(sideLane + offset, d))),
         [
           stationAt(booth.u, 9.96),
           stationAt(booth.u, 13),
@@ -567,13 +572,7 @@ async function check(mobile) {
         ],
         [stationAt(19.65, 13), west(18.13, 16.65), west(18.13, 23.05), west(27.9, 23.22)],
         [west(0.41, 20.4), west(0.41, 23.35), west(-9.1, 23.35)],
-        [
-          west(33.97, 13),
-          west(33.97, 29.15),
-          west(36.88, 30.66),
-          west(36.88, 31.27),
-          west(25.6, 49.24),
-        ],
+        [west(33.97, 13), west(33.97, 29.15), west(36.88, 30.66), west(36.88, 31.27), west(25.6, 49.24)],
         [
           stationAt(19.78, 16),
           stationAt(19.78, -12.35),
@@ -937,8 +936,7 @@ async function check(mobile) {
   await click('#tryShops')
   await step(2)
   assert.equal(new URL(page.url()).searchParams.get('spot'), 'books')
-  const visible = (name) =>
-    page.evaluate((k) => window.cityWorld.scene.getObjectByName(k).visible, name)
+  const visible = (name) => page.evaluate((k) => window.cityWorld.scene.getObjectByName(k).visible, name)
   assert.ok(await visible('shop/books'))
   await click('#how')
   await click('#detail')
@@ -1178,14 +1176,7 @@ async function check(mobile) {
     pm = await scene(1),
     lunch = await scene(2, 116),
     late = await scene(3)
-  console.log(
-    mode,
-    'station morning/evening/lunch/night',
-    am.total,
-    pm.total,
-    lunch.total,
-    late.total,
-  )
+  console.log(mode, 'station morning/evening/lunch/night', am.total, pm.total, lunch.total, late.total)
   assert.ok(am.in > am.out && pm.in < pm.out, JSON.stringify([am, pm]))
   assert.ok(Math.min(am.total, pm.total) > lunch.total && lunch.total > late.total)
   assert.equal(lunch.meeting, 2)
@@ -1247,10 +1238,7 @@ async function check(mobile) {
   const stop = await rainState([54, 12], 52, 2)
   const [[toShop]] = stop,
     [resting, friend] = stop.at(-1)
-  assert.ok(
-    toShop.visible && toShop.open === 1 && toShop.moving && !toShop.wait,
-    JSON.stringify(toShop),
-  )
+  assert.ok(toShop.visible && toShop.open === 1 && toShop.moving && !toShop.wait, JSON.stringify(toShop))
   assert.ok(stop.some(([a]) => a.open > 0 && a.open < 1))
   assert.ok(
     resting.wait && resting.open === 0 && resting.carry === 1 && !resting.moving && friend.wait,
@@ -1276,9 +1264,7 @@ async function check(mobile) {
     JSON.stringify(alley.filter((_, i) => i % 14 === 0).map((row) => row.map((r) => [r.x, r.z]))),
   )
   assert.ok(
-    alley.some(
-      ([a, b, c]) => c.wait && Math.max(Math.abs(a.shoulder), Math.abs(b.shoulder)) > 0.08,
-    ),
+    alley.some(([a, b, c]) => c.wait && Math.max(Math.abs(a.shoulder), Math.abs(b.shoulder)) > 0.08),
   )
   assert.ok(gap > 0.55, gap)
   const rims = await page.evaluate(() => {
@@ -1289,9 +1275,7 @@ async function check(mobile) {
       window.advance(2)
       const open = roots.filter(
         (r) =>
-          r.visible &&
-          r.userData.umbrella > 0.96 &&
-          r.position.distanceTo(window.cityWorld.walker) < 18,
+          r.visible && r.userData.umbrella > 0.96 && r.position.distanceTo(window.cityWorld.walker) < 18,
       )
       const centers = open.map((r) =>
         r.getObjectByName('umbrella/ribs').localToWorld(r.position.clone().set(0, 0.742, 0)),
@@ -1329,9 +1313,7 @@ async function check(mobile) {
   const service = await page.evaluate(() => {
     const scene = window.cityWorld.scene
     const bus = scene.getObjectByName('traffic/bus')
-    const riders = scene
-      .getObjectByName('residents')
-      .children.filter((c) => c.name.startsWith('rider/'))
+    const riders = scene.getObjectByName('residents').children.filter((c) => c.name.startsWith('rider/'))
     let arriving = false,
       open = false,
       left = false,
@@ -1443,6 +1425,101 @@ async function check(mobile) {
     JSON.stringify({ initialPose, restoredPose }),
   )
   console.log(mode, 'copied viewpoint restored', link)
+  {
+    // Use the same camera and controls as a player. Do not move the
+    // original walker while watching the editor's journey.
+    const dayState = () =>
+      page.evaluate(() => {
+        const w = window.cityWorld,
+          r = w.scene.getObjectByName('day/editor')
+        const b = document.querySelector('#journal').getBoundingClientRect()
+        return {
+          visible: r.visible && w.residents.visible,
+          stage: r.userData.activity,
+          open: r.userData.umbrella ?? 0,
+          minute: w.minute,
+          posed: r.position.toArray(),
+          eye: window.eye,
+          fits: b.left >= 0 && b.right <= window.innerWidth && b.bottom <= window.innerHeight,
+          note: document.querySelector('#dayNote').innerText,
+        }
+      })
+    const watch = async (part) => {
+      await click('#how')
+      await click('[data-trip="' + part + '"]')
+      await step(3)
+      const state = await dayState()
+      assert.ok(state.visible && state.fits, JSON.stringify(state))
+    }
+    await watch('work')
+    await page.mouse.move(310, 104)
+    await page.mouse.down()
+    await page.mouse.move(48, 104)
+    await page.mouse.up()
+    await step(38)
+    const work = await dayState()
+    assert.equal(work.stage, 'work')
+    assert.ok(work.visible && work.minute === 724, JSON.stringify(work))
+    await click('#dayClose')
+    await step(2)
+    await watch('rain')
+    const meet = async () => {
+      // A person may have to give way on the narrow terrace.
+      for (let i = 0; i < 44; i++) {
+        await step(18)
+        if ((await dayState()).stage === 'chat') {
+          await step(42)
+          return dayState()
+        }
+      }
+      throw Error('The pair never met')
+    }
+    const rainDay = await meet()
+    assert.ok(
+      rainDay.visible && rainDay.note.includes('雨') && rainDay.open < 0.12,
+      JSON.stringify(rainDay),
+    )
+    await click('#dayRain')
+    const sun = await meet()
+    assert.ok(sun.visible && sun.posed[0] < 10.5 && sun.open < 0.12, JSON.stringify(sun))
+    await page.keyboard.press('Escape')
+    await step(4)
+    await watch('late')
+    await step(215)
+    const late = await dayState()
+    assert.equal(late.minute, 1320)
+    assert.equal(late.stage, 'closed')
+    await click('#dayNext')
+    await step(2)
+    assert.equal((await dayState()).minute, 1320)
+    assert.equal((await dayState()).stage, 'queue')
+    await step(165)
+    const boarding = await dayState()
+    assert.ok(boarding.visible && boarding.stage === 'boarding', JSON.stringify(boarding))
+    await step(107)
+    const onBus = await dayState()
+    assert.equal(onBus.stage, 'riding')
+    assert.ok(onBus.visible && onBus.posed[1] > 0.34)
+    await click('#dayClose')
+    await step(4)
+    const afterDay = await page.evaluate(() => [...window.eye, ...window.look])
+    assert.ok(
+      afterDay.every((v, j) => Math.abs(restoredPose[j] - v) < 0.002),
+      JSON.stringify({ afterDay, restoredPose }),
+    )
+    assert.ok(!new URL(page.url()).searchParams.has('journey'))
+    console.log(
+      mode,
+      'journey',
+      work.stage,
+      rainDay.note,
+      sun.note,
+      late.note,
+      boarding.stage,
+      onBus.stage,
+      'returned',
+    )
+  }
   assert.deepEqual(errors, [])
   assert.equal(await page.evaluate(() => localStorage.length), 0)
   console.log('PASS', mode, 'walk', moved.toFixed(2), 'm', ...angles)

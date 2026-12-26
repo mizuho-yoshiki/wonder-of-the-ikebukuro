@@ -1,3 +1,4 @@
+import { editorId } from './wardrobe'
 import * as T from 'three'
 import { box, pi, rod, tube } from './model'
 import { surface } from './portrait'
@@ -264,9 +265,9 @@ function lapels(chest: T.Group, coat: string, id: number, suit: boolean) {
   }
 }
 
-function luggage(chest: T.Group, pack: boolean, id: number) {
-  const hide = id % 8 === 1 ? '#733f2c' : '#32303a'
-  const trim = id % 8 === 1 ? '#ab6d48' : '#524e50'
+export function luggage(chest: T.Group, pack: boolean, id: number) {
+  const hide = id === editorId ? '#13455a' : id % 8 === 1 ? '#733f2c' : '#32303a'
+  const trim = id === editorId ? '#2a969e' : id % 8 === 1 ? '#ab6d48' : '#524e50'
   if (pack) {
     // The daypack has a recessed top and a separate zip pocket.
     for (const s of [-1, 1]) {
@@ -401,9 +402,8 @@ function fitJacket(chest: T.Group, style: number, pack: boolean) {
   jacket.userData.hem = true
 }
 
-export function layers(chest: T.Group, id: number, coat: string) {
+export function layers(chest: T.Group, id: number, coat: string, bag: boolean, pack: boolean) {
   const style = id % 4
-  const pack = id % 12 === 5 || id === 16
   fitJacket(chest, style, pack)
   const long = style !== 0 && (id % 5 === 3 || id % 7 === 2 || id % 8 === 1)
   const hemColor = tint(coat, 0.64).getStyle()
@@ -483,7 +483,7 @@ export function layers(chest: T.Group, id: number, coat: string) {
       )
     }
   }
-  if (style === 1 || pack) luggage(chest, pack, id)
+  if (bag) luggage(chest, pack, id)
   for (const s of [-1, 1]) {
     if (style !== 1 || s < 0) {
       const slant = style === 2 ? 0.015 : 0.069
@@ -500,9 +500,9 @@ export function layers(chest: T.Group, id: number, coat: string) {
   }
 }
 
-export function shoe(p: T.Group, i: number) {
+export function shoe(p: T.Group, i: number, white: boolean) {
   const casual = i % 4 === 0 || i % 3 === 0
-  const upper = ['#413027', '#2d2833', '#242537', '#39343b', '#545a61'][i % 5]
+  const upper = white ? '#dedbd2' : ['#413027', '#2d2833', '#242537', '#39343b', '#545a61'][i % 5]
   const sole = casual ? '#beb5ac' : '#1e1e2a'
   // Broad toe box and heel, a distinct welt and a narrower neck that
   // disappears inside the trouser leg even as the ankle pitches forward.

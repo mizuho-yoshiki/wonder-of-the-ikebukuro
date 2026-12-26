@@ -379,19 +379,26 @@ export function network(mobile = false) {
       (_, i) => pedestrian(g, i),
     ),
   )
-  function step(dt: number, x = Infinity, z = Infinity, wet = false, minute = 720) {
+  // Keep the through commuters distinct from the queue turning back at
+  // the kerb. Both sets must clear the road before cars see green.
+  const queue = Array.from({ length: mobile ? 2 : 4 }, (_, i) => cornerWalker(signals[4], i))
+  const pedestrians = [...walkers, ...queue]
+  function step(
+    dt: number,
+    x = Infinity,
+    z = Infinity,
+    wet = false,
+    minute = 720,
+    extraCrossing = -1,
+  ) {
     if (dt <= 0) return
     for (const g of signals) {
       const busy = cars.some((c) =>
         c.track.stops.some((stop) => stop.g === g && Math.abs(stop.s - c.s) < c.l / 2 + 2.54),
       )
-      g.step(
-        dt,
-        busy,
-        walkers.some((a) => a.g === g && a.active),
-      )
+      g.step(dt, busy, extraCrossing === g.i || pedestrians.some((a) => a.g === g && a.active))
     }
-    for (const a of walkers) a.step(dt, wet, minute)
+    for (const a of pedestrians) a.step(dt, wet, minute)
     for (const c of cars) {
       const { track, p, dir, l } = c
       let gap = Infinity
@@ -451,5 +458,5 @@ export function network(mobile = false) {
       return dest < 0.27 && c.clearance(x, z) > dest
     })
   }
-  return { signals, cars, walkers, step, blocks, stand, restartTaxi }
+  return { signals, cars, walkers, pedestrians, queue, step, blocks, stand, restartTaxi }
 }

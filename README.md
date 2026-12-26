@@ -1,10 +1,10 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.3.2
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.4.0
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
-[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [雨上がりの横断歩道](https://wonder-of-the-ikebukuro.vercel.app/?spot=crossing&sky=after&at=21:15&people=off) ・ [画面とレビュー記録](design/reviews/v1.3.2.md) ・ [夕暮れから閉店後の灯り、雨と雨上がり PDF](docs/guides/v1.3.2.pdf)
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [朝から紬を追う](https://wonder-of-the-ikebukuro.vercel.app/?spot=rush&journey=morning&season=spring) ・ [画面とレビュー記録](design/reviews/v1.4.0.md) ・ [街を歩く人と紬の一日 PDF](docs/guides/v1.4.0.pdf)
 
-![眼鏡店の角。雨が上がった舗装にショーウィンドーの暖色が残る](design/views/1.3.2.jpg)
+![夕立のテラスで傘を畳み、友人と話す紬](design/views/1.4.0.jpg)
 
 [南側階段の案内板を見る](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-south&sky=day&people=off&here=83.84895,-92.89007,-2.74433,0.102,47) ・ [北側階段の案内板を見る](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-north&sky=day&people=off&here=95.83103,-121.78445,0.39726,0.102,47) ・ [v1.2.24.3 の照合記録](design/reviews/v1.2.24.3.md)
 
@@ -30,6 +30,12 @@ v1.2.24.1 から、通常画質で起動できない場合は軽量設定とブ�
 | 開発環境、テスト、本番配信 | [開発と検証](#開発と検証) ・ [Vercel連携](docs/deployment.md) |
 
 GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.19.pdf) から各地点を直接開けます。
+
+## v1.4.0　街を歩く人と紬の一日
+
+[07時55分から通して追う](https://wonder-of-the-ikebukuro.vercel.app/?spot=rush&journey=morning&season=spring) ・ [雨の待ち合わせ](https://wonder-of-the-ikebukuro.vercel.app/?spot=appointment&journey=meet&sky=rain) ・ [閉館間際](https://wonder-of-the-ikebukuro.vercel.app/?spot=geigeki&journey=late) ・ [乗車の列](https://wonder-of-the-ikebukuro.vercel.app/?spot=boarding&journey=bus)
+
+「散歩の設定」から「紬の一日」を選ぶと、青緑のリュックを目印に編集者の一日を追えます。雨を切り替えて2人の待つ場所を比べたり、場面を進めたりできます。「散歩に戻る」か Esc で元の位置へ。人物・公演・乗車時刻はゲーム内の設定です。
 
 ## v1.3.2　夕暮れから閉店後の灯り、雨と雨上がり
 

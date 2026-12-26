@@ -113,6 +113,8 @@ export function audienceLife(w: World, eye: T.Vector3, parent: T.Group, sees: In
       root.position.set(x, elevation(x, z) + floorHeight(x, z), z)
       root.rotation.y = yaw
       root.userData.shoulder = g.lane.shoulder
+      root.userData.lead = g.lane.lead
+      root.userData.settle = g.lane.settle
       root.userData.departing = a.direction === 'leaving' ? 'desk' : undefined
       root.userData.flow = a.direction
       root.userData.progress = a.progress

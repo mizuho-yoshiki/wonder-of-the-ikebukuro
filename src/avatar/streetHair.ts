@@ -13,7 +13,7 @@ type Vertex = [number, number, number, T.Color]
 // that same guide, so the parting doesn't move when the LOD switches.
 export function streetHair(parent: T.Group, tone: T.Color, id: number) {
   const random = rng(4681 + id * 429)
-  const style = id % 8
+  const style = (id + Math.floor(id / 17) * 3) % 8
   const tied = style === 2 || style === 7
   const crop = style === 3 || style === 6
   const bob = style === 1 || style === 5
@@ -21,8 +21,8 @@ export function streetHair(parent: T.Group, tone: T.Color, id: number) {
   const grey = id === 6 || id === 11 || id === 17 || id === 21
   const dark = tone.clone().lerp(new T.Color('#2b2626'), 0.26)
   if (grey) dark.lerp(new T.Color('#827f79'), style === 6 ? 0.42 : 0.13)
-  const length = style === 1 ? 0.165 : style === 5 ? 0.072 : 0
-  const volume = tied ? 0.001 : crop ? 0.002 : 0.008 + random() * 0.005
+  const length = style === 1 ? 0.142 + random() * 0.029 : style === 5 ? 0.078 + random() * 0.035 : 0
+  const volume = tied ? 0.003 : crop ? 0.006 : 0.011 + random() * 0.007
   const wave = random() * tau
   const fringe = tied ? 0.04 : crop ? 0.015 : style === 5 ? 0.139 : style === 1 ? 0.11 : 0.09
   // The whorl is off-centre. Ease toward the part over the forehead.
@@ -33,14 +33,14 @@ export function streetHair(parent: T.Group, tone: T.Color, id: number) {
     const behind = smooth(d, 1.54, 2.52)
     const tilt = 0.07 * Math.sin(2 * a + wave) * front
     const edge =
-      1.1 +
+      1.16 +
       fringe * front +
-      0.33 * side +
+      0.393 * side +
       0.23 * gauss((d - 1.2) / 0.174) +
       0.29 * smooth(d, 1.36, 1.95) +
       0.88 * behind +
       tilt -
-      0.15 * gauss((a - parted) / 0.216)
+      0.09 * gauss((a - parted) / 0.244)
     const stop = bob ? T.MathUtils.lerp(edge, 1.85, smooth(d, 0.86, 1.47)) : edge
     const t = v * stop
     const root = 1 - smooth(v, 0.04, 0.93)
@@ -60,28 +60,29 @@ export function streetHair(parent: T.Group, tone: T.Color, id: number) {
     const swell = volume * (0.53 + 0.38 * front + 0.15 * Math.cos(theta * 3 + v * 2)) - 0.019 * nape
     const curl = 0.003 * Math.sin(9 * a + wave + 2 * v) * smooth(v, 0.28, 0.91)
     const x = (0.104 + swell + lift + curl) * vx * norm
-    const z = (0.124 + swell + lift + curl) * vz * norm - 0.007 + (0.011 + volume) * brow
+    const z = (0.124 + swell + lift + curl) * vz * norm - 0.007 + (0.003 + volume * 0.47) * brow
     const y = 0.697 + (0.142 + volume + lift) * c - drape
     const shine = gauss(
       (Math.acos(T.MathUtils.clamp(c, -1, 1)) - 0.88 + 0.18 * Math.sin(a * 4 + wave)) / 0.205,
     )
-    const l = (0.81 + 0.74 * shine + 0.19 * Math.sin(7 * a + 2 * v)) * (1 - 0.26 * smooth(v, 0.72, 1))
+    const l =
+      (0.81 + 0.74 * shine + 0.19 * Math.sin(7 * a + 2 * v)) * (1 - 0.26 * smooth(v, 0.72, 1))
     const tint = dark.clone().multiplyScalar(l * shade * 2.62)
-    tint.addScalar(0.031 * shine * shade)
+    tint.addScalar(0.022 * shine * shade)
     return [x + Math.sin(theta) * drape * 0.1, y, z - Math.cos(theta) * drape * 0.17, tint]
   }
-  surface(parent, 24, 10, (u, v) => guide((u - 0.5) * tau, v), true)
+  surface(parent, 32, 12, (u, v) => guide((u - 0.5) * tau, v), true)
 
   // The feathered cards cross the hairline and continue as flyaways. Width
   // stays finite at the tips so their individual tapered strands survive.
-  const count = 16
+  const count = 20
   for (let i = 0; i < count; i++) {
     const a = ((i + 0.15 + 0.62 * random()) * tau) / count - pi
     const front = 1 - smooth(Math.abs(a), 0.5, 1.39)
     const lean = Math.sign(a - parted)
     const fine = i % 5 === 1
     const start = 0.1 + 0.34 * random()
-    const end = 1.023 + 0.065 * random() + front * (tied ? 0.06 : crop ? 0.083 : 0.171)
+    const end = 1.023 + 0.065 * random() + front * (tied ? 0.06 : crop ? 0.061 : 0.118)
     const drift = (0.36 + random() * 0.23) * (front * lean + 0.28 * Math.sin(i))
     const width = (fine ? 0.22 : 0.315) + random() * 0.05
     const brightness = 0.93 + 0.56 * random()
@@ -114,7 +115,9 @@ export function streetHair(parent: T.Group, tone: T.Color, id: number) {
         const a = tau * u + (bun ? 2.35 : 0.45) * v
         const r = bun ? 0.045 * Math.sin(pi * v) : 0.012 + 0.017 * Math.sin(pi * v) + 0.002 * v
         const x = r * Math.sin(a) + 0.013 * Math.sin(v * 4)
-        const y = bun ? 0.78 + 0.042 * Math.cos(pi * v) : 0.735 - (0.239 + 0.015 * Math.sin(a * 3)) * v
+        const y = bun
+          ? 0.78 + 0.042 * Math.cos(pi * v)
+          : 0.735 - (0.239 + 0.015 * Math.sin(a * 3)) * v
         const z = (bun ? 0.104 : 0.1 + 0.073 * Math.sin(2.31 * v)) + r * Math.cos(a)
         return [x, y, z, dark.clone().multiplyScalar(2.33 + 0.83 * Math.sin(6 * a + v))]
       },

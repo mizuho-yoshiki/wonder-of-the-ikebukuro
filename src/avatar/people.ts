@@ -1,5 +1,7 @@
 import { carriesUmbrella, UmbrellaMotion } from '../umbrella'
 import { registerCanopy } from './canopySpace'
+import { inHall, inCafe } from '../district'
+import { clothes, editorId, checksPhone } from './wardrobe'
 import { physique } from './physique'
 import type { Season } from '../calendar'
 import { initialStyle, tint } from './life/styleData'
@@ -12,7 +14,7 @@ import { dressPedestrian } from './crowd'
 import { heroBoot, jacket, satchel, scarf, tailoring, trimDetails } from './traveler'
 import { identity, lids, skinTone } from './complexion'
 import { portrait, neck } from './portrait'
-import { hand, layers, openCanopy, shoe } from './rainwear'
+import { hand, layers, luggage, openCanopy, shoe } from './rainwear'
 import { customerId } from '../appointment'
 import { readerId } from '../parkWalk'
 const fabricCanvas = canvas(256)
@@ -46,6 +48,8 @@ const shadowMat = new T.MeshBasicMaterial({
   transparent: true,
   depthWrite: false,
 })
+const softShadow = shadowMat.clone()
+softShadow.opacity = 0.47
 // The outer transform belongs to the pedestrian controller. Only the
 // clothing rig is replaced, leaving gait, routes, seats and positions intact.
 export function actor(
@@ -97,12 +101,18 @@ function rig(
   const {
     height,
     joint,
-    torso,
+    torso: frameWidth,
     hips,
-    depth,
-    arm: thickness,
+    depth: frameDepth,
+    arm: armWidth,
     bend,
   } = physique(index, likeness, hero)
+  const choice = clothes(index, season)
+  const commuter = !staff && !hero
+  const bulk = commuter ? choice.bulk : 1
+  const torso = frameWidth * bulk,
+    depth = frameDepth * bulk,
+    thickness = armWidth * bulk
   body.scale.y = seated ? 1 : height
   chest.scale.set(torso, 1, depth)
   root.userData.stature = height
@@ -121,11 +131,23 @@ function rig(
       : '#' +
         new T.Color(hero ? tint(style, 'fabric') : color)
           .lerp(
-            new T.Color(palette[index % 5]),
-            summer ? 0.25 + 0.16 * (index % 4) : spring ? 0.51 : winter ? 0.64 : 0.37,
+            new T.Color(commuter ? choice.colour : palette[index % 5]),
+            commuter
+              ? choice.weight
+              : summer
+                ? 0.25 + 0.16 * (index % 4)
+                : spring
+                  ? 0.51
+                  : winter
+                    ? 0.64
+                    : 0.37,
           )
           .getHexString(),
-    jeans = hero ? '#272e3c' : ['#272839', '#454654', '#39302d', '#244054'][index % 4],
+    jeans = hero
+      ? '#272e3c'
+      : commuter
+        ? choice.trousers
+        : ['#272839', '#454654', '#39302d', '#244054'][index % 4],
     dark = '#10121a',
     skin = skinTone(likeness)
   const arms: T.Group[] = [],
@@ -193,7 +215,7 @@ function rig(
     round([chest, '#fcf3d9', 0.093, 0.286, -0.183, 0.124, 0.053, 0.014])
     for (const side of [-1, 1])
       rod(chest, apron, [0.13 * side, 0.332, -0.161], [0.106 * side, 0.508, -0.117], 0.016)
-  } else if (summer || spring) {
+  } else if (summer || (spring && !choice.jacket)) {
     const trim = summer ? '#f5f0e6' : palette[(index + 1) % 5]
     tailoring(
       chest,
@@ -218,8 +240,8 @@ function rig(
       round([chest, trim, -0.112, 0.326, -0.141, 0.083, 0.083, 0.014]).rotation.y = 0.32
     }
   } else {
-    layers(chest, index, coat)
-    if (winter) {
+    layers(chest, index, coat, choice.bag, choice.pack)
+    if (choice.scarf) {
       const wool = ['#995047', '#d3bc9a', '#547e81', '#c58f51', '#574b6c'][index % 5]
       tailoring(
         chest,
@@ -244,6 +266,12 @@ function rig(
           box([chest, '#e6d1a9', -0.086, y, -0.19, 0.098, 0.006, 0.003]).rotation.z = -0.16
       }
     }
+  }
+  if (commuter && choice.bag && !choice.jacket) luggage(chest, choice.pack, index)
+  if (commuter && index === editorId) {
+    // The small red ticket case stays clipped to the strap all day.
+    round([chest, '#bd4334', 0.124, 0.337, -0.164, 0.068, 0.103, 0.02])
+    box([chest, '#fce6bf', 0.124, 0.345, -0.176, 0.047, 0.044, 0.004])
   }
   // Match the cafe regular and park visitor across seasons.
   if (!hero && !staff && (index === customerId || index === readerId)) {
@@ -276,8 +304,8 @@ function rig(
   const eyes = group(head, 0, 0.693 - 0.557, 0)
   portrait(features, eyes, hero, skin, index, likeness, style)
   if (hero) frames(features, style)
-  else if ([3, 6, 11, 13].includes(likeness))
-    frames(features, { ...style, glasses: likeness === 13 ? 1 : 2 })
+  else if ([3, 6, 11, 13].includes(likeness) || index === editorId || index % 13 === 2)
+    frames(features, { ...style, glasses: likeness === 13 || index === editorId ? 1 : 2 })
   batch(features, true)
   batch(eyes, true)
   const eyelids = hero ? lids(features) : null
@@ -389,7 +417,7 @@ function rig(
     } else if (hero) tube([elbow, dark, 0, -0.271, 0, 0.117, 0.047, 0.13])
     else tube([elbow, dark, 0, -0.28, 0, 0.127, 0.041, 0.144])
     if (hero && !summer && s < 0) tube([elbow, '!#37f4fe', 0, -0.266, 0, 0.12, 0.012, 0.132])
-    if (hero && winter) hand(elbow, s, false, dark, true)
+    if (winter && (hero || (commuter && index % 3 === 1))) hand(elbow, s, false, dark, true)
     else hand(elbow, s, umbrella && s < 0, skin)
     batch(elbow)
     const leg = group(body, s * 0.098 * hips, 0.92, 0)
@@ -447,12 +475,25 @@ function rig(
       hero,
       1.45,
     )
+    // Keep the sole width independent of the cut of the trousers.
+    if (commuter && choice.relaxed)
+      for (const panel of shin.children) {
+        if (!(panel instanceof T.Mesh)) continue
+        const g = panel.geometry as T.BufferGeometry
+        const pos = g.attributes.position
+        for (let j = 0; j < pos.count; j++) {
+          const b = 1 + 0.34 * T.MathUtils.smoothstep(-pos.getY(j), 0.08, 0.33)
+          pos.setX(j, pos.getX(j) * b)
+          pos.setZ(j, pos.getZ(j) * b)
+        }
+        g.computeVertexNormals()
+      }
     batch(shin)
     const foot = group(shin, 0, -0.388, 0)
     foot.scale.x = 0.89 / hips
     boots.push(foot)
     if (hero) heroBoot(foot, s, style)
-    else shoe(foot, index)
+    else shoe(foot, index, commuter && choice.sneakers)
     batch(foot)
   }
   const canopy = umbrella ? group(elbows[0], 0, -0.343, 0) : null
@@ -515,6 +556,20 @@ function rig(
     bake(programme)
     joints.push(programme)
   }
+  // Only people who use a phone need this joint. Keep it on the right
+  // wrist so the left hand can still hold a wet, folded umbrella.
+  const device =
+    !hero && !staff && !seated && checksPhone(index)
+      ? group(elbows[1], -0.059, -0.352, -0.077)
+      : null
+  if (device) {
+    box([device, '#1d2530', 0, 0, 0, 0.093, 0.016, 0.136])
+    box([device, '#bfdbdc', 0, 0.009, 0, 0.081, 0.003, 0.114])
+    for (let i = 0; i < 3; i++)
+      box([device, '#428389', 0.006, 0.011, -0.026 + i * 0.022, 0.05, 0.001, 0.009])
+    batch(device)
+  }
+  let reachPhone = 0
   const detail = hero ? null : dressPedestrian(root, joints, legs, staff)
   const feet = [ankle(), ankle()]
   let sprint = 0,
@@ -536,6 +591,13 @@ function rig(
     grade = 0,
     slope = 0,
   ) => {
+    if (device) {
+      const hold = Number(gesture === 2 && gear.carry < 0.05)
+      const dt = t - previous
+      reachPhone =
+        dt < 0 || dt > 0.25 ? hold : reachPhone + (hold - reachPhone) * (1 - Math.exp(-dt * 9))
+      device.scale.setScalar(Math.max(0.0001, reachPhone))
+    }
     if (canopy && frame) {
       const { x, z } = parent.position
       if (!binding) gear.update(t, x, z, wet)
@@ -552,7 +614,11 @@ function rig(
       frame.scale.set(radius, length, radius)
       frame.position.y = 0.96 * (1 - length)
     }
-    detail?.(distance, density)
+    const { x, z } = parent.position
+    const interior = inHall(x, z) || inCafe(x, z)
+    density *= parent.userData.sight ?? 1
+    detail?.(distance, density, interior)
+    shadow.material = interior ? softShadow : shadowMat
     const taxi = gesture === 4
     shadow.visible =
       grade < 0.09 && gesture !== 3 && !taxi && !staff && density > 0.45 && distance < 39
@@ -563,6 +629,9 @@ function rig(
     if (!hero || dt < 0 || dt > 0.2) sprint = run
     else sprint += (run - sprint) * (1 - Math.exp(-dt * 16))
     const turn: number = parent.userData.shoulder ?? 0
+    const giveWay = Math.abs(turn)
+    const lead = (parent.userData.lead ?? 0) as number
+    const settle = (parent.userData.settle ?? 0) as number
     const fast = power * sprint,
       waiting = 1 - power
     // The film clock may jump or run backwards. Use held glances and uneven
@@ -604,16 +673,26 @@ function rig(
     const impact = power * Math.cos(stride * 2 - 0.73)
     const lift = 0.0045 * breathe * waiting
     chest.rotation.set(
-      -0.019 - bend - 0.042 * power - 0.14 * fast + lift - impact * (0.009 + 0.012 * sprint),
-      -angle * (0.11 + 0.058 * sprint) + 0.024 * ease + 0.11 * attention * glance + 0.36 * turn,
-      -0.025 * shift + 0.023 * ease,
+      -0.019 -
+        bend -
+        0.042 * power -
+        0.14 * fast -
+        0.052 * settle +
+        lift -
+        impact * (0.009 + 0.012 * sprint),
+      -angle * (0.11 + 0.058 * sprint) +
+        0.024 * ease +
+        0.11 * attention * glance +
+        0.42 * turn +
+        0.075 * lead,
+      -0.025 * shift + 0.023 * ease - 0.038 * turn,
       'YXZ',
     )
     chest.position.y = 0.92 + lift
     const nod = (hero ? 0.02 : index % 5 === 2 ? -0.103 * waiting : 0) - 0.047 * check * waiting
     head.rotation.x =
       nod + 0.53 * bend + power * 0.03 + fast * 0.133 + 0.011 * impact - 0.012 * breathe * waiting
-    head.rotation.y = -0.8 * chest.rotation.y + attention * glance - 0.095 * turn
+    head.rotation.y = -0.8 * chest.rotation.y + attention * glance - 0.13 * turn + 0.28 * lead
     head.rotation.z = shift * 0.017 - 0.032 * ease + 0.027 * waiting * glance
     if (index === readerId && !hero) {
       reading += ((parent.userData.reading ? 1 : 0) - reading) * (1 - Math.exp(-dt * 5))
@@ -647,15 +726,16 @@ function rig(
           -0.117 +
             0.037 * ease +
             sign * 0.06 * waiting -
-            step * (0.351 + 0.617 * sprint) -
+            step * (0.351 + 0.617 * sprint) * (1 - 0.51 * giveWay) -
             fast * 0.205 +
             0.017 * breathe,
           sign * (0.068 * power + 0.184 * fast),
-          sign * (0.202 + 0.013 * power - 0.05 * fast) - 0.012 * shift,
+          sign * (0.202 + 0.013 * power - 0.05 * fast) - 0.012 * shift - sign * 0.102 * giveWay,
           'YXZ',
         )
         elbows[j].rotation.set(
           0.245 +
+            0.17 * giveWay +
             0.159 * power +
             1.007 * fast +
             Math.max(0, -step) * (0.165 + 0.078 * sprint) -
@@ -765,6 +845,30 @@ function rig(
         arms[j].rotation.set(0.86, 0, sign * 0.084)
         elbows[j].rotation.set(0.584, 0, 0)
       }
+    } else if (device && reachPhone > 0.002 && gear.carry < 0.05) {
+      const h = reachPhone
+      const tilt = 0.04 * Math.sin(t * 1.7 + index)
+      head.rotation.x -= 0.36 * h
+      chest.rotation.x -= 0.048 * h
+      for (let j = 0; j < 2; j++) {
+        const sign = j ? 1 : -1
+        const arm = arms[j],
+          forearm = elbows[j]
+        const aim = (v: number, next: number) => v + (next - v) * h
+        arm.rotation.set(
+          aim(arm.rotation.x, 0.24 + tilt),
+          aim(arm.rotation.y, sign * 0.29),
+          aim(arm.rotation.z, sign * 0.045),
+          'YXZ',
+        )
+        forearm.rotation.set(
+          aim(forearm.rotation.x, 1.62 + tilt),
+          aim(forearm.rotation.y, sign * 0.25),
+          aim(forearm.rotation.z, sign * 0.13),
+          'YXZ',
+        )
+      }
+      device.rotation.set(-0.81, -0.44, 0.06)
     } else if (gesture === 2 && !(canopy && gear.carry > 0)) {
       const reach = 0.5 + 0.5 * Math.sin(t * 1.78 + index)
       head.rotation.x -= 0.197 * reach

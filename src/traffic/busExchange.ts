@@ -4,7 +4,7 @@ import type { Point } from '../bounds.ts'
 // doors are all relative to the same stop, even if a red light delays arrival.
 export const berth: Point = [-5.33, -41.56]
 export const dwellSeconds = 10.8
-type Bus = {
+export type Bus = {
   p: { x: number; z: number }
   dir: { x: number; z: number }
   dwell: number
@@ -19,12 +19,13 @@ function smooth(n: number) {
   return s * s * (3 - 2 * s)
 }
 const aisle = (i: number) => -1 - 1.04 * i
-const queue: Point[] = [
+export const queue: Point[] = [
   [-10.35, -39.39],
   [-10.54, -38.1],
   [-11.03, -36.77],
+  [-11.38, -35.44],
 ]
-function rider(i: number) {
+export function rider(i: number) {
   const [x, z] = queue[i]
   // Walk down the line as each place opens up, pause by the reader at
   // the entrance, and continue along the inside aisle. The first person

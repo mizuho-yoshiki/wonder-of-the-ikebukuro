@@ -1,3 +1,4 @@
+import { lookAhead } from './pace.ts'
 import type { Bounds } from './bounds.ts'
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
@@ -205,7 +206,9 @@ export class PassingLane {
   private oz = 0
   private hold = 0
   private ready = false
-  private last?: TrackPoint
+  lead = 0
+  settle = 0
+  private last?: Pick<TrackPoint, 'x' | 'z'>
   move(
     w: Bounds,
     space: PersonalSpace,
@@ -214,6 +217,7 @@ export class PassingLane {
     dt: number,
     wet: boolean,
     stairs = false,
+    freedom = 1,
   ) {
     if (!this.ready) {
       this.x = p.x
@@ -225,14 +229,15 @@ export class PassingLane {
     const ux = -Math.sin(p.yaw),
       uz = -Math.cos(p.yaw)
     const velocity = this.last ? Math.hypot(p.x - this.last.x, p.z - this.last.z) / dt : 0
-    this.last = p
+    // Some routes update the same point in place. Keep its coordinates.
+    this.last = { x: p.x, z: p.z }
     const speed = clamp(velocity / Math.max(0.1, this.pace), 0.84, 1.75)
     const { side, pace } = p.moving
-      ? space.advice(id, this.x, this.z, ux, uz, speed, wet)
+      ? space.advice(id, this.x, this.z, ux, uz, speed, wet, stairs ? undefined : w)
       : { side: 0, pace: 1 }
     this.shoulder = shoulderTurn(this.shoulder, side, dt)
     this.pace += (pace - this.pace) * (1 - Math.exp(-dt * (pace < this.pace ? 9 : 3.6)))
-    const limit = stairs ? 0.28 : wet ? 1.08 : 0.86
+    const limit = freedom * (stairs ? 0.28 : wet ? 1.08 : 0.86)
     const lateral = this.oz * ux - this.ox * uz
     let goal = clamp(lateral + side * (1 - Math.exp(-dt * 3.4)), -limit, limit)
     if (Math.abs(side) > 0.025) this.hold = 0.34
@@ -273,7 +278,13 @@ export class PassingLane {
     const ds = Math.hypot(x - this.x, z - this.z)
     const face = p.moving && ds > dt * 0.27 ? Math.atan2(this.x - x, this.z - z) : p.yaw
     const turn = face - this.yaw
-    this.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-dt * 8.2))
+    this.lead = lookAhead(this.lead, p.yaw - this.yaw, dt)
+    this.settle +=
+      ((p.moving ? Math.max(0, 1 - this.power * 1.8) : 0) - this.settle) * (1 - Math.exp(-dt * 11))
+    this.yaw += Math.max(
+      -5.4 * dt,
+      Math.min(5.4 * dt, Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-dt * 8.2))),
+    )
     this.power +=
       (clamp(ds / (dt * (stairs ? 0.88 : 1.16)), 0, 1) - this.power) * (1 - Math.exp(-dt * 9))
     this.stride += ds * (stairs ? 9.75 : 4.18)

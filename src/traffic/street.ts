@@ -20,8 +20,14 @@ export function traffic(w: World, eye: T.Vector3, people: T.Group) {
     return model
   })
   const coats = ['#8e553b', '#2a435a', '#83837c', '#6f3440', '#b99d6e', '#526960', '#566886']
-  const crossing = city.walkers.map((a, i) => {
-    const p = actor(people, false, w.season, coats[(3 * i) % 7], 35 + i)
+  const crossing = city.pedestrians.map((a, i) => {
+    const p = actor(
+      people,
+      false,
+      w.season,
+      coats[(3 * i) % 7],
+      i < city.walkers.length ? 35 + i : 188 + i - city.walkers.length,
+    )
     p.root.name = 'crossing/' + a.g.i + '/' + i
     return p
   })
@@ -69,10 +75,18 @@ export function traffic(w: World, eye: T.Vector3, people: T.Group) {
     ...guests,
     ...vehicles.flatMap((v) => (v.rider ? [v.rider] : [])),
   ]
-  function update(dt: number, x: number, z: number, wet: boolean, t: number, split: boolean) {
+  function update(
+    dt: number,
+    x: number,
+    z: number,
+    wet: boolean,
+    t: number,
+    split: boolean,
+    extraCrossing = -1,
+  ) {
     group.visible = !split
     if (split) return
-    city.step(dt, x, z, wet, w.minute)
+    city.step(dt, x, z, wet, w.minute, extraCrossing)
     for (const p of city.stand.customers) {
       const m = guests[p.i],
         r = m.root
@@ -144,7 +158,7 @@ export function traffic(w: World, eye: T.Vector3, people: T.Group) {
       )
       m.move(d, c.travel, c.braking || c.dwell > 0, t, 1 - ramp(d, cutoff - 20, cutoff))
     }
-    for (const [i, a] of city.walkers.entries()) {
+    for (const [i, a] of city.pedestrians.entries()) {
       const m = crossing[i],
         d = Math.hypot(a.x - eye.x, a.z - eye.z)
       const limit = (w.mobile ? 55 : 78) + 36 * ramp(eye.y, 3, 12)
@@ -152,13 +166,17 @@ export function traffic(w: World, eye: T.Vector3, people: T.Group) {
       const hour = w.minute / 60
       const busy = (hour >= 7 && hour < 10) || (hour >= 16 && hour < 21)
       const target =
-        'waiting' in a
-          ? Number(hour > 5.5 && hour < 23.5 ? busy || i % 4 !== 0 : i % 3 === 0)
-          : Number(i % 3 === 0 || (w.minute > 330 && w.minute < 1410))
+        i >= city.walkers.length
+          ? Number(hour >= 5.5 && hour < 23.5 && (busy || i - city.walkers.length < 2))
+          : 'waiting' in a
+            ? Number(hour > 5.5 && hour < 23.5 ? busy || i % 4 !== 0 : i % 3 === 0)
+            : Number(i % 3 === 0 || (w.minute > 330 && w.minute < 1410))
       m.root.userData.waiting = 'waiting' in a && a.waiting
       m.root.userData.active = a.active
       const alpha = density[i] ?? target
-      density[i] = alpha + Math.sign(target - alpha) * Math.min(Math.abs(target - alpha), dt * 0.41)
+      density[i] = a.active
+        ? alpha
+        : alpha + Math.sign(target - alpha) * Math.min(Math.abs(target - alpha), dt * 0.41)
       m.root.visible = d < limit && d > 0.42 && density[i] > 0
       if (!m.root.visible || !people.visible) continue
       m.root.rotation.y = a.yaw
@@ -174,5 +192,13 @@ export function traffic(w: World, eye: T.Vector3, people: T.Group) {
       )
     }
   }
-  return { outfits, update, blocks: city.blocks, arrive, restartTaxi: city.restartTaxi }
+  return {
+    outfits,
+    update,
+    bus,
+    signals: city.signals,
+    blocks: city.blocks,
+    arrive,
+    restartTaxi: city.restartTaxi,
+  }
 }

@@ -4,11 +4,14 @@ import type { signal } from './network.ts'
 // pairs, look towards the signal, then feed into two files per direction.
 // A second row follows the first, never starting on flashing green.
 export function cornerWalker(g: ReturnType<typeof signal>, i: number) {
-  const band = (i % 2 ? 1 : -1) * (i % 4 < 2 ? 0.56 : 1.68)
-  let rear = i >= 4
+  // The station has two continuous through routes at +/-0.73 m.
+  // Local pairs use the two outer lanes behind the tactile strips.
+  const station = g.i === 4
+  const band = (i % 2 ? 1 : -1) * (station ? 1.78 : i % 4 < 2 ? 0.56 : 1.68)
+  let rear = i >= (station ? 2 : 4)
   const home = i % 2 ? -1 : 1
   const back = rear ? 2.94 : 1.73
-  let rest = 0.51 * (i % 4) + (rear ? 2.54 : 0),
+  let rest = 0.51 * (i % 4) + (rear ? (station ? 0.82 : 2.54) : 0),
     retreat = 0,
     walk = 0,
     drift = 0,
@@ -26,7 +29,7 @@ export function cornerWalker(g: ReturnType<typeof signal>, i: number) {
     stride: i * 1.643,
     power: 0,
     yaw: Math.atan2(-home * g.dx, -home * g.dz),
-    pace: 1.65 + 0.027 * ((3 * i) % 5),
+    pace: station ? 1.76 : 1.65 + 0.027 * ((3 * i) % 5),
     delay: 0,
     get x() {
       return g.x + this.s * g.dx - (band + drift) * g.dz
@@ -40,7 +43,7 @@ export function cornerWalker(g: ReturnType<typeof signal>, i: number) {
     step(dt: number, wet = false) {
       const dir = this.dir
       const origin = dir > 0 ? 0 : g.length
-      const curb = (rear ? 1.47 : 0.2) + 0.066 * ((3 * i + 1) % 4)
+      const curb = (station ? (rear ? 1.86 : 0.6) : rear ? 1.47 : 0.2) + 0.066 * ((3 * i + 1) % 4)
       const queue = origin - dir * (curb + (wet && rear ? 0.13 : 0))
       let facing = dir
       const prev = this.s
@@ -63,7 +66,7 @@ export function cornerWalker(g: ReturnType<typeof signal>, i: number) {
         const early = g.stage === 0 && g.elapsed < 10.65
         turn = early ? 0.24 * Math.sin(look * 1.57 + i) : 0.045 * Math.sin(look + i)
         if (early && !wet && (i + this.laps) % 3 === 0) this.gesture = 2
-        this.delay = (rear ? 0.53 : 0.09) + 0.092 * ((i * 3 + this.laps) % 4)
+        this.delay = (rear ? (station ? 0.81 : 0.53) : 0.09) + 0.092 * ((i * 3 + this.laps) % 4)
         if (
           g.walk &&
           !g.flashing &&

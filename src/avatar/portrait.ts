@@ -169,14 +169,16 @@ export function portrait(
       ? '#221e20'
       : ['#302020', '#211c23', '#412a21', '#22232d', '#353137', '#483833', '#2b2126'][id % 7],
   )
-  const silver = [0, 0, 0.31, 0.94, 0.03, 0, 0.79, 0.07, 0.41, 0.04, 0, 0.99, 0.13, 0, 0.16, 0.82][ident]
+  const silver = [0, 0, 0.31, 0.94, 0.03, 0, 0.79, 0.07, 0.41, 0.04, 0, 0.99, 0.13, 0, 0.16, 0.82][
+    ident
+  ]
   hair.lerp(new T.Color('#c1bdb6'), silver)
   const shape = hero ? 0 : Math.cos(id * 2.781)
   const width = [
     1, 0.96, 1.09, 0.97, 1.08, 0.91, 1.04, 0.99, 1.07, 0.96, 0.93, 1.06, 1.13, 0.92, 1.01, 1.04,
   ][ident]
   const rows = hero ? skull : street
-  const nx = hero ? 66 : 32
+  const nx = hero ? 66 : 36
   const uv = new Float32Array((nx + 1) * rows.length * 2)
   const map = uvForFace(ident, shape)
   const hue = hero ? 1 : 0.925 + 0.075 * Math.cos(5.1 * id)
@@ -190,7 +192,11 @@ export function portrait(
       sn = Math.sin(a)
     const jaw = ridge((height - 608) / 37)
     const rawX = -radius * sn
-    const x = rawX * (1 + (width - 1 + 0.049 * shape) * jaw)
+    const x =
+      rawX *
+      (1 +
+        (width - 1 + 0.049 * shape) * jaw +
+        (hero ? 0 : 0.026 * Math.sin(id * 3.7) * ridge((height - 663) / 29)))
     let z = (back - depth) * 0.5 - c * (depth + back) * 0.5
     let shade = 1
     if (c > 0) {
@@ -224,6 +230,18 @@ export function portrait(
         0.12 * ridge((height - 640) / 5) * ridge(ax / 16) +
         0.08 * ridge((height - 601) / 4) * ridge(ax / 19)
       shade += tilt * (x / 58)
+      if (!hero) {
+        // The cheek and eyelid take the shadow of the brow and temples.
+        // Retain an asymmetry at the mouth away from the eyelid weights.
+        const eyelid = ridge((height - 700) / 6) * eye
+        const smile = ridge((height - 618) / 10) * ridge((ax - 20) / 8)
+        z -= c * (1.5 * eyelid + (1.6 + shape) * smile)
+        shade *=
+          1 -
+          0.084 * eyelid -
+          0.071 * smile -
+          0.09 * ridge((height - 755) / 27) * ridge((ax - 54) / 26)
+      }
     }
     // Ambient occlusion from the fringe, temples and high collar.
     shade *=
