@@ -45,6 +45,18 @@ export const stockList = [
 // The bottom strip of the same texture carries removable aisle and sale cards.
 export const offer = (id: number): Label => [5 + id * 255, 856, 248, 150]
 
+// Keep signs tied to the department. In particular, do not reuse a
+// cosmetics panel as a promotion for food when changing shelf assortments.
+export const promotion = {
+  special: offer(0),
+  cosmetics: offer(1),
+  household: offer(2),
+  points: offer(3),
+  arrival: offer(4),
+  coffee: offer(5),
+  rice: offer(6),
+  noodles: offer(7),
+}
 export const sleeve = (item: number): Label => [
   16 + (item % 12) * 168,
   Math.floor(item / 12) * 208 + 4,
@@ -121,15 +133,64 @@ export function productAtlas(mobile: boolean) {
       word('蔵', 16, 135, 147, '#f8e9ce')
       word('池 袋', 12, 129, 36, ink)
     } else if (id >= 24) {
-      const boxed = id >= 32
-      if (boxed) {
-        rect(accent, 9, 15, 146, 74)
-        for (let j = 0; j < 3; j++) ellipse([ink, paper, accent][j], 49 + 34 * j, 52, 19, 23, -0.16)
-        word(subtitle, 23, 82, 112, ink, 134, 'serif')
-        word(name, 27, 82, 154, ink, 138)
+      // Avoid a single house label spanning unrelated categories. Packs on
+      // the same facing retain their real price and the same identity at both LODs.
+      if (id === 25 || id === 27 || id === 30 || id === 35) {
+        const stripe = id === 25 ? '#0872ac' : id === 30 ? '#c7451a' : id === 27 ? '#064f81' : '#287864'
+        rect(stripe, 0, 0, w, 48)
+        word(subtitle, 21, 82, 26, 'white', 131)
+        for (let i = 0; i < 9; i++) {
+          const px = 14 + ((i * 34) % 147),
+            py = 61 + ((i * 33) % 82)
+          ellipse(accent, px, py, 7 + i, 7 + i)
+          ellipse(paper, px - 2, py + 1, 5 + i, 5 + i)
+        }
+        c.save()
+        c.translate(82, 106)
+        c.rotate(-0.12)
+        rect(paper, -82, -27, 164, 53)
+        word(name, 42, 0, 2, stripe, 144, 'serif')
+        c.restore()
+        rect(accent, 0, 154, w, 30)
+        word(
+          id === 30 ? '泡タイプ' : id === 25 ? '保湿化粧水' : id === 27 ? '洗顔料' : '無香料',
+          19,
+          82,
+          169,
+          'white',
+          122,
+        )
+      } else if (id === 26) {
+        rect('#f69514', 0, 0, 164, 116)
+        for (let i = 0; i < 16; i++)
+          ellipse(
+            paper,
+            82 + Math.sin(i * 0.3927) * 46,
+            62 + Math.cos(i * 0.3927) * 46,
+            3,
+            10,
+            -i * 0.3927,
+          )
+        ellipse('#fff8d8', 82, 62, 32, 32)
+        word('UV', 32, 82, 63, ink, 61)
+        word(name, 35, 82, 139, ink, 136, 'serif')
+        word(subtitle, 18, 82, 173, ink, 111)
+      } else if (id >= 32) {
+        rect(ink, 9, 15, 146, 98)
+        const tints = ['#b55861', '#cb9b81', '#ca3b51', '#9b6452']
+        for (let j = 0; j < (id === 34 ? 1 : 4); j++) {
+          if (id === 34) {
+            rect('#b7987d', 27, 51, 89, 24)
+            ellipse(accent, 116, 63, 17, 12, -0.17)
+            rect('#531b26', 24, 44, 51, 38)
+          } else ellipse(tints[(j + id) % 4], 52 + (j % 2) * 59, 41 + (j >> 1) * 45, 25, 19)
+        }
+        word(subtitle, 20, 82, 132, ink, 134, 'serif')
+        word(name, 26, 82, 165, ink, 138)
       } else {
         const motif = id - 24
-        word('S O I', 22, 82, 32, ink, 136, 'serif')
+        const brand = id === 24 ? 'S O I' : id === 28 ? 'SILK' : id === 29 ? 'Fleur' : 'HERBS'
+        word(brand, 24, 82, 32, ink, 136, 'serif')
         c.save()
         c.translate(82, 85)
         for (let j = 0; j < 5 + (motif % 4); j++) {
@@ -138,8 +199,8 @@ export function productAtlas(mobile: boolean) {
         }
         ellipse(paper, 0, 0, 9, 9)
         c.restore()
-        word(name, 23, 82, 143, ink, 143)
-        word(subtitle, 14, 82, 171, ink, 134)
+        word(name, 24, 82, 143, ink, 143)
+        word(subtitle, 16, 82, 171, ink, 134)
       }
     } else {
       const drink = id < 12
@@ -238,7 +299,7 @@ export function productAtlas(mobile: boolean) {
     ['新商品', 'NEW ARRIVAL', '#cb2c27', '#fff6c2'],
     ['挽きたて', 'COFFEE', '#563122', '#fff3d0'],
     ['おにぎり', 'こだわりのお米', '#19614e', '#fff5d4'],
-    ['炭火串焼', 'おすすめ', '#992d20', '#ffe4ac'],
+    ['カップ麺', '税込 198 円', '#992d20', '#ffe4ac'],
   ]
   for (const [id, [name, note, paper, ink]] of offers.entries()) {
     const [x, y, w, h] = offer(id)

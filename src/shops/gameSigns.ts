@@ -71,6 +71,8 @@ export function gameSigns(mobile: boolean) {
   text('TAITO STATION', 38, 404, 331, 52)
   const entrance: Label = [415, 0, 945, 162]
   rect(...entrance, red)
+  text('B1F–5F', 431, 53, 136, 54)
+  rect(587, 12, 3, 137, '#970e1a')
   mark(624, 33, 12)
   text('TAITO STATION', 777, 29, 446, 105)
   const east: Label = [1368, 0, 425, 162]
@@ -155,35 +157,8 @@ export function gameSigns(mobile: boolean) {
   text('池袋西口', -33, -3, 224, 51, red)
   text('営業中', -19, 53, 211, 73, red)
   c.restore()
-  const directory: Label = [414, 848, 626, 164]
-  rect(...directory, '#20222d')
-  text('B1F    1F    2F    3F    4F    5F', 431, 867, 586, 48)
-  text('T A I T O    S T A T I O N', 454, 944, 537, 38, '#ff594f')
-  const poster: Label[] = []
-  for (let i = 0; i < 4; i++) {
-    const x = 1054 + 241 * i,
-      y = 848
-    const r: Label = [x, y, 229, 166]
-    poster.push(r)
-    rect(...r, ['#f9e9cb', '#fde6fb', '#e0fdff', '#f6ef80'][i])
-    for (let j = 0; j < 8; j++) {
-      c.beginPath()
-      c.arc(x + 23 + j * 26, y + 22 + Math.sin(j * 2) * 14, 10, 0, Math.PI * 2)
-      c.fillStyle = j % 2 ? '#ff6694' : '#f8b42b'
-      c.fill()
-    }
-    text(
-      ['くま日和', 'まるねこ', '空色うさぎ', '景品入荷'][i],
-      x + 11,
-      y + 49,
-      207,
-      53,
-      ['#a5521b', '#d74077', '#2662be', '#a81836'][i],
-    )
-    text('N E W　 A R R I V A L', x + 24, y + 120, 181, 21, '#32203d')
-  }
   const tex = new T.CanvasTexture(atlas)
   tex.anisotropy = 4
   tex.colorSpace = T.SRGBColorSpace
-  return { tex, tall, entrance, screen, bank, ribbon, poster, east, directory }
+  return { tex, tall, entrance, screen, bank, ribbon, east }
 }

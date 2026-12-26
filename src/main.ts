@@ -1,3 +1,4 @@
+import { inDrugstore } from './shops/drugPlan.ts'
 import {
   retailMenu,
   retailStop,
@@ -20,7 +21,7 @@ import { rainScene } from './rainStops'
 import { arcadeStair, arcadeYaw, arcadeRun, arcadeDepth } from './arcadeSteps.ts'
 import { playbill } from './playtimes'
 import { booth, PlazaLift, squareStair } from './square'
-import { insideGame, front, gameDoor, bearing } from './nishiike.ts'
+import { insideGame, front, gameDoor, bearing, shutterBlocks, atGameShutter } from './nishiike.ts'
 import {
   inPorch,
   inRoastery,
@@ -683,7 +684,7 @@ async function run() {
       pitch = 0
       show(closedText.cafe)
     }
-    if (insideGame(x, z) && !trading('game', w.minute)) {
+    if (!trading('game', w.minute) && (insideGame(x, z) || atGameShutter(x, z))) {
       ;[x, z] = w.land(...front(gameDoor, 4.23))
       yaw = face = -bearing
       pitch = 0
@@ -775,7 +776,9 @@ async function run() {
     storefront = undefined
     if (!saved) third = false
     const requested = saved ?? stop.pose
-    const locked = insideGame(requested.x, requested.z) && !trading('game', w.minute)
+    const locked =
+      !trading('game', w.minute) &&
+      (insideGame(requested.x, requested.z) || atGameShutter(requested.x, requested.z))
     const destination = locked ? retailStop('arcade')! : stop
     const camera = locked || !saved ? retailPose(destination, cam.aspect < 1) : saved
     const index = spots.findIndex((_, n) => spotKey(n) === destination.spot)
@@ -1562,7 +1565,7 @@ async function run() {
       return
     }
     const locked = closedEntry(w.minute, x, z, nx, nz)
-    const opening = w.gameShutter > 0.31 && !insideGame(x, z) && insideGame(nx, nz)
+    const opening = shutterBlocks(w.gameShutter, x, z, nx, nz)
     if (locked || opening) {
       if (tick - edgeTime > 4) {
         edgeTime = tick
@@ -1613,6 +1616,7 @@ async function run() {
       const indoor =
         inPorch(x, z) ||
         insideGame(x, z) ||
+        inDrugstore(x, z) ||
         lift.basement ||
         !!flight ||
         arcade !== undefined ||

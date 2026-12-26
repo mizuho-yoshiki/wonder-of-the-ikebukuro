@@ -11,6 +11,13 @@ import {
   nishiike,
   shopFootprint,
   gameDoor,
+  gameEntries,
+  atGameShutter,
+  enteringGame,
+  shutterDepth,
+  shutterWidth,
+  shutterBlocks,
+  entryHalfGap,
 } from '../src/nishiike.ts'
 import { closedEntry } from '../src/daylight.ts'
 import { afterWork } from '../src/gameVisit.ts'
@@ -20,8 +27,7 @@ const footprint = shopFootprint(p)
 bounds.polygon(footprint)
 gameFixtures(bounds)
 test('第一西池ビルの北面と入口はPLATEAU外周に接し、営業時間外も店内から退出できる', () => {
-  for (const pt of p)
-    assert.ok(Math.hypot(...front(...local(...pt)).map((v, i) => v - pt[i])) < 1e-6)
+  for (const pt of p) assert.ok(Math.hypot(...front(...local(...pt)).map((v, i) => v - pt[i])) < 1e-6)
   const inside = front(gameDoor, -1),
     outside = front(gameDoor, 1)
   assert.ok(bounds.clear(...inside) && bounds.clear(...outside))
@@ -31,6 +37,55 @@ test('第一西池ビルの北面と入口はPLATEAU外周に接し、営業時�
   for (const t of [0, 599, 600, 1439]) {
     assert.equal(closedEntry(t, ...outside, ...inside), t < 600 ? 'game' : undefined)
     assert.equal(closedEntry(t, ...inside, ...outside), undefined)
+  }
+})
+test('深夜の両入口でシャッターの手前で止まり、店内からはそのまま出られる', () => {
+  for (const gate of gameEntries) {
+    let at = front(gate, 1.9)
+    for (let i = 0; i < 58; i++) {
+      const [u, d] = local(...at)
+      const next = front(u, d - 0.038)
+      const moved = bounds.move(...at, next[0] - at[0], next[1] - at[1])
+      if (!closedEntry(65, ...at, ...moved)) at = moved
+    }
+    const setback = local(...at)[1]
+    assert.ok(setback > shutterDepth + 0.094 + 0.255 && setback < 0.78)
+    assert.ok(!atGameShutter(...at))
+    assert.equal(closedEntry(65, ...at, ...front(gate, 0.34)), 'game')
+    assert.equal(closedEntry(668, ...at, ...front(gate, 0.34)), undefined)
+    assert.ok(enteringGame(...at, ...front(gate, 0.34)))
+    for (let k = -10; k <= 10; k++) {
+      const from = front(gate, k * 0.1),
+        to = front(gate, (k + 1) * 0.1)
+      assert.equal(closedEntry(65, ...from, ...to), undefined)
+      assert.ok(!enteringGame(...from, ...to))
+    }
+  }
+})
+test('左右の戸口と両端に斜めから近づいても半開と全閉のシャッターを通り抜けない', () => {
+  const radius = 0.255
+  const edges = gameEntries.flatMap((center) => [center - entryHalfGap, center, center + entryHalfGap])
+  const extent = shutterWidth / 2 + radius
+  for (const closed of [0, 0.5, 1]) {
+    for (const end of [gameDoor - extent, ...edges, gameDoor + extent]) {
+      for (const slope of [-1.45, -0.57, 0, 0.57, 1.45]) {
+        let at = front(end - slope * 0.96, 1.414)
+        const target = front(end, 0.454)
+        const [dx, dz] = target.map((v, i) => (v - at[i]) / 24)
+        for (let k = 0; k < 54; k++) {
+          const next = bounds.move(...at, dx, dz)
+          if (shutterBlocks(closed, ...at, ...next)) break
+          at = next
+          if (!closed) continue
+          const [u, d] = local(...at)
+          const horizontal = Math.max(0, Math.abs(u - gameDoor) - shutterWidth / 2)
+          const depth = Math.max(0, Math.abs(d - shutterDepth) - 0.094)
+          assert.ok(Math.hypot(horizontal, depth) >= radius, [closed, end, slope, u, d])
+          assert.ok(!insideGame(...at))
+        }
+        if (!closed && gameEntries.includes(end) && slope === 0) assert.ok(insideGame(...at))
+      }
+    }
   }
 })
 for (const wet of [true, false])

@@ -28,7 +28,7 @@ test('店舗台帳で同一店の複数区画・専用施設・範囲外を区�
       .filter((r) => r.level === 3)
       .map((r) => r.key)
       .sort(),
-    ['cafe', 'taito'],
+    ['cafe', 'gatefront', 'taito'],
   )
   assert.deepEqual(rows, catalogue(true))
 })

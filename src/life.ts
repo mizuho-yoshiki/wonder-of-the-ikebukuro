@@ -20,7 +20,7 @@ import { actor } from './avatar/people'
 import { CanopySpace } from './avatar/canopySpace'
 import { boardStop, readerId } from './parkWalk'
 import { afterWork } from './gameVisit'
-import { front } from './nishiike'
+import { front, gameEntries, atGameDoor } from './nishiike'
 
 export async function streets(
   w: World,
@@ -218,6 +218,8 @@ export async function streets(
     if (!split) day.update(dt, t, wet, space, following)
     visit.update(w.minute, dt, wet, w.gameShutter < 0.28)
     w.gameOccupied = visible && visit.occupied
+    for (const [i, gate] of gameEntries.entries())
+      w.gameApproach[i] = visible && visit.guests.some((p) => atGameDoor(gate, p.u, p.d))
     w.gamePlay = visible ? visit.play : 0
     if (!visible) return
     for (const [i, p] of visit.guests.entries()) {

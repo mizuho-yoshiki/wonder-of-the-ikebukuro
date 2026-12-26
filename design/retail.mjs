@@ -13,7 +13,7 @@ const rounded = (n) => Number(n.toFixed(4))
 const centre = (l, r) => l.map((n, i) => (n + r[i]) / 2)
 const map = new Map(spots.map((s, i) => [spotKey(i), s]))
 const labels = {
-  tea: 'セブン‐イレブン・陳列窓',
+  tea: 'セブン‐イレブン・レジ側',
   sushi: 'セブン‐イレブン・入口',
   mart: 'PARK MART',
   bottles: '藤屋酒店',
@@ -97,7 +97,7 @@ const distinct = [
     3,
     'A',
     [66.6, -56.6],
-    '第一西池ビル。入れるのは1階の一部。筐体・通路は創作。',
+    '第一西池ビル。開店時の2か所の入口と1階売場を参照。1階の一部に入れる。台の割付、両替機と景品は推定・創作。',
   ],
   [
     'esola',
@@ -111,11 +111,11 @@ const distinct = [
   [
     'gatefront',
     'ceb28e30',
-    '北側のマツモトキヨシ',
-    2,
+    'マツモトキヨシ 池袋西口駅前店',
+    3,
     'B',
     [119, -144.2],
-    '俯瞰と乗り場からの写真。棚、入口の寸法は推定。',
+    '改装後の正面写真と駅前俯瞰。ワゴン間の入口と手前の通路まで歩ける。店内の寸法・商品は推定。',
   ],
   [
     'cafe',
@@ -169,7 +169,7 @@ export function catalogue(mobile = false) {
         : undefined
     const market = item.lot === '263ed88b'
     const note = market
-      ? '豊島会館。ホテルの道案内⑧。1店を2区画で表現。'
+      ? '豊島会館。道案内⑧と店舗写真。1店を2区画で表現。レジ位置と棚割りは推定。'
       : key === 'mart'
         ? '豊島会館とは別の建物の創作店。'
         : item.style === 2

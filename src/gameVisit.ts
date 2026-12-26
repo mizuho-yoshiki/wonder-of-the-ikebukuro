@@ -1,4 +1,4 @@
-import { bearing, front, insideGame } from './nishiike.ts'
+import { bearing, front, insideGame, gameEntries, shutterClearance } from './nishiike.ts'
 import { trading } from './timetable.ts'
 import type { Point } from './bounds.ts'
 
@@ -9,8 +9,9 @@ const lanes: Point[][] = [
     [-10.2, 4.65],
     [-4.8, 3.55],
     [-2.11, 3.24],
-    [-1.91, 1.03],
-    [-1.88, -0.8],
+    [-2.01, 1.35],
+    [gameEntries[0], 0.706],
+    [gameEntries[0], -0.8],
     [-3.3, -1.69],
     [-3.33, -3.14],
   ],
@@ -18,8 +19,9 @@ const lanes: Point[][] = [
     [10.43, 5.49],
     [2.3, 3.86],
     [-0.47, 3.27],
-    [-0.58, 1.14],
-    [-0.64, -1.16],
+    [-0.465, 1.35],
+    [gameEntries[1], 0.706],
+    [gameEntries[1], -1.16],
     [-2.54, -1.73],
     [-2.81, -2.14],
   ],
@@ -83,7 +85,7 @@ export function afterWork() {
       return phase
     },
     get occupied() {
-      return guests.some((p) => p.d < 0.72 && (p.d >= 0 || insideGame(...front(p.u, p.d))))
+      return guests.some((p) => p.d < shutterClearance && (p.d >= 0 || insideGame(...front(p.u, p.d))))
     },
     get play() {
       return phase === 'play' ? timer : 0
@@ -117,7 +119,7 @@ export function afterWork() {
             break
           case 'enter':
           case 'play':
-            target = i && timer < 1.2 ? wait : 6
+            target = i && timer < 1.2 ? wait : lanes[i].length - 1
             face = i ? [-4, -3.09] : [-4, -3.14]
             break
           case 'leave':

@@ -24,7 +24,6 @@ for (const compact of [false, true])
     const signs = z(pharmacyLight)
     assert.ok(signs.length > 0 && Math.min(...signs) > 2 && Math.max(...signs) < 17)
     for (let d = 2.5; d < 10.64; d += 0.1) {
-      assert.ok(!w.clear(...west(-35.31, d), 0.1))
       assert.ok(w.clear(...west(-34.3, d), 0.36))
     }
     const baseline = w.lots.length
@@ -59,7 +58,7 @@ test('薬局・交番と、乗り場南側と駐車場の別々の案内。掲�
     { get: (obj, key) => obj[key] ?? (() => {}) },
   )
   northGraphics(ctx)
-  for (const name of ['薬', 'Matsumoto Kiyoshi', '池袋駅西口交番'])
+  for (const name of ['マ', 'マツモトキヨシ', 'matsukiyo', '池袋駅西口交番'])
     assert.ok(texts.some(([, s]) => s === name))
   globalThis.document = { createElement: () => ({ getContext: () => ctx }) }
   t.after(() => {
@@ -78,7 +77,7 @@ test('薬局・交番と、乗り場南側と駐車場の別々の案内。掲�
   }
 })
 
-test('北の店の閉店・写真比較を切り替えても、実際の営業状態が残る', async () => {
+test('24時間の駅前店と一般薬局を分け、写真比較を解除しても営業を維持する', async () => {
   const { northMaterial } = await import('../src/northFront.ts')
   const w = new World(false)
   const lookup = {
@@ -96,11 +95,13 @@ test('北の店の閉店・写真比較を切り替えても、実際の営業�
   assert.deepEqual([shop.value, dusk.value, wet.value], [1, 0.99, 0.8])
   w.business.step(1320, 12)
   w.frame(14, 0.016)
-  assert.equal(shop.value, 0)
+  assert.equal(shop.value, 1)
+  assert.equal(w.business.light('pharmacy'), 0)
   w.business.compare(724)
   w.frame(15, 0.016)
   assert.equal(shop.value, 1)
   w.business.compare(null)
   w.frame(16, 0.016)
-  assert.equal(shop.value, 0)
+  assert.equal(shop.value, 1)
+  assert.equal(w.business.light('pharmacy'), 0)
 })

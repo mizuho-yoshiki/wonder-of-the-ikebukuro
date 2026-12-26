@@ -29,6 +29,17 @@ import {
 } from '../src/nishiike.ts'
 import { Store, Batch, detailScale } from '../src/shops/mesh.ts'
 import { pharmacyId, pharmacyEdge, drugstoreEdge, pharmacyShop } from '../src/shops/drugstore.ts'
+import {
+  drugCarts,
+  cartClearance,
+  drugRuns,
+  shopPoint,
+  shopHalfWidth,
+  inDrugstore,
+  drugstoreFootprint,
+  shopDepth,
+} from '../src/shops/drugPlan.ts'
+import { northFront } from '../src/northFront.ts'
 import { gameInterior } from '../src/shops/gameInterior.ts'
 import { capsuleIsland } from '../src/shops/capsules.ts'
 import { stockList, offer, sleeve, price } from '../src/shops/packaging.ts'
@@ -49,8 +60,7 @@ test('店巡りは5業態×3距離。屋外の撮影位置は車道と車両の�
   const points = []
   const tracks = new Set(network(false).cars.map((car) => car.track))
   for (const track of tracks)
-    for (let d = 0; d < track.length; d += 0.1)
-      points.push(track.spline.getPointAt(d / track.length))
+    for (let d = 0; d < track.length; d += 0.1) points.push(track.spline.getPointAt(d / track.length))
   for (const stop of retailViews) {
     const { x, z } = stop.pose
     assert.equal(insideGame(x, z), stop.id === 'claw', stop.id)
@@ -170,29 +180,35 @@ test('駅北側の薬局は実区画の表3面だけを置き換える。角、�
       const { width } = pharmacyEdge(i)
       if (joint) assert.ok(joint.distanceTo(g.localToWorld(new T.Vector3(width / 2, 0, 0))) < 1e-5)
       joint = g.localToWorld(new T.Vector3(-width / 2, 0, 0))
-      assert.deepEqual(rig.phase.toArray(), [0.35, w.business.light('pharmacy'), 0.87, 0])
-      // At the window even the pump heads must clear both the next
-      // shelf and the lower light under the cap. Exclude the front prices
-      // and the hanging signs in the back of the room.
-      if (i !== 1) {
-        const pos = g.children[3].geometry.attributes.position
-        const top = Array(5).fill(0)
-        for (let j = 0; j < pos.count; j++) {
-          const z = pos.getZ(j),
-            y = pos.getY(j)
-          if (z < -0.39 || z > -0.133 || y < 0.274) continue
-          const r = Math.floor((y - 0.274 + 0.0001) / 0.329)
-          if (r >= top.length) continue
-          top[r] = Math.max(top[r], y - 0.274 - r * 0.329)
+      assert.deepEqual(rig.phase.toArray(), [0.35, w.business.light('matsukiyo'), 0.87, 0])
+      // No transparent pane is needed, even at the corner. Verify the solid
+      // heads of the pumps on each cart, clear of the next board and rail.
+      assert.equal(g.children.length, 3)
+      assert.ok(g.children.every((m) => !m.material.transparent))
+      if (i === 0) {
+        const pos = g.children[2].geometry.attributes.position
+        for (const [id, [cx, cw, h]] of drugCarts.entries()) {
+          const top = 0.267 + (2 * (h - 0.267 - 0.551)) / (4 + (id % 2))
+          let high = 0
+          for (let j = 0; j < pos.count; j++) {
+            const y = pos.getY(j) - top
+            if (
+              Math.abs(pos.getX(j) - cx) > cw * 0.5 - 0.035 ||
+              pos.getZ(j) < -0.26 ||
+              pos.getZ(j) > -0.11 ||
+              y > 0.29
+            )
+              continue
+            high = Math.max(y, high)
+          }
+          assert.ok(high > 0.21 && high < 0.29 - 0.049, [id, high].join(' / '))
         }
-        for (const [row, h] of top.entries())
-          assert.ok(h >= 0.14 && h < (row === 4 ? 0.233 : 0.272), [i, row, h].join(' / '))
       }
       count += validateGroup(g)
-      detail.push(...g.children.slice(2))
+      detail.push(...g.children.slice(1))
     }
     assert.ok(count > 26000 && count < (mobile ? 40000 : 50000), String(count))
-    assert.equal(detail.length, 5)
+    assert.equal(detail.length, 6)
     const full = usage(bays.map((b) => b.g))
     t.diagnostic(JSON.stringify({ shop: 'matsukiyo', mobile, triangles: count, ...full }))
     move(w, 0, 0)
@@ -205,7 +221,70 @@ test('駅北側の薬局は実区画の表3面だけを置き換える。角、�
       bays.reduce((n, b) => n + validateGroup(b.g), 0),
       count,
     )
-    for (const { rig } of bays) assert.equal(rig.phase.y, w.business.light('pharmacy'))
+    for (const { rig } of bays) assert.equal(rig.phase.y, w.business.light('matsukiyo'))
+  }
+})
+test('駅前店の入口は測量点の丸めや始点、時計回り・反時計回りの違いに影響されない', () => {
+  const { p } = city.buildings.find((b) => b.id.slice(5, 13) === pharmacyId)
+  for (let start = 0; start < p.length; start++) {
+    const outline = [...p.slice(start), ...p.slice(0, start)].map(([x, z]) => [x + 0.004, z - 0.005])
+    for (const ring of [outline, outline.slice().reverse()]) {
+      const footprint = drugstoreFootprint(ring)
+      assert.equal(footprint.length, p.length + 4 + 4 * drugRuns.length)
+      const w = new Bounds()
+      w.polygon(footprint)
+      for (const [l, r, d] of drugRuns) {
+        assert.ok(w.clear(...shopPoint((l + r) / 2, -d + 0.28)))
+        assert.ok(!w.clear(...shopPoint((l + r) / 2, -d - 0.36)))
+      }
+    }
+  }
+})
+test('マツキヨはワゴン間の全3列と横通路を歩ける。陳列・壁・屋根の判定は同じ配置を使う', () => {
+  const w = new World(false)
+  const { p } = city.buildings.find((b) => b.id.slice(5, 13) === pharmacyId)
+  const footprint = drugstoreFootprint(p)
+  w.polygon(footprint)
+  northFront(new Batch(0, false), w, city.buildings)
+  let last = -shopHalfWidth
+  for (const [i, [u, width]] of drugCarts.entries()) {
+    const gap = u - (width + cartClearance) / 2 - last
+    // Neither narrow end gap against the jamb is an entrance.
+    if (i === 0) assert.ok(gap < 0.255)
+    else assert.ok(gap > 1.06)
+    last = u + (width + cartClearance) / 2
+    assert.equal(w.clear(...shopPoint(u, -0.34)), false)
+    assert.equal(w.clear(...shopPoint(u, -shopDepth + 0.04)), false)
+  }
+  assert.ok(shopHalfWidth - last < 0.255)
+  for (const [l, r, d] of drugRuns) {
+    const u = (l + r) / 2
+    for (let z = 0.64; z >= -d + 0.26; z -= 0.02) {
+      const at = shopPoint(u, z)
+      assert.ok(w.clear(...at), [u, z])
+      if (Math.abs(z) > 1e-6) assert.equal(inDrugstore(...at), z < 0)
+    }
+    assert.equal(w.clear(...shopPoint(u, -d + 0.1)), false)
+    assert.equal(inDrugstore(...shopPoint(u, -d - 0.06)), false)
+  }
+  for (let u = -3.5; u <= 3.5; u += 0.05) assert.ok(w.clear(...shopPoint(u, -1.442), 0.42))
+  // Check the actual fixtures in all three local frames, including the
+  // back of the bevel where the two runs almost meet the cross-aisle.
+  const bays = pharmacyShop(w, new T.Texture())
+  move(w, ...shopPoint(-3.6, -1.84))
+  const v = new T.Vector3()
+  for (const { g } of bays) {
+    g.updateMatrixWorld()
+    for (const m of g.children) {
+      const pos = m.geometry.attributes.position
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i)
+        if (v.y < 0.12 || v.y > 1.91) continue
+        v.applyMatrix4(m.matrixWorld)
+        if (inDrugstore(v.x, v.z) && w.clear(v.x, v.z))
+          assert.fail(g.name + ' fixture in aisle ' + v.toArray().join(','))
+      }
+    }
   }
 })
 const art = {
@@ -283,15 +362,11 @@ test('カプセル売場は当たり判定の内側に収まり、左右の通�
       const geo = b.geometry()
       geo.computeBoundingBox()
       for (const p of [geo.boundingBox.min, geo.boundingBox.max]) {
-        assert.ok(
-          Math.abs(p.x - gameDoor) <= 0.77 && Math.abs(p.z + 4.03) <= 1.465,
-          JSON.stringify(p),
-        )
+        assert.ok(Math.abs(p.x - gameDoor) <= 0.77 && Math.abs(p.z + 4.03) <= 1.465, JSON.stringify(p))
       }
     }
     for (const sign of [-1, 1]) {
-      for (let d = -1; d >= -7; d -= 0.1)
-        assert.ok(w.clear(...front(gameDoor + 1.67 * sign, d), 0.33))
+      for (let d = -1; d >= -7; d -= 0.1) assert.ok(w.clear(...front(gameDoor + 1.67 * sign, d), 0.33))
     }
   }
 })

@@ -16,7 +16,7 @@ import {
 } from '../src/west.ts'
 import { journeys } from '../src/passages.ts'
 import { spots, spotKey, nearby, shots } from '../src/shots.ts'
-import { front, gameDoor } from '../src/nishiike.ts'
+import { front, gameEntries } from '../src/nishiike.ts'
 import { ribs, warning } from '../src/tactile.ts'
 // Repeatable input/logic pass against the production build. No test code is shipped.
 // Use --render to include actual draws. The default skips pixels but runs camera,
@@ -562,14 +562,14 @@ async function check(mobile) {
       ),
       routes: [
         [
-          [gameDoor, 7],
-          [gameDoor, -1.45],
+          [gameEntries[0], 7],
+          [gameEntries[0], -1.45],
           [-2.96, -1.69],
           [-2.96, -6.63],
           [0.55, -6.63],
           [0.55, -1.55],
-          [gameDoor, -1.55],
-          [gameDoor, 7],
+          [gameEntries[1], -1.55],
+          [gameEntries[1], 7],
         ].map(([u, d]) => front(u, d)),
         ...journeys.map((q) => q.pts),
         ...[-0.36, 0, 0.36].map((offset) => [3, -11, 3].map((d) => stationAt(sideLane + offset, d))),

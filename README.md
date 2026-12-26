@@ -1,18 +1,20 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.5.4
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.5.4.1
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
 [ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ [開発ロードマップ](ROADMAP.md) ・ [店先を巡る](design/output/retail.md) ・ [v1.5.2.1　OWNDAYSの修正前後](design/reviews/v1.5.2.1.md)
 
-## v1.5.4　西口の5つの店を巡る
+## v1.5.4.1　西口の店先と売り場
 
-[タイトーの景品から始める](https://wonder-of-the-ikebukuro.vercel.app/?retail=claw&sky=dusk&at=17:34&season=autumn&people=off) ・ [マツモトキヨシの窓際](https://wonder-of-the-ikebukuro.vercel.app/?retail=cosme&sky=dusk&at=17:34&season=autumn&people=off) ・ [5店の比較ガイド](docs/guides/v1.5.4.pdf) ・ [照合と検証](design/reviews/v1.5.4.md)
+[コンビニのレジ](https://wonder-of-the-ikebukuro.vercel.app/?retail=seven&sky=dusk&at=17:34&season=autumn&people=off) ・ [酒場の空席](https://wonder-of-the-ikebukuro.vercel.app/?retail=table&sky=dusk&at=17:34&season=autumn&people=off) ・ [ゲームセンターの入口](https://wonder-of-the-ikebukuro.vercel.app/?retail=arcade&sky=dusk&at=17:34&season=autumn&people=off) ・ [マツキヨの売り場](https://wonder-of-the-ikebukuro.vercel.app/?retail=medfront&sky=dusk&at=17:34&season=autumn&people=off) ・ [新旧比較 PDF](docs/guides/v1.5.4.1.pdf) ・ [実景照合と検証](design/reviews/v1.5.4.1.md)
 
-「操作方法と設定」から「西口の5つの店を巡る」を開きます。上の「全景」「店先」「陳列」で距離を選び、下の矢印で店を切り替えます。17時34分にすると、5店の営業中の様子を見比べられます。
+「操作方法と設定」から「西口の5つの店を巡る」を開きます。上の「全景」「店先」「陳列」で距離を選び、下の矢印で店を切り替えます。17時34分には5店が営業しています。「終了」でその場から歩き出せます。
 
-![タイトーステーションの1階。窓の向こうに、異なる形の景品とクレーンが並ぶ](design/views/1.5.4.jpg)
+[![タイトーステーションの1階。赤い矢印ボタンと決済端末、ガラスの中のぬいぐるみと箱の景品](design/views/1.5.4.1.jpg)](https://wonder-of-the-ikebukuro.vercel.app/?retail=claw&sky=dusk&at=17:34&season=autumn&people=off)
 
-この5店ではタイトーステーションの1階を10時から24時まで歩けます。ほかの4店は店先から見る作りです。西口やは創作店です。実在店も内装・商品・価格には推定や演出を含みます。
+タイトーステーションは10時から24時まで左右の自動扉から1階に入れます。24時間営業のマツモトキヨシは、ワゴンの間を抜けて横通路と3列の棚の手前まで歩けます。眼鏡店、セブン‐イレブン、創作の酒場「西口や」は歩道から店内を見る作りです。
+
+実際の写真で確認できた範囲は[資料台帳](design/sources.md)に記録しました。レジとコーヒーマシンの位置、ゲーム機の配置、マツモトキヨシの棚割りや階段の段数は推定です。景品、値札、販促物にはゲーム用の創作を含みます。
 
 ## v1.5.3　眼鏡店の素材をほかの店先へ
 

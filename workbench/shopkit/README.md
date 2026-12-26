@@ -1,6 +1,6 @@
 # 店先の素材・照明・陳列部品
 
-[制作基準](../../design/retail.md) ・ [眼鏡店の原型](../owndays/README.md) ・ [共通化の照合](../../design/reviews/v1.5.3.md) ・ [5店舗の展開](../../design/reviews/v1.5.4.md)
+[制作基準](../../design/retail.md) ・ [眼鏡店の原型](../owndays/README.md) ・ [共通化の照合](../../design/reviews/v1.5.3.md) ・ [5店舗の展開](../../design/reviews/v1.5.4.md) ・ [4業態の再照合](../../design/reviews/v1.5.4.1.md)
 
 ## ほかの店に組み込む
 
@@ -20,7 +20,9 @@ fillShelf(s, {
 
 ## 業態ごとに組み替える
 
-- [ドラッグストア](../../src/shops/drugstore.ts)のような折れ面では、角で隣の窓と交わる位置まで間口を延ばす。上階と建物の外周を残し、置き換えた階・辺に限って汎用の外壁を外す。陳列を背面に重ねず、両側の斜めから床と天井の継ぎ目を確かめる。
+- [ドラッグストア](../../src/shops/drugstore.ts)のような折れ面では、角で隣の面と交わる位置まで間口を延ばす。上階と建物の外周を残し、置き換えた階・辺に限って汎用の外壁を外す。陳列を背面に重ねず、両側の斜めから床と天井の継ぎ目を確かめる。
+- [開放売り場の平面](../../src/shops/drugPlan.ts)は外壁・床・雨・当たり判定に共用する。台車間と横通路の両方を歩き、角の棚も世界座標に変換して通路へのはみ出しを調べる。間口を変更したら外周の頂点順を反転したテストも通す。
+- 店内の向きが異なる部品は `Store.fixture(x, z, yaw, build)` にまとめる。[レジ](../../src/shops/marketCounter.ts)は客側をローカルの+Zにして、店内で90度回す。人が立つ場所はレジ台と一緒に検査する。[入口](../../src/shops/gameEntry.ts)の扉は `Store.slider` でガラスと横帯を同時に移動する。
 - 通常の店は `Store.finish` で戸と開閉をまとめる。建物側に独自の扉やシャッターがある場合は `Store.display` で陳列だけを取り出し、店舗の親グループに付ける。`rig.phase` は `setShopLight` で、詳細表示は `update` で毎フレーム更新する。街区登録に使う `origin` は常に世界座標。[ゲーム店](../../src/shops/gameInterior.ts)は入口を基準に作ったメッシュのローカル位置だけを原点に戻している。
 - [包装と値札](../../src/shops/packaging.ts)は36品、下端は8種の売場案内。棚ごとに空き、奥行き、種類のまとまりを決める。瓶の高さにはキャップ、ポンプや留め具を含め、最上段の棚下灯も検査する。棚の上に載せる形は [食品](../../src/shops/marketFood.ts)、[食器](../../src/shops/dining.ts)、[景品](../../src/shops/prizes.ts)を参照。
 - 通常は商品を50m、小物を25m、軽量は42mと21mまで表示する。各距離の66%から段階的に薄くする。`detailScale` を使うと可動部と本体をそろえられる。表示終了と、街区を離れて拡大した頂点データを解放する時点は別。
@@ -61,8 +63,10 @@ npm run test:retail
 node tests/retail154.test.mjs
 BASE=/path/to/v1.5.3/dist node workbench/shopkit/compare.mjs
 node workbench/shopkit/compare.mjs
-node workbench/shopkit/report.mjs 1.5.3 1.5.4
+node workbench/shopkit/report.mjs 1.5.4 1.5.4.1 arcade claw seven table medfront
 ```
+
+v1.5.4.1の追加視点は、筐体とカプセル機の間から奥を見る `play` と操作卓を見下ろす `deck`。旧版で入れない位置は新旧の集計から外す。立ち位置が変わった場合は、現行の撮影スクリプトで保存した旧版ビルドも再撮影する。
 
 撮影と集計には同じ視点名を引数に渡して対象を絞れる。撮影の引数を省くと補助視点も出力する。集計は[表の15地点](../../design/retail.md)が対象。画面を縦向きにする場合は撮影と集計に `PHONE=1` を付ける。深夜は店内を撮影対象から外す。たとえば `SKY=night node workbench/shopkit/compare.mjs claw arcade` は景品台を飛ばして店先を記録するので、集計も `arcade` だけを指定する。
 

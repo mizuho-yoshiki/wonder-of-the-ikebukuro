@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type { gameSigns } from './gameSigns.ts'
+import { arcadeArt, campaign } from './prizeArt.ts'
 import { type Store, type Batch, type V, light, metal, satin, enamel } from './mesh.ts'
 import { gameDoor } from '../nishiike.ts'
 
@@ -7,12 +7,14 @@ import { gameDoor } from '../nishiike.ts'
 // stay behind that outline even when the player brushes past a corner.
 const top = new T.SphereGeometry(1, 8, 3, 0, Math.PI * 2, 0, Math.PI / 2)
 const bottom = new T.SphereGeometry(1, 8, 3, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2)
+const pocketTop = new T.SphereGeometry(1, 7, 2, 0, Math.PI * 2, 0, Math.PI / 2)
+const pocketBottom = new T.SphereGeometry(1, 7, 2, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2)
 const milk = 0xf5f0eb,
   ink = 0x292634,
   steel = 0xc8c4cf,
   red = 0xdb1534
 const colours = [0xffcf45, 0xfb6488, 0x5fbef2, 0x68deb7]
-export function capsuleIsland(s: Store, art: ReturnType<typeof gameSigns>) {
+export function capsuleIsland(s: Store) {
   const { base, goods, small } = s
   const z = -4.03
   base.box(ink, gameDoor, 0.113, z, 1.407, 0.216, 2.723)
@@ -23,9 +25,9 @@ export function capsuleIsland(s: Store, art: ReturnType<typeof gameSigns>) {
     for (const u of [-0.692, 0.692])
       base.box(red, gameDoor + u, 1.093, z + 1.259 * side, 0.08, 1.759, 0.297, satin)
     const yaw = side > 0 ? 0 : Math.PI
-    base.sign(art.ribbon[21], gameDoor, 2.152, z + side * 1.414, 1.33, 0.212, yaw)
+    base.sign(arcadeArt.capsule, gameDoor, 2.152, z + side * 1.414, 1.33, 0.212, yaw)
     base.box(0xffe8cd, gameDoor, 2.012, z + side * 1.425, 1.436, 0.029, 0.02, light)
-    base.sign(art.ribbon[21], gameDoor + 0.746 * side, 2.149, z, 1.856, 0.211, (side * Math.PI) / 2)
+    base.sign(arcadeArt.capsule, gameDoor + 0.746 * side, 2.149, z, 1.856, 0.211, (side * Math.PI) / 2)
   }
   for (let face = 0; face < 4; face++) {
     const yaw = face * Math.PI * 0.5
@@ -108,7 +110,7 @@ export function capsuleIsland(s: Store, art: ReturnType<typeof gameSigns>) {
           0.2 + ((i * 2 + r + face) % 4) * 0.369,
         )
         panel(base, ink, 0, h + 0.507, 0.181, width - 0.058, 0.43, 0.024)
-        base.sign(art.poster[(index + r) % 4], ...at(0, h + 0.589, 0.167), width - 0.08, 0.231, yaw)
+        base.sign(campaign(index + r), ...at(0, h + 0.589, 0.167), width - 0.08, 0.231, yaw)
         s.casePane(...at(0, h + 0.514, 0.027), width - 0.055, 0.43, yaw)
         const count = end ? 6 : 5
         for (let a = 0; a < count; a++) {
@@ -122,8 +124,22 @@ export function capsuleIsland(s: Store, art: ReturnType<typeof gameSigns>) {
             )
             const rot: V = [(s.random() - 0.5) * 1.5, yaw, (s.random() - 0.5) * 2.8]
             const scale: V = [0.042, 0.042, 0.042]
-            goods.add(top, (a + r + i) % 3 ? milk : colours[(a + 3) % 4], point, scale, enamel, rot)
-            goods.add(bottom, colours[(a + i + row + face) % 4], point, scale, satin, rot)
+            goods.add(
+              goods.mobile ? pocketTop : top,
+              (a + r + i) % 3 ? milk : colours[(a + 3) % 4],
+              point,
+              scale,
+              enamel,
+              rot,
+            )
+            goods.add(
+              goods.mobile ? pocketBottom : bottom,
+              colours[(a + i + row + face) % 4],
+              point,
+              scale,
+              satin,
+              rot,
+            )
           }
         }
       }

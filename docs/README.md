@@ -33,6 +33,7 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
+| [v1.5.4.1](guides/v1.5.4.1.pdf) | コンビニ、酒場、ゲームセンター、ドラッグストアの新旧8組と筐体の細部 | [売り場を歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=medfront&sky=dusk&at=17:34&season=autumn&people=off) ・ [照合記録](../design/reviews/v1.5.4.1.md) |
 | [v1.5.4](guides/v1.5.4.pdf) | 眼鏡・ゲーム・薬局・コンビニ・飲食の5店を同じ視点で比較 | [5店を巡る](https://wonder-of-the-ikebukuro.vercel.app/?retail=claw&sky=dusk&at=17:34&season=autumn&people=off) ・ [照合記録](../design/reviews/v1.5.4.md) |
 | [v1.5.3](guides/v1.5.3.pdf) | ガラス、金属、木の見え方と、陳列や値札の新旧比較 | [窓際の棚](https://wonder-of-the-ikebukuro.vercel.app/?spot=sushi&sky=dusk&at=17:34&season=autumn&people=off&here=41.42,-47.18,1.26492,-0.20615,53) ・ [照合記録](../design/reviews/v1.5.3.md) |
 | [v1.5.2.1](guides/v1.5.2.1.pdf) | OWNDAYSの窓の下枠と陳列、同じ位置から約8cm歩いたときの切り替え | [駅側の窓](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&sky=day&season=autumn&people=off&here=51.09375,-65.78259,2.86379,-0.43999,53) ・ [修正と検査](../design/reviews/v1.5.2.1.md) |

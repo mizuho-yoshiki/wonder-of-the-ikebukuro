@@ -41,6 +41,7 @@ export const wood = 1,
   fabric = 11,
   brick = 12,
   lanternPaper = 13,
+  vinyl = 14,
   wrapper = 32,
   film = 33,
   contact = 64,
@@ -251,6 +252,18 @@ export class Batch {
   get indexCount() {
     return this.indices.length
   }
+  // Rotate the freshly built fixture's normals along with its positions.
+  // The deferred recipes perform the same transform in emit().
+  place(from: number, pose: Placement) {
+    placePart(this, from, pose)
+    const v = this.directions
+    for (let i = from; i < v.length; i += 3) {
+      const x = v[i],
+        z = v[i + 2]
+      v[i] = Math.round(x * pose.c - z * pose.s)
+      v[i + 2] = Math.round(x * pose.s + z * pose.c)
+    }
+  }
   mesh(mat: T.Material) {
     return new T.Mesh(this.geometry(), mat)
   }
@@ -412,6 +425,30 @@ export class Store {
   random() {
     return (this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0) / 4294967296
   }
+  // Build along local +Z, then face the whole unit into the aisle. Avoid
+  // a scene node or material per bay, even for glass and tiny price cards.
+  fixture(x: number, z: number, yaw: number, make: () => void) {
+    const pose = { x, y: 0, z, c: Math.cos(yaw), s: -Math.sin(yaw) }
+    const base = this.base.position.length,
+      panes = this.panes.position.length
+    const outer = this.goods.placement
+    this.goods.placement = this.small.placement = outer
+      ? {
+          x: outer.x + x * outer.c - z * outer.s,
+          y: outer.y,
+          z: outer.z + x * outer.s + z * outer.c,
+          c: outer.c * pose.c - outer.s * pose.s,
+          s: outer.s * pose.c + outer.c * pose.s,
+        }
+      : pose
+    try {
+      make()
+      this.base.place(base, pose)
+      this.panes.place(panes, pose)
+    } finally {
+      this.goods.placement = this.small.placement = outer
+    }
+  }
   pane(x: number, y: number, z: number, width: number, height: number, yaw = 0, tilt = 0) {
     this.panes.add(sheet, 0xffffff, [x, y, z], [width, height, 1], 0, [tilt, yaw, 0])
   }
@@ -420,15 +457,15 @@ export class Store {
   casePane(x: number, y: number, z: number, width: number, height: number, yaw = 0) {
     this.panes.add(sheet, 0xffffff, [x, y, z], [width, height, 1], 1, [0, yaw, 0])
   }
-  private leaves: { batch: number; from: number; to: number; shift: number }[] = []
-  leaf(shift: number) {
+  private leaves: { batch: number; from: number; to: number; shift: number; gate: number }[] = []
+  leaf(shift: number, gate = 0) {
     const targets = [this.base, this.panes]
     const starts = targets.map((t) => t.position.length)
     return () =>
       targets.forEach((target, batch) => {
         const from = starts[batch],
           to = target.position.length
-        if (from < to) this.leaves.push({ batch, from, to, shift })
+        if (from < to) this.leaves.push({ batch, from, to, shift, gate })
       })
   }
   obstacle(x: number, z: number, width: number, depth: number) {
@@ -448,7 +485,8 @@ export class Store {
       retailOpaque(tex, rig, undefined, this.base.labels, this.world.mobile),
     )
     const glass = this.panes.mesh(retailGlass(this.world, rig))
-    g.add(base, glass)
+    g.add(base)
+    if (this.panes.indexCount) g.add(glass)
     const near: { mesh: T.Mesh; size: { value: number }; tier: number }[] = []
     const fineShare = { value: 1 }
     for (const batch of [this.goods, this.small]) {
@@ -481,13 +519,28 @@ export class Store {
       update: (eye: { x: number; z: number }) => updateDetail(eye, origin, mobile, near),
     }
   }
+  // Keep frames, stickers and glass locked together, with no per-door draw.
+  slider(base: T.Mesh, glass: T.Mesh, gate = 0) {
+    const leaves = this.leaves
+      .filter((leaf) => leaf.gate === gate)
+      .map(({ batch, from, to, shift }) => {
+        const attr = (batch ? glass : base).geometry.getAttribute('position') as T.BufferAttribute
+        return { attr, from, to, shift, rest: attr.array.slice(from, to) }
+      })
+    let previous = 0
+    return (slide: number) => {
+      if (previous === slide) return
+      previous = slide
+      for (const { attr, from, to, shift, rest } of leaves) {
+        for (let k = from; k < to; k += 3) attr.array[k] = rest[k - from] + shift * slide
+        attr.addUpdateRange(from, to - from)
+        attr.needsUpdate = true
+      }
+    }
+  }
   finish(key: string, assets: ReturnType<typeof materials>, camera: T.Camera, closedSign?: Label) {
     const { g, base, glass, rig, update } = this.display(key, assets.tex)
-    const leaves = this.leaves.map(({ batch, from, to, shift }) => {
-      const attr = (batch ? glass : base).geometry.getAttribute('position') as T.BufferAttribute
-      return { attr, from, to, shift, rest: attr.array.slice(from, to) }
-    })
-    let previous = 0
+    const moveLeaf = this.slider(base, glass)
     const origin = this.origin
     // Avoid capturing source mesh arrays in the update callbacks.
     const world = this.world
@@ -498,14 +551,7 @@ export class Store {
       const phase = world.business?.phase(key) ?? 1
       const slide =
         T.MathUtils.smoothstep(phase, 0.35, 0.433) * (1 - T.MathUtils.smoothstep(phase, 0.58, 0.66))
-      if (previous !== slide) {
-        previous = slide
-        for (const { attr, from, to, shift, rest } of leaves) {
-          for (let k = from; k < to; k += 3) attr.array[k] = rest[k - from] + shift * slide
-          attr.addUpdateRange(from, to - from)
-          attr.needsUpdate = true
-        }
-      }
+      moveLeaf(slide)
       const fraction = world.business?.shutter(key) ?? Number(!trading(key, world.minute ?? 1050))
       const glow = world.business?.light(key) ?? 1 - fraction
       if (closed) {

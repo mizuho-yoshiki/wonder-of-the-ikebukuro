@@ -5,6 +5,16 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { shopPage } from '../tools/shop-page.mjs'
 import { retailViews, retailPose, otherShop, ranges, retailStop } from '../src/shops/retailViews.ts'
+import { drugRuns, shopPoint } from '../src/shops/drugPlan.ts'
+import { gameEntries, front } from '../src/nishiike.ts'
+
+// Follow the centreline of each open aisle on the full map. World.move
+// also catches unrelated scenery or a second, uncut building footprint.
+const paths = [
+  ...drugRuns.map(([l, r, d]) => [shopPoint((l + r) / 2, 0.61), shopPoint((l + r) / 2, -d + 0.28)]),
+  [shopPoint(-3.52, -1.465), shopPoint(3.48, -1.465)],
+  ...gameEntries.map((gate) => [front(gate, 1.847), front(gate, -7.254)]),
+]
 const browser = await chromium.launch({
   executablePath: process.env.CHROME || '/usr/bin/chromium',
   args: ['--disable-dev-shm-usage', '--enable-unsafe-swiftshader'],
@@ -137,11 +147,24 @@ async function tour(phone) {
   }
   let stop = retailStop('claw')
   await check(stop)
+  const errorsInMetres = await p.evaluate((routes) => {
+    const w = window.shop.world
+    return routes.map(([[x, z], [toX, toZ]]) => {
+      if (!w.clear(x, z)) return Infinity
+      const end = w.move(x, z, toX - x, toZ - z)
+      const back = w.move(...end, x - end[0], z - end[1])
+      return Math.max(Math.hypot(end[0] - toX, end[1] - toZ), Math.hypot(back[0] - x, back[1] - z))
+    })
+  }, paths)
+  assert.ok(
+    errorsInMetres.every((d) => d < 0.001),
+    'obstructed approach ' + label + ' ' + errorsInMetres,
+  )
   for (let n = 0; n < 5; n++) {
     await click('#next')
     stop = otherShop(stop, 1)
     await check(stop)
-    if (phone && ['table', 'cosme', 'close'].includes(stop.id)) {
+    if (phone && ['seven', 'table', 'cosme', 'close'].includes(stop.id)) {
       for (const size of [{ width: 844, height: 390 }, viewport]) {
         await p.setViewportSize(size)
         await p.waitForFunction(

@@ -11,13 +11,13 @@ import { shopPage } from '../../tools/shop-page.mjs'
 import { join } from 'node:path'
 const phone = process.env.PHONE === '1'
 const cameras = {
-  ...Object.fromEntries(
-    retailViews.map((v) => [v.id, [v.spot, Object.values(retailPose(v, phone))]]),
-  ),
+  ...Object.fromEntries(retailViews.map((v) => [v.id, [v.spot, Object.values(retailPose(v, phone))]])),
+  play: ['prizes', [68.44319, -55.55146, -2.786, -0.121, 65]],
+  deck: ['prizes', [67.01029, -53.35201, 2.179, -0.451, 59]],
   toy: ['prizes', [66.80878, -52.31344, 1.40644, -0.189, 63]],
   r: ['ramen', [41.75, -21.41, 1.62187, -0.16752, 53]],
   crate: ['izakaya', [41.5, -33.29, 1.59, -0.51, 43]],
-  mini: ['mart', [41.53, -30.1, 1.21, -0.31, 45]],
+  mini: ['mart', [41.53, -30.1, 1.21, -0.13, 46]],
 }
 const base = process.env.BASE || 'dist'
 const version = JSON.parse(await readFile(join(base, 'version.json'), 'utf8')).version

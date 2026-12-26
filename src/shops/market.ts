@@ -1,4 +1,5 @@
 import { Store, light, wood, metal, tile } from './mesh.ts'
+import { condiments } from './dining.ts'
 import { board, card, cloth, fascia, poster } from './signs.ts'
 const black = 0x282523,
   oak = 0xc18a56,
@@ -143,7 +144,7 @@ function dumplings(s: Store) {
       }
     }
   }
-  // Window tables, a shallow plate of pleated dumplings and a pair of beer glasses.
+  // Window seats share a tray of condiments at the edge of the table.
   for (const x of [-1.946, -0.691, 2.177]) {
     b.box(teak, x, 0.445, -0.591, 0.13, 0.78, 0.464, wood)
     b.box(oak, x, 0.848, -0.606, 1.06, 0.087, 0.728, wood)
@@ -151,15 +152,8 @@ function dumplings(s: Store) {
       const u = x + (k - 0.5) * 0.65
       b.pot(red, u, 0.549, -1.144, 0.165, 0.088)
       b.pot(black, u, 0.293, -1.144, 0.047, 0.477)
-      g.pot(0xf4a832, u, 0.989, -0.537, 0.052, 0.19, 1.16)
-      g.pot(cream, u, 1.101, -0.537, 0.061, 0.04)
     }
-    g.pot(cream, x, 0.903, -0.555, 0.159, 0.021, 1.19)
-    for (let k = -2; k < 3; k++) {
-      g.oval(0xffdb98, x + k * 0.054, 0.946, -0.521, 0.034, 0.036, 0.081, 0.156, -0.24, 0, true)
-      for (let a = -2; a <= 2; a++)
-        f.oval(0xf6b661, x + k * 0.054 - 0.005 * a, 0.968, -0.52 + 0.021 * a, 0.022, 0.021, 0.01)
-    }
+    condiments(s, x + (x > 0 ? 0.31 : -0.31), 0.8915, -0.382, oak)
   }
   b.sign(poster(1), -1.364, 1.575, 0.136, 0.422, 0.624)
   b.sign(poster(2), 2.427, 1.415, 0.136, 0.372, 0.599)

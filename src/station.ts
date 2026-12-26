@@ -1,3 +1,4 @@
+import { drugSigns } from './shops/drugSigns.ts'
 import { pharmacyShop } from './shops/drugstore.ts'
 import { northFront, northMaterial, type NorthParcel } from './northFront.ts'
 import { StreetDetail } from './streetDetail.ts'
@@ -166,7 +167,7 @@ export function station(w: World, buildings: NorthParcel[]) {
   const north = new Batch(0, w.mobile)
   const faceMap = towerGraphic()
   northFront(north, w, buildings)
-  pharmacyShop(w, faceMap)
+  pharmacyShop(w, drugSigns(w.mobile))
   glassTower(tower)
   // The tower is visible from the park even when the northern shops are not.
   set(tower, 'tower', facadeMaterial(w, faceMap))

@@ -6,6 +6,7 @@
 
 | 公開版 | 主な変更 | 散策と記録 |
 | --- | --- | --- |
+| v1.5.4.1 | 4業態を写真と再照合。セブンの通路とレジ、酒場の空席、タイトーの自動扉と筐体、マツキヨの開放売り場 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=arcade&sky=dusk&at=17:34&season=autumn&people=off) ・ [比較](../guides/v1.5.4.1.pdf) ・ [照合](../../design/reviews/v1.5.4.1.md) |
 | v1.5.4 | 5業態の什器、商品、灯りを作り込み、全景・店先・陳列の15視点を追加 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=claw&sky=dusk&at=17:34&season=autumn&people=off) ・ [ガイド](../guides/v1.5.4.pdf) ・ [照合](../../design/reviews/v1.5.4.md) |
 | v1.5.3 | 眼鏡店の素材と照明を共通化。Blenderの瓶・袋と商品ごとの値札を酒場・コンビニで使用 | [豊島会館](https://wonder-of-the-ikebukuro.vercel.app/?spot=sushi&sky=dusk&at=17:34&season=autumn&people=off&here=41.42,-47.18,1.26492,-0.20615,53) ・ [ガイド PDF](../guides/v1.5.3.pdf) ・ [照合記録](../../design/reviews/v1.5.3.md) |
 | v1.5.2.1 | OWNDAYSの窓枠の張り出しと棚・陳列台の干渉を修正。眼鏡の並びに変化をつけ、歩行時の表示を滑らかに | [駅側の窓](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&sky=day&season=autumn&people=off&here=51.09375,-65.78259,2.86379,-0.43999,53) ・ [ガイド PDF](../guides/v1.5.2.1.pdf) ・ [照合記録](../../design/reviews/v1.5.2.1.md) |

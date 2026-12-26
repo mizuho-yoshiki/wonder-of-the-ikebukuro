@@ -130,8 +130,10 @@ for (const mobile of [false, true]) {
       const s = new Store(w, new T.Vector3(43, 0.16, -36), -1.57, width, 947)
       build(s)
       const shop = s.finish(key, materials(w, new T.Texture()), camera, [0, 0, 64, 64])
-      const [base, glass, goods, small] = shop.children
-      assert.equal(shop.children.length, 4)
+      // The pub interior alone has no glass. Its frontage is added separately.
+      const [base, glass] = shop.children
+      const [goods, small] = shop.children.slice(-2)
+      assert.equal(shop.children.length, key === 'izakaya' ? 3 : 4)
       const move = (d) => {
         camera.position.set(43 - d, 1.7, -36)
         w.detail.update(camera.position.x, camera.position.z)
@@ -189,9 +191,10 @@ test('扉の後退量で屋外ガラスを冷蔵庫と取り違えない', () =>
   assert.deepEqual(s.panes.surface, [0, 0, 0, 0, 1, 1, 1, 1])
 })
 
-test('豊島会館の窓と入口の最下段で台座や棚の前縁が値札を隠さない', () => {
+test('豊島会館は正面と直交する通路の左右でも最下段の値札が棚に隠れない', () => {
   for (const mobile of [false, true]) {
     let total = 0
+    const faces = new Set()
     for (const entry of [false, true]) {
       const s = new Store(
         new World(mobile),
@@ -202,19 +205,22 @@ test('豊島会館の窓と入口の最下段で台座や棚の前縁が値札�
       )
       metroMarket(s, entry)
       const blockers = [s.base, s.goods].map((b) => b.mesh(new T.MeshBasicMaterial()))
-      const { position: p, surface: k } = s.small.geometry().attributes
+      const { position: p, surface: k, normal } = s.small.geometry().attributes
       for (let i = 0; i < p.count; i++) {
         if (k.getX(i) !== wrapper || p.getY(i) > 0.32) continue
         const start = new T.Vector3().fromBufferAttribute(p, i)
         const opposite = new T.Vector3().fromBufferAttribute(p, i + 3)
         const middle = start.lerp(opposite, 0.5)
-        middle.z += 0.015
-        const ray = new T.Raycaster(middle, new T.Vector3(0, 0, -1), 0, 0.0149)
-        assert.equal(ray.intersectObjects(blockers, false).length, 0)
+        const out = new T.Vector3().fromBufferAttribute(normal, i)
+        faces.add(out.x)
+        middle.addScaledVector(out, 0.015)
+        const ray = new T.Raycaster(middle, out.negate(), 0, 0.0149)
+        assert.equal(ray.intersectObjects(blockers, false).length, 0, JSON.stringify([middle, out]))
         total++
         i += 3
       }
     }
-    assert.equal(total, mobile ? 42 : 50)
+    assert.deepEqual(faces, new Set([-1, 0, 1]))
+    assert.equal(total, mobile ? 74 : 80)
   }
 })

@@ -33,8 +33,8 @@ export const retailFronts = [
     caption: 'ゲーム　／　第一西池ビル',
     views: [
       ['taito', 'taito', 73.85, -84.89, -2.877, 0.4437, 64],
-      ['arcade', 'games', 67.59907, -58.75321, -2.76553, -0.07103, 66],
-      ['claw', 'prizes', 66.21231, -55.32279, 1.99399, -0.13117, 53],
+      ['arcade', 'games', 68.44731, -62.18124, -2.686, 0.102, 54],
+      ['claw', 'prizes', 66.64603, -55.08703, 2.493, -0.14, 61],
     ],
   },
   {
@@ -54,7 +54,7 @@ export const retailFronts = [
     views: [
       ['fronts', 'sushi', 38.36, -44.76, 1.50236, 0.27, 78],
       ['aisle', 'sushi', 41.52, -50.28, 2.62, -0.1, 59],
-      ['seven', 'sushi', 41.42, -47.18, 1.26492, -0.20615, 53],
+      ['seven', 'sushi', 41.63, -45.38, 1.1, -0.125, 53],
     ],
   },
   {
@@ -86,6 +86,9 @@ export function retailStop(id?: string | null) {
 export function retailPose(view: RetailView, portrait: boolean) {
   const pose = view.pose
   if (!portrait) return pose
+  // Two dispensers sit across the window from the registers. On a tall
+  // screen keep both ends of the counter in frame when rotating the phone.
+  if (view.id === 'seven') return { ...pose, fov: 94 }
   const angle = view.range === 0 ? retailFronts[view.store].portrait : view.range === 1 ? 78 : 62
   return { ...pose, fov: Math.max(angle, pose.fov) }
 }
@@ -132,6 +135,6 @@ export function retailMenu(current?: RetailView, gameClosed = false) {
           '</div></section>',
       )
       .join('') +
-    '<p>タイトーの1階は10時から24時まで入れます。他の店は外から見られます。内装と商品には推定や創作が含まれます。</p>'
+    '<p>タイトーの1階は10時から24時まで入れます。マツモトキヨシは店頭の棚まで歩けます。他の店は外から見られます。内装と商品には推定や創作が含まれます。</p>'
   )
 }

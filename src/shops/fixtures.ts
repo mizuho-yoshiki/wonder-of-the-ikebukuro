@@ -346,3 +346,55 @@ export function fillShelf(
     }
   }
 }
+
+// Rows too deep for the curved bottle models. The box fronts belong to
+// real solids so the ends and the stepped tops survive a view down the run.
+// Only the shelf-facing sides, top and front can be seen.
+const carton = new T.BoxGeometry()
+carton.setIndex([0, 2, 1, 2, 3, 1, 4, 6, 5, 6, 7, 5, 8, 10, 9, 10, 11, 9, 16, 18, 17, 18, 19, 17])
+const cartonUV = carton.attributes.uv
+for (let i = 0; i < cartonUV.count; i++) {
+  if (i < 8) cartonUV.setX(i, 0.014 + 0.163 * cartonUV.getX(i))
+  if (i >= 8 && i < 12) cartonUV.setY(i, 0.962 + 0.03 * cartonUV.getY(i))
+}
+type StockRun = Omit<Shelf, 'count'> & { height: number; pitch: number }
+export function packedRow(
+  { base: b, goods: g, small: f }: Display,
+  { x, top, front, width, height, pitch, labels, seed, depth = 0.31, strip = false }: StockRun,
+) {
+  shelfBoard(b, g, x, top, front, width, depth, false, strip)
+  const count = Math.max(1, Math.floor((width - 0.02) / pitch))
+  const step = (width - 0.017) / count
+  const run = seed % 2 ? 3 : 2
+  for (let i = 0; i < count; i++) {
+    const group = Math.floor(i / run)
+    const item = labels[(group + seed) % labels.length]
+    const key = seed * 341 + group * 11
+    const h = height * (0.786 + 0.207 * slot(key))
+    const u = x + (i + 0.5 - count * 0.5) * step
+    const d = depth - 0.044 - 0.026 * slot(key + i + 12)
+    g.add(
+      carton,
+      0xffffff,
+      [u, top + h * 0.5, front - depth + 0.008 + d * 0.5],
+      [step - 0.005, h, d],
+      wrapper,
+      [0, 0, 0],
+      sleeve(item),
+    )
+    if (i % run === 0) {
+      const w = Math.min(step * Math.min(run, count - i) - 0.006, 0.105)
+      f.sign(
+        price(item),
+        u + (Math.min(run, count - i) - 1) * step * 0.5,
+        top - 0.022,
+        front + 0.014,
+        w,
+        0.036,
+        0,
+        0,
+        wrapper,
+      )
+    }
+  }
+}

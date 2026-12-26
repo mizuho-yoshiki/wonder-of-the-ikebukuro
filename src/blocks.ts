@@ -1,4 +1,4 @@
-import { pharmacyId, drugstoreEdge } from './shops/drugstore.ts'
+import { pharmacyId, drugstoreEdge, drugstoreFootprint } from './shops/drugPlan.ts'
 import { linearTint } from './vertexData.ts'
 import { districtAt, extent, include, type Extent } from './detailStream.ts'
 import { elevation } from './pavement.ts'
@@ -678,7 +678,8 @@ function building(
   if (h < 3.6 && near && p.every(([, z]) => z < -30)) return shelter(world, out, p, h, id)
   const games = id === nishiike
   if (id === annexId) return annex(world, out, p, h)
-  if (id !== '33ee260d') world.polygon(games ? shopFootprint(p) : p)
+  if (id !== '33ee260d')
+    world.polygon(games ? shopFootprint(p) : id === pharmacyId ? drugstoreFootprint(p) : p)
   const plazaEdges = id === 'fb241b42' ? plazaSkyline(out, p, h) : undefined
   const seed = parseInt(id, 16) || 1
   if (games) firstNishiike(world)
@@ -733,7 +734,7 @@ function building(
   for (let i = 0; i < p.length; i++) {
     const a = p[i],
       b = p[(i + 1) % p.length]
-    // The folded yellow facade supplies both its own walls and stock room.
+    // The folded shop frontage supplies both its own walls and stock room.
     if (id === pharmacyId && drugstoreEdge(a, b)) continue
     if (id === glassesCorner && a[1] < -60 && b[1] < -55) {
       eyewear(world, a, b, h)

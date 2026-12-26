@@ -1,14 +1,20 @@
 import * as T from 'three'
 import { Batch, light, metal } from './mesh.ts'
+import { prizeAtlas } from './prizeArt.ts'
 import { gameSigns } from './gameSigns.ts'
 import { gameInterior } from './gameInterior.ts'
 import {
   arcadeFloor,
+  cos,
+  sin,
   bearing,
   gameDoor,
   gameFixtures,
   insideGame,
-  local,
+  atGameShutter,
+  shutterPassable,
+  shutterDepth,
+  shutterWidth,
   ox,
   oz,
   span,
@@ -88,13 +94,37 @@ function finish(
       }else light*=.8+.19*(1.-patio);
     }
     if(abs(f-11.)<.2){
-      vec2 seam=abs(fract(v.xz*1.8)-.5);
-      light=vec3(.84,.87,.98)*(.17+.83*supply);
-      light*=1.-.34*smoothstep(.477,.5,max(seam.x,seam.y));
-      light*=.86+.14*cos(5.4*v.x+3.*v.z);
-      float reflection=pow(.5+.5*cos(3.58*v.z+eye.z*7.),6.);
-      light+=vec3(.41,.12,.29)*reflection*supply;
-      light*=.48+.5*smoothstep(.0,.42,3.85-abs(v.x+1.25));
+      // Amber vinyl tiles, divided into smaller squares. Compute reflected
+      // strips on the virtual ceiling in local space as the viewer moves.
+      vec2 p=vec2(v.x+1.25,-v.z);
+      vec2 macro=floor((p+vec2(.09,.25))/.966);
+      vec2 grid=(p+vec2(.09,.25))/.483;
+      vec2 dd=max(fwidth(grid),vec2(.001));
+      vec2 seam=smoothstep(.493-dd,vec2(.501),abs(fract(grid)-.5));
+      float tone=mod(macro.x+macro.y,2.);
+      vec3 vinyl=mix(vec3(.821,.153,.031),vec3(.98,.552,.069),tone);
+      vinyl*=1.-.21*max(seam.x,seam.y)*(1.-smoothstep(.15,.5,max(dd.x,dd.y)));
+      vinyl*=.959+.041*cos(7.4*p.x-3.*p.y);
+      light=vec3(1.11,.95,.82)*(.11+.77*supply);
+      vec2 dir=vec2(dot(eye.xz,vec2(${cos},${-sin})),dot(eye.xz,vec2(${-sin},${-cos})));
+      vec2 hit=p+dir*(2.842/max(.08,-eye.y));
+      float strip=1.-smoothstep(.036,.18,abs(abs(hit.x)-1.72));
+      float bulb=length(vec2((fract(hit.x/1.84+.5)-.5)*1.84,(fract((hit.y-.726)/1.514+.5)-.5)*1.514));
+      float glint=(.22*strip+.31*(1.-smoothstep(.08,.31,bulb)))*(1.-smoothstep(.13,.5,length(fwidth(hit))));
+      float side=smoothstep(2.04,2.84,abs(p.x))*smoothstep(.05,1.,p.y);
+      float island=length(max(abs(p-vec2(.0,4.03))-vec2(.69,1.39),vec2(.0)));
+      float occlusion=(1.-.79*side)*(.4+.6*smoothstep(.0,.53,island))*(1.-.64*smoothstep(7.37,7.94,p.y));
+      // Contact is local to the plinth, not a grey band stretched
+      // across the shop. Retain the shadow behind the recessed feet.
+      vec2 gap=max(abs(p-vec2(3.424*sign(p.x),4.023))-vec2(.484,3.489),vec2(0.));
+      occlusion*=.23+.77*smoothstep(.0,.46,length(gap));
+      vec2 pad=vec2(abs(p.x)-3.066,abs(mod(p.y-.485,1.77)-.885)-.708);
+      occlusion*=.23+.77*smoothstep(.01,.147,length(pad));
+      diffuseColor.rgb=(vinyl+glint*vec3(1.,.95,.83)+side*vec3(.18,.143,.15))*occlusion;
+      if (p.y<.0){
+        vec2 grid=abs(fract(p/vec2(.412,.304))-.5);
+        diffuseColor.rgb=vec3(.172,.157,.147)*(1.-.55*smoothstep(.481,.5,max(grid.x,grid.y)))*(.66+.34*smoothstep(.08,.287,-p.y));
+      }
     }
     diffuseColor.rgb*=light;
     `,
@@ -211,13 +241,19 @@ function exterior(b: Batch, a: Art) {
       if (j === 1 || j === 2) box(0xf9faf8, u, 1.6, 0.16, 0.46, 0.69, 0.03)
     }
     board(brand, x, 3.29, w - 0.18, 0.682)
-    for (const side of [-1, 1])
-      box(stone, x + side * (w / 2 - 0.11), 1.85, 0.1, 0.23, 4.34, 0.43, panel)
+    for (const side of [-1, 1]) box(stone, x + side * (w / 2 - 0.11), 1.85, 0.1, 0.23, 4.34, 0.43, panel)
   }
   box(0x282738, 0.87, 3.29, 0.8, 13.24, 0.22, 1.86)
   box(0xe2e0e0, 0.87, 3.055, 0.87, 13.21, 0.211, 1.68)
   box(0x303436, 0.87, 4.26, 0.86, 13.28, 0.079, 1.84, metal)
   box(0xd81628, 0.87, 3.74, 0.83, 13.18, 1.04, 1.81)
+  for (const x of [-5.719, 3.463, 7.502]) box(0x4a151d, x, 3.742, 1.749, 0.026, 0.998, 0.019, metal)
+  // A row of short uplights under the red tower sign.
+  for (const x of [-2.55, -1.22, 0.14, 1.51]) {
+    b.rod(0x34343d, [x, 11.386, 0.509], [x, 11.661, 1.3], 0.036, metal, 8)
+    box(0x171725, x, 11.627, 1.315, 0.409, 0.19, 0.24, metal, 0, 0.47)
+    box(0xffdd98, x, 11.728, 1.28, 0.351, 0.022, 0.177, light, 0, 0.47)
+  }
   sign(a.entrance, -1.1, 3.75, 1.744, 9.22, 0.99)
   sign(a.east, 5.537, 3.75, 1.745, 3.97, 0.99)
   for (let j = -5; j < 8; j++) box(0xfffbee, j, 2.936, 1.3, 0.32, 0.037, 0.153, light)
@@ -241,11 +277,11 @@ export function firstNishiike(w: World) {
   w.scene.add(group)
   exterior(b, art)
   gameFixtures(w)
-  const claw = gameInterior(w, b, art, group)
+  const claw = gameInterior(w, b, { tex: prizeAtlas(w.mobile) }, group)
   group.add(b.mesh(mat))
   const metalDoor = new Batch(0, w.mobile)
-  metalDoor.box(0x858993, 0, -1.5, 0, 8.37, 3, 0.11, vent)
-  metalDoor.box(0x30303a, 0, -2.947, 0.045, 8.36, 0.092, 0.097)
+  metalDoor.box(0x858993, 0, -1.385, 0, shutterWidth, 2.77, 0.11, vent)
+  metalDoor.box(0x30303a, 0, -2.717, 0.045, shutterWidth - 0.01, 0.092, 0.097)
   metalDoor.sign(art.ribbon[20], 0, -1.45, 0.063, 1.14, 0.282)
   const shutter = metalDoor.mesh(mat)
   shutter.name = 'shutter/game'
@@ -257,8 +293,7 @@ export function firstNishiike(w: World) {
     const active = w.business.phase('game')
     // Hold a raised door while a customer clears the thickness of the shutter.
     // Someone outside a locked door must not cause it to reopen.
-    const [u, d] = local(w.walker.x, w.walker.z)
-    const threshold = (previous ?? 1) < 0.3 && d >= 0 && d < 0.72 && Math.abs(u - gameDoor) < 1.82
+    const threshold = (previous ?? 1) < shutterPassable && atGameShutter(w.walker.x, w.walker.z)
     const occupied = threshold || insideGame(w.walker.x, w.walker.z) || w.gameOccupied
     screen.value = ramp(active, 0.85, 0.99)
     power.value = Math.max(occupied ? 0.65 : 0, ramp(active, 0.38, 0.86))
@@ -272,9 +307,9 @@ export function firstNishiike(w: World) {
     if (!w.business.comparing) previous = closed
     w.gameShutter = closed
     shutter.visible = closed > 0.001
-    shutter.position.set(gameDoor, 3, 0.24)
+    shutter.position.set(gameDoor, 2.77, shutterDepth)
     shutter.scale.y = Math.max(0.001, closed)
     shutter.userData.coverage = closed
-    claw(w.gamePlay, power.value)
+    claw(w.gamePlay, power.value, dt)
   })
 }

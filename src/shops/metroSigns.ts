@@ -11,15 +11,30 @@ export const prints = {
   wrap: [828, 216, 1216, 128],
   offer: [4, 376, 244, 348],
   coffee: [260, 376, 244, 348],
-  tea: [4, 736, 244, 278],
+  cartons: [4, 736, 244, 278],
+  one: [510, 374, 80, 54],
+  two: [510, 434, 80, 54],
+  display: [510, 494, 80, 54],
+  service: [1252, 872, 290, 140],
+  bin: [510, 608, 80, 70],
+  notice: [510, 684, 80, 107],
+  hot: [4, 327, 310, 37],
+  store: [510, 797, 80, 18],
+  coupon: [510, 824, 80, 116],
+  exit: [510, 948, 80, 54],
   till: [260, 736, 244, 278],
   mealA: [1040, 358, 380, 388],
   mealB: [1432, 358, 380, 388],
   lunch: [1824, 358, 216, 388],
   glass: [1040, 758, 1000, 100],
-  prices: [1040, 872, 1000, 140],
+  ricePrice: [1040, 872, 200, 140],
+  sandwichPrice: [1554, 872, 200, 140],
   flag: [829, 356, 127, 455],
   rice: [830, 826, 202, 186],
+  soba: [964, 358, 68, 66],
+  spicy: [964, 432, 68, 66],
+  seafood: [964, 566, 68, 66],
+  cupPrice: [964, 644, 68, 36],
 } satisfies Record<string, Label>
 
 export function metroSigns(mobile: boolean) {
@@ -67,6 +82,23 @@ export function metroSigns(mobile: boolean) {
     c.ellipse(x, y, r, q, 0, 0, 2 * Math.PI)
     c.fill()
   }
+  for (const [i, label] of [prints.soba, prints.spicy, prints.seafood].entries()) {
+    const band = [green, red, '#18508c'][i]
+    panel(label, white, () => {
+      c.fillStyle = band
+      c.fillRect(0, 4, 68, 7)
+      c.fillRect(0, 51, 68, 12)
+      c.fillStyle = '#c89836'
+      c.fillRect(0, 14, 68, 2)
+      c.fillRect(0, 47, 68, 2)
+      word(['そば', '旨辛', '塩麺'][i], 34, 32, 27, band, 56, 'serif')
+      word(['だし香る', 'しょうゆ', '海鮮'][i], 34, 57, 9, white, 56)
+    })
+  }
+  panel(prints.cupPrice, white, () => {
+    word('カップ麺', 34, 9, 10, black, 61)
+    word('198 円', 34, 23, 17, red, 56)
+  })
   function seven() {
     c.fillStyle = '#ec7624'
     c.fillRect(52, 29, 170, 65)
@@ -142,10 +174,17 @@ export function metroSigns(mobile: boolean) {
     word('お食事　・　ご宴会', 1037, 129, 39, gold, 294)
     word('２階', 1037, 70, 46, gold, 244)
   })
-  panel(prints.wrap, '#f9dcd4', () => {
-    word('炭火焼き 鶏めし', 309, 65, 79, '#362020', 548, 'serif')
-    word('ドリンク１本 プレゼント', 925, 51, 51, red, 518)
-    word('対象のお弁当とご一緒に', 925, 99, 31, '#753832', 464)
+  panel(prints.wrap, '#447e97', () => {
+    for (const x of [122, 1094]) {
+      dot(x, 69, 97, 70, '#bd7e3a')
+      dot(x, 69, 86, 60, '#f9d495')
+      dot(x, 69, 72, 50, '#fcf4df')
+      dot(x - 13, 68, 53, 36, '#b17d43')
+      dot(x - 5, 65, 48, 29, '#fcf4df')
+    }
+    word('至福の', 352, 46, 42, white, 164, 'serif')
+    word('ふんわり', 352, 91, 36, white, 151, 'serif')
+    word('まろやかスイーツ', 725, 68, 78, '#ffe4a1', 551, 'serif')
   })
   for (let i = 0; i < 2; i++)
     panel(i ? prints.mealB : prints.mealA, i ? '#2f211d' : '#efdec0', () => {
@@ -193,32 +232,104 @@ export function metroSigns(mobile: boolean) {
     word('C A F É', 122, 199, 24, black, 95)
     word('深煎り珈琲', 122, 304, 38, gold, 218)
   })
-  panel(prints.tea, green, () => {
-    word('いれたて', 122, 69, 44, white, 209)
-    word('お 茶', 122, 153, 75, gold, 211, 'serif')
-    word('新 着', 122, 227, 33, white, 205)
+  panel(prints.cartons, '#3c4247', () => {
+    for (let r = 0; r < 7; r++)
+      for (let j = 0; j < 10; j++) {
+        const x = j * 24.4,
+          y = r * 39.7
+        const a = ['#923b30', '#c6a887', '#225899', '#ebeced', '#499471', '#171623'][
+          (r * 3 + Math.floor(j / 2) + r * j) % 6
+        ]
+        c.fillStyle = '#ede9db'
+        c.fillRect(x + 1, y, 22, 38)
+        c.fillStyle = a
+        c.fillRect(x + 1, y + 2, 22, 16)
+        c.fillRect(x + 3, y + 21, 11, 4)
+        word(String(r * 10 + j + 101), x + 12, y + 32, 10, black, 20)
+      }
   })
+  for (const [i, area] of [prints.one, prints.two].entries())
+    panel(area, green, () => {
+      word(String(i + 1), 18, 27, 37, white, 25)
+      word('レジ', 52, 21, 14, white, 32)
+      word('CASHIER', 52, 36, 8, gold, 37)
+    })
+  panel(prints.display, white, () => {
+    c.fillStyle = green
+    c.fillRect(2, 2, 76, 16)
+    word('お支払い方法', 40, 10, 8, white, 62)
+    for (let j = 0; j < 3; j++) {
+      c.fillStyle = [red, green, '#357bb3'][j]
+      c.fillRect(5 + 24 * j, 22, 22, 23)
+      word(['現金', 'カード', '電子'][j], 16 + 24 * j, 34, 7, white, 19)
+    }
+  })
+  panel(prints.service, white, () => {
+    word('たばこ', 94, 56, 54, red, 153)
+    word('酒', 225, 51, 77, green, 91)
+    word('CIGARETTES', 94, 110, 17, black, 141)
+    word('LIQUOR', 225, 110, 17, black, 91)
+  })
+  panel(prints.bin, white, () => {
+    word('分別にご協力ください', 40, 10, 7, black, 69)
+    for (let j = 0; j < 3; j++) {
+      c.fillStyle = [red, green, '#2e6684'][j]
+      c.fillRect(6 + 23 * j, 20, 21, 11)
+      c.fillRect(9 + 23 * j, 59, 16, 3)
+      dot(16 + 23 * j, 44, 6, 10, c.fillStyle)
+    }
+  })
+  for (const [i, area] of [prints.notice, prints.coupon].entries())
+    panel(area, i ? '#a3222f' : white, () => {
+      word(i ? 'TAX' : 'お知らせ', 40, 19, 15, i ? white : red, 67)
+      if (i) {
+        word('FREE', 40, 46, 23, white, 68)
+        word('免税', 40, 72, 21, gold, 66)
+        word('SHOP', 40, 98, 13, white, 67)
+      } else {
+        for (let j = 0; j < 8; j++) {
+          c.fillStyle = j === 1 ? red : '#4c4c48'
+          c.fillRect(9, 36 + j * 7, 60 - (j % 4) * 5, j % 3 ? 2 : 3)
+        }
+        word('ご協力をお願いします', 40, 98, 5, green, 65)
+      }
+    })
+  panel(prints.store, black, () => word('池袋西口公園前店', 40, 9, 8, '#f4954a', 70))
+  panel(prints.exit, '#e8fbec', () => {
+    c.fillStyle = green
+    c.fillRect(18, 5, 32, 44)
+    c.fillStyle = white
+    c.fillRect(31, 17, 8, 31)
+    word('←', 59, 25, 29, green, 28)
+    dot(35, 13, 4, 4, white)
+  })
+  panel(prints.hot, '#c03322', () => word('揚げたて　ホットスナック', 155, 19, 20, white, 278))
   panel(prints.till, '#faf7e9', () => {
     word('ATM', 122, 54, 61, red, 218)
     word('銀行', 122, 131, 60, green, 218)
     word('24 HOURS', 122, 212, 32, black, 210)
   })
   panel(prints.glass, '#f8f4eb', () => {
-    for (let j = 0; j < 10; j++) {
+    for (let j = 0; j < 5; j++) {
       c.save()
-      c.translate(100 * j, 0)
-      c.scale(0.307, 0.307)
+      c.translate(200 * j, 4)
+      c.fillStyle = green
+      c.fillRect(22, 15, 32, 60)
+      c.fillStyle = red
+      c.fillRect(57, 15, 32, 60)
+      c.fillStyle = '#ed7424'
+      c.fillRect(92, 15, 32, 60)
+      c.translate(123, 9)
+      c.scale(0.235, 0.235)
       seven()
       c.restore()
     }
   })
-  panel(prints.prices, '#f7f0d9', () => {
-    for (let j = 0; j < 5; j++) {
-      const x = j * 200
-      word(['おにぎり', 'お茶', 'ドリンク', 'トースト', 'デザート'][j], x + 100, 37, 29, black, 175)
-      word(['¥158', '¥140', '¥180', '¥210', '¥230'][j], x + 100, 97, 41, red, 171)
-    }
-  })
+  for (const [i, label] of [prints.ricePrice, prints.sandwichPrice].entries())
+    panel(label, '#f7f0d9', () => {
+      word(i ? 'サンドイッチ' : 'おにぎり', 100, 37, 29, black, 175)
+      word(i ? '¥210' : '¥158', 100, 97, 41, red, 171)
+    })
   panel(prints.rice, white, () => {
     for (const [i, taste] of ['紅しゃけ', '紀州梅', '昆布'].entries()) {
       const y = i * 62

@@ -14,6 +14,7 @@ export const poster = (i: number): Label => [
 ]
 export const cloth = (i: number): Label => [1024 + i * 128, 720, 128, 196]
 export const card = (i: number): Label => [1024 + i * 128, 936, 128, 80]
+export const payPad: Label = [901, 936, 115, 80]
 export const blank: Label = [968, 512, 48, 48]
 export function paintedSigns() {
   const sheet = document.createElement('canvas')
@@ -274,6 +275,16 @@ export function paintedSigns() {
       )
     })
   }
+  paint(payPad, () => {
+    rect(0, 0, 115, 80, '#f2f7f1')
+    rect(0, 0, 115, 23, '#005445')
+    type('お支払い方法', 57, 17, 14, white, 102, 'sans-serif')
+    for (const [i, label] of ['現金', 'カード', '電子'].entries()) {
+      rect(4 + 37 * i, 30, 33, 31, ['#197051', '#bc4726', '#18426c'][i])
+      type(label, 20 + 37 * i, 49, 12, white, 30, 'sans-serif')
+    }
+    rect(8, 68, 99, 3, '#73bab4')
+  })
   const tex = new T.CanvasTexture(sheet)
   tex.colorSpace = T.SRGBColorSpace
   tex.anisotropy = 4

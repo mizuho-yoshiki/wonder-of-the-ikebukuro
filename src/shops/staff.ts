@@ -20,11 +20,13 @@ export const workers: Staff[] = [
   ['books', -0.38, -2.71, 5, '#e9ceaa'],
   ['bakery', -0.43, -2.73, 17, '#e3dbce'],
   ['bottles', -0.42, -2.74, 6, '#414d5a'],
-  ['tea', 0.34, -2.1, 12, '#3a795e'],
-  ['sushi', 0.754, -2.079, 11, '#3a795e'],
+  // The two registers are 1.435 m apart on the same wall. Coordinates
+  // here are measured from two different halves of the 10.686 m frontage.
+  ['tea', -1.542, -3.542, 12, '#3a795e'],
+  ['sushi', -6.885, -4.977, 11, '#3a795e'],
   ['produce', 0.567, -2.481, 6, '#507351'],
   ['soba', 0.39, -2.496, 5, '#e2decc'],
-  ['mart', -2.16, -2.971, 6, '#448f80'],
+  ['mart', -1.447, -2.82, 6, '#448f80'],
   ['skewers', 0.44, -2.413, 11, '#242a32'],
   ['wok', 0.309, -2.422, 8, '#f3ebe2'],
   ['patisserie', 0.81, -2.421, 6, '#e2d3b5'],
@@ -67,10 +69,17 @@ export function shiftWalk(
   const u = shop.userData.streetDoor ?? north?.door ?? south?.door ?? doors[key] ?? 0
   const lane = u === -1.185
   const side = lane ? -2.39 : ['bottles', 'bakery', 'books'].includes(key) ? -1.41 : u
+  const checkout = key === 'tea' || key === 'sushi'
   const points = [
     [1, x, z],
     [0.93, x, z],
-    [0.74, side, z],
+    // Go around the inner end of the tills, then down the centre aisle.
+    ...(checkout
+      ? [
+          [0.86, x, -6.71],
+          [0.74, u, -6.71],
+        ]
+      : [[0.74, side, z]]),
     [0.614, side, -0.53],
     [0.534, u, -0.44],
     [0.408, u, 1.12],
@@ -83,10 +92,11 @@ export function shiftWalk(
       .add(shop.position),
   }))
   const facing = shop.rotation.y
+  const working = facing + (checkout ? -Math.PI / 2 : Math.PI)
   let last = 1,
     walk = 0,
     power = 0,
-    yaw = facing + Math.PI
+    yaw = working
   const pos = new T.Vector3()
 
   const foot = points.at(-1)!.p
@@ -167,11 +177,7 @@ export function shiftWalk(
     power += (Number(moved > 0) - power) * (1 - Math.exp(-dt * 11))
     const goal =
       angle ??
-      (outside && p < 0.159
-        ? yaw
-        : p < 0.37 && !waitingInside
-          ? facing
-          : facing + Math.PI + 0.19 * Math.sin(t))
+      (outside && p < 0.159 ? yaw : p < 0.37 && !waitingInside ? facing : working + 0.19 * Math.sin(t))
     yaw += Math.atan2(Math.sin(goal - yaw), Math.cos(goal - yaw)) * (1 - Math.exp(-dt * 11))
     return { pos, yaw, power, walk, alpha }
   }

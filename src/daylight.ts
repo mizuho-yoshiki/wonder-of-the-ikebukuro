@@ -1,7 +1,7 @@
 import { inTravel, inRoastery } from './west.ts'
 import { hours, trading } from './timetable.ts'
 import { inCafe, inHall } from './district.ts'
-import { insideGame } from './nishiike.ts'
+import { enteringGame } from './nishiike.ts'
 export const ramp = (x: number, a: number, b: number) => {
   const u = Math.max(0, Math.min(1, (x - a) / (b - a)))
   return u * u * (3 - 2 * u)
@@ -54,7 +54,7 @@ export const facilities: Facility[] = ['desk', 'cafe']
 export const inside = (k: Facility, x: number, z: number) =>
   k === 'desk' ? inHall(x, z, 3.1) : inCafe(x, z)
 export function closedEntry(minute: number, x: number, z: number, nx: number, nz: number) {
-  if (!trading('game', minute) && !insideGame(x, z) && insideGame(nx, nz)) return 'game'
+  if (!trading('game', minute) && enteringGame(x, z, nx, nz)) return 'game'
   if (!trading('travel', minute) && !inTravel(x, z) && inTravel(nx, nz)) return 'travel'
   if (!trading('cafe', minute) && !inRoastery(x, z) && inRoastery(nx, nz)) return 'cafe'
   return facilities.find((k) => !trading(k, minute) && !inside(k, x, z) && inside(k, nx, nz))

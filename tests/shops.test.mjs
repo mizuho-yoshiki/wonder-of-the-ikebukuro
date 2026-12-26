@@ -8,6 +8,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { Bounds } from '../src/bounds.ts'
 import { esolaLight } from '../src/shops/esola.ts'
+import { metroDoor } from '../src/shops/metroMarket.ts'
 import { shopDoor } from '../src/southWalk.ts'
 import { blocks } from '../src/blocks.ts'
 import { laneNames } from '../src/shops/lane.ts'
@@ -234,6 +235,8 @@ test('実際の建物から34軒生成し、移設4店の歩道・外形、雨�
       scene: new T.Scene(),
       walker: new T.Vector3(),
       business: new BusinessDay(),
+      gameApproach: [false, false],
+      gamePlay: 0,
       tick: (f) => steps.push(f),
       light: (f) => lights.push(f),
     })
@@ -262,19 +265,28 @@ test('実際の建物から34軒生成し、移設4店の歩道・外形、雨�
       }
       if (l === 'tea') {
         assert.equal(pair[0].position.y, pair[1].position.y)
-        const [glassLeft, glassRight] = pair.map((o, i) => {
-          const p = o.children[1].geometry.attributes.position
-          const edge = ((i ? -1 : 1) * span) / 4
-          const vertices = []
-          for (let k = 0; k < p.count; k++) {
-            if (Math.abs(p.getX(k) - edge) < 0.0001 && Math.abs(p.getZ(k) - 0.039) < 0.00001)
-              vertices.push(o.localToWorld(new T.Vector3().fromBufferAttribute(p, k)))
-          }
-          return vertices.sort((v, w) => v.y - w.y)
-        })
-        assert.equal(glassLeft.length, 2)
-        assert.equal(glassRight.length, 2)
-        for (const [i, v] of glassLeft.entries()) assert.ok(v.distanceTo(glassRight[i]) < 0.00001)
+        // The entrance straddles the cadastral seam. The last fixed panel
+        // on the left must end underneath the jamb owned by the right half.
+        const fixed = pair[0].children[1].geometry.attributes.position
+        let glassEnd = -Infinity
+        for (let j = 0; j < fixed.count; j++) {
+          if (Math.abs(fixed.getZ(j) - 0.042) > 0.00001 || fixed.getY(j) > 2.5) continue
+          const point = pair[0].localToWorld(new T.Vector3().fromBufferAttribute(fixed, j))
+          glassEnd = Math.max(glassEnd, pair[1].worldToLocal(point).x)
+        }
+        assert.ok(Math.abs(glassEnd - (metroDoor - 1.057)) < 1e-5)
+        const jamb = pair[1].children[0].geometry.attributes.position
+        const join = []
+        for (let j = 0; j < jamb.count; j++) {
+          if (
+            Math.abs(jamb.getY(j) - 2.3555) < 1e-5 &&
+            Math.abs(jamb.getZ(j) - 0.1165) < 1e-5 &&
+            jamb.getX(j) < metroDoor
+          )
+            join.push(jamb.getX(j))
+        }
+        assert.ok(Math.abs(Math.min(...join) - glassEnd) < 0.001)
+        assert.ok(Math.max(...join) - glassEnd > 0.055)
       }
       for (let j = 0; j <= 60; j++) {
         const pt = pair[0].localToWorld(new T.Vector3(span * (j / 60 - 0.25), 0, 1.73))

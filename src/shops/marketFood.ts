@@ -2,7 +2,42 @@ import * as T from 'three'
 import { footShade, shelfBoard } from './fixtures.ts'
 import { enamel, light, metal, satin, type Store, type V, wrapper } from './mesh.ts'
 import { prints } from './metroSigns.ts'
-import { offer } from './packaging.ts'
+import { promotion } from './packaging.ts'
+
+// Taper the cup towards the foot. The printed area wraps around the
+// forward 154 degrees; viewed from the aisle it does not float off the rim.
+const tub = new T.CylinderGeometry(1, 0.789, 1, 12, 1, true, -1.344, 2.688)
+export function cupNoodles(s: Store, x: number, top: number, row: number) {
+  const { base: b, goods: g, small: f } = s
+  const rim = 0.058
+  // The top bay is shallower under the header cap.
+  const rise = row === 2 ? 0.081 : 0.102
+  const h = rise - 0.008
+  const front = -1.966
+  shelfBoard(b, g, x, top, front, 0.891, 0.333, false, false)
+  for (let i = 0; i < 7; i++) {
+    const u = x + (i - 3) * 0.124
+    const flavour = (row + Math.floor(i / 3)) % 3
+    const colour = [0x12634a, 0xce3926, 0x154994][flavour]
+    const wrap = [prints.soba, prints.spicy, prints.seafood][flavour]
+    const n = s.world.mobile ? 8 : 12
+    const z = front - 0.069 - 0.024 * s.random() ** 3
+    const stack = (i + 2 * row) % 6 === 4 ? 1 : 2
+    for (let j = 0; j < stack; j++) {
+      const a = (s.random() - 0.5) * 0.57
+      const y = top + j * rise
+      g.pot(0xede4cd, u, y + h * 0.5, z, 0.0435, h, 1.245, satin, n)
+      g.add(tub, 0xffffff, [u, y + h * 0.5, z], [0.056, h, 0.056], satin, [0, a, 0], wrap)
+      g.pot(colour, u, y + rise - 0.004, z, rim, 0.008, 1, satin, n)
+      f.box(0xf2e1bc, u, y + rise - 0.002, z + 0.055, 0.027, 0.003, 0.021)
+    }
+    if (stack === 1 || !s.world.mobile) {
+      f.pot(0xe0dbd5, u, top + rise - 0.004, z - 0.132, 0.049, 2 * rise - 0.008, 1.054, satin, 8)
+      f.pot(colour, u, top + rise * 2 - 0.004, z - 0.132, rim, 0.009, 1, satin, 8)
+    }
+    if (i % 3 === 0) f.sign(prints.cupPrice, u, top - 0.022, front + 0.014, 0.067, 0.034)
+  }
+}
 
 // Rounded triangular rice packets. Keep a compact shared solid for the
 // wrapper and save the pull tab and flavour sticker for the nearest layer.
@@ -32,10 +67,9 @@ const plum = 0x993526
 const fillings = [0xb34336, 0x658849, 0xf3c14b]
 const seaweed = 0x243632
 
-export function breakfast(s: Store, x: number, y: number, front: number, width: number) {
+export function breakfast(s: Store, x: number, y: number, front: number, width: number, nigiri = x < 0) {
   const { base: b, goods: g, small: f } = s
   const board = shelfBoard(b, g, x, y, front, width, 0.36)
-  const nigiri = x < 0
   const count = nigiri ? 12 : 10
   const pitch = (width - 0.035) / count
   for (let j = 0; j < count; j++) {
@@ -44,7 +78,7 @@ export function breakfast(s: Store, x: number, y: number, front: number, width: 
       const edge = u + pitch / 2
       f.box(0x837b74, edge, y - 0.023, front + 0.016, 0.089, 0.049, 0.006, metal)
       f.sign(
-        [prints.prices[0] + (nigiri ? 0 : 600), 872, 200, 140],
+        nigiri ? prints.ricePrice : prints.sandwichPrice,
         edge,
         y - 0.023,
         front + 0.02,
@@ -101,34 +135,51 @@ export function breakfast(s: Store, x: number, y: number, front: number, width: 
   }
   if (nigiri) {
     g.box(0x2c5240, x, y + 0.361, front + 0.038, 0.421, 0.183, 0.015)
-    g.sign(offer(6), x, y + 0.361, front + 0.048, 0.403, 0.173, 0, 0, wrapper)
+    g.sign(promotion.rice, x, y + 0.361, front + 0.048, 0.403, 0.173, 0, 0, wrapper)
     for (const side of [-1, 1])
       g.box(0x535049, x + 0.154 * side, y + 0.334, front - 0.012, 0.019, 0.034, 0.104, metal)
   }
 }
 
+// Machines are handed along the checkout. The single spout, selection
+// panel and drip tray face the aisle. Only lids and stirrers are self-service.
 export function coffeeMachine(s: Store, x: number, y: number, z: number) {
   const { base: b, goods: g, small: f } = s
-  const chrome = 0x909090,
-    dark = 0x312e31
-  b.box(dark, x, y + 0.322, z, 0.519, 0.643, 0.421, metal)
-  b.box(chrome, x, y + 0.411, z + 0.211, 0.537, 0.226, 0.034, metal)
-  b.box(0x232325, x, y + 0.581, z + 0.169, 0.539, 0.125, 0.147)
-  b.box(0xb9a995, x, y + 0.035, z + 0.28, 0.509, 0.068, 0.16, metal)
+  const chrome = 0xbcb6b1,
+    dark = 0x19161a
+  b.box(0x615c56, x, y + 0.312, z, 0.385, 0.624, 0.49, metal)
   for (const side of [-1, 1]) {
-    const dx = x + 0.123 * side
-    g.box(dark, dx, y + 0.412, z + 0.232, 0.186, 0.137, 0.013, satin)
-    g.box(side > 0 ? 0xdd8244 : 0x58a99b, dx, y + 0.399, z + 0.241, 0.143, 0.074, 0.009, light)
-    f.box(0x38281d, dx, y + 0.429, z + 0.247, 0.125, 0.021, 0.003)
-    g.pot(chrome, dx, y + 0.288, z + 0.268, 0.031, 0.063, 0.765, metal)
-    g.box(chrome, dx, y + 0.305, z + 0.236, 0.084, 0.051, 0.097, metal)
-    g.pot(0x5b3925, dx, y + 0.72, z - 0.011, 0.109, 0.147, 1.02, enamel)
-    g.pot(dark, dx, y + 0.798, z - 0.011, 0.114, 0.019, 1, satin)
-    for (let k = 0; k < 10; k++)
-      f.pot(0xf7ede0, x + 0.39 * side, y + 0.066 + k * 0.021, z + 0.035, 0.044, 0.131, 1.233, satin)
-    f.pot(0xa99d89, x + 0.39 * side, y + 0.321, z + 0.035, 0.048, 0.004, 1, satin)
+    g.box(chrome, x + side * 0.164, y + 0.327, z + 0.251, 0.048, 0.593, 0.096, metal)
+    f.box(0xf7f0d2, x + side * 0.141, y + 0.428, z + 0.297, 0.004, 0.353, 0.009, metal)
+    g.pot(0x401f11, x + side * 0.078, y + 0.698, z + 0.025, 0.076, 0.148, 1.025, enamel)
+    g.pot(dark, x + side * 0.078, y + 0.779, z + 0.025, 0.081, 0.017, 1, satin)
   }
-  g.sign(offer(5), x, y + 0.581, z + 0.244, 0.48, 0.118, 0, 0, wrapper)
-  for (let k = 0; k < 13; k++)
-    f.box(0x453835, x + (k - 6) * 0.036, y + 0.069, z + 0.285, 0.014, 0.003, 0.121)
+  for (const side of [-1, 1]) {
+    const u = x + 0.194 * side
+    f.box(0x8a8680, u, y + 0.377, z, 0.007, 0.336, 0.347, metal)
+    f.box(0x5c5854, u + 0.004 * side, y + 0.377, z, 0.003, 0.329, 0.336, metal)
+    for (let j = 0; j < 15; j++)
+      f.box(0x1d1a19, u + 0.006 * side, y + 0.235 + 0.019 * j, z, 0.003, 0.008, 0.294)
+    for (const k of [-0.18, 0.18]) g.box(0x383536, u, y + 0.032, z + k, 0.02, 0.063, 0.041)
+  }
+  b.box(dark, x, y + 0.446, z + 0.248, 0.293, 0.359, 0.103, satin)
+  b.box(dark, x, y + 0.143, z + 0.256, 0.259, 0.278, 0.022)
+  g.box(0x4d4949, x, y + 0.595, z + 0.299, 0.238, 0.037, 0.008, satin)
+  f.sign(promotion.coffee, x, y + 0.548, z + 0.305, 0.151, 0.069, 0, 0, wrapper)
+  for (let i = 0; i < 2; i++) {
+    const row = y + 0.467 - i * 0.083
+    const c = i ? 0x309aef : 0xde2812
+    g.box(c, x, row, z + 0.302, 0.204, 0.01, 0.006, light)
+    for (const a of [-0.059, 0.059]) {
+      f.rod(chrome, [x + a, row - 0.036, z + 0.298], [x + a, row - 0.036, z + 0.311], 0.021, metal, 12)
+      f.rod(dark, [x + a, row - 0.036, z + 0.31], [x + a, row - 0.036, z + 0.313], 0.016, 0, 10)
+      f.box(c, x + a, row - 0.036, z + 0.314, 0.021, 0.004, 0.002, light)
+    }
+  }
+  b.box(dark, x, y + 0.032, z + 0.277, 0.299, 0.064, 0.188, satin)
+  g.pot(chrome, x, y + 0.065, z + 0.282, 0.112, 0.012, 1, metal, 16)
+  f.pot(dark, x, y + 0.072, z + 0.278, 0.063, 0.006, 1, satin, 16)
+  g.pot(chrome, x, y + 0.249, z + 0.286, 0.034, 0.05, 0.87, metal)
+  for (let k = 0; k < 11; k++)
+    f.box(0x453835, x + (k - 5) * 0.016, y + 0.077, z + 0.285, 0.008, 0.003, 0.102)
 }

@@ -1,8 +1,9 @@
 import * as T from 'three'
+import { coffeeMachine } from './marketFood.ts'
 import { pubTable, pubCounter, noodleBar } from './dining.ts'
-import { Store, light, metal, wood, satin, lanternPaper } from './mesh.ts'
-import { bottledStock, fillShelf, footShade } from './fixtures.ts'
-import { poster, card, strip } from './signs.ts'
+import { Store, light, backlit, metal, wood, satin, lanternPaper, tile } from './mesh.ts'
+import { bottledStock, fillShelf, footShade, packedRow } from './fixtures.ts'
+import { poster, card, strip, payPad } from './signs.ts'
 const black = 0x282324,
   iron = 0x534d4b,
   silver = 0xb7babc,
@@ -57,20 +58,12 @@ function bulb(s: Store, x: number, z: number, y: number) {
 function bottles(s: Store, left: number, z: number, y: number, count: number) {
   for (let j = 0; j < count; j++) {
     const item = (j + Math.floor(s.random() * 6)) % 6
-    const counter = y < 1.2 && count < 3
-    const scale = counter ? 0.66 : 0.82 + s.random() * 0.27
+    const scale = 0.82 + s.random() * 0.27
     const dx = j * 0.158 + (s.random() - 0.5) * 0.021
     const dz = (s.random() - 0.5) * (y < 1 ? 0.024 : 0.055)
     const foot: [number, number, number] = [left + dx, y, z + dz]
     const crate = y < 1
-    footShade(
-      s.small,
-      crate ? 0x611819 : counter ? cedar : dark,
-      foot,
-      0.134,
-      0.144,
-      crate ? 0 : wood,
-    )
+    footShade(s.small, crate ? 0x611819 : dark, foot, 0.134, 0.144, crate ? 0 : wood)
     bottledStock(s, item, foot, scale, (s.random() - 0.5) * 0.72, z < -3 || s.world.mobile)
   }
 }
@@ -82,34 +75,134 @@ export function tavern(s: Store) {
     b.box(dark, j * 1.02, 2.643, -2.08, 0.15, 0.174, 4.13, wood)
     b.box(oak, j * 1.02, 1.372, -4.14, 0.102, 2.747, 0.134, wood)
   }
-  for (const h of [1.122, 1.635, 2.147]) {
-    b.box(dark, 0, h, -3.922, 6.96, 0.077, 0.446, wood)
-    b.box(0xffb457, 0, h - 0.054, -3.734, 6.704, 0.026, 0.033, light)
-    for (let j = -1; j <= 1; j++) {
-      bottles(s, -0.752 + j * 2.24, -3.855, h + 0.0385, 10)
+  // Two bottle cabinets frame the kitchen. Back-of-house fits behind
+  // the existing staff route at z = -3.236.
+  for (const side of [-1, 1]) {
+    const centre = side * 2.392
+    b.box(0x311d18, centre, 1.452, -4.064, 2.235, 2.546, 0.111, wood)
+    b.box(dark, centre, 0.583, -3.905, 2.24, 1.098, 0.415, wood)
+    for (const h of [1.122, 1.635, 2.147]) {
+      b.box(dark, centre, h, -3.889, 2.286, 0.068, 0.418, wood)
+      b.box(0xffb457, centre, h - 0.046, -3.709, 2.205, 0.022, 0.033, light)
+      const split = h === 1.635 ? 4 : 6
+      bottles(s, centre - 0.963, -3.853, h + 0.034, split)
+      bottles(s, centre + 0.257, -3.824, h + 0.034, 5)
+      g.rod(
+        0xa17c4e,
+        [centre - 1.104, h + 0.104, -3.689],
+        [centre + 1.104, h + 0.104, -3.689],
+        0.011,
+        metal,
+      )
+      for (const dir of [-1, 1])
+        g.box(oak, centre + dir * 1.118, h - 0.2, -3.871, 0.053, 0.523, 0.413, wood)
     }
   }
-  b.box(dark, 0, 0.59, -2.486, 6.278, 1.05, 0.619, wood)
-  b.box(cedar, 0, 1.137, -2.491, 6.534, 0.106, 0.803, wood)
-  for (let j = -3; j < 4; j++) {
-    const x = j * 0.86
+  // Brushed hood with grease filters, dark grill bars and a row of order slips.
+  b.box(0x8d9391, 0, 1.126, -4.066, 2.547, 2.243, 0.14, metal)
+  b.box(0x6e6b65, 0, 2.394, -3.845, 2.554, 0.487, 0.769, metal)
+  b.box(silver, 0, 2.152, -3.477, 2.574, 0.114, 0.13, metal)
+  for (let j = 0; j < 22; j++)
+    g.box(iron, -1.16 + j * 0.111, 2.288, -3.454, 0.08, 0.127, 0.061, metal, 0, 0, 0.19)
+  b.box(0xffde8b, 0, 2.08, -3.644, 2.309, 0.022, 0.062, light)
+  b.box(0x948d84, 0, 0.579, -3.835, 2.52, 1.013, 0.546, metal)
+  g.box(iron, 0, 1.157, -3.824, 1.678, 0.172, 0.464, metal)
+  g.box(black, 0, 1.242, -3.824, 1.59, 0.019, 0.412)
+  for (let j = 0; j < 26; j++)
+    f.box(0x969082, -0.76 + j * 0.061, 1.258, -3.824, 0.013, 0.014, 0.408, metal)
+  for (let j = 0; j < 5; j++) {
+    const u = -0.656 + j * 0.328
+    g.rod(black, [u, 1.158, -3.575], [u, 1.158, -3.61], 0.043, metal, 9)
+    f.box(cream, u, 1.176, -3.573, 0.008, 0.027, 0.009)
+  }
+  g.box(black, 0, 1.955, -3.954, 2.29, 0.038, 0.085)
+  for (let j = 0; j < 7; j++) {
+    const u = -0.956 + j * 0.16 + (j > 3 ? 0.3 : 0),
+      h = 0.191 + 0.058 * Math.sin(j * 4)
+    g.box(
+      j === 4 ? 0xffb987 : cream,
+      u,
+      1.939 - h / 2,
+      -3.908,
+      0.144,
+      h,
+      0.003,
+      0,
+      0,
+      0,
+      0.025 * Math.cos(j),
+    )
+    for (let n = 0; n < 3; n++)
+      f.box(0x56433b, u, 1.906 - 0.023 * n, -3.905, 0.058 + 0.009 * ((j + n) % 4), 0.006, 0.002)
+  }
+  // A utensil rail, tongs and a single ladle beside the order slips.
+  // Nothing is laid out for an absent diner.
+  g.rod(silver, [-1.199, 1.636, -3.913], [-0.358, 1.636, -3.913], 0.014, metal, 10)
+  for (const x of [-1.159, -0.41]) g.rod(iron, [x, 1.636, -3.986], [x, 1.636, -3.905], 0.013, metal, 8)
+  for (let j = 0; j < 4; j++) {
+    const x = -1.064 + j * 0.19
+    g.rod(iron, [x, 1.66, -3.933], [x, 1.592, -3.881], 0.009, metal, 8)
+    if (j === 3) {
+      g.rod(0x81523a, [x, 1.602, -3.881], [x + 0.024, 1.428, -3.879], 0.014, wood, 7)
+      g.rod(silver, [x + 0.024, 1.428, -3.879], [x + 0.037, 1.33, -3.869], 0.008, metal, 6)
+      g.oval(silver, x + 0.039, 1.332, -3.853, 0.054, 0.046, 0.03)
+    } else {
+      for (const side of [-1, 1]) {
+        const u = x + side * 0.031
+        g.rod(silver, [x, 1.592, -3.882], [u, 1.379, -3.871], 0.01, metal, 6)
+        g.box(iron, u, 1.353, -3.871, 0.024, 0.071, 0.035, metal, 0, 0, side * 0.11)
+      }
+    }
+  }
+  for (let k = 0; k < 3; k++) {
+    const x = 0.555 + 0.175 * k
+    g.pot(iron, x, 1.181, -3.812, 0.074, 0.191, 0.917, metal, 9)
+    g.pot(0x412c25, x, 1.279, -3.812, 0.064, 0.008, 1, 0, 9)
+    for (let j = 0; j < 5; j++) {
+      const u = x + 0.017 * (j - 2)
+      f.rod(
+        k === 0 ? iron : 0xd89a54,
+        [u, 1.277, -3.821],
+        [u + 0.012 * (j - 2), 1.426 + 0.015 * Math.sin(j + k), -3.806],
+        0.006,
+        k === 0 ? metal : wood,
+        5,
+      )
+    }
+  }
+  // The gap in the bar aligns with the sliding door and the employee's walk.
+  for (const [left, right] of [
+    [-3.246, -0.107],
+    [0.767, 3.246],
+  ]) {
+    const width = right - left,
+      x = 0.5 * (left + right)
+    b.box(dark, x, 0.59, -2.486, width - 0.138, 1.05, 0.619, wood)
+    for (let j = left + 0.111; j < right - 0.084; j += 0.095)
+      b.box(0x713923, j, 0.578, -2.168, 0.062, 0.943, 0.031, wood)
+    b.box(cedar, x, 1.137, -2.491, width, 0.106, 0.803, wood)
+    b.rod(0xb68648, [left + 0.09, 0.324, -2.043], [right - 0.09, 0.324, -2.043], 0.031, metal)
+  }
+  for (const [j, x] of [-2.7, -1.703, -0.691, 1.24, 2.06, 2.878].entries()) {
+    g.rod(0x8d633d, [x, 0.319, -2.208], [x, 0.319, -2.043], 0.024, metal)
+    footShade(f, 0x634e43, [x, 0.069, -1.768], 0.807, 0.731, tile)
     b.pot(black, x, 0.418, -1.768, 0.076, 0.699)
-    b.pot(red, x, 0.777, -1.768, 0.209, 0.111)
-    if (j % 2 === 0) bulb(s, x, -2.393, 2.012)
-    pubCounter(s, x, 1.19, -2.38, j)
+    b.pot(j % 3 === 0 ? 0xa41915 : red, x, 0.777, -1.768, 0.209, 0.111, 1, satin, 16)
+    if (j !== 1 && j !== 4) bulb(s, x, -2.393, 2.012)
+    pubCounter(s, x, 1.19, -2.38, j - 2)
     b.pot(0x453330, x, 0.713, -1.768, 0.194, 0.028, 1, metal)
     g.pot(0xc64622, x, 0.831, -1.768, 0.187, 0.019, 0.968, satin)
     g.pot(iron, x, 0.105, -1.768, 0.194, 0.072, 0.74, metal)
-    if (j % 3 === 0) bottles(s, x - 0.127, -2.622, 1.19, 2)
   }
   for (const x of [-2.25, 2.261]) {
     b.box(oak, x, 0.817, -0.953, 1.51, 0.084, 0.749, wood)
+    footShade(g, 0x634e43, [x, 0.069, -0.843], 2.163, 1.428, tile)
     pubTable(s, x, 0.859, -0.953)
     for (let j = 0; j < 2; j++) {
       const xx = x - 0.413 + 0.795 * j
       b.box(dark, xx, 0.45, -0.953, 0.128, 0.712, 0.418, wood)
       b.pot(iron, xx, 0.312, -0.379, 0.055, 0.466)
-      b.pot(0xa42b19, xx, 0.577, -0.379, 0.19, 0.083)
+      b.pot(0xa42b19, xx, 0.577, -0.379, 0.19, 0.083, 1, satin, 16)
       g.pot(iron, xx, 0.105, -0.379, 0.16, 0.071, 0.766, metal)
       g.pot(0xc43b20, xx, 0.617, -0.379, 0.182, 0.013, 0.96, satin)
       g.pot(0x402d20, xx, 0.54, -0.379, 0.166, 0.037, 1, metal)
@@ -138,18 +231,28 @@ export function tavern(s: Store) {
         metal,
       )
     }
+    // A slim wooden coat hanger viewed edge-on from the entryway.
+    const hook = x - side * 0.079
+    g.rod(iron, [hook, 1.749, -0.654], [hook, 1.736, -0.597], 0.007, metal, 7)
+    g.rod(iron, [hook, 1.736, -0.597], [hook, 1.621, -0.613], 0.007, metal, 7)
+    for (const end of [-1, 1])
+      g.rod(0xbc803f, [hook, 1.628, -0.612], [hook, 1.545, -0.612 + end * 0.219], 0.019, wood, 8)
+    f.rod(0xb87737, [hook, 1.545, -0.832], [hook, 1.545, -0.394], 0.009, wood, 7)
     for (const z of [-0.327, -0.638]) {
       g.rod(0xb68861, [x, 1.725, z], [x - 0.098 * side, 1.725, z], 0.014, metal)
       g.rod(0xb68861, [x - 0.097 * side, 1.725, z], [x - 0.108 * side, 1.788, z], 0.017, metal)
     }
   }
-  b.rod(0xb68648, [-3.003, 0.324, -2.043], [3.003, 0.324, -2.043], 0.031, metal)
-  for (let k = -3; k <= 3; k++)
-    g.rod(0x8d633d, [k * 0.86, 0.319, -2.208], [k * 0.86, 0.319, -2.043], 0.024, metal)
+
+  b.box(dark, 0, 2.59, -3.206, 6.84, 0.124, 0.113, wood)
   for (let j = 0; j < 17; j++) {
-    const x = (j - 8) * 0.401
-    b.box(cedar, x, 2.359, -3.19, 0.335, 0.587, 0.048, wood)
-    g.sign(strip(j % 8), x, 2.362, -3.155, 0.211, 0.519)
+    if (j >= 6 && j <= 10) continue
+    const x = (j - 8) * 0.4,
+      y = 2.34 + 0.022 * Math.sin(j * 1.72)
+    const card = j === 2 || j === 14 ? 0xffdeb6 : 0xf8dfb5
+    b.box(card, x, y, -3.12, 0.286, 0.542, 0.024)
+    g.sign(strip((j + 1) % 8), x, y, -3.106, 0.219, 0.496)
+    g.box(0xa76b36, x, y + 0.252, -3.093, 0.047, 0.051, 0.024, metal)
   }
   b.sign(poster(2), -1.369, 1.382, 0.08, 0.393, 0.559)
   b.sign(poster(1), 1.391, 1.46, 0.08, 0.322, 0.518)
@@ -279,50 +382,92 @@ export function mart(s: Store) {
       })
     }
   }
-  function shelves(x: number, z: number, n: number, h: number) {
-    b.box(0xc7c6bd, x, h / 2, z, n, 0.9 * h, 0.416)
-    b.box(0x4f5152, x, 0.143, z + 0.15, n, 0.146, 0.313)
-    for (let j = 0; j < 4; j++) {
-      const y = 0.242 + (j * (h - 0.18)) / 4
-      const assortment = [
-        [22, 13, 21, 14],
-        [12, 15, 12, 14],
-        [18, 23, 16, 19],
-        [17, 19, 20, 16],
-      ][j]
-      const seed = Math.round(n * 20 + j)
-      fillShelf(s, {
-        x,
-        top: y + 0.022,
-        front: z + 0.488,
-        width: n,
-        count: Math.floor(n / (s.world.mobile ? 0.194 : 0.158)),
-        seed,
-        depth: 0.277,
-        labels: assortment.map((_, i) => assortment[(i + seed) % 4]),
+  // Smaller, fictional corner mart. One short double-sided island faces
+  // the aisle rather than forming a second shop window along the glass.
+  const run = 1.796
+  b.box(0x798589, 1.442, 0.155, -1.857, 0.784, 0.171, run)
+  b.box(cream, 1.442, 0.85, -1.857, 0.069, 1.407, run)
+  for (const side of [-1, 1])
+    s.fixture(1.442, -1.857, (side * Math.PI) / 2, () => {
+      for (let j = 0; j < 5; j++) {
+        fillShelf(s, {
+          x: 0,
+          top: 0.263 + 0.264 * j,
+          front: 0.386,
+          width: run,
+          depth: 0.352,
+          count: 11,
+          seed: 29 + j,
+          strip: false,
+          labels: j % 2 ? [22, 13, 21, 15] : [18, 23, 16, 19],
+        })
+      }
+    })
+  for (const end of [-1, 1])
+    b.box(0xe8e4d9, 1.442, 0.863, -1.857 + end * 0.901, 0.815, 1.443, 0.023, metal)
+  g.sign(poster(3), 1.442, 1.089, -0.941, 0.48, 0.683)
+  s.fixture(3.524, -1.598, -Math.PI / 2, () => {
+    for (let j = 0; j < 6; j++)
+      packedRow(s, {
+        x: 0,
+        top: 0.311 + 0.271 * j,
+        front: 0.374,
+        width: 2.349,
+        depth: 0.373,
+        pitch: 0.105,
+        height: 0.196,
+        labels: [17, 19, 20, 16],
+        seed: 7 + j,
       })
-    }
-    b.box(turquoise, x, h + 0.106, z, n, 0.124, 0.184)
-  }
-  shelves(-2.337, -1.072, 2.184, 1.368)
-  shelves(1.994, -1.049, 2.571, 1.421)
-  shelves(0.627, -2.674, 2.948, 1.648)
-  for (const x of [-2.98, 1.556, 2.679]) {
-    g.sign(card(4), x, 1.072, -0.55, 0.238, 0.143)
-  }
+  })
   // Checkout, small hot-food case and baskets just inside the automatic doors.
-  b.box(cream, -2.48, 0.516, -2.377, 1.879, 0.886, 0.668)
-  b.box(turquoise, -2.48, 0.963, -2.366, 1.982, 0.105, 0.729)
-  b.box(black, -2.077, 1.203, -2.302, 0.063, 0.403, 0.068)
-  b.box(iron, -2.077, 1.456, -2.302, 0.492, 0.33, 0.082, metal)
-  b.box(0x7dd9dc, -2.077, 1.465, -2.258, 0.414, 0.274, 0.014, light)
-  b.box(0xffde84, -2.864, 1.666, -2.302, 0.781, 0.076, 0.472, light)
-  for (let i = 0; i < 3; i++) {
-    g.box(silver, -2.864, 1.143 + i * 0.172, -2.302, 0.757, 0.025, 0.451)
-    for (let j = 0; j < 5; j++)
-      g.oval(0xc87c2c, -3.144 + 0.144 * j, 1.21 + i * 0.172, -2.243, 0.066, 0.053, 0.097)
+  b.box(cream, -2.155, 0.516, -2.09, 2.514, 0.886, 0.668)
+  b.box(turquoise, -2.155, 0.963, -2.09, 2.601, 0.105, 0.729)
+  b.box(black, -1.401, 1.203, -2.065, 0.063, 0.403, 0.068)
+  b.box(iron, -1.401, 1.456, -2.065, 0.492, 0.33, 0.082, metal)
+  b.sign(payPad, -1.401, 1.459, -2.022, 0.438, 0.282, 0, 0, backlit)
+  b.box(iron, -1.437, 1.139, -2.024, 0.395, 0.23, 0.284, metal)
+  g.box(black, -1.461, 1.169, -1.865, 0.282, 0.037, 0.045)
+  f.box(0x42d989, -1.461, 1.177, -1.84, 0.205, 0.006, 0.006, light)
+  g.box(cream, -1.104, 1.066, -2.018, 0.192, 0.101, 0.268, satin)
+  f.box(0x551819, -1.104, 1.119, -2.018, 0.134, 0.008, 0.196)
+  f.box(0xe82311, -1.104, 1.124, -2.049, 0.122, 0.005, 0.006, light)
+  g.box(0x253b51, -1.155, 1.03, -1.824, 0.269, 0.029, 0.152)
+  g.box(0x307186, -1.155, 1.046, -1.824, 0.248, 0.005, 0.135)
+  for (let j = 0; j < 3; j++) {
+    g.box(0xd7d1bd, -2.155 + 0.81 * (j - 1), 0.537, -1.749, 0.79, 0.785, 0.022)
+    g.box(silver, -2.155 + 0.81 * (j - 1), 0.875, -1.733, 0.721, 0.042, 0.019, metal)
+    f.box(iron, -2.155 + 0.81 * (j - 1), 0.878, -1.721, 0.292, 0.017, 0.015)
   }
-  s.casePane(-2.864, 1.339, -2.052, 0.773, 0.616)
+  g.sign(poster(3), -2.965, 0.527, -1.736, 0.374, 0.517)
+  coffeeMachine(s, -3.024, 1.0155, -2.131)
+  // Food remains in the staffed hot case. Stagger batches and leave gaps.
+  b.box(0x655551, -2.285, 1.048, -2.059, 0.781, 0.064, 0.473, metal)
+  b.box(red, -2.285, 1.682, -2.059, 0.781, 0.081, 0.479, satin)
+  g.box(0xffde84, -2.285, 1.627, -2.059, 0.717, 0.031, 0.396, light)
+  for (const side of [-1, 1]) {
+    for (const z of [-2.271, -1.85])
+      b.box(silver, -2.285 + side * 0.371, 1.344, z, 0.031, 0.557, 0.036, metal)
+    s.casePane(-2.285 + side * 0.371, 1.346, -2.059, 0.403, 0.548, (side * Math.PI) / 2)
+  }
+  for (let i = 0; i < 3; i++) {
+    const y = 1.114 + i * 0.17
+    g.box(silver, -2.285, y, -2.059, 0.732, 0.02, 0.431, metal)
+    g.box(black, -2.285, y - 0.015, -1.838, 0.716, 0.045, 0.023)
+    for (let j = 0; j < 5; j++) {
+      if (j === 4 - i || (i === 0 && j === 2)) continue
+      const u = -2.548 + 0.13 * j,
+        v = -2.038 + 0.038 * Math.sin(i + 2 * j)
+      const shade = [0x9c4116, 0xc7792a, 0xe4a448][i]
+      const a = 0.29 * Math.cos(i * 4 + j)
+      g.oval(shade, u, y + 0.05, v, 0.049, 0.041, 0.105, a, 0, satin, !g.mobile)
+      f.oval(0xefb558, u + 0.006, y + 0.076, v, 0.026, 0.019, 0.072, a, 0, satin, true)
+      if (i === 1) f.rod(0xead4a0, [u, y + 0.051, v], [u - 0.028, y + 0.051, v - 0.181], 0.003)
+    }
+    for (const j of [-1, 1])
+      f.sign(card(j < 0 ? 6 : 4), -2.285 + j * 0.164, y - 0.014, -1.824, 0.087, 0.042)
+  }
+  s.casePane(-2.285, 1.355, -1.821, 0.736, 0.561)
   for (let i = 0; i < 9; i++) {
     b.box(turquoise, 0.819, 0.216 + i * 0.064, -0.397, 0.409, 0.14, 0.461)
     g.box(0x58ac99, 0.819, 0.278 + i * 0.064, -0.397, 0.433, 0.031, 0.474)

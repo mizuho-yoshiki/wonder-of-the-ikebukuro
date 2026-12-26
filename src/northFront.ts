@@ -1,4 +1,4 @@
-import { pharmacyCorners } from './shops/drugstore.ts'
+import { pharmacyCorners, pharmacyObstacles } from './shops/drugPlan.ts'
 import * as T from 'three'
 import { localEye, toEye, reflection } from './westFinish.ts'
 import { gateYaw, stationAt, stationOffset, localWest } from './west.ts'
@@ -7,8 +7,8 @@ import type { World } from './world.ts'
 import { type Batch, light, metal, print } from './shops/mesh.ts'
 import type { Label } from './shops/signs.ts'
 
-// West exit photograph 5. The right-hand corner of the drugstore faces
-// the station. Readable text only; the billboards use original colour fields.
+// Retain the roof and building position from photograph 5. The grey skin,
+// striped glazing and signage follow the March 2024 refit.
 // This occupies the lower right of the existing tower atlas.
 export const pharmacyLight = 16
 const glass = 17,
@@ -19,7 +19,6 @@ export type NorthParcel = { id: string; p: Point[]; h: number }
 const character: Label = [1452, 565, 238, 238]
 const drinks: Label = [1702, 565, 340, 154]
 const awning: Label = [1452, 811, 590, 80]
-const spine: Label = [925, 582, 74, 413]
 const stationBoard: Label = [1702, 728, 340, 73]
 const fascia: Label = [1452, 900, 590, 118]
 
@@ -43,43 +42,77 @@ export function northGraphics(g: CanvasRenderingContext2D) {
     g.fillText(words, x + width / 2, y + height * 0.52, width - 24)
   }
   text(stationBoard, '#2a1f1c', '池袋駅西口交番', 35, '#989b9b')
-  text(band, '#f5f8fb', 'Matsumoto Kiyoshi', 59, '#4166ad', 'serif')
-  text(awning, '#3957a0', 'くすり　 化粧品　 日用品', 53, '#ffe354')
-  text(spine, '#153f96', '', 48, '#ffd337')
-  g.fillStyle = '#153f96'
-  for (const [i, c] of [...'マツモトキヨシ'].entries()) g.fillText(c, 962, 614 + i * 50)
+  const slate = '#343841'
+  text(band, '#ffffff', 'matsukiyo', 67, slate)
+  text(awning, '#ffffff', 'マツモトキヨシ', 65, slate)
   text(drinks, '#c52b31', 'KIRIN', 73, '#f2f1e3', 'serif')
-  // Shadow and side of the raised red character against the aluminium.
-  text(character, '#651719', '薬', 212, '#afb3b8')
-  g.fillStyle = '#db0e19'
-  g.fillText('薬', 1567, 679, 214)
-  const [x, y, width, height] = fascia
-  g.fillStyle = '#dfe1e0'
-  g.fillRect(x, y, width, height)
-  for (let i = 0; i < 5; i++) {
-    g.fillStyle = ['#dbb48c', '#e3ca84', '#db9f97', '#86b8b2', '#a9c2df'][i]
-    g.fillRect(x + 20 + 113 * i, y + 9, 97, 74)
-    g.fillStyle = '#f7f3ea'
-    g.beginPath()
-    g.ellipse(x + 50 + 113 * i, y + 45, 17, 29, 0, 0, 2 * Math.PI)
-    g.fill()
-    g.fillStyle = '#495366'
-    g.fillRect(x + 33 + 113 * i, y + 93, 70, 6)
-    // Bottle and carton silhouettes. Avoid printing a product name or price.
-    const left = x + 113 * i + 63
-    g.fillStyle = '#585c6e'
-    g.fillRect(left + 1, y + 33, 13, 42)
-    g.fillStyle = '#f3e8da'
-    g.fillRect(left + 2, y + 41, 11, 19)
-    g.fillRect(left + 17, y + 27, 14, 48)
-    g.fillStyle = '#9a5b57'
-    g.fillRect(left + 17, y + 34, 14, 6)
-    g.fillRect(left + 5, y + 24, 6, 10)
-    g.fillStyle = '#788087'
-    g.fillRect(left + 17, y + 58, 12, 4)
-    g.fillRect(left + 17, y + 65, 12, 2)
-    for (let j = 0; j < 3; j++) g.fillRect(left - 28 + j * 18, y + 103, 11, 3)
+  // A yellow chamfered corner, recessed edge and separate raised lettering.
+  const [cx, cy] = character
+  g.fillStyle = '#171d2c'
+  g.fillRect(cx, cy, 238, 238)
+  g.fillStyle = '#ffea3c'
+  g.beginPath()
+  for (const [i, [u, v]] of [
+    [6, 6],
+    [232, 6],
+    [232, 189],
+    [214, 232],
+    [6, 232],
+  ].entries()) {
+    if (i) g.lineTo(cx + u, cy + v)
+    else g.moveTo(cx + u, cy + v)
   }
+  g.fill()
+  g.save()
+  g.translate(cx + 90, cy + 121)
+  g.rotate(-0.245)
+  g.lineJoin = 'round'
+  g.strokeStyle = '#fff'
+  g.lineWidth = 21
+  g.font = '1000 185px sans-serif'
+  g.strokeText('マ', 0, 0, 154)
+  g.fillStyle = '#1e2634'
+  g.fillText('マ', 0, 0, 154)
+  g.restore()
+  g.save()
+  g.translate(cx + 178, cy + 133)
+  g.rotate(-1.04)
+  g.font = 'bold 19px sans-serif'
+  g.fillStyle = '#172130'
+  g.fillText('matsukiyo', 0, 0, 141)
+  g.restore()
+  const [x, y, width, height] = fascia
+  g.save()
+  g.beginPath()
+  g.rect(x, y, width, height)
+  g.clip()
+  g.fillStyle = '#e2eef1'
+  g.fillRect(x, y, width, height)
+  // Diagonal ribbons continue around the bevel. Advertising art is original.
+  for (const [i, colour] of [
+    '#efd848',
+    '#c24067',
+    '#35adc3',
+    '#255198',
+    '#ffd92a',
+    '#42c5ae',
+    '#df395d',
+    '#f4ce43',
+    '#2583b8',
+    '#ebbd21',
+  ].entries()) {
+    const u = x + 14 + i * 63,
+      v = y + (i % 3 === 0 ? 43 : i % 3 === 1 ? -63 : -4)
+    g.strokeStyle = colour
+    g.lineWidth = 3.6
+    for (let j = 0; j < 6; j++) {
+      g.beginPath()
+      g.moveTo(u + j * 5.8, v + 118)
+      g.lineTo(u + 45 + j * 5.8, v)
+      g.stroke()
+    }
+  }
+  g.restore()
   g.restore()
 }
 
@@ -113,36 +146,49 @@ function edge(b: Batch, [u, d]: Point, [v, e]: Point) {
 }
 
 function pharmacy(b: Batch, world: World) {
-  // ceb28e30. The PLATEAU body and the old collision planes stay in place.
   const corners = pharmacyCorners
+  pharmacyObstacles(world)
   for (let j = 0; j < 3; j++) {
     const { w, angle, point, box, sign } = edge(b, corners[j], corners[j + 1])
-    const [cx, cz] = point(0, 0.237)
-    world.box(...stationAt(cx, cz), w, 0.64, gateYaw + angle)
-    box(0xffc122, 0, 7.181, 0.142, w + 0.2, 8.328, 0.47)
-    const bays = j ? 3 : 8
-    box(0x7c4b2d, 0, 3.14, 0.56, w + 0.15, 0.22, 0.65)
-    for (const side of [-1, 1]) {
-      box(0xc39d22, side * (w * 0.5 - 0.09), 7.0, 0.46, 0.094, 6.06, 0.202, metal)
-      box(0x8d7853, side * (w * 0.5 - 0.28), 3.048, 0.605, 0.071, 0.13, 0.453)
+    if (j) {
+      const [cx, cz] = point(0, 0.237)
+      world.box(...stationAt(cx, cz), w, 0.64, gateYaw + angle)
     }
-    if (!j) sign(awning, 0, 3.62, 0.59, w + 0.18, 0.78)
-    else box(0xeab320, 0, 3.612, 0.523, w + 0.16, 0.716, 0.155)
-    for (const y of [4.22, 6.32, 7.33, 9.86]) box(0xf2ca32, 0, y, 0.495, w + 0.18, 0.101, 0.161)
-    for (const y of [5.27, 8.62]) {
-      box(0xafb3b8, 0, y, 0.38, w - 0.39, y < 6 ? 1.87 : 2.44, 0.11, satin)
-      for (const edge of [-1, 1])
-        box(0x756f5e, 0, y + edge * (y < 6 ? 0.944 : 1.21), 0.436, w - 0.325, 0.061, 0.065, metal)
-      for (let i = 1; i < bays; i++)
-        box(0x777e88, (w - 0.39) * (i / bays - 0.5), y, 0.451, 0.034, y < 6 ? 1.87 : 2.44, 0.037)
+    const slate = 0x373d46
+    const bays = j === 0 ? 5 : 4
+    box(slate, 0, 7.213, 0.151, w + 0.219, 8.277, 0.509, satin)
+    for (let i = 1; i < bays + 2; i++) {
+      const x = w * (i / (bays + 2) - 0.5)
+      box(0x333941, x, 7.785, 0.408, 0.011, 6.98, 0.013, metal)
     }
-    if (!j) sign(fascia, 0, 5.26, 0.482, w - 0.45, 1.53)
-    box(0xefad04, 0, 6.77, 0.528, w + 0.21, 0.18, 0.35)
-    box(0x365188, 0, 10.556, 0.404, w + 0.24, 0.957, 0.16)
+    for (let j = 1; j <= 8; j++) box(0x30363d, 0, 4.382 + j * 0.77, 0.407, w + 0.1, 0.016, 0.012)
+    // Dark projecting fascia, a slender yellow nose and retracted awning.
+    box(0x2e343b, 0, 3.586, 0.53, w + 0.269, 0.986, 0.687)
+    box(0xfadd0e, 0, 3.179, 0.656, w + 0.302, 0.166, 0.637, light)
+    box(0xfff577, 0, 3.12, 0.926, w + 0.302, 0.031, 0.133, light)
+    if (j < 2) {
+      box(0x222831, 0, 5.604, 0.465, w - 0.093, 2.08, 0.225)
+      const [l, t, a, h] = fascia
+      sign([l + (j ? 0 : 0.39 * a), t, a * (j ? 0.39 : 0.61), h], 0, 5.6, 0.583, w - 0.159, 1.904)
+      for (let i = 0; i <= bays; i++)
+        box(0x20242d, (w - 0.129) * (i / bays - 0.5), 5.6, 0.604, 0.058, 2.012, 0.067, metal)
+      for (const y of [4.602, 6.591]) box(0x171c21, 0, y, 0.601, w - 0.051, 0.066, 0.098, metal)
+      box(0x121419, 0, 4.197, 0.593, w - 0.199, 0.285, 0.374, metal)
+      box(0xc6ceca, 0, 4.203, 0.768, w - 0.32, 0.173, 0.164, metal)
+      box(0xf8f8e2, 0, 4.096, 0.82, w - 0.36, 0.066, 0.058)
+      for (const side of [-1, 1])
+        box(0x454954, side * (w / 2 - 0.306), 4.187, 0.729, 0.058, 0.218, 0.214)
+    }
     if (!j) {
-      sign(band, -0.12, 10.556, 0.51, w - 0.47, 0.956)
-      box(0x8e949c, 1.52, 8.39, 0.562, 3.51, 3.38, 0.316)
-      sign(character, 1.52, 8.39, 0.736, 3.53, 3.4)
+      box(0x383841, 0.988, 3.649, 0.902, 2.52, 0.544, 0.146)
+      sign(awning, 0.988, 3.649, 0.978, 2.468, 0.519)
+      sign(band, 3.026, 3.636, 0.88, 1.365, 0.234)
+      box(0x333841, -2.217, 8.666, 0.462, 3.056, 0.686, 0.127)
+      sign(band, -2.217, 8.68, 0.533, 3.033, 0.689)
+      box(0x181c1d, 0.19, 9.136, 0.511, 1.895, 1.913, 0.232, metal)
+      sign(character, 0.19, 9.136, 0.633, 1.851, 1.865)
+      box(0x3c4349, 2.294, 10.001, 0.427, 1.106, 2.34, 0.054, satin)
+      box(0x1a1f24, 2.294, 11.159, 0.472, 1.125, 0.05, 0.064, metal)
       // Three panels set back on a steel frame. The end advertisements
       // stand in for artwork that cannot be read from across the rotary.
       for (const x of [-3.86, -1.46, 1.46, 3.86])
@@ -160,10 +206,10 @@ function pharmacy(b: Batch, world: World) {
         box(s < 0 ? 0xcf6943 : 0xf1bc7a, s * 2.32, 13.05, 0.042, 0.805, 1.185, 0.08)
       }
     } else if (j === 2) {
-      box(0xffcf18, -w * 0.37, 7.428, 0.542, 0.916, 7.18, 0.31)
-      sign(spine, -w * 0.37, 7.43, 0.708, 0.89, 6.91)
+      box(slate, 0.252, 8.589, 0.435, 2.896, 0.587, 0.144)
+      sign(band, 0.252, 8.589, 0.52, 2.867, 0.569)
     }
-    box(0xe8e8d1, 0, 11.43, 0.216, w + 0.145, 0.27, 0.753)
+    box(0x2e323a, 0, 11.381, 0.222, w + 0.166, 0.114, 0.56, metal)
   }
 }
 
@@ -369,7 +415,7 @@ export function northMaterial(w: World, map: T.Texture) {
   w.tick(() => {
     dusk.value = w.illumination
     wet.value = w.wetness
-    shop.value = w.business.light('pharmacy')
+    shop.value = w.business.light('matsukiyo')
   })
   m.customProgramCacheKey = () => 'north/windows'
   m.onBeforeCompile = (p) => {

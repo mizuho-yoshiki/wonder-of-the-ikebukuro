@@ -8,6 +8,7 @@ export class World extends Bounds {
   readonly detail = new DistrictStream()
   readonly business = new BusinessDay()
   gameOccupied = false
+  gameApproach = [false, false]
   gameShutter = 0
   gamePlay = 0
   winterView = false
