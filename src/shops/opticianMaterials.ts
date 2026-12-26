@@ -158,8 +158,10 @@ if(finish<.5){
   float rear=step(5.1,p.z);
   float period=mix(.22467,.19257,rear);
   float h=fract((p.y-.683)/period);
-  float shelf=mix(.65,1.12,smoothstep(.19,.96,h));
-  col*=indoor*mix(shelf*(.954+.127*cos(5.57*across)),1.065,.95*abs(n.y));
+  float shelf=mix(.49,1.23,smoothstep(.12,.92,h));
+  float underLip=.96-.32*smoothstep(.89,1.,h);
+  float bayLight=.913+.145*cos(5.57*across);
+  col*=indoor*mix(shelf*underLip*bayLight,1.017,.95*abs(n.y));
 }else if(finish<7.5){
   vec2 st=vec2(p.x+p.z,p.z-p.x)*3.08;
   if(mod(floor(st.x)+floor(st.y),2.)>.5)st=st.yx;
@@ -180,11 +182,14 @@ if(finish<.5){
   col+=power*vec3(.045,.027,.011)*smoothstep(.45,.86,p.y);
 }else if(finish<9.5){
   // Contact shade and a warm pool immediately below the strip lights.
-  col*=indoor*(orient+.22*abs(n.y));
+  float under=.71+.29*smoothstep(.16,.59,p.y);
+  vec3 highlight=shopSpec(col,shop_wood.xy,n,viewDir,normalize(vec3(.16,.93,-.26)));
+  col=indoor*under*(col*(orient+.22*abs(n.y))+.14*highlight);
 }else{
   float glint=pow(max(0.,dot(reflected,vec3(.178,.899,-.4))),12.);
   col*=mix(vec3(.63,.79,1.08),vec3(1.19,.85,.60),finishTone);
-  col=col*indoor*(.57+.58*orient)+indoor*(.029*edge+.183*glint);
+  vec3 rim=shopSpec(col,shop_plastic.xy,n,viewDir,normalize(vec3(.21,.85,-.27)));
+  col=col*indoor*(.51+.60*orient)+indoor*(.035*edge+.193*glint+.21*rim/(1.+rim));
 }
 diffuseColor.rgb=col;
 `

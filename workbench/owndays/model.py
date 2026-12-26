@@ -751,6 +751,54 @@ def card(f, u, d, h, tint, wide=False):
     box(f, 'Stock', 0xFCF3D9, u, d - 0.008, h + 0.095, 0.011, 0.002, 0.003)
 
 
+def dressing_mirror(f, u, h):
+    # A narrow counter mirror, seen only on the two open-backed trays.
+    # Feet and tilt lie within d=.196..302, behind even the long temples.
+    brass = 0xB69C71
+    box(f, 'Metal', brass, u, 0.249, h + 0.006, 0.175, 0.104, 0.012, 0.004)
+    rod(f, 'Metal', brass, (u, 0.254, h + 0.012), (u, 0.254, h + 0.105), 0.009)
+    for k in [-1, 1]:
+        rod(f, 'Metal', brass, (u, 0.254, h + 0.067), (u + k * 0.137, 0.254, h + 0.105), 0.005)
+        rod(f, 'Metal', brass, (u + k * 0.137, 0.254, h + 0.105),
+            (u + k * 0.137, 0.254, h + 0.237), 0.005)
+    rod(f, 'Metal', brass, (u - 0.144, 0.254, h + 0.231), (u + 0.144, 0.254, h + 0.231), 0.009)
+    contour = oval(u, h + 0.231, 0.245, 0.272, 32, 0.85)
+    def tilted(x, z, inset):
+        return f(x, 0.246 + 0.122 * (z - h - 0.231) + inset, z)
+    n = len(contour)
+    sides = [tilted(x, z, d) for d in [-0.007, 0.006] for x, z in contour]
+    rim = [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)]
+    add('Metal', brass, sides, rim + [tuple(reversed(range(n, 2 * n)))])
+    # Opaque backing, with a thin, tilted reflective face in front of it.
+    add('Stock', 0x555554, [tilted(x, z, -0.004) for x, z in contour], [tuple(range(n))])
+    inner = oval(u, h + 0.231, 0.231, 0.258, 32, 0.85)
+    add('Mirror', 0xC1CDCD, [tilted(x, z, -0.006) for x, z in inner], [tuple(range(n))])
+    trim = sides[:n] + [tilted(x, z, -0.007) for x, z in inner]
+    add('Metal', brass, trim, [(a, d, c, b) for a, b, c, d in rim])
+
+
+def case_pair(f, u, h, shell):
+    # Two slim clamshells on an inset plinth. The open lid shows a felt pad.
+    pad = 0xE1D2BA
+    box(f, 'Stock', 0x483931, u, 0.249, h + 0.009, 0.411, 0.113, 0.018, 0.005)
+    box(f, 'Metal', 0xB59864, u, 0.193, h + 0.008, 0.398, 0.003, 0.004)
+    for k in [-1, 1]:
+        x = u + k * 0.097
+        tint = 0x663526 if k < 0 else shell
+        box(f, 'Stock', tint, x, 0.243, h + 0.031, 0.18, 0.072, 0.027, 0.012)
+        box(f, 'Stock', pad, x, 0.243, h + 0.044, 0.164, 0.057, 0.006, 0.002)
+        if k < 0:
+            box(f, 'Stock', tint, x, 0.243, h + 0.059, 0.18, 0.072, 0.025, 0.012)
+            box(f, 'Metal', bronze, x, 0.206, h + 0.046, 0.024, 0.005, 0.01)
+        else:
+            box(f, 'Stock', tint, x, 0.284, h + 0.078, 0.18, 0.072, 0.023, 0.01, 1.34)
+            box(f, 'Stock', 0xA08E7A, x, 0.272, h + 0.081, 0.16, 0.056, 0.005, 0.002, 1.34)
+            for side in [-1, 1]:
+                ribbon(f, 'Stock', ivory, oval(x + side * 0.013, h + 0.081, 0.021, 0.016, 12),
+                       0.266, 0.002, 0.002, True)
+            box(f, 'Stock', ivory, x, 0.266, h + 0.082, 0.008, 0.002, 0.002)
+
+
 def credenza(f, width, rows=6, sunglasses=False):
     # Wall niches, smoked mirror strip, LED under each lip, replaceable
     # graphics in the header and cases on the two low shelves.
@@ -777,6 +825,10 @@ def credenza(f, width, rows=6, sunglasses=False):
                 0.152,
                 0.161,
             )
+            if (k + int(h * 10)) % 3:
+                x = width * (k + 0.5) / 5
+                box(f, 'Stock', 0xD6B486, x, -0.160, h + 0.041, 0.126, 0.004, 0.006)
+                box(f, 'Stock', 0xF2E8D1, x, -0.161, h - 0.026, 0.069, 0.003, 0.019)
     count = int((width - 0.078) / 0.162)
     feature = stock.randrange(1, rows - 1)
     dark_rows = stock.choice((1, 2, 2, 3)) if not sunglasses else rows - 1
@@ -918,6 +970,8 @@ def island(f, w, mirror=True):
     # Tall rear edge and metal-framed display case only on selected counters.
     box(f, 'Wood', 0xB49778, 0, 0.249, 0.972, w, 0.125, 0.249)
     if not mirror:
+        dressing_mirror(f, -w * 0.302, 1.0965)
+        case_pair(f, w * 0.224, 1.0965, 0x235952 if w > 2 else 0x324155)
         card(f, -w * 0.08, 0.246, 1.0965, 0x887669 if w > 2 else 0x925242, True)
         return
     box(f, 'Metal', 0xB3A89B, 0, 0.242, 1.437, w + 0.009, 0.26, 0.046, 0.009)

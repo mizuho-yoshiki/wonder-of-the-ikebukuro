@@ -1,4 +1,4 @@
-// Offline Chromium harness for the optician's cameras. The production
+// Offline Chromium harness for shop cameras. The production
 // bundle exposes no developer globals. Only the local response is instrumented.
 import { readFile } from 'node:fs/promises'
 import { join, extname } from 'node:path'
@@ -20,6 +20,7 @@ export async function shopPage(
     view = 'corner',
     spot = 'owndays',
     pose: customPose,
+    retail,
     sky = 'dusk',
     clock = '',
     old = false,
@@ -113,13 +114,15 @@ export async function shopPage(
     season: 'autumn',
     people: people ? 'on' : 'off',
   })
+  if (!spot) query.delete('spot')
   // The entrance photo in the guide is a custom camera off the west stop.
   if (view && comparison) query.set('shopview', view === 'door' ? 'west' : view)
   if (view && (!comparison || view === 'door')) {
     const pose = (customPose ?? shopPoses[view]).slice()
-    if (phone && view === 'corner') pose[4] = 77
+    if (phone && !customPose && view === 'corner') pose[4] = 77
     query.set('here', pose.join(','))
   }
+  if (retail) query.set('retail', retail)
   if (old) query.set('eyewear', 'old')
   if (clock) query.set('at', clock)
   await p.goto('https://game.invalid/?' + query)

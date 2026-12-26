@@ -18,6 +18,8 @@ export const prints = {
   lunch: [1824, 358, 216, 388],
   glass: [1040, 758, 1000, 100],
   prices: [1040, 872, 1000, 140],
+  flag: [829, 356, 127, 455],
+  rice: [830, 826, 202, 186],
 } satisfies Record<string, Label>
 
 export function metroSigns(mobile: boolean) {
@@ -216,6 +218,22 @@ export function metroSigns(mobile: boolean) {
       word(['おにぎり', 'お茶', 'ドリンク', 'トースト', 'デザート'][j], x + 100, 37, 29, black, 175)
       word(['¥158', '¥140', '¥180', '¥210', '¥230'][j], x + 100, 97, 41, red, 171)
     }
+  })
+  panel(prints.rice, white, () => {
+    for (const [i, taste] of ['紅しゃけ', '紀州梅', '昆布'].entries()) {
+      const y = i * 62
+      c.fillStyle = ['#cc5029', '#b03453', '#176341'][i]
+      c.fillRect(3, y + 2, 196, 58)
+      word(taste, 101, y + 32, 43, white, 186)
+    }
+  })
+  panel(prints.flag, '#e34527', () => {
+    c.fillStyle = '#ffd951'
+    c.fillRect(9, 15, 109, 396)
+    word('二階', 64, 46, 36, black, 105)
+    for (const [i, kanji] of [...'中華ランチ'].entries())
+      word(kanji, 64, 110 + i * 64, 69, '#b82516', 101, 'serif')
+    word('祥 龍 房', 64, 431, 24, white, 115)
   })
   const map = new T.CanvasTexture(sheet)
   map.colorSpace = T.SRGBColorSpace

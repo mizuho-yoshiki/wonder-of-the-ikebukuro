@@ -166,14 +166,14 @@ dialog {
 .strip svg {
   width: 19px;
 }
-#shopCompare {
+#retailTour, #shopCompare {
   position: absolute;
   top: calc(max(25px, env(safe-area-inset-top)) + var(--d) + 13px);
   right: max(var(--g), env(safe-area-inset-right));
   display: flex;
   gap: 6px;
 }
-#shopCompare button {
+#retailTour button, #shopCompare button {
   height: 34px;
   width: auto;
   min-width: 42px;
@@ -184,8 +184,8 @@ dialog {
 }
 #shopCompare button:disabled { color: #d0dfed; }
 @media (max-width: 405px), (max-height: 520px) {
-  #shopCompare { top: calc(max(23px, env(safe-area-inset-top)) + var(--d) + 8px); }
-  #shopCompare button { min-width: 36px; font-size: 12px; padding: 0 7px; }
+  #retailTour, #shopCompare { top: calc(max(23px, env(safe-area-inset-top)) + var(--d) + 8px); }
+  #retailTour button, #shopCompare button { min-width: 36px; font-size: 12px; padding: 0 7px; }
 }
 button[aria-pressed='true'] {
   background: var(--gold);
@@ -1088,4 +1088,30 @@ h2 {
   #meter strong {font-size:16px}
   #meter span {font-size:11px}
   #meter svg {height:18px}
+}
+
+#leaveTour {
+  border-radius: 999px;
+  align-self: center;
+  color: #fff;
+}
+#contents .tourStops {
+  margin: 10px 0;
+  padding: 12px;
+}
+.tourStops h3 {
+  margin: 0;
+}
+#contents .tourStops p {
+  margin: 2px 0 9px;
+  font-size: 12px;
+}
+.tourStops .clockSettings {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#retailTour {
+  align-items: center;
+}
+#retailTour .strip button {
+  min-width: 48px;
 }

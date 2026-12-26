@@ -1,7 +1,7 @@
 {
   "name": "wonder-of-the-ikebukuro",
   "private": true,
-  "version": "1.5.3",
+  "version": "1.5.4",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,6 +13,7 @@
     "measure": "node tools/measure.mjs",
     "test:districts": "node tools/measure.mjs --check",
     "test:browser": "node tests/walk.mjs",
+    "test:retail": "node tests/retail-tour.mjs",
     "test:optician": "node tests/optician.mjs",
     "measure:optician": "node tools/measure-optician.mjs",
     "vercel:connect": "node tools/vercel.mjs connect",

@@ -42,6 +42,14 @@
             <button data-shop-pose="close">窓際</button>
           </div>
         </div>
+        <nav id="retailTour" aria-label="店先を巡る" hidden>
+          <div class="glass strip" role="group" aria-label="店を見る距離">
+            <button data-retail-range="0">全景</button>
+            <button data-retail-range="1">店先</button>
+            <button data-retail-range="2">陳列</button>
+          </div>
+          <button class="glass" id="leaveTour" title="店巡りを終了し、この場所で散歩に戻る">終了</button>
+        </nav>
         <aside id="meter" class="glass" aria-label="描画と街区の計測" hidden>
           <div><strong id="meterFps"></strong><svg viewBox="0 0 96 24" aria-hidden="true"><path id="meterChart" /></svg></div>
           <span id="meterTime"></span><span id="meterCity"></span>

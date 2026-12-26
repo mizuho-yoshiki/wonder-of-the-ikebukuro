@@ -1,3 +1,4 @@
+import { pharmacyCorners } from './shops/drugstore.ts'
 import * as T from 'three'
 import { localEye, toEye, reflection } from './westFinish.ts'
 import { gateYaw, stationAt, stationOffset, localWest } from './west.ts'
@@ -12,7 +13,6 @@ import type { Label } from './shops/signs.ts'
 export const pharmacyLight = 16
 const glass = 17,
   satin = 18,
-  goods = 19,
   beacon = 20
 const band: Label = [1452, 480, 590, 77]
 export type NorthParcel = { id: string; p: Point[]; h: number }
@@ -114,53 +114,14 @@ function edge(b: Batch, [u, d]: Point, [v, e]: Point) {
 
 function pharmacy(b: Batch, world: World) {
   // ceb28e30. The PLATEAU body and the old collision planes stay in place.
-  const corners: Point[] = [
-    [-35.6, 2.2],
-    [-35.5, 10.7],
-    [-37.6, 13.6],
-    [-40.6, 15.4],
-  ]
+  const corners = pharmacyCorners
   for (let j = 0; j < 3; j++) {
     const { w, angle, point, box, sign } = edge(b, corners[j], corners[j + 1])
     const [cx, cz] = point(0, 0.237)
     world.box(...stationAt(cx, cz), w, 0.64, gateYaw + angle)
-    box(0xffc122, 0, 5.67, 0.142, w + 0.2, 11.35, 0.47)
-    box(0x1d2733, 0, 1.68, 0.424, w - 0.28, 3.22, 0.122)
+    box(0xffc122, 0, 7.181, 0.142, w + 0.2, 8.328, 0.47)
     const bays = j ? 3 : 8
-    for (let i = 0; i < bays; i++) {
-      const x = ((i + 0.5) * w) / bays - w / 2
-      const width = w / bays
-      const door = j === 1 || (j === 0 && [2, 3].includes(i))
-      box(0x9a9b96, x - width / 2, 1.59, 0.518, 0.055, 3.12, 0.072, metal)
-      box(0xffedce, x, 2.932, 0.593, width - 0.092, 0.063, 0.105, light)
-      box(0x5b6768, x, 2.541, 0.502, width - 0.08, 0.488, 0.032, glass)
-      if (door) {
-        box(0x344247, x, 1.124, 0.506, width - 0.094, 2.19, 0.023, glass)
-        box(0xafc1c3, x, 1.205, 0.534, width - 0.091, 0.046, 0.022, metal)
-        box(0xe5d88d, x, 0.616, 0.528, width * 0.665, 0.573, 0.034)
-        box(0xc84528, x, 0.822, 0.55, width * 0.674, 0.151, 0.027)
-        continue
-      }
-      // Boxed display racks just inside the surveyed collision line. The
-      // goods and prices are illustrative and are not individual tenants.
-      box(0x484640, x, 0.829, 0.506, width - 0.1, 1.564, 0.053)
-      for (let row = 0; row < 4; row++) {
-        const y = 0.207 + row * 0.353
-        box(row % 2 ? 0xf1d378 : 0xf1efdd, x, y, 0.573, width - 0.11, 0.048, 0.165)
-        for (let k = 0; k < 4; k++) {
-          const h = 0.172 + 0.043 * ((i + row + k) % 4)
-          const at = x + ((k - 1.5) * (width - 0.154)) / 4
-          const colour = [0x7497b2, 0xf0dea5, 0xe48d65, 0xe5e5cb, 0xa5c995, 0xe6b6a3, 0xebc852][
-            (k + row * 3 + i * 2) % 7
-          ]
-          box(colour, at, y + 0.019 + h / 2, 0.576, (width - 0.25) / 4, h, 0.079, goods)
-        }
-      }
-      box(0xede2bc, x, 1.876, 0.556, width * 0.76, 0.35, 0.074)
-      box(0xbf4334, x, 1.974, 0.604, width * 0.76, 0.105, 0.038)
-    }
     box(0x7c4b2d, 0, 3.14, 0.56, w + 0.15, 0.22, 0.65)
-    box(0x575d65, 0, 0.068, 0.533, w - 0.095, 0.1, 0.236, metal)
     for (const side of [-1, 1]) {
       box(0xc39d22, side * (w * 0.5 - 0.09), 7.0, 0.46, 0.094, 6.06, 0.202, metal)
       box(0x8d7853, side * (w * 0.5 - 0.28), 3.048, 0.605, 0.071, 0.13, 0.453)
@@ -298,7 +259,8 @@ export function northFront(b: Batch, world: World, parcels: NorthParcel[]) {
     box(0x342f29, 0, 5.712, 0.185, w + 0.074, 0.152, 0.516)
     box(0x232529, w * 0.39, 4.281, 0.365, 0.428, 3.111, 0.232)
     box(colour, w * 0.39, 4.281, 0.528, 0.362, 3.013, 0.164)
-    for (let j = 0; j < 4; j++) box(0xf9e6d1, w * 0.39, 4.814 - 0.299 * j, 0.621, 0.23, 0.202, 0.043)
+    for (let j = 0; j < 4; j++)
+      box(0xf9e6d1, w * 0.39, 4.814 - 0.299 * j, 0.621, 0.23, 0.202, 0.043)
     box(0xf1e9df, 0, 4.93, 0.391, w * 0.793, 0.203, 0.056)
     box(0x563932, 0, 3.949, 0.385, w * 0.786, 0.817, 0.076)
   }
@@ -453,8 +415,6 @@ export function northMaterial(w: World, map: T.Texture) {
         shade*=.85+.25*sin(a.y*11.+viewDir.z*13.);
       }else if(abs(k-${beacon}.)<.1){
         base=vec3(1.2+.65*dusk,.71,.61);
-      }else if(abs(k-${goods}.)<.1){
-        base+=vec3(.93,.722,.47)*dusk*shop;
       }else if(abs(k-${pharmacyLight}.)<.1){
         base=vec3(1.11)*(1.-dusk*(1.-shop)*.87);
       }else if(abs(k-${light}.)<.1 || abs(k-${print}.)<.1){

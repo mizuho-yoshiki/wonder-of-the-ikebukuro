@@ -102,11 +102,37 @@ if(abs(k-1.)<.3){
 }else if(abs(k-11.)<.3){
   params=shop_felt;
   float velvet=pow(1.-clamp(dot(viewDir,n),0.,1.),3.);
+  // A view-dependent short nap. Fade the fibres as soon as they
+  // become smaller than a pixel; retain the silhouette sheen.
+  vec2 nap=p.xy*vec2(388.,443.)+p.zz*312.;
+  float visibleTuft=1.-smoothstep(.52,1.35,length(fwidth(nap)));
+  albedo*=1.+(.19*retailNoise(floor(nap))-.095)*visibleTuft;
   albedo+=.126*velvet;
+}else if(abs(k-12.)<.3){
+  // Thin running-bond tile, with the same mortar courses around a reveal.
+  vec2 row=vec2((abs(n.x)>.5?p.z:p.x)/.212,p.y/.063);
+  float detail=1.-smoothstep(.08,.65,length(fwidth(row)));
+  row.x+=.5*mod(floor(row.y),2.);
+  vec2 edge=abs(fract(row)-.5);
+  float joint=smoothstep(.473,.495,edge.x)+smoothstep(.427,.49,edge.y);
+  float clay=retailNoise(floor(row));
+  albedo*=1.+detail*(.24*(clay-.5)-.45*min(1.,joint));
+  params=shop_tile;
+  params.x+=.21*min(1.,joint);
+
 }
 if(abs(k-3.)<.3) {
   // Bright emitters are independent of shade and follow the circuit.
   diffuseColor.rgb=albedo*mix(street*.29,vec3(1.81,1.65,1.42),power);
+}else if(abs(k-13.)<.3){
+  // Back-lit paper with a falloff under the wire hoops. Share the same
+  // lighting at the edge of a label and on the unprinted paper behind it.
+  float band=p.y*49.;
+  float rib=1.-.42*smoothstep(.26,.475,abs(fract(band)-.5))*(1.-smoothstep(.22,.73,fwidth(band)));
+  float core=clamp(1.-3.35*abs(p.y-2.03),.15,1.);
+  float fibre=.958+.084*retailNoise(floor(vec2(p.x+p.z,p.y)*327.));
+  vec3 emission=vec3(1.23,1.62,1.17)+vec3(.97,2.68,.61)*core;
+  diffuseColor.rgb=albedo*fibre*rib*mix(street*.59,emission,power)*(.48+.52*abs(dot(n,viewDir)));
 }else if(abs(k-5.)<.3){
   // The sign face is printed, including the dark letters.
   diffuseColor.rgb=albedo*mix(street*.41,mix(vec3(1.16,1.061,.92),vec3(1.12),cool),power);

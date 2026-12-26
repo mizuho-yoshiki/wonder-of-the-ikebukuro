@@ -4,12 +4,18 @@
 import { chromium } from 'playwright'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
-import { shopPage, shopPoses } from '../../tools/shop-page.mjs'
+import { retailViews, retailPose } from '../../src/shops/retailViews.ts'
+import { trading, readMinute } from '../../src/timetable.ts'
+import { insideGame } from '../../src/nishiike.ts'
+import { shopPage } from '../../tools/shop-page.mjs'
 import { join } from 'node:path'
+const phone = process.env.PHONE === '1'
 const cameras = {
-  close: ['owndays', shopPoses.close],
-  seven: ['sushi', [41.42, -47.18, 1.26492, -0.20615, 53]],
-  aisle: ['sushi', [41.52, -50.28, 2.62, -0.1, 59]],
+  ...Object.fromEntries(
+    retailViews.map((v) => [v.id, [v.spot, Object.values(retailPose(v, phone))]]),
+  ),
+  toy: ['prizes', [66.80878, -52.31344, 1.40644, -0.189, 63]],
+  r: ['ramen', [41.75, -21.41, 1.62187, -0.16752, 53]],
   crate: ['izakaya', [41.5, -33.29, 1.59, -0.51, 43]],
   mini: ['mart', [41.53, -30.1, 1.21, -0.31, 45]],
 }
@@ -17,7 +23,6 @@ const base = process.env.BASE || 'dist'
 const version = JSON.parse(await readFile(join(base, 'version.json'), 'utf8')).version
 const sky = process.env.SKY || 'dusk'
 const clock = process.env.AT ?? { day: '13:05', dusk: '17:34', rain: '19:44', night: '03:10' }[sky]
-const phone = process.env.PHONE === '1'
 const viewport = phone ? { width: 390, height: 844 } : { width: 1080, height: 675 }
 const folder = process.env.OUT || 'workbench/shopkit/output/' + version
 const selected = process.argv.slice(2)
@@ -32,6 +37,12 @@ try {
   for (const view of selected.length ? selected : Object.keys(cameras)) {
     assert.ok(Object.hasOwn(cameras, view), view)
     const [spot, pose] = cameras[view]
+    const minute = readMinute(clock)
+    assert.ok(Number.isFinite(minute), 'invalid comparison clock')
+    if (insideGame(pose[0], pose[1]) && !trading('game', minute)) {
+      console.log('SKIP', view, clock, 'game floor closed')
+      continue
+    }
     const { p, errors, assets, launchQuery } = await shopPage(b, {
       base,
       phone,
@@ -59,7 +70,8 @@ try {
       const times = window.step(n)
       const shops = []
       scene.traverseVisible((m) => {
-        if (m.isMesh && m.parent?.name.startsWith('shop/')) shops.push(m.parent.name)
+        if (m.isMesh && m.parent?.userData.frontageWidth !== undefined && m.geometry.index?.count)
+          shops.push(m.parent.name)
       })
       return {
         at: [cam.position.x, cam.position.z, cam.position.y],

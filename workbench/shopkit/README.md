@@ -1,6 +1,6 @@
 # 店先の素材・照明・陳列部品
 
-[制作基準](../../design/retail.md) ・ [眼鏡店の原型](../owndays/README.md) ・ [初回の照合](../../design/reviews/v1.5.3.md)
+[制作基準](../../design/retail.md) ・ [眼鏡店の原型](../owndays/README.md) ・ [共通化の照合](../../design/reviews/v1.5.3.md) ・ [5店舗の展開](../../design/reviews/v1.5.4.md)
 
 ## ほかの店に組み込む
 
@@ -17,6 +17,14 @@ fillShelf(s, {
   labels: [0, 1, 2], seed: 47,
 })
 ```
+
+## 業態ごとに組み替える
+
+- [ドラッグストア](../../src/shops/drugstore.ts)のような折れ面では、角で隣の窓と交わる位置まで間口を延ばす。上階と建物の外周を残し、置き換えた階・辺に限って汎用の外壁を外す。陳列を背面に重ねず、両側の斜めから床と天井の継ぎ目を確かめる。
+- 通常の店は `Store.finish` で戸と開閉をまとめる。建物側に独自の扉やシャッターがある場合は `Store.display` で陳列だけを取り出し、店舗の親グループに付ける。`rig.phase` は `setShopLight` で、詳細表示は `update` で毎フレーム更新する。街区登録に使う `origin` は常に世界座標。[ゲーム店](../../src/shops/gameInterior.ts)は入口を基準に作ったメッシュのローカル位置だけを原点に戻している。
+- [包装と値札](../../src/shops/packaging.ts)は36品、下端は8種の売場案内。棚ごとに空き、奥行き、種類のまとまりを決める。瓶の高さにはキャップ、ポンプや留め具を含め、最上段の棚下灯も検査する。棚の上に載せる形は [食品](../../src/shops/marketFood.ts)、[食器](../../src/shops/dining.ts)、[景品](../../src/shops/prizes.ts)を参照。
+- 通常は商品を50m、小物を25m、軽量は42mと21mまで表示する。各距離の66%から段階的に薄くする。`detailScale` を使うと可動部と本体をそろえられる。表示終了と、街区を離れて拡大した頂点データを解放する時点は別。
+- [店巡り](../../src/shops/retailViews.ts)には全景、店先、陳列の順で1店3点の組を登録。全景は歩道から、入口は通行する人物・車の経路を避け、陳列は枠が商品を隠さない位置から選ぶ。実在店でも内装や棚割りが推定なら[資料台帳](../../design/sources.md)に残す。
 
 ## Blenderから部品を作り直す
 
@@ -42,3 +50,20 @@ PHONE=1 SKY=rain node workbench/shopkit/compare.mjs seven close
 Chromium は CHROME で指定（既定 /usr/bin/chromium）。capture は [撮影点](../../src/shops/shopProbes.ts) の昼夜をゲーム内で描画し、output/shopStreet.webp にまとめる。実景写真・HUD・人物は使わない。別の建物と反射方向を確認したら必要なときだけ src/models に反映する。眼鏡店は角の両側を含む既存の専用画像を使う。
 
 compare は BASE（既定 dist）の起動URLに位置・向き・画角・時刻を指定し、起動後のカメラ座標を検証する。出力は output/版番号 以下のJPEGとJSON。SKY は day、dusk、rain、night、AT はゲームの時刻、SAMPLES は1〜10フレーム。ソフトウェア描画での同期読み出し時間を含むため、端末のフレームレートには換算しない。
+
+## 同じ撮影条件で2版を比較する
+
+両方のビルドを別々のディレクトリに残し、**同じ版の撮影ツール**で開く。下の `/path/to/v1.5.3/dist` は比較元ビルドの場所に置き換える。通常は15地点。時刻は夕方17時34分に固定し、画面サイズ、画角、視線、カメラの高さ、URLや時刻が違うと表を出力しない。端末ごとのフレーム時間はこの表に含まれない。
+
+```sh
+npm run build
+npm run test:retail
+node tests/retail154.test.mjs
+BASE=/path/to/v1.5.3/dist node workbench/shopkit/compare.mjs
+node workbench/shopkit/compare.mjs
+node workbench/shopkit/report.mjs 1.5.3 1.5.4
+```
+
+撮影と集計には同じ視点名を引数に渡して対象を絞れる。撮影の引数を省くと補助視点も出力する。集計は[表の15地点](../../design/retail.md)が対象。画面を縦向きにする場合は撮影と集計に `PHONE=1` を付ける。深夜は店内を撮影対象から外す。たとえば `SKY=night node workbench/shopkit/compare.mjs claw arcade` は景品台を飛ばして店先を記録するので、集計も `arcade` だけを指定する。
+
+`OUT=/tmp/shop-views npm run test:retail` で通常と軽量の操作画面を保存できる。距離に応じた変化は、同じケースに対して表示の判定だけを変えた3枚を `pc-detail-25-0.jpg` などに分ける。境目の検査は実際の画素を読み戻すため、画像を保存しないときもChromiumのWebGL 2描画が必要。

@@ -51,7 +51,9 @@ export function shopFootprint(p: Point[]) {
 export function gameFixtures(w: Bounds) {
   const box = (u: number, d: number, width: number, depth: number) =>
     w.box(...front(u, d), width, depth, bearing)
-  for (const x of aisles) box(x, -4.025, 1.42, 7.09)
+  // The deck reaches 0.767 m towards the aisle. Leave the wall-side edge
+  // where it was so increasing the depth doesn't change the exterior.
+  for (const [i, x] of aisles.entries()) box(x + (i ? -0.03 : 0.03), -4.025, 1.48, 7.09)
   for (const x of [-4.1, 1.6]) box(x, 0, 2.6, 0.22)
   box(-1.25, -8.24, 5.54, 0.98)
   box(-1.25, -4.03, 1.54, 2.93)

@@ -1,0 +1,277 @@
+// Browser coverage for all five shop stops. Game renders in the actual
+// framebuffer, with no dependence on an external site.
+import assert from 'node:assert/strict'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { chromium } from 'playwright'
+import { shopPage } from '../tools/shop-page.mjs'
+import { retailViews, retailPose, otherShop, ranges, retailStop } from '../src/shops/retailViews.ts'
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME || '/usr/bin/chromium',
+  args: ['--disable-dev-shm-usage', '--enable-unsafe-swiftshader'],
+})
+const out = process.env.OUT
+if (out) await mkdir(out, { recursive: true })
+// Keep the lens fixed on the same case and advance just the observer used
+// for detail selection. This makes one-frame changes measurable independently
+// of perspective, road traffic, window reflections and walking motion.
+async function checkDetail(p, label) {
+  const bands = await p.evaluate((capture) => {
+    const { world, cam, gpu, scene } = window.shop
+    const model = scene.getObjectByName('prize/showcases').parent
+    const gl = gpu.getContext()
+    const w = 480,
+      h = 300
+    gpu.setPixelRatio(1)
+    gpu.setSize(w, h, false)
+    cam.aspect = w / h
+    cam.updateProjectionMatrix()
+    function frame(d) {
+      world.walker.set(model.position.x + d, 1.8, model.position.z)
+      world.detail.update(world.walker.x, world.walker.z)
+      world.frame(1, 0)
+      gpu.render(model, cam)
+      const bytes = new Uint8Array(w * h * 4)
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, bytes)
+      return { bytes, src: capture ? gpu.domElement.toDataURL('image/jpeg', 0.95) : '' }
+    }
+    function changed(a, b) {
+      let count = 0
+      for (let i = 0; i < a.bytes.length; i += 4) {
+        const delta =
+          Math.abs(a.bytes[i] - b.bytes[i]) +
+          Math.abs(a.bytes[i + 1] - b.bytes[i + 1]) +
+          Math.abs(a.bytes[i + 2] - b.bytes[i + 2])
+        if (delta > 12) count++
+      }
+      return count
+    }
+    return (world.mobile ? [21, 42] : [25, 50]).map((end) => {
+      const [near, mid, last, far] = [0.66, 0.83, 0.9998, 1.0002].map((f) => frame(f * end))
+      return {
+        end,
+        early: changed(near, mid),
+        late: changed(mid, far),
+        total: changed(near, far),
+        cut: changed(last, far),
+        shots: [near.src, mid.src, far.src],
+      }
+    })
+  }, Boolean(out))
+  for (const { end, early, late, total, cut, shots } of bands) {
+    console.log(label, 'detail', end, { early, late, total, cut })
+    if (out)
+      for (const [i, image] of shots.entries())
+        await writeFile(
+          out + '/' + label + '-detail-' + end + '-' + i + '.jpg',
+          Buffer.from(image.split(',')[1], 'base64'),
+        )
+    assert.ok(
+      total > 100 && early > total * 0.2 && late > total * 0.2,
+      'no intermediate fade at ' + end,
+    )
+    assert.ok(cut < Math.max(4, total * 0.005), 'abrupt disappearance at ' + end)
+  }
+}
+async function tour(phone) {
+  const label = phone ? 'phone' : 'pc'
+  const viewport = phone ? { width: 390, height: 844 } : { width: 1008, height: 630 }
+  const { p, errors } = await shopPage(browser, {
+    phone,
+    viewport,
+    view: null,
+    spot: null,
+    retail: 'claw',
+    sky: 'dusk',
+    clock: '17:34',
+  })
+  const snap = async (key) => {
+    if (out) await p.screenshot({ path: out + '/' + label + '-' + key + '.jpg', quality: 93 })
+  }
+  const click = async (key) => p.locator(key).click({ timeout: 30000 })
+  async function check(stop, minute = 1054) {
+    const { id, store, range, title } = stop
+    const pose = retailPose(stop, phone)
+    const state = await p.evaluate(() => {
+      window.step(1)
+      const { world, cam, gpu } = window.shop
+      const tour = document.querySelector('#retailTour')
+      return {
+        query: location.search,
+        mobile: world.mobile,
+        at: [cam.position.x, cam.position.z, -cam.rotation.y, cam.rotation.x, cam.fov],
+        name: document.querySelector('#name').textContent,
+        click: tour.querySelector('[aria-pressed="true"]')?.textContent,
+        exposed: Array.from(tour.querySelectorAll('button')).every((b) => {
+          const r = b.getBoundingClientRect()
+          return (
+            r.left >= 0 &&
+            r.right <= innerWidth &&
+            document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b
+          )
+        }),
+        current: document.querySelector('#number').textContent,
+        time: world.minute,
+        calls: gpu.info.render.calls,
+        triangles: gpu.info.render.triangles,
+        inside: world.clear(cam.position.x, cam.position.z, 0.255),
+      }
+    })
+    const params = new URLSearchParams(state.query)
+    assert.equal(params.get('retail'), id)
+    assert.equal(params.get('spot'), stop.spot)
+    assert.equal(state.mobile, phone)
+    assert.equal(state.name, title)
+    assert.equal(state.click, ranges[range])
+    assert.ok(state.exposed, 'tour controls obscured ' + label + ' ' + id)
+    assert.equal(Number(state.current), store + 1)
+    assert.ok(state.inside, 'obstacle ' + id)
+    assert.equal(state.time, minute)
+    assert.ok(state.calls > 0 && state.triangles > 5000)
+    assert.ok(
+      state.at.every((v, i) => Math.abs(v - Object.values(pose)[i]) < 0.001),
+      id + ' ' + state.at,
+    )
+    assert.deepEqual(errors, [])
+    console.log(label, id, state.calls, state.triangles)
+    await snap(id)
+  }
+  let stop = retailStop('claw')
+  await check(stop)
+  for (let n = 0; n < 5; n++) {
+    await click('#next')
+    stop = otherShop(stop, 1)
+    await check(stop)
+    if (phone && ['table', 'cosme', 'close'].includes(stop.id)) {
+      for (const size of [{ width: 844, height: 390 }, viewport]) {
+        await p.setViewportSize(size)
+        await p.waitForFunction(
+          (aspect) => Math.abs(window.shop.cam.aspect - aspect) < 0.0001,
+          size.width / size.height,
+          { polling: 80 },
+        )
+        const actual = await p.evaluate(() => window.shop.cam.fov)
+        assert.ok(
+          Math.abs(actual - retailPose(stop, size.height > size.width).fov) < 0.001,
+          'rotate ' + stop.id + ' ' + actual,
+        )
+      }
+    }
+  }
+  await click('#prev')
+  await check(otherShop(stop, -1))
+  await click('#how')
+  await click('#retailOpen')
+  assert.equal(await p.locator('[data-retail]').count(), retailViews.length)
+  assert.ok(await p.locator('#contents').evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
+  await snap('list')
+  await click('[data-retail="medfront"]')
+  await check(retailStop('medfront'))
+  await click('[data-retail-range="0"]')
+  await check(retailStop('drug'))
+  await click('[data-time="rain"]')
+  await click('[data-retail-range="2"]')
+  assert.equal(new URL(p.url()).searchParams.get('sky'), 'rain')
+  await p.evaluate(() => window.step(1))
+  await snap('rain')
+  await click('#leaveTour')
+  assert.equal(new URL(p.url()).searchParams.has('retail'), false)
+  assert.equal(await p.locator('#retailTour').isVisible(), false)
+  await click('#how')
+  await click('#retailOpen')
+  await click('#tourDusk')
+  await check(retailStop('corner'))
+  // Walk every exterior and entrance with the same public controls.
+  for (let n = 0; n < 5; n++) {
+    const range = n % 2
+    await click('[data-retail-range="' + range + '"]')
+    await check(retailViews[n * ranges.length + range])
+    await click('[data-retail-range="' + (1 - range) + '"]')
+    await check(retailViews[n * ranges.length + 1 - range])
+    await click('#next')
+  }
+  await p.close()
+  const closed = await shopPage(browser, {
+    phone,
+    viewport,
+    view: null,
+    spot: 'prizes',
+    retail: 'claw',
+    sky: 'night',
+    clock: '03:10',
+  })
+  assert.equal(new URL(closed.p.url()).searchParams.get('retail'), 'arcade')
+  assert.equal(await closed.p.evaluate(() => window.shop.world.gameShutter), 1)
+  assert.match(await closed.p.locator('#toast').textContent(), /閉店中.*店先/)
+  for (const [range, expected] of [
+    [0, 'taito'],
+    [1, 'arcade'],
+    [2, 'arcade'],
+  ]) {
+    await closed.p.locator('[data-retail-range="' + range + '"]').click()
+    assert.equal(new URL(closed.p.url()).searchParams.get('retail'), expected)
+    assert.equal(
+      await closed.p.locator('#retailTour [aria-pressed=true]').textContent(),
+      ranges[retailStop(expected).range],
+    )
+    assert.equal(
+      await closed.p.evaluate(() => {
+        window.step(1)
+        return window.shop.world.gameShutter
+      }),
+      1,
+    )
+  }
+  await closed.p.locator('#next').click()
+  assert.equal(new URL(closed.p.url()).searchParams.get('retail'), 'cosme')
+  await closed.p.locator('#prev').click()
+  await closed.p.locator('#how').click()
+  await closed.p.locator('#retailOpen').click()
+  assert.match(await closed.p.locator('#contents').textContent(), /閉店中/)
+  await closed.p.locator('#tourDusk').click()
+  assert.equal(new URL(closed.p.url()).searchParams.get('retail'), 'claw')
+  assert.equal(
+    await closed.p.evaluate(() => {
+      window.step(1)
+      return window.shop.world.gameShutter
+    }),
+    0,
+  )
+  await checkDetail(closed.p, label)
+  assert.deepEqual(closed.errors, [])
+  await closed.p.close()
+  // Copied views can retain the shop ID after the user has walked away.
+  // The actual position, not that ID, determines whether the door is locked.
+  if (!phone) {
+    for (const [id, here, actual] of [
+      ['claw', 'taito', 'claw'],
+      ['table', 'claw', 'arcade'],
+    ]) {
+      const saved = await shopPage(browser, {
+        phone,
+        viewport,
+        view: here,
+        pose: Object.values(retailStop(here).pose),
+        spot: retailStop(id).spot,
+        retail: id,
+        sky: 'night',
+        clock: '03:10',
+      })
+      const at = await saved.p.evaluate(() => [
+        window.shop.cam.position.x,
+        window.shop.cam.position.z,
+      ])
+      const expected = retailStop(actual === 'arcade' ? actual : here).pose
+      assert.equal(new URL(saved.p.url()).searchParams.get('retail'), actual)
+      assert.ok(Math.hypot(at[0] - expected.x, at[1] - expected.z) < 0.001)
+      assert.deepEqual(saved.errors, [])
+      await saved.p.close()
+    }
+  }
+  console.log('PASS', label, 'retail walk, range, menu, rain and locked door')
+}
+try {
+  for (const phone of [false, true])
+    if (!process.argv.includes(phone ? '--pc' : '--mobile')) await tour(phone)
+} finally {
+  await browser.close()
+}

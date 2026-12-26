@@ -1,8 +1,18 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.5.3
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.5.4
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
 [ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ [開発ロードマップ](ROADMAP.md) ・ [店先を巡る](design/output/retail.md) ・ [v1.5.2.1　OWNDAYSの修正前後](design/reviews/v1.5.2.1.md)
+
+## v1.5.4　西口の5つの店を巡る
+
+[タイトーの景品から始める](https://wonder-of-the-ikebukuro.vercel.app/?retail=claw&sky=dusk&at=17:34&season=autumn&people=off) ・ [マツモトキヨシの窓際](https://wonder-of-the-ikebukuro.vercel.app/?retail=cosme&sky=dusk&at=17:34&season=autumn&people=off) ・ [5店の比較ガイド](docs/guides/v1.5.4.pdf) ・ [照合と検証](design/reviews/v1.5.4.md)
+
+「操作方法と設定」から「西口の5つの店を巡る」を開きます。上の「全景」「店先」「陳列」で距離を選び、下の矢印で店を切り替えます。17時34分にすると、5店の営業中の様子を見比べられます。
+
+![タイトーステーションの1階。窓の向こうに、異なる形の景品とクレーンが並ぶ](design/views/1.5.4.jpg)
+
+この5店ではタイトーステーションの1階を10時から24時まで歩けます。ほかの4店は店先から見る作りです。西口やは創作店です。実在店も内装・商品・価格には推定や演出を含みます。
 
 ## v1.5.3　眼鏡店の素材をほかの店先へ
 
@@ -362,6 +372,7 @@ Node.js 24 と npm を使います。地理データと資料写真を同梱し�
 - ビルド後の `npm run test:startup` で WebGL 無効時の案内、取得の遅延、手動再試行、描画器の初期化、軽量起動、通信・データ異常を検査します。成功時には WebGL 2 の実描画ができる Chromium が必要です。
 - ビルド後の npm run test:browser で Chromium による PC とスマホの操作・遷移を検査します。CHROME 環境変数で実行ファイルを指定できます。既定では描画命令を省略します。npm run test:browser -- --render で描画結果も保存できます。OUT で出力先を指定できます。
 - ビルド後の `node workbench/shopkit/compare.mjs seven crate mini` で同じ位置・視線のゲーム画面と描画量を保存。詳細は[陳列部品と撮影方法](workbench/shopkit/README.md)を参照してください。
+- ビルド後の `npm run test:retail` で、通常・軽量の5店15視点、距離の切り替え、天候、閉店時の移動、縦横の回転を検査します。OUT で画面の保存先を指定できます。
 - ビルド後の `npm run test:optician` で店舗の読込・再訪・復旧と旧版の切り替えを実描画で検査します。負荷の比較は `npm run measure:optician` で再現できます。[制作データと測定方法](workbench/owndays/README.md)を参照してください。
 - ビルド後の `npm run test:districts` で公園の境界3往復、雨天の7地点7周、街区の解放、反射、画面回転と計測パネルを検査します。描画を省いた検査です。
 - `RESULTS=/tmp/west.json npm run measure` で4地点の春の昼・雨夜を2種類の画面で実際に描画します。`BASE` で別のビルドを指定できます。[比較条件と読み方](design/performance.md)を参照してください。

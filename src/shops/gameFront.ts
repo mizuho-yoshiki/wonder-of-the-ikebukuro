@@ -241,7 +241,7 @@ export function firstNishiike(w: World) {
   w.scene.add(group)
   exterior(b, art)
   gameFixtures(w)
-  const claw = gameInterior(w, b, art, group, mat)
+  const claw = gameInterior(w, b, art, group)
   group.add(b.mesh(mat))
   const metalDoor = new Batch(0, w.mobile)
   metalDoor.box(0x858993, 0, -1.5, 0, 8.37, 3, 0.11, vent)
@@ -275,6 +275,6 @@ export function firstNishiike(w: World) {
     shutter.position.set(gameDoor, 3, 0.24)
     shutter.scale.y = Math.max(0.001, closed)
     shutter.userData.coverage = closed
-    claw(w.gamePlay)
+    claw(w.gamePlay, power.value)
   })
 }

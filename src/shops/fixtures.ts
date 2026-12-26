@@ -202,24 +202,16 @@ const slot = (n: number) => {
   return (Math.imul(j ^ (j >>> 15), 0x297a2d39) >>> 0) / 4294967296
 }
 
-// Bottom and front are measured from the actual shelf, not the wall.
-// Keep matching facings together. Leave some gaps, set others back, and
-// vary the headroom between sorts of goods rather than randomising each box.
-export function fillShelf(
-  { base: b, goods: g, small: f }: Display,
-  {
-    x,
-    top,
-    front,
-    width,
-    count,
-    labels,
-    seed,
-    depth = 0.32,
-    timber = false,
-    strip = true,
-    compact = false,
-  }: Shelf,
+export function shelfBoard(
+  b: Batch,
+  g: Batch,
+  x: number,
+  top: number,
+  front: number,
+  width: number,
+  depth: number,
+  timber = false,
+  strip = true,
 ) {
   const board = timber ? 0x814a2e : 0xe8e4dc
   b.box(board, x, top - 0.017, front - depth * 0.5, width, 0.034, depth, timber ? wood : 0)
@@ -245,6 +237,29 @@ export function fillShelf(
       0.047,
       light,
     )
+  return board
+}
+
+// Bottom and front are measured from the actual shelf, not the wall.
+// Keep matching facings together. Leave some gaps, set others back, and
+// vary the headroom between sorts of goods rather than randomising each box.
+export function fillShelf(
+  { base: b, goods: g, small: f }: Display,
+  {
+    x,
+    top,
+    front,
+    width,
+    count,
+    labels,
+    seed,
+    depth = 0.32,
+    timber = false,
+    strip = true,
+    compact = false,
+  }: Shelf,
+) {
+  const board = shelfBoard(b, g, x, top, front, width, depth, timber, strip)
   const pitch = (width - 0.034) / count
   for (let j = 0; j < count; j++) {
     const pair = Math.floor(j / 2),

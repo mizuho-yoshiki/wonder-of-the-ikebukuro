@@ -1,5 +1,8 @@
+import * as T from 'three'
+import { elevation } from '../pavement.ts'
+import { breakfast, coffeeMachine } from './marketFood.ts'
 import { fillShelf } from './fixtures.ts'
-import { light, backlit, metal, tile, type Store } from './mesh.ts'
+import { light, backlit, metal, tile, brick, satin, fabric, type Store } from './mesh.ts'
 import { prints } from './metroSigns.ts'
 import type { Label } from './signs.ts'
 
@@ -34,6 +37,22 @@ function shelf(s: Store, x: number, z: number, w: number, count: number, glass: 
   b.box(white, x, top + 0.058, z, w, 0.13, 0.46)
   if (glass) {
     s.casePane(x, top * 0.5 + 0.119, z + 0.224, w, top - 0.217)
+    for (const side of [-1, 1]) {
+      const a = x + side * 0.057
+      s.goods.box(0x3a4445, a, 1.232, z + 0.29, 0.025, 0.474, 0.026, metal)
+      for (const y of [1.014, 1.455])
+        s.small.box(0x887c72, a, y, z + 0.261, 0.028, 0.025, 0.065, metal)
+      s.goods.box(
+        0xf7faff,
+        x + side * (w * 0.5 - 0.042),
+        1.057,
+        z + 0.036,
+        0.014,
+        1.427,
+        0.046,
+        light,
+      )
+    }
     for (const side of [-1, 0, 1])
       b.box(
         grey,
@@ -48,6 +67,10 @@ function shelf(s: Store, x: number, z: number, w: number, count: number, glass: 
   }
   for (let i = 0; i < levels; i++) {
     const y = 0.288 + i * 0.307
+    if (!glass && i === levels - 1) {
+      breakfast(s, x, y + 0.026, z + 0.195, w - 0.021)
+      continue
+    }
     const row = (glass ? chilled : sweets)[i]
     const variant = Math.round((x + 4) * 11) + i + Math.floor(s.origin.z + 60)
     fillShelf(s, {
@@ -124,6 +147,33 @@ function restaurant(s: Store, entry: boolean) {
   }
 }
 
+// Cloth returns around the support. Keep the weighted foot back from
+// the tactile route at 1.73 metres even when viewed from the park.
+function lunchBanner(s: Store) {
+  const { base: b, goods: g, small: f } = s
+  const x = s.width / 2 - 0.226,
+    z = 0.729
+  b.pot(0xd4ccc1, x, 0.066, z, 0.194, 0.132, 0.75, satin)
+  b.pot(white, x, 0.159, z, 0.061, 0.046, 0.62)
+  b.pot(white, x, 1.115, z, 0.016, 1.901, 1, metal)
+  b.rod(white, [x, 2.055, z], [x - 0.523, 2.055, z + 0.08], 0.011, metal)
+  const at = x - 0.26
+  for (let i = 0; i < 7; i++) {
+    const u = (i - 3) * 0.063
+    const out = z + 0.041 - u * 0.16 + 0.009 * Math.cos(i * 1.35)
+    const angle = 0.16 + 0.169 * Math.sin(i * 1.35)
+    const [left, y, width, h] = prints.flag
+    const strip: Label = [left + ((width - 4) * i) / 7, y, (width - 4) / 7 + 4, h]
+    b.box(0xc63721, at + u, 1.244, out, 0.067, 1.482, 0.007, fabric, angle)
+    g.sign(strip, at + u, 1.244, out + 0.005, 0.066, 1.472, angle, 0, fabric)
+  }
+  for (const y of [0.607, 1.377, 1.93]) f.box(0xffede1, x - 0.035, y, z, 0.09, 0.034, 0.019, satin)
+  for (const sign of [-1, 1])
+    f.box(white, at + sign * 0.149, 2.011, z + 0.041 - sign * 0.023, 0.042, 0.094, 0.013, satin)
+  s.obstacle(at, 0.77, 0.534, 0.112)
+  s.obstacle(x, z, 0.389, 0.389)
+}
+
 function deliveries(s: Store) {
   const b = s.base,
     g = s.goods,
@@ -134,18 +184,74 @@ function deliveries(s: Store) {
     const u = 1.332 + 0.36 * side
     b.box(0x233b5a, u, 0.114, 0.45, 0.698, 0.066, 0.565)
     for (const x of [-0.218, 0.218])
-      b.rod(black, [u + x, 0.064, 0.629], [u + x, 0.064, 0.69], 0.071)
-    for (let i = 0; i < (side === 1 ? 9 : 6); i++) {
-      const y = 0.192 + i * 0.112
-      b.box(i % 3 === 0 ? 0x184681 : 0x1c549e, u, y, 0.453, 0.649, 0.103, 0.533)
-      g.box(0x4275b6, u, y + 0.038, 0.455, 0.683, 0.019, 0.567)
-      g.box(0x1a2e43, u, y, 0.722, 0.122, 0.03, 0.008)
-      g.box(0xf6ebc2, u - 0.215, y, 0.722, 0.074, 0.045, 0.007)
-      for (const dx of [-0.271, -0.146, 0.146, 0.217, 0.271])
-        f.box(0x0e335c, u + dx, y, 0.721, 0.011, 0.07, 0.008)
+      for (const z of [0.233, 0.61]) {
+        b.rod(black, [u + x, 0.058, z], [u + x, 0.058, z + 0.052], 0.058, 0, 10)
+        g.rod(grey, [u + x, 0.056, z + 0.05], [u + x, 0.056, z + 0.066], 0.022, metal, 9)
+        g.box(grey, u + x, 0.077, z + 0.065, 0.042, 0.051, 0.012, metal)
+      }
+    const count = side > 0 ? 8 : 6
+    for (let i = 0; i < count; i++) {
+      const y = 0.201 + i * 0.111
+      const blue = i % 3 === 0 ? 0x184681 : 0x1c549e
+      const top = i === count - 1
+      b.box(blue, u, y - 0.047, 0.453, 0.63, 0.014, 0.519, satin)
+      for (const edge of [-1, 1]) {
+        b.box(blue, u + edge * 0.318, y, 0.453, 0.016, 0.099, 0.527, satin)
+        b.box(blue, u, y - 0.023, 0.453 + edge * 0.256, 0.622, 0.052, 0.017, satin)
+        // Hand hold is a real opening, including on the returns.
+        for (const dx of [-0.191, 0.191])
+          b.box(blue, u + dx, y + 0.021, 0.453 + edge * 0.256, 0.244, 0.04, 0.017, satin)
+        g.box(0x4886c5, u, y + 0.047, 0.453 + edge * 0.266, 0.663, 0.019, 0.026, satin)
+        g.box(0x4886c5, u + edge * 0.329, y + 0.047, 0.453, 0.021, 0.019, 0.53, satin)
+        for (let k = 0; k < 5; k++)
+          f.box(
+            0x145183,
+            u + edge * 0.326,
+            y - 0.006,
+            0.269 + k * 0.091,
+            0.021,
+            0.084,
+            0.013,
+            satin,
+          )
+      }
+      if (!top) b.box(0x122f43, u, y + 0.013, 0.69, 0.153, 0.061, 0.012)
+      g.box(0xf6ebc2, u - 0.215, y - 0.003, 0.72, 0.074, 0.044, 0.007)
+      for (let c = 0; c < 7; c++)
+        f.box(
+          0x323336,
+          u - 0.239 + c * 0.007,
+          y - 0.005,
+          0.725,
+          0.002 + (c % 2) * 0.002,
+          0.028,
+          0.002,
+        )
+      for (const dx of [-0.271, -0.146, -0.078, 0.078, 0.146, 0.217, 0.271])
+        f.box(0x3168a2, u + dx, y - 0.006, 0.722, 0.011, 0.091, 0.015, satin)
     }
   }
   s.obstacle(1.332, 0.45, 1.4, 0.573)
+}
+
+// The shared indoor datum is level. The street falls about 11 cm over
+// these two bays. Sample each vertex of the apron against the terrain.
+function threshold(s: Store, entry: boolean) {
+  const c = Math.cos(s.yaw),
+    sn = Math.sin(s.yaw)
+  const depth = entry ? 0.961 : 0.706
+  const top = (u: number, d: number) => {
+    const street = elevation(s.origin.x + u * c + d * sn, s.origin.z - u * sn + d * c)
+    return Math.max(0, street - s.origin.y + 0.015)
+  }
+  const bed = new T.BoxGeometry(s.width, 0.086, depth, 12, 1, 1)
+  const p = bed.attributes.position
+  for (let i = 0; i < p.count; i++) {
+    const d = p.getZ(i) + depth * 0.5
+    p.setXYZ(i, p.getX(i), top(p.getX(i), d) + p.getY(i) - 0.043, d)
+  }
+  bed.computeVertexNormals()
+  s.base.add(bed, 0xb66038, [0, 0, 0], [1, 1, 1], tile)
 }
 
 export function metroMarket(s: Store, entry: boolean) {
@@ -157,7 +263,9 @@ export function metroMarket(s: Store, entry: boolean) {
   b.box(0xc6bbb0, 0, -0.025, -1.437, s.width, 0.187, 3.2, tile)
   b.box(0xddd6c6, 0, 1.49, -3.24, s.width, 3.04, 0.113)
   b.box(white, 0, 2.804, -1.39, s.width, 0.168, 3.526)
-  b.box(0xad8762, end * (h - 0.173), 1.385, -1.442, 0.346, 2.959, 3.371, tile)
+  b.box(0xc8904f, end * (h - 0.173), 1.385, -1.442, 0.346, 2.959, 3.371, brick)
+  b.box(0x6d4633, end * (h - 0.173), 0.091, 0.242, 0.344, 0.183, 0.039, satin)
+  threshold(s, entry)
   // Continuous horizontal band, with a single square emblem to the right.
   b.box(white, 0, 3.267, 0.167, s.width, 1.123, 0.443)
   for (let i = 0; i < 3; i++) {
@@ -204,6 +312,7 @@ export function metroMarket(s: Store, entry: boolean) {
     // Low stockroom worktop behind the forward rack.
     b.box(white, 0.287, 0.537, -1.36, 2.431, 0.942, 0.44)
     b.box(0x757b7e, 0.287, 1.047, -1.36, 2.539, 0.083, 0.49, metal)
+    coffeeMachine(s, 0.285, 1.0885, -1.385)
     return
   }
   b.sign(prints.seven, 0.238, 3.267, 0.424, 1.098, 1.089)
@@ -215,19 +324,23 @@ export function metroMarket(s: Store, entry: boolean) {
     const x = center + sign * 0.501
     b.box(black, center + sign * 1.027, 1.229, 0.065, 0.064, 2.324, 0.123)
     s.pane(x, 1.152, 0.026, 0.993, 2.171)
-    b.box(black, x, 1.18, 0.047, 0.038, 2.258, 0.064)
+    b.box(black, center + sign * 0.981, 1.18, 0.047, 0.038, 2.258, 0.064)
+    g.box(0xc4c5bc, center + sign * 0.037, 1.274, 0.128, 0.014, 1.966, 0.041, metal)
+    g.box(0xa8a9ab, x, 0.189, 0.121, 0.986, 0.019, 0.017, metal)
+    for (const y of [0.261, 2.151]) f.box(0x68635b, x, y, 0.104, 0.943, 0.014, 0.024, metal)
     b.box(black, x, 0.143, 0.086, 0.998, 0.199, 0.066)
     b.sign(prints.glass, x, 1.067, 0.125, 0.98, 0.1)
     b.sign(sign === 1 ? prints.offer : prints.till, x + 0.103 * sign, 1.563, 0.128, 0.303, 0.387)
     g.box(white, x - 0.426 * sign, 1.249, 0.131, 0.042, 0.187, 0.013)
+    f.box(0x237452, x - 0.426 * sign, 1.246, 0.139, 0.022, 0.126, 0.005)
   }
   pane((-h - 1.86) / 2, h - 1.86)
   for (const x of [0.718, 1.788]) pane(x, 1.063)
   b.box(black, center, 1.151, 0.083, 0.059, 2.22, 0.104)
   b.sign(prints.wrap, -0.065, 2.505, 0.171, 4.512, 0.399)
-  b.box(0xc96530, center, 0.06, 0.405, 2.173, 0.099, 0.639, tile)
-  b.box(0x4e4940, center, 0.112, 0.417, 2.034, 0.013, 0.552)
-  for (let i = 0; i < 6; i++) f.box(black, center, 0.119, 0.186 + i * 0.088, 1.93, 0.003, 0.025)
+  b.box(0xc96530, center, 0.027, 0.405, 2.173, 0.099, 0.639, tile)
+  b.box(0x4e4940, center, 0.082, 0.417, 2.034, 0.013, 0.552)
+  for (let i = 0; i < 6; i++) f.box(black, center, 0.089, 0.186 + i * 0.088, 1.93, 0.003, 0.025)
   b.box(white, 1.25, 0.539, -1.293, 2.128, 0.954, 0.627)
   b.box(0x6d7275, 1.052, 1.034, -1.293, 2.438, 0.089, 0.727, metal)
   for (let i = 0; i < 2; i++) {
@@ -237,5 +350,8 @@ export function metroMarket(s: Store, entry: boolean) {
     g.box(0x399180, x, 1.371, -1.171, 0.362, 0.21, 0.013, light)
     b.box(0xb0a89b, x + 0.168, 1.161, -1.04, 0.31, 0.142, 0.181)
   }
+  b.box(grey, center, 0.079, 0.11, 2.15, 0.027, 0.113, metal)
+  b.box(0x38302e, center, 0.093, 0.111, 2.14, 0.004, 0.012)
   deliveries(s)
+  lunchBanner(s)
 }

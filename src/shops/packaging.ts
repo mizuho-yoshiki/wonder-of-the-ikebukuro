@@ -28,7 +28,22 @@ export const stockList = [
   ['米菓', '海苔塩', 0x233844, '#223947', '#ffedc8', '#cf5033', 148],
   ['はちみつ', 'かりんとう', 0xf1b751, '#f4c567', '#662417', '#ca722d', 189],
   ['果実', 'ゼリー', 0xe6e3cf, '#fefbea', '#ac3a2f', '#ed7235', 226],
+  ['しっとり', 'MOIST', 0xf2dfd7, '#f8ede5', '#883939', '#ce7a7f', 980],
+  ['うるおい', 'WATER', 0x8dc9df, '#e0f7ff', '#205383', '#2f8fc2', 780],
+  ['朝の光', 'UV CARE', 0xf9ce62, '#ffefb0', '#8c392a', '#ed7831', 1280],
+  ['白い泡', 'WASH', 0xdfe9db, '#eff3df', '#344442', '#528175', 690],
+  ['つや髪', 'SHAMPOO', 0x623d2d, '#483338', '#f7edcb', '#b59152', 1180],
+  ['花の香', 'TREATMENT', 0xe4b7bf, '#fce4e3', '#864258', '#c37c89', 1180],
+  ['手洗い', 'HAND SOAP', 0xffefdb, '#fbeadd', '#7b4635', '#dd7d49', 458],
+  ['ボディ', 'BOTANICAL', 0x4d8265, '#eff7e6', '#21512d', '#71aa56', 840],
+  ['アイカラー', 'Palette', 0xcb8c78, '#fce2d6', '#712b39', '#bd554e', 1480],
+  ['頬紅', 'Rose', 0xd3acbd, '#773746', '#ffece4', '#e8ac8c', 1380],
+  ['リップ', 'rouge', 0xbc3556, '#3a2d40', '#ffe1dc', '#f2527e', 880],
+  ['せっけん', 'PURE', 0x98b0a1, '#fefde6', '#185949', '#76a59e', 298],
 ] as const
+
+// The bottom strip of the same texture carries removable aisle and sale cards.
+export const offer = (id: number): Label => [5 + id * 255, 856, 248, 150]
 
 export const sleeve = (item: number): Label => [
   16 + (item % 12) * 168,
@@ -105,6 +120,27 @@ export function productAtlas(mobile: boolean) {
       rect('#aa3026', 123, 133, 23, 26)
       word('蔵', 16, 135, 147, '#f8e9ce')
       word('池 袋', 12, 129, 36, ink)
+    } else if (id >= 24) {
+      const boxed = id >= 32
+      if (boxed) {
+        rect(accent, 9, 15, 146, 74)
+        for (let j = 0; j < 3; j++) ellipse([ink, paper, accent][j], 49 + 34 * j, 52, 19, 23, -0.16)
+        word(subtitle, 23, 82, 112, ink, 134, 'serif')
+        word(name, 27, 82, 154, ink, 138)
+      } else {
+        const motif = id - 24
+        word('S O I', 22, 82, 32, ink, 136, 'serif')
+        c.save()
+        c.translate(82, 85)
+        for (let j = 0; j < 5 + (motif % 4); j++) {
+          c.rotate((2 * Math.PI) / (5 + (motif % 4)))
+          ellipse(j % 2 ? accent : ink, 17, 0, 21, 5 + (motif % 4))
+        }
+        ellipse(paper, 0, 0, 9, 9)
+        c.restore()
+        word(name, 23, 82, 143, ink, 143)
+        word(subtitle, 14, 82, 171, ink, 134)
+      }
     } else {
       const drink = id < 12
       rect(accent, 0, 159, w, 26)
@@ -193,6 +229,25 @@ export function productAtlas(mobile: boolean) {
     word('¥' + yen, 34, 78, 44, '#a8251a', 116)
     for (let j = 0; j < 8; j++) rect('#33211a', 123 + j * 4, 13, (j % 3) + 1, 21)
     c.restore()
+  }
+  const offers = [
+    ['おすすめ', '今週の特価', '#ffe53c', '#b42618'],
+    ['化粧品', 'COSMETICS', '#ffe7ed', '#7a2949'],
+    ['日用品', 'DAILY CARE', '#14649b', '#fffbe7'],
+    ['ポイント', 'カード受付中', '#ffce00', '#1f3979'],
+    ['新商品', 'NEW ARRIVAL', '#cb2c27', '#fff6c2'],
+    ['挽きたて', 'COFFEE', '#563122', '#fff3d0'],
+    ['おにぎり', 'こだわりのお米', '#19614e', '#fff5d4'],
+    ['炭火串焼', 'おすすめ', '#992d20', '#ffe4ac'],
+  ]
+  for (const [id, [name, note, paper, ink]] of offers.entries()) {
+    const [x, y, w, h] = offer(id)
+    rect(paper, x - 2, y - 2, w + 4, h + 4)
+    rect(ink, x + 6, y + 6, w - 12, h - 12)
+    rect(paper, x + 9, y + 9, w - 18, h - 18)
+    word(name, 54, x + w / 2, y + 53, ink, w - 31)
+    rect(ink, x + 16, y + 94, w - 32, 39)
+    word(note, 24, x + w / 2, y + 113, paper, w - 43)
   }
   const map = new T.CanvasTexture(sheet)
   map.colorSpace = T.SRGBColorSpace

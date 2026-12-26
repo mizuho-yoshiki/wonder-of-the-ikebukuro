@@ -1,3 +1,4 @@
+import { pharmacyId, drugstoreEdge } from './shops/drugstore.ts'
 import { linearTint } from './vertexData.ts'
 import { districtAt, extent, include, type Extent } from './detailStream.ts'
 import { elevation } from './pavement.ts'
@@ -732,6 +733,8 @@ function building(
   for (let i = 0; i < p.length; i++) {
     const a = p[i],
       b = p[(i + 1) % p.length]
+    // The folded yellow facade supplies both its own walls and stock room.
+    if (id === pharmacyId && drugstoreEdge(a, b)) continue
     if (id === glassesCorner && a[1] < -60 && b[1] < -55) {
       eyewear(world, a, b, h)
       continue

@@ -39,6 +39,8 @@ export const wood = 1,
   satin = 9,
   backlit = 10,
   fabric = 11,
+  brick = 12,
+  lanternPaper = 13,
   wrapper = 32,
   film = 33,
   contact = 64,
@@ -433,7 +435,9 @@ export class Store {
     const pt = new T.Vector3(x, 0, z).applyAxisAngle(axis, this.yaw).add(this.origin)
     this.world.box(pt.x, pt.z, width, depth, this.yaw)
   }
-  finish(key: string, assets: ReturnType<typeof materials>, camera: T.Camera, closedSign?: Label) {
+  // Reuse the same lighting and streamed detail for shop-in-shop displays.
+  // Their outer building still owns the collision volumes and the schedule.
+  display(key: string, tex: T.Texture) {
     const g = new T.Group()
     g.name = 'shop/' + key
     g.userData.frontageWidth = this.width
@@ -441,19 +445,20 @@ export class Store {
     g.rotation.y = this.yaw
     const rig = shopLighting(key, this.origin)
     const base = this.base.mesh(
-      retailOpaque(assets.tex, rig, undefined, this.base.labels, this.world.mobile),
+      retailOpaque(tex, rig, undefined, this.base.labels, this.world.mobile),
     )
     const glass = this.panes.mesh(retailGlass(this.world, rig))
     g.add(base, glass)
     const near: { mesh: T.Mesh; size: { value: number }; tier: number }[] = []
     const fineShare = { value: 1 }
     for (const batch of [this.goods, this.small]) {
+      if (!batch.indexCount) continue
       const size = batch === this.small ? fineShare : { value: 1 }
       const mesh = stock(
         this.world,
         batch,
         retailOpaque(
-          assets.tex,
+          tex,
           rig,
           size,
           batch.labels,
@@ -466,13 +471,24 @@ export class Store {
       near.push({ mesh, size, tier: batch.tier })
       g.add(mesh)
     }
+    const mobile = this.world.mobile,
+      origin = this.origin
+    return {
+      g,
+      base,
+      glass,
+      rig,
+      update: (eye: { x: number; z: number }) => updateDetail(eye, origin, mobile, near),
+    }
+  }
+  finish(key: string, assets: ReturnType<typeof materials>, camera: T.Camera, closedSign?: Label) {
+    const { g, base, glass, rig, update } = this.display(key, assets.tex)
     const leaves = this.leaves.map(({ batch, from, to, shift }) => {
       const attr = (batch ? glass : base).geometry.getAttribute('position') as T.BufferAttribute
       return { attr, from, to, shift, rest: attr.array.slice(from, to) }
     })
     let previous = 0
-    const origin = this.origin,
-      mobile = this.world.mobile
+    const origin = this.origin
     // Avoid capturing source mesh arrays in the update callbacks.
     const world = this.world
     const extra = ['bakery', 'books', 'bottles'].includes(key)
@@ -501,7 +517,7 @@ export class Store {
       setShopLight(rig.phase, world, glow)
       glass.visible = fraction < 1
       g.visible = !extra || world.detailedShops !== false
-      updateDetail(camera, origin, mobile, near)
+      update(camera.position)
     })
     this.world.scene.add(g)
     return g
@@ -555,12 +571,12 @@ export class Store {
   }
 }
 function updateDetail(
-  camera: T.Camera,
+  eye: { x: number; z: number },
   p: T.Vector3,
   mobile: boolean,
   layers: { mesh: T.Mesh; size: { value: number }; tier: number }[],
 ) {
-  const dist = Math.hypot(camera.position.x - p.x, camera.position.z - p.z)
+  const dist = Math.hypot(eye.x - p.x, eye.z - p.z)
   for (const layer of layers) {
     layer.size.value = layer.mesh.geometry.index ? detailScale(dist, mobile, layer.tier) : 0
     layer.mesh.visible = layer.size.value > 0

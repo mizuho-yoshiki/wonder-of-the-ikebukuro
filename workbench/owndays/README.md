@@ -4,6 +4,8 @@
 
 [owndays.blend](owndays.blend) を Blender 4.3.2 で開くと店全体を確認できる。カメラは横断口の `From crossing`、窓際の `Showcase`、公園側の `Entrance`、駅側の `From station`。眼鏡は開いた7種と折りたたんだ2種で形ごとにメッシュを共有する。スタジオの地面と光源は比較画像専用。
 
+[v1.5.4の5店比較](../../docs/guides/v1.5.4.pdf)では、上に棚のない窓際の2台に、傾けた卓上鏡とケースを追加した。`dressing_mirror` と `case_pair` は台の奥側の余白にまとめ、フレームと台紙の並べ方は維持。真鍮色の縁と鏡面は別の仕上げ。窓からの見え方は [陳列](https://wonder-of-the-ikebukuro.vercel.app/?retail=close&sky=dusk&at=17:34&season=autumn&people=off) で確認できる。
+
 ## 編集から配信まで
 
 | ファイル | 役割 |

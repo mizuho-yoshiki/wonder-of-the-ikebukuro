@@ -1,3 +1,12 @@
+import {
+  retailMenu,
+  retailStop,
+  otherShop,
+  retailViews,
+  retailPose,
+  ranges,
+  type RetailView,
+} from './shops/retailViews.ts'
 import { mountOptician, shopPose, type ShopView } from './shops/optician.ts'
 import { performanceView } from './performanceView'
 import { Following, dailyMenu, closeDay } from './follow'
@@ -46,7 +55,14 @@ import { streetlife } from './streetlife'
 import { inCafe, inHall, hall, bar, door, floorHeight } from './district'
 import { edgeDistance } from './bounds'
 import './style.css'
-import { cycleWater, damp, dryingSeconds, parseDamp, surfaceQuery, waterLeft } from './streetWeather.ts'
+import {
+  cycleWater,
+  damp,
+  dryingSeconds,
+  parseDamp,
+  surfaceQuery,
+  waterLeft,
+} from './streetWeather.ts'
 import { seasonChoice, tokyoSeason, japanese, seasons } from './calendar'
 import { streets } from './life'
 import * as T from 'three'
@@ -161,12 +177,12 @@ function drawIcons() {
   })
 }
 const clamp = T.MathUtils.clamp
-const show = (txt: string) => {
+const show = (txt: string, duration = 1650) => {
   const el = $('toast')
   el.textContent = txt
   el.classList.add('visible')
   clearTimeout(toast)
-  toast = window.setTimeout(() => el.classList.remove('visible'), 1650)
+  toast = window.setTimeout(() => el.classList.remove('visible'), duration)
 }
 let toast: number
 const progress = async (n: number, txt: string) => {
@@ -251,6 +267,10 @@ async function run() {
   blocks(w, city, cam)
   const optician = mountOptician(w, cam, args.get('eyewear') === 'old')
   let storefront: ShopView | undefined
+  let retail: RetailView | undefined
+  let afterClosedDoor: RetailView | undefined
+  const tour = $('retailTour')
+  const distances = tour.querySelectorAll<HTMLButtonElement>('[data-retail-range]')
   const shopCompare = $('shopCompare')
   const shopNew = $<HTMLButtonElement>('shopNew')
   const shopOld = $('shopOld')
@@ -369,8 +389,11 @@ async function run() {
   function projection() {
     // Use the selected display's lens on rotation and resize. The base
     // sightseeing shot is a different camera, even at the same location.
-    if (storefront && !walking && !third && !split) {
-      cam.fov = clamp(shopPose(storefront, cam.aspect < 1).fov + zoom, 16, 98)
+    if ((retail || storefront) && !walking && !third && !split) {
+      const lens = retail
+        ? retailPose(retail, cam.aspect < 1)
+        : shopPose(storefront!, cam.aspect < 1)
+      cam.fov = clamp(lens.fov + zoom, 16, 98)
       cam.updateProjectionMatrix()
       return
     }
@@ -424,6 +447,8 @@ async function run() {
     else u.searchParams.delete('eyewear')
     if (storefront) u.searchParams.set('shopview', storefront)
     else u.searchParams.delete('shopview')
+    if (retail) u.searchParams.set('retail', retail.id)
+    else u.searchParams.delete('retail')
     if (meter.enabled) u.searchParams.set('stats', '1')
     else u.searchParams.delete('stats')
     if (following) u.searchParams.set('journey', following.chapter)
@@ -508,7 +533,26 @@ async function run() {
     arm = third ? 3.6 : 0
     drawIcons()
   }
-  function position(j: number, sky?: Weather, saved?: Pose) {
+  function shopTitle() {
+    const s = spots[i]
+    tour.hidden = !retail || meter.enabled
+    $('count').hidden = !retail && !s.ref
+    $('compare').hidden = !!retail || !s.ref
+    $('refTotal').textContent = retail
+      ? String(retailViews.length / ranges.length).padStart(2, '0')
+      : String(references.length)
+    $('number').textContent = String((retail?.store ?? references.indexOf(s)) + 1).padStart(2, '0')
+    $('name').textContent = retail?.title ?? s.name
+    $('english').textContent = retail?.caption ?? s.caption
+    for (const b of distances)
+      b.setAttribute('aria-pressed', String(retail?.range === Number(b.dataset.retailRange)))
+    $('next').title = retail ? '次の店' : '次の散策地点'
+    $('prev').title = retail ? '前の店' : '前の散策地点'
+    for (const id of ['prev', 'next']) $(id).setAttribute('aria-label', $(id).title)
+  }
+  function position(j: number, sky?: Weather, saved?: Pose, stop?: RetailView) {
+    retail = stop
+    afterClosedDoor = undefined
     turnInCar = undefined
     lift.reset()
     liftButton.hidden = true
@@ -517,7 +561,7 @@ async function run() {
     const s = spots[i]
     if (!saved || spotKey(i) !== 'owndays') storefront = undefined
     w.winterView = split && ['019', '020', '029'].includes(s.ref)
-    $('count').hidden = $('compare').hidden = !s.ref
+
     // Keep the whole shop name in frame on tall phones. This street faces west.
     const portraitStreet = isStore(i) && cam.aspect < 0.65 && !third
     ;[x, z] = w.land(portraitStreet ? Math.min(38.05, s.x) : s.x, s.z)
@@ -592,9 +636,7 @@ async function run() {
     zoom = 0
     walking = false
     riding = false
-    $('number').textContent = String(references.indexOf(s) + 1).padStart(2, '0')
-    $('name').textContent = s.name
-    $('english').textContent = s.caption
+    shopTitle()
     if (!automatic || split) {
       const timer = drying
       setWeather(
@@ -708,7 +750,13 @@ async function run() {
         zoom: number
       }
   function refreshShopControls() {
-    if (!storefront || split || following || meter.enabled || Math.hypot(x - 48.33, z + 61.65) > 23) {
+    if (
+      !storefront ||
+      split ||
+      following ||
+      meter.enabled ||
+      Math.hypot(x - 48.33, z + 61.65) > 23
+    ) {
       if (!shopCompare.hidden) shopCompare.hidden = true
       return
     }
@@ -717,9 +765,42 @@ async function run() {
     if (shopCompare.dataset.mode === current) return
     shopCompare.dataset.mode = current
     shopNew.disabled = current === 'loading'
-    shopNew.textContent = current === 'fallback' ? '再読込' : current === 'loading' ? '読込中' : '試作'
+    shopNew.textContent =
+      current === 'fallback' ? '再読込' : current === 'loading' ? '読込中' : '試作'
     shopNew.setAttribute('aria-pressed', String(current === 'ready'))
     shopOld.setAttribute('aria-pressed', String(current !== 'ready'))
+  }
+  function visitShop(stop: RetailView, saved?: Pose) {
+    sheet.close()
+    storefront = undefined
+    if (!saved) third = false
+    const requested = saved ?? stop.pose
+    const locked = insideGame(requested.x, requested.z) && !trading('game', w.minute)
+    const destination = locked ? retailStop('arcade')! : stop
+    const camera = locked || !saved ? retailPose(destination, cam.aspect < 1) : saved
+    const index = spots.findIndex((_, n) => spotKey(n) === destination.spot)
+    position(index, weather, camera, destination)
+    if (locked) {
+      // Report the actual camera to the link and indicator, but preserve
+      // the requested distance at the next shop in either direction.
+      afterClosedDoor = retailStop('claw')
+      show('タイトーは閉店中のため店先に移動しました。陳列は10時から24時まで見られます。', 4100)
+    }
+  }
+  for (const b of distances)
+    b.onclick = () => {
+      if (retail)
+        visitShop(retailViews[retail.store * ranges.length + Number(b.dataset.retailRange)])
+    }
+  function resetView() {
+    if (retail) visitShop(retail)
+    else position(i, weather)
+  }
+  $('leaveTour').onclick = () => {
+    retail = undefined
+    afterClosedDoor = undefined
+    shopTitle()
+    updateUrl()
   }
   function visitOptician(key: ShopView, saved?: Pose) {
     sheet.close()
@@ -939,6 +1020,7 @@ async function run() {
     $('sheetTitle').textContent = '池袋駅と西口公園を歩く'
     $('contents').innerHTML =
       `<button class="line" id="places"><i data-icon="map"></i>散策マップを開く</button>
+ <button class="line" id="retailOpen">西口の5つの店を巡る　→</button>
  <button class="line" id="copyPlace"><i data-icon="link"></i>この場所のリンクをコピー</button>
  <p id="placeStatus" role="status" hidden></p>
  <input id="placeURL" aria-label="この場所のリンク" type="text" readonly hidden>
@@ -1024,6 +1106,21 @@ async function run() {
         else watchDay(chapter(part ?? null)![0], weather === 'rain')
       }
     })
+    $('retailOpen').onclick = () => {
+      $('sheetTitle').textContent = '西口の5つの店を巡る'
+      const panel = $('contents')
+      panel.innerHTML = retailMenu(retail, !trading('game', w.minute))
+      for (const b of panel.querySelectorAll<HTMLButtonElement>('[data-retail]')) {
+        b.onclick = () => visitShop(retailStop(b.dataset.retail)!)
+      }
+      $('tourDusk').onclick = () => {
+        automatic = false
+        setWeather('dusk', 1054)
+        visitShop(afterClosedDoor ?? retail ?? retailViews[0])
+      }
+      sheet.scrollTop = 0
+      $('tourDusk').focus({ preventScroll: true })
+    }
     $('copyPlace').onclick = async () => {
       const status = $('placeStatus')
       const field = $<HTMLInputElement>('placeURL')
@@ -1044,6 +1141,7 @@ async function run() {
         detail: w.detailedShops,
         oldOptician: optician.original,
         shopView: storefront,
+        retail: retail?.id,
         pose: aerial || split ? undefined : { x, z, yaw, pitch, fov: cam.fov },
       })
       try {
@@ -1130,7 +1228,7 @@ async function run() {
 
     $('places').onclick = gallery
     $('align').onclick = () => {
-      position(i, weather)
+      resetView()
       sheet.close()
     }
     $('hide').onclick = () => {
@@ -1199,6 +1297,7 @@ async function run() {
     }
     meter.bind(() => {
       sheet.close()
+      shopTitle()
       updateUrl()
     })
     $('quality').onclick = () => {
@@ -1223,6 +1322,7 @@ async function run() {
     }
   }
   function moveStop(direction: 1 | -1) {
+    if (retail && !split) return visitShop(otherShop(afterClosedDoor ?? retail, direction))
     if (split) {
       const ref =
         references[
@@ -1360,7 +1460,7 @@ async function run() {
       if (c === 'KeyE') takeLift()
       if (c === 'KeyH') hide()
       if (c === 'KeyV') $('view').click()
-      if (c === 'KeyR') position(i, weather)
+      if (c === 'KeyR') resetView()
       if (c === 'KeyC' && !hidden) toggleComparison()
       if (
         c === 'KeyB' &&
@@ -1682,7 +1782,10 @@ async function run() {
       ? undefined
       : readPose(args.get('here'), (ax, az) => lift.clear(w, ax, az))
   const shop = args.get('shopview')
-  if (
+  const startShop = retailStop(args.get('retail'))
+  if (!initialSplit && startShop && !args.has('demo') && !args.has('journey'))
+    visitShop(startShop, saved)
+  else if (
     !initialSplit &&
     spotKey(i) === 'owndays' &&
     (shop === 'corner' || shop === 'west' || shop === 'close')

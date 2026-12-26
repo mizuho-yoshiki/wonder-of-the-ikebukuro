@@ -1,3 +1,4 @@
+import { retailStop, retailPose } from './shops/retailViews.ts'
 import { surfaceQuery } from './streetWeather.ts'
 import type { Season, Weather } from './calendar.ts'
 import { formatMinute } from './timetable.ts'
@@ -15,6 +16,7 @@ type View = {
   detail: boolean
   oldOptician?: boolean
   shopView?: ShopView
+  retail?: string
   pose?: Pose
 }
 // Only allow game state into the link. Do not forward unrelated query or hash values.
@@ -35,13 +37,17 @@ export function placeLink(url: string, v: View) {
   // camera as well when the player has moved, turned or zoomed.
   const stop = v.spot === 'owndays' ? v.shopView : undefined
   if (stop) q.set('shopview', stop)
+  const retail = retailStop(v.retail)
+  const tour = !stop && retail?.spot === v.spot ? retail : undefined
+  if (tour) q.set('retail', tour.id)
   if (v.pose) {
     const { x, z, yaw, pitch, fov } = v.pose
-    if (stop && !v.third) {
-      const fixed = shopPose(stop, false)
+    if ((stop || tour) && !v.third) {
+      const fixed = stop ? shopPose(stop, false) : retailPose(tour!, false)
+      const portrait = stop ? shopPose(stop, true) : retailPose(tour!, true)
       if (
         Math.hypot(x - fixed.x, z - fixed.z, yaw - fixed.yaw, pitch - fixed.pitch) < 0.00001 &&
-        [fixed.fov, shopPose(stop, true).fov].some((angle) => Math.abs(fov - angle) < 0.00001)
+        [fixed.fov, portrait.fov].some((angle) => Math.abs(fov - angle) < 0.00001)
       )
         return target.href
     }

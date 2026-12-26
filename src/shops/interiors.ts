@@ -1,4 +1,6 @@
-import { Store, light, metal, wood } from './mesh.ts'
+import * as T from 'three'
+import { pubTable, pubCounter, noodleBar } from './dining.ts'
+import { Store, light, metal, wood, satin, lanternPaper } from './mesh.ts'
 import { bottledStock, fillShelf, footShade } from './fixtures.ts'
 import { poster, card, strip } from './signs.ts'
 const black = 0x282324,
@@ -9,28 +11,41 @@ const black = 0x282324,
   cedar = 0xe5ae66,
   cream = 0xf9f2db,
   red = 0xb42113
+// One rounded paper profile for both restaurants, with a curved printed
+// area that follows the same ribs when seen from the side or below.
+const shoulder = [0.58, 0.733, 0.878, 0.944, 0.979, 1]
+const lanternShape = new T.LatheGeometry(
+  [
+    ...shoulder.map((d, i) => new T.Vector2(d, -1.336 + i * 0.096)),
+    ...shoulder.map((_, i) => new T.Vector2(shoulder[5 - i], 0.856 + i * 0.096)),
+  ],
+  32,
+)
+const lettering = new T.LatheGeometry(
+  [new T.Vector2(1.004, -0.855), new T.Vector2(1.004, 0.855)],
+  8,
+  -Math.PI / 4,
+  Math.PI / 2,
+)
 export function lantern(s: Store, x: number, y: number, z: number, r: number, letter: boolean) {
-  const b = s.base,
-    f = s.small
-  b.rod(black, [x, y + r, z], [x, 2.836, z], 0.012)
-  const mat = letter ? 0xe33c12 : 0xffba58
-  b.pot(mat, x, y, z, r, r * 1.84, 1, light, 16)
-  for (const sign of [-1, 1]) {
-    b.pot(
-      mat,
-      x,
-      y + r * sign * 1.125,
-      z,
-      r * (sign === 1 ? 1 : 0.67),
-      r * 0.41,
-      sign === 1 ? 0.67 : 1,
-      light,
-      16,
-    )
-    b.pot(black, x, y + r * sign * 1.405, z, r * 0.632, r * 0.177, 1, metal, 14)
+  const b = s.base
+  const pigment = letter ? 0xbf2114 : 0xb82017
+  b.rod(black, [x, y + r * 1.4, z], [x, 2.836, z], 0.012)
+  b.add(lanternShape, pigment, [x, y, z], [r, r, r], lanternPaper)
+  b.add(
+    lettering,
+    0xffffff,
+    [x, y, z],
+    [r + 0.001, r, r + 0.001],
+    lanternPaper,
+    [0, 0, 0],
+    poster(letter ? 0 : 6),
+  )
+  for (const side of [-1, 1]) {
+    b.pot(black, x, y + r * side * 1.408, z, r * 0.63, r * 0.188, 1, metal, 18)
+    s.goods.pot(0x935533, x, y + r * side * 1.361, z, r * 0.636, 0.009, 1, metal, 18)
   }
-  for (let i = -6; i < 7; i++) f.pot(0x752419, x, y + r * i * 0.148, z, r + 0.002, 0.005, 1, 0, 14)
-  b.sign(letter ? poster(0) : poster(6), x, y, z + r + 0.007, r * 1.19, r * 1.79)
+  b.pot(0xffbc60, x, y - r * 1.501, z, r * 0.461, 0.005, 1, light, 16)
 }
 function bulb(s: Store, x: number, z: number, y: number) {
   const b = s.base
@@ -59,33 +74,6 @@ function bottles(s: Store, left: number, z: number, y: number, count: number) {
     bottledStock(s, item, foot, scale, (s.random() - 0.5) * 0.72, z < -3 || s.world.mobile)
   }
 }
-function setting(s: Store, x: number, y: number, z: number, noodles: boolean) {
-  const g = s.goods,
-    f = s.small
-  const r = noodles ? 0.088 : 0.055
-  g.pot(cream, x, y + r * 0.563, z, r, 1.1 * r, 1.54)
-  g.pot(noodles ? 0x904714 : 0xe7bd76, x, y + r * 1.094, z, r * 1.36, 0.008)
-  f.pot(red, x, y + r * 0.859, z, r * 1.438, 0.006)
-  if (noodles) {
-    f.oval(cream, x - 0.052, y + 0.121, z, 0.041, 0.024, 0.035)
-    f.oval(0xe4a22e, x - 0.052, y + 0.14, z, 0.019, 0.009, 0.021)
-    for (let i = 0; i < 5; i++)
-      f.oval(0x609039, x + 0.051 + i * 0.009, y + 0.108, z + i * 0.01, 0.014, 0.015, 0.017)
-    f.box(0x273428, x + 0.043, y + 0.155, z - 0.085, 0.075, 0.119, 0.008, 0, 0, -0.4, 0.32)
-  } else {
-    g.pot(0xe2a32e, x + 0.165, y + 0.104, z - 0.062, 0.043, 0.204, 1.13)
-    g.pot(cream, x + 0.165, y + 0.211, z - 0.062, 0.049, 0.03)
-    f.rod(cream, [x + 0.2, y + 0.058, z - 0.062], [x + 0.241, y + 0.086, z - 0.062], 0.009)
-    f.rod(cream, [x + 0.241, y + 0.086, z - 0.062], [x + 0.212, y + 0.174, z - 0.062], 0.009)
-  }
-  for (let j = 0; j < 2; j++)
-    f.rod(
-      dark,
-      [x - 0.103, y + 0.013, z + 0.162 + j * 0.018],
-      [x + 0.113, y + 0.013, z + 0.156 + j * 0.02],
-      0.005,
-    )
-}
 export function tavern(s: Store) {
   const b = s.base,
     g = s.goods,
@@ -108,20 +96,56 @@ export function tavern(s: Store) {
     b.pot(black, x, 0.418, -1.768, 0.076, 0.699)
     b.pot(red, x, 0.777, -1.768, 0.209, 0.111)
     if (j % 2 === 0) bulb(s, x, -2.393, 2.012)
-    else setting(s, x, 1.194, -2.38, false)
+    pubCounter(s, x, 1.19, -2.38, j)
+    b.pot(0x453330, x, 0.713, -1.768, 0.194, 0.028, 1, metal)
+    g.pot(0xc64622, x, 0.831, -1.768, 0.187, 0.019, 0.968, satin)
+    g.pot(iron, x, 0.105, -1.768, 0.194, 0.072, 0.74, metal)
     if (j % 3 === 0) bottles(s, x - 0.127, -2.622, 1.19, 2)
   }
   for (const x of [-2.25, 2.261]) {
     b.box(oak, x, 0.817, -0.953, 1.51, 0.084, 0.749, wood)
+    pubTable(s, x, 0.859, -0.953)
     for (let j = 0; j < 2; j++) {
       const xx = x - 0.413 + 0.795 * j
       b.box(dark, xx, 0.45, -0.953, 0.128, 0.712, 0.418, wood)
       b.pot(iron, xx, 0.312, -0.379, 0.055, 0.466)
       b.pot(0xa42b19, xx, 0.577, -0.379, 0.19, 0.083)
-      setting(s, xx, 0.862, -0.935, false)
+      g.pot(iron, xx, 0.105, -0.379, 0.16, 0.071, 0.766, metal)
+      g.pot(0xc43b20, xx, 0.617, -0.379, 0.182, 0.013, 0.96, satin)
+      g.pot(0x402d20, xx, 0.54, -0.379, 0.166, 0.037, 1, metal)
     }
     bulb(s, x, -0.732, 2.098)
   }
+  // Darker lower panelling, small handwritten slips and brass hooks on the
+  // side wall. Leave the centre of the sightline behind the window clear.
+  for (const side of [-1, 1]) {
+    const x = side * (s.width * 0.5 - 0.106)
+    for (const h of [0.19, 0.75, 2.342]) b.box(dark, x, h, -2.141, 0.083, 0.109, 4.021, wood)
+    for (let j = 0; j < 16; j++)
+      g.box(j % 2 ? 0x73452d : 0x72432b, x, 0.47, -0.245 - 0.249 * j, 0.037, 0.477, 0.232, wood)
+    const yaw = (-side * Math.PI) / 2
+    for (let k = 0; k < 6; k++) {
+      const z = -1.041 - 0.27 * k,
+        y = 1.678 + 0.016 * (k % 3)
+      const support = x - 0.042 * side
+      g.box(0xe5c48d, support, y, z, 0.056, 0.707, 0.228, wood)
+      g.sign(strip((k + (side < 0 ? 2 : 5)) % 8), support - 0.029 * side, y, z, 0.195, 0.619, yaw)
+      f.rod(
+        0xc0935b,
+        [support - 0.019 * side, y + 0.328, z],
+        [support - 0.037 * side, y + 0.328, z],
+        0.014,
+        metal,
+      )
+    }
+    for (const z of [-0.327, -0.638]) {
+      g.rod(0xb68861, [x, 1.725, z], [x - 0.098 * side, 1.725, z], 0.014, metal)
+      g.rod(0xb68861, [x - 0.097 * side, 1.725, z], [x - 0.108 * side, 1.788, z], 0.017, metal)
+    }
+  }
+  b.rod(0xb68648, [-3.003, 0.324, -2.043], [3.003, 0.324, -2.043], 0.031, metal)
+  for (let k = -3; k <= 3; k++)
+    g.rod(0x8d633d, [k * 0.86, 0.319, -2.208], [k * 0.86, 0.319, -2.043], 0.024, metal)
   for (let j = 0; j < 17; j++) {
     const x = (j - 8) * 0.401
     b.box(cedar, x, 2.359, -3.19, 0.335, 0.587, 0.048, wood)
@@ -178,10 +202,10 @@ export function ramen(s: Store) {
   for (let j = 0; j < 5; j++) {
     const x = -1.61 + j * 0.669
     stool(s, x, -0.889)
-    setting(s, x, 1.132, -1.616, true)
+    noodleBar(s, x, 1.128, -1.616, j)
     if (j % 2 === 0) {
       bulb(s, x, -1.66, 2.185)
-      g.pot(black, x - 0.205, 1.232, -1.86, 0.049, 0.201)
+      g.pot(black, x - 0.205, 1.2285, -1.86, 0.049, 0.201)
       for (let n = 0; n < 6; n++)
         f.rod(
           cedar,
@@ -189,7 +213,7 @@ export function ramen(s: Store) {
           [x - 0.245 + n * 0.015, 1.446 + s.random() * 0.048, -1.855],
           0.005,
         )
-      g.pot(red, x - 0.125, 1.176, -1.843, 0.029, 0.088)
+      g.pot(red, x - 0.125, 1.172, -1.843, 0.029, 0.088)
     }
   }
   b.rod(iron, [-0.698, 2.015, -2.525], [-0.211, 2.015, -2.525], 0.019)

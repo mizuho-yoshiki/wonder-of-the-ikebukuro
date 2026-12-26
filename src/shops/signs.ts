@@ -6,7 +6,12 @@ export const fascia = (i: number): Label => [0, i * 160, 1024, 160]
 export const board = (i: number): Label => [i * 320, 512, 320, 416]
 export const product = (i: number): Label => [i * 80, 936, 80, 80]
 export const strip = (i: number): Label => [640 + i * 32, 936, 32, 80]
-export const poster = (i: number): Label => [1024 + (i % 4) * 256, Math.floor(i / 4) * 352, 256, 352]
+export const poster = (i: number): Label => [
+  1024 + (i % 4) * 256,
+  Math.floor(i / 4) * 352,
+  256,
+  352,
+]
 export const cloth = (i: number): Label => [1024 + i * 128, 720, 128, 196]
 export const card = (i: number): Label => [1024 + i * 128, 936, 128, 80]
 export const blank: Label = [968, 512, 48, 48]
@@ -157,7 +162,7 @@ export function paintedSigns() {
       const bg = backgrounds[i]
       rect(0, 0, 256, 352, bg)
       if (i === 0) {
-        for (let k = 0; k < 25; k++) rect(0, k * 14, 256, 2, '#85160d')
+        // Curved ribs run all the way around the lantern in the material.
         for (const [n, ch] of [...'酒場'].entries())
           type(ch, 128, 151 + 153 * n, 143, black, 164, 'serif', 900)
         return
@@ -259,7 +264,14 @@ export function paintedSigns() {
         111,
         'sans-serif',
       )
-      type(['¥850', '¥980', '¥1050', '¥880', 'NEW', 'SALE', '人気', 'OPEN'][i], 64, 64, 19, red, 105)
+      type(
+        ['¥850', '¥980', '¥1050', '¥880', 'NEW', 'SALE', '人気', 'OPEN'][i],
+        64,
+        64,
+        19,
+        red,
+        105,
+      )
     })
   }
   const tex = new T.CanvasTexture(sheet)
