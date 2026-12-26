@@ -1034,3 +1034,37 @@ h2 {
   #journal button {padding:0 12px}
   #journal strong {font-size:13px}
 }
+
+#hud #meter {
+  position:absolute;
+  top:calc(max(25px,env(safe-area-inset-top)) + var(--d) + 13px);
+  right:max(var(--g),env(safe-area-inset-right));
+  padding:11px 15px;
+  border-radius:14px;
+  background:#0c1a2ae8;
+  pointer-events:none;
+  font-variant-numeric:tabular-nums;
+  min-width:218px;
+  max-width:calc(100vw - var(--g) * 2);
+}
+#meter div {display:flex;justify-content:space-between;align-items:center;gap:12px}
+#meter strong {font-size:19px;font-weight:600;letter-spacing:.02em}
+#meter span {display:block;font-size:12px;margin-top:3px;color:#d2e2e9}
+#meter #meterCity {color:var(--gold)}
+#meter svg {width:96px;height:24px;stroke:#8fe1cd;stroke-width:2.4px}
+#meterReport {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font:12px/1.8 ui-monospace,monospace;
+  color:#e0eff5;
+  user-select:text;
+  -webkit-user-select:text;
+  margin:14px 0;
+}
+#contents #meterCopy {font-size:13px;min-height:38px;justify-content:center;margin:8px 0}
+@media(max-width:690px),(max-height:510px) {
+  #hud #meter {top:calc(max(16px,env(safe-area-inset-top)) + var(--d) + 11px);padding:8px 12px;min-width:0}
+  #meter strong {font-size:16px}
+  #meter span {font-size:11px}
+  #meter svg {height:18px}
+}

@@ -126,6 +126,14 @@ export const sources = {
   hopeCanopy:['Wikimedia Commons｜ホープセンター入口 2009年','https://commons.wikimedia.org/wiki/File:Tobu_hope_center_entrance_ikebukuro_toshima_tokyo_2009.JPG'],
   rotary24: ['提供写真｜写真5と2024年4月の俯瞰、昇降機から二つの横断口'],
   taxi24: ['提供写真｜2019年7月、車道越しに公園側から見た優良タクシーのりば'],
+  taxi26: [
+    'Wikimedia Commons｜西口タクシー乗り場と駐車場、2026年6月1日',
+    'https://commons.wikimedia.org/wiki/File:Een_oudere_passagier_stapt_in_een_taxi_op_de_standplaats_aan_de_westzijde_van_station_Ikebukuro,_-1_juni_2026_12%EF%BC%9A29.jpg',
+  ],
+  koban24: [
+    'Wikimedia Commons｜池袋駅西口交番、2024年9月14日',
+    'https://commons.wikimedia.org/wiki/File:Ikebukuro_Police_station_Ikebukuro-eki_Nishiguchi_Koban.jpg',
+  ],
   north24: ['提供写真｜北の階段正面、池袋西口 地下駐車場と橙の掲示'],
   south24: ['提供写真｜2019年7月、駅の地下通路入口と三角花壇'],
   stair: ['提供写真｜階段上・スターバックス'],
@@ -174,10 +182,21 @@ export const ranks = {
   C: '位置を把握・外観は推定',
   D: '資料不足で仮配置',
 }
+const toLocal = ([x, z]) => localWest(x, z).map((a) => +a.toFixed(2))
+const parcel = (id) => city.buildings.find((b) => b.id.startsWith('bldg_' + id)).p.map(toLocal)
+// Only public, walkable viewpoints. For subjects outside the edge (the
+// police box in particular), share the observer rather than the target.
+const cornerView = [104.227, -135.7215, 1.18265, 0.23, 73.03311]
+const views = {
+  pharmacy: cornerView,
+  'north-silver': cornerView,
+  'north-awning': [110.9785, -128.551, 0.66821, 0.25, 72.0747],
+  'west-koban': [99.31586, -137.45667, 0.17255, 0.08, 53.3471],
+}
 const rows = []
 function add(id, title, rank, spot, area, refs, known, gap, property, kind = 'area') {
   const shape = area.map((p) => p.map((x) => +x.toFixed(2)))
-  rows.push({ id, title, rank, spot, shape, kind, refs: refs.split(' '), known, gap, property })
+  rows.push({ id, title, rank, spot, pose: views[id], shape, kind, refs: refs.split(' '), known, gap, property })
 }
 function block(x, z, width, depth) {
   return [
@@ -298,10 +317,10 @@ add(
   'taxi',
   '優良タクシーのりば',
   'A',
-  'taxiend',
+  'cabstand',
   block(bays[0].u, bays[0].d, 9.36, 3.02),
-  'photo plate gsi exit taxi24 rotary24',
-  '二つの階段の間。濃茶の柱、開いた待ち場、縦長の案内、屋根上の傾斜板、点字、縁石沿いの側溝と補修跡。',
+  'photo plate gsi exit taxi24 taxi26 rotary24',
+  '二つの階段の間。濃茶の柱、開いた待ち場、屋根上の傾斜板、点字、側溝と補修跡。南面は2026年の白地に紺の縦書き。',
   '側溝の格子の間隔と補修範囲は推定。北からの掲示、点字の終端と停車した車の扉の距離、現況は未確認。',
   'eda76564',
 )
@@ -311,8 +330,8 @@ add(
   'A',
   'parking',
   block((garage.back + garage.lip) / 2, garage.d, garage.lip - garage.back, 2 * garage.half),
-  'plate photo car hope exit gateApproach bike',
-  '換気口と入口表示、分離帯裏の白い看板、壁沿いの赤い帯と料金表示。',
+  'plate photo car hope exit gateApproach bike taxi26',
+  '換気口、青地の「提携駐車場」、分離帯裏の白い看板、壁沿いの赤い帯と料金表示。',
   'ランプ勾配と壁高、現在の規制を確認。',
 )
 add(
@@ -420,11 +439,11 @@ add(
   'pharmacy',
   '北側の薬局',
   'B',
-  'panorama',
-  block(-38.2, 6.5, 5.5, 8.4),
-  'photo plate',
-  '業種、外壁の色、敷地の折れ方を照合。',
-  '入口とガラスの割付は推定。',
+  'gatefront',
+  parcel('ceb28e30'),
+  'photo plate rotary24 taxi24',
+  '黄色い三つの面、銀色の帯、赤い薬、屋上広告と角の縦書きを照合。',
+  '入口とガラスの割付、店頭の陳列、営業時間は推定。正面と両隣が写る近景を待つ。',
   'ceb28e30',
 )
 for (const i of [3, 4]) {
@@ -455,8 +474,6 @@ add(
   '地下街と昇降機の存在を確認。',
   '通路長・内装、接続の向きは推定。施設の図面を確認。',
 )
-const toLocal = ([x, z]) => localWest(x, z).map((a) => +a.toFixed(2))
-const parcel = (id) => city.buildings.find((b) => b.id.startsWith('bldg_' + id)).p.map(toLocal)
 add(
   'nishiike',
   '第一西池ビル・駅側',
@@ -1172,6 +1189,39 @@ add(
   '西池袋045に写るエソラ奥の青い折れ面と水平帯。PLATEAUの約83mの屋根を表示。',
   '後方の設備・ガラスの分割・点灯は推定。屋上は歩行範囲外。',
   'fb241b42',
+)
+add(
+  'west-koban',
+  '池袋駅西口交番',
+  'A',
+  'cabstand',
+  parcel('a87f4715'),
+  'koban24 plate photo',
+  '高さ6.5mの折れた外周、上階の縦格子、銀の見切り、窓口の上の表示、駐輪と脇の扉。',
+  '北端の外側。歩道側から見える範囲のみ。背面と窓枠の間隔、台数は推定。キャラクターは省略。',
+  'a87f4715',
+)
+add(
+  'north-silver',
+  '薬局の左隣・銀色の角',
+  'B',
+  'gatefront',
+  parcel('8c03c004'),
+  'photo plate taxi24',
+  '薬局の後ろに見える上部の橙、銀色の面と水平な窓、青の庇。',
+  '1階と袖看板は色と形の仮置き。西側から見た連続した外観を確認したい。',
+  '8c03c004',
+)
+add(
+  'north-awning',
+  '薬局と駅の間・低い店先の列',
+  'B',
+  'gatefront',
+  parcel('b6f8076a'),
+  'photo plate taxi24',
+  '駅側へ折れる低い建物と赤・黄・茶の掲示。上の窓の高さを薬局と比較。',
+  '現在のテナント、入口と掲示の内容は未確認。間口と照明は仮置き。',
+  'b6f8076a',
 )
 export const records = rows
 export function mapData() {

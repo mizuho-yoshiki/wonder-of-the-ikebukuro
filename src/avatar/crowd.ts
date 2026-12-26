@@ -72,7 +72,7 @@ export function dressPedestrian(root: T.Group, joints: T.Group[], legs: T.Group[
     }
   }
   const pos = new Float32Array(count * 3),
-    normal = new Float32Array(count * 3),
+    normal = new Int16Array(count * 3),
     skin = new Uint8Array(count * 4),
     weight = new Uint8Array(count * 4),
     colors = new Uint8Array(count * 3),
@@ -101,9 +101,12 @@ export function dressPedestrian(root: T.Group, joints: T.Group[], legs: T.Group[
       v.fromBufferAttribute(g.attributes.position, k)
         .applyMatrix4(matrix)
         .toArray(pos, j * 3)
-      v.fromBufferAttribute(g.attributes.normal, k)
-        .applyNormalMatrix(mat3)
-        .toArray(normal, j * 3)
+      // applyNormalMatrix already normalises the transformed vector. WebGL2
+      // accepts three tightly packed signed shorts with a zero stride.
+      v.fromBufferAttribute(g.attributes.normal, k).applyNormalMatrix(mat3)
+      normal[3 * j] = Math.round(v.x * 32767)
+      normal[3 * j + 1] = Math.round(v.y * 32767)
+      normal[3 * j + 2] = Math.round(v.z * 32767)
       colors[j * 3] = Math.round(Math.min(1, color.r * (tint ? tint.getX(k) : 1)) * 255)
       colors[j * 3 + 1] = Math.round(Math.min(1, color.g * (tint ? tint.getY(k) : 1)) * 255)
       colors[j * 3 + 2] = Math.round(Math.min(1, color.b * (tint ? tint.getZ(k) : 1)) * 255)
@@ -186,7 +189,7 @@ export function dressPedestrian(root: T.Group, joints: T.Group[], legs: T.Group[
   geo.setIndex(new T.BufferAttribute(packed, 1))
   geo.setDrawRange(0, indices)
   geo.setAttribute('position', new T.BufferAttribute(pos, 3))
-  geo.setAttribute('normal', new T.BufferAttribute(normal, 3))
+  geo.setAttribute('normal', new T.BufferAttribute(normal, 3, true))
   geo.setAttribute('uv', new T.BufferAttribute(uv, 2, true))
   geo.setAttribute('color', new T.BufferAttribute(colors, 3, true))
   geo.setAttribute('skinIndex', new T.BufferAttribute(skin, 4))

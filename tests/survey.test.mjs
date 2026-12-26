@@ -132,3 +132,27 @@ test('ロータリーの地上案内と階段下の確度を分け、分岐は�
     assert.ok(Math.hypot(u - points[i][0], v - points[i][1]) < 0.01)
   }
 })
+
+test('駅北側の照合地点は敷地の輪郭を使い、散策域内から対象に視線を向ける', async () => {
+  const { readPose } = await import('../src/placeLink.ts')
+  const { Bounds } = await import('../src/bounds.ts')
+  const limits = new Bounds()
+  const { records, parcels } = mapData()
+  const byId = new Map(records.map((r) => [r.id, r]))
+  for (const id of ['pharmacy', 'west-koban', 'north-silver', 'north-awning']) {
+    const r = byId.get(id)
+    assert.deepEqual(r.shape, parcels.find(([key]) => key === r.property)[1], id)
+    const pose = readPose(r.pose.join(','), (x, z) => limits.clear(x, z))
+    assert.ok(pose, id)
+    const { x, z, yaw, fov } = pose
+    const half = Math.atan(1.5 * Math.tan((fov * Math.PI) / 360))
+    const visible = r.shape.some(([u, d]) => {
+      const [a, b] = west(u, d)
+      const direction = Math.atan2(a - x, z - b) - yaw
+      return Math.cos(direction) > Math.cos(half)
+    })
+    assert.ok(visible, id)
+  }
+  for (const id of ['taxi', 'garage']) assert.ok(byId.get(id).refs.includes('taxi26'))
+  assert.ok(byId.get('west-koban').refs.includes('koban24'))
+})

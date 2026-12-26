@@ -1,7 +1,8 @@
 import { parkCorner } from '../parkCorner.ts'
 import { west } from '../west.ts'
 import type { Point } from '../bounds.ts'
-import { Batch, metal } from '../shops/mesh.ts'
+import { metal } from '../shops/mesh.ts'
+import { StreetDetail } from '../streetDetail.ts'
 import { finish } from '../fixtures.ts'
 import { elevation } from '../pavement.ts'
 import type { World } from '../world'
@@ -88,8 +89,12 @@ export function railings(w: World) {
   const ink = 0x343838,
     trim = 0x535958,
     glint = 0x969188
-  // One batch for the entire district, including collars and reflectors.
-  const b = new Batch(0, w.mobile)
+  // The chains, posts and horizontal bars stay visible. Only short feet,
+  // plugs, reflectors and collars are allowed to fade.
+  const b = new StreetDetail(
+    w.mobile,
+    (_, size, kind) => Math.max(...size) < 0.16 && (kind === metal || size[0] >= 0.04),
+  )
   const corners = new Set<string>()
   for (const [[x, z], [u, v], kind] of runs) {
     const length = Math.hypot(u - x, v - z),
@@ -144,4 +149,5 @@ export function railings(w: World) {
   parkCorner(w, b)
   const m = finish(w, b, 'West exit / guardrails')
   m.castShadow = true
+  b.mount(w, m, 44)
 }

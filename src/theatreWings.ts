@@ -382,6 +382,7 @@ export function theatreWings(w: World, frame: T.Group, materials: Finishes, plan
           v + k * 0.174,
           i,
           k + 1,
+          'hedge',
         )
     }
     block((u0 + u1) / 2, v, width, 1.08)

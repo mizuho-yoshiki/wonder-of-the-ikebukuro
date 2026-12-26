@@ -8,6 +8,7 @@ export const board: Record<string, Label> = {
   pickup: [1126, 0, 918, 175],
   stand: [1126, 184, 918, 163],
   info: [1276, 354, 343, 661],
+  vertical: [1670, 354, 210, 661],
   parking: [302, 503, 219, 333],
   parkingInfo: [535, 503, 398, 508],
   vacancy: [711, 397, 407, 86],
@@ -68,7 +69,9 @@ export function rotaryArt() {
   text('P', 136, 108, 201, 167, blue)
   text('24H', 136, 214, 47, 144, blue)
   text('24 時間営業', 684, 78, 120, 790)
-  text('池袋西口 公共地下駐車場', 684, 177, 38, 732)
+  rect(white, 320, 177, 209, 3)
+  rect(white, 837, 177, 209, 3)
+  text('提携駐車場', 684, 177, 39, 277)
   text('HOPE CENTER   ・   東武百貨店', 684, 227, 36, 705)
   panel('gate', '#1561b4')
   text('IN', 188, 62, 79, 133)
@@ -128,6 +131,22 @@ export function rotaryArt() {
     p.fill()
     rect(navy, at - 20, 542, 40, 44)
     for (const dx of [-18, 3]) rect(navy, at + dx, 583, 15, 36)
+  }
+  // 1 June 2026, facing the park. The back of this panel is not shown.
+  panel('vertical', '#f3f1df')
+  p.strokeStyle = navy
+  p.lineWidth = 7
+  p.beginPath()
+  p.arc(105, 63, 47, 0, Math.PI * 2)
+  p.stroke()
+  p.fillStyle = yellow
+  p.fill()
+  car(105, 63, 0.52, navy)
+  text('TAXI', 105, 167, 56, 179, navy)
+  car(105, 265, 1.05, navy)
+  for (const [i, c] of [...'タクシーのりば'].entries()) {
+    if (c === 'ー') rect(navy, 103, 334 + 44 * i, 5, 34)
+    else text(c, 105, 351 + 44 * i, 41, 80, navy)
   }
   panel('parking', blue)
   text('P', 110, 106, 205, 191)

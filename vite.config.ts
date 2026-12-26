@@ -25,6 +25,10 @@ export default defineConfig({
   ],
   build: {
     chunkSizeWarningLimit: 700,
-    rollupOptions: { output: { manualChunks: { graphics: ['three'] } } },
+    rollupOptions: {
+      output: {
+        manualChunks: { graphics: ['three'], streets: ['./src/blocks.ts', './src/station.ts'] },
+      },
+    },
   },
 })

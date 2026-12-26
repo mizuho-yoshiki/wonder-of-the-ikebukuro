@@ -1,10 +1,10 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.4.0
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.5.0
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
-[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [朝から紬を追う](https://wonder-of-the-ikebukuro.vercel.app/?spot=rush&journey=morning&season=spring) ・ [画面とレビュー記録](design/reviews/v1.4.0.md) ・ [街を歩く人と紬の一日 PDF](docs/guides/v1.4.0.pdf)
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ **[開発ロードマップ](ROADMAP.md)** ・ [公園で計測を始める](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkfold&sky=day&season=spring&stats=1) ・ [画面とレビュー記録](design/reviews/v1.5.0.md) ・ [西口を往復して街区を点検 PDF](docs/guides/v1.5.0.pdf)
 
-![夕立のテラスで傘を畳み、友人と話す紬](design/views/1.4.0.jpg)
+![雨の夜に北の薬局を横断口から見る](design/views/1.5.0.jpg)
 
 [南側階段の案内板を見る](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-south&sky=day&people=off&here=83.84895,-92.89007,-2.74433,0.102,47) ・ [北側階段の案内板を見る](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-north&sky=day&people=off&here=95.83103,-121.78445,0.39726,0.102,47) ・ [v1.2.24.3 の照合記録](design/reviews/v1.2.24.3.md)
 
@@ -30,6 +30,12 @@ v1.2.24.1 から、通常画質で起動できない場合は軽量設定とブ�
 | 開発環境、テスト、本番配信 | [開発と検証](#開発と検証) ・ [Vercel連携](docs/deployment.md) |
 
 GitHub は HTML を実行しません。照合マップはファイル画面の「Download raw file」で保存し、ブラウザで開いてください。スマホでは [散策ガイド PDF](docs/guides/v1.2.19.pdf) から各地点を直接開けます。
+
+## v1.5.0　西口を往復して街区を点検
+
+[雨の駅前を歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=crossreturn&sky=rain&at=21:15&season=spring&stats=1) ・ [タクシー乗り場から北へ](https://wonder-of-the-ikebukuro.vercel.app/?spot=cabstand&sky=day) ・ [薬局の角](https://wonder-of-the-ikebukuro.vercel.app/?spot=gatefront&here=104.227,-135.7215,1.18265,0.23,73.03311&sky=day&people=off&season=spring) ・ [西口交番を望む](https://wonder-of-the-ikebukuro.vercel.app/?spot=cabstand&here=99.31586,-137.45667,0.17255,0.08,53.3471&sky=day&people=off&season=spring) ・ [旧版との負荷比較](design/performance.md)
+
+店の棚や花壇、建物の窓枠などは近くの街区から準備し、遠ざかったら形状を解放します。公園から劇場、商店、駅前へ移って、元の場所に戻ってみてください。「散歩の設定」の「街の描画を計測」で、読み込んでいる街区数や描画速度を画面内で確認できます。計測結果の自動送信はありません。
 
 ## v1.4.0　街を歩く人と紬の一日
 
@@ -341,6 +347,8 @@ Node.js 24 と npm を使います。地理データと資料写真を同梱し�
 - npm run preview でビルドした dist を配信します。直接ファイルを開くと地図の読み込みが制限されるため HTTP で開きます。
 - ビルド後の `npm run test:startup` で WebGL 無効時の案内、取得の遅延、手動再試行、描画器の初期化、軽量起動、通信・データ異常を検査します。成功時には WebGL 2 の実描画ができる Chromium が必要です。
 - ビルド後の npm run test:browser で Chromium による PC とスマホの操作・遷移を検査します。CHROME 環境変数で実行ファイルを指定できます。既定では描画命令を省略します。npm run test:browser -- --render で描画結果も保存できます。OUT で出力先を指定できます。
+- ビルド後の `npm run test:districts` で公園の境界3往復、雨天の7地点7周、街区の解放、反射、画面回転と計測パネルを検査します。描画を省いた検査です。
+- `RESULTS=/tmp/west.json npm run measure` で4地点の春の昼・雨夜を2種類の画面で実際に描画します。`BASE` で別のビルドを指定できます。[比較条件と読み方](design/performance.md)を参照してください。
 - `npm run survey` で [照合マップ](design/output/survey.html) と [写真5の計算表](design/output/photo5.md) を再生成します。変更時は元データと生成結果を同じコミットで更新します。
 
 ## 本番の更新

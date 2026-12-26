@@ -375,7 +375,9 @@ v1.2.24.3 で同じ意匠を南側にも適用。2019年7月の south24 で見�
 
 時期の異なる写真を外形と色の参考に使用。追加の写真データは配布せず、枝葉・樹皮・落ち葉はゲーム用に生成した。既存の記録写真の出典と利用条件は[写真索引](../docs/photo-index.csv)とゲーム内の資料欄に記載。落ち葉の分布は清掃時刻や実際の風向を測ったものではない。
 
-### v1.3.2　夕暮れから雨上がり
+## v1.3.2 夕暮れから雨上がり
+
+[夕暮れと閉店後、雨と雨上がりの比較](../docs/guides/v1.3.2.pdf) ・ [照合と独立レビュー](reviews/v1.3.2.md)
 
 - 豊島区デジタルアーカイブ「西池袋」の[042](https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090042)、[029](https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090029)、[021](https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090021)、[023](https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090023)。駅上階と街灯の明暗差、冬のJR駅名と青白い飾り、公園の輪の電球色と細い青、噴水・舞台の方向を参照。ゲームの時刻は写真の撮影時刻の復元ではない。
 - 提供の眼鏡店の角の夕景と駅前の俯瞰、劇場の正面・東西の写真。2面の窓の色、点字の分岐、道路と歩道の境界、庇の位置を確認。店舗・建物の閉店後の残光は推定。
@@ -390,3 +392,17 @@ v1.2.24.3 で同じ意匠を南側にも適用。2019年7月の south24 で見�
 - [劇場前、2024年5月](https://commons.wikimedia.org/wiki/File:Ikebukuro-Tokyo---2024-05_108.jpg)（同、CC BY 4.0）と[劇場の吹き抜け1](https://commons.wikimedia.org/wiki/File:Tokyo_Metropolitan_Theatre_interior_2015_July_1.jpg)・[2](https://commons.wikimedia.org/wiki/File:Tokyo_Metropolitan_Theatre_interior_2015_July_2.jpg)・[3](https://commons.wikimedia.org/wiki/File:Tokyo_Metropolitan_Theatre_interior_2015_July_3.jpg)・[4](https://commons.wikimedia.org/wiki/File:Tokyo_Metropolitan_Theatre_interior_2015_July_4.jpg)（同、CC BY-SA 4.0）。正面のガラス、広場の日中の余白、床から人物に回る光を参照。終演後の分散の方向や人数と夜間の明るさは推定。
 - [国際興業3012](https://commons.wikimedia.org/wiki/File:KokusaiKogyo_3012.JPG)・[3013](https://commons.wikimedia.org/wiki/File:Kokusaikogyo_3013.JPG)・[3036](https://commons.wikimedia.org/wiki/File:Kokusaikogyo_3036.JPG)（同、CC BY-SA 3.0）。前扉の位置と床の高さの見え方を確認。ゲーム内は既存の架空のバスで、路線や運行間隔の再現は対象外。
 - 豊島区の[西池袋027](https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090027)・[042](https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090042)、提供された西口公園と駅前の写真。公園で座る人と立ち話の間隔、駅の夕方の人影を参照。雨の日にどのパラソルが利用できるかは演出。
+
+## v1.5.0 西口の遠近と北側の街並み
+
+[新旧の見比べ方](../docs/guides/v1.5.0.pdf) ・ [点検結果](reviews/v1.5.0.md) ・ [描画量の比較](performance.md)
+
+写真から読み取れる範囲と、歩いて近づくときに残す輪郭を分けて記録した。提供写真と以下の Commons の写真は観察用。追加配布・貼り込み・個人の再現はせず、形状・文字・図形は生成した。撮影年が異なるため、すべての施設がこの姿で同時に営業していたという意味ではない。
+
+| 地点と資料 | 確認して反映した箇所 | 推定と保留 |
+| --- | --- | --- |
+| 提供された駅前写真5と2024年4月の俯瞰、2019年7月の乗り場から北を見た写真 | 薬局の黄色い折れ壁、銀色の帯、正面の赤い「薬」、側面の縦書き、屋上広告、左の銀色と橙の角、駅寄りの低い看板列。PLATEAU の ceb28e30、8c03c004、b6f8076a の輪郭と高さに対応 | 店頭の棚・商品、読み取れない広告部分、隣の店の掲示と間口は概略。営業時間 8〜22 時は既存の薬局用のゲーム設定。実在店の営業情報としては使わない |
+| [西口交番、2024年9月14日15時17分](https://commons.wikimedia.org/wiki/File:Ikebukuro_Police_station_Ikebukuro-eki_Nishiguchi_Koban.jpg)（CC BY 4.0） | a87f4715 の湾曲した外周と 6.5 m の高さ、上部の縦格子、銀色の見切り、窓口と掲示、脇の扉、駐輪とコーン。散策域の北端越しに見える位置 | 背面、内部、窓枠の間隔、自転車とコーンの台数は推定。マスコットの絵は省略。交番前の敷地そのものへはまだ歩けない |
+| [西口タクシー乗り場、2026年6月1日12時29分](https://commons.wikimedia.org/wiki/File:Een_oudere_passagier_stapt_in_een_taxi_op_de_standplaats_aan_de_westzijde_van_station_Ikebukuro,_-1_juni_2026_12%EF%BC%9A29.jpg)（CC BY-SA 2.1 JP） | 公園側から見える白い縦長の案内、紺の TAXI・車・縦書き、ガードパイプ。奥の青い駐車場案内に「提携駐車場」と横線 | 提供された2019年の写真は同じ側に濃色の案内。南面だけ新しい写真を採用。見えない上端の丸印と北面は暫定。車両の登録番号・利用者は写し取らない |
+| 豊島区の[西池袋021](https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090021)・[026](https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090026)、提供された公園角と劇場通りの写真、[前版の劇場正面](#v140-街を歩く人) | 公園の鎖と角の銀色の二段柵、リングの位置、劇場の庇、乗降口で横につながる低い生垣、階段際の開口を距離別に照合 | 刈り込みの密度は調整値。劇場の通用口と臨時柵の細部は保留 |
+| [冬の GLOBAL RING、2025年1月8日19時54分](https://commons.wikimedia.org/wiki/File:Global_Ring_Theater_2025-01-08.jpg)（CC0） | 夜間の輪の見え方を確認 | 冬の特別な点灯を年間の通常照明には適用しなかった |

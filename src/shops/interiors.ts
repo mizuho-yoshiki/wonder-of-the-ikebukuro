@@ -299,7 +299,7 @@ export function mart(s: Store) {
   b.box(silver, x, 0.746, 0.491, 0.714, 0.097, 0.436, metal)
   s.obstacle(x, 0.449, 0.764, 0.683)
   umbrella(s, x - 0.235, 0.542)
-  s.rainCount = g.indices.length
+  s.rainCount = g.indexCount
   for (let i = 1; i < 3; i++) umbrella(s, x - 0.235 + 0.228 * i, 0.542)
 }
 function umbrella(s: Store, x: number, z: number) {

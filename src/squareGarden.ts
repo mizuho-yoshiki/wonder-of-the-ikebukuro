@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { StreetDetail } from './streetDetail.ts'
 import type { Point } from './bounds.ts'
 import type { World } from './world'
 import { Batch, light, metal, wood } from './shops/mesh.ts'
@@ -255,6 +256,22 @@ function ridge(w: World, b: Batch) {
     }
   }
 }
+// The low mass, topiary silhouettes and coping remain with the skyline.
+// Only individual blades, petals and small clumps change with distance.
+export function plazaBatch(mobile: boolean) {
+  return new StreetDetail(
+    mobile,
+    (shape, size, kind) =>
+      kind === petals ||
+      (kind === foliage &&
+        (shape === foliageLow ||
+          shape === borderLow ||
+          shape === foliageHigh ||
+          Math.max(...size) < 0.156)),
+    stationAt,
+  )
+}
+
 export function garden(w: World, b: Batch) {
   ridge(w, b)
   const box = b.box.bind(b)

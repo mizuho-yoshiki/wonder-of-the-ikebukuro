@@ -1,9 +1,11 @@
+import { DistrictStream } from './detailStream.ts'
 import { BusinessDay } from './daylight.ts'
 import type { Season } from './calendar'
 import * as T from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { Bounds } from './bounds.ts'
 export class World extends Bounds {
+  readonly detail = new DistrictStream()
   readonly business = new BusinessDay()
   gameOccupied = false
   gameShutter = 0
@@ -23,8 +25,10 @@ export class World extends Bounds {
   offices = 1
   private moods: ((night: boolean, rain: boolean) => void)[] = []
   private steps: ((seconds: number, dt: number) => void)[] = []
-  constructor(public mobile: boolean) {
+  readonly mobile: boolean
+  constructor(mobile: boolean) {
     super()
+    this.mobile = mobile
   }
   light(f: (night: boolean, rain: boolean) => void) {
     this.moods.push(f)

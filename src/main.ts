@@ -1,3 +1,4 @@
+import { performanceView } from './performanceView'
 import { Following, dailyMenu, closeDay } from './follow'
 import { chapter, type Chapter } from './errand'
 import { gameContext, bootProblem, type BootStage } from './startup.ts'
@@ -44,14 +45,7 @@ import { streetlife } from './streetlife'
 import { inCafe, inHall, hall, bar, door, floorHeight } from './district'
 import { edgeDistance } from './bounds'
 import './style.css'
-import {
-  cycleWater,
-  damp,
-  dryingSeconds,
-  parseDamp,
-  surfaceQuery,
-  waterLeft,
-} from './streetWeather.ts'
+import { cycleWater, damp, dryingSeconds, parseDamp, surfaceQuery, waterLeft } from './streetWeather.ts'
 import { seasonChoice, tokyoSeason, japanese, seasons } from './calendar'
 import { streets } from './life'
 import * as T from 'three'
@@ -280,7 +274,7 @@ async function run() {
   northStreet(w)
   railings(w)
   approach(w)
-  const lift = station(w)
+  const lift = station(w, city.buildings)
   const floorAt = (ax: number, az: number) => floorHeight(ax, az) + lift.floor(ax, az)
   const liftButton = $<HTMLButtonElement>('lift')
   const avatar = actor(w.scene, true, w.season)
@@ -291,6 +285,7 @@ async function run() {
     elapsed = 0
   await skinReady.catch(() => {})
   const scene = w.scene
+  const meter = performanceView(w, renderer, args.get('stats') === '1')
   const sheet = $<HTMLDialogElement>('sheet'),
     area = $('hud'),
     frame = $('frame'),
@@ -410,6 +405,8 @@ async function run() {
     const u = new URL(location.href)
     u.searchParams.set('spot', spotKey(i))
     u.searchParams.delete('demo')
+    if (meter.enabled) u.searchParams.set('stats', '1')
+    else u.searchParams.delete('stats')
     if (following) u.searchParams.set('journey', following.chapter)
     else u.searchParams.delete('journey')
     u.searchParams.delete('here')
@@ -891,6 +888,7 @@ async function run() {
  <button class="line" id="hide"><i data-icon="screen"></i>画面の表示を隠す</button>
  <p>${mobile ? '左のスティックで歩き、スワイプした方向を見ます。足あとのボタンで走りに切り替えます。' : 'W A S D・矢印キーで移動、Shift で走ります。ドラッグした方向を見て、ホイールでズーム、V で視点を切り替えます。'}<br>「実景と比較」で写真と同じ構図に戻り、境界線を動かして見比べられます。</p>
  ${dailyMenu}
+ ${meter.menu}
  <section class="climate">
   <h3>駅と劇場の一日</h3>
   <p>同じ場所で時間帯を見比べられます。劇場の「西池のワルツ」はゲーム内の公演です。</p>
@@ -1127,7 +1125,12 @@ async function run() {
       sheet.close()
       show('路地の3店　' + (w.detailedShops ? '立体' : '平面'))
     }
+    meter.bind(() => {
+      sheet.close()
+      updateUrl()
+    })
     $('quality').onclick = () => {
+      meter.reset()
       quality = quality === 1 ? 0.68 : 1
       resize()
       sheet.close()
@@ -1293,7 +1296,10 @@ async function run() {
   }
   window.onkeyup = (e) => keys.delete(e.code)
   window.onblur = resetInput
-  window.onresize = resize
+  window.onresize = () => {
+    meter.reset()
+    resize()
+  }
   // Face the door on arrival. Touching the view leaves control with the player.
   let turnInCar: { start: number; angle: number; pitch: number; time: number } | undefined
   function takeLift() {
@@ -1566,6 +1572,7 @@ async function run() {
       split,
       !!following,
     )
+    w.detail.update(cam.position.x, cam.position.z)
     w.frame(tick, dt)
     audio?.update(
       w.walker.x,
@@ -1578,8 +1585,10 @@ async function run() {
       w.flow,
       w.residents,
     )
+    renderer.info.reset()
     mirror(renderer, cam, tick)
     renderer.render(scene, cam)
+    meter.update(now, sheet.open || split)
     requestAnimationFrame(loop)
   }
   canvas.addEventListener('webglcontextlost', (e) => {

@@ -152,7 +152,11 @@ function show(r){
  $('score').textContent=score?'写真5での投影ずれ　'+score.before.delta+' → '+score.after.delta+' px':r.property?'PLATEAU　'+r.property:'西口広場　／　'+r.id
  $('links').innerHTML=r.refs.map(k=>{const [label,url]=sources[k];return '<li>'+(url?'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+label+' ↗</a>':label)+'</li>'}).join('')
  $('game').hidden=!r.spot
- if(r.spot)$('game').href='https://wonder-of-the-ikebukuro.vercel.app/?spot='+r.spot+'&sky=day'
+ if(r.spot){
+   const q=new URLSearchParams({spot:r.spot,sky:'day'})
+   if(r.pose) q.set('here',r.pose.join(','))
+   $('game').href='https://wonder-of-the-ikebukuro.vercel.app/?'+q
+ }
  draw()
 }
 function draw(){

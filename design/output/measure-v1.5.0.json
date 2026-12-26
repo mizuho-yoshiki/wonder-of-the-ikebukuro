@@ -1,0 +1,994 @@
+[
+  {
+    "version": "1.5.0",
+    "browser": "156.0.8078.79",
+    "profile": "pc",
+    "width": 1200,
+    "height": 800,
+    "draws": true,
+    "key": "parkfold",
+    "sky": "day",
+    "pos": [
+      -23.65,
+      1.61,
+      -33.69
+    ],
+    "minute": 724,
+    "water": 0,
+    "bytes": 97995511,
+    "geometries": 872,
+    "textures": 76,
+    "registered": 260,
+    "pixels": [
+      1200,
+      800
+    ],
+    "compact": false,
+    "warm": [
+      3315.1,
+      3609.9
+    ],
+    "render": [
+      {
+        "ms": 3601.5,
+        "calls": 246,
+        "triangles": 643610
+      },
+      {
+        "ms": 4183.9,
+        "calls": 246,
+        "triangles": 643610
+      },
+      {
+        "ms": 3645.4,
+        "calls": 246,
+        "triangles": 643610
+      },
+      {
+        "ms": 3361.1,
+        "calls": 246,
+        "triangles": 643610
+      },
+      {
+        "ms": 3272.9,
+        "calls": 246,
+        "triangles": 643610
+      },
+      {
+        "ms": 3235.8,
+        "calls": 246,
+        "triangles": 643610
+      }
+    ]
+  },
+  {
+    "version": "1.5.0",
+    "browser": "156.0.8078.79",
+    "profile": "pc",
+    "width": 1200,
+    "height": 800,
+    "draws": true,
+    "key": "parkfold",
+    "sky": "rain",
+    "pos": [
+      -23.65,
+      1.61,
+      -33.69
+    ],
+    "minute": 1275,
+    "water": 1,
+    "bytes": 99592409,
+    "geometries": 896,
+    "textures": 85,
+    "registered": 280,
+    "pixels": [
+      1200,
+      800
+    ],
+    "compact": false,
+    "warm": [
+      8262.7,
+      4343.1
+    ],
+    "render": [
+      {
+        "ms": 4654.2,
+        "calls": 518,
+        "triangles": 1332505
+      },
+      {
+        "ms": 4581.7,
+        "calls": 522,
+        "triangles": 1332541
+      },
+      {
+        "ms": 4734,
+        "calls": 522,
+        "triangles": 1332541
+      },
+      {
+        "ms": 4496.7,
+        "calls": 522,
+        "triangles": 1332541
+      },
+      {
+        "ms": 4309.4,
+        "calls": 522,
+        "triangles": 1332541
+      },
+      {
+        "ms": 4672.9,
+        "calls": 522,
+        "triangles": 1332541
+      }
+    ]
+  },
+  {
+    "version": "1.5.0",
+    "browser": "156.0.8078.79",
+    "profile": "pc",
+    "width": 1200,
+    "height": 800,
+    "draws": true,
+    "key": "geigeki",
+    "sky": "day",
+    "pos": [
+      -30,
+      1.61,
+      -16
+    ],
+    "minute": 724,
+    "water": 0,
+    "bytes": 101215947,
+    "geometries": 922,
+    "textures": 116,
+    "registered": 350,
+    "pixels": [
+      1200,
+      800
+    ],
+    "compact": false,
+    "warm": [
+      3553,
+      1981.4
+    ],
+    "render": [
+      {
+        "ms": 2240,
+        "calls": 128,
+        "triangles": 475634
+      },
+      {
+        "ms": 2265.2,
+        "calls": 131,
+        "triangles": 486096
+      },
+      {
+        "ms": 2221.6,
+        "calls": 133,
+        "triangles": 488228
+      },
+      {
+        "ms": 2353.6,
+        "calls": 136,
+        "triangles": 496728
+      },
+      {
+        "ms": 2223.8,
+        "calls": 138,
+        "triangles": 499792
+      },
+      {
+        "ms": 2296,
+        "calls": 140,
+        "triangles": 501936
+      }
+    ]
+  },
+  {
+    "version": "1.5.0",
+    "browser": "156.0.8078.79",
+    "profile": "pc",
+    "width": 1200,
+    "height": 800,
+    "draws": true,
+    "key": "geigeki",
+    "sky": "rain",
+    "pos": [
+      -30,
+      1.61,
+      -16
+    ],
+    "minute": 1275,
+    "water": 1,
+    "bytes": 101215947,
+    "geometries": 922,
+    "textures": 117,
+    "registered": 353,
+    "pixels": [
+      1200,
+      800
+    ],
+    "compact": false,
+    "warm": [
+      4193.2,
+      2677.3
+    ],
+    "render": [
+      {
+        "ms": 2974.6,
+        "calls": 288,
+        "triangles": 986286
+      },
+      {
+        "ms": 2830.7,
+        "calls": 288,
+        "triangles": 986286
+      },
+      {
+        "ms": 2740.5,
+        "calls": 288,
+        "triangles": 986286
+      },
+      {
+        "ms": 2845.5,
+        "calls": 288,
+        "triangles": 986286
+      },
+      {
+        "ms": 2783.6,
+        "calls": 288,
+        "triangles": 986286
+      },
+      {
+        "ms": 2719.9,
+        "calls": 288,
+        "triangles": 986286
+      }
+    ]
+  },
+  {
+    "version": "1.5.0",
+    "browser": "156.0.8078.79",
+    "profile": "pc",
+    "width": 1200,
+    "height": 800,
+    "draws": true,
+    "key": "narrow",
+    "sky": "day",
+    "pos": [
+      59.48,
+      1.61,
+      -14.26
+    ],
+    "minute": 724,
+    "water": 0,
+    "bytes": 119968201,
+    "geometries": 991,
+    "textures": 131,
+    "registered": 414,
+    "pixels": [
+      1200,
+      800
+    ],
+    "compact": false,
+    "warm": [
+      4763.2,
+      3112.1
+    ],
+    "render": [
+      {
+        "ms": 2900.5,
+        "calls": 107,
+        "triangles": 502680
+      },
+      {
+        "ms": 3556.9,
+        "calls": 107,
+        "triangles": 502680
+      },
+      {
+        "ms": 3067.1,
+        "calls": 106,
+        "triangles": 502670
+      },
+      {
+        "ms": 2890.3,
+        "calls": 106,
+        "triangles": 502670
+      },
+      {
+        "ms": 2619,
+        "calls": 106,
+        "triangles": 502670
+      },
+      {
+        "ms": 2709.8,
+        "calls": 102,
+        "triangles": 477410
+      }
+    ]
+  },
+  {
+    "version": "1.5.0",
+    "browser": "156.0.8078.79",
+    "profile": "pc",
+    "width": 1200,
+    "height": 800,
+    "draws": true,
+    "key": "narrow",
+    "sky": "rain",
+    "pos": [
+      59.48,
+      1.61,
+      -14.26
+    ],
+    "minute": 1275,
+    "water": 1,
+    "bytes": 121616963,
+    "geometries": 1015,
+    "textures": 135,
+    "registered": 419,
+    "pixels": [
+      1200,
+      800
+    ],
+    "compact": false,
+    "warm": [
+      4421.6,
+      3671.1
+    ],
+    "render": [
+      {
+        "ms": 3576.9,
+        "calls": 211,
+        "triangles": 1000099
+      },
+      {
+        "ms": 3253.7,
+        "calls": 212,
+        "triangles": 997957
+      },
+      {
+        "ms": 3371.2,
+        "calls": 212,
+        "triangles": 997957
+      },
+      {
+        "ms": 3430.3,
+        "calls": 212,
+        "triangles": 997957
+      },
+      {
+        "ms": 3370.1,
+        "calls": 212,
+        "triangles": 997957
+      },
+      {
+        "ms": 3602,
+        "calls": 212,
+        "triangles": 997957
+      }
+    ]
+  },
+  {
+    "version": "1.5.0",
+    "browser": "156.0.8078.79",
+    "profile": "pc",
+    "width": 1200,
+    "height": 800,
+    "draws": true,
+    "key": "crossreturn",
+    "sky": "day",
+    "pos": [
+      72.17971880816425,
+      1.8,
+      -85.10883620930146
+    ],
+    "minute": 724,
+    "water": 0,
+    "bytes": 118363361,
+    "geometries": 1029,
+    "textures": 154,
+    "registered": 460,
+    "pixels": [
+      1200,
+      800
+    ],
+    "compact": false,
+    "warm": [
+      3059.8,
+      2321.9
+    ],
+    "render": [
+      {
+        "ms": 2402.9,
+        "calls": 104,
+        "triangles": 528048
+      },
+      {
+        "ms": 2475,
+        "calls": 106,
+        "triangles": 534624
+      },
+      {
+        "ms": 2616.5,
+        "calls": 107,
+        "triangles": 536938
+      },
+      {
+        "ms": 2546.9,
+        "calls": 110,
+        "triangles": 545284
+      },
+      {
+        "ms": 2461.5,
+        "calls": 110,
+        "triangles": 545284
+      },
+      {
+        "ms": 2670.7,
+        "calls": 111,
+        "triangles": 545286
+      }
+    ]
+  },
+  {
+    "version": "1.5.0",
+    "browser": "156.0.8078.79",
+    "profile": "pc",
+    "width": 1200,
+    "height": 800,
+    "draws": true,
+    "key": "crossreturn",
+    "sky": "rain",
+    "pos": [
+      72.17971880816425,
+      1.8,
+      -85.10883620930146
+    ],
+    "minute": 1275,
+    "water": 1,
+    "bytes": 118363361,
+    "geometries": 1029,
+    "textures": 155,
+    "registered": 463,
+    "pixels": [
+      1200,
+      800
+    ],
+    "compact": false,
+    "warm": [
+      3592.8,
+      3308.1
+    ],
+    "render": [
+      {
+        "ms": 3404.5,
+        "calls": 220,
+        "triangles": 1090155
+      },
+      {
+        "ms": 3313.7,
+        "calls": 221,
+        "triangles": 1090157
+      },
+      {
+        "ms": 3022.1,
+        "calls": 221,
+        "triangles": 1090157
+      },
+      {
+        "ms": 3150.3,
+        "calls": 221,
+        "triangles": 1090157
+      },
+      {
+        "ms": 3423.5,
+        "calls": 220,
+        "triangles": 1087991
+      },
+      {
+        "ms": 3336.2,
+        "calls": 220,
+        "triangles": 1087991
+      }
+    ]
+  },
+  {
+    "version": "1.5.0",
+    "browser": "156.0.8078.79",
+    "profile": "phone",
+    "width": 390,
+    "height": 844,
+    "draws": true,
+    "key": "parkfold",
+    "sky": "day",
+    "pos": [
+      -23.65,
+      1.61,
+      -33.69
+    ],
+    "minute": 724,
+    "water": 0,
+    "bytes": 85239910,
+    "geometries": 789,
+    "textures": 58,
+    "registered": 202,
+    "pixels": [
+      390,
+      844
+    ],
+    "compact": true,
+    "warm": [
+      1165.6,
+      1113.4
+    ],
+    "render": [
+      {
+        "ms": 1114,
+        "calls": 180,
+        "triangles": 421302
+      },
+      {
+        "ms": 1216,
+        "calls": 180,
+        "triangles": 421302
+      },
+      {
+        "ms": 1202,
+        "calls": 180,
+        "triangles": 421302
+      },
+      {
+        "ms": 1352.1,
+        "calls": 180,
+        "triangles": 421302
+      },
+      {
+        "ms": 1237.6,
+        "calls": 180,
+        "triangles": 421302
+      },
+      {
+        "ms": 1377,
+        "calls": 180,
+        "triangles": 421302
+      }
+    ]
+  },
+  {
+    "version": "1.5.0",
+    "browser": "156.0.8078.79",
+    "profile": "phone",
+    "width": 390,
+    "height": 844,
+    "draws": true,
+    "key": "parkfold",
+    "sky": "rain",
+    "pos": [
+      -23.65,
+      1.61,
+      -33.69
+    ],
+    "minute": 1275,
+    "water": 1,
+    "bytes": 86836808,
+    "geometries": 813,
+    "textures": 62,
+    "registered": 215,
+    "pixels": [
+      390,
+      844
+    ],
+    "compact": true,
+    "warm": [
+      5240.8,
+      1631.2
+    ],
+    "render": [
+      {
+        "ms": 1648.7,
+        "calls": 371,
+        "triangles": 856128
+      },
+      {
+        "ms": 1381.2,
+        "calls": 184,
+        "triangles": 421444
+      },
+      {
+        "ms": 1588.9,
+        "calls": 371,
+        "triangles": 856128
+      },
+      {
+        "ms": 1203.4,
+        "calls": 184,
+        "triangles": 421444
+      },
+      {
+        "ms": 1387.5,
+        "calls": 371,
+        "triangles": 856128
+      },
+      {
+        "ms": 1236.2,
+        "calls": 184,
+        "triangles": 421444
+      }
+    ]
+  },
+  {
+    "version": "1.5.0",
+    "browser": "156.0.8078.79",
+    "profile": "phone",
+    "width": 390,
+    "height": 844,
+    "draws": true,
+    "key": "geigeki",
+    "sky": "day",
+    "pos": [
+      -30,
+      1.61,
+      -16
+    ],
+    "minute": 724,
+    "water": 0,
+    "bytes": 86996300,
+    "geometries": 816,
+    "textures": 86,
+    "registered": 263,
+    "pixels": [
+      390,
+      844
+    ],
+    "compact": true,
+    "warm": [
+      1774.5,
+      1206.7
+    ],
+    "render": [
+      {
+        "ms": 1039.5,
+        "calls": 108,
+        "triangles": 367306
+      },
+      {
+        "ms": 1258.9,
+        "calls": 109,
+        "triangles": 367308
+      },
+      {
+        "ms": 922.8,
+        "calls": 110,
+        "triangles": 367310
+      },
+      {
+        "ms": 1023.6,
+        "calls": 110,
+        "triangles": 367310
+      },
+      {
+        "ms": 891.3,
+        "calls": 110,
+        "triangles": 367310
+      },
+      {
+        "ms": 1170,
+        "calls": 110,
+        "triangles": 367310
+      }
+    ]
+  },
+  {
+    "version": "1.5.0",
+    "browser": "156.0.8078.79",
+    "profile": "phone",
+    "width": 390,
+    "height": 844,
+    "draws": true,
+    "key": "geigeki",
+    "sky": "rain",
+    "pos": [
+      -30,
+      1.61,
+      -16
+    ],
+    "minute": 1275,
+    "water": 1,
+    "bytes": 86996300,
+    "geometries": 816,
+    "textures": 87,
+    "registered": 264,
+    "pixels": [
+      390,
+      844
+    ],
+    "compact": true,
+    "warm": [
+      2277.2,
+      876.5
+    ],
+    "render": [
+      {
+        "ms": 1122.6,
+        "calls": 221,
+        "triangles": 725290
+      },
+      {
+        "ms": 999.4,
+        "calls": 110,
+        "triangles": 354172
+      },
+      {
+        "ms": 1506.6,
+        "calls": 221,
+        "triangles": 725290
+      },
+      {
+        "ms": 877.9,
+        "calls": 110,
+        "triangles": 354172
+      },
+      {
+        "ms": 1090.4,
+        "calls": 219,
+        "triangles": 712052
+      },
+      {
+        "ms": 839.4,
+        "calls": 110,
+        "triangles": 354172
+      }
+    ]
+  },
+  {
+    "version": "1.5.0",
+    "browser": "156.0.8078.79",
+    "profile": "phone",
+    "width": 390,
+    "height": 844,
+    "draws": true,
+    "key": "narrow",
+    "sky": "day",
+    "pos": [
+      59.48,
+      1.61,
+      -14.26
+    ],
+    "minute": 724,
+    "water": 0,
+    "bytes": 102440724,
+    "geometries": 867,
+    "textures": 98,
+    "registered": 313,
+    "pixels": [
+      390,
+      844
+    ],
+    "compact": true,
+    "warm": [
+      1846.3,
+      745.7
+    ],
+    "render": [
+      {
+        "ms": 716.8,
+        "calls": 78,
+        "triangles": 350978
+      },
+      {
+        "ms": 871.5,
+        "calls": 78,
+        "triangles": 350978
+      },
+      {
+        "ms": 802.5,
+        "calls": 78,
+        "triangles": 350978
+      },
+      {
+        "ms": 797.1,
+        "calls": 78,
+        "triangles": 350978
+      },
+      {
+        "ms": 813.5,
+        "calls": 78,
+        "triangles": 350978
+      },
+      {
+        "ms": 840.3,
+        "calls": 76,
+        "triangles": 338080
+      }
+    ]
+  },
+  {
+    "version": "1.5.0",
+    "browser": "156.0.8078.79",
+    "profile": "phone",
+    "width": 390,
+    "height": 844,
+    "draws": true,
+    "key": "narrow",
+    "sky": "rain",
+    "pos": [
+      59.48,
+      1.61,
+      -14.26
+    ],
+    "minute": 1275,
+    "water": 1,
+    "bytes": 102440724,
+    "geometries": 867,
+    "textures": 100,
+    "registered": 318,
+    "pixels": [
+      390,
+      844
+    ],
+    "compact": true,
+    "warm": [
+      1995,
+      724.6
+    ],
+    "render": [
+      {
+        "ms": 1140.4,
+        "calls": 161,
+        "triangles": 778216
+      },
+      {
+        "ms": 1023.1,
+        "calls": 79,
+        "triangles": 350978
+      },
+      {
+        "ms": 1173.9,
+        "calls": 161,
+        "triangles": 778216
+      },
+      {
+        "ms": 913.6,
+        "calls": 79,
+        "triangles": 350978
+      },
+      {
+        "ms": 1030.7,
+        "calls": 161,
+        "triangles": 778216
+      },
+      {
+        "ms": 769.8,
+        "calls": 79,
+        "triangles": 350978
+      }
+    ]
+  },
+  {
+    "version": "1.5.0",
+    "browser": "156.0.8078.79",
+    "profile": "phone",
+    "width": 390,
+    "height": 844,
+    "draws": true,
+    "key": "crossreturn",
+    "sky": "day",
+    "pos": [
+      72.17971880816425,
+      1.8,
+      -85.10883620930146
+    ],
+    "minute": 724,
+    "water": 0,
+    "bytes": 96336058,
+    "geometries": 872,
+    "textures": 108,
+    "registered": 338,
+    "pixels": [
+      390,
+      844
+    ],
+    "compact": true,
+    "warm": [
+      1405.7,
+      777.6
+    ],
+    "render": [
+      {
+        "ms": 852,
+        "calls": 59,
+        "triangles": 342290
+      },
+      {
+        "ms": 909.6,
+        "calls": 60,
+        "triangles": 344508
+      },
+      {
+        "ms": 826.1,
+        "calls": 62,
+        "triangles": 353300
+      },
+      {
+        "ms": 902.1,
+        "calls": 63,
+        "triangles": 355466
+      },
+      {
+        "ms": 989.2,
+        "calls": 63,
+        "triangles": 355466
+      },
+      {
+        "ms": 918.2,
+        "calls": 65,
+        "triangles": 364534
+      }
+    ]
+  },
+  {
+    "version": "1.5.0",
+    "browser": "156.0.8078.79",
+    "profile": "phone",
+    "width": 390,
+    "height": 844,
+    "draws": true,
+    "key": "crossreturn",
+    "sky": "rain",
+    "pos": [
+      72.17971880816425,
+      1.8,
+      -85.10883620930146
+    ],
+    "minute": 1275,
+    "water": 1,
+    "bytes": 96557016,
+    "geometries": 875,
+    "textures": 108,
+    "registered": 343,
+    "pixels": [
+      390,
+      844
+    ],
+    "compact": true,
+    "warm": [
+      1512.4,
+      1078.2
+    ],
+    "render": [
+      {
+        "ms": 1397.1,
+        "calls": 134,
+        "triangles": 739792
+      },
+      {
+        "ms": 911.1,
+        "calls": 67,
+        "triangles": 364536
+      },
+      {
+        "ms": 1258.1,
+        "calls": 136,
+        "triangles": 739796
+      },
+      {
+        "ms": 922.4,
+        "calls": 68,
+        "triangles": 364538
+      },
+      {
+        "ms": 1324.7,
+        "calls": 136,
+        "triangles": 739796
+      },
+      {
+        "ms": 991.9,
+        "calls": 68,
+        "triangles": 364538
+      }
+    ]
+  }
+]

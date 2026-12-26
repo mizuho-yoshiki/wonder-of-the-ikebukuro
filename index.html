@@ -31,6 +31,10 @@
             <button class="glass circle" id="how" title="操作方法と設定" data-icon="menu"></button>
           </div>
         </header>
+        <aside id="meter" class="glass" aria-label="描画と街区の計測" hidden>
+          <div><strong id="meterFps"></strong><svg viewBox="0 0 96 24" aria-hidden="true"><path id="meterChart" /></svg></div>
+          <span id="meterTime"></span><span id="meterCity"></span>
+        </aside>
         <div class="aim"></div>
         <div id="joystick"><i></i></div>
         <button id="lift" type="button" class="glass wide" hidden>地下1階へ</button>

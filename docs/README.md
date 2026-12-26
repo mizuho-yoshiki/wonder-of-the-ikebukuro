@@ -4,8 +4,11 @@
 
 ## 池袋駅西口の実景照合
 
+[街区の計測条件と新旧の結果](../design/performance.md) ・ [ゲームで計測](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkfold&sky=day&season=spring&stats=1)
+
 [制作手順](../design/workflow.md) に調査、役割、確認基準をまとめています。[資料台帳](../design/sources.md) は使用箇所と保留事項、[地理データ](../design/data.md) は対象範囲と座標、[店舗設計](../design/shops.md) は建物の作り方を確認する資料です。
 
+- [西口を往復して街区を点検（PDF・2ページ）](guides/v1.5.0.pdf)
 - [街を歩く人と紬の一日（PDF・2ページ）](guides/v1.4.0.pdf)
 - [夕暮れから閉店後の灯り、雨と雨上がり（PDF・2ページ）](guides/v1.3.2.pdf)
 - [公園南口の四季と、カフェ棟・劇場通り・駅前の植栽の新旧比較（PDF・2ページ）](guides/v1.3.1.pdf)
@@ -29,6 +32,7 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
+| [v1.5.0](guides/v1.5.0.pdf) | 北側の外観、街区ごとの細部の読込と解放、昼と雨夜の負荷比較 | [点検とレビュー](../design/reviews/v1.5.0.md) ・ [公園で計測を始める](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkfold&sky=day&season=spring&stats=1) |
 | [v1.4.0](guides/v1.4.0.pdf) | 上着と体格、狭い路地でのすれ違い、出勤から終演後の乗車まで | [点検とレビュー](../design/reviews/v1.4.0.md) ・ [朝から紬を追う](https://wonder-of-the-ikebukuro.vercel.app/?spot=rush&journey=morning&season=spring) |
 | [v1.3.2](guides/v1.3.2.pdf) | 駅と店舗の点灯、屋根際・横断口の雨、路面が乾く45秒 | [点検とレビュー](../design/reviews/v1.3.2.md) ・ [雨上がりの横断歩道](https://wonder-of-the-ikebukuro.vercel.app/?spot=crossing&sky=after&at=21:15&people=off) |
 | [v1.3.1](guides/v1.3.1.pdf) | 四季の樹冠、根元の草木と落ち葉、駅前の刈り込み | [点検とレビュー](../design/reviews/v1.3.1.md) ・ [冬の写真と比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkgate&sky=night&season=winter&people=off&compare=1) |

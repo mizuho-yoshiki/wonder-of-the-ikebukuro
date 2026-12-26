@@ -1,3 +1,5 @@
+import { northFront, northMaterial, type NorthParcel } from './northFront.ts'
+import { StreetDetail } from './streetDetail.ts'
 import { facadeFinish, finish, localEye, reflection, toEye } from './westFinish'
 import { facade, gateAxes, gateCenter, lanterns, beds } from './west'
 import { wings, glassTower, towerGraphic } from './tower'
@@ -129,7 +131,7 @@ function facadeMaterial(w: World, map = lettering()) {
   return m
 }
 
-export function station(w: World) {
+export function station(w: World, buildings: NorthParcel[]) {
   const m = facadeMaterial(w)
   const art = facadeMaterial(w, stationArt()),
     signs = new Batch(0, w.mobile)
@@ -148,12 +150,25 @@ export function station(w: World) {
   const hit = (x: number, z: number, a: number, b: number) =>
     w.box(...stationAt(x, z), a, b, gateYaw)
   const post = (x: number, z: number, r: number) => w.disc(...stationAt(x, z), r)
-  const body = new Batch(0, w.mobile),
+  // Keep the window rhythm and lit rooms legible across the rotary. Only
+  // recessed corners, narrow bolts and door/window bars are close detail.
+  const body = new StreetDetail(
+      w.mobile,
+      (_, size, k) =>
+        (k === metal && Math.max(size[0], size[2]) < 0.149 && size[1] < 3.5) ||
+        (k === finish.reveal && size[0] < 0.18 && size[1] < 0.26),
+      stationAt,
+    ),
     box = body.box.bind(body)
   wings(body)
   const tower = new Batch(0, w.mobile)
-  glassTower(tower, w)
-  set(tower, 'tower', facadeMaterial(w, towerGraphic()))
+  const north = new Batch(0, w.mobile)
+  const faceMap = towerGraphic()
+  northFront(north, w, buildings)
+  glassTower(tower)
+  // The tower is visible from the park even when the northern shops are not.
+  set(tower, 'tower', facadeMaterial(w, faceMap))
+  set(north, 'north', northMaterial(w, faceMap))
   box(0x222631, 3.15, 5.95, -3.74, 47.25, 2.31, 8.41)
   upperWindows(body, signs)
   box(coal, 3.2, 4.796, -3.31, 46.7, 1.76, 9.3)
@@ -381,7 +396,7 @@ export function station(w: World) {
     }
     body.sign(signArea(2), x, 3.24, -1.463, 5.49, 0.673)
   }
-  set(body, 'front')
+  body.mount(w, set(body, 'front'), 76)
   const plaza = new Batch(0, w.mobile),
     b = plaza.box.bind(plaza)
   const lift = forecourt(w)

@@ -1,10 +1,12 @@
+import { byteMaterial, linearTint, materialIds } from '../vertexData.ts'
+import { districtAt, extent } from '../detailStream.ts'
 import { trading, hours } from '../timetable.ts'
 import { nameplates, notice } from './hours.ts'
 import * as T from 'three'
 import type { World } from '../world'
 import { blank, paintedSigns, type Label } from './signs.ts'
 
-type V = [number, number, number]
+export type V = [number, number, number]
 const cube = new T.BoxGeometry()
 const sheet = new T.PlaneGeometry()
 const low = new T.IcosahedronGeometry(1, 0)
@@ -17,12 +19,41 @@ function cylinder(ratio: number, sides: number) {
   return cylinders.get(key)!
 }
 
+// Both the deferred and immediate paths use this count. In particular, thin
+// cylinders omit caps. Sold stock must always start on the same triangle.
+function elementCount(shape: T.BufferGeometry, radius: number, kind: number) {
+  if (shape instanceof T.CylinderGeometry && radius < 0.12 && kind !== light)
+    return shape.groups[0].count + (radius < 0.02 ? 0 : (shape.groups[1]?.count ?? 0))
+  return shape.index?.count ?? shape.attributes.position.count
+}
+
 export const wood = 1,
   metal = 2,
   light = 3,
   tile = 4,
   print = 5,
   sideTile = 7
+// Deferred layers have known sizes. Emit them directly into their final
+// typed buffers so walking back through a district needs no transient
+// arrays of millions of JS numbers, even on a sudden move from the map.
+function buffers(vertices: number, indices: number, byteIds: boolean, tier: number) {
+  return {
+    next: 0,
+    cursor: 0,
+    index:
+      vertices > 65535
+        ? new T.Uint32BufferAttribute(indices, 1)
+        : new T.Uint16BufferAttribute(indices, 1),
+    position: new T.Float32BufferAttribute(3 * vertices, 3),
+    uv: new T.Float32BufferAttribute(2 * vertices, 2),
+    color: new T.Float16BufferAttribute(3 * vertices, 3),
+    surface: byteIds
+      ? new T.Uint8BufferAttribute(vertices, 1)
+      : new T.Float32BufferAttribute(vertices, 1),
+    pivot: tier ? new T.Float32BufferAttribute(3 * vertices, 3) : undefined,
+  }
+}
+
 // Local X follows the street, Z points out onto the pavement. Batch opaque
 // details by view range, not by colour or product type.
 export class Batch {
@@ -54,7 +85,20 @@ export class Batch {
     rotation: V | T.Quaternion = [0, 0, 0],
     label = blank,
   ) {
-    const first = this.position.length / 3,
+    this.emit(undefined, undefined, shape, color, at, size, kind, rotation, label)
+  }
+  protected emit(
+    dst: ReturnType<typeof buffers> | undefined,
+    pose: Placement | undefined,
+    shape: T.BufferGeometry,
+    color: number,
+    at: V,
+    size: V,
+    kind: number,
+    rotation: V | T.Quaternion,
+    label: Label,
+  ) {
+    const first = dst ? dst.next : this.position.length / 3,
       v = this.point,
       n = this.normal
     const q =
@@ -71,13 +115,9 @@ export class Batch {
     for (let j = 0; j < p.count; j++) {
       v.fromBufferAttribute(p, j).applyMatrix4(this.transform)
       n.fromBufferAttribute(normal, j).applyNormalMatrix(this.normals)
-      this.position.push(v.x, v.y, v.z)
-      this.uv.push(
-        (x + 2 + (w - 4) * uv.getX(j)) / 2048,
-        1 - (y + 2 + (h - 4) * (1 - uv.getY(j))) / 1024,
-      )
-      this.surface.push(kind === tile && Math.abs(n.x) > 0.9 ? sideTile : kind)
-      if (this.tier) this.center.push(...at)
+      const u = (x + 2 + (w - 4) * uv.getX(j)) / 2048
+      const t = 1 - (y + 2 + (h - 4) * (1 - uv.getY(j))) / 1024
+      const id = kind === tile && Math.abs(n.x) > 0.9 ? sideTile : kind
       let b = 0.74 + 0.26 * n.y + 0.1 * n.z - 0.17 * n.x
       if (kind === metal)
         b *=
@@ -86,14 +126,31 @@ export class Batch {
           0.68 * Math.abs(n.y * 0.68 - n.x * 0.52 + n.z * 0.45) ** 12
       if (kind === print) b = 1.06
       if (kind === light) b = 1.66
-      this.color.push(tint.r * b, tint.g * b, tint.b * b)
+      if (dst) {
+        const i = dst.next++
+        if (pose) {
+          const { x, y, z, c, s } = pose
+          dst.position.setXYZ(i, x + v.x * c - v.z * s, y + v.y, z + v.x * s + v.z * c)
+        } else dst.position.setXYZ(i, v.x, v.y, v.z)
+        dst.uv.setXY(i, u, t)
+        dst.surface.setX(i, id)
+        dst.pivot?.setXYZ(i, at[0], at[1], at[2])
+        dst.color.setXYZ(i, tint.r * b, tint.g * b, tint.b * b)
+      } else {
+        this.position.push(v.x, v.y, v.z)
+        this.uv.push(u, t)
+        this.surface.push(id)
+        if (this.tier) this.center.push(...at)
+        this.color.push(tint.r * b, tint.g * b, tint.b * b)
+      }
     }
-    if (shape.index) {
-      let count = shape.index.count
-      if (shape instanceof T.CylinderGeometry && size[0] < 0.12 && kind !== light)
-        count = shape.groups[0].count + (size[0] < 0.02 ? 0 : (shape.groups[1]?.count ?? 0))
-      for (let i = 0; i < count; i++) this.indices.push(first + shape.index.array[i])
-    } else for (let j = 0; j < p.count; j++) this.indices.push(first + j)
+    const count = elementCount(shape, size[0], kind)
+    const source = shape.index?.array
+    for (let i = 0; i < count; i++) {
+      const index = first + (source ? source[i] : i)
+      if (dst) dst.index.array[dst.cursor++] = index
+      else this.indices.push(index)
+    }
   }
   box(
     c: number,
@@ -154,16 +211,132 @@ export class Batch {
   ) {
     this.add(full && !this.mobile ? round : low, c, [x, y, z], [rx, ry, rz], k, [0, yaw, roll])
   }
+  get indexCount() {
+    return this.indices.length
+  }
   mesh(mat: T.Material) {
+    return new T.Mesh(this.geometry(), mat)
+  }
+  geometry() {
     const g = new T.BufferGeometry()
     g.setAttribute('position', new T.Float32BufferAttribute(this.position, 3))
     g.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2))
-    g.setAttribute('color', new T.Float32BufferAttribute(this.color, 3))
-    g.setAttribute('surface', new T.Float32BufferAttribute(this.surface, 1))
+    g.setAttribute('color', linearTint(this.color))
+    g.setAttribute('surface', materialIds(this.surface))
     if (this.tier) g.setAttribute('pivot', new T.Float32BufferAttribute(this.center, 3))
     g.setIndex(this.indices)
-    return new T.Mesh(g, mat)
+    return g
   }
+}
+
+export type Placement = { x: number; y: number; z: number; c: number; s: number }
+// Bake the coordinates into a street-facing batch only after lighting has
+// been computed in store-local coordinates. The detailed and coarse levels
+// share this operation so a sticker cannot drift off a vending machine.
+export function placePart(b: Batch, from: number, { x, y, z, c, s }: Placement) {
+  for (let i = from; i < b.position.length; i += 3) {
+    const u = b.position[i],
+      d = b.position[i + 2]
+    b.position[i] = x + u * c - d * s
+    b.position[i + 1] += y
+    b.position[i + 2] = z + u * s + d * c
+  }
+}
+type Shape = [T.BufferGeometry, number, V, V, number, V | T.Quaternion, Label]
+type Part = { args: Shape; placement?: Placement; order: number; length: number }
+// Compact source for a single detail layer. Keep transforms and shared source
+// shapes, not expanded attributes or the geometry from the last visit.
+export class Recipe extends Batch {
+  private parts: Part[] = []
+  private count = 0
+  private vertices = 0
+  private byteIds = true
+  placement?: Placement
+  order = 0
+  override get indexCount() {
+    return this.count
+  }
+  override add(
+    shape: T.BufferGeometry,
+    color: number,
+    at: V,
+    size: V,
+    kind = 0,
+    rotation: V | T.Quaternion = [0, 0, 0],
+    label = blank,
+  ) {
+    const length = elementCount(shape, size[0], kind)
+    this.parts.push({
+      args: [
+        shape,
+        color,
+        [...at],
+        [...size],
+        kind,
+        rotation instanceof T.Quaternion ? rotation.clone() : [...rotation],
+        [...label],
+      ],
+      length,
+      order: this.order,
+      placement: this.placement,
+    })
+    this.count += length
+    this.vertices += shape.attributes.position.count
+    this.byteIds &&= byteMaterial(kind)
+  }
+  // Prepare cut points once. Keep whole parts together, including the pollen
+  // and petals of one flower. Shelf recipes retain their original sales order.
+  levels() {
+    this.parts.sort((a, b) => a.order - b.order)
+    const result = new Uint32Array(65)
+    for (const p of this.parts) result[p.order + 1] += p.length
+    for (let i = 1; i < result.length; i++) result[i] += result[i - 1]
+    return result
+  }
+  override geometry() {
+    const dst = buffers(this.vertices, this.count, this.byteIds, this.tier)
+    for (const { args, placement } of this.parts) this.emit(dst, placement, ...args)
+    const g = new T.BufferGeometry()
+    g.setIndex(dst.index)
+    g.setAttribute('position', dst.position)
+    g.setAttribute('uv', dst.uv)
+    g.setAttribute('color', dst.color)
+    g.setAttribute('surface', dst.surface)
+    if (dst.pivot) g.setAttribute('pivot', dst.pivot)
+    return g
+  }
+}
+
+function displayRange(mobile: boolean, tier: number) {
+  return (tier === 2 ? 25 : 50) * (mobile ? 0.84 : 1)
+}
+function stock(
+  w: World,
+  recipe: Recipe,
+  material: T.Material,
+  origin: T.Vector3,
+  limit: number | undefined,
+) {
+  let sold = false
+  const build = () => {
+    const g = recipe.geometry()
+    if (sold && limit !== undefined) g.setDrawRange(0, limit)
+    return g
+  }
+  const mesh = new T.Mesh(w.detail ? undefined : build(), material)
+  if (w.detail) {
+    const { x, z } = origin
+    w.detail.register(districtAt(x, z), extent(x, z), displayRange(w.mobile, recipe.tier), {
+      mesh,
+      build,
+    })
+  }
+  if (limit !== undefined)
+    w.light((_, rain) => {
+      sold = rain
+      if (mesh.geometry.index) mesh.geometry.setDrawRange(0, rain ? limit : Infinity)
+    })
+  return mesh
 }
 
 function painted(tex: T.Texture, night: { value: number }, size?: { value: number }) {
@@ -237,13 +410,13 @@ export function materials(w: World, tex = paintedSigns()) {
   return { tex, night, glass, fixed: painted(tex, night) }
 }
 export function detailScale(distance: number, mobile: boolean, tier: number) {
-  const finish = (tier === 2 ? 25 : 50) * (mobile ? 0.84 : 1)
+  const finish = displayRange(mobile, tier)
   return 1 - T.MathUtils.smoothstep(distance, 0.66 * finish, finish)
 }
 export class Store {
   base: Batch
-  goods: Batch
-  small: Batch
+  goods: Recipe
+  small: Recipe
   panes: Batch
   private seed: number
   readonly world: World
@@ -259,8 +432,8 @@ export class Store {
     this.width = width
     this.seed = seed
     this.base = new Batch(0, world.mobile)
-    this.goods = new Batch(1, world.mobile)
-    this.small = new Batch(2, world.mobile)
+    this.goods = new Recipe(1, world.mobile)
+    this.small = new Recipe(2, world.mobile)
     this.panes = new Batch(0, world.mobile)
   }
   random() {
@@ -295,13 +468,15 @@ export class Store {
     const near: { mesh: T.Mesh; size: { value: number }; tier: number }[] = []
     for (const batch of [this.goods, this.small]) {
       const size = { value: 1 }
-      const mesh = batch.mesh(painted(assets.tex, assets.night, size))
+      const mesh = stock(
+        this.world,
+        batch,
+        painted(assets.tex, assets.night, size),
+        this.origin,
+        batch === this.goods ? this.rainCount : undefined,
+      )
       near.push({ mesh, size, tier: batch.tier })
       g.add(mesh)
-      // Sold items occupy the end of the index buffer. Weather changes only the draw range.
-      const limit = this.rainCount
-      if (batch === this.goods && limit !== undefined)
-        this.world.light((_, rain) => mesh.geometry.setDrawRange(0, rain ? limit : Infinity))
     }
     const leaves = this.leaves.map(({ batch, from, to, shift }) => {
       const attr = (batch ? glass : base).geometry.getAttribute('position') as T.BufferAttribute
@@ -402,6 +577,6 @@ function updateDetail(
   const dist = Math.hypot(camera.position.x - p.x, camera.position.z - p.z)
   for (const layer of layers) {
     layer.size.value = detailScale(dist, mobile, layer.tier)
-    layer.mesh.visible = layer.size.value > 0
+    layer.mesh.visible = layer.size.value > 0 && !!layer.mesh.geometry.index
   }
 }

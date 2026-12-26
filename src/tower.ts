@@ -1,7 +1,6 @@
 import { finish, wing } from './westFinish'
 import * as T from 'three'
-import type { World } from './world'
-import { stationOffset, stationAt, gateYaw } from './west'
+import { northGraphics } from './northFront.ts'
 import { Batch, light, metal, tile } from './shops/mesh'
 
 // Upper floors use the same local axes as the entrances below. The long north
@@ -224,81 +223,15 @@ export function towerGraphic() {
     g.stroke()
   }
   g.restore()
-  g.fillStyle = '#f8bd0d'
-  g.fillRect(1451, 480, 596, 462)
-  g.fillStyle = '#265cb3'
-  g.fillRect(1451, 523, 596, 59)
-  type('DRUG      STORE', 1749, 568, 47, '#ffffff', 536)
-  type('薬', 1749, 887, 309, '#c7151e', 376)
-  type('くすり   ・   化粧品', 1749, 1004, 49, '#2851a5', 548)
+  northGraphics(g)
   const t = new T.CanvasTexture(canvas)
   t.colorSpace = T.SRGBColorSpace
   t.anisotropy = 4
   return t
 }
 
-// Corner drugstore across the north street. Follow the three visible edges
-// of PLATEAU bldg_ceb28e30. No pass-through into the background building.
-function pharmacy(b: Batch, world: World) {
-  const corners = [
-    [-35.6, 2.2],
-    [-35.5, 10.7],
-    [-37.6, 13.6],
-    [-40.6, 15.4],
-  ]
-  for (let j = 0; j < 3; j++) {
-    const [u, d] = corners[j],
-      [v, e] = corners[j + 1]
-    const w = Math.hypot(v - u, e - d),
-      angle = Math.atan2(e - d, u - v)
-    const point = (a: number, z: number) => [
-      (u + v) / 2 - stationOffset + a * Math.cos(angle) + z * Math.sin(angle),
-      (d + e) / 2 - a * Math.sin(angle) + z * Math.cos(angle),
-    ]
-    const box = (
-      color: number,
-      x: number,
-      y: number,
-      z: number,
-      W: number,
-      H: number,
-      D: number,
-      k = 0,
-    ) => {
-      const [i, l] = point(x, z)
-      b.box(color, i, y, l, W, H, D, k, angle)
-    }
-    const [cx, cz] = point(0, 0.237)
-    world.box(...stationAt(cx, cz), w, 0.64, gateYaw + angle)
-    box(0xf7a914, 0, 5.67, 0.142, w + 0.2, 11.35, 0.47)
-    box(0x1d2733, 0, 1.68, 0.424, w - 0.28, 3.22, 0.122)
-    for (let i = 0; i < (j ? 3 : 8); i++) {
-      const x = ((i + 0.5) * w) / (j ? 3 : 8) - w / 2
-      box(0x97836e, x, 1.58, 0.511, 0.055, 3.11, 0.05)
-      box(0xffdfab, x, 2.987, 0.53, 0.82, 0.047, 0.045, light)
-      if (i % 3)
-        for (let t = 0; t < 3; t++)
-          box([0xf3ce8f, 0xc1dfd5, 0xc94f46][t], x, 0.52 + t * 0.426, 0.51, 0.77, 0.31, 0.065)
-    }
-    for (const y of [5.32, 8.61]) {
-      box(0x677280, 0, y, 0.38, w - 0.39, 1.96, 0.11)
-      for (let i = 0; i <= 6; i++)
-        box(0xa4a8a8, (w - 0.39) * (i / 6 - 0.5), y, 0.45, 0.046, 2, 0.079, metal)
-    }
-    const [x, z] = point(0, 0.571)
-    b.sign([1451, 945, 596, 78], x, 3.614, z, w - 0.12, 0.74, angle)
-    box(0x153966, 0, 10.94, 0.404, w + 0.09, 0.75, 0.131)
-    if (!j) {
-      const [a, k] = point(-0.028, 0.801)
-      b.sign([1451, 480, 596, 462], a, 8.42, k, 5.21, 5.33, angle)
-    }
-    box(0xe8e8d1, 0, 11.43, 0.216, w + 0.145, 0.27, 0.753)
-  }
-}
-
-export function glassTower(b: Batch, world: World) {
+export function glassTower(b: Batch) {
   const box = b.box.bind(b)
-  pharmacy(b, world)
   const x = 19.2
   box(0x71757e, x, 19.09, -3.53, 13.55, 24.99, 8.69)
   for (const s of [-1, 1]) box(0xaaaeb6, x + s * 6.48, 19.1, 0.88, 0.91, 25.54, 0.69, metal)

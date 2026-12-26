@@ -25,7 +25,7 @@ export async function stageGame(root, staging) {
     if (
       !f.isFile() ||
       (!required.includes(name) &&
-        !/^assets\/(?:faces|graphics|index)-[\w-]+\.(?:webp|js|css)$/.test(name))
+        !/^assets\/(?:faces|graphics|streets|index)-[\w-]+\.(?:webp|js|css)$/.test(name))
     )
       throw Error('未確認の配信ファイル ' + name)
     names.add(name)

@@ -4,7 +4,8 @@ import type { Point } from '../bounds'
 import { collection, freight, meter } from './collection.ts'
 import { lettering, waste } from './lettering.ts'
 import { vending } from './vending.ts'
-import { Batch, metal } from './mesh.ts'
+import { metal } from './mesh.ts'
+import { StreetDetail } from '../streetDetail.ts'
 import { finish } from '../fixtures.ts'
 import { elevation } from '../pavement.ts'
 const types = ['wall', 'plant', 'bins', 'drinks'] as const
@@ -23,7 +24,12 @@ export function utilities(w: World) {
   const shadow: number[] = [],
     rgba: number[] = [],
     indices: number[] = []
-  const chunks = new Map<string, Batch>()
+  // Keep cases, bright shelves and the fan silhouette at all distances.
+  // Only the grilles, valves, wheels, cans and change slots are disposable.
+  const m = new StreetDetail(
+    w.mobile,
+    (_, size) => Math.max(...size) < 0.32 || (Math.max(...size) < 0.68 && size[1] < 0.028),
+  )
   const counts = { wall: 0, plant: 0, bins: 0, drinks: 0 }
   const steel = 0x605d56,
     cream = 0xdcd7c9,
@@ -40,12 +46,8 @@ export function utilities(w: World) {
       s = (b[1] - a[1]) / length
     const seed = Math.abs(Math.round(x * 23 + z * 37))
     if (kind === 'wall' && seed % 3 !== 0) return
-    const cell = Math.floor(x / 35) + '/' + Math.floor(z / 35)
-    if (!chunks.has(cell)) chunks.set(cell, new Batch(0, w.mobile))
-    const m = chunks.get(cell)!,
-      start = m.position.length
-    const box = m.box.bind(m),
-      height = elevation(x, z)
+    m.placement = { x, y: elevation(x, z), z, c, s }
+    const box = m.box.bind(m)
     const block = (u: number, d: number, l: number, r: number) => {
       w.box(x + c * u - s * d, z + s * u + c * d, l, r, -Math.atan2(s, c))
       // Contact shade spills just beyond the feet. One draw for the whole district.
@@ -139,13 +141,6 @@ export function utilities(w: World) {
       block(u, 0.491, 1.262, 0.939)
       bins(0.684)
     }
-    for (let i = start; i < m.position.length; i += 3) {
-      const u = m.position[i],
-        d = m.position[i + 2]
-      m.position[i] = x + u * c - d * s
-      m.position[i + 1] += height
-      m.position[i + 2] = z + u * s + d * c
-    }
   }
   return {
     add,
@@ -161,7 +156,8 @@ export function utilities(w: World) {
       )
       contact.name = 'Service / contact shadows'
       w.scene.add(contact)
-      for (const [key, b] of chunks) finish(w, b, 'Service wall/' + key, [0, 0], 0, 0, lettering(w))
+      const shell = finish(w, m, 'Service wall/fixtures', [0, 0], 0, 0, lettering(w))
+      m.mount(w, shell, 48)
     },
   }
 }

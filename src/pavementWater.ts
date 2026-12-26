@@ -96,3 +96,33 @@ export function clipGround(camera: T.PerspectiveCamera, level: number) {
   e[14] = clip.w
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
 }
+
+// Reproject the last reflected image during short movements only. A map
+// jump or a new camera can leave that image completely outside the view.
+export class ReflectionCadence {
+  private position = new T.Vector3()
+  private rotation = new T.Quaternion()
+  private last = -Infinity
+  private fov = 0
+  private aspect = 0
+  invalidate() {
+    this.last = -Infinity
+  }
+  refresh(cam: T.PerspectiveCamera, t: number, mobile: boolean) {
+    if (
+      t >= this.last &&
+      t - this.last < (mobile ? 0.086 : 0.035) &&
+      cam.position.distanceToSquared(this.position) < 1 &&
+      Math.abs(this.rotation.dot(cam.quaternion)) > 0.995 &&
+      Math.abs(this.fov - cam.fov) < 4 &&
+      cam.aspect === this.aspect
+    )
+      return false
+    this.position.copy(cam.position)
+    this.rotation.copy(cam.quaternion)
+    this.fov = cam.fov
+    this.aspect = cam.aspect
+    this.last = t
+    return true
+  }
+}

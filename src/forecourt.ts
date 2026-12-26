@@ -28,7 +28,7 @@ import {
   plaque,
   squareMaterial,
 } from './squareArt'
-import { garden } from './squareGarden'
+import { garden, plazaBatch } from './squareGarden'
 
 const steel = 0xb7b9b8,
   charcoal = 0x384042,
@@ -295,7 +295,7 @@ export function forecourt(w: World) {
   const lift = new PlazaLift()
   squareBounds(w)
   const skin = squareMaterial(w)
-  const b = new Batch(0, w.mobile),
+  const b = plazaBatch(w.mobile),
     g = new Batch(0, w.mobile)
   const box = b.box.bind(b)
   const anchor = stationAt(0, 0)
@@ -524,7 +524,8 @@ export function forecourt(w: World) {
   box(0x202e31, u, lower - 0.186, d, width, 0.119, depth)
   const cabin = install(car, 'car')
   const shell = install(b, 'street')
-  const glass = glazed(g, 'glass', 3)
+  b.mount(w, shell, 60)
+  glazed(g, 'glass', 3)
   const carWindows = glazed(carGlass, 'car-glass', 1)
   shell.castShadow = true
   let visible: boolean | undefined
@@ -532,8 +533,8 @@ export function forecourt(w: World) {
     glassNight.value = w.illumination
     glassWet.value = w.wetness
     const nearby = w.walker.x > 32 && w.walker.z < -4
-    // Keep the skyline and gardens present in long views across the station road.
-    glass.visible = shell.visible = w.walker.z < 12
+    // Only the moving parts inside the lift are local. The plaza shell and
+    // glazing remain in long views, including elevated and follow cameras.
     if (nearby !== visible) {
       visible = nearby
       for (const a of doors) a.mesh.visible = nearby

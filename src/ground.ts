@@ -1,4 +1,5 @@
-import { clipGround, pavingMask, waterUV } from './pavementWater.ts'
+import { terrain } from './terrain.ts'
+import { clipGround, pavingMask, ReflectionCadence, waterUV } from './pavementWater.ts'
 import { beds as parkBeds, boards as parkBoards } from './parkBoundary.ts'
 import { arcadeCut } from './arcadeSteps.ts'
 import { booth } from './square.ts'
@@ -876,11 +877,8 @@ export function ground(w: World, city: any) {
   `,
         )
   }
-  const bed = new T.PlaneGeometry(560, 560, 144, 144)
-  const bedPos = bed.attributes.position
-  for (let i = 0; i < bedPos.count; i++) bedPos.setZ(i, elevation(bedPos.getX(i), -bedPos.getY(i)))
-  bed.computeVertexNormals()
-  const floor = new T.Mesh(bed, m)
+  const floor = new T.Mesh(terrain(), m)
+  floor.name = 'Ground / mapped approaches'
   floor.rotation.x = -Math.PI / 2
   floor.receiveShadow = true
   w.scene.add(floor)
@@ -896,15 +894,14 @@ export function ground(w: World, city: any) {
     uni.night.value = w.illumination
     uni.rain.value = w.wetness
   })
-  let last = -1
+  const cadence = new ReflectionCadence()
   return function mirrorPass(renderer: T.WebGLRenderer, cam: T.PerspectiveCamera, t: number) {
     const level = elevation(cam.position.x, cam.position.z)
     if (uni.rain.value <= 0.002 || cam.position.y < level + 0.04) {
-      last = -1
+      cadence.invalidate()
       return
     }
-    if (last >= 0 && t - last < (w.mobile ? 0.086 : 0.035)) return
-    last = t
+    if (!cadence.refresh(cam, t, w.mobile)) return
     mirror.copy(cam)
     uni.level.value = level
     mirror.position.y = 2 * level - cam.position.y

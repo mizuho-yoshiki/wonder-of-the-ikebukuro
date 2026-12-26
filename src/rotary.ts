@@ -252,7 +252,18 @@ function shelter(w: World, b: Batch, glass: Batch, x: number, z: number) {
   box(paint, u, 1.537, dz, 0.115, 2.216, 0.671)
   box(0x241f20, u, 1.549, dz, 0.127, 2.112, 0.598)
   for (const sign of [-1, 1]) {
-    b.sign(board.info, u + sign * 0.067, 1.744, dz, 0.54, 1.655, (sign * pi) / 2)
+    // South face seen from the parked cars. Keep the earlier artwork on
+    // the unverified reverse without widening the passenger opening.
+    const south = sign > 0
+    b.sign(
+      south ? board.vertical : board.info,
+      u + sign * 0.067,
+      1.744,
+      dz,
+      south ? 0.447 : 0.54,
+      1.655,
+      (sign * pi) / 2,
+    )
     box(0x776461, u, 1.543, dz + sign * 0.317, 0.141, 2.168, 0.023, metal)
   }
   w.box(...west(u, dz), 0.146, 0.67, gateYaw)

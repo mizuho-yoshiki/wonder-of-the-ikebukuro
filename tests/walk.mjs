@@ -269,7 +269,17 @@ async function check(mobile) {
   await step(83)
   assert.ok((await residents()).together, 'meeting at the fountain')
   await snap('meeting')
-  assert.equal(await page.locator('#hud svg').count(), 13)
+  // The optional performance graph also uses an SVG. Check each control
+  // individually so the graph cannot disguise a missing icon.
+  const controls = page.locator('#hud [data-icon]')
+  assert.equal(await controls.count(), 13)
+  assert.ok(
+    await controls.evaluateAll((nodes) =>
+      nodes.every((n) => n.querySelectorAll(':scope > svg').length === 1),
+    ),
+  )
+  assert.equal(await page.locator('#meter svg #meterChart').count(), 1)
+  assert.ok(await page.locator('#meter').isHidden())
   async function swipe() {
     const view = () => page.evaluate(() => window.look)
     const [yaw, pitch] = await view()

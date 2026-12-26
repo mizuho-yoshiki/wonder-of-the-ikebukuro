@@ -1,3 +1,5 @@
+import { linearTint } from './vertexData.ts'
+import { districtAt, extent, include, type Extent } from './detailStream.ts'
 import { elevation } from './pavement.ts'
 import { northRow, northTop } from './shops/northRow.ts'
 import { annex, annexId } from './shops/annex.ts'
@@ -440,20 +442,73 @@ class Walls {
     ))
       this.indices.push(n + c, n + b, n + a)
   }
-  mesh(m: T.Material, near: boolean) {
+  geometry() {
     const g = new T.BufferGeometry()
     g.setAttribute('position', new T.Float32BufferAttribute(this.pos, 3))
     g.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2))
-    g.setAttribute('color', new T.Float32BufferAttribute(this.cols, 3))
+    g.setAttribute('color', linearTint(this.cols))
     g.setIndex(this.indices)
     g.computeVertexNormals()
-    const mesh = new T.Mesh(g, m)
+    return g
+  }
+  mesh(m: T.Material, near: boolean) {
+    const mesh = new T.Mesh(this.geometry(), m)
     mesh.castShadow = mesh.receiveShadow = near
     mesh.name = near ? '西池袋・公園の周囲' : '西池袋・遠景'
     return mesh
   }
 }
-function edge(w: Walls, a: Pt, b: Pt) {
+// The front of every mullion and horizontal string course remains in the
+// base mesh. Only the narrow side returns disappear from distant views.
+// Deep projections, shop signs and parapets are always modelled in full.
+type Return = { p: Pt; q: Pt; r: Pt; s: Pt; lo: number; hi: number; c: number }
+function returns(w: Walls, { p, q, r, s, lo, hi, c }: Return) {
+  w.wall(q, r, lo, hi, stone, c, 0.67)
+  w.wall(s, p, lo, hi, stone, c, 0.67)
+  w.cap([p, q, r, s], hi, c)
+  w.cap([p, q, r, s], lo, 0x57545a, true)
+}
+class Reveals {
+  private parts = new Map<string, { bounds: Extent; list: Return[] }>()
+  add(part: Return) {
+    const { p, q } = part
+    const key = districtAt((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+    let cell = this.parts.get(key)
+    if (!cell) this.parts.set(key, (cell = { bounds: extent(...p), list: [] }))
+    include(cell.bounds, ...p)
+    include(cell.bounds, ...q)
+    cell.list.push(part)
+  }
+  mount(world: World, material: T.Material) {
+    for (const [key, { bounds, list }] of this.parts) {
+      const mesh = new T.Mesh(undefined, material)
+      mesh.name = 'Facade returns/' + key
+      mesh.receiveShadow = true
+      world.scene.add(mesh)
+      // Store cut points, not a guessed number of triangles per strip.
+      // Window and cornice returns must disappear as complete units.
+      const ends = new Uint32Array(list.length + 1)
+      world.detail.register(key, bounds, world.mobile ? 55 : 70, {
+        mesh,
+        build: () => {
+          const walls = new Walls()
+          for (let i = 0; i < list.length; i++) {
+            returns(walls, list[i])
+            ends[i + 1] = walls.indices.length
+          }
+          return walls.geometry()
+        },
+        range: (d, radius, g) => {
+          const fraction = 1 - T.MathUtils.smoothstep(d, 0.74 * radius, radius)
+          const count = Math.ceil(fraction * list.length)
+          mesh.visible = count > 0
+          g.setDrawRange(0, ends[count])
+        },
+      })
+    }
+  }
+}
+function edge(w: Walls, a: Pt, b: Pt, reveals?: Reveals) {
   const dx = b[0] - a[0],
     dz = b[1] - a[1],
     len = Math.hypot(dx, dz)
@@ -475,10 +530,9 @@ function edge(w: Walls, a: Pt, b: Pt) {
       r = at(u + width, d),
       s = at(u, d)
     w.wall(p, q, lo, lo + h, region, c)
-    w.wall(q, r, lo, lo + h, stone, c, 0.67)
-    w.wall(s, p, lo, lo + h, stone, c, 0.67)
-    w.cap([p, q, r, s], lo + h, c)
-    w.cap([p, q, r, s], lo, 0x57545a, true)
+    const part = { p, q, r, s, lo, hi: lo + h, c }
+    if (reveals && depth <= 0.15) reveals.add(part)
+    else returns(w, part)
     return { p, q, r, s }
   }
   return { len, at, block }
@@ -603,6 +657,7 @@ function building(
   stats: { shops: number; utility: number; models: number },
   local: ReturnType<typeof streetside>,
   camera: T.Camera,
+  reveals?: Reveals,
 ) {
   const h = northTop(id, item.h)
   const p = T.ShapeUtils.isClockWise(item.p.map(([x, z]) => new T.Vector2(x, z)))
@@ -850,17 +905,18 @@ function building(
     // Projected edges break up the silhouette. Near the park, carry the
     // horizontal seams continuously around the curved parade of shops.
     block(0, h - 0.27, len, 0.28, 0, 0.18, cornice)
+    const stripBlock = edge(out, a, b, reveals).block
     if (upper > 1)
       for (let j = 1; j < upper; j++) {
         const y = base + ((h - base) * j) / upper
         if (y > 12 && j % 2 === 1 && !curve) continue
-        block(0, y - 0.12, len, 0.17, 0, localStyle === 5 ? 0.82 : 0.12, cornice)
+        stripBlock(0, y - 0.12, len, 0.17, 0, localStyle === 5 ? 0.82 : 0.12, cornice)
       }
     if (len > 3.1) {
       const n = Math.max(1, Math.round(len / 4.3))
       for (let j = 0; j <= n; j++) {
         const u = 0.08 + ((len - 0.16) * j) / n
-        block(u - 0.07, base, 0.14, h - base, 0, 0.14, style === 1 ? 0x935139 : rib)
+        stripBlock(u - 0.07, base, 0.14, h - base, 0, 0.14, style === 1 ? 0x935139 : rib)
       }
     }
     if (games || i !== primary || !showSign || curve || len < 4.8 || upper < 2) continue
@@ -1097,8 +1153,18 @@ export function blocks(
     material.emissiveIntensity = 0.07 + (0.59 + 0.06 * w.wetness) * w.illumination
     material.shininess = 14 + 17 * w.wetness
   })
-  const near = new Walls(),
+  const reveals = w.detail ? new Reveals() : undefined
+  const near = new Map<string, Walls>(),
     far = new Walls()
+  // Retain these shells at all distances. Smaller spatial batches let the
+  // camera cull whole rows behind it without ever hiding part of a parcel.
+  function street(p: Pt[]) {
+    const [x, z] = p[0]
+    const key = districtAt(x / 3, z / 3)
+    let row = near.get(key)
+    if (!row) near.set(key, (row = new Walls()))
+    return row
+  }
   for (const parcel of city.buildings) {
     const id = parcel.id.slice(5, 13)
     // Model the theatre and its canopies together. A parcel extrusion would
@@ -1110,7 +1176,8 @@ export function blocks(
     )
       continue
     if (entrances.has(id)) continue
-    if (id === walkway || id === nishiike || id === glassesCorner) roofElements(near, id, parcel.p)
+    if (id === walkway || id === nishiike || id === glassesCorner)
+      roofElements(street(parcel.p), id, parcel.p)
     if (id === walkway) continue
     const terminal = id === 'fb241b42'
     const detailed =
@@ -1120,7 +1187,7 @@ export function blocks(
       )
     building(
       w,
-      detailed ? near : far,
+      detailed ? street(parcel.p) : far,
       terminal
         ? { ...parcel, h: 28.55, p: arcade(parcel.p) }
         : id === nishiike || id === glassesCorner
@@ -1137,6 +1204,7 @@ export function blocks(
       stats,
       local,
       camera,
+      reveals,
     )
   }
   equipment.finish()
@@ -1176,5 +1244,7 @@ export function blocks(
       layer.visible = type === 'off' ? closed > 0 : closed < 1
     })
   }
-  w.scene.add(near.mesh(material, true), far.mesh(material, false))
+  for (const row of near.values()) if (row.indices.length) w.scene.add(row.mesh(material, true))
+  w.scene.add(far.mesh(material, false))
+  reveals?.mount(w, material)
 }
