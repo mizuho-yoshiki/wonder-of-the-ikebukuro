@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { coverageMask } from './opticianLevel.ts'
+import { retailLight } from './retailLight.ts'
 
 type Lighting = {
   phase: T.Vector4
@@ -31,16 +32,12 @@ shopNormal=normalize(mat3(modelMatrix)*surfaceNormal);
 const common =
   vary +
   coverageMask +
+  retailLight +
   `
 uniform vec4 shopPhase;
 uniform vec4 shopFocus;
 uniform float belBlend;
 uniform vec2 shopPixels;
-float grain(vec2 point){
-  vec3 p=fract(vec3(point.xyx)*.1031);
-  p+=dot(p,p.yzx+33.33);
-  return fract((p.x+p.y)*p.z);
-}
 uniform sampler2D streetAtlas;
 // Two 90-degree views per frontage from the game itself. A finite projection
 // plane approximates parallax as the walker moves past the glass. The bottom
@@ -138,7 +135,7 @@ if(finish<.5){
   float ledge=1.-.35*exp(-max(0.,5.27-p.y)*9.)*step(p.y,5.27);
   col*=outdoor*(.78+.31*orient)*ao*ledge;
   col+=vec3(.127,.107,.072)*cone*power*step(p.y,5.16)*step(2.47,p.y);
-  col+=vec3(.011,.012,.015)*(edge+.054*grain(floor(128.*p.xy)));
+  col+=vec3(.011,.012,.015)*(edge+.054*retailNoise(floor(128.*p.xy)));
 }else if(finish<1.5){
   col*=outdoor*orient;
   if(p.y<6.9 && p.x>.98)col+=vec3(.098,.035,.009)*(.39+.61*night)*(.5+.5*sin(p.x*15.27));
@@ -147,7 +144,8 @@ if(finish<.5){
   vec3 metalLight=mix(outdoor,indoor,step(p.y,2.432)*.65);
   col*=metalLight*(.28+.62*orient)*ao;
   float glint=smoothstep(.8,.99,abs(reflected.y+.044));
-  col+=street(p,reflected,night,n)*(.19+.38*edge)+metalLight*glint*.28;
+  vec3 spec=shopSpec(diffuseColor.rgb,shop_alloy.xy,n,viewDir,normalize(vec3(.31,.85,-.41)));
+  col+=street(p,reflected,night,n)*(.19+.38*edge)+metalLight*(glint*.23+.15*spec/(1.+spec));
 }else if(finish<3.5){
   if(p.y>5.38)indoor=mix(outdoor*.27,vec3(.8,.55,.32),.48+.34*night);
   col*=indoor*1.11;
@@ -167,19 +165,18 @@ if(finish<.5){
   if(mod(floor(st.x)+floor(st.y),2.)>.5)st=st.yx;
   float seam=step(.966,fract(st.x));
   float contact=smoothstep(.01,.42,abs(p.z-2.95))*.21+.77;
-  col*=indoor*(.69+.066*grain(floor(st))-.053*seam)*contact;
+  col*=indoor*(.69+.066*retailNoise(floor(st))-.053*seam)*contact;
   col+=power*.088*pow(abs(cos(p.x*2.98)),10.);
 }else if(finish<8.5){
-  float y=p.y+.006*sin(dot(p.xz,vec2(17.,4.)));
-  float grainY=.023*cos(y*206.+sin(37.*p.x))+.016*sin(y*435.+1.23*sin(p.z*11.));
-  grainY+=.023*(grain(floor(vec2(p.y*473.,(p.x+p.z)*5.)))-.5);
+  float grainY=timber(vec2(p.x+p.z*.24,abs(n.y)>.6?p.z:p.y));
   float occl=.72+.28*smoothstep(.1,.45,p.y);
   float shelf=1.-.26*exp(-abs(p.y-.78)*22.);
   float lamp=exp(-pow(length((p.xz-vec2(2.5,-.1))*vec2(1.2,1.1)),2.));
   lamp+=exp(-pow(length((p.xz-vec2(-2.91,4.7))*vec2(1.2,1.1)),2.));
   float trayShade=1.-.27*smoothstep(.56,.79,p.y)*(1.-step(.809,p.y));
   col*=indoor*(orient+grainY)*occl*shelf*trayShade*(.84+.31*lamp)*vec3(.99,1.05,1.117);
-  col+=indoor*.092*pow(max(0.,dot(reflected,vec3(.24,.97,.03))),14.);
+  col+=indoor*(.08*pow(max(0.,dot(reflected,vec3(.24,.97,.03))),14.)+
+    .24*shopSpec(diffuseColor.rgb,shop_wood.xy,n,viewDir,normalize(vec3(.24,.97,.03))));
   col+=power*vec3(.045,.027,.011)*smoothstep(.45,.86,p.y);
 }else if(finish<9.5){
   // Contact shade and a warm pool immediately below the strip lights.
@@ -213,17 +210,13 @@ export function finishShop(light: Lighting, role: string) {
 
 const glass = `
 float slant=pow(1.-min(1.,facing),3.);
-float reflectance=.081+.276*slant+.115*(1.-power);
+float reflectance=.069+.147*slant+.16*storefrontFresnel(facing)+.115*(1.-power);
 float span=dot(p.xz,vec2(.81,-.65));
 float drop=0.;
 if(finish<.5 && wet>0. && p.y<2.19){
-  vec2 uv=vec2(span,p.y)*vec2(44.,31.);
-  vec2 id=floor(uv);
-  float factor=grain(id);
-  vec2 xy=fract(uv)-vec2(.29,.24)-.46*vec2(factor,grain(id+1.));
-  float rad=length(xy*vec2(1.,.81));
-  drop=wet*step(.863,factor)*(1.-smoothstep(.049,.128,rad));
-  reflected.xy+=xy*drop*4.;
+  vec3 bead=rainBead(vec2(span,p.y),wet);
+  drop=bead.z;
+  reflected.xy+=bead.xy;
 }
 vec3 sky=street(p,reflected,night,n);
 reflectance+=.105*(1.-night)+min(.19,.43*max(sky.r,max(sky.g,sky.b)));

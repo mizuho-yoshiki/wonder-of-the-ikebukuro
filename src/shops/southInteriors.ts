@@ -155,7 +155,7 @@ export function taiyaki(s: Store) {
   for (const dx of [-1, 1])
     b.box(brass, 1.918 + dx * 1.071, 1.297, -0.487, 0.051, 0.489, 0.044, metal)
   b.box(oak, 1.918, 1.553, -0.706, 2.24, 0.069, 0.727, wood)
-  s.pane(1.918, 1.309, -0.34, 2.18, 0.417)
+  s.casePane(1.918, 1.309, -0.34, 2.18, 0.417)
   for (let j = 0; j < 2; j++) {
     b.box(0xe0ae78, 1.91, 1.129 + j * 0.186, -0.663 - j * 0.231, 2.041, 0.039, 0.278, wood)
     for (let k = 0; k < 6; k++)
@@ -228,7 +228,7 @@ export function film(s: Store) {
     }
   }
   for (const u of [0.321, 2.876]) b.box(steel, u, 1.336, -0.484, 0.063, 0.89, 0.077, metal)
-  s.pane(1.594, 1.336, -0.428, 2.537, 0.874)
+  s.casePane(1.594, 1.336, -0.428, 2.537, 0.874)
   b.box(black, 1.599, 0.494, -0.432, 1.768, 0.437, 0.043)
   // Developing machine, amber backlit strip of prints and hanging sample photos.
   b.box(0x40474c, -0.57, 1.009, -2.972, 1.893, 1.889, 0.471)
@@ -355,7 +355,7 @@ export function capsule(s: Store) {
       g.oval(shade, x + dx, y + dy, z + 0.368, 0.063, 0.053, 0.061)
       f.oval(cream, x + dx, y + dy + 0.032, z + 0.368, 0.057, 0.039, 0.056)
     }
-    s.pane(x, y + 0.61, z + 0.435, 0.611, 0.354)
+    s.casePane(x, y + 0.61, z + 0.435, 0.611, 0.354)
     g.box(0xfff3ca, x, y + 0.799, z + 0.35, 0.61, 0.023, 0.089, light)
   }
   for (let j = 0; j < 5; j++) {

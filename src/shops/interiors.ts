@@ -1,5 +1,6 @@
 import { Store, light, metal, wood } from './mesh.ts'
-import { poster, card, product, strip } from './signs.ts'
+import { bottledStock, fillShelf, footShade } from './fixtures.ts'
+import { poster, card, strip } from './signs.ts'
 const black = 0x282324,
   iron = 0x534d4b,
   silver = 0xb7babc,
@@ -8,7 +9,6 @@ const black = 0x282324,
   cedar = 0xe5ae66,
   cream = 0xf9f2db,
   red = 0xb42113
-const colors = [0x5d331c, 0x233e2f, 0x9b6535, 0x293635, 0x937346, 0x411816]
 export function lantern(s: Store, x: number, y: number, z: number, r: number, letter: boolean) {
   const b = s.base,
     f = s.small
@@ -40,18 +40,23 @@ function bulb(s: Store, x: number, z: number, y: number) {
   s.goods.oval(cream, x, y - 0.021, z, 0.055, 0.063, 0.055, 0, 0, light, true)
 }
 function bottles(s: Store, left: number, z: number, y: number, count: number) {
-  const b = s.goods,
-    f = s.small
   for (let j = 0; j < count; j++) {
-    const h = 0.207 + s.random() * 0.084,
-      x = left + j * 0.158
-    const tone = colors[(j + Math.floor(s.random() * 4)) % 6]
-    b.pot(tone, x, y + h / 2, z, 0.051, h, 1, 0, 7)
-    b.pot(tone, x, y + h + 0.025, z, 0.051, 0.05, 0.398, 0, 7)
-    b.pot(tone, x, y + h + 0.087, z, 0.021, 0.078, 1, 0, 7)
-    f.pot(j % 2 ? 0xffba55 : red, x, y + h + 0.128, z, 0.023, 0.031, 1, metal, 7)
-    b.box([cream, red, cedar, 0x9bb4b4][j % 4], x, y + 0.117, z + 0.05, 0.082, 0.126, 0.007)
-    f.box(black, x, y + 0.125, z + 0.055, 0.015, 0.077, 0.005)
+    const item = (j + Math.floor(s.random() * 6)) % 6
+    const counter = y < 1.2 && count < 3
+    const scale = counter ? 0.66 : 0.82 + s.random() * 0.27
+    const dx = j * 0.158 + (s.random() - 0.5) * 0.021
+    const dz = (s.random() - 0.5) * (y < 1 ? 0.024 : 0.055)
+    const foot: [number, number, number] = [left + dx, y, z + dz]
+    const crate = y < 1
+    footShade(
+      s.small,
+      crate ? 0x611819 : counter ? cedar : dark,
+      foot,
+      0.134,
+      0.144,
+      crate ? 0 : wood,
+    )
+    bottledStock(s, item, foot, scale, (s.random() - 0.5) * 0.72, z < -3 || s.world.mobile)
   }
 }
 function setting(s: Store, x: number, y: number, z: number, noodles: boolean) {
@@ -93,7 +98,7 @@ export function tavern(s: Store) {
     b.box(dark, 0, h, -3.922, 6.96, 0.077, 0.446, wood)
     b.box(0xffb457, 0, h - 0.054, -3.734, 6.704, 0.026, 0.033, light)
     for (let j = -1; j <= 1; j++) {
-      bottles(s, -0.752 + j * 2.24, -3.913, h + 0.04, 10)
+      bottles(s, -0.752 + j * 2.24, -3.855, h + 0.0385, 10)
     }
   }
   b.box(dark, 0, 0.59, -2.486, 6.278, 1.05, 0.619, wood)
@@ -104,7 +109,7 @@ export function tavern(s: Store) {
     b.pot(red, x, 0.777, -1.768, 0.209, 0.111)
     if (j % 2 === 0) bulb(s, x, -2.393, 2.012)
     else setting(s, x, 1.194, -2.38, false)
-    if (j % 3 === 0) bottles(s, x - 0.127, -2.622, 1.194, 2)
+    if (j % 3 === 0) bottles(s, x - 0.127, -2.622, 1.19, 2)
   }
   for (const x of [-2.25, 2.261]) {
     b.box(oak, x, 0.817, -0.953, 1.51, 0.084, 0.749, wood)
@@ -131,10 +136,16 @@ export function tavern(s: Store) {
       h = 0.102 + k * 0.318
     b.box(0x752214, x, h + 0.13, z, 0.827, 0.25, 0.535)
     for (let j = 0; j < 2; j++) b.box(red, x, h + 0.047 + j * 0.204, z, 0.87, 0.077, 0.547)
-    for (let j = 0; j <= 5; j++) g.box(red, x - 0.4 + j * 0.16, h + 0.144, z + 0.273, 0.034, 0.26, 0.025)
+    for (let j = 0; j <= 5; j++)
+      g.box(red, x - 0.4 + j * 0.16, h + 0.144, z + 0.273, 0.034, 0.26, 0.025)
     f.sign(card(6), x, h + 0.145, z + 0.295, 0.248, 0.094)
   }
-  bottles(s, 2.364, 0.435, 0.731, 5)
+  b.box(0x611819, 2.663, 0.703, 0.41, 0.788, 0.044, 0.495)
+  for (let j = 0; j < 6; j++)
+    g.box(red, 2.663 + (j - 2.5) * 0.158, 0.742, 0.41, 0.012, 0.069, 0.508)
+  for (const z of [0.171, 0.329, 0.487, 0.645])
+    g.box(0x832619, 2.663, 0.748, z, 0.804, 0.054, 0.014)
+  bottles(s, 2.347, 0.408, 0.725, 5)
   s.obstacle(2.663, 0.406, 0.899, 0.62)
 }
 function stool(s: Store, x: number, z: number) {
@@ -157,7 +168,8 @@ export function ramen(s: Store) {
     const x = -1.021 + j * 0.667
     b.pot(silver, x, 1.53, -3.609, 0.268, 0.46, 1.076, metal)
     b.pot(black, x, 1.763, -3.609, 0.285, 0.016)
-    for (let d = -1; d < 2; d += 2) g.box(iron, x + d * 0.307, 1.652, -3.61, 0.13, 0.046, 0.11, metal)
+    for (let d = -1; d < 2; d += 2)
+      g.box(iron, x + d * 0.307, 1.652, -3.61, 0.13, 0.046, 0.11, metal)
   }
   b.box(red, -0.393, 0.574, -1.65, 3.665, 1.003, 0.651)
   b.box(cedar, -0.392, 1.075, -1.65, 3.684, 0.106, 0.791, wood)
@@ -205,7 +217,6 @@ export function ramen(s: Store) {
   g.box(silver, x, 0.503, 0.764, 0.545, 0.039, 0.189, metal)
   s.obstacle(x, 0.412, 0.774, 0.625)
 }
-const pack = [0xcb3a2a, 0xedc256, 0x324974, 0xedede2, 0x6bac48, 0xee833d, 0x478fa8, 0xedaaa4]
 export function mart(s: Store) {
   const b = s.base,
     g = s.goods,
@@ -215,29 +226,33 @@ export function mart(s: Store) {
   for (let j = -2; j <= 2; j++) {
     const x = j * 1.429
     b.box(silver, x, 2.706, -2.151, 0.228, 0.1, 3.983, metal)
-    for (let k = 0; k < 3; k++) b.box(0xf3ffff, x, 2.646, -0.82 - k * 1.303, 0.174, 0.034, 1.202, light)
+    for (let k = 0; k < 3; k++)
+      b.box(0xf3ffff, x, 2.646, -0.82 - k * 1.303, 0.174, 0.034, 1.202, light)
     b.box(0x8299a4, x, 1.285, -3.981, 1.396, 2.422, 0.292, metal)
     b.box(0xe6ffff, x, 2.341, -3.717, 1.39, 0.247, 0.204, light)
     b.box(turquoise, x, 2.382, -3.606, 1.361, 0.075, 0.028)
     b.box(0xfeaa24, x, 2.29, -3.606, 1.361, 0.046, 0.027)
     for (let a = 0; a < 2; a++) {
       const center = x + (a - 0.5) * 0.689
-      s.pane(center, 1.25, -3.282, 0.646, 1.928)
+      s.casePane(center, 1.25, -3.282, 0.646, 1.928)
       b.box(cream, center - 0.319, 1.261, -3.334, 0.028, 1.924, 0.051, light)
       b.box(silver, center + 0.289, 1.183, -3.238, 0.028, 0.606, 0.052, metal)
     }
     for (let r = 0; r < 5; r++) {
       const y = 0.341 + r * 0.367
-      b.box(cream, x, y, -3.605, 1.365, 0.035, 0.434)
-      for (let k = 0; k < 8; k++) {
-        const u = x + (k - 3.5) * 0.158,
-          c = pack[(j + 3 + r * 3 + (k >> 1)) % 8],
-          h = 0.19 + 0.016 * ((k + r) % 3)
-        g.pot(c, u, y + 0.019 + h * 0.5, -3.512, 0.062, h, 1, 0, 6)
-        f.pot(c, u, y + 0.036 + h, -3.512, 0.062, 0.045, 0.46, 0, 6)
-        f.pot(cream, u, y + 0.07 + h, -3.512, 0.027, 0.026, 1, 0, 6)
-        f.box(cream, u, y + 0.117, -3.452, 0.051, 0.075, 0.004)
-      }
+      const labels = [6, 8, 11, 9, 7, 10]
+      const seed = (j + 2) * 19 + r
+      fillShelf(s, {
+        x,
+        top: y + 0.018,
+        front: -3.39,
+        width: 1.365,
+        count: s.world.mobile ? 8 : 10,
+        seed,
+        depth: 0.432,
+        compact: true,
+        labels: labels.map((_, i) => labels[(i + seed) % 6]),
+      })
     }
   }
   function shelves(x: number, z: number, n: number, h: number) {
@@ -245,27 +260,23 @@ export function mart(s: Store) {
     b.box(0x4f5152, x, 0.143, z + 0.15, n, 0.146, 0.313)
     for (let j = 0; j < 4; j++) {
       const y = 0.242 + (j * (h - 0.18)) / 4
-      b.box(cream, x, y, z + 0.239, n, 0.044, 0.502)
-      b.box(j === 3 ? 0xfbba51 : 0x7c8a8e, x, y - 0.024, z + 0.497, n, 0.035, 0.019)
-      const count = Math.floor(n / 0.158)
-      for (let k = 0; k < count; k++) {
-        const px = x + n * ((k + 0.5) / count - 0.5),
-          item = (Math.floor(k / 2) + j * 3 + count) % 8,
-          tone = pack[item]
-        const size = ((0.72 + s.random() * 0.2) * (h - 0.18)) / 4
-        g.box(tone, px, y + size / 2 + 0.023, z + 0.37, n / count - 0.014, size, 0.152, 0, 0, -0.055)
-        f.sign(
-          product(item),
-          px,
-          y + 0.029 + size * 0.5,
-          z + 0.45,
-          n / count - 0.021,
-          size - 0.016,
-          0,
-          -0.055,
-        )
-        f.box(cream, px, y - 0.018, z + 0.509, 0.076, 0.031, 0.006)
-      }
+      const assortment = [
+        [22, 13, 21, 14],
+        [12, 15, 12, 14],
+        [18, 23, 16, 19],
+        [17, 19, 20, 16],
+      ][j]
+      const seed = Math.round(n * 20 + j)
+      fillShelf(s, {
+        x,
+        top: y + 0.022,
+        front: z + 0.488,
+        width: n,
+        count: Math.floor(n / (s.world.mobile ? 0.194 : 0.158)),
+        seed,
+        depth: 0.277,
+        labels: assortment.map((_, i) => assortment[(i + seed) % 4]),
+      })
     }
     b.box(turquoise, x, h + 0.106, z, n, 0.124, 0.184)
   }
@@ -287,7 +298,7 @@ export function mart(s: Store) {
     for (let j = 0; j < 5; j++)
       g.oval(0xc87c2c, -3.144 + 0.144 * j, 1.21 + i * 0.172, -2.243, 0.066, 0.053, 0.097)
   }
-  s.pane(-2.864, 1.339, -2.052, 0.773, 0.616)
+  s.casePane(-2.864, 1.339, -2.052, 0.773, 0.616)
   for (let i = 0; i < 9; i++) {
     b.box(turquoise, 0.819, 0.216 + i * 0.064, -0.397, 0.409, 0.14, 0.461)
     g.box(0x58ac99, 0.819, 0.278 + i * 0.064, -0.397, 0.433, 0.031, 0.474)
@@ -295,7 +306,8 @@ export function mart(s: Store) {
   // Umbrellas stay in a stand under the eaves.
   const x = -3.193
   b.box(iron, x, 0.151, 0.482, 0.711, 0.217, 0.474)
-  for (const side of [-1, 1]) b.box(silver, x + 0.325 * side, 0.454, 0.476, 0.042, 0.699, 0.396, metal)
+  for (const side of [-1, 1])
+    b.box(silver, x + 0.325 * side, 0.454, 0.476, 0.042, 0.699, 0.396, metal)
   b.box(silver, x, 0.746, 0.491, 0.714, 0.097, 0.436, metal)
   s.obstacle(x, 0.449, 0.764, 0.683)
   umbrella(s, x - 0.235, 0.542)

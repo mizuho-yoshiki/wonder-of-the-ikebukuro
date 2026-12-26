@@ -18,6 +18,8 @@ export async function shopPage(
     base = process.env.BASE || 'dist',
     phone = false,
     view = 'corner',
+    spot = 'owndays',
+    pose: customPose,
     sky = 'dusk',
     clock = '',
     old = false,
@@ -106,7 +108,7 @@ export async function shopPage(
     }
   })
   const query = new URLSearchParams({
-    spot: 'owndays',
+    spot,
     sky,
     season: 'autumn',
     people: people ? 'on' : 'off',
@@ -114,7 +116,7 @@ export async function shopPage(
   // The entrance photo in the guide is a custom camera off the west stop.
   if (view && comparison) query.set('shopview', view === 'door' ? 'west' : view)
   if (view && (!comparison || view === 'door')) {
-    const pose = shopPoses[view].slice()
+    const pose = (customPose ?? shopPoses[view]).slice()
     if (phone && view === 'corner') pose[4] = 77
     query.set('here', pose.join(','))
   }
@@ -125,5 +127,5 @@ export async function shopPage(
     throw Error(errors.join(' ') || 'Startup timed out')
   })
   await p.waitForFunction(() => (window.shop && window.loop ? true : false), null, { polling: 75 })
-  return { p, assets, errors }
+  return { p, assets, errors, launchQuery: '?' + query }
 }

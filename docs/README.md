@@ -33,6 +33,7 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
+| [v1.5.3](guides/v1.5.3.pdf) | ガラス、金属、木の見え方と、陳列や値札の新旧比較 | [窓際の棚](https://wonder-of-the-ikebukuro.vercel.app/?spot=sushi&sky=dusk&at=17:34&season=autumn&people=off&here=41.42,-47.18,1.26492,-0.20615,53) ・ [照合記録](../design/reviews/v1.5.3.md) |
 | [v1.5.2.1](guides/v1.5.2.1.pdf) | OWNDAYSの窓の下枠と陳列、同じ位置から約8cm歩いたときの切り替え | [駅側の窓](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&sky=day&season=autumn&people=off&here=51.09375,-65.78259,2.86379,-0.43999,53) ・ [修正と検査](../design/reviews/v1.5.2.1.md) |
 | [v1.5.2](guides/v1.5.2.pdf) | OWNDAYSを横断口と窓際で比較。旧版、Blender、Three.jsの差 | [新旧の切り替え](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&shopview=corner&sky=dusk&season=autumn&people=off) ・ [試作の判定](../design/reviews/v1.5.2.md) |
 | [v1.5.1 台帳](../design/output/retail.md) | 路面34区画、汎用31区画、専用5地点の確度と散策リンク | [配置図](../design/output/retail.svg) ・ [点検記録](../design/reviews/v1.5.1.md) |

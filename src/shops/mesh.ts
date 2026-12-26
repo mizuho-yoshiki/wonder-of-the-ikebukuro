@@ -4,6 +4,8 @@ import { trading, hours } from '../timetable.ts'
 import { nameplates, notice } from './hours.ts'
 import * as T from 'three'
 import type { World } from '../world'
+import { retailGlass, retailOpaque, shopLighting } from './retailMaterial.ts'
+import { setShopLight } from './retailLight.ts'
 import { blank, paintedSigns, type Label } from './signs.ts'
 
 export type V = [number, number, number]
@@ -32,11 +34,20 @@ export const wood = 1,
   light = 3,
   tile = 4,
   print = 5,
-  sideTile = 7
+  sideTile = 7,
+  enamel = 8,
+  satin = 9,
+  backlit = 10,
+  fabric = 11,
+  wrapper = 32,
+  film = 33,
+  contact = 64,
+  shelfPrint = 96
+const usesPackaging = (kind: number) => (kind >= wrapper && kind < contact) || kind === shelfPrint
 // Deferred layers have known sizes. Emit them directly into their final
 // typed buffers so walking back through a district needs no transient
 // arrays of millions of JS numbers, even on a sudden move from the map.
-function buffers(vertices: number, indices: number, byteIds: boolean, tier: number) {
+function buffers(vertices: number, indices: number, byteIds: boolean, tier: number, lit: boolean) {
   return {
     next: 0,
     cursor: 0,
@@ -50,7 +61,8 @@ function buffers(vertices: number, indices: number, byteIds: boolean, tier: numb
     surface: byteIds
       ? new T.Uint8BufferAttribute(vertices, 1)
       : new T.Float32BufferAttribute(vertices, 1),
-    pivot: tier ? new T.Float32BufferAttribute(3 * vertices, 3) : undefined,
+    normal: lit ? new T.Int8BufferAttribute(3 * vertices, 3, true) : undefined,
+    pivot: tier && !lit ? new T.Float32BufferAttribute(3 * vertices, 3) : undefined,
   }
 }
 
@@ -62,6 +74,9 @@ export class Batch {
   uv: number[] = []
   surface: number[] = []
   center: number[] = []
+  private directions: number[] = []
+  readonly lit: boolean
+  labels = false
   indices: number[] = []
   private point = new T.Vector3()
   private normal = new T.Vector3()
@@ -72,7 +87,8 @@ export class Batch {
   private angles = new T.Euler()
   readonly tier: number
   readonly mobile: boolean
-  constructor(tier: number, mobile: boolean) {
+  constructor(tier: number, mobile: boolean, lit = false) {
+    this.lit = lit
     this.tier = tier
     this.mobile = mobile
   }
@@ -85,6 +101,7 @@ export class Batch {
     rotation: V | T.Quaternion = [0, 0, 0],
     label = blank,
   ) {
+    this.labels ||= usesPackaging(kind)
     this.emit(undefined, undefined, shape, color, at, size, kind, rotation, label)
   }
   protected emit(
@@ -119,19 +136,25 @@ export class Batch {
       const t = 1 - (y + 2 + (h - 4) * (1 - uv.getY(j))) / 1024
       const id = kind === tile && Math.abs(n.x) > 0.9 ? sideTile : kind
       let b = 0.74 + 0.26 * n.y + 0.1 * n.z - 0.17 * n.x
-      if (kind === metal)
+      if (!this.lit && kind === metal)
         b *=
           0.72 +
           0.25 * Math.sin(n.x * 12) +
           0.68 * Math.abs(n.y * 0.68 - n.x * 0.52 + n.z * 0.45) ** 12
       if (kind === print) b = 1.06
       if (kind === light) b = 1.66
+      if (this.lit) b = 1
       if (dst) {
         const i = dst.next++
         if (pose) {
           const { x, y, z, c, s } = pose
           dst.position.setXYZ(i, x + v.x * c - v.z * s, y + v.y, z + v.x * s + v.z * c)
         } else dst.position.setXYZ(i, v.x, v.y, v.z)
+        if (dst.normal) {
+          if (pose)
+            dst.normal.setXYZ(i, n.x * pose.c - n.z * pose.s, n.y, n.x * pose.s + n.z * pose.c)
+          else dst.normal.setXYZ(i, n.x, n.y, n.z)
+        }
         dst.uv.setXY(i, u, t)
         dst.surface.setX(i, id)
         dst.pivot?.setXYZ(i, at[0], at[1], at[2])
@@ -140,7 +163,9 @@ export class Batch {
         this.position.push(v.x, v.y, v.z)
         this.uv.push(u, t)
         this.surface.push(id)
-        if (this.tier) this.center.push(...at)
+        if (this.lit)
+          this.directions.push(Math.round(127 * n.x), Math.round(127 * n.y), Math.round(127 * n.z))
+        else if (this.tier) this.center.push(...at)
         this.color.push(tint.r * b, tint.g * b, tint.b * b)
       }
     }
@@ -167,7 +192,17 @@ export class Batch {
   ) {
     this.add(cube, c, [x, y, z], [width, height, d], k, [tilt, yaw, roll])
   }
-  sign(label: Label, x: number, y: number, z: number, width: number, h: number, yaw = 0, tilt = 0, finish = print) {
+  sign(
+    label: Label,
+    x: number,
+    y: number,
+    z: number,
+    width: number,
+    h: number,
+    yaw = 0,
+    tilt = 0,
+    finish = print,
+  ) {
     this.add(sheet, 0xffffff, [x, y, z], [width, h, 1], finish, [tilt, yaw, 0], label)
   }
   pot(
@@ -223,7 +258,8 @@ export class Batch {
     g.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2))
     g.setAttribute('color', linearTint(this.color))
     g.setAttribute('surface', materialIds(this.surface))
-    if (this.tier) g.setAttribute('pivot', new T.Float32BufferAttribute(this.center, 3))
+    if (this.lit) g.setAttribute('normal', new T.Int8BufferAttribute(this.directions, 3, true))
+    else if (this.tier) g.setAttribute('pivot', new T.Float32BufferAttribute(this.center, 3))
     g.setIndex(this.indices)
     return g
   }
@@ -280,6 +316,7 @@ export class Recipe extends Batch {
       order: this.order,
       placement: this.placement,
     })
+    this.labels ||= usesPackaging(kind)
     this.count += length
     this.vertices += shape.attributes.position.count
     this.byteIds &&= byteMaterial(kind)
@@ -294,7 +331,7 @@ export class Recipe extends Batch {
     return result
   }
   override geometry() {
-    const dst = buffers(this.vertices, this.count, this.byteIds, this.tier)
+    const dst = buffers(this.vertices, this.count, this.byteIds, this.tier, this.lit)
     for (const { args, placement } of this.parts) this.emit(dst, placement, ...args)
     const g = new T.BufferGeometry()
     g.setIndex(dst.index)
@@ -302,6 +339,7 @@ export class Recipe extends Batch {
     g.setAttribute('uv', dst.uv)
     g.setAttribute('color', dst.color)
     g.setAttribute('surface', dst.surface)
+    if (dst.normal) g.setAttribute('normal', dst.normal)
     if (dst.pivot) g.setAttribute('pivot', dst.pivot)
     return g
   }
@@ -339,75 +377,8 @@ function stock(
   return mesh
 }
 
-function painted(tex: T.Texture, night: { value: number }, size?: { value: number }) {
-  const mat = new T.MeshBasicMaterial({ vertexColors: true, map: tex })
-  mat.customProgramCacheKey = () => (size ? 'shop-small' : 'shop-fixed')
-  mat.onBeforeCompile = (s) => {
-    s.uniforms.night = night
-    if (size) s.uniforms.detailSize = size
-    s.vertexShader =
-      (size ? 'attribute vec3 pivot;uniform float detailSize;\n' : '') +
-      'attribute float surface;varying vec4 vShop;\n' +
-      s.vertexShader.replace(
-        '#include <begin_vertex>',
-        '#include <begin_vertex>\n vShop=vec4(position,surface);' +
-          (size ? 'transformed=mix(pivot,position,detailSize);' : ''),
-      )
-    s.fragmentShader =
-      'varying vec4 vShop;uniform float night;\n' +
-      s.fragmentShader.replace(
-        '#include <color_fragment>',
-        `
-    #include <color_fragment>
-    vec3 p=vShop.xyz;
-    float k=vShop.w;
-    float glow=1.-smoothstep(.08,.35,abs(k-3.));
-    float label=1.-smoothstep(.08,.35,abs(k-5.));
-    float room=1.-smoothstep(-.52,.05,p.z);
-    float pool=pow(.5+.5*cos(p.x*4.48),3.);
-    float warm=.88+pool*.39+.19*cos(p.y*2.4+1.1);
-    float foot=.48+.52*smoothstep(.0,.6,p.y);
-    if(abs(k-1.)<.3){
-      float grain=sin(p.y*254.+sin(p.x*9.)*2.+p.z*36.);
-      diffuseColor.rgb*=.92+.065*grain+.065*cos(p.y*43.+.8*p.x);
-    }
-    if(abs(k-4.)<.3||abs(k-7.)<.3){
-      vec2 section=k>6.5?vec2(p.z*2.8,p.y*5.6):vec2(p.x*2.8,p.y*5.6+p.z*2.8);
-      section.x+=mod(floor(section.y),2.)*.5;
-      vec2 seam=abs(fract(section)-.5);
-      diffuseColor.rgb*=1.-.27*smoothstep(.466,.494,max(seam.x,seam.y));
-    }
-    vec3 outside=mix(vec3(.95,.98,1.05),vec3(.51,.51,.54),night);
-    vec3 inside=vec3(1.09,.94,.8)*warm;
-    vec3 light=mix(outside,inside,room)*foot;
-    light+=vec3(1.,.66,.37)*night*(.19+.55*pool)*smoothstep(1.35,2.97,p.y);
-    light=mix(light,vec3(1.14,1.055,.94),label*.88+glow);
-    diffuseColor.rgb*=light;
-  `,
-      )
-  }
-  return mat
-}
-export function materials(w: World, tex = paintedSigns()) {
-  const night = { value: 0 }
-  w.light((n) => (night.value = +n))
-  const glass = new T.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    uniforms: { night },
-    vertexShader: `varying vec3 ray;varying vec3 norm;
-  void main(){vec4 world=modelMatrix*vec4(position,1.);ray=world.xyz-cameraPosition;
-  norm=normalize(mat3(modelMatrix)*vec3(0.,0.,1.));gl_Position=projectionMatrix*viewMatrix*world;}`,
-    fragmentShader: `uniform float night;varying vec3 ray;varying vec3 norm;
-  void main(){vec3 d=normalize(ray);float g=pow(1.-abs(dot(norm,d)),3.);
-    float shine=.5+.5*cos(19.*d.z-6.*d.y);
-    vec3 col=mix(vec3(.36,.55,.74),vec3(.087,.13,.21),night);
-    gl_FragColor=vec4(col,.077+.22*g+.076*pow(shine,15.)+.06*max(0.,d.y));
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-  }`,
-  })
-  return { tex, night, glass, fixed: painted(tex, night) }
+export function materials(_w: World, tex = paintedSigns()) {
+  return { tex }
 }
 export function detailScale(distance: number, mobile: boolean, tier: number) {
   const finish = displayRange(mobile, tier)
@@ -431,16 +402,21 @@ export class Store {
     this.yaw = yaw
     this.width = width
     this.seed = seed
-    this.base = new Batch(0, world.mobile)
-    this.goods = new Recipe(1, world.mobile)
-    this.small = new Recipe(2, world.mobile)
-    this.panes = new Batch(0, world.mobile)
+    this.base = new Batch(0, world.mobile, true)
+    this.goods = new Recipe(1, world.mobile, true)
+    this.small = new Recipe(2, world.mobile, true)
+    this.panes = new Batch(0, world.mobile, true)
   }
   random() {
     return (this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0) / 4294967296
   }
   pane(x: number, y: number, z: number, width: number, height: number, yaw = 0, tilt = 0) {
     this.panes.add(sheet, 0xffffff, [x, y, z], [width, height, 1], 0, [tilt, yaw, 0])
+  }
+  // A recessed front door still faces the weather. Specify cabinet glass
+  // explicitly even when the showcase projects out onto the pavement.
+  casePane(x: number, y: number, z: number, width: number, height: number, yaw = 0) {
+    this.panes.add(sheet, 0xffffff, [x, y, z], [width, height, 1], 1, [0, yaw, 0])
   }
   private leaves: { batch: number; from: number; to: number; shift: number }[] = []
   leaf(shift: number) {
@@ -463,16 +439,27 @@ export class Store {
     g.userData.frontageWidth = this.width
     g.position.copy(this.origin)
     g.rotation.y = this.yaw
-    const base = this.base.mesh(painted(assets.tex, assets.night))
-    const glass = this.panes.mesh(assets.glass)
+    const rig = shopLighting(key, this.origin)
+    const base = this.base.mesh(
+      retailOpaque(assets.tex, rig, undefined, this.base.labels, this.world.mobile),
+    )
+    const glass = this.panes.mesh(retailGlass(this.world, rig))
     g.add(base, glass)
     const near: { mesh: T.Mesh; size: { value: number }; tier: number }[] = []
+    const fineShare = { value: 1 }
     for (const batch of [this.goods, this.small]) {
-      const size = { value: 1 }
+      const size = batch === this.small ? fineShare : { value: 1 }
       const mesh = stock(
         this.world,
         batch,
-        painted(assets.tex, assets.night, size),
+        retailOpaque(
+          assets.tex,
+          rig,
+          size,
+          batch.labels,
+          this.world.mobile,
+          batch === this.goods && batch.labels ? fineShare : undefined,
+        ),
         this.origin,
         batch === this.goods ? this.rainCount : undefined,
       )
@@ -511,9 +498,7 @@ export class Store {
         closed.userData.coverage = fraction
       }
       // The original cornice and awning stay mounted as the grille travels.
-      const dim = 0.133 + 0.867 * glow
-      ;(base.material as T.MeshBasicMaterial).color.setScalar(dim)
-      for (const l of near) (l.mesh.material as T.MeshBasicMaterial).color.setScalar(dim)
+      setShopLight(rig.phase, world, glow)
       glass.visible = fraction < 1
       g.visible = !extra || world.detailedShops !== false
       updateDetail(camera, origin, mobile, near)
@@ -577,7 +562,7 @@ function updateDetail(
 ) {
   const dist = Math.hypot(camera.position.x - p.x, camera.position.z - p.z)
   for (const layer of layers) {
-    layer.size.value = detailScale(dist, mobile, layer.tier)
-    layer.mesh.visible = layer.size.value > 0 && !!layer.mesh.geometry.index
+    layer.size.value = layer.mesh.geometry.index ? detailScale(dist, mobile, layer.tier) : 0
+    layer.mesh.visible = layer.size.value > 0
   }
 }

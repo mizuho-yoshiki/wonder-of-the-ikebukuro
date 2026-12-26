@@ -4,19 +4,18 @@
 
 ## 現在地
 
-**フェーズ2　西口の店舗を改善中** ・ [公開版 v1.5.2.1](design/reviews/v1.5.2.1.md) ・ [OWNDAYSの窓際を歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&shopview=close&sky=dusk&season=autumn&people=off) ・ [修正前後の比較](docs/guides/v1.5.2.1.pdf) ・ [Blender編集データ](workbench/owndays/README.md)
+**フェーズ2　西口の店舗を改善中** ・ [公開版 v1.5.3](design/reviews/v1.5.3.md) ・ [豊島会館の窓際](https://wonder-of-the-ikebukuro.vercel.app/?spot=sushi&sky=dusk&at=17:34&season=autumn&people=off&here=41.42,-47.18,1.26492,-0.20615,53) ・ [新旧の比較](docs/guides/v1.5.3.pdf) ・ [共通部品と編集手順](workbench/shopkit/README.md)
 
 地上の対象範囲は東西228m・南北210mの矩形です。建物内に入れる範囲は限られます。駅中央の地下と広場側の地下通路はまだつながっていません。季節は東京の暦に合わせ、[自動進行](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&cycle=1)では朝・昼・夕・夜・雨が約3分で一巡します。
 
 ## 立体店舗の品質向上
 
-**次は v1.5.3**　OWNDAYSの陳列の自然さ、窓枠と歩道の境目、近づいたときの見え方を基準に、他店にも使う素材・照明・什器を選びます。
+**次は v1.5.4**　眼鏡・ゲーム・薬局・コンビニ・飲食の店先をそれぞれの業態に合わせて仕上げ、同じ条件で比較します。
 
 [店舗配置図と散策リンク](design/output/retail.md) ・ [店舗の制作基準](design/retail.md) ・ [写真と未確認箇所](design/sources.md)
 
 | 予定版 | 作業 | 完了の目安 |
 | --- | --- | --- |
-| v1.5.3 | PBR素材・照明・3D部品の共通化 | ガラス・金属・木・庇の陰、看板の光、瓶や棚・値札を複数店舗で使え、遠景を軽く保つ |
 | v1.5.4 | 代表5業態を高精細化 | OWNDAYS、タイトー、マツモトキヨシ、コンビニと飲食店を同じ視点で試せる |
 | v1.5.5 | 駅前・エソラ・ゲームセンター・眼鏡店を再制作 | 入口や窓の奥、角の見え方を写真と照合。入れる店は退出まで通す |
 | v1.5.6 | 西口公園と飲食店街を再制作 | のれん、調理場、品書きや陳列を各店で変え、カフェから路地まで歩いて確認 |

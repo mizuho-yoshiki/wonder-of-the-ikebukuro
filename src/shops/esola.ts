@@ -2,7 +2,8 @@ import * as T from 'three'
 import { shopDoor } from '../southWalk.ts'
 import type { World } from '../world.ts'
 import type { Point } from '../bounds.ts'
-import { Batch, light, materials, metal, tile, wood } from './mesh.ts'
+import { Batch, light, metal, tile, wood } from './mesh.ts'
+import { staticRetail } from './retailMaterial.ts'
 import type { Label } from './signs.ts'
 
 const basalt = 0x23232a,
@@ -28,7 +29,7 @@ const menu: Label = [0, 520, 400, 500],
   mall: Label = [650, 520, 170, 500]
 const palettes = new WeakMap<
   World,
-  ReturnType<typeof materials> & { rooms: Map<Use, T.MeshBasicMaterial> }
+  ReturnType<typeof staticRetail> & { rooms: Map<Use, T.MeshBasicMaterial> }
 >()
 function palette(w: World) {
   const prev = palettes.get(w)
@@ -112,7 +113,7 @@ function palette(w: World) {
   const t = new T.CanvasTexture(sheet)
   t.colorSpace = T.SRGBColorSpace
   t.anisotropy = 4
-  const assets = { ...materials(w, t), rooms: new Map<Use, T.MeshBasicMaterial>() }
+  const assets = { ...staticRetail(w, t), rooms: new Map<Use, T.MeshBasicMaterial>() }
   assets.fixed.alphaTest = 0.42
   palettes.set(w, assets)
   return assets
@@ -144,8 +145,8 @@ function face(w: World, a: Point, b: Point) {
   group.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0])
   group.name = 'Esola / street'
   w.scene.add(group)
-  const shell = new Batch(0, w.mobile),
-    panes = new Batch(0, w.mobile)
+  const shell = new Batch(0, w.mobile, true),
+    panes = new Batch(0, w.mobile, true)
   function flush(batch: Batch, use?: Use) {
     const mat = use ? (rooms.get(use) ?? fixed.clone()) : fixed
     if (use && !rooms.has(use)) {
@@ -161,7 +162,7 @@ function face(w: World, a: Point, b: Point) {
   function room(x: number, end: number, use: Use, d = 2.5, z = 0, top = 3.34) {
     const l = end - x,
       m = (x + end) / 2
-    const batch = new Batch(0, w.mobile)
+    const batch = new Batch(0, w.mobile, true)
     const wall =
       use === 'salon' ? 0x392620 : use === 'clothing' ? 0xfff1d9 : use === 'hall' ? 0x433d3c : 0x633a2c
     const food = use === 'soya' || use === 'meet'

@@ -235,7 +235,7 @@ function pastry(s: Store, x: number, width: number) {
     f = s.small
   b.box(0x314443, x, 0.389, -0.652, width, 0.609, 0.733)
   b.box(0x382d27, x, 1.486, -0.654, width, 0.079, 0.745)
-  s.pane(x, 1.101, -0.278, width, 0.817)
+  s.casePane(x, 1.101, -0.278, width, 0.817)
   for (let j = 0; j < 3; j++) {
     const y = 0.714 + j * 0.258
     b.box(cream, x, y, -0.651, width, 0.033, 0.753, metal)

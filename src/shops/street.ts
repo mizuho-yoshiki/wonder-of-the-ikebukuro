@@ -82,7 +82,8 @@ function shell(s: Store, i: number) {
     if (width > 1.85) b.box(frame, x, 1.51, 0.07, 0.049, 2.324, 0.089)
     if (!modern) {
       b.box(oak, x, 0.52, 0.08, width, 0.373, 0.071, wood)
-      for (let t = l + 0.043; t < r; t += 0.105) b.box(beam, t, 0.512, 0.131, 0.031, 0.401, 0.046, wood)
+      for (let t = l + 0.043; t < r; t += 0.105)
+        b.box(beam, t, 0.512, 0.131, 0.031, 0.401, 0.046, wood)
       b.box(beam, x, 0.753, 0.095, width, 0.089, 0.131, wood)
       b.box(beam, x, 2.35, 0.09, width, 0.082, 0.102)
       for (let t = l + 0.071; t < r; t += 0.214) b.box(beam, t, 2.534, 0.092, 0.027, 0.28, 0.067)
@@ -120,21 +121,29 @@ function shell(s: Store, i: number) {
     b.box(0x7c8385, door, 2.22, 0.1, span, 0.133, 0.155, metal)
     b.box(dark, door, 2.226, 0.192, 0.22, 0.074, 0.045)
     for (const side of [-1, 1]) b.box(0x0d766d, side * (h - 0.11), 1.52, 0.191, 0.132, 2.648, 0.079)
-    for (let j = 0; j < 3; j++) b.sign(poster(3 + j), [-2.64, 1.56, 3.01][j], 1.92, 0.068, 0.484, 0.672)
+    for (let j = 0; j < 3; j++)
+      b.sign(poster(3 + j), [-2.64, 1.56, 3.01][j], 1.92, 0.068, 0.484, 0.672)
   } else {
     const color = i === 0 ? 0x28201b : 0xa11c13
     b.box(color, 0, 2.8, 0.574, s.width, 0.104, 1.056, 0, 0, 0.234)
     b.box(color, 0, 2.603, 1.084, s.width, 0.212, 0.053)
     b.box(0xd69352, 0, 2.516, 1.119, s.width, 0.017, 0.018, metal)
     const pieces = i === 0 ? 3 : 5,
-      wide = i === 0 ? 1.88 : 2.28
-    b.rod(beam, [door - wide * 0.55, 2.395, 0.32], [door + wide * 0.55, 2.395, 0.32], 0.032)
+      wide = i === 0 ? 1.88 : 2.2
+    // Set the crossbar in front of the travelling shutter and its middle
+    // stile (front z=.444). Brackets hang from the canopy, not the grille.
+    const rail = 0.527
+    for (const side of [-1, 1]) {
+      const x = door + side * wide * 0.534
+      b.rod(beam, [x, 2.395, rail], [x, 2.786, rail], 0.016, metal)
+    }
+    b.rod(beam, [door - wide * 0.55, 2.395, rail], [door + wide * 0.55, 2.395, rail], 0.032)
     for (let j = 0; j < pieces; j++) {
       const x = door + wide * ((j + 0.5) / pieces - 0.5),
         y = 2.058 + 0.013 * Math.sin(j * 5)
-      b.box(i === 0 ? 0x1a3558 : 0xf6d8a4, x, y, 0.319, wide / pieces - 0.017, 0.677, 0.022)
-      b.sign(cloth(i === 0 ? j : j + 3), x, y, 0.334, wide / pieces - 0.022, 0.661)
-      b.box(0x1c1514, x, 2.417, 0.315, 0.031, 0.064, 0.041)
+      b.box(i === 0 ? 0x1a3558 : 0xf6d8a4, x, y, rail - 0.001, wide / pieces - 0.017, 0.677, 0.022)
+      b.sign(cloth(i === 0 ? j : j + 3), x, y, rail + 0.014, wide / pieces - 0.022, 0.661)
+      b.box(0x1c1514, x, 2.417, rail - 0.005, 0.031, 0.064, 0.041)
     }
     for (const a of [-0.75, -0.24, 0.24, 0.75]) {
       const x = h * a

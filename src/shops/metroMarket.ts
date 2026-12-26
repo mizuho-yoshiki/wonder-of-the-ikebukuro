@@ -1,4 +1,5 @@
-import { light, metal, tile, type Store } from './mesh.ts'
+import { fillShelf } from './fixtures.ts'
+import { light, backlit, metal, tile, type Store } from './mesh.ts'
 import { prints } from './metroSigns.ts'
 import type { Label } from './signs.ts'
 
@@ -10,19 +11,29 @@ const white = 0xeeeae4,
   black = 0x252326,
   grey = 0x73767a
 const stripe = [0xed7127, 0x008152, 0xcf2425]
-const packs = [0xf1d495, 0xc35125, 0xf8f4e6, 0x86aa6c, 0x326197, 0xdfab52, 0x982f25]
+const sweets = [
+  [21, 22, 13, 15],
+  [16, 17, 20, 19],
+  [12, 13, 14, 15],
+  [23, 18, 19, 20],
+]
+const chilled = [
+  [11, 6, 11, 7],
+  [9, 9, 8, 8],
+  [7, 10, 7, 11],
+  [6, 6, 11, 8],
+  [8, 9, 10, 7],
+]
 
 function shelf(s: Store, x: number, z: number, w: number, count: number, glass: boolean) {
-  const b = s.base,
-    g = s.goods,
-    f = s.small
+  const b = s.base
   const levels = glass ? 5 : 4
   const top = 0.29 + levels * 0.31
   b.box(grey, x, top / 2, z - 0.196, w, top, 0.063)
-  b.box(0x35393b, x, 0.154, z, w, 0.29, 0.43)
+  b.box(0x35393b, x, 0.139, z - 0.01, w, 0.256, 0.366)
   b.box(white, x, top + 0.058, z, w, 0.13, 0.46)
   if (glass) {
-    s.pane(x, top * 0.5 + 0.119, z + 0.224, w, top - 0.217)
+    s.casePane(x, top * 0.5 + 0.119, z + 0.224, w, top - 0.217)
     for (const side of [-1, 0, 1])
       b.box(
         grey,
@@ -37,26 +48,21 @@ function shelf(s: Store, x: number, z: number, w: number, count: number, glass: 
   }
   for (let i = 0; i < levels; i++) {
     const y = 0.288 + i * 0.307
-    b.box(white, x, y, z, w, 0.051, 0.443)
-    b.box(0xefeee1, x, y + 0.268, z + 0.132, w, 0.022, 0.061, light)
-    g.sign(prints.prices, x, y, z + 0.222, w, 0.054)
-    for (let j = 0; j < count; j++) {
-      const u = x + w * ((j + 0.5) / count - 0.5),
-        color = packs[(i * 2 + Math.floor(j / 3)) % packs.length]
-      const dx = w / count - 0.017
-      const h = 0.144 + 0.073 * s.random()
-      // Bottles behind refrigerator doors; cartons, books and snacks
-      // turn broadside to the pavement in the front window.
-      if (glass && (i + j) % 3 === 0) {
-        g.pot(color, u, y + 0.115, z + 0.072, 0.059, 0.167, 1, 0, 6)
-        f.pot(white, u, y + 0.22, z + 0.072, 0.042, 0.045, 0.71, 0, 6)
-      } else {
-        g.box(color, u, y + 0.03 + h / 2, z + 0.072, dx, h, 0.166)
-        f.box(0xf6f0d9, u, y + 0.068 + h * 0.3, z + 0.156, dx * 0.68, 0.047, 0.004)
-        f.box(black, u, y + 0.06 + h * 0.3, z + 0.159, dx * 0.42, 0.007, 0.004)
-      }
-    }
+    const row = (glass ? chilled : sweets)[i]
+    const variant = Math.round((x + 4) * 11) + i + Math.floor(s.origin.z + 60)
+    fillShelf(s, {
+      x,
+      top: y + 0.026,
+      front: z + 0.195,
+      width: w - 0.021,
+      count,
+      depth: 0.36,
+      seed: variant,
+      labels: row.map((_, j) => row[(j + variant) % row.length]),
+      compact: glass,
+    })
   }
+  b.box(0xf8fffd, x, top - 0.018, z + 0.135, w - 0.056, 0.022, 0.06, light)
 }
 
 function blade(
@@ -155,7 +161,7 @@ export function metroMarket(s: Store, entry: boolean) {
   // Continuous horizontal band, with a single square emblem to the right.
   b.box(white, 0, 3.267, 0.167, s.width, 1.123, 0.443)
   for (let i = 0; i < 3; i++) {
-    b.box(stripe[i], 0, 3.539 - i * 0.273, 0.399, s.width, 0.179, 0.025)
+    b.box(stripe[i], 0, 3.539 - i * 0.273, 0.399, s.width, 0.179, 0.025, backlit)
     f.box(0xe5e2d9, 0, 3.426 - i * 0.273, 0.401, s.width, 0.018, 0.021)
   }
   for (let i = 1; i < 5; i++)
@@ -170,7 +176,8 @@ export function metroMarket(s: Store, entry: boolean) {
   }
   restaurant(s, entry)
   // A full-width refrigerated wall, shared by the two shop sections.
-  for (let i = 0; i < 3; i++) shelf(s, (i - 1) * 1.457, -2.929, 1.42, s.world.mobile ? 8 : 10, true)
+  for (let i = 0; i < 3; i++)
+    shelf(s, (i - 1) * 1.457, -2.929, 1.42, s.world.mobile ? 10 : 12, true)
   const pane = (x: number, w: number) => {
     s.pane(x, 1.444, 0.039, w, 2.244)
     b.box(black, x, 0.148, 0.015, w, 0.333, 0.149)
@@ -193,7 +200,7 @@ export function metroMarket(s: Store, entry: boolean) {
           0.548,
         )
     }
-    for (const x of [-1.024, 1.267]) shelf(s, x, -0.47, 2.175, s.world.mobile ? 11 : 14, false)
+    for (const x of [-1.024, 1.267]) shelf(s, x, -0.47, 2.175, s.world.mobile ? 12 : 14, false)
     // Low stockroom worktop behind the forward rack.
     b.box(white, 0.287, 0.537, -1.36, 2.431, 0.942, 0.44)
     b.box(0x757b7e, 0.287, 1.047, -1.36, 2.539, 0.083, 0.49, metal)

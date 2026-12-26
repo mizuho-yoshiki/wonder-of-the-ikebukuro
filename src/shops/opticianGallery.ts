@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import type { World } from '../world.ts'
 import { finishGlass, finishShop } from './opticianMaterials.ts'
+import { setShopLight } from './retailLight.ts'
 
 const asset = new URL('../models/owndays.glb', import.meta.url).href
 const reflection = new URL('../models/belStreet.webp', import.meta.url).href
@@ -189,7 +190,7 @@ export function prepareGallery(scene: T.Group, atlas: T.Texture): Gallery {
     return {
       scene,
       update(w, camera, height, share) {
-        phase.set(w.illumination, w.business.light('glasses'), w.wetness, w.precipitation)
+        setShopLight(phase, w, w.business.light('glasses'))
         coverage.value = share
         const projected = 0.134 * 0.5 * height * camera.projectionMatrix.elements[5]
         const reflect = w.wetness > 0.002

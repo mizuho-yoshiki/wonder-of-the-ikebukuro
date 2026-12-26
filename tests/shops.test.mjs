@@ -134,7 +134,9 @@ function checkEsola(w) {
   assert.ok(!w.clear(39.9, 38))
   assert.ok(!w.clear(41.4, 46.12))
   for (let i = 0; i <= 50; i++)
-    assert.ok(w.clear(shopDoor[0] + ((40.915 - shopDoor[0]) * i) / 50, 41.78 + (0.017 * i) / 50, 0.4))
+    assert.ok(
+      w.clear(shopDoor[0] + ((40.915 - shopDoor[0]) * i) / 50, 41.78 + (0.017 * i) / 50, 0.4),
+    )
   w.scene.updateMatrixWorld(true)
   const fronts = w.scene.children.filter((x) => x.name === 'Esola / street')
   const mats = new Set()
@@ -155,7 +157,9 @@ function checkEsola(w) {
   }
 }
 function checkRelocatedShops(w, city) {
-  const origins = ['taiyaki', 'capsule'].map((key) => w.scene.getObjectByName('shop/' + key).position)
+  const origins = ['taiyaki', 'capsule'].map(
+    (key) => w.scene.getObjectByName('shop/' + key).position,
+  )
   assert.ok(origins[0].distanceTo(origins[1]) > 14)
 
   const asphalt = new Bounds()
@@ -236,6 +240,47 @@ test('実際の建物から34軒生成し、移設4店の歩道・外形、雨�
     const camera = new T.PerspectiveCamera()
     blocks(w, city, camera)
     checkEsola(w)
+    // The paired bays come from each PLATEAU edge. Require an unbroken
+    // retail frontage and a clear pavement even at the exact mid-point.
+    for (const [l, r, a, b] of [
+      ['tea', 'sushi', [43.17, -50.43], [43.52, -39.75]],
+      ['izakaya', 'mart', [43.13, -39.43], [43.29, -24.66]],
+    ]) {
+      const pair = [l, r].map((key) => w.scene.getObjectByName('shop/' + key))
+      const span = Math.hypot(b[0] - a[0], b[1] - a[1])
+      for (const [i, shop] of pair.entries()) {
+        assert.ok(Math.abs(shop.userData.frontageWidth - span / 2) < 0.00001)
+        for (const sign of [-1, 1]) {
+          const u = (i + (sign + 1) / 2) / 2
+          const edge = shop.localToWorld(new T.Vector3((sign * span) / 4, 0, 0))
+          assert.ok(
+            Math.hypot(edge.x - (a[0] + (b[0] - a[0]) * u), edge.z - (a[1] + (b[1] - a[1]) * u)) <
+              0.00001,
+          )
+        }
+        assert.ok(!w.clear(shop.position.x, shop.position.z))
+      }
+      if (l === 'tea') {
+        assert.equal(pair[0].position.y, pair[1].position.y)
+        const [glassLeft, glassRight] = pair.map((o, i) => {
+          const p = o.children[1].geometry.attributes.position
+          const edge = ((i ? -1 : 1) * span) / 4
+          const vertices = []
+          for (let k = 0; k < p.count; k++) {
+            if (Math.abs(p.getX(k) - edge) < 0.0001 && Math.abs(p.getZ(k) - 0.039) < 0.00001)
+              vertices.push(o.localToWorld(new T.Vector3().fromBufferAttribute(p, k)))
+          }
+          return vertices.sort((v, w) => v.y - w.y)
+        })
+        assert.equal(glassLeft.length, 2)
+        assert.equal(glassRight.length, 2)
+        for (const [i, v] of glassLeft.entries()) assert.ok(v.distanceTo(glassRight[i]) < 0.00001)
+      }
+      for (let j = 0; j <= 60; j++) {
+        const pt = pair[0].localToWorld(new T.Vector3(span * (j / 60 - 0.25), 0, 1.73))
+        assert.ok(w.clear(pt.x, pt.z, 0.31), l + ' pavement ' + j)
+      }
+    }
     const street = w.scene.children.filter((m) => m.name.startsWith('shop/'))
     assert.deepEqual(
       street.map((o) => o.name.slice(5)).sort(),

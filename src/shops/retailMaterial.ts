@@ -1,0 +1,305 @@
+import * as T from 'three'
+import type { World } from '../world.ts'
+import { coverageMask } from './opticianLevel.ts'
+import { retailLight, setShopLight } from './retailLight.ts'
+import { probeFor, shopProbes } from './shopProbes.ts'
+import { productAtlas } from './packaging.ts'
+
+// One clock per frontage. The room and both detail layers follow it even
+// while the shelf geometry is unloaded. Dimensions are in frontage space.
+export function shopLighting(key: string, origin?: { x: number; z: number }) {
+  const counter = key === 'izakaya' || key === 'ramen'
+  const cool = ['tea', 'sushi', 'mart', 'pharmacy', 'matsukiyo', 'game'].includes(key)
+  const pitch = key === 'izakaya' ? 1.72 : key === 'ramen' ? 1.338 : key === 'mart' ? 1.429 : 1.623
+  const ledge = key === 'matsukiyo' ? 0.78 : counter || key === 'mart' ? 1.08 : 0.42
+  return {
+    phase: new T.Vector4(0, 1, 0, 0),
+    // Colour temperature, spacing of spots, awning reach, underside
+    fittings: new T.Vector4(
+      cool ? 1 : counter ? 0 : 0.44,
+      pitch,
+      ledge,
+      key === 'matsukiyo' ? 3.12 : 2.66,
+    ),
+    probe: probeFor(key, origin),
+  }
+}
+export type ShopLighting = ReturnType<typeof shopLighting>
+
+// A single shader for solid frames, shelves and fixtures. Only the layers
+// with stock use the packaging sampler. Keep the small labels attached to
+// the goods as they recede — no scaling each component about its own centre.
+const vary = `
+varying vec4 vShop;
+varying vec3 vShopNormal,vShopEye;
+`
+const vertex = `
+#include <begin_vertex>
+vShop=vec4(position,surface);
+vShopNormal=normal;
+vShopEye=(cameraPosition-(modelMatrix*vec4(position,1.)).xyz)*mat3(modelMatrix);
+`
+
+const finish = `
+#include <color_fragment>
+vec3 p=vShop.xyz;
+float k=vShop.w;
+float occlusion=1.;
+if(k>=95.5) k-=64.;
+else if(k>=63.5) {
+  k-=64.;
+  float dist=length(vShopEye);
+  if(dist>9.) discard;
+  vec2 uv=2.*vMapUv-1.;
+  occlusion=1.-.63*(1.-smoothstep(.08,.96,dot(uv,uv)))*(1.-smoothstep(5.,9.,dist));
+}
+vec3 n=normalize(vShopNormal);
+vec3 viewDir=normalize(vShopEye);
+vec3 r=reflect(-viewDir,n);
+float night=phase.x, power=phase.y, cool=fittings.x;
+float room=1.-smoothstep(-.46,.093,p.z);
+float h=fittings.w-p.y;
+float shelter=step(.0,h)*(1.-smoothstep(.0,.54,fittings.z-p.z+h*-.22));
+float wet=phase.z*shelter*(1.-room);
+float dx=(fract(p.x/fittings.y+.5)-.5)*fittings.y;
+float pool=exp(-dx*dx*mix(5.3,2.3,cool));
+float recess=1.-.50*step(.0,h)*exp(-max(.0,h)*3.)*(1.-smoothstep(.0,.63,p.z-fittings.z));
+float foot=.54+.46*smoothstep(-.04,.45,p.y);
+vec3 street=mix(vec3(.92,.964,1.045),vec3(.29,.342,.485),night);
+vec3 ceiling=mix(vec3(1.345,.85,.478),vec3(.993,1.049,1.081),cool);
+vec3 lamp=ceiling*power;
+vec3 indoor=mix(.13*street,ceiling*(.81+.38*pool+.13*cos(p.y*2.39+1.1)),power);
+vec3 outdoor=street*mix(.84,1.,shelter)*recess;
+outdoor+=lamp*(.14+.46*night)*(.27+.73*pool)*smoothstep(.64,2.62,p.y)*(1.-smoothstep(3.6,4.38,p.y));
+vec3 fill=mix(outdoor,indoor,room)*foot;
+vec3 albedo=diffuseColor.rgb;
+vec3 params=shop_matte;
+if(abs(k-1.)<.3){
+  vec2 st=abs(n.x)>.55?p.zy:(abs(n.y)>.55?p.xz:p.xy);
+  float vein=timber(st);
+  albedo*=.968+1.17*vein;
+  params=shop_wood;
+  params.x-=vein*1.54;
+}else if(abs(k-2.)<.3) {
+  params=shop_alloy;
+}else if(abs(k-4.)<.3||abs(k-7.)<.3) {
+  vec2 section=k>6.5?vec2(p.z*2.8,p.y*5.6):vec2(p.x*2.8,p.y*5.6+p.z*2.8);
+  vec2 width=fwidth(section);
+  section.x+=mod(floor(section.y),2.)*.5;
+  vec2 seam=abs(fract(section)-.5);
+  float join=smoothstep(.463,.496,max(seam.x,seam.y));
+  albedo*=1.-.33*join*(1.-smoothstep(.052,.32,max(width.x,width.y)));
+  params=shop_tile;
+  params.x+=.28*join;
+}else if(abs(k-8.)<.3) {
+  // Glazed crockery and dark glass. Keep the highlight narrow on the neck.
+  params=shop_glass;
+}else if(abs(k-9.)<.3||abs(k-33.)<.3) {
+  params=shop_plastic;
+}else if(abs(k-10.)<.3) {
+  // A thin LED film through the coloured fascia.
+  albedo*=1.+power*(.28+.41*night);
+}else if(abs(k-11.)<.3){
+  params=shop_felt;
+  float velvet=pow(1.-clamp(dot(viewDir,n),0.,1.),3.);
+  albedo+=.126*velvet;
+}
+if(abs(k-3.)<.3) {
+  // Bright emitters are independent of shade and follow the circuit.
+  diffuseColor.rgb=albedo*mix(street*.29,vec3(1.81,1.65,1.42),power);
+}else if(abs(k-5.)<.3){
+  // The sign face is printed, including the dark letters.
+  diffuseColor.rgb=albedo*mix(street*.41,mix(vec3(1.16,1.061,.92),vec3(1.12),cool),power);
+}else{
+  float rough=mix(params.x,min(params.x,.265),wet), metalness=params.y, coat=params.z;
+  vec3 localLamp=normalize(vec3(-dx,max(.31,h),.69));
+  float nl=max(.0,dot(n,localLamp));
+  float bounce=.653+.129*n.y+.092*n.z-.077*n.x;
+  vec3 diffuseField=fill*(bounce+.22*nl)+lamp*room*.081*nl;
+  if(k>=31.5) diffuseField+=lamp*.226;
+  vec3 col=albedo*diffuseField;
+  if(metalness+coat+wet>.01||rough<.6){
+    float nv=clamp(dot(viewDir,n),0.,1.);
+    vec3 F=mix(mix(vec3(.04),albedo,metalness),vec3(1.),schlickWeight(nv));
+    vec3 glint=shopSpec(albedo,vec2(rough,metalness),n,viewDir,localLamp);
+    float strip=pow(max(0.,r.y+.02),16.);
+    vec3 reflected=fill*(.295+.46*max(.0,r.y)+strip*.58);
+    reflected+=lamp*(.14+.7*coat)*smoothstep(.867,.995,abs(r.x))*(1.-rough);
+    // Unresolved bounces are baked into the ambient term. A broad
+    // emitter has finite brightness even at a grazing camera angle.
+    col*=mix(1.-F,vec3(.34),metalness);
+    col+=F*reflected*(.43+.39*metalness+.36*wet+.32*coat);
+    col+=(.18*street+.55*lamp)*glint/(1.+glint);
+    col+=lamp*coat*strip*.145;
+  }
+  diffuseColor.rgb=col*occlusion;
+}
+`
+export function retailOpaque(
+  tex: T.Texture,
+  light: ShopLighting,
+  detail?: { value: number },
+  labels = false,
+  mobile = false,
+  finer?: { value: number },
+) {
+  const mat = new T.MeshBasicMaterial({ vertexColors: true, map: tex })
+  mat.customProgramCacheKey = () =>
+    'retail-' + Number(!!detail) + '-' + Number(labels) + '-' + Number(!!finer)
+  mat.onBeforeCompile = (s) => {
+    s.uniforms.phase = { value: light.phase }
+    s.uniforms.fittings = { value: light.fittings }
+    if (detail) s.uniforms.detailSize = detail
+    if (finer) s.uniforms.fineShare = finer
+    if (labels) s.uniforms.productMap = { value: productAtlas(mobile) }
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <map_fragment>',
+      `
+       ${detail ? 'if(detailSize<1. && belSample()>=detailSize) discard;' : ''}
+       ${finer ? 'if(vShop.w>95.5 && belSample()<fineShare) discard;' : ''}
+       if(vShop.w<63.5||vShop.w>95.5) {
+         ${labels ? 'if(vShop.w>=31.5) diffuseColor*=texture2D(productMap,vMapUv); else' : ''} {
+          #include <map_fragment>
+         }
+       }
+      `,
+    )
+    s.vertexShader =
+      vary +
+      'attribute float surface;\n' +
+      s.vertexShader.replace('#include <begin_vertex>', vertex)
+    s.fragmentShader =
+      vary +
+      retailLight +
+      'uniform vec4 phase,fittings;\n' +
+      (labels ? 'uniform sampler2D productMap;\n' : '') +
+      (finer ? 'uniform float fineShare;\n' : '') +
+      (detail ? coverageMask + 'uniform float detailSize;\n' : '') +
+      s.fragmentShader.replace('#include <color_fragment>', finish)
+  }
+  return mat
+}
+
+const images = new WeakMap<World, { map: { value: T.Texture | null }; loaded: { value: number } }>()
+function streetImage(w: World) {
+  let probe = images.get(w)
+  if (!probe) {
+    // Sample the short fade only while a pane is actually drawn. Neither
+    // a background animation nor a permanent frame callback is needed.
+    const map = { value: null as T.Texture | null }
+    let since = 0,
+      done = false
+    const loaded = {
+      get value() {
+        if (!map.value) return 0
+        if (done) return 1
+        const t = (performance.now() - since) / 360
+        if (t >= 1) done = true
+        return Math.min(1, t)
+      },
+    }
+    probe = { map, loaded }
+    images.set(w, probe)
+    new T.TextureLoader().load(
+      new URL('../models/shopStreet.webp', import.meta.url).href,
+      (tex) => {
+        tex.colorSpace = T.SRGBColorSpace
+        since = performance.now()
+        map.value = tex
+      },
+      undefined,
+      () => {
+        /* Keep the procedural sky when offline. */
+      },
+    )
+  }
+  return probe
+}
+
+const paneLight = `
+varying vec3 at,ray,norm;
+varying float interior;
+uniform vec4 phase;
+uniform vec4 capture;
+uniform vec2 direction;
+uniform sampler2D probeMap;
+uniform float mapped;
+vec3 skyline(vec3 r,vec3 at,vec3 fallback){
+  vec3 projected=r+(at-vec3(capture.x,1.58,capture.y))/mix(19.,5.,smoothstep(.1,.7,-r.y));
+  float t=dot(projected.xz,vec2(-direction.y,direction.x));
+  float forward=max(.004,dot(projected.xz,direction));
+  float halfView=step(0.,t);
+  float depth=max(.01,forward+abs(t));
+  vec2 uv=vec2(.5+.5*(t+(1.-2.*halfView)*forward)/depth,.5+.7071*projected.y/depth);
+  vec2 point=(vec2(capture.z+halfView,capture.w)+clamp(uv,vec2(.013),vec2(.987)))*.25;
+  vec3 a=texture2D(probeMap,point+vec2(0.,.5)).rgb;
+  vec3 b=texture2D(probeMap,point).rgb;
+  return mix(fallback,mix(a,b,phase.x),mapped*smoothstep(.0,.15,forward));
+}
+void main(){
+  vec3 d=normalize(ray),n=normalize(norm);
+  float facing=abs(dot(n,d));
+  float fresnel=storefrontFresnel(facing);
+  vec3 r=reflect(d,n);
+  float outer=1.-interior;
+  vec2 glassUv=vec2(dot(at.xz,vec2(-n.z,n.x)),at.y);
+  vec3 bead=rainBead(glassUv,outer*phase.z*(1.-smoothstep(.94,2.5,at.y)));
+  r.xy+=bead.xy;
+  vec3 dusk=mix(vec3(.36,.55,.74),vec3(.07,.102,.165),phase.x);
+  vec3 col=dusk*(.49+.5*max(.0,r.y));
+  col+=.095*pow(.5+.5*cos(17.*r.z+7.*r.x-6.*r.y),14.);
+  if(interior>.5){
+    // Chilled cabinets and display cases catch the strip light above them.
+    col=mix(vec3(.037,.064,.091),vec3(.201,.269,.33),phase.y);
+    col+=phase.y*.83*pow(max(.0,1.-abs(r.y-.432)),51.);
+  }else if(mapped>0.){
+    col=skyline(r,at,col)*(1.+.22*phase.z);
+  }
+  float alpha=.061+.37*fresnel+.09*(1.-phase.y)+.056*(1.-phase.x)*outer;
+  alpha+=outer*(.136*bead.z+min(.17,.26*max(col.r,max(col.g,col.b))));
+  gl_FragColor=vec4(col+.34*bead.z,min(.82,alpha));
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}
+`
+export function retailGlass(w: World, lighting: ShopLighting) {
+  const index = lighting.probe
+  const [x, z, yaw] = shopProbes[index] ?? [0, 0, 0]
+  const uniforms = {
+    phase: { value: lighting.phase },
+    capture: { value: new T.Vector4(x, z, 2 * (index % 2), 1 - Math.floor(index / 2)) },
+    direction: { value: new T.Vector2(Math.sin(yaw), -Math.cos(yaw)) },
+    probeMap: { value: null as T.Texture | null },
+    mapped: { value: 0 },
+  }
+  const mat = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms,
+    vertexShader: `
+      attribute float surface;
+      varying vec3 at,ray,norm;
+      varying float interior;
+      void main(){
+        vec4 world=modelMatrix*vec4(position,1.);
+        at=world.xyz;
+        ray=at-cameraPosition;
+        norm=normalize(mat3(modelMatrix)*normal);
+        interior=surface;
+        gl_Position=projectionMatrix*viewMatrix*world;
+      }`,
+    fragmentShader: retailLight + paneLight,
+  })
+  if (index >= 0)
+    mat.onBeforeCompile = (s) => {
+      const image = streetImage(w)
+      s.uniforms.probeMap = image.map
+      s.uniforms.mapped = image.loaded
+    }
+  return mat
+}
+export function staticRetail(w: World, tex: T.Texture) {
+  const light = shopLighting('esola')
+  w.tick(() => setShopLight(light.phase, w, 1))
+  return { fixed: retailOpaque(tex, light), glass: retailGlass(w, light) }
+}

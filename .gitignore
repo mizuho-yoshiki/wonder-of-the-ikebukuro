@@ -10,3 +10,4 @@ playwright-report/
 test-results/
 workbench/owndays/output/
 *.blend[0-9]
+workbench/shopkit/output/

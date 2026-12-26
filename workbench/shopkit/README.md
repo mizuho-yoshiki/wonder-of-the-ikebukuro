@@ -1,0 +1,44 @@
+# 店先の素材・照明・陳列部品
+
+[制作基準](../../design/retail.md) ・ [眼鏡店の原型](../owndays/README.md) ・ [初回の照合](../../design/reviews/v1.5.3.md)
+
+## ほかの店に組み込む
+
+1. [Store](../../src/shops/mesh.ts) の座標は間口の中心を原点とするメートル単位。客が見る正面が +Z、店内が −Z、上が +Y。敷地と通行幅を先に決める。実物の外形、営業時間、推定の内装は別に記録する。
+2. 壁や棚板は `base`、商品群は `goods`、瓶の肩、細い口、値札などは `small` に置く。引き戸と屋外窓は `pane`、冷蔵庫など屋内のガラスは `casePane`。奥まった玄関も雨に面する。
+3. [fillShelf](../../src/shops/fixtures.ts) に棚の天面高と前縁を渡す。各棚で商品・列数・種を指定し、閉店、画面回転、再訪で品ぞろえが勝手に変わらないようにする。[商品台帳](../../src/shops/packaging.ts) の番号から包装と値札を同時に作る。価格はすべて演出。
+4. [仕上げ](../../src/shops/retailLight.ts) の3成分は粗さ、金属度、帯照明の反射の強さ。業種による色温度、灯具間隔と庇は [shopLighting](../../src/shops/retailMaterial.ts) で選ぶ。営業時間、雨、残った濡れはワールドから受け取る。窓に映す風景は別の通りと混用しない。
+5. 棚の前縁や値札を斜めと下から見る。足元、閉店後、通路、通常・軽量、接近と離脱の両方を確認する。複雑な建具や商品ごとに描画命令を増やさない。
+
+```ts
+// s は Store。棚を幅1.6mに収めて、商品ごとに間隔と留め具を変える。
+fillShelf(s, {
+  x: 0, top: 0.86, front: -0.16, width: 1.6, count: 9,
+  labels: [0, 1, 2], seed: 47,
+})
+```
+
+## Blenderから部品を作り直す
+
+[shopkit.blend](shopkit.blend) は3種類の瓶、巻きラベル、各簡略形、袋、紙パックの計10点。正面は Blender の −Y、足元が Z=0。位置は編集用に横並びで、書き出すのは各部品のローカル頂点。形状を変更したら [原型生成手順](parts.py) と編集ファイルを同期する。Blender 4.3、Node.js 24 と npm ci 済みのリポジトリ直下で実行。
+
+```sh
+blender --background --factory-startup --python-exit-code 1 --python workbench/shopkit/parts.py -- workbench/shopkit/output
+node workbench/shopkit/pack.mjs
+cmp src/shops/kitData.ts workbench/shopkit/output/kitData.ts
+```
+
+変更時のみ出力した shopkit.blend と kitData.ts を確認して元の場所へコピー。1部品256頂点まで、位置は0.1mm単位、法線は符号付き8ビット、UVと頂点番号は8ビット。各店舗の棚に展開して既存の描画単位にまとめる。中間GLBは配信しない。
+
+## 反射と比較画面
+
+```sh
+npm run build
+node workbench/shopkit/capture.mjs
+node workbench/shopkit/compare.mjs seven aisle crate mini close
+PHONE=1 SKY=rain node workbench/shopkit/compare.mjs seven close
+```
+
+Chromium は CHROME で指定（既定 /usr/bin/chromium）。capture は [撮影点](../../src/shops/shopProbes.ts) の昼夜をゲーム内で描画し、output/shopStreet.webp にまとめる。実景写真・HUD・人物は使わない。別の建物と反射方向を確認したら必要なときだけ src/models に反映する。眼鏡店は角の両側を含む既存の専用画像を使う。
+
+compare は BASE（既定 dist）の起動URLに位置・向き・画角・時刻を指定し、起動後のカメラ座標を検証する。出力は output/版番号 以下のJPEGとJSON。SKY は day、dusk、rain、night、AT はゲームの時刻、SAMPLES は1〜10フレーム。ソフトウェア描画での同期読み出し時間を含むため、端末のフレームレートには換算しない。
