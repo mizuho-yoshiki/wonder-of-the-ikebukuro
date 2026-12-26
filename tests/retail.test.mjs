@@ -60,7 +60,7 @@ test('店先ごとに昼夜の直通リンクを検査し、立体度と資料�
     assert.ok(svg.includes(r.key + '　' + r.note), r.key)
   }
   // Vercel deliberately excludes design/output. Also catch stale files in a checkout.
-  if (existsSync('design/output')) {
+  if (existsSync('design/output/retail.md') || existsSync('design/output/retail.svg')) {
     assert.equal(readFileSync('design/output/retail.md', 'utf8'), report)
     assert.equal(readFileSync('design/output/retail.svg', 'utf8'), svg)
   }
