@@ -166,6 +166,27 @@ dialog {
 .strip svg {
   width: 19px;
 }
+#shopCompare {
+  position: absolute;
+  top: calc(max(25px, env(safe-area-inset-top)) + var(--d) + 13px);
+  right: max(var(--g), env(safe-area-inset-right));
+  display: flex;
+  gap: 6px;
+}
+#shopCompare button {
+  height: 34px;
+  width: auto;
+  min-width: 42px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#shopCompare button:disabled { color: #d0dfed; }
+@media (max-width: 405px), (max-height: 520px) {
+  #shopCompare { top: calc(max(23px, env(safe-area-inset-top)) + var(--d) + 8px); }
+  #shopCompare button { min-width: 36px; font-size: 12px; padding: 0 7px; }
+}
 button[aria-pressed='true'] {
   background: var(--gold);
   color: #392912;

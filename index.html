@@ -31,6 +31,17 @@
             <button class="glass circle" id="how" title="操作方法と設定" data-icon="menu"></button>
           </div>
         </header>
+        <div id="shopCompare" aria-label="OWNDAYSの比較" hidden>
+          <div class="glass strip" role="group" aria-label="店舗モデル">
+            <button id="shopOld" title="v1.5.1 の店頭">旧版</button>
+            <button id="shopNew" title="Blenderの試作">試作</button>
+          </div>
+          <div class="glass strip" role="group" aria-label="比較地点に移動">
+            <button data-shop-pose="corner">横断口</button>
+            <button data-shop-pose="west">公園側</button>
+            <button data-shop-pose="close">窓際</button>
+          </div>
+        </div>
         <aside id="meter" class="glass" aria-label="描画と街区の計測" hidden>
           <div><strong id="meterFps"></strong><svg viewBox="0 0 96 24" aria-hidden="true"><path id="meterChart" /></svg></div>
           <span id="meterTime"></span><span id="meterCity"></span>

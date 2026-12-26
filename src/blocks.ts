@@ -8,7 +8,7 @@ import { skyWindows, plazaSkyline } from './shops/southSkyline.ts'
 import { southTiers, southUpper, southReturn } from './shops/southReturns.ts'
 import { arcadeStairs } from './arcadeStairs.ts'
 import { westCanopy, westCorner } from './westCorner.ts'
-import { eyewear, glassesCorner } from './shops/eyewear.ts'
+import { eyewear, glassesCorner, glassesParapet } from './shops/eyewear.ts'
 import { shopPlan, streetside } from './shops/neighbours.ts'
 import { arcade, entrances } from './west.ts'
 import { utilities, useBay } from './shops/service.ts'
@@ -1203,7 +1203,7 @@ export function blocks(
       terminal
         ? { ...parcel, h: 28.55, p: arcade(parcel.p) }
         : id === nishiike || id === glassesCorner
-          ? { ...parcel, h: id === nishiike ? 31.25 : 31.89 }
+          ? { ...parcel, h: id === nishiike ? 31.25 : glassesParapet }
           : parcel,
       id,
       detailed,

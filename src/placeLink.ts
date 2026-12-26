@@ -1,6 +1,7 @@
 import { surfaceQuery } from './streetWeather.ts'
 import type { Season, Weather } from './calendar.ts'
 import { formatMinute } from './timetable.ts'
+import { shopPose, type ShopView } from './shops/optician.ts'
 
 export type Pose = { x: number; z: number; yaw: number; pitch: number; fov: number }
 type View = {
@@ -12,6 +13,8 @@ type View = {
   people: boolean
   third: boolean
   detail: boolean
+  oldOptician?: boolean
+  shopView?: ShopView
   pose?: Pose
 }
 // Only allow game state into the link. Do not forward unrelated query or hash values.
@@ -27,8 +30,21 @@ export function placeLink(url: string, v: View) {
   if (!v.people) q.set('people', 'off')
   if (v.third) q.set('view', 'third')
   if (!v.detail) q.set('detail', 'flat')
+  if (v.oldOptician) q.set('eyewear', 'old')
+  // A named stop is re-framed for the receiving screen. Retain the literal
+  // camera as well when the player has moved, turned or zoomed.
+  const stop = v.spot === 'owndays' ? v.shopView : undefined
+  if (stop) q.set('shopview', stop)
   if (v.pose) {
     const { x, z, yaw, pitch, fov } = v.pose
+    if (stop && !v.third) {
+      const fixed = shopPose(stop, false)
+      if (
+        Math.hypot(x - fixed.x, z - fixed.z, yaw - fixed.yaw, pitch - fixed.pitch) < 0.00001 &&
+        [fixed.fov, shopPose(stop, true).fov].some((angle) => Math.abs(fov - angle) < 0.00001)
+      )
+        return target.href
+    }
     const a = Math.atan2(Math.sin(yaw), Math.cos(yaw))
     q.set('here', [x, z, a, pitch, fov].map((n) => Number(n.toFixed(5))).join(','))
   }

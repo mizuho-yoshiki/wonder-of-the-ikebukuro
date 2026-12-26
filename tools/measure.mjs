@@ -60,6 +60,7 @@ try {
           '.svg': 'image/svg+xml',
           '.jpg': 'image/jpeg',
           '.webp': 'image/webp',
+          '.glb': 'model/gltf-binary',
           '.png': 'image/png',
         }[extname(path)],
       })

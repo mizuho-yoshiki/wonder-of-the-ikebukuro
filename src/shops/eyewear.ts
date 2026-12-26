@@ -6,6 +6,7 @@ import type { Point } from '../bounds'
 // Bel Building. Its short diagonal return is a third glazed bay, between the
 // two lettered fronts. Keep the survey polygon solid behind the shop windows.
 export const glassesCorner = 'cfb5cd6d'
+export const glassesParapet = 31.89 // excludes the rooftop penthouse
 const materials = new WeakMap<World, T.Material>()
 const black = 0x1e1e24,
   trim = 0x474950,
@@ -233,17 +234,14 @@ export function eyewear(w: World, a: Point, b: Point, h: number) {
     g.sign([21, 15, 1227, 194], mid, 3.76, 0.087, width, width * 0.179)
     g.sign([1294, 14, 452, 212], 0.6, 2.88, 0.089, 0.71, 0.357)
   }
-  if (!wide && !diagonal) {
-    g.box(trim, 0.07, 4.84, 0.433, 0.18, 1.91, 0.83)
-    for (const d of [-1, 1])
-      g.sign([1790, 0, 240, 563], 0.07 + d * 0.096, 4.84, 0.433, 0.78, 1.84, (d * Math.PI) / 2)
-    g.box(0xccb2a2, 0.07, 4.84, 0.856, 0.12, 1.85, 0.02)
-  }
   const paneCount = Math.ceil(len / 1.45)
   for (let i = 0; i <= paneCount; i++)
     g.box(trim, (len * i) / paneCount, 5.88, 0.036, 0.066, 1.84, 0.083, metal)
+  let upperStart = 0
   const height = (h - 7.34) / 7
   for (let level = 0; level < 7; level++) {
+    // Keep the upper six floors and neighbouring blade sign on both versions.
+    if (level === 1) upperStart = g.indices.length
     const y = 7.34 + level * height
     wall(0xbdc4cd, y + height * 0.5, -0.127, height, 0.162)
     wall(level === 0 ? 0xa0a4ad : 0x657481, y + 1.68, -0.007, 2.38, 0.036, level === 0 ? 0 : 8)
@@ -262,7 +260,14 @@ export function eyewear(w: World, a: Point, b: Point, h: number) {
     for (const yy of [0.4, 2.91]) wall(0xe7e4e0, y + yy, 0.041, 0.117, 0.21)
     wall(0x7d858a, y + 0.06, 0.008, 0.046, 0.12)
   }
+  if (!wide && !diagonal) {
+    g.box(trim, 0.07, 4.84, 0.433, 0.18, 1.91, 0.83)
+    for (const d of [-1, 1])
+      g.sign([1790, 0, 240, 563], 0.07 + d * 0.096, 4.84, 0.433, 0.78, 1.84, (d * Math.PI) / 2)
+    g.box(0xccb2a2, 0.07, 4.84, 0.856, 0.12, 1.85, 0.02)
+  }
   const mesh = g.mesh(displays(w))
+  mesh.userData.upperStart = upperStart
   mesh.name = 'bel/' + (wide ? 'park' : diagonal ? 'corner' : 'station')
   mesh.position.set(a[0], 0.17, a[1])
   mesh.rotation.y = Math.atan2(a[1] - b[1], b[0] - a[0])

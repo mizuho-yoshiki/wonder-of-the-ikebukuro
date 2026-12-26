@@ -1,10 +1,14 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.5.1
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.5.2
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
-[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ [開発ロードマップ](ROADMAP.md) ・ [店先を巡る](design/output/retail.md) ・ [v1.5.1　店舗配置図と立体化の基準を公開](design/reviews/v1.5.1.md)
+[ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ [開発ロードマップ](ROADMAP.md) ・ [店先を巡る](design/output/retail.md) ・ [v1.5.2　Blenderで作ったOWNDAYSを交差点と窓際で比較](design/reviews/v1.5.2.md)
 
-![雨の夜に北の薬局を横断口から見る](design/views/1.5.0.jpg)
+[横断口で新旧を比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&shopview=corner&sky=dusk&season=autumn&people=off) ・ [公園側の店先](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&shopview=west&sky=day&season=autumn&people=off) ・ [窓際の眼鏡](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&shopview=close&sky=dusk&season=autumn&people=off) ・ [比較ガイド](docs/guides/v1.5.2.pdf) ・ [Blender編集データと手順](workbench/owndays/README.md)
+
+![西口のベルビルを横断口から見る](design/views/1.5.2.jpg)
+
+比較リンクを開くと「旧版」と「試作」をその場で切り替えられます。PCは B キーでも操作できます。通常の散策では「操作方法と設定」から「OWNDAYS 池袋西口店」の比較地点を選べます。窓から見える内装の配置は推定で、入店はできません。
 
 [南側階段の案内板を見る](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-south&sky=day&people=off&here=83.84895,-92.89007,-2.74433,0.102,47) ・ [北側階段の案内板を見る](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-north&sky=day&people=off&here=95.83103,-121.78445,0.39726,0.102,47) ・ [v1.2.24.3 の照合記録](design/reviews/v1.2.24.3.md)
 
@@ -347,6 +351,7 @@ Node.js 24 と npm を使います。地理データと資料写真を同梱し�
 - npm run preview でビルドした dist を配信します。直接ファイルを開くと地図の読み込みが制限されるため HTTP で開きます。
 - ビルド後の `npm run test:startup` で WebGL 無効時の案内、取得の遅延、手動再試行、描画器の初期化、軽量起動、通信・データ異常を検査します。成功時には WebGL 2 の実描画ができる Chromium が必要です。
 - ビルド後の npm run test:browser で Chromium による PC とスマホの操作・遷移を検査します。CHROME 環境変数で実行ファイルを指定できます。既定では描画命令を省略します。npm run test:browser -- --render で描画結果も保存できます。OUT で出力先を指定できます。
+- ビルド後の `npm run test:optician` で店舗の読込・再訪・復旧と旧版の切り替えを実描画で検査します。負荷の比較は `npm run measure:optician` で再現できます。[制作データと測定方法](workbench/owndays/README.md)を参照してください。
 - ビルド後の `npm run test:districts` で公園の境界3往復、雨天の7地点7周、街区の解放、反射、画面回転と計測パネルを検査します。描画を省いた検査です。
 - `RESULTS=/tmp/west.json npm run measure` で4地点の春の昼・雨夜を2種類の画面で実際に描画します。`BASE` で別のビルドを指定できます。[比較条件と読み方](design/performance.md)を参照してください。
 - `npm run survey` で [照合マップ](design/output/survey.html) と [写真5の計算表](design/output/photo5.md) を再生成します。変更時は元データと生成結果を同じコミットで更新します。

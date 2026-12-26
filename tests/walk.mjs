@@ -70,6 +70,7 @@ async function check(mobile) {
         '.json': 'application/json',
         '.jpg': 'image/jpeg',
         '.webp': 'image/webp',
+        '.glb': 'model/gltf-binary',
         '.svg': 'image/svg+xml',
       }[extname(path)],
     })

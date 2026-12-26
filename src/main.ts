@@ -1,3 +1,4 @@
+import { mountOptician, shopPose, type ShopView } from './shops/optician.ts'
 import { performanceView } from './performanceView'
 import { Following, dailyMenu, closeDay } from './follow'
 import { chapter, type Chapter } from './errand'
@@ -248,6 +249,12 @@ async function run() {
   const mood = atmosphere(w, renderer, cam)
   w.detailedShops = args.get('detail') !== 'flat'
   blocks(w, city, cam)
+  const optician = mountOptician(w, cam, args.get('eyewear') === 'old')
+  let storefront: ShopView | undefined
+  const shopCompare = $('shopCompare')
+  const shopNew = $<HTMLButtonElement>('shopNew')
+  const shopOld = $('shopOld')
+  const shopStops = shopCompare.querySelectorAll<HTMLButtonElement>('[data-shop-pose]')
   streetlife(w)
   const mirror = ground(w, city)
   await progress(4, '西口公園を組み立てています')
@@ -359,6 +366,13 @@ async function run() {
     projection()
   }
   function projection() {
+    // Use the selected display's lens on rotation and resize. The base
+    // sightseeing shot is a different camera, even at the same location.
+    if (storefront && !walking && !third && !split) {
+      cam.fov = clamp(shopPose(storefront, cam.aspect < 1).fov + zoom, 16, 98)
+      cam.updateProjectionMatrix()
+      return
+    }
     const f = spots[i].fov
     cam.fov = split
       ? f
@@ -405,6 +419,10 @@ async function run() {
     const u = new URL(location.href)
     u.searchParams.set('spot', spotKey(i))
     u.searchParams.delete('demo')
+    if (optician.original) u.searchParams.set('eyewear', 'old')
+    else u.searchParams.delete('eyewear')
+    if (storefront) u.searchParams.set('shopview', storefront)
+    else u.searchParams.delete('shopview')
     if (meter.enabled) u.searchParams.set('stats', '1')
     else u.searchParams.delete('stats')
     if (following) u.searchParams.set('journey', following.chapter)
@@ -496,6 +514,7 @@ async function run() {
     resetInput()
     i = j
     const s = spots[i]
+    if (!saved || spotKey(i) !== 'owndays') storefront = undefined
     w.winterView = split && ['019', '020', '029'].includes(s.ref)
     $('count').hidden = $('compare').hidden = !s.ref
     // Keep the whole shop name in frame on tall phones. This street faces west.
@@ -687,6 +706,44 @@ async function run() {
         lift: PlazaLift
         zoom: number
       }
+  function refreshShopControls() {
+    if (!storefront || split || following || meter.enabled || Math.hypot(x - 48.33, z + 61.65) > 23) {
+      if (!shopCompare.hidden) shopCompare.hidden = true
+      return
+    }
+    if (shopCompare.hidden) shopCompare.hidden = false
+    const current = optician.original ? 'old' : optician.status
+    if (shopCompare.dataset.mode === current) return
+    shopCompare.dataset.mode = current
+    shopNew.disabled = current === 'loading'
+    shopNew.textContent = current === 'fallback' ? '再読込' : current === 'loading' ? '読込中' : '試作'
+    shopNew.setAttribute('aria-pressed', String(current === 'ready'))
+    shopOld.setAttribute('aria-pressed', String(current !== 'ready'))
+  }
+  function visitOptician(key: ShopView, saved?: Pose) {
+    sheet.close()
+    if (!saved) third = false
+    storefront = key
+    position(
+      spots.findIndex((_, n) => spotKey(n) === 'owndays'),
+      weather,
+      saved ?? shopPose(key, cam.aspect < 1),
+    )
+    for (const b of shopStops) b.setAttribute('aria-pressed', String(key === b.dataset.shopPose))
+    refreshShopControls()
+  }
+  for (const b of shopStops) b.onclick = () => visitOptician(b.dataset.shopPose as ShopView)
+  shopOld.onclick = () => {
+    if (!optician.original && optician.status !== 'fallback') toggleOptician()
+  }
+  shopNew.onclick = () => {
+    if (optician.original || optician.status === 'fallback') toggleOptician()
+  }
+  function toggleOptician() {
+    show(optician.toggle())
+    refreshShopControls()
+    updateUrl()
+  }
   function toggleComparison() {
     if (!spots[i].ref) return
     if (!split) {
@@ -936,6 +993,12 @@ async function run() {
   <div class="clockSettings"><button id="gameDusk">夕方の店先</button><button id="gameRain">雨の夜</button></div>
  </section>
  <section class="climate">
+  <h3>OWNDAYS 池袋西口店</h3>
+  <p>比較地点へ移動後、画面の「旧版」「試作」か B キーで店頭を切り替えます。店内は窓越しの再現で、配置は推定です。</p>
+  <div class="clockSettings"><button id="seeCorner">横断口へ</button><button id="seeFrames">窓際へ</button></div>
+  <button id="toggleFrames" class="line">${optician.original ? '旧版 → Blender試作を表示' : optician.status === 'fallback' ? '読込失敗・旧版を表示中 → 試作を再読込' : optician.status === 'loading' ? '試作を読込中 → 旧版に固定' : 'Blender試作 → 旧版を表示'}</button>
+ </section>
+ <section class="climate">
   <h3>東の路地　店先の比較</h3>
   <p>古書店・パン屋・酒店を同じ位置から見比べられます。3店とも開いているのは11時から19時前です。</p>
   <div class="clockSettings">
@@ -978,6 +1041,8 @@ async function run() {
         people: populated,
         third,
         detail: w.detailedShops,
+        oldOptician: optician.original,
+        shopView: storefront,
         pose: aerial || split ? undefined : { x, z, yaw, pitch, fov: cam.fov },
       })
       try {
@@ -1118,6 +1183,12 @@ async function run() {
         spots.findIndex((_, n) => spotKey(n) === 'books'),
         'day',
       )
+    }
+    $('seeCorner').onclick = () => visitOptician('corner')
+    $('seeFrames').onclick = () => visitOptician('close')
+    $('toggleFrames').onclick = () => {
+      sheet.close()
+      toggleOptician()
     }
     $('detail').onclick = () => {
       w.detailedShops = !w.detailedShops
@@ -1290,6 +1361,12 @@ async function run() {
       if (c === 'KeyV') $('view').click()
       if (c === 'KeyR') position(i, weather)
       if (c === 'KeyC' && !hidden) toggleComparison()
+      if (
+        c === 'KeyB' &&
+        !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) &&
+        !(e.target instanceof HTMLElement && e.target.isContentEditable)
+      )
+        toggleOptician()
       if (c === 'KeyM' && !hidden) gallery()
     }
     keys.add(c)
@@ -1574,6 +1651,7 @@ async function run() {
     )
     w.detail.update(cam.position.x, cam.position.z)
     w.frame(tick, dt)
+    if (storefront || !shopCompare.hidden) refreshShopControls()
     audio?.update(
       w.walker.x,
       w.walker.z,
@@ -1602,7 +1680,14 @@ async function run() {
     initialSplit || args.has('demo')
       ? undefined
       : readPose(args.get('here'), (ax, az) => lift.clear(w, ax, az))
-  position(i, weather, saved)
+  const shop = args.get('shopview')
+  if (
+    !initialSplit &&
+    spotKey(i) === 'owndays' &&
+    (shop === 'corner' || shop === 'west' || shop === 'close')
+  )
+    visitOptician(shop, saved)
+  else position(i, weather, saved)
   const demo = args.get('demo')
   if (spotKey(i) === 'records' && (demo === 'open' || demo === 'close'))
     replayStore(demo === 'open')

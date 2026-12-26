@@ -1,0 +1,520 @@
+[
+  {
+    "version": "1.5.1",
+    "shop": "original",
+    "browser": "156.0.8078.79",
+    "samples": [
+      {
+        "phone": false,
+        "view": "corner",
+        "pose": [
+          42.45,
+          -75.5,
+          2.73357,
+          0.21613,
+          42.49102
+        ],
+        "pixels": [
+          1200,
+          800
+        ],
+        "compact": false,
+        "minute": 1054,
+        "bootMs": 18211,
+        "probeReadyMs": 18745,
+        "warm": [
+          3610.2,
+          3544.6
+        ],
+        "frames": [
+          {
+            "ms": 3223.6,
+            "calls": 151,
+            "triangles": 475581
+          },
+          {
+            "ms": 3799.5,
+            "calls": 151,
+            "triangles": 475581
+          },
+          {
+            "ms": 3197.2,
+            "calls": 151,
+            "triangles": 475581
+          },
+          {
+            "ms": 3657.5,
+            "calls": 151,
+            "triangles": 475581
+          },
+          {
+            "ms": 3560.4,
+            "calls": 151,
+            "triangles": 475581
+          },
+          {
+            "ms": 3588.2,
+            "calls": 151,
+            "triangles": 475581
+          }
+        ],
+        "bytes": 110187511,
+        "geometries": 909,
+        "textures": 34,
+        "shopBytes": 0,
+        "inputBytes": 2157057,
+        "shopAssets": []
+      },
+      {
+        "phone": false,
+        "view": "close",
+        "pose": [
+          50.52,
+          -63.44,
+          2.77639,
+          -0.20759,
+          55.02615
+        ],
+        "pixels": [
+          1200,
+          800
+        ],
+        "compact": false,
+        "minute": 1054,
+        "bootMs": 14245,
+        "probeReadyMs": 14783,
+        "warm": [
+          4103.7,
+          2942.6
+        ],
+        "frames": [
+          {
+            "ms": 3098.3,
+            "calls": 171,
+            "triangles": 504681
+          },
+          {
+            "ms": 3100.7,
+            "calls": 171,
+            "triangles": 504681
+          },
+          {
+            "ms": 3323.4,
+            "calls": 171,
+            "triangles": 510381
+          },
+          {
+            "ms": 3233.4,
+            "calls": 171,
+            "triangles": 510381
+          },
+          {
+            "ms": 3274.1,
+            "calls": 170,
+            "triangles": 510379
+          },
+          {
+            "ms": 3197.6,
+            "calls": 170,
+            "triangles": 510379
+          }
+        ],
+        "bytes": 112500583,
+        "geometries": 916,
+        "textures": 33,
+        "shopBytes": 0,
+        "inputBytes": 2157057,
+        "shopAssets": []
+      },
+      {
+        "phone": true,
+        "view": "corner",
+        "pose": [
+          42.45,
+          -75.5,
+          2.73357,
+          0.21613,
+          77
+        ],
+        "pixels": [
+          390,
+          844
+        ],
+        "compact": true,
+        "minute": 1054,
+        "bootMs": 9299,
+        "probeReadyMs": 9833,
+        "warm": [
+          1258.5,
+          1120.7
+        ],
+        "frames": [
+          {
+            "ms": 1151.4,
+            "calls": 96,
+            "triangles": 322860
+          },
+          {
+            "ms": 1101.7,
+            "calls": 96,
+            "triangles": 322860
+          },
+          {
+            "ms": 1144.8,
+            "calls": 96,
+            "triangles": 322860
+          },
+          {
+            "ms": 1340.3,
+            "calls": 96,
+            "triangles": 322860
+          },
+          {
+            "ms": 1246.4,
+            "calls": 97,
+            "triangles": 322862
+          },
+          {
+            "ms": 1075.1,
+            "calls": 97,
+            "triangles": 322862
+          }
+        ],
+        "bytes": 90174264,
+        "geometries": 817,
+        "textures": 26,
+        "shopBytes": 0,
+        "inputBytes": 2157057,
+        "shopAssets": []
+      },
+      {
+        "phone": true,
+        "view": "close",
+        "pose": [
+          50.52,
+          -63.44,
+          2.77639,
+          -0.20759,
+          55.02615
+        ],
+        "pixels": [
+          390,
+          844
+        ],
+        "compact": true,
+        "minute": 1054,
+        "bootMs": 9001,
+        "probeReadyMs": 9528,
+        "warm": [
+          983.3,
+          920.9
+        ],
+        "frames": [
+          {
+            "ms": 970.1,
+            "calls": 64,
+            "triangles": 224844
+          },
+          {
+            "ms": 958.8,
+            "calls": 64,
+            "triangles": 224844
+          },
+          {
+            "ms": 1153,
+            "calls": 64,
+            "triangles": 224844
+          },
+          {
+            "ms": 1245.2,
+            "calls": 64,
+            "triangles": 224844
+          },
+          {
+            "ms": 1171.2,
+            "calls": 64,
+            "triangles": 224844
+          },
+          {
+            "ms": 1095.3,
+            "calls": 64,
+            "triangles": 224844
+          }
+        ],
+        "bytes": 91298498,
+        "geometries": 817,
+        "textures": 20,
+        "shopBytes": 0,
+        "inputBytes": 2157057,
+        "shopAssets": []
+      }
+    ]
+  },
+  {
+    "version": "1.5.2",
+    "shop": "blender",
+    "browser": "156.0.8078.79",
+    "samples": [
+      {
+        "phone": false,
+        "view": "corner",
+        "pose": [
+          42.45,
+          -75.5,
+          2.73357,
+          0.21613,
+          42.49102
+        ],
+        "pixels": [
+          1200,
+          800
+        ],
+        "compact": false,
+        "minute": 1054,
+        "bootMs": 17765,
+        "probeReadyMs": 18304,
+        "warm": [
+          4532.9,
+          3152.2
+        ],
+        "frames": [
+          {
+            "ms": 3397,
+            "calls": 167,
+            "triangles": 542199
+          },
+          {
+            "ms": 3882.4,
+            "calls": 167,
+            "triangles": 542199
+          },
+          {
+            "ms": 3635.2,
+            "calls": 167,
+            "triangles": 542199
+          },
+          {
+            "ms": 3849.2,
+            "calls": 167,
+            "triangles": 542199
+          },
+          {
+            "ms": 3514,
+            "calls": 167,
+            "triangles": 542199
+          },
+          {
+            "ms": 3515.4,
+            "calls": 167,
+            "triangles": 542199
+          }
+        ],
+        "bytes": 112173683,
+        "geometries": 930,
+        "textures": 35,
+        "shopBytes": 1986172,
+        "inputBytes": 2892828,
+        "shopAssets": [
+          491912,
+          127872,
+          75885
+        ]
+      },
+      {
+        "phone": false,
+        "view": "close",
+        "pose": [
+          50.52,
+          -63.44,
+          2.77639,
+          -0.20759,
+          55.02615
+        ],
+        "pixels": [
+          1200,
+          800
+        ],
+        "compact": false,
+        "minute": 1054,
+        "bootMs": 14714,
+        "probeReadyMs": 15252,
+        "warm": [
+          4005.7,
+          3510.6
+        ],
+        "frames": [
+          {
+            "ms": 3629.7,
+            "calls": 191,
+            "triangles": 636997
+          },
+          {
+            "ms": 3359.8,
+            "calls": 191,
+            "triangles": 636997
+          },
+          {
+            "ms": 3611.6,
+            "calls": 191,
+            "triangles": 642697
+          },
+          {
+            "ms": 3849.5,
+            "calls": 191,
+            "triangles": 642697
+          },
+          {
+            "ms": 3946.2,
+            "calls": 190,
+            "triangles": 642695
+          },
+          {
+            "ms": 4098.1,
+            "calls": 190,
+            "triangles": 642695
+          }
+        ],
+        "bytes": 114486755,
+        "geometries": 937,
+        "textures": 34,
+        "shopBytes": 1986172,
+        "inputBytes": 2892828,
+        "shopAssets": [
+          491912,
+          127872,
+          75885
+        ]
+      },
+      {
+        "phone": true,
+        "view": "corner",
+        "pose": [
+          42.45,
+          -75.5,
+          2.73357,
+          0.21613,
+          77
+        ],
+        "pixels": [
+          390,
+          844
+        ],
+        "compact": true,
+        "minute": 1054,
+        "bootMs": 10857,
+        "probeReadyMs": 11402,
+        "warm": [
+          2235,
+          1257
+        ],
+        "frames": [
+          {
+            "ms": 1315.2,
+            "calls": 112,
+            "triangles": 389478
+          },
+          {
+            "ms": 1489.1,
+            "calls": 112,
+            "triangles": 389478
+          },
+          {
+            "ms": 1526.6,
+            "calls": 112,
+            "triangles": 389478
+          },
+          {
+            "ms": 1536.2,
+            "calls": 112,
+            "triangles": 389478
+          },
+          {
+            "ms": 1363,
+            "calls": 113,
+            "triangles": 389480
+          },
+          {
+            "ms": 1180.2,
+            "calls": 113,
+            "triangles": 389480
+          }
+        ],
+        "bytes": 92160436,
+        "geometries": 838,
+        "textures": 27,
+        "shopBytes": 1986172,
+        "inputBytes": 2892828,
+        "shopAssets": [
+          491912,
+          127872,
+          75885
+        ]
+      },
+      {
+        "phone": true,
+        "view": "close",
+        "pose": [
+          50.52,
+          -63.44,
+          2.77639,
+          -0.20759,
+          55.02615
+        ],
+        "pixels": [
+          390,
+          844
+        ],
+        "compact": true,
+        "minute": 1054,
+        "bootMs": 10174,
+        "probeReadyMs": 10717,
+        "warm": [
+          1679.4,
+          1324.7
+        ],
+        "frames": [
+          {
+            "ms": 1212,
+            "calls": 84,
+            "triangles": 321880
+          },
+          {
+            "ms": 1179.6,
+            "calls": 84,
+            "triangles": 321880
+          },
+          {
+            "ms": 1205.1,
+            "calls": 84,
+            "triangles": 321880
+          },
+          {
+            "ms": 1217,
+            "calls": 84,
+            "triangles": 321880
+          },
+          {
+            "ms": 1199.7,
+            "calls": 84,
+            "triangles": 321880
+          },
+          {
+            "ms": 1211.1,
+            "calls": 84,
+            "triangles": 321880
+          }
+        ],
+        "bytes": 93284670,
+        "geometries": 838,
+        "textures": 21,
+        "shopBytes": 1986172,
+        "inputBytes": 2892828,
+        "shopAssets": [
+          491912,
+          127872,
+          75885
+        ]
+      }
+    ]
+  }
+]

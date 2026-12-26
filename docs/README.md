@@ -33,6 +33,8 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
+| [v1.5.2](guides/v1.5.2.pdf) | OWNDAYSを横断口と窓際で比較。旧版、Blender、Three.jsの差 | [新旧の切り替え](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&shopview=corner&sky=dusk&season=autumn&people=off) ・ [試作の判定](../design/reviews/v1.5.2.md) |
+| [v1.5.1 台帳](../design/output/retail.md) | 路面34区画、汎用31区画、専用5地点の確度と散策リンク | [配置図](../design/output/retail.svg) ・ [点検記録](../design/reviews/v1.5.1.md) |
 | [v1.5.0](guides/v1.5.0.pdf) | 北側の外観、街区ごとの細部の読込と解放、昼と雨夜の負荷比較 | [点検とレビュー](../design/reviews/v1.5.0.md) ・ [公園で計測を始める](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkfold&sky=day&season=spring&stats=1) |
 | [v1.4.0](guides/v1.4.0.pdf) | 上着と体格、狭い路地でのすれ違い、出勤から終演後の乗車まで | [点検とレビュー](../design/reviews/v1.4.0.md) ・ [朝から紬を追う](https://wonder-of-the-ikebukuro.vercel.app/?spot=rush&journey=morning&season=spring) |
 | [v1.3.2](guides/v1.3.2.pdf) | 駅と店舗の点灯、屋根際・横断口の雨、路面が乾く45秒 | [点検とレビュー](../design/reviews/v1.3.2.md) ・ [雨上がりの横断歩道](https://wonder-of-the-ikebukuro.vercel.app/?spot=crossing&sky=after&at=21:15&people=off) |

@@ -2,7 +2,9 @@
 
 [本番で歩く](https://wonder-of-the-ikebukuro.vercel.app/) ・ [各版のガイド](docs/README.md) ・ [実景の制作手順](design/workflow.md) ・ [配信手順](docs/deployment.md)
 
-**公開版は v1.5.1。店舗配置図と立体化の基準を公開。** 次はBlenderとThree.jsを併用し、OWNDAYSを試作します。
+**公開版は v1.5.2。** [OWNDAYSの旧版と試作を比較する](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&shopview=corner&sky=dusk&season=autumn&people=off) ・ [比較ガイド](docs/guides/v1.5.2.pdf) ・ [Blender編集データと再生成](workbench/owndays/README.md)
+
+横断口、公園側、窓際の3視点で見え方を確認した段階です。素材や照明、商品と什器を他店へ広げる範囲は、この試作の比較結果を踏まえて決めます。
 
 [現在地](#現在地) ・ [次の点検](#次に西口で確かめること) ・ [西口の開発順](#フェーズ2の進行案) ・ [地下から正式版まで](#フェーズ3以降の進め方) ・ [街区ごとの記録](#街区を追加するたびに残す記録) ・ [公開履歴と散策リンク](#どこまで歩けるか)
 
@@ -10,7 +12,7 @@
 
 **v5.0 で現代の池袋を歩ける街に仕上げ、v10.0 で三時代を行き来する長編ミステリーを正式リリースします。** 事件を追わずに、自由に池袋を散歩できる遊び方も残します。
 
-| フェーズ | 版の目安 | 到達目標 | v1.5.1 時点 |
+| フェーズ | 版の目安 | 到達目標 | v1.5.2 時点 |
 | --- | --- | --- | --- |
 | [1　街のリアリティの確立](#フェーズ1-街のリアリティの確立) | v0.1〜v1.0 | 西口公園を今後の街づくりの基準にする | 初版公開済み。一部を継続 |
 | [2　池袋西口エリアの拡張](#フェーズ2の進行案) | v1.1〜v2.0 | 西口の街区をつなぎ、人と交通が行き交う街にする | **進行中。五差路へ広げる前に、現行範囲の店舗を優先** |
@@ -31,8 +33,10 @@
 
 地上の対象範囲は東西228m・南北210mの矩形です。建物内に入れる範囲は限られます。駅中央の地下と広場側の地下通路はまだつながっていません。季節は東京の暦に合わせ、[自動進行](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&cycle=1)では朝・昼・夕・夜・雨が約3分で一巡します。
 
-| v1.5.1 時点の記録 | 確認できたこと | 残る確認 |
+| v1.5.2 時点の記録 | 確認できたこと | 残る確認 |
 | --- | --- | --- |
+| [OWNDAYS 池袋西口店の試作](design/reviews/v1.5.2.md) | [窓際で新旧を切り替え](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&shopview=close&sky=dusk&season=autumn&people=off)、眼鏡と棚の奥行き、ガラスの反射、営業中と閉店後の照明を比較。歩道から見る範囲を制作 | 柱と店名の重なり、入口から見た棚の位置、閉店後の照度、スマホ実機の負荷 |
+| [店先70件の総点検](design/reviews/v1.5.1.md) | [店舗台帳](design/output/retail.md)で位置、間口、写真の裏付け、立体化の範囲を整理。平面31区画のうち中心が散策範囲内にあるのは20区画 | 写真の少ない区画の店名と用途、各店の目の前で視界を遮るもの |
 | [西口を往復して街区を点検](design/reviews/v1.5.0.md) | [描画量の比較](design/performance.md)、公園・劇場・商店・駅の往復、北側の薬局と交番、乗り場の縦看板 | 実機の発熱と遅延、薬局の両隣と乗り場北面の近景 |
 | [街を歩く人と紬の一日](design/reviews/v1.4.0.md) | [朝の西口](https://wonder-of-the-ikebukuro.vercel.app/?spot=rush&sky=morning)、晴雨の待ち合わせ、閉館時の迂回、乗車と発車 | 終演後の実際の人出、バスを待つ列の伸び方 |
 | [夕暮れから閉店後の灯り、雨と雨上がり](design/reviews/v1.3.2.md) | [冬の点灯](https://wonder-of-the-ikebukuro.vercel.app/?spot=lights&sky=night&season=winter&people=off)、閉店前後の店先、雨の横断歩道と点字、バス停の屋根下 | 西口で同じ向きの降雨中・雨上がり、閉店後の眼鏡店や閉館後の劇場 |
@@ -45,7 +49,7 @@
 | [エソラの再照合](design/reviews/v1.2.21.1.md) | [公園側の庇と店舗](https://wonder-of-the-ikebukuro.vercel.app/?spot=esola&sky=day)、南面、北の横断歩道撤去。創作4店を移し当時の平面店舗は33軒 | 駅3番出入口の地下接続、館内、南面各区画の正確な幅 |
 | [南北の変更前後を比較する PDF](docs/guides/v1.2.21.pdf) | [南の街時計と横断口](design/reviews/v1.2.20.md)、[北の4棟とバス停](design/reviews/v1.2.21.md)を更新 | 北の店舗と広告の現況、南の時計と花壇の寸法。一部の店は創作 |
 | [実景照合マップ](design/output/survey.html) | 建物や設備など102件に根拠と未確認点を記録。[路面の立体店舗](design/shops.md)は34軒 | 外観・内部・地下の確度を分けて更新。S〜Dは資料の充実度を示す |
-| [街路の点検表](design/output/walks.md) | 自動テスト233件合格。PC・スマホ相当のChromiumで31経路231区間を往復。横断歩道10か所、誘導路78区間を検査 | 実機で全区間を連続して歩くときの操作・発熱・描画負荷 |
+| [街路の点検表](design/output/walks.md) | [自動テスト244件合格](design/reviews/v1.5.2.md#描画と検査)。PC幅・スマホ幅のChromiumで31経路231区間を往復。横断歩道10か所、誘導路78区間を検査 | 実機で全区間を連続して歩くときの操作・発熱・描画負荷 |
 
 ## 次に西口で確かめること
 
@@ -78,7 +82,7 @@
 | 版 | 作業 | 完了の目安 | 状況 |
 | --- | --- | --- | --- |
 | v1.5.1 | 店先の総点検と写真の整理 | 位置・間口・資料の確度・立体の範囲を台帳から追える | [公開](design/reviews/v1.5.1.md) |
-| v1.5.2 | Blender導入とOWNDAYSの試作 | GLBをThree.jsに組み込み、実景と新旧の外観・窓際・負荷を比較できる | 予定 |
+| v1.5.2 | Blender導入とOWNDAYSの試作 | GLBをThree.jsに組み込み、実景と新旧の外観・窓際・負荷を比較できる | [公開](design/reviews/v1.5.2.md) |
 | v1.5.3 | PBR素材・照明・3D部品の共通化 | ガラス・金属・木・庇の陰、看板の光、瓶や棚・値札を複数店舗で使え、遠景を軽く保つ | 予定 |
 | v1.5.4 | 代表5業態を高精細化 | OWNDAYS、タイトー、マツモトキヨシ、コンビニと飲食店を同じ視点で試せる | 予定 |
 | v1.5.5 | 駅前・エソラ・ゲームセンター・眼鏡店を再制作 | 入口や窓の奥、角の見え方を写真と照合。入れる店は退出まで通す | 予定 |
@@ -318,6 +322,7 @@
 | v1.2.24.1 | WebGL 2 の初期化を再試行し、失敗した段階ごとに対処を案内 | [軽量起動](https://wonder-of-the-ikebukuro.vercel.app/?lite=1) ・ [確認記録](design/reviews/v1.2.24.1.md) |
 | v1.2.24.2 | 北側階段の白い路線案内と橙のホープセンター表示 | [階段から見る](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-north&sky=day&people=off&here=95.83103,-121.78445,0.39726,0.102,47) ・ [照合記録](design/reviews/v1.2.24.2.md) |
 | v1.2.24.3 | 南側階段の奥も北側と同じ二段の案内板に変更 | [階段から見る](https://wonder-of-the-ikebukuro.vercel.app/?spot=cycle-south&sky=day&people=off&here=83.84895,-92.89007,-2.74433,0.102,47) ・ [照合記録](design/reviews/v1.2.24.3.md) |
+| v1.5.2 | Blenderで作ったOWNDAYSを交差点と窓際で比較 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&shopview=corner&sky=dusk&season=autumn&people=off) ・ [照合記録](design/reviews/v1.5.2.md) |
 | v1.5.1 | 店舗配置図と立体化の基準を公開 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&sky=dusk&people=off) ・ [照合記録](design/reviews/v1.5.1.md) |
 | v1.5.0 | 北側の外観、街区ごとの細部の読込と解放、昼と雨夜の負荷比較 | [公園で計測を始める](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkfold&sky=day&season=spring&stats=1) ・ [見比べる](docs/guides/v1.5.0.pdf) ・ [照合記録](design/reviews/v1.5.0.md) |
 | v1.4.0 | 上着と体格、狭い路地でのすれ違い、出勤から終演後の乗車まで | [朝から紬を追う](https://wonder-of-the-ikebukuro.vercel.app/?spot=rush&journey=morning&season=spring) ・ [見比べる](docs/guides/v1.4.0.pdf) ・ [照合記録](design/reviews/v1.4.0.md) |
