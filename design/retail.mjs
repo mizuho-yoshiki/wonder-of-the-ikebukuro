@@ -1,0 +1,346 @@
+// Read the same street geometry, lot numbers, widths and door axes as the game.
+// Node only. The stub supplies canvas metrics, never images or collision data.
+import { readFileSync } from 'node:fs'
+import * as T from 'three'
+import { Bounds, area } from '../src/bounds.ts'
+import { hall } from '../src/district.ts'
+import { BusinessDay } from '../src/daylight.ts'
+import { blocks, streetNames } from '../src/blocks.ts'
+import { spots, spotKey } from '../src/shots.ts'
+
+const city = JSON.parse(readFileSync(new URL('../public/city.json', import.meta.url)))
+const rounded = (n) => Number(n.toFixed(4))
+const centre = (l, r) => l.map((n, i) => (n + r[i]) / 2)
+const map = new Map(spots.map((s, i) => [spotKey(i), s]))
+const labels = {
+  tea: 'セブン‐イレブン・陳列窓',
+  sushi: 'セブン‐イレブン・入口',
+  mart: 'PARK MART',
+  bottles: '藤屋酒店',
+  bakery: '小麦と月',
+  restaurant: '公園北の焼鳥店',
+}
+export function surveyRetail(mobile = false) {
+  const ctx = new Proxy(
+    {
+      createLinearGradient: () => ({ addColorStop() {} }),
+      measureText: (t) => ({ width: t.length * 15 }),
+    },
+    { get: (o, k) => o[k] ?? (() => {}) },
+  )
+  const old = globalThis.document
+  const w = Object.assign(new Bounds(), {
+    mobile,
+    scene: new T.Scene(),
+    walker: new T.Vector3(),
+    business: new BusinessDay(),
+    light() {},
+    tick() {},
+  })
+  const rows = []
+  try {
+    globalThis.document = { createElement: () => ({ getContext: () => ctx }) }
+    blocks(w, city, new T.PerspectiveCamera(), {
+      model(lot, group) {
+        const key = group.name.slice(5),
+          { x, z } = group.position,
+          { y } = group.rotation
+        const dx = (Math.cos(y) * group.userData.frontageWidth) / 2,
+          dz = (-Math.sin(y) * group.userData.frontageWidth) / 2
+        rows.push({
+          key,
+          lot,
+          l: [x - dx, z - dz],
+          r: [x + dx, z + dz],
+          title: labels[key] ?? map.get(key)?.name,
+          level: 2,
+          rank: lot === '263ed88b' ? 'B' : 'C',
+        })
+      },
+      bay(lot, index, l, r, style, level) {
+        rows.push({
+          key: lot + '-' + index,
+          lot,
+          l,
+          r,
+          title: streetNames[style],
+          level,
+          rank: 'C',
+          style,
+        })
+      },
+    })
+  } finally {
+    if (old === undefined) delete globalThis.document
+    else globalThis.document = old
+  }
+  return { w, rows, city }
+}
+
+// A frontage can cross two simulation bays (the convenience store) or
+// several PLATEAU edges (the optician). Count each under a stable key.
+const routes = { bottles: 'books', bakery: 'books', tea: 'sushi', restaurant: 'yakitori' }
+const distinct = [
+  [
+    'owndays',
+    'cfb5cd6d',
+    'OWNDAYS',
+    2,
+    'A',
+    [47.9, -61.4],
+    '資料O1・O2。ベルビルの2面の看板。角と室内の詳細は推定。',
+  ],
+  [
+    'taito',
+    'c69e78b4',
+    'タイトーステーション',
+    3,
+    'A',
+    [66.6, -56.6],
+    '第一西池ビル。入れるのは1階の一部。筐体・通路は創作。',
+  ],
+  [
+    'esola',
+    '33ee260d / 24c06550',
+    'エソラ池袋',
+    2,
+    'B',
+    [40.1, 45.1],
+    '公園側を代表点にした。1階図と角の写真。店の内側と共用部の奥は未接続。',
+  ],
+  [
+    'gatefront',
+    'ceb28e30',
+    '北側のマツモトキヨシ',
+    2,
+    'B',
+    [119, -144.2],
+    '俯瞰と乗り場からの写真。棚、入口の寸法は推定。',
+  ],
+  [
+    'cafe',
+    null,
+    'GLOBAL RING CAFÉ',
+    3,
+    'A',
+    [20.68, 3.81],
+    '公園の施設図面。客側通路へ入れる。内装や品物は創作。',
+  ],
+  [
+    'belgaube',
+    null,
+    'ベル・オーブ',
+    2,
+    'B',
+    hall(-1.42, 37.15).map(rounded),
+    '劇場北のテラス。公式写真に基づく外観。席数と配置は推定。',
+  ],
+]
+// Station side of the pharmacy crosswalk. A hand-picked walkable camera
+// facing the yellow frontage, also used for the v1.5.0 inspection.
+const pharmacy = [104.227, -135.7215, 1.18265, 0.23, 73.03311]
+const publicUrl = 'https://wonder-of-the-ikebukuro.vercel.app/'
+
+function viewpoint(w, l, r) {
+  const [x, z] = centre(l, r)
+  const a = Math.atan2(r[1] - l[1], r[0] - l[0]),
+    sn = Math.sin(a),
+    c = Math.cos(a)
+  const yaw = Math.atan2(sn, c)
+  for (const d of [4.6, 3.7, 2.9, 2.2, 1.7]) {
+    const eye = [x - d * sn, z + d * c].map(rounded)
+    if (w.clear(...eye, 0.45)) return [...eye, rounded(yaw), 0.045, 70]
+  }
+}
+export function catalogue(mobile = false) {
+  const { w, rows } = surveyRetail(mobile)
+  const entries = rows.map((item) => {
+    const { l, r, key } = item
+    const centrePoint = centre(l, r)
+    const spot = routes[key] ?? key
+    const here = map.has(key) ? undefined : viewpoint(w, l, r)
+    const distance = (s) => Math.hypot(s.x - centrePoint[0], s.z - centrePoint[1])
+    const address = map.has(spot)
+      ? spot
+      : here
+        ? [...map]
+            .filter(([, s]) => s.overlook === undefined)
+            .sort(([, a], [, b]) => distance(a) - distance(b))[0]?.[0]
+        : undefined
+    const market = item.lot === '263ed88b'
+    const note = market
+      ? '豊島会館。ホテルの道案内⑧。1店を2区画で表現。'
+      : key === 'mart'
+        ? '豊島会館とは別の建物の創作店。'
+        : item.style === 2
+          ? '架空の薬局。駅前のマツモトキヨシとは別の区画。'
+          : '建物外形は地理資料に基づく。店名・用途・間取りは仮設定。'
+    return {
+      ...item,
+      point: centrePoint.map(rounded),
+      width: Math.hypot(r[0] - l[0], r[1] - l[1]),
+      spot: address,
+      here,
+      note,
+    }
+  })
+  for (const [key, lot, title, level, rank, point, note] of distinct) {
+    entries.push({
+      key,
+      lot,
+      title,
+      level,
+      rank,
+      point,
+      spot: key,
+      here: key === 'gatefront' ? pharmacy : undefined,
+      note,
+    })
+  }
+  return entries
+    .map((e) => {
+      const [x, z] = e.point
+      const inside = x >= area.west && x <= area.east && z >= area.north && z <= area.south
+      const group =
+        e.key === 'owndays' || (e.l && e.style === undefined)
+          ? '路面'
+          : e.style !== undefined
+            ? '汎用'
+            : '専用'
+      return { ...e, group, inside }
+    })
+    .sort((a, b) => a.point[1] - b.point[1] || a.point[0] - b.point[0])
+}
+
+export function shopLink(row, sky = 'day') {
+  if (!row.spot) return null
+  const query = new URLSearchParams({ spot: row.spot, sky, season: 'autumn', people: 'off' })
+  if (row.here) query.set('here', row.here.join(','))
+  return publicUrl + '?' + query.toString()
+}
+
+export function retailReport(rows, version) {
+  const list = rows.map((r, i) => {
+    const address = shopLink(r)
+    const label = address ? '[昼](' + address + ') ・ [雨夜](' + shopLink(r, 'rain') + ')' : '遠景のみ'
+    return (
+      '| ' +
+      [
+        i + 1,
+        r.title,
+        r.group,
+        r.level ? 'Lv.' + r.level : '平面',
+        r.rank,
+        r.inside ? '内' : '外',
+        r.key,
+        r.lot ?? '施設図',
+        r.width?.toFixed(2) ?? '—',
+        label,
+        r.note + (r.key === 'esola' ? ' [南面](' + shopLink({ spot: 'southwall' }) + ')' : ''),
+      ].join(' | ') +
+      ' |'
+    )
+  })
+  const count = (f) => rows.filter(f).length
+  return [
+    '# 西口の店先を歩く　v' + version,
+    '',
+    '[品質の基準と点検手順](../retail.md) ・ [写真の出典](../sources.md) ・ [開発ロードマップ](../../ROADMAP.md)',
+    '',
+    '北から順に掲載。路面' +
+      count((r) => r.group === '路面') +
+      '区画、汎用' +
+      count((r) => r.group === '汎用') +
+      '区画、専用' +
+      count((r) => r.group === '専用') +
+      '地点。うち平面' +
+      count((r) => !r.level) +
+      '区画。区画の中心が散策範囲外にあるものは「外」。専用施設の位置は代表点。幅は模型の間口で単位はm。',
+    '',
+    '創作店舗は地物の位置を基準にCとした。A・Bは主に外観の裏付け。Lv.3は入れる部分がある。豊島会館の2区画は同じコンビニ。古い番号を使った保存リンクのためキーを保持。写真と異なる部分や推定の内装は[制作記録](../shops.md)を参照。',
+    '',
+    '![建物と番号](retail.svg)',
+    '',
+    '| 番号 | 店先 | 区分 | 立体 | 資料 | 範囲 | キー | 地物 | 幅 | 本番で見る | 確認できた範囲 |',
+    '| ---: | --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- |',
+    ...list,
+    '',
+  ].join('\n')
+}
+
+export function retailMap(rows, version) {
+  const scale = 7.5
+  const X = (x) => +(850 + x * scale).toFixed(1),
+    Y = (z) => +(1300 + z * scale).toFixed(1)
+  const draw = ({ p }) => '<polygon points="' + p.map(([x, z]) => X(x) + ',' + Y(z)).join(' ') + '"/>'
+  const used = []
+  const pins = rows.map((r, i) => {
+    const x = X(r.point[0]),
+      y = Y(r.point[1])
+    let a = x,
+      b = y
+    for (let n = 0; used.some(([u, v]) => Math.hypot(a - u, b - v) < 39); n++) {
+      a = Math.round(x + (41 + Math.floor(n / 16) * 40) * Math.cos(n * 0.393))
+      b = Math.round(y + (41 + Math.floor(n / 16) * 40) * Math.sin(n * 0.393))
+    }
+    used.push([a, b])
+    const color = ['#9d6645', '#65598f', '#126668', '#225697'][r.level]
+    const url = shopLink(r)?.replaceAll('&', '&amp;')
+    const icon =
+      '<title>' +
+      r.title +
+      ' ' +
+      r.key +
+      '　' +
+      r.note +
+      '</title><path d="M' +
+      x +
+      ' ' +
+      y +
+      ' L' +
+      a +
+      ' ' +
+      b +
+      '" stroke="' +
+      color +
+      '" stroke-width="3"/><circle cx="' +
+      a +
+      '" cy="' +
+      b +
+      '" r="18" fill="' +
+      color +
+      '" stroke="white" stroke-width="2"/><text x="' +
+      a +
+      '" y="' +
+      (b + 6) +
+      '" fill="white" font-size="18" text-anchor="middle">' +
+      (i + 1) +
+      '</text>'
+    return url ? '<a href="' + url + '">' + icon + '</a>' : '<g>' + icon + '</g>'
+  })
+  return [
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 2240" font-family="sans-serif">',
+    '<rect width="100%" height="100%" fill="#f7f5ef"/>',
+    '<g fill="#dae1e0">',
+    ...city.roads.map(draw),
+    '</g><g fill="#e7e3d8" stroke="#c4c1ba">',
+    ...city.buildings.map(draw),
+    '</g>',
+    '<rect x="0" y="0" width="1920" height="80" fill="#132e3b"/><text x="55" y="52" font-size="32" fill="white">池袋西口　店舗配置図　v' +
+      version +
+      '　　 ↑ 北　　 破線内が散策範囲</text>',
+    '<rect x="' +
+      X(area.west) +
+      '" y="' +
+      Y(area.north) +
+      '" width="' +
+      (area.east - area.west) * scale +
+      '" height="' +
+      (area.south - area.north) * scale +
+      '" fill="none" stroke="#5b635f" stroke-width="3" stroke-dasharray="12 9"/>',
+    '<g font-size="25" fill="#344854"><text x="725" y="1100">西口公園</text><text x="390" y="1115">東京芸術劇場</text><text x="1510" y="559">駅前広場</text></g>',
+    ...pins,
+    '<rect y="2160" width="1920" height="80" fill="#fff"/><g font-size="26"><text x="50" y="2210" fill="#9d6645">● 平面</text><text x="250" y="2210" fill="#65598f">● Lv.1 外観</text><text x="500" y="2210" fill="#126668">● Lv.2 窓越し</text><text x="820" y="2210" fill="#225697">● Lv.3 入店可</text><text x="1220" y="2210">地物原典　国土交通省 PLATEAU 豊島区 2025</text></g></svg>',
+    '',
+  ].join('\n')
+}

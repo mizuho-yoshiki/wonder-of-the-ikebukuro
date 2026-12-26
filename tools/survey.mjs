@@ -1,3 +1,4 @@
+import { catalogue, retailMap, retailReport } from '../design/retail.mjs'
 import { gameVersion } from './version.mjs'
 import { approachMap } from '../design/approach-map.mjs'
 import { parkLoopMap } from '../design/park-loop.mjs'
@@ -38,3 +39,6 @@ console.log(
   data.parcels.length,
   '件',
 )
+const retail = catalogue()
+writeFileSync(new URL('retail.md', output), retailReport(retail, version))
+writeFileSync(new URL('retail.svg', output), retailMap(retail, version))

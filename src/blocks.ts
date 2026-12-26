@@ -269,16 +269,6 @@ function sheets(mobile: boolean) {
         )
     }
   }
-  const stores = [
-    '喫茶　銀の椅子',
-    'BOOKS   MOKU',
-    '西  池  袋  薬  局',
-    'コンビニ　WEST 24',
-    '炭 火 酒 場　よりみち',
-    'らーめん　小 町',
-    '南口眼鏡店',
-    'フラワーショップ　風',
-  ]
   const colors = [
     '#26342c',
     '#213248',
@@ -296,7 +286,7 @@ function sheets(mobile: boolean) {
     rect(x, y, 512, 80, colors[i], colors[i])
     rect(x, y + 70, 512, 3, '#cbb381', '#9f7953')
     letters(
-      stores[i],
+      streetNames[i],
       x + 256,
       y + 38,
       440,
@@ -639,6 +629,23 @@ function shelter(world: World, m: Walls, p: Pt[], h: number, id: string) {
   if (id !== '902e01a2') block(0.29, 1.85, 1.5, 0.5, -0.86, 0.09, 0xeff6f5, strip(3))
 }
 
+export const streetNames = [
+  '喫茶　銀の椅子',
+  'BOOKS   MOKU',
+  '西  池  袋  薬  局',
+  'コンビニ　WEST 24',
+  '炭 火 酒 場　よりみち',
+  'らーめん　小 町',
+  '南口眼鏡店',
+  'フラワーショップ　風',
+] as const
+
+// Optional geometry audit for npm run survey. No second set of street
+// coordinates or mock plan for the old flat windows.
+export type FrontageAudit = {
+  model: (lot: string, group: T.Object3D) => void
+  bay: (lot: string, index: number, left: Pt, right: Pt, style: number, level: number) => void
+}
 const rib = 0xb7bab8,
   edgeColor = 0x544f4e
 const trim = [0x364047, 0x995d44, 0xd2c9bb, 0x9a9da2, 0xaaaeb4, 0xeee9d5, 0x676664, 0x373e44]
@@ -658,6 +665,7 @@ function building(
   local: ReturnType<typeof streetside>,
   camera: T.Camera,
   reveals?: Reveals,
+  audit?: FrontageAudit,
 ) {
   const h = northTop(id, item.h)
   const p = T.ShapeUtils.isClockWise(item.p.map(([x, z]) => new T.Vector2(x, z)))
@@ -840,7 +848,9 @@ function building(
             extra(j, l, r)
             stats.models++
             continue
-          } else stats.shops++
+          }
+          audit?.bay(id, j, l, r, n, 0)
+          stats.shops++
           function surface(name: string) {
             if (!units.has(name)) units.set(name, new Walls())
             return units.get(name)!
@@ -1111,6 +1121,7 @@ export function blocks(
   w: World,
   city: { buildings: Parcel[]; roads: { p: Pt[] }[] },
   camera: T.Camera,
+  audit?: FrontageAudit,
 ) {
   const addStore = storefronts(w, camera),
     row = shopRow(w, camera),
@@ -1185,6 +1196,7 @@ export function blocks(
       parcel.p.some(
         ([x, z]) => x * x + z * z < 109 ** 2 || (z < -63 && z > -159 && x < 108 && x > -105),
       )
+    const first = w.scene.children.length
     building(
       w,
       detailed ? street(parcel.p) : far,
@@ -1205,7 +1217,14 @@ export function blocks(
       local,
       camera,
       reveals,
+      audit,
     )
+    if (audit) {
+      for (let i = first; i < w.scene.children.length; ++i) {
+        const obj = w.scene.children[i]
+        if (obj.name.startsWith('shop/')) audit.model(id, obj)
+      }
+    }
   }
   equipment.finish()
   w.scene.userData.services = equipment.counts

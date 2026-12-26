@@ -1,5 +1,6 @@
 # Wonder of the Ikebukuro　開発資料
 
+- [西口の店先を歩く](../design/output/retail.md) には各地点の地図、昼・雨夜のリンク、外観を確認できる範囲をまとめています。
 [開発ロードマップ](../ROADMAP.md) ・ [本番で歩く](https://wonder-of-the-ikebukuro.vercel.app/) ・ [プロジェクトに戻る](../README.md) ・ [配信手順](deployment.md)
 
 ## 池袋駅西口の実景照合

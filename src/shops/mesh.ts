@@ -460,6 +460,7 @@ export class Store {
   finish(key: string, assets: ReturnType<typeof materials>, camera: T.Camera, closedSign?: Label) {
     const g = new T.Group()
     g.name = 'shop/' + key
+    g.userData.frontageWidth = this.width
     g.position.copy(this.origin)
     g.rotation.y = this.yaw
     const base = this.base.mesh(painted(assets.tex, assets.night))
