@@ -5,14 +5,14 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { shopPage } from '../tools/shop-page.mjs'
 import { retailViews, retailPose, otherShop, ranges, retailStop } from '../src/shops/retailViews.ts'
-import { drugRuns, shopPoint } from '../src/shops/drugPlan.ts'
+import { shopPoint } from '../src/shops/drugPlan.ts'
 import { gameEntries, front } from '../src/nishiike.ts'
 
 // Follow the centreline of each open aisle on the full map. World.move
 // also catches unrelated scenery or a second, uncut building footprint.
 const paths = [
-  ...drugRuns.map(([l, r, d]) => [shopPoint((l + r) / 2, 0.61), shopPoint((l + r) / 2, -d + 0.28)]),
-  [shopPoint(-3.52, -1.465), shopPoint(3.48, -1.465)],
+  ...[-2.492, -0.299, 2.099].map((x) => [shopPoint(x, 1.61), shopPoint(x, 0.385)]),
+  [shopPoint(-3.86, 0.54), shopPoint(3.86, 0.54)],
   ...gameEntries.map((gate) => [front(gate, 1.847), front(gate, -7.254)]),
 ]
 const browser = await chromium.launch({
@@ -159,6 +159,20 @@ async function tour(phone) {
   assert.ok(
     errorsInMetres.every((d) => d < 0.001),
     'obstructed approach ' + label + ' ' + errorsInMetres,
+  )
+  // Try the gaps themselves using the shipping world, not just the plan.
+  const barriers = [-2.492, -0.299, 2.099].map((x) => [shopPoint(x, 1.15), shopPoint(x, -2.4)])
+  assert.ok(
+    await p.evaluate((routes) => {
+      const w = window.shop.world
+      return routes.every(([[x, z], [u, v]]) => {
+        if (!w.clear(x, z) || w.clear(u, v)) return false
+        const [a, b] = w.move(x, z, u - x, v - z)
+        const depth = ((a - x) * (u - x) + (b - z) * (v - z)) / Math.hypot(u - x, v - z)
+        return depth > 0.7 && depth < 0.9 && w.clear(a, b)
+      })
+    }, barriers),
+    label + ' entered drugstore',
   )
   for (let n = 0; n < 5; n++) {
     await click('#next')

@@ -25,7 +25,7 @@
 
 **採用の判断**　OWNDAYS 池袋西口店の実景、変更前のゲーム、[Blenderでの試作とThree.js上の表示](../../design/reviews/v1.5.2.md)を、横断口・公園側・窓際で比較。角の形、ガラス越しの視差、看板の明るさ、近距離の商品を優先する。PC幅・スマホ幅の同じ条件で転送量、読み込み、描画とメモリを確認する。顕著な負荷増や見た目の差があれば共通化の前に直す。スマホ実機検証は別途記録。
 
-**5業態の基準**　[5店を巡る](https://wonder-of-the-ikebukuro.vercel.app/?retail=claw&sky=dusk&at=17:34&season=autumn&people=off)の「全景」「店先」「陳列」を使い、同じ時刻と天候で比較する。[v1.5.4.1のガイド](../guides/v1.5.4.1.pdf)に見え方、[照合記録](../../design/reviews/v1.5.4.1.md)に資料の限界、通行と負荷を残した。
+**5業態の基準**　[5店を巡る](https://wonder-of-the-ikebukuro.vercel.app/?retail=claw&sky=dusk&at=17:34&season=autumn&people=off)の「全景」「店先」「陳列」を使い、同じ時刻と天候で比較する。[v1.5.4.1のガイド](../guides/v1.5.4.1.pdf)に見え方、[照合記録](../../design/reviews/v1.5.4.1.md)に資料の限界、通行と負荷を残した。[v1.5.4.2](../../design/reviews/v1.5.4.2.md)でマツモトキヨシは店頭までのLv.2に変更。入れない店でも通路と階段をつなぎ、酒場の卓上は時刻を変えて点検する。
 
 **共通の部品**　[棚とボトルの原型、素材と撮影の手順](../../workbench/shopkit/README.md)を使う。[同一視点での描画量](../../design/reviews/v1.5.3.md)は、近景と中距離、通常と軽量を分けて比べる。
 

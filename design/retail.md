@@ -28,19 +28,19 @@
 
 木・金属・ガラスなどの粗さと反射の計算は眼鏡店と共有し、色温度、灯具の間隔、庇の深さを業態に合わせる。営業状態は外の明るさと別に確認。濡れる外窓と室内のケースを区別する。棚板の高さと前縁から商品、影、値札を置き、斜めや低い位置から台に隠れないか見る。近くの細部と中距離の輪郭を分け、同じ部品が重なったり一斉に消えたりしないよう検査する。
 
-## v1.5.4.1　5店を同じ条件で比較する
+## v1.5.4.2　5店を同じ条件で比較する
 
-[ガイド](../docs/guides/v1.5.4.1.pdf) ・ [座標と画角](../src/shops/retailViews.ts) ・ [確認記録](reviews/v1.5.4.1.md)
+[5店のガイド](../docs/guides/v1.5.4.pdf) ・ [4業態の再照合](../docs/guides/v1.5.4.1.pdf) ・ [2店の修正前後](../docs/guides/v1.5.4.2.pdf) ・ [座標と画角](../src/shops/retailViews.ts) ・ [確認記録](reviews/v1.5.4.2.md)
 
 | 店 | 全景 | 店先 | 陳列 | 近づいて確かめるところ |
 | --- | --- | --- | --- | --- |
 | OWNDAYS　Lv.2 | [corner](https://wonder-of-the-ikebukuro.vercel.app/?retail=corner&sky=dusk&at=17:34&season=autumn&people=off) | [door](https://wonder-of-the-ikebukuro.vercel.app/?retail=door&sky=dusk&at=17:34&season=autumn&people=off) | [close](https://wonder-of-the-ikebukuro.vercel.app/?retail=close&sky=dusk&at=17:34&season=autumn&people=off) | 斜めのガラス、眼鏡と傾けた卓上鏡、ケースの縁 |
 | タイトー　Lv.3 | [taito](https://wonder-of-the-ikebukuro.vercel.app/?retail=taito&sky=dusk&at=17:34&season=autumn&people=off) | [arcade](https://wonder-of-the-ikebukuro.vercel.app/?retail=arcade&sky=dusk&at=17:34&season=autumn&people=off) | [claw](https://wonder-of-the-ikebukuro.vercel.app/?retail=claw&sky=dusk&at=17:34&season=autumn&people=off) | 左右の自動扉、赤い矢印、読取機、爪と景品、カプセル機 |
-| マツモトキヨシ　Lv.3 | [drug](https://wonder-of-the-ikebukuro.vercel.app/?retail=drug&sky=dusk&at=17:34&season=autumn&people=off) | [medfront](https://wonder-of-the-ikebukuro.vercel.app/?retail=medfront&sky=dusk&at=17:34&season=autumn&people=off) | [cosme](https://wonder-of-the-ikebukuro.vercel.app/?retail=cosme&sky=dusk&at=17:34&season=autumn&people=off) | 開放した店先、ワゴンと横通路、棚札、階段の見え方 |
+| マツモトキヨシ　Lv.2 | [drug](https://wonder-of-the-ikebukuro.vercel.app/?retail=drug&sky=dusk&at=17:34&season=autumn&people=off) | [medfront](https://wonder-of-the-ikebukuro.vercel.app/?retail=medfront&sky=dusk&at=17:34&season=autumn&people=off) | [cosme](https://wonder-of-the-ikebukuro.vercel.app/?retail=cosme&sky=dusk&at=17:34&season=autumn&people=off) | 右の通路から見通せる階段、棚とワゴンの間の空き |
 | 豊島会館　Lv.2 | [fronts](https://wonder-of-the-ikebukuro.vercel.app/?retail=fronts&sky=dusk&at=17:34&season=autumn&people=off) | [aisle](https://wonder-of-the-ikebukuro.vercel.app/?retail=aisle&sky=dusk&at=17:34&season=autumn&people=off) | [seven](https://wonder-of-the-ikebukuro.vercel.app/?retail=seven&sky=dusk&at=17:34&season=autumn&people=off) | 左のレジ列とコーヒー機、正面の通路、奥の冷蔵棚、右の買い物かご |
-| 西口や　Lv.2・創作 | [izakaya](https://wonder-of-the-ikebukuro.vercel.app/?retail=izakaya&sky=dusk&at=17:34&season=autumn&people=off) | [inn](https://wonder-of-the-ikebukuro.vercel.app/?retail=inn&sky=dusk&at=17:34&season=autumn&people=off) | [table](https://wonder-of-the-ikebukuro.vercel.app/?retail=table&sky=dusk&at=17:34&season=autumn&people=off) | 空席の箸・調味料・取り皿、カウンター奥の厨房と酒瓶 |
+| 西口や　Lv.2・創作 | [izakaya](https://wonder-of-the-ikebukuro.vercel.app/?retail=izakaya&sky=dusk&at=17:34&season=autumn&people=off) | [inn](https://wonder-of-the-ikebukuro.vercel.app/?retail=inn&sky=dusk&at=17:34&season=autumn&people=off) | [table](https://wonder-of-the-ikebukuro.vercel.app/?retail=table&sky=dusk&at=17:34&season=autumn&people=off) | 窓際一席の食べ残し、ほかの空席とカウンター奥の厨房 |
 
-表のリンクは秋の17時34分、通行人を非表示にした状態で始まる。画面上の距離を選ぶと同じ店を3方向から、下の左右で同じ距離区分のまま次の店を見る。カメラは店ごとに道路、店舗の奥行き、通行可能範囲に合わせる。マツモトキヨシは手前の横通路と棚の入口まで歩ける。奥の階段は外観のみ。タイトーの陳列は営業時間内のみ。閉店時は店先に移動したことを表示する。通常の散策に戻るには「終了」を選ぶ。
+表のリンクは秋の17時34分、通行人を非表示にした状態で始まる。画面上の距離を選ぶと同じ店を3方向から、下の左右で同じ距離区分のまま次の店を見る。カメラは店ごとに道路、店舗の奥行き、通行可能範囲に合わせる。マツモトキヨシは開いた店先まで歩ける。右の通路から階段を見通し、斜めに寄っても入店しないことを確認する。西口やは[17時45分の同じ席](https://wonder-of-the-ikebukuro.vercel.app/?retail=table&sky=dusk&at=17:45&season=autumn&people=off)で、食器とジョッキが下がり、窓や調味料が残ることを確かめる。タイトーの陳列は営業時間内のみ。閉店時は店先に移動したことを表示する。通常の散策に戻るには「終了」を選ぶ。
 
 ## 数え方と再検査
 

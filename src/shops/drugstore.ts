@@ -3,19 +3,22 @@ import type { World } from '../world.ts'
 import {
   pharmacyEdge,
   pharmacyCorners,
+  pharmacyRear,
   drugCarts,
-  shopDepth,
-  drugRuns,
-  shopHalfWidth,
+  islandFront,
+  islandBack,
+  islandWidth,
+  pharmacyStair,
 } from './drugPlan.ts'
 import { Store, metal, satin, light, vinyl, fabric, wrapper, print } from './mesh.ts'
 import { setShopLight } from './retailLight.ts'
 import { footShade } from './fixtures.ts'
 import { promotion } from './packaging.ts'
-import { panel, pendant } from './drugSigns.ts'
+import { panel, pendant, stairGuide } from './drugSigns.ts'
 import { hangingBanner, drugCart, drugRack } from './drugFixtures.ts'
 export { pharmacyEdge, pharmacyId, drugstoreEdge } from './drugPlan.ts'
 
+const shopCeiling = 2.927
 const steel = 0x878584,
   ink = 0x292a2e,
   lemon = 0xffdf16,
@@ -68,10 +71,7 @@ export function pharmacyShop(world: World, tex: T.Texture) {
       for (const [i, x] of [-1.039, 1.062].entries())
         s.fixture(x, -0.015, 0, () => drugCart(s, 0.892, i === 1 ? 1.741 : 1.836, 4 + i))
       s.fixture(0, -0.134, 0, () => drugRack(s, 1.105, 1.279, 3, false))
-      // The rear of the right unit meets the cross-aisle at an angle.
-      // Use a single narrow bay here, inside the return of the wall.
-      s.fixture(-0.766, -1.686, 0, () => drugRack(s, 1.508, 1.973, 1, false))
-      s.fixture(0.321, -1.686, 0, () => drugRack(s, 0.618, 1.973, 3, false))
+      // The corner display is served from the return of the left aisle.
     } else {
       // Yellow corner return. End the fixtures at a solid service wall,
       // as seen on the left of the post-refit photograph.
@@ -101,7 +101,8 @@ export function pharmacyShop(world: World, tex: T.Texture) {
   return groups
 }
 
-// The common room continues behind the accessible front cross-aisle.
+// All three shopfronts overlook a single room. Keep its internal paths
+// continuous even though the player stays on the pavement.
 function drugstoreRoom(s: Store) {
   const { base: b, goods: g, small: f } = s
   const local = (x: number, z: number) => {
@@ -115,24 +116,30 @@ function drugstoreRoom(s: Store) {
     return local(origin.x + Math.cos(yaw) * u, origin.z - Math.sin(yaw) * u)
   })
   // Continue around the unglazed sides of the survey polygon.
-  for (const [x, z] of [
-    [131.63, -151.8],
-    [129.21, -147.64],
-    [130.4, -147.15],
-    [126.87, -140.98],
-  ])
-    outline.push(local(x, z))
+  for (const [x, z] of pharmacyRear) outline.push(local(x, z))
   // ShapeGeometry stores unscaled metres in its native UVs. Pin them to
   // the neutral swatch so a long room never samples a neighbouring sign.
-  function slab(points: T.Vector2[]) {
-    const plane = new T.ShapeGeometry(new T.Shape(points))
+  function slab(points: T.Vector2[], opening?: T.Vector2[]) {
+    const shape = new T.Shape(points)
+    if (opening) shape.holes.push(new T.Path(opening))
+    const plane = new T.ShapeGeometry(shape)
     plane.attributes.uv.array.fill(0.5)
     return plane
   }
   const floor = slab(outline)
   b.add(floor, 0xd3cfbf, [0, 0.061, 0], [1, 1, 1], vinyl, [-Math.PI / 2, 0, 0])
-  const ceiling = slab(outline.map((v) => new T.Vector2(v.x, -v.y)))
-  b.add(ceiling, 0xd9d5cd, [0, 2.927, 0], [1, 1, 1], 0, [Math.PI / 2, 0, 0])
+  const { foot, front, width, tread, steps } = pharmacyStair
+  const left = foot - steps * tread - 0.4
+  const ceiling = slab(
+    outline.map((v) => new T.Vector2(v.x, -v.y)),
+    [
+      new T.Vector2(left, -front + 0.08),
+      new T.Vector2(foot, -front + 0.08),
+      new T.Vector2(foot, -front - width),
+      new T.Vector2(left, -front - width),
+    ],
+  )
+  b.add(ceiling, 0xd9d5cd, [0, shopCeiling, 0], [1, 1, 1], 0, [Math.PI / 2, 0, 0])
   for (let i = 3; i < outline.length; i++) {
     const a = outline[i],
       p = outline[(i + 1) % outline.length]
@@ -148,8 +155,7 @@ function drugstoreRoom(s: Store) {
       Math.atan2(p.y - a.y, p.x - a.x),
     )
   }
-  // The passage behind the casters connects three openings. Keep every
-  // display and clip beyond the player's clearance, including the base trim.
+  // Black mats between the front displays mark the three open bays.
   const mat = 0x444342
   for (const [u, w] of [
     [-2.492, 1.031],
@@ -163,6 +169,7 @@ function drugstoreRoom(s: Store) {
     const x = 3.551 - i * 1.723
     for (let k = 0; k < 4; k++) {
       const z = -1.071 - k * 1.828 - (i > 4 ? 0.945 : 0)
+      if (x > left - 0.14 && x < foot + 0.14 && -z + 0.86 > front - 0.08) continue
       b.box(steel, x, 2.883, z, 0.216, 0.077, 1.706, metal)
       for (const side of [-1, 1]) b.box(0xfffee8, x + side * 0.054, 2.832, z, 0.09, 0.029, 1.662, light)
     }
@@ -178,61 +185,40 @@ function drugstoreRoom(s: Store) {
     for (const face of [0, Math.PI])
       g.add(disc, 0xffffff, [x, 2.445, z], [1, 1, 1], print, [0, turn + face, 0], pendant)
   }
-  for (let j = 0; j <= drugRuns.length; j++) {
-    const left = j ? drugRuns[j - 1][1] : -shopHalfWidth
-    const right = drugRuns[j]?.[0] ?? shopHalfWidth
-    const x = (right + left) * 0.5
-    const h = [1.852, 1.973, 1.527, 1.968][j]
-    s.fixture(x, -shopDepth, 0, () => drugRack(s, right - left - 0.006, h, j))
-    footShade(g, 0xd3cfbf, [x, 0.061, -shopDepth], 1.349, 0.764, vinyl)
+  // Endcaps belong to the islands, never to the gap between islands.
+  // The rightmost cart lines up with a wall rack, leaving the stair approach clear.
+  for (const [j, [x]] of drugCarts.entries()) {
+    const wall = j === drugCarts.length - 1
+    const u = wall ? 3.708 : x
+    const h = [1.861, 1.742, 1.497, 2.073][j]
+    const start = islandFront + 0.404
+    const span = islandBack - start
+    s.fixture(u, -islandFront, 0, () => drugRack(s, islandWidth, h, j))
+    footShade(g, 0xd3cfbf, [u, 0.061, -islandFront], 1.159, 0.641, vinyl)
+    for (const side of [-1, 1]) {
+      if (wall && side === 1) continue
+      s.fixture(u + (side * islandWidth) / 2, -(start + span / 2), (side * Math.PI) / 2, () =>
+        drugRack(s, span, h, j + 3 + side, false),
+      )
+    }
     if (j !== 2) {
-      g.box(steel, x, 2.363, -shopDepth - 0.183, 0.589, 0.382, 0.034, metal)
+      const z = -islandFront - 0.184
+      g.box(steel, u, 2.363, z, 0.589, 0.382, 0.034, metal)
       g.sign(
         [promotion.cosmetics, promotion.arrival, promotion.special, promotion.household][j],
-        x,
+        u,
         2.363,
-        -shopDepth - 0.161,
+        z + 0.021,
         0.562,
         0.35,
         0,
         0,
         wrapper,
       )
-      for (const side of [-1, 1])
-        g.box(ink, x + 0.219 * side, 2.741, -shopDepth - 0.181, 0.009, 0.37, 0.009)
+      for (const side of [-1, 1]) g.box(ink, u + 0.219 * side, 2.741, z, 0.009, 0.37, 0.009)
     }
   }
-  // Aisles, wall racks and the rise of the staircase are visible between
-  // low bargain trays. No fictional upper floor or unverified doorway.
-  for (const [i, [l, r, d]] of drugRuns.entries()) {
-    s.fixture((l + r) / 2, -d, 0, () => drugRack(s, r - l - 0.014, [1.511, 1.129, 0.841][i], i + 2))
-    for (const side of [-1, 1]) {
-      const span = 2.413
-      s.fixture(side < 0 ? l : r, -2.764 - span * 0.5, -side * Math.PI * 0.5, () =>
-        drugRack(s, span, [1.847, 1.721, 1.551][i], i + 4, false),
-      )
-    }
-  }
-  // Tall perimeter shelves continue along the right return, set back
-  // from the lateral walking line. A wing label is readable from the door.
-  s.fixture(3.919, -3.592, -Math.PI / 2, () => drugRack(s, 3.076, 2.288, 5, false))
-  for (let i = 0; i < 3; i++) {
-    const z = -2.336 - 1.161 * i
-    g.box(ink, 3.919, 2.495, z, 0.082, 0.378, 0.921)
-    g.sign(
-      [promotion.household, promotion.cosmetics, promotion.points][i],
-      3.873,
-      2.495,
-      z,
-      0.894,
-      0.344,
-      -Math.PI / 2,
-      0,
-      wrapper,
-    )
-  }
-  // Suspend promotional cards above the endcaps. A wire
-  // and a weighted lip keep each double-sided card aligned.
+  // Keep the rear aisle clear at eye level and underfoot.
   for (const [idx, x] of [-2.25, 0.391, 3.326].entries()) {
     const z = -4.422 + idx * 0.18
     const y = 2.34 + (idx % 2) * 0.173
@@ -246,20 +232,87 @@ function drugstoreRoom(s: Store) {
       for (const edge of [-1, 1]) g.box(steel, 0, y + edge * 0.247, 0, 0.422, 0.015, 0.013, metal)
     })
   }
+  // Attach the stock to the rear and right walls, away from the landing.
   for (let k = 0; k < 3; k++)
-    s.fixture(-4.788 + k * 1.396, -6.83, 0, () => drugRack(s, 1.388, 2.002, k + 3, false))
-  b.box(lemon, 1.46, 1.48, -6.513, 5.172, 2.911, 0.108, satin)
-  b.box(lemon, -3.017, 2.707, -6.729, 4.663, 0.403, 0.178, satin)
-  for (let j = 0; j < 14; j++) {
-    const x = 3.756 - 0.26 * j,
-      top = 0.233 + j * 0.192
-    b.box(0x4f4641, x, (top + 0.061) / 2, -5.783, 0.262, top - 0.061, 1.086)
-    g.box(0xaca8a6, x, top, -5.781, 0.292, 0.029, 1.093, metal)
-    if (j < 10) g.box(ink, x, top + 0.455, -5.248, 0.027, 0.931, 0.031, metal)
+    s.fixture(-4.891 + k * 1.087, -6.791, 0, () => drugRack(s, 1.079, 2.002, k + 3, false))
+  b.box(lemon, -3.799, 2.51, -6.922, 3.346, 0.91, 0.168, satin)
+  b.box(cream, 4.17, 1.493, -4.394, 0.109, 2.873, 4.88)
+  b.box(ink, 4.104, 0.14, -5.448, 0.033, 0.157, 2.796, metal)
+  // The last bay faces into the open landing, clear of the bottom tread.
+  g.sign(panel(1), 4.094, 1.768, -5.104, 0.741, 0.927, -Math.PI / 2)
+  salesFloorStair(s, left)
+}
+
+// Up to the left as seen from the street. The handrails terminate at the
+// bottom riser so shoppers can turn straight onto it from the landing.
+function salesFloorStair(s: Store, left: number) {
+  const { base: b, goods: g } = s
+  const { foot, front, width, steps, tread, rise } = pharmacyStair
+  const mid = -front - width / 2,
+    floor = 0.061
+  const rear = -front - width
+  b.box(lemon, (left + 4.17) / 2, 1.494, rear - 0.066, 4.17 - left, 2.866, 0.132, satin)
+  b.box(0xa58c36, left - 0.028, 1.493, mid, 0.054, 2.88, width + 0.16)
+  // The one-storey shop box ends around the stairwell. Continue its walls
+  // to a higher soffit, leaving the entire flight and upper landing clear.
+  const landing = floor + steps * rise
+  const head = landing + 2.61
+  const exit = foot - tread * steps
+  const edgeX = exit - 1.4
+  const span = foot - edgeX
+  const centre = (edgeX + foot) / 2
+  const wallHeight = head - shopCeiling
+  const wallY = head - wallHeight / 2
+  b.box(0x635d57, centre, head + 0.054, mid, span, 0.108, width + 0.24)
+  b.box(lemon, centre, wallY, rear - 0.067, span, wallHeight, 0.128)
+  b.box(cream, centre, wallY, -front + 0.134, span, wallHeight, 0.108)
+  b.box(0x81776c, foot + 0.05, wallY, mid, 0.1, wallHeight, width + 0.16)
+  b.box(0xb7a47a, edgeX - 0.05, wallY, mid, 0.1, wallHeight, width + 0.16)
+  const underside = shopCeiling + 0.005
+  b.box(
+    0xaaa092,
+    exit - 0.7,
+    (landing + underside) / 2,
+    mid,
+    1.4,
+    landing - underside,
+    width + 0.16,
+  )
+  b.box(0xfff8dd, centre, head - 0.032, mid, 1.57, 0.063, 0.136, light)
+  for (let j = 0; j < steps; j++) {
+    const x = foot - tread * (j + 0.5)
+    const h = (j + 1) * rise
+    b.box(0x585453, x, floor + (h - 0.024) / 2, mid, tread, h - 0.024, width)
+    g.box(0xc4bfab, x + 0.005, floor + h - 0.012, mid, tread + 0.01, 0.024, width, metal)
+    g.box(0x302e2d, x + tread / 2 - 0.021, floor + h + 0.001, mid, 0.042, 0.002, width)
   }
-  b.rod(ink, [3.874, 1.087, -5.245], [1.403, 2.91, -5.245], 0.043, metal, 8)
-  b.rod(ink, [3.874, 0.279, -5.235], [0.326, 2.9, -5.235], 0.055, metal, 8)
-  b.rod(ink, [3.874, 1.087, -6.249], [1.403, 2.91, -6.249], 0.037, metal, 8)
-  g.sign(panel(5), 2.913, 2.283, -6.434, 0.782, 0.963)
-  g.sign(panel(1), -0.593, 2.147, -6.434, 0.659, 0.806)
+  // Both handrails rise with the flight all the way to the upper landing.
+  const start = foot - tread / 2
+  const height = floor + rise + 0.871
+  const end = start - (steps - 1) * tread
+  const top = landing + 0.871
+  const edge = -front + 0.031
+  b.rod(ink, [start, height, edge], [end, top, edge], 0.038, metal, 10)
+  b.rod(ink, [start, height, rear + 0.093], [end, top, rear + 0.093], 0.033, metal, 8)
+  for (let j = 0; j < steps; j++) {
+    const x = start - j * tread,
+      y = floor + (j + 1) * rise
+    g.box(ink, x, y + 0.871 / 2, edge, j % 3 === 0 ? 0.035 : 0.019, 0.871, 0.035, metal)
+    g.box(ink, x, y - 0.009, edge - 0.023, 0.048, 0.046, 0.078, metal)
+    if (j % 3 === 0) {
+      g.rod(ink, [x, height + j * rise, rear], [x, height + j * rise, rear + 0.093], 0.014, metal)
+    }
+  }
+  g.box(ink, 3.302, 1.789, rear + 0.025, 0.728, 1.116, 0.05, metal)
+  g.sign(stairGuide, 3.302, 1.789, rear + 0.052, 0.716, 1.104)
+  b.box(ink, (foot + 4.115) / 2, floor + 0.073, rear + 0.015, 4.115 - foot, 0.146, 0.028, metal)
+  // Shallow, flush storage panels under the high end. Nothing stands in the aisle.
+  for (const side of [-1, 1]) {
+    const x = -1.004 + side * 0.279
+    b.box(0x6b6560, x, 1.016, -front + 0.012, 0.545, 1.734, 0.022, satin)
+    g.box(steel, x - side * 0.218, 0.911, -front + 0.044, 0.022, 0.204, 0.031, metal)
+    for (let line = 0; line < 4; line++)
+      g.box(0x3a3937, x, 0.228 + 0.04 * line, -front + 0.024, 0.319, 0.012, 0.002)
+  }
+  g.sign(panel(3), -0.725, 1.427, -front + 0.027, 0.354, 0.443)
 }

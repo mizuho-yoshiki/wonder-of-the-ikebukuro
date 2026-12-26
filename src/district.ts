@@ -1,4 +1,4 @@
-import { inDrugstore } from './shops/drugPlan.ts'
+import { atPharmacy } from './shops/drugPlan.ts'
 import { lobby, directories, bridgePiers } from './atriumLayout.ts'
 import { eastRise } from './theatreEastAccess.ts'
 import { westFloor } from './theatreWestFloor.ts'
@@ -56,14 +56,13 @@ export function covered(x: number, z: number) {
     inCafe(x, z) ||
     underArcadeRoof(x, z) ||
     underCanopy(x, z) ||
-    inDrugstore(x, z, 0.402) ||
+    atPharmacy(x, z, 0.402) ||
     extraRoof(x, z) ||
     parasolCover(x, z)
   )
 }
 export function floorHeight(x: number, z: number) {
   if (insideGame(x, z)) return arcadeFloor - elevation(x, z)
-  if (inDrugstore(x, z)) return 0.061
   if (x >= 109) return stationHeight(x, z)
   if (x > 55 && x < 65 && z < -64) return arcadeHeight(x, z)
   if (x <= theatreEast) {

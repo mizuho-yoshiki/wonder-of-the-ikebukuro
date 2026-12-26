@@ -1,3 +1,4 @@
+import * as T from 'three'
 import { type Store, enamel, metal, satin, wood } from './mesh.ts'
 import { footShade } from './fixtures.ts'
 import { board } from './signs.ts'
@@ -8,8 +9,7 @@ const oak = 0x995b32,
   dark = 0x49241b,
   white = 0xfcebd7
 
-// Only service items belong on an unoccupied place. Keep them against
-// the wall or at the back of the counter, leaving room for the guest.
+// Permanent service items sit against the wall or the back of the counter.
 function sticks(s: Store, x: number, y: number, z: number) {
   const { goods: g, small: f } = s
   g.pot(ink, x, y + 0.062, z, 0.047, 0.124, 1.1, enamel)
@@ -151,4 +151,136 @@ export function noodleBar(s: Store, x: number, y: number, z: number, i: number) 
   for (const off of [0.089, 0.237]) f.box(0x58686e, u + 0.107, y + off, d, 0.06, 0.018, 0.033, satin)
   for (let j = 0; j < 4; j++)
     g.pot(0xc1d1d0, x - 0.071, y + 0.053 + 0.019 * j, d, 0.042, 0.106, 0.78, enamel)
+}
+
+// One recently vacated place, during short gaps between seatings. The
+// register and kitchen still follow the shop's regular 16:00–01:00 shift.
+const departures = [17 * 60 + 28, 19 * 60 + 38, 21 * 60 + 9, 23 * 60 + 14]
+const awaitingClearance = (minute: number) =>
+  departures.some((at) => minute >= at && minute < at + 15)
+
+export function lastGuest(s: Store, x: number, y: number, z: number) {
+  s.scheduleDetail(awaitingClearance, () => usedPlaceSetting(s, x, y, z))
+}
+
+function usedPlaceSetting(s: Store, x: number, y: number, z: number) {
+  const { small: g, panes } = s
+  const glass = 0xc4d0c9,
+    pearl = 0xfff6d8
+  const u = x + 0.173,
+    v = z - 0.056
+  const sides = g.mobile ? 12 : 20
+  // Thin, open glass shares the window's transparent pass. The rim,
+  // traces of foam and warm highlights follow the tapered wall.
+  panes.add(
+    new T.CylinderGeometry(0.048, 0.052, 0.18, sides, 1, true),
+    0xffffff,
+    [u, y + 0.1, v],
+    [1, 1, 1],
+    1,
+  )
+  footShade(g, oak, [u, y, v], 0.175, 0.153, wood)
+  g.pot(glass, u, y + 0.009, v, 0.053, 0.016, 0.98, enamel, sides)
+  g.pot(0xd57b0a, u, y + 0.041, v, 0.049, 0.049, 0.984, enamel, sides)
+  g.pot(0xffb02a, u, y + 0.066, v, 0.048, 0.005, 1, enamel, sides)
+  const ring = (dy: number, r: number, tube: number, colour: number, arc = Math.PI * 2, yaw = 0) =>
+    g.add(new T.TorusGeometry(r, tube, 5, sides, arc), colour, [u, y + dy, v], [1, 1, 1], enamel, [
+      -Math.PI / 2,
+      0,
+      yaw,
+    ])
+  ring(0.069, 0.043, 0.005, pearl)
+  ring(0.19, 0.048, 0.0036, glass)
+  ring(0.143, 0.047, 0.0024, pearl, 1.61, 3.265)
+  ring(0.132, 0.047, 0.0019, pearl, 0.637, 5.263)
+  for (const [angle, span, low, top] of [
+    [-1.53, 0.22, 0.014, 0.19],
+    [-0.98, 0.074, 0.034, 0.178],
+    [-0.82, 0.036, 0.052, 0.163],
+    [0.86, 0.07, 0.075, 0.178],
+    [1.32, 0.174, 0.016, 0.19],
+  ]) {
+    const bright = new T.CylinderGeometry(0.049, 0.053, top - low, 3, 1, true, angle, span)
+    g.add(bright, 0xdce9df, [u, y + (low + top) / 2, v], [1, 1, 1], enamel)
+  }
+  for (let i = 0; i < 9; i++) {
+    const a = i * 1.61,
+      radius = i % 2 ? 0.038 : 0.031
+    g.oval(
+      pearl,
+      u + Math.cos(a) * radius,
+      y + 0.069,
+      v + Math.sin(a) * radius,
+      0.009,
+      0.005,
+      0.005,
+    )
+  }
+  // Grip turned towards the vacant stool.
+  const handle = [
+    [0.048, 0.153],
+    [0.082, 0.147],
+    [0.091, 0.132],
+    [0.088, 0.069],
+    [0.08, 0.056],
+    [0.05, 0.047],
+  ]
+  for (let i = 1; i < handle.length; i++) {
+    const [a, b] = handle[i - 1],
+      [c, d] = handle[i]
+    g.rod(glass, [u + a, y + b, v + a * 0.17], [u + c, y + d, v + c * 0.17], 0.008, enamel, 7)
+  }
+
+  // A blue-rimmed ceramic dish, tare, two spent skewers and one last bite.
+  const px = x - 0.059,
+    pz = z + 0.016
+  footShade(g, oak, [px, y, pz], 0.33, 0.294, wood)
+  g.pot(white, px, y + 0.015, pz, 0.077, 0.028, 1.43, enamel, sides)
+  g.pot(0x264863, px, y + 0.03, pz, 0.11, 0.004, 1, enamel, sides)
+  g.pot(0xfff2da, px, y + 0.032, pz, 0.104, 0.002, 1, enamel, sides)
+  g.oval(0x853819, px - 0.016, y + 0.034, pz + 0.021, 0.059, 0.002, 0.017, 0, 0.47, satin, true)
+  g.oval(0x873414, px + 0.042, y + 0.034, pz - 0.017, 0.014, 0.002, 0.011)
+  for (const [i, a] of [0.446, 0.275].entries()) {
+    const d = pz + 0.042 * i - 0.021
+    g.rod(
+      0xd5994d,
+      [px - 0.093, y + 0.036, d - 0.093 * a],
+      [px + 0.121, y + 0.036, d + 0.121 * a],
+      0.0034,
+      wood,
+    )
+  }
+  g.oval(0xb45c24, px - 0.037, y + 0.047, pz - 0.036, 0.021, 0.015, 0.019, 0.06, -0.28, satin, true)
+  g.oval(0x693017, px - 0.032, y + 0.059, pz - 0.039, 0.013, 0.004, 0.009)
+  for (const [dx, dz] of [
+    [0.021, -0.052],
+    [0.058, 0.009],
+    [-0.043, 0.052],
+  ])
+    g.oval(0x768c2a, px + dx, y + 0.04, pz + dz, 0.015, 0.007, 0.006, 0, dz * 31, satin)
+  // Unevenly laid chopsticks, a torn paper sleeve and a used oshibori.
+  for (const [i, a] of [0.016, 0.039].entries())
+    g.rod(
+      0xe8bc70,
+      [x - 0.137, y + 0.005, z + 0.188 + a],
+      [x + 0.078, y + 0.005, z + 0.132 + 0.015 * i],
+      0.0048,
+      wood,
+      6,
+    )
+  g.box(0xf1e6cb, x + 0.177, y + 0.003, z + 0.185, 0.139, 0.004, 0.035, 0, -0.32)
+  g.box(0x943321, x + 0.213, y + 0.0055, z + 0.197, 0.024, 0.001, 0.031, 0, -0.32)
+  footShade(g, oak, [x - 0.204, y, z + 0.158], 0.134, 0.115, wood)
+  for (let i = 0; i < 3; i++)
+    g.oval(
+      i === 1 ? 0xe5d6be : 0xfef9eb,
+      x - 0.204 + 0.011 * i,
+      y + 0.01935,
+      z + 0.136 + 0.021 * i,
+      0.038,
+      0.019,
+      0.018,
+      0.17,
+      i * 0.27,
+    )
 }

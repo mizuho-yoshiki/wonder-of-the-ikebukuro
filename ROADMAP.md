@@ -4,7 +4,7 @@
 
 ## 現在地
 
-**フェーズ2　西口の店舗を改善中** ・ [公開版 v1.5.4.1](design/reviews/v1.5.4.1.md) ・ [5店を巡る](https://wonder-of-the-ikebukuro.vercel.app/?retail=claw&sky=dusk&at=17:34&season=autumn&people=off) ・ [新旧の比較](docs/guides/v1.5.4.1.pdf) ・ [共通部品と編集手順](workbench/shopkit/README.md)
+**フェーズ2　西口の店舗を改善中** ・ [公開版 v1.5.4.2](design/reviews/v1.5.4.2.md) ・ [5店を巡る](https://wonder-of-the-ikebukuro.vercel.app/?retail=claw&sky=dusk&at=17:34&season=autumn&people=off) ・ [新旧の比較](docs/guides/v1.5.4.2.pdf) ・ [共通部品と編集手順](workbench/shopkit/README.md)
 
 地上の対象範囲は東西228m・南北210mの矩形です。建物内に入れる範囲は限られます。駅中央の地下と広場側の地下通路はまだつながっていません。季節は東京の暦に合わせ、[自動進行](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&cycle=1)では朝・昼・夕・夜・雨が約3分で一巡します。
 

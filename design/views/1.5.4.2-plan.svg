@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1194" viewBox="0 0 1120 1194" role="img" aria-labelledby="t d" font-family="Noto Sans CJK JP,Hiragino Sans,Yu Gothic,sans-serif">
+<title id="t">マツモトキヨシの店頭と奥の通路　ゲーム内の配置図</title>
+<desc id="d">駅側の歩道を下に表示。ワゴンの間から三本の縦通路が奥の横通路へつながり、右奥に左上がりの階段がある。店内は歩行対象外。</desc>
+<rect x="0" y="0" width="1120" height="1194" rx="0" fill="#fcfbf6" />
+<text x="60" y="50" fill="#087c70" font-size="19" font-weight="700" text-anchor="start" letter-spacing="1.8">WONDER OF THE IKEBUKURO     /     池袋西口</text>
+<text x="1060" y="50" fill="#087c70" font-size="19" font-weight="700" text-anchor="end" >v1.5.4.2     /     ゲーム内の配置</text>
+<path d="M60 69 L1060 69" stroke="#087c70" stroke-width="3" fill="none" />
+<text x="60" y="130" fill="#1d303b" font-size="41" font-weight="700" text-anchor="start" >店先から階段までの通路</text>
+<rect x="685" y="107" width="23" height="22" rx="3" fill="#435766" />
+<text x="718" y="126" fill="#1d303b" font-size="20" font-weight="500" text-anchor="start" >商品棚</text>
+<rect x="805" y="107" width="23" height="22" rx="3" fill="#ecb740" />
+<text x="838" y="126" fill="#1d303b" font-size="20" font-weight="500" text-anchor="start" >ワゴン</text>
+<rect x="928" y="107" width="23" height="22" rx="3" fill="#d9f0e9" />
+<text x="961" y="126" fill="#1d303b" font-size="20" font-weight="500" text-anchor="start" >通路</text>
+<rect x="83" y="178" width="954" height="790" rx="0" fill="#f1f0e8" />
+<rect x="83" y="178" width="236" height="43" rx="0" fill="#435766" />
+<text x="202" y="203" fill="white" font-size="18" font-weight="700" text-anchor="middle" >奥の棚</text>
+<rect x="326" y="218" width="693" height="8" rx="0" fill="#435766" />
+<rect x="1013" y="218" width="10" height="528" rx="0" fill="#435766" />
+<path d="M83 178 L83 968" stroke="#b3b6ad" stroke-width="2" fill="none" stroke-dasharray="8 7"/>
+<rect x="135" y="745" width="850" height="146" rx="3" fill="#d9f0e9" />
+<rect x="135" y="380" width="863" height="141" rx="3" fill="#d9f0e9" />
+<rect x="846" y="232" width="158" height="285" rx="3" fill="#d9f0e9" />
+<rect x="370" y="226" width="472" height="145" rx="0" fill="#c5cacc" />
+<path d="M842 371 L842 226" stroke="#fcfcfa" stroke-width="2" fill="none" />
+<path d="M812 371 L812 226" stroke="#fcfcfa" stroke-width="2" fill="none" />
+<path d="M783 371 L783 226" stroke="#fcfcfa" stroke-width="2" fill="none" />
+<path d="M753 371 L753 226" stroke="#fcfcfa" stroke-width="2" fill="none" />
+<path d="M724 371 L724 226" stroke="#fcfcfa" stroke-width="2" fill="none" />
+<path d="M694 371 L694 226" stroke="#fcfcfa" stroke-width="2" fill="none" />
+<path d="M665 371 L665 226" stroke="#fcfcfa" stroke-width="2" fill="none" />
+<path d="M635 371 L635 226" stroke="#fcfcfa" stroke-width="2" fill="none" />
+<path d="M606 371 L606 226" stroke="#fcfcfa" stroke-width="2" fill="none" />
+<path d="M576 371 L576 226" stroke="#fcfcfa" stroke-width="2" fill="none" />
+<path d="M547 371 L547 226" stroke="#fcfcfa" stroke-width="2" fill="none" />
+<path d="M517 371 L517 226" stroke="#fcfcfa" stroke-width="2" fill="none" />
+<path d="M488 371 L488 226" stroke="#fcfcfa" stroke-width="2" fill="none" />
+<path d="M458 371 L458 226" stroke="#fcfcfa" stroke-width="2" fill="none" />
+<path d="M429 371 L429 226" stroke="#fcfcfa" stroke-width="2" fill="none" />
+<path d="M399 371 L399 226" stroke="#fcfcfa" stroke-width="2" fill="none" />
+<path d="M370 371 L370 226" stroke="#fcfcfa" stroke-width="2" fill="none" />
+<rect x="370" y="371" width="472" height="4" rx="0" fill="#203647" />
+<rect x="370" y="226" width="472" height="2" rx="0" fill="#203647" />
+<rect x="468" y="266" width="284" height="57" rx="8" fill="#203647" />
+<path d="M489 294 L535 294" stroke="white" stroke-width="4" fill="none" />
+<path d="M503 281 L489 294 L503 307" stroke="white" stroke-width="4" fill="none"/>
+<text x="551" y="303" fill="white" font-size="22" font-weight="700" text-anchor="start" >2階への上り階段</text>
+<text x="929" y="289" fill="#087c70" font-size="25" font-weight="700" text-anchor="middle" >上り口</text>
+<text x="929" y="322" fill="#087c70" font-size="23" font-weight="600" text-anchor="middle" >約1.5 m</text>
+<text x="197" y="284" fill="#1d303b" font-size="21" font-weight="500" text-anchor="middle" >手前と奥の両方で</text>
+<text x="197" y="315" fill="#1d303b" font-size="21" font-weight="500" text-anchor="middle" >隣の列へ移動可</text>
+<rect x="106" y="745" width="20" height="164" rx="0" fill="#8c9697" />
+<rect x="83" y="908" width="44" height="60" rx="0" fill="#435766" />
+<rect x="994" y="745" width="20" height="164" rx="0" fill="#8c9697" />
+<rect x="993" y="908" width="44" height="60" rx="0" fill="#435766" />
+<rect x="232" y="479" width="108" height="430" rx="0" fill="#d9f0e9" />
+<rect x="229" y="891" width="114" height="74" rx="3" fill="#d7d5ca" />
+<path d="M231.357 958 L340.643 958" stroke="#a4a8a6" stroke-width="2" fill="none" />
+<path d="M231.357 947 L340.643 947" stroke="#a4a8a6" stroke-width="2" fill="none" />
+<path d="M231.357 936 L340.643 936" stroke="#a4a8a6" stroke-width="2" fill="none" />
+<path d="M231.357 925 L340.643 925" stroke="#a4a8a6" stroke-width="2" fill="none" />
+<path d="M231.357 914 L340.643 914" stroke="#a4a8a6" stroke-width="2" fill="none" />
+<path d="M231.357 903 L340.643 903" stroke="#a4a8a6" stroke-width="2" fill="none" />
+<path d="M286 723 L286 554" stroke="#087c70" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M286 554 L272 572" stroke="#087c70" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M286 554 L300 572" stroke="#087c70" stroke-width="5" fill="none" stroke-linecap="round"/>
+<rect x="452" y="479" width="148" height="430" rx="0" fill="#d9f0e9" />
+<rect x="446" y="891" width="163" height="74" rx="3" fill="#d7d5ca" />
+<path d="M448.507 958 L605.493 958" stroke="#a4a8a6" stroke-width="2" fill="none" />
+<path d="M448.507 947 L605.493 947" stroke="#a4a8a6" stroke-width="2" fill="none" />
+<path d="M448.507 936 L605.493 936" stroke="#a4a8a6" stroke-width="2" fill="none" />
+<path d="M448.507 925 L605.493 925" stroke="#a4a8a6" stroke-width="2" fill="none" />
+<path d="M448.507 914 L605.493 914" stroke="#a4a8a6" stroke-width="2" fill="none" />
+<path d="M448.507 903 L605.493 903" stroke="#a4a8a6" stroke-width="2" fill="none" />
+<path d="M527 723 L527 554" stroke="#087c70" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M527 554 L513 572" stroke="#087c70" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M527 554 L541 572" stroke="#087c70" stroke-width="5" fill="none" stroke-linecap="round"/>
+<rect x="717" y="479" width="149" height="430" rx="0" fill="#d9f0e9" />
+<rect x="717" y="891" width="148" height="74" rx="3" fill="#d7d5ca" />
+<path d="M719.768 958 L862.232 958" stroke="#a4a8a6" stroke-width="2" fill="none" />
+<path d="M719.768 947 L862.232 947" stroke="#a4a8a6" stroke-width="2" fill="none" />
+<path d="M719.768 936 L862.232 936" stroke="#a4a8a6" stroke-width="2" fill="none" />
+<path d="M719.768 925 L862.232 925" stroke="#a4a8a6" stroke-width="2" fill="none" />
+<path d="M719.768 914 L862.232 914" stroke="#a4a8a6" stroke-width="2" fill="none" />
+<path d="M719.768 903 L862.232 903" stroke="#a4a8a6" stroke-width="2" fill="none" />
+<path d="M791 723 L791 554" stroke="#087c70" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M791 554 L777 572" stroke="#087c70" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M791 554 L805 572" stroke="#087c70" stroke-width="5" fill="none" stroke-linecap="round"/>
+<text x="560" y="460" fill="#087c70" font-size="24" font-weight="700" text-anchor="middle" >奥の横通路　約1.3 m</text>
+<text x="560" y="827" fill="#087c70" font-size="23" font-weight="700" text-anchor="middle" >ワゴンと棚の間の通路</text>
+<rect x="132" y="898" width="93" height="68" rx="5" fill="#ecb740" />
+<path d="M135 950 L222 950" stroke="#c38b1c" stroke-width="2" fill="none" />
+<path d="M135 933 L222 933" stroke="#c38b1c" stroke-width="2" fill="none" />
+<path d="M135 915 L222 915" stroke="#c38b1c" stroke-width="2" fill="none" />
+<rect x="135" y="524" width="88" height="212" rx="5" fill="#435766" />
+<path d="M179 692 L179 525" stroke="#8e9ba3" stroke-width="2" fill="none" />
+<rect x="135" y="693" width="88" height="43" rx="4" fill="#203647" />
+<path d="M135 693 L223 693" stroke="#e9edee" stroke-width="2" fill="none" />
+<text x="179" y="621" fill="white" font-size="20" font-weight="700" text-anchor="middle" >両</text>
+<text x="179" y="651" fill="white" font-size="20" font-weight="700" text-anchor="middle" >面</text>
+<text x="179" y="681" fill="white" font-size="20" font-weight="700" text-anchor="middle" >棚</text>
+<rect x="346" y="898" width="94" height="68" rx="5" fill="#ecb740" />
+<path d="M349 950 L437 950" stroke="#c38b1c" stroke-width="2" fill="none" />
+<path d="M349 933 L437 933" stroke="#c38b1c" stroke-width="2" fill="none" />
+<path d="M349 915 L437 915" stroke="#c38b1c" stroke-width="2" fill="none" />
+<rect x="349" y="524" width="88" height="212" rx="5" fill="#435766" />
+<path d="M393 692 L393 525" stroke="#8e9ba3" stroke-width="2" fill="none" />
+<rect x="349" y="693" width="88" height="43" rx="4" fill="#203647" />
+<path d="M349 693 L437 693" stroke="#e9edee" stroke-width="2" fill="none" />
+<text x="393" y="621" fill="white" font-size="20" font-weight="700" text-anchor="middle" >両</text>
+<text x="393" y="651" fill="white" font-size="20" font-weight="700" text-anchor="middle" >面</text>
+<text x="393" y="681" fill="white" font-size="20" font-weight="700" text-anchor="middle" >棚</text>
+<rect x="610" y="898" width="101" height="68" rx="5" fill="#ecb740" />
+<path d="M613 950 L708 950" stroke="#c38b1c" stroke-width="2" fill="none" />
+<path d="M613 933 L708 933" stroke="#c38b1c" stroke-width="2" fill="none" />
+<path d="M613 915 L708 915" stroke="#c38b1c" stroke-width="2" fill="none" />
+<rect x="616" y="524" width="88" height="212" rx="5" fill="#435766" />
+<path d="M660 692 L660 525" stroke="#8e9ba3" stroke-width="2" fill="none" />
+<rect x="616" y="693" width="88" height="43" rx="4" fill="#203647" />
+<path d="M616 693 L704 693" stroke="#e9edee" stroke-width="2" fill="none" />
+<text x="660" y="621" fill="white" font-size="20" font-weight="700" text-anchor="middle" >両</text>
+<text x="660" y="651" fill="white" font-size="20" font-weight="700" text-anchor="middle" >面</text>
+<text x="660" y="681" fill="white" font-size="20" font-weight="700" text-anchor="middle" >棚</text>
+<rect x="873" y="898" width="103" height="68" rx="5" fill="#ecb740" />
+<path d="M875 950 L973 950" stroke="#c38b1c" stroke-width="2" fill="none" />
+<path d="M875 933 L973 933" stroke="#c38b1c" stroke-width="2" fill="none" />
+<path d="M875 915 L973 915" stroke="#c38b1c" stroke-width="2" fill="none" />
+<rect x="924" y="524" width="44" height="212" rx="5" fill="#435766" />
+<rect x="967" y="524" width="45" height="212" rx="3" fill="#aeb9b9" />
+<rect x="924" y="693" width="88" height="43" rx="4" fill="#203647" />
+<path d="M924 693 L1012 693" stroke="#e9edee" stroke-width="2" fill="none" />
+<text x="946" y="631" fill="white" font-size="20" font-weight="700" text-anchor="middle" >壁</text>
+<text x="946" y="663" fill="white" font-size="20" font-weight="700" text-anchor="middle" >棚</text>
+<path d="M83 970 L1037 970" stroke="#a34d2a" stroke-width="5" fill="none" stroke-dasharray="13 7"/>
+<text x="560" y="1015" fill="#8f4224" font-size="24" font-weight="700" text-anchor="middle" >駅側の歩道　／　散策は破線の手前まで</text>
+<path d="M60 1051 L1060 1051" stroke="#087c70" stroke-width="2" fill="none" />
+<text x="60" y="1093" fill="#1d303b" font-size="25" font-weight="700" text-anchor="start" >マツモトキヨシ 池袋西口駅前店　　正面の売り場を上から見た図</text>
+<text x="60" y="1135" fill="#1d303b" font-size="21" font-weight="500" text-anchor="start" >写真で確認した開放された間口や階段の向きを基に、棚の位置や通路の幅を推定しました。</text>
+<text x="60" y="1169" fill="#1d303b" font-size="21" font-weight="500" text-anchor="start" >数字はゲーム内の寸法です。斜めの店先と店内の一部を省略しています。</text>
+</svg>

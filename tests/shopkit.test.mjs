@@ -130,10 +130,10 @@ for (const mobile of [false, true]) {
       const s = new Store(w, new T.Vector3(43, 0.16, -36), -1.57, width, 947)
       build(s)
       const shop = s.finish(key, materials(w, new T.Texture()), camera, [0, 0, 64, 64])
-      // The pub interior alone has no glass. Its frontage is added separately.
+      // The mug uses a small part of the same glass pass as the storefront.
       const [base, glass] = shop.children
       const [goods, small] = shop.children.slice(-2)
-      assert.equal(shop.children.length, key === 'izakaya' ? 3 : 4)
+      assert.equal(shop.children.length, 4)
       const move = (d) => {
         camera.position.set(43 - d, 1.7, -36)
         w.detail.update(camera.position.x, camera.position.z)

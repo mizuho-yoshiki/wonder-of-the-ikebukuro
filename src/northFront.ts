@@ -149,11 +149,7 @@ function pharmacy(b: Batch, world: World) {
   const corners = pharmacyCorners
   pharmacyObstacles(world)
   for (let j = 0; j < 3; j++) {
-    const { w, angle, point, box, sign } = edge(b, corners[j], corners[j + 1])
-    if (j) {
-      const [cx, cz] = point(0, 0.237)
-      world.box(...stationAt(cx, cz), w, 0.64, gateYaw + angle)
-    }
+    const { w, box, sign } = edge(b, corners[j], corners[j + 1])
     const slate = 0x373d46
     const bays = j === 0 ? 5 : 4
     box(slate, 0, 7.213, 0.151, w + 0.219, 8.277, 0.509, satin)

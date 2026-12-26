@@ -28,8 +28,9 @@ test('店舗台帳で同一店の複数区画・専用施設・範囲外を区�
       .filter((r) => r.level === 3)
       .map((r) => r.key)
       .sort(),
-    ['cafe', 'gatefront', 'taito'],
+    ['cafe', 'taito'],
   )
+  assert.equal(rows.find((r) => r.key === 'gatefront').level, 2)
   assert.deepEqual(rows, catalogue(true))
 })
 test('店先ごとに昼夜の直通リンクを検査し、立体度と資料の確度を別に示す', () => {

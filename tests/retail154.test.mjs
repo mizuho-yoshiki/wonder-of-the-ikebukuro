@@ -29,15 +29,15 @@ import {
 } from '../src/nishiike.ts'
 import { Store, Batch, detailScale } from '../src/shops/mesh.ts'
 import { pharmacyId, pharmacyEdge, drugstoreEdge, pharmacyShop } from '../src/shops/drugstore.ts'
+import { west } from '../src/west.ts'
 import {
+  pharmacyCorners,
+  pharmacyRear,
   drugCarts,
-  cartClearance,
-  drugRuns,
   shopPoint,
-  shopHalfWidth,
-  inDrugstore,
-  drugstoreFootprint,
-  shopDepth,
+  pharmacyObstacles,
+  atPharmacy,
+  pharmacyStair,
 } from '../src/shops/drugPlan.ts'
 import { northFront } from '../src/northFront.ts'
 import { gameInterior } from '../src/shops/gameInterior.ts'
@@ -163,6 +163,13 @@ function move(w, x, z) {
 }
 test('駅北側の薬局は実区画の表3面だけを置き換える。角、照明、細部の再読込を確認', (t) => {
   const { p } = city.buildings.find((b) => b.id.slice(5, 13) === pharmacyId)
+  // Compare the three frontage datums and the rear return to the PLATEAU lot.
+  // The front uses the west exit survey's 0.1 m grid, before the canopy offset.
+  for (const [u, d] of pharmacyCorners) {
+    const [x, z] = west(u, d)
+    assert.ok(p.some(([a, b]) => Math.hypot(a - x, b - z) < 0.05))
+  }
+  for (const [x, z] of pharmacyRear) assert.ok(p.some(([a, b]) => a === x && b === z))
   assert.equal(p.filter((a, i) => drugstoreEdge(a, p[(i + 1) % p.length])).length, 3)
   for (const mobile of [false, true]) {
     const w = new World(mobile)
@@ -185,6 +192,11 @@ test('駅北側の薬局は実区画の表3面だけを置き換える。角、�
       // heads of the pumps on each cart, clear of the next board and rail.
       assert.equal(g.children.length, 3)
       assert.ok(g.children.every((m) => !m.material.transparent))
+      for (const sign of [-1, 1]) {
+        const [x, z] = shopPoint((sign * width) / 2, 0.45, i)
+        const front = bays[0].g.position
+        assert.equal(detailScale(Math.hypot(x - front.x, z - front.z), mobile, 2), 1)
+      }
       if (i === 0) {
         const pos = g.children[2].geometry.attributes.position
         for (const [id, [cx, cw, h]] of drugCarts.entries()) {
@@ -224,69 +236,119 @@ test('駅北側の薬局は実区画の表3面だけを置き換える。角、�
     for (const { rig } of bays) assert.equal(rig.phase.y, w.business.light('matsukiyo'))
   }
 })
-test('駅前店の入口は測量点の丸めや始点、時計回り・反時計回りの違いに影響されない', () => {
+test('薬店の敷地と店頭の境界は地物の丸め、始点、向きに左右されない', () => {
   const { p } = city.buildings.find((b) => b.id.slice(5, 13) === pharmacyId)
   for (let start = 0; start < p.length; start++) {
     const outline = [...p.slice(start), ...p.slice(0, start)].map(([x, z]) => [x + 0.004, z - 0.005])
     for (const ring of [outline, outline.slice().reverse()]) {
-      const footprint = drugstoreFootprint(ring)
-      assert.equal(footprint.length, p.length + 4 + 4 * drugRuns.length)
+      assert.equal(ring.filter((a, j) => drugstoreEdge(a, ring[(j + 1) % ring.length])).length, 3)
       const w = new Bounds()
-      w.polygon(footprint)
-      for (const [l, r, d] of drugRuns) {
-        assert.ok(w.clear(...shopPoint((l + r) / 2, -d + 0.28)))
-        assert.ok(!w.clear(...shopPoint((l + r) / 2, -d - 0.36)))
+      w.polygon(ring)
+      pharmacyObstacles(w)
+      for (const u of [-2.492, -0.299, 2.099]) {
+        assert.ok(w.clear(...shopPoint(u, 0.37)))
+        for (let v = -0.04; v > -4.58; v -= 0.052) assert.ok(!w.clear(...shopPoint(u, v), 0.01))
+        const copy = [...shopPoint(u, -1.48), 0, 0, 55].join(',')
+        assert.equal(
+          readPose(copy, (x, z) => w.clear(x, z)),
+          undefined,
+        )
       }
     }
   }
 })
-test('マツキヨはワゴン間の全3列と横通路を歩ける。陳列・壁・屋根の判定は同じ配置を使う', () => {
+test('マツキヨは3面の全幅で立ち止まる。正面の歩道と庇は維持する', () => {
   const w = new World(false)
   const { p } = city.buildings.find((b) => b.id.slice(5, 13) === pharmacyId)
-  const footprint = drugstoreFootprint(p)
-  w.polygon(footprint)
+  w.polygon(p)
   northFront(new Batch(0, false), w, city.buildings)
-  let last = -shopHalfWidth
-  for (const [i, [u, width]] of drugCarts.entries()) {
-    const gap = u - (width + cartClearance) / 2 - last
-    // Neither narrow end gap against the jamb is an entrance.
-    if (i === 0) assert.ok(gap < 0.255)
-    else assert.ok(gap > 1.06)
-    last = u + (width + cartClearance) / 2
-    assert.equal(w.clear(...shopPoint(u, -0.34)), false)
-    assert.equal(w.clear(...shopPoint(u, -shopDepth + 0.04)), false)
-  }
-  assert.ok(shopHalfWidth - last < 0.255)
-  for (const [l, r, d] of drugRuns) {
-    const u = (l + r) / 2
-    for (let z = 0.64; z >= -d + 0.26; z -= 0.02) {
-      const at = shopPoint(u, z)
-      assert.ok(w.clear(...at), [u, z])
-      if (Math.abs(z) > 1e-6) assert.equal(inDrugstore(...at), z < 0)
-    }
-    assert.equal(w.clear(...shopPoint(u, -d + 0.1)), false)
-    assert.equal(inDrugstore(...shopPoint(u, -d - 0.06)), false)
-  }
-  for (let u = -3.5; u <= 3.5; u += 0.05) assert.ok(w.clear(...shopPoint(u, -1.442), 0.42))
-  // Check the actual fixtures in all three local frames, including the
-  // back of the bevel where the two runs almost meet the cross-aisle.
-  const bays = pharmacyShop(w, new T.Texture())
-  move(w, ...shopPoint(-3.6, -1.84))
-  const v = new T.Vector3()
-  for (const { g } of bays) {
-    g.updateMatrixWorld()
-    for (const m of g.children) {
-      const pos = m.geometry.attributes.position
-      for (let i = 0; i < pos.count; i++) {
-        v.fromBufferAttribute(pos, i)
-        if (v.y < 0.12 || v.y > 1.91) continue
-        v.applyMatrix4(m.matrixWorld)
-        if (inDrugstore(v.x, v.z) && w.clear(v.x, v.z))
-          assert.fail(g.name + ' fixture in aisle ' + v.toArray().join(','))
+  for (const i of [0, 1, 2]) {
+    const { width } = pharmacyEdge(i)
+    for (let k = 0; k <= 120; k++) {
+      const u = width * (k / 120 - 0.5)
+      assert.ok(!w.clear(...shopPoint(u, 0, i), 0.01))
+      assert.ok(!w.clear(...shopPoint(u, -0.34, i)))
+      if (!i) {
+        assert.ok(w.clear(...shopPoint(u, 0.445), 0.36), String(u))
+        assert.ok(atPharmacy(...shopPoint(u * 0.99, 0.36), 0.402))
+        assert.ok(!atPharmacy(...shopPoint(u, 0.6), 0.402))
       }
     }
   }
+  for (const i of [0, 1]) {
+    const edge = pharmacyEdge(i)
+    const [x, z] = shopPoint(-edge.width / 2, 0, i)
+    const yaw = (edge.yaw + pharmacyEdge(i + 1).yaw) / 2
+    const mid = (d) => [x + Math.sin(yaw) * d, z + Math.cos(yaw) * d]
+    assert.ok(atPharmacy(...mid(0.36), 0.402))
+    assert.ok(!atPharmacy(...mid(0.49), 0.402))
+    assert.ok(atPharmacy(...mid(1.41)))
+  }
+  for (const u of [-2.492, -0.299, 2.099]) {
+    for (const a of [-0.78, -0.38, 0, 0.38, 0.78]) {
+      const [x, z] = shopPoint(u - Math.tan(a), 1)
+      const [x1, z1] = shopPoint(u + Math.tan(a), -1)
+      assert.ok(w.clear(x, z))
+      const pt = w.move(x, z, x1 - x, z1 - z)
+      assert.ok(w.clear(...pt))
+      assert.ok(atPharmacy(...pt, 0.435), String(pt))
+    }
+  }
 })
+
+// Inspect actual triangles in all three local frames, including the shelves
+// behind the bevel. The building is intentionally solid to the player, so
+// collision checks alone cannot tell whether a rack seals the staircase.
+for (const mobile of [false, true])
+  test((mobile ? '軽量' : '通常') + '　3列とも棚と階段前で行き止まりにならない', () => {
+    const w = new World(mobile)
+    const bays = pharmacyShop(w, new T.Texture())
+    move(w, ...shopPoint(0, 0.88))
+    bays[0].g.updateMatrixWorld()
+    const toLocal = bays[0].g.matrixWorld.clone().invert()
+    const clear = (l, r, near, far) =>
+      new T.Box3(new T.Vector3(l, 0.105, -far), new T.Vector3(r, 2.005, -near))
+    const { front, foot, width } = pharmacyStair
+    const paths = [
+      clear(-2.98, -2.0, 0, 4.69),
+      clear(-0.98, 0.36, 0, 4.69),
+      clear(1.43, 2.78, 0, 4.69),
+      clear(-3.86, 3.86, 0.7, 2.03),
+      clear(-3.86, 3.98, 4.065, front - 0.088),
+      clear(foot + 0.04, 4.04, 4.1, front + width - 0.06),
+    ]
+    const { steps, rise, tread } = pharmacyStair
+    // The body of the stairs is solid. Sweep 2.1 m of headroom above
+    // every tread, spanning the space between the handrails.
+    for (let step = 1; step <= steps + 1; step++) {
+      const x = foot - step * tread,
+        y = 0.061 + Math.min(step, steps) * rise
+      const l = step > steps ? foot - steps * tread - 1.31 : x + 0.025
+      paths.push(
+        new T.Box3(
+          new T.Vector3(l, y + 0.01, -front - width + 0.15),
+          new T.Vector3(x + tread - 0.025, y + 2.11, -front - 0.07),
+        ),
+      )
+    }
+    const t = new T.Triangle()
+    for (const { g } of bays) {
+      g.updateMatrixWorld()
+      const transform = toLocal.clone().multiply(g.matrixWorld)
+      for (const m of g.children) {
+        const p = m.geometry.attributes.position,
+          ix = m.geometry.index.array
+        for (let i = 0; i < ix.length; i += 3) {
+          t.a.fromBufferAttribute(p, ix[i]).applyMatrix4(transform)
+          t.b.fromBufferAttribute(p, ix[i + 1]).applyMatrix4(transform)
+          t.c.fromBufferAttribute(p, ix[i + 2]).applyMatrix4(transform)
+          for (const space of paths)
+            if (space.intersectsTriangle(t))
+              assert.fail(g.name + ' ' + JSON.stringify({ space, t }))
+        }
+      }
+    }
+  })
 const art = {
   tex: new T.Texture(),
   directory: [0, 0, 100, 100],

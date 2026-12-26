@@ -1,4 +1,3 @@
-import { inDrugstore } from './shops/drugPlan.ts'
 import { covered, inCafe, inHall } from './district.ts'
 import { insideGame } from './nishiike.ts'
 import { inPorch } from './west.ts'
@@ -9,8 +8,7 @@ function ease(x: number) {
   return f * f * (3 - 2 * f)
 }
 export const carriesUmbrella = (i: number) => ![4, 12, 17].includes(i)
-const glazedInterior = (x: number, z: number) =>
-  inHall(x, z) || inCafe(x, z) || insideGame(x, z) || inDrugstore(x, z)
+const glazedInterior = (x: number, z: number) => inHall(x, z) || inCafe(x, z) || insideGame(x, z)
 
 // A wet umbrella stays in the hand under a roof. Only a dry spell long
 // enough to put it away, or a longer indoor stay, frees the hand again.

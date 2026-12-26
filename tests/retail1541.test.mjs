@@ -5,7 +5,7 @@ import { World } from '../src/world.ts'
 import { front, gameEntries, gameDoor, gameFixtures, ox, oz } from '../src/nishiike.ts'
 import { Batch, Store, film, wrapper, shelfPrint } from '../src/shops/mesh.ts'
 import { arcadeArt, campaign } from '../src/shops/prizeArt.ts'
-import { panel, sale, banner, pendant } from '../src/shops/drugSigns.ts'
+import { panel, sale, banner, pendant, stairGuide } from '../src/shops/drugSigns.ts'
 import { gameInterior } from '../src/shops/gameInterior.ts'
 import { hall } from '../src/shops/gameHall.ts'
 import { metroMarket, metroDoor } from '../src/shops/metroMarket.ts'
@@ -45,6 +45,7 @@ test('ゲームと薬局の掲示はアトラスの枠と無地の領域に収�
     [
       blank,
       pendant,
+      stairGuide,
       ...[0, 1].map(banner),
       ...[0, 1, 2, 3, 4, 5].map(panel),
       ...Array.from({ length: 12 }, (_, i) => sale(i + 24)),
@@ -128,17 +129,86 @@ for (const mobile of [false, true]) {
     ])
   })
 
-  test(label + '　西口やの空席は卓の手前とカウンター全席に飲食物を置かない', () => {
-    const s = new Store(new World(mobile), new T.Vector3(), 0, 7.39, 947)
-    tavern(s)
-    checkSpace(s, [
-      ...[-2.25, 2.261].map((x) => free('卓', x, 0.996, -0.853, 0.94, 0.26, 0.472)),
-      ...[-2.7, -1.703, -0.691, 1.24, 2.06, 2.878].map((x) =>
-        free('カウンター', x, 1.333, -2.334, 0.69, 0.263, 0.451),
-      ),
-      free('店員の通路', 0.33, 1, -1.758, 0.62, 1.72, 3.033),
-    ])
-  })
+  test(
+    label + '　西口やは窓際の一席だけを下げ待ちにし、片付け後と再訪時もグラスまで同期する',
+    () => {
+      const s = new Store(new World(mobile), new T.Vector3(), 0, 7.39, 947)
+      // A permanent shop window shares the same material as the mug.
+      s.pane(2.2, 1.492, 0.031, 2.014, 2.31)
+      tavern(s)
+      // A fixed pane and sill added after the furniture must survive clearing.
+      s.pane(-2.2, 1.492, 0.031, 2.014, 2.31)
+      s.small.box(0x8c7259, -2.2, 0.326, 0.031, 2.014, 0.02, 0.083)
+      checkSpace(s, [
+        free('左卓', -2.25, 0.996, -0.853, 0.94, 0.26, 0.472),
+        free('右卓の隣席', 2.514, 0.996, -0.853, 0.408, 0.26, 0.472),
+        ...[-2.7, -1.703, -0.691, 1.24, 2.06, 2.878].map((x) =>
+          free('カウンター', x, 1.333, -2.334, 0.69, 0.263, 0.451),
+        ),
+        free('店員の通路', 0.33, 1, -1.758, 0.62, 1.72, 3.033),
+      ])
+      const fine = s.small.indexCount
+      const glass = s.panes.indexCount
+      assert.equal(glass, 12)
+      const w = s.world
+      const { g, update } = s.display('izakaya', new T.Texture())
+      const [, panes, , small] = g.children
+      function advance(minute, distance = 2) {
+        w.minute = minute
+        w.business.step(minute, 15)
+        w.detail.update(distance, 0)
+        update({ x: distance, z: 0 })
+      }
+      advance(1054)
+      const old = small.geometry
+      for (const [mesh, from] of [
+        [small, fine],
+        [panes, glass],
+      ]) {
+        const {
+          index,
+          attributes: { position: p },
+        } = mesh.geometry
+        assert.ok(index.count > from && from % 3 === 0)
+        for (let j = from; j < index.count; j++) {
+          const v = index.getX(j)
+          assert.ok(p.getX(v) > 1.51 && p.getX(v) < 2.26)
+          assert.ok(p.getZ(v) > -1.32 && p.getZ(v) < -0.58)
+          assert.ok(p.getY(v) >= 0.8589 && p.getY(v) < 1.08)
+        }
+      }
+      for (const [minute, visible] of [
+        [960, false],
+        [1047, false],
+        [1048, true],
+        [1054, true],
+        [1063, false],
+        [1184, true],
+        [1275, true],
+        [1394, true],
+        [1409, false],
+        [1438, false],
+        [59, false],
+        [150, false],
+        [720, false],
+        [1054, true],
+      ]) {
+        advance(minute)
+        assert.equal(small.geometry.drawRange.count, visible ? Infinity : fine)
+        assert.equal(panes.geometry.drawRange.count, visible ? Infinity : glass)
+      }
+      advance(1054, 110)
+      assert.equal(panes.geometry.drawRange.count, glass)
+      assert.ok(!small.geometry.index)
+      advance(1065)
+      assert.notEqual(small.geometry, old)
+      assert.equal(small.geometry.drawRange.count, fine)
+      assert.equal(panes.geometry.drawRange.count, glass)
+      advance(1184)
+      assert.equal(small.geometry.drawRange.count, Infinity)
+      assert.equal(panes.geometry.drawRange.count, Infinity)
+    },
+  )
 
   test(label + '　サービスカウンターの背面には店員が行き来できる幅がある', () => {
     const s = new Store(new World(mobile), new T.Vector3(), 0, 8.4, 37)

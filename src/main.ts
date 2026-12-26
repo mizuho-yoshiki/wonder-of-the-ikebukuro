@@ -1,4 +1,3 @@
-import { inDrugstore } from './shops/drugPlan.ts'
 import {
   retailMenu,
   retailStop,
@@ -1616,7 +1615,6 @@ async function run() {
       const indoor =
         inPorch(x, z) ||
         insideGame(x, z) ||
-        inDrugstore(x, z) ||
         lift.basement ||
         !!flight ||
         arcade !== undefined ||

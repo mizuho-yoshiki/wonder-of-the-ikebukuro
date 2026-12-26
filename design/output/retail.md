@@ -1,4 +1,4 @@
-# 西口の店先を歩く　v1.5.4.1
+# 西口の店先を歩く　v1.5.4.2
 
 [品質の基準と点検手順](../retail.md) ・ [写真の出典](../sources.md) ・ [開発ロードマップ](../../ROADMAP.md)
 
@@ -17,7 +17,7 @@
 | 5 | フラワーショップ　風 | 汎用 | 平面 | C | 外 | ba7786af-0 | ba7786af | 6.29 | 遠景のみ | 建物外形は地理資料に基づく。店名・用途・間取りは仮設定。 |
 | 6 | 炭 火 酒 場　よりみち | 汎用 | 平面 | C | 外 | 4896be16-1 | 4896be16 | 5.25 | 遠景のみ | 建物外形は地理資料に基づく。店名・用途・間取りは仮設定。 |
 | 7 | らーめん　小 町 | 汎用 | 平面 | C | 外 | db74685c-0 | db74685c | 10.25 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=guitar&sky=day&season=autumn&people=off&here=75.6722%2C-145.9247%2C-1.191%2C0.045%2C70) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=guitar&sky=rain&season=autumn&people=off&here=75.6722%2C-145.9247%2C-1.191%2C0.045%2C70) | 建物外形は地理資料に基づく。店名・用途・間取りは仮設定。 |
-| 8 | マツモトキヨシ 池袋西口駅前店 | 専用 | Lv.3 | B | 内 | gatefront | ceb28e30 | — | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=gatefront&sky=day&season=autumn&people=off&here=104.227%2C-135.7215%2C1.18265%2C0.23%2C73.03311) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=gatefront&sky=rain&season=autumn&people=off&here=104.227%2C-135.7215%2C1.18265%2C0.23%2C73.03311) | 改装後の正面写真と駅前俯瞰。ワゴン間の入口と手前の通路まで歩ける。店内の寸法・商品は推定。 |
+| 8 | マツモトキヨシ 池袋西口駅前店 | 専用 | Lv.2 | B | 内 | gatefront | ceb28e30 | — | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=gatefront&sky=day&season=autumn&people=off&here=104.227%2C-135.7215%2C1.18265%2C0.23%2C73.03311) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=gatefront&sky=rain&season=autumn&people=off&here=104.227%2C-135.7215%2C1.18265%2C0.23%2C73.03311) | 改装後の正面写真と駅前俯瞰。開放された店頭を歩道から見る。棚割り・階段・商品は推定。 |
 | 9 | フラワーショップ　風 | 汎用 | 平面 | C | 内 | cd3d456d-1 | cd3d456d | 7.44 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=taiyaki&sky=day&season=autumn&people=off&here=-13.6861%2C-139.415%2C0.5295%2C0.045%2C70) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=taiyaki&sky=rain&season=autumn&people=off&here=-13.6861%2C-139.415%2C0.5295%2C0.045%2C70) | 建物外形は地理資料に基づく。店名・用途・間取りは仮設定。 |
 | 10 | 西  池  袋  薬  局 | 汎用 | 平面 | C | 内 | 4d4b4fb9-0 | 4d4b4fb9 | 8.64 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=guitar&sky=day&season=autumn&people=off&here=54.71%2C-139.56%2C0%2C0.045%2C70) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=guitar&sky=rain&season=autumn&people=off&here=54.71%2C-139.56%2C0%2C0.045%2C70) | 架空の薬局。駅前のマツモトキヨシとは別の区画。 |
 | 11 | 喫茶　銀の椅子 | 汎用 | 平面 | C | 内 | cd3d456d-2 | cd3d456d | 7.44 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=barber&sky=day&season=autumn&people=off&here=-7.2678%2C-135.6584%2C0.5295%2C0.045%2C70) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=barber&sky=rain&season=autumn&people=off&here=-7.2678%2C-135.6584%2C0.5295%2C0.045%2C70) | 建物外形は地理資料に基づく。店名・用途・間取りは仮設定。 |

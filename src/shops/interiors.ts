@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { coffeeMachine } from './marketFood.ts'
-import { pubTable, pubCounter, noodleBar } from './dining.ts'
+import { pubTable, pubCounter, noodleBar, lastGuest } from './dining.ts'
 import { Store, light, backlit, metal, wood, satin, lanternPaper, tile } from './mesh.ts'
 import { bottledStock, fillShelf, footShade, packedRow } from './fixtures.ts'
 import { poster, card, strip, payPad } from './signs.ts'
@@ -194,10 +194,13 @@ export function tavern(s: Store) {
     g.pot(0xc64622, x, 0.831, -1.768, 0.187, 0.019, 0.968, satin)
     g.pot(iron, x, 0.105, -1.768, 0.194, 0.072, 0.74, metal)
   }
-  for (const x of [-2.25, 2.261]) {
-    b.box(oak, x, 0.817, -0.953, 1.51, 0.084, 0.749, wood)
+  const windowTable = 2.261,
+    tabletop = 0.859,
+    tableZ = -0.953
+  for (const x of [-2.25, windowTable]) {
+    b.box(oak, x, tabletop - 0.042, tableZ, 1.51, 0.084, 0.749, wood)
     footShade(g, 0x634e43, [x, 0.069, -0.843], 2.163, 1.428, tile)
-    pubTable(s, x, 0.859, -0.953)
+    pubTable(s, x, tabletop, tableZ)
     for (let j = 0; j < 2; j++) {
       const xx = x - 0.413 + 0.795 * j
       b.box(dark, xx, 0.45, -0.953, 0.128, 0.712, 0.418, wood)
@@ -274,6 +277,7 @@ export function tavern(s: Store) {
     g.box(0x832619, 2.663, 0.748, z, 0.804, 0.054, 0.014)
   bottles(s, 2.347, 0.408, 0.725, 5)
   s.obstacle(2.663, 0.406, 0.899, 0.62)
+  lastGuest(s, windowTable - 0.413, tabletop, tableZ)
 }
 function stool(s: Store, x: number, z: number) {
   const b = s.base

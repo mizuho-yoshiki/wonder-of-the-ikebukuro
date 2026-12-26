@@ -1,4 +1,4 @@
-import { pharmacyId, drugstoreEdge, drugstoreFootprint } from './shops/drugPlan.ts'
+import { pharmacyId, drugstoreEdge } from './shops/drugPlan.ts'
 import { linearTint } from './vertexData.ts'
 import { districtAt, extent, include, type Extent } from './detailStream.ts'
 import { elevation } from './pavement.ts'
@@ -678,8 +678,7 @@ function building(
   if (h < 3.6 && near && p.every(([, z]) => z < -30)) return shelter(world, out, p, h, id)
   const games = id === nishiike
   if (id === annexId) return annex(world, out, p, h)
-  if (id !== '33ee260d')
-    world.polygon(games ? shopFootprint(p) : id === pharmacyId ? drugstoreFootprint(p) : p)
+  if (id !== '33ee260d') world.polygon(games ? shopFootprint(p) : p)
   const plazaEdges = id === 'fb241b42' ? plazaSkyline(out, p, h) : undefined
   const seed = parseInt(id, 16) || 1
   if (games) firstNishiike(world)

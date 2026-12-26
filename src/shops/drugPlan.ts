@@ -10,6 +10,14 @@ export const pharmacyCorners: Point[] = [
   [-37.6, 13.6],
   [-40.6, 15.4],
 ]
+// Rear and party walls use the map's original world coordinates, in the
+// same order as a walk around the three front edges and back to the east.
+export const pharmacyRear: Point[] = [
+  [131.63, -151.8],
+  [129.21, -147.64],
+  [130.4, -147.15],
+  [126.87, -140.98],
+]
 export const pharmacyId = 'ceb28e30'
 function cornerIndex([x, z]: Point) {
   const [u, d] = localWest(x, z)
@@ -44,68 +52,56 @@ export function pharmacyEdge(j: number) {
   }
 }
 
-export const shopDepth = 2.36,
-  shopHalfWidth = 3.938
-// The ends of the three runs step with the northern limit of the playable
-// street. Low bins sit before that limit and leave a view of the stair.
-export const drugRuns = [
-  [-2.97, -2.01, 2.805],
-  [-1.03, 0.414, 3.462],
-  [1.41, 2.816, 4.493],
-] as const
-const front = pharmacyEdge(0)
-const cosine = Math.cos(front.yaw),
-  sine = Math.sin(front.yaw)
-export const shopPoint = (x: number, z: number): Point => [
-  front.origin.x + cosine * x + sine * z,
-  front.origin.z - sine * x + cosine * z,
-]
-export function inDrugstore(x: number, z: number, overhang = 0) {
-  const dx = x - front.origin.x,
-    dz = z - front.origin.z
-  const depth = sine * dx + cosine * dz
-  const u = dx * cosine - dz * sine
-  if (Math.abs(u) >= shopHalfWidth || depth >= overhang) return false
-  return depth >= -shopDepth || drugRuns.some(([l, r, d]) => u > l && u < r && depth >= -d)
+// Stations along the long face use x across the shop and -z into the shop.
+const faces = pharmacyCorners.slice(1).map((_, i) => {
+  const { origin, yaw, width } = pharmacyEdge(i)
+  return { origin, yaw, width, c: Math.cos(yaw), s: Math.sin(yaw) }
+})
+export function shopPoint(x: number, z: number, face = 0): Point {
+  const { origin, c, s } = faces[face]
+  return [origin.x + c * x + s * z, origin.z - s * x + c * z]
 }
 
-// Only recess the long station-facing edge, keeping the old returns and
-// the map boundary. The rear of the cut meets the front of the stock run.
-export function drugstoreFootprint(p: Point[]) {
-  // Use the same local tolerance as the storefront. The polygon can be
-  // serialized starting at any vertex and in either winding order.
-  const k = p.findIndex((pt) => cornerIndex(pt) === 1)
-  if (k < 0) return p
-  const forward = cornerIndex(p[(k + 1) % p.length]) === 0
-  if (!forward && cornerIndex(p[(k + p.length - 1) % p.length]) !== 0) return p
-  const cut = [
-    shopPoint(-shopHalfWidth, -0.508),
-    shopPoint(-shopHalfWidth, -shopDepth),
-    ...drugRuns.flatMap(([l, r, d]) => [
-      shopPoint(l, -shopDepth),
-      shopPoint(l, -d),
-      shopPoint(r, -d),
-      shopPoint(r, -shopDepth),
-    ]),
-    shopPoint(shopHalfWidth, -shopDepth),
-    shopPoint(shopHalfWidth, -0.508),
-  ]
-  // Keep the surveyed vertex at the bevel on both windings.
-  const at = forward ? k + 1 : k
-  return [...p.slice(0, at), ...(forward ? cut : cut.reverse()), ...p.slice(at)]
+// The building lot remains solid. Fill the space out to the lip of each
+// display, including the open mat between carts. No glass or door is drawn.
+export function pharmacyObstacles(w: Bounds) {
+  const lip = 0.046,
+    back = projection + 0.1
+  faces.forEach(({ width, yaw }, i) => {
+    w.box(...shopPoint(0, (lip - back) / 2, i), width + 0.04, lip + back, yaw)
+  })
 }
 
-// Centre, width and height of each independent wheeled fixture. Used by
-// both collision and geometry. Gaps remain navigable on foot across the mat.
+export function atPharmacy(x: number, z: number, reach = 1.55) {
+  // Distance to a finite segment includes the wedge at a folded corner,
+  // where perpendicular projections miss both of the adjacent faces.
+  for (const { origin, width, c, s } of faces) {
+    const dx = x - origin.x,
+      dz = z - origin.z
+    const depth = s * dx + c * dz
+    if (depth < 0 || depth > reach) continue
+    const pastEnd = Math.max(0, Math.abs(dx * c - dz * s) - width / 2)
+    if (depth * depth + pastEnd * pastEnd <= reach * reach) return true
+  }
+  return false
+}
+
+// The four front carts stay on the original line. Three double-sided islands
+// and one wall rack leave all three sightlines and a rear cross-aisle.
 export const drugCarts = [
   [-3.467, 0.847, 1.763],
   [-1.518, 0.852, 1.915],
   [0.912, 0.918, 1.682],
   [3.311, 0.937, 1.846],
 ] as const
-export const cartClearance = 0.026
-export function pharmacyObstacles(w: Bounds) {
-  for (const [x, width] of drugCarts)
-    w.box(...shopPoint(x, -0.34), width + cartClearance, 0.707, front.yaw)
-  for (const sign of [-1, 1]) w.box(...shopPoint(sign * 4.13, -0.302), 0.391, 0.673, front.yaw)
-}
+export const islandFront = 2.11,
+  islandBack = 4.04,
+  islandWidth = 0.8
+export const pharmacyStair = {
+  foot: 2.56,
+  front: 5.43,
+  width: 1.32,
+  steps: 16,
+  tread: 0.268,
+  rise: 0.19,
+} as const

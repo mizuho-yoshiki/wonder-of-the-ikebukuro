@@ -1,18 +1,24 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.5.4.1
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.5.4.2
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
 [ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ [開発ロードマップ](ROADMAP.md) ・ [店先を巡る](design/output/retail.md) ・ [v1.5.2.1　OWNDAYSの修正前後](design/reviews/v1.5.2.1.md)
 
-## v1.5.4.1　西口の店先と売り場
+## v1.5.4.2　マツキヨの階段と西口やの窓際
 
-[コンビニのレジ](https://wonder-of-the-ikebukuro.vercel.app/?retail=seven&sky=dusk&at=17:34&season=autumn&people=off) ・ [酒場の空席](https://wonder-of-the-ikebukuro.vercel.app/?retail=table&sky=dusk&at=17:34&season=autumn&people=off) ・ [ゲームセンターの入口](https://wonder-of-the-ikebukuro.vercel.app/?retail=arcade&sky=dusk&at=17:34&season=autumn&people=off) ・ [マツキヨの売り場](https://wonder-of-the-ikebukuro.vercel.app/?retail=medfront&sky=dusk&at=17:34&season=autumn&people=off) ・ [新旧比較 PDF](docs/guides/v1.5.4.1.pdf) ・ [実景照合と検証](design/reviews/v1.5.4.1.md)
+[階段前を見る](https://wonder-of-the-ikebukuro.vercel.app/?spot=gatefront&sky=dusk&season=autumn&people=off&here=124.03944,-139.98332,0.41849,-0.119,44&at=17:34) ・ [窓際の一席　17時34分](https://wonder-of-the-ikebukuro.vercel.app/?retail=table&sky=dusk&at=17:34&season=autumn&people=off) ・ [片付け後　17時45分](https://wonder-of-the-ikebukuro.vercel.app/?retail=table&sky=dusk&at=17:45&season=autumn&people=off) ・ [売り場の平面図](design/views/1.5.4.2-plan.svg) ・ [新旧比較 PDF](docs/guides/v1.5.4.2.pdf) ・ [実景照合と検証](design/reviews/v1.5.4.2.md)
+
+マツモトキヨシはドアのない店先で立ち止まります。歩道から右の通路を見ると、棚の先に階段の上り口が見えます。西口やでは、退店直後の一席に飲みかけのジョッキと焼き鳥の皿を残しました。街の時刻に合わせた演出で、ほかの席は片付いています。
+
+## 西口の5店を巡る
+
+[コンビニのレジ](https://wonder-of-the-ikebukuro.vercel.app/?retail=seven&sky=dusk&at=17:34&season=autumn&people=off) ・ [酒場の窓際](https://wonder-of-the-ikebukuro.vercel.app/?retail=table&sky=dusk&at=17:34&season=autumn&people=off) ・ [ゲームセンターの入口](https://wonder-of-the-ikebukuro.vercel.app/?retail=arcade&sky=dusk&at=17:34&season=autumn&people=off) ・ [マツキヨの売り場](https://wonder-of-the-ikebukuro.vercel.app/?retail=medfront&sky=dusk&at=17:34&season=autumn&people=off) ・ [新旧比較 PDF](docs/guides/v1.5.4.1.pdf) ・ [実景照合と検証](design/reviews/v1.5.4.1.md)
 
 「操作方法と設定」から「西口の5つの店を巡る」を開きます。上の「全景」「店先」「陳列」で距離を選び、下の矢印で店を切り替えます。17時34分には5店が営業しています。「終了」でその場から歩き出せます。
 
 [![タイトーステーションの1階。赤い矢印ボタンと決済端末、ガラスの中のぬいぐるみと箱の景品](design/views/1.5.4.1.jpg)](https://wonder-of-the-ikebukuro.vercel.app/?retail=claw&sky=dusk&at=17:34&season=autumn&people=off)
 
-タイトーステーションは10時から24時まで左右の自動扉から1階に入れます。24時間営業のマツモトキヨシは、ワゴンの間を抜けて横通路と3列の棚の手前まで歩けます。眼鏡店、セブン‐イレブン、創作の酒場「西口や」は歩道から店内を見る作りです。
+タイトーステーションは10時から24時まで左右の自動扉から1階に入れます。24時間営業のマツモトキヨシ、眼鏡店、セブン‐イレブン、創作の酒場「西口や」は歩道から店内を見る作りです。
 
 実際の写真で確認できた範囲は[資料台帳](design/sources.md)に記録しました。レジとコーヒーマシンの位置、ゲーム機の配置、マツモトキヨシの棚割りや階段の段数は推定です。景品、値札、販促物にはゲーム用の創作を含みます。
 

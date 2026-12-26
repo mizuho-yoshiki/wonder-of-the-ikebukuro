@@ -1,4 +1,4 @@
-import { inDrugstore } from './shops/drugPlan.ts'
+import { atPharmacy } from './shops/drugPlan.ts'
 import { vestibule, porchEnd } from './theatreCourt'
 import { metroWalk } from './metroWalk.ts'
 import { underArcadeRoof } from './arcadeSteps.ts'
@@ -163,7 +163,7 @@ function areaName(x: number, z: number) {
   if (z < -114 && x > 31 && x < 41) return '北の細道'
   if (underArcadeRoof(x, z)) return 'ゲームセンター前 地下階段'
   if (x > 42 && x < 54 && z < -55 && z > -69) return 'OWNDAYS 池袋西口店前'
-  if (inDrugstore(x, z)) return 'マツモトキヨシ 池袋西口駅前店 店頭'
+  if (atPharmacy(x, z)) return 'マツモトキヨシ 池袋西口駅前店 店頭'
   if (insideGame(x, z)) return 'タイトーステーション 池袋西口店 1階'
   const [right, out] = nishiikeLocal(x, z)
   if (Math.abs(right) < 11.3 && out > 0 && out < 10.9) return '第一西池ビル前'

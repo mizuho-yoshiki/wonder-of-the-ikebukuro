@@ -13,6 +13,8 @@ export const sale = (item: number): Label => [
 ]
 export const panel = (i: number): Label => [4 + (i % 3) * 317 + (i >= 3 ? 1040 : 0), 218, 308, 386]
 export const pendant: Label = [958, 228, 80, 80]
+// Only the wall at the foot of the stairs carries a directional arrow.
+export const stairGuide: Label = [958, 322, 80, 124]
 
 export function drugSigns(mobile: boolean) {
   const canvas = document.createElement('canvas')
@@ -55,6 +57,20 @@ export function drugSigns(mobile: boolean) {
     c.restore()
   }
   rect(0, 0, 2048, 1024, '#fff')
+  card(stairGuide, ink, () => {
+    rect(4, 4, 72, 116, white)
+    c.strokeStyle = ink
+    c.lineWidth = 7
+    c.beginPath()
+    c.moveTo(60, 54)
+    c.lineTo(21, 15)
+    c.lineTo(21, 46)
+    c.moveTo(21, 15)
+    c.lineTo(52, 15)
+    c.stroke()
+    rect(8, 65, 64, 3, lemon)
+    type('2F', 40, 93, 58, 42, ink)
+  })
   card(pendant, lemon, () => {
     type('ポイント', 40, 20, 47, 12, ink)
     type('10', 32, 45, 39, 34, red)
@@ -119,17 +135,8 @@ export function drugSigns(mobile: boolean) {
       } else {
         rect(8, 8, 292, 370, ink)
         rect(15, 15, 278, 356, white)
-        type('2F', 103, 97, 137, 105, ink)
-        // Use drawn strokes. Some platform fonts show an empty box for the arrow.
-        c.strokeStyle = ink
-        c.lineWidth = 14
-        c.beginPath()
-        c.moveTo(191, 133)
-        c.lineTo(262, 62)
-        c.moveTo(199, 62)
-        c.lineTo(262, 62)
-        c.lineTo(262, 125)
-        c.stroke()
+        // These cards face several directions, so give the floor only.
+        type('2F', 154, 97, 228, 125, ink)
         rect(21, 181, 266, 6, lemon)
         type('医 薬 品', 154, 240, 227, 41, ink)
         type('日用品・化粧品', 154, 305, 246, 29, ink)

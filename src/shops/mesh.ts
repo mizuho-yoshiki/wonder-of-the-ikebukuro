@@ -410,6 +410,14 @@ export class Store {
   readonly yaw: number
   readonly width: number
   rainCount?: number
+  // Append the time-limited geometry only once the entire shop has been
+  // built. Even later window panes and small fixtures must stay permanent.
+  private timedDetail?: { visible: (minute: number) => boolean } & (
+    { build: () => void } | { fine: number; glass: number }
+  )
+  scheduleDetail(visible: (minute: number) => boolean, build: () => void) {
+    this.timedDetail = { visible, build }
+  }
 
   constructor(world: World, origin: T.Vector3, yaw: number, width: number, seed: number) {
     this.world = world
@@ -475,6 +483,11 @@ export class Store {
   // Reuse the same lighting and streamed detail for shop-in-shop displays.
   // Their outer building still owns the collision volumes and the schedule.
   display(key: string, tex: T.Texture) {
+    if (this.timedDetail && 'build' in this.timedDetail) {
+      const { visible, build } = this.timedDetail
+      this.timedDetail = { visible, fine: this.small.indexCount, glass: this.panes.indexCount }
+      build()
+    }
     const g = new T.Group()
     g.name = 'shop/' + key
     g.userData.frontageWidth = this.width
@@ -509,14 +522,26 @@ export class Store {
       near.push({ mesh, size, tier: batch.tier })
       g.add(mesh)
     }
-    const mobile = this.world.mobile,
-      origin = this.origin
+    const world = this.world,
+      mobile = world.mobile,
+      origin = this.origin,
+      timed = this.timedDetail,
+      detail = timed && near.find((layer) => layer.tier === 2)?.mesh
     return {
       g,
       base,
       glass,
       rig,
-      update: (eye: { x: number; z: number }) => updateDetail(eye, origin, mobile, near),
+      update: (eye: { x: number; z: number }) => {
+        updateDetail(eye, origin, mobile, near)
+        if (timed && detail) {
+          const present = detail.visible && timed.visible(world.minute)
+          // The streamed geometry may have been unloaded and rebuilt since the last frame.
+          if (detail.geometry.index)
+            detail.geometry.setDrawRange(0, present ? Infinity : timed.fine)
+          glass.geometry.setDrawRange(0, present ? Infinity : timed.glass)
+        }
+      },
     }
   }
   // Keep frames, stickers and glass locked together, with no per-door draw.
