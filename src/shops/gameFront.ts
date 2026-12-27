@@ -2,6 +2,7 @@ import * as T from 'three'
 import { Batch, light, metal } from './mesh.ts'
 import { prizeAtlas } from './prizeArt.ts'
 import { gameSigns } from './gameSigns.ts'
+import { arcadeNeighbours } from './arcadeNeighbours.ts'
 import { gameInterior } from './gameInterior.ts'
 import {
   arcadeFloor,
@@ -226,23 +227,7 @@ function exterior(b: Batch, a: Art) {
     for (let j = 0; j < 2 + k; j++)
       box(ink, x, y + h * (j / (1 + k) - 0.5) * 0.85, 0.159, w * 0.6, 0.14, 0.57)
   }
-  // Separate shopfronts at street level.
-  for (const [x, w, brand] of [
-    [-8.34, 5.83, 14],
-    [7.13, 8.32, 13],
-  ]) {
-    box(0x313240, x, 1.87, -0.17, w, 4.33, 0.28)
-    for (let j = 0; j < 4; j++) {
-      const u = x + ((j - 1.5) * w) / 4
-      box(0x273340, u, 1.49, 0.028, w / 4 - 0.046, 2.91, 0.14, glass)
-      box(0xc4c7d0, u - w / 8, 1.44, 0.14, 0.081, 3.19, 0.145, metal)
-      box(0xaaacac, u, 1.2, 0.115, w / 4, 0.067, 0.08)
-      box(0x717988, u, 0.157, 0.09, w / 4, 0.35, 0.15, metal)
-      if (j === 1 || j === 2) box(0xf9faf8, u, 1.6, 0.16, 0.46, 0.69, 0.03)
-    }
-    board(brand, x, 3.29, w - 0.18, 0.682)
-    for (const side of [-1, 1]) box(stone, x + side * (w / 2 - 0.11), 1.85, 0.1, 0.23, 4.34, 0.43, panel)
-  }
+  // The two side bays have recessed lobbies, modelled separately.
   box(0x282738, 0.87, 3.29, 0.8, 13.24, 0.22, 1.86)
   box(0xe2e0e0, 0.87, 3.055, 0.87, 13.21, 0.211, 1.68)
   box(0x303436, 0.87, 4.26, 0.86, 13.28, 0.079, 1.84, metal)
@@ -277,6 +262,7 @@ export function firstNishiike(w: World) {
   w.scene.add(group)
   exterior(b, art)
   gameFixtures(w)
+  arcadeNeighbours(w)
   const claw = gameInterior(w, b, { tex: prizeAtlas(w.mobile) }, group)
   group.add(b.mesh(mat))
   const metalDoor = new Batch(0, w.mobile)

@@ -1,3 +1,5 @@
+import { front } from './nishiike.ts'
+import { cellarAwning, deckHeight, soyDeck, extension } from './shopRoofs.ts'
 import type { Point } from './bounds.ts'
 
 // Metres in the park frame. A and B are the centres of the short ends.
@@ -93,7 +95,47 @@ const north = [
 
 // The high connecting bridge also covers the two pavements below it.
 const bridge = roof([80.67, -37.81], [98.765, -40.865], 2.95, 9.24)
-const roofs = [...park, ...shops, ...sideStreets, ...north, bridge]
+// Back up to the display walls so rain cannot pass behind a glass pane.
+// The rectangles use the same local axes as the fascias.
+const tobuStart = -extension.span / 2
+const shopFronts = [
+  roof(
+    front(cellarAwning.center - cellarAwning.width / 2, -cellarAwning.setback),
+    front(cellarAwning.center + cellarAwning.width / 2, -cellarAwning.setback),
+    cellarAwning.depth / 2,
+    cellarAwning.height,
+  ),
+  roof(front(3.3, -1.89), front(11.25, -1.89), 1.89, 3.08),
+  roof(front(-11.28, -2.22), front(-5.4, -2.22), 2.22, 3.28),
+  roof(
+    extension.at(tobuStart, -1.46),
+    extension.at(tobuStart + extension.span * extension.bays, -1.46),
+    3.062,
+    3.48,
+  ),
+  roof([47.69, 48.7], [85.2, 44.27], 2.152, 3.76),
+  roof([43.17, 35.18], [43.704, 40.279], 3.251, 4.64),
+  roof([44.838, 40.151], [46.026, 51.875], 1.842, 4.64),
+]
+
+// Half planes of the clockwise deck. Use the same signs in JS and GLSL.
+// A screen-aligned rectangle would cover part of the street at the cut.
+const deckEdges = soyDeck.map(([x, z], i) => {
+  const [x1, z1] = soyDeck[(i + 1) % soyDeck.length]
+  return { x, z, nx: z1 - z, nz: x - x1 }
+})
+function underDeck(x: number, z: number) {
+  if (x < 39 || x > 45 || z < 40 || z > 53) return false
+  for (const e of deckEdges) if ((x - e.x) * e.nx + (z - e.z) * e.nz < 0) return false
+  return true
+}
+const deckMask = `(world.y<${deckHeight.toFixed(3)}&&world.x<45.&&world.z>40.&&${deckEdges
+  .map(
+    ({ x, z, nx, nz }) =>
+      `dot(world.xz-vec2(${x.toFixed(4)},${z.toFixed(4)}),vec2(${nx.toFixed(4)},${nz.toFixed(4)}))>=0.`,
+  )
+  .join('&&')})`
+const roofs = [...park, ...shops, ...sideStreets, ...north, ...shopFronts, bridge]
 
 // Each resident asks every frame. Index the projected rectangles once,
 // then look up only the roofs overlapping the current eight-metre cell.
@@ -112,13 +154,13 @@ for (const r of roofs) {
 }
 
 export function extraRoof(x: number, z: number): boolean {
+  if (underDeck(x, z)) return true
   const list = cells.get(key(Math.floor(x / 8), Math.floor(z / 8)))
   if (!list) return false
   for (const r of list) {
     const dx = x - r.x,
       dz = z - r.z
-    if (Math.abs(dx * r.c + dz * r.s) <= r.radius && Math.abs(dz * r.c - dx * r.s) <= r.half)
-      return true
+    if (Math.abs(dx * r.c + dz * r.s) <= r.radius && Math.abs(dz * r.c - dx * r.s) <= r.half) return true
   }
   return false
 }
@@ -132,9 +174,10 @@ function mask(r: (typeof roofs)[number]) {
 }
 
 const lowRoofHeight = Math.max(...roofs.filter((r) => r !== bridge).map((r) => r.height))
-export const extraRoofGLSL = `(${mask(bridge)} || (world.y<${lowRoofHeight.toFixed(3)} && (
+export const extraRoofGLSL = `(${mask(bridge)} || ${deckMask} || (world.y<${lowRoofHeight.toFixed(3)} && (
     (abs(world.z+40.)<2. && (${park.map(mask).join('||')})) ||
     (world.z< -65. && (${north.map(mask).join('||')})) ||
     (world.x>39. && world.z> -40. && (${shops.map(mask).join('||')})) ||
+    (world.x>39. && (${shopFronts.map(mask).join('||')})) ||
     (${sideStreets.map(mask).join('||')})
   )))`

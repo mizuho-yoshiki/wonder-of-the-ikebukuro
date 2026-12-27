@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import city from '../public/city.json' with { type: 'json' }
+import { cellarAwning, extension, soyDeck } from '../src/shopRoofs.ts'
+import { retailStop } from '../src/shops/retailViews.ts'
+import { front } from '../src/nishiike.ts'
 import { covered } from '../src/district.ts'
 import { rainStops } from '../src/rainStops.ts'
 import { extraRoof, extraRoofGLSL } from '../src/shelterRoofs.ts'
@@ -70,4 +73,36 @@ test('路地の両側と連絡橋直下の歩道には屋根があり、屋根�
   assert.ok(!extraRoof(95.4, -35.5))
   assert.ok(!extraRoof(95.4, -45.5))
   assert.doesNotMatch(extraRoofGLSL, /NaN|undefined|Infinity/)
+})
+
+test('エソラ3番の庇は南の切り欠きだけ雨が通り、三仲ビルと連絡橋側は庇の端で切り替わる', () => {
+  const canopy = city.buildings.find(({ id }) => id.startsWith('bldg_33ee260d')).p
+  assert.deepEqual(soyDeck.slice(1, 4), canopy.slice(1, 4))
+  const { x, z } = retailStop('soymilk').pose
+  assert.ok(covered(x, z))
+  for (const p of [
+    [40.55, 49.54],
+    [41.91, 50.58],
+    [43.14, 51.6],
+    [40.75, 42.51],
+  ])
+    assert.ok(extraRoof(...p), String(p))
+  for (const p of [
+    [40.55, 50.14],
+    [41.91, 51.12],
+    [43.14, 52.09],
+    [39.74, 42.51],
+  ])
+    assert.ok(!extraRoof(...p), String(p))
+  const lip = cellarAwning.depth / 2 - cellarAwning.setback
+  for (const u of [-0.94, 0, 0.94]) {
+    assert.ok(covered(...front(cellarAwning.center + u, lip - 0.05)))
+    assert.ok(!covered(...front(cellarAwning.center + u, lip + 0.05)))
+  }
+  for (const i of [0, 1, 2, 3]) {
+    assert.ok(covered(...extension.at(extension.span * i, 1.44)))
+    assert.ok(!covered(...extension.at(extension.span * i, 1.82)))
+  }
+  assert.ok(extraRoofGLSL.includes('4.710'))
+  assert.ok(extraRoofGLSL.includes(cellarAwning.height.toFixed(3)))
 })

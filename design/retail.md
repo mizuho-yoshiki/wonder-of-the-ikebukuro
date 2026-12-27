@@ -42,6 +42,22 @@
 
 表のリンクは秋の17時34分、通行人を非表示にした状態で始まる。画面上の距離を選ぶと同じ店を3方向から、下の左右で同じ距離区分のまま次の店を見る。カメラは店ごとに道路、店舗の奥行き、通行可能範囲に合わせる。マツモトキヨシは開いた店先まで歩ける。右の通路から階段を見通し、斜めに寄っても入店しないことを確認する。西口やは[17時45分の同じ席](https://wonder-of-the-ikebukuro.vercel.app/?retail=table&sky=dusk&at=17:45&season=autumn&people=off)で、食器とジョッキが下がり、窓や調味料が残ることを確かめる。タイトーの陳列は営業時間内のみ。閉店時は店先に移動したことを表示する。通常の散策に戻るには「終了」を選ぶ。
 
+<a id="tour155"></a>
+
+## v1.5.5　駅前とエソラを含む10か所30視点
+
+「操作方法と設定」から「西口の店を巡る（10か所）」を選ぶ。上の5店と次の5か所を同じ時刻で比べられる。東武は距離ごとに別の入口や窓を見る。エソラの飲食2店は同じ庇の角を挟んだ一組。
+
+| 場所 | 全景 | 店先 | 陳列 | 歩道から見比べるところ |
+| --- | --- | --- | --- | --- |
+| 東武百貨店　Lv.2 | [tobuwest](https://wonder-of-the-ikebukuro.vercel.app/?retail=tobuwest&sky=dusk&at=17:34&season=autumn&people=off) | [tobugate](https://wonder-of-the-ikebukuro.vercel.app/?retail=tobugate&sky=dusk&at=17:34&season=autumn&people=off) | [tobusilk](https://wonder-of-the-ikebukuro.vercel.app/?retail=tobusilk&sky=dusk&at=17:34&season=autumn&people=off) | 広場の掲示とガラス扉、JR寄りの花と案内板、連絡橋側のストール |
+| 三仲ビル　Lv.2 | [sannaka](https://wonder-of-the-ikebukuro.vercel.app/?retail=sannaka&sky=dusk&at=17:34&season=autumn&people=off) | [dipunto](https://wonder-of-the-ikebukuro.vercel.app/?retail=dipunto&sky=dusk&at=17:34&season=autumn&people=off) | [wineboard](https://wonder-of-the-ikebukuro.vercel.app/?retail=wineboard&sky=dusk&at=17:34&season=autumn&people=off) | 左右の看板、共同入口、Di PUNTOの電球、地下へ向かう手すり |
+| 豆乳専科・鮮芋仙　Lv.2 | [esolawest](https://wonder-of-the-ikebukuro.vercel.app/?retail=esolawest&sky=dusk&at=17:34&season=autumn&people=off) | [meetfresh](https://wonder-of-the-ikebukuro.vercel.app/?retail=meetfresh&sky=dusk&at=17:34&season=autumn&people=off) | [soymilk](https://wonder-of-the-ikebukuro.vercel.app/?retail=soymilk&sky=dusk&at=17:34&season=autumn&people=off) | 3番出入口の庇、角を回った窓の植栽、銀の椅子と商品棚 |
+| エステプロ・ラボ　Lv.2 | [esolasouth](https://wonder-of-the-ikebukuro.vercel.app/?retail=esolasouth&sky=dusk&at=17:34&season=autumn&people=off) | [prolabo](https://wonder-of-the-ikebukuro.vercel.app/?retail=prolabo&sky=dusk&at=17:34&season=autumn&people=off) | [bottles](https://wonder-of-the-ikebukuro.vercel.app/?retail=bottles&sky=dusk&at=17:34&season=autumn&people=off) | 館入口とサロンの順、黒い柱と金縁、ボトルの高さと間隔 |
+| BEARDSLEY　Lv.2 | [boutique](https://wonder-of-the-ikebukuro.vercel.app/?retail=boutique&sky=dusk&at=17:34&season=autumn&people=off) | [beardsley](https://wonder-of-the-ikebukuro.vercel.app/?retail=beardsley&sky=dusk&at=17:34&season=autumn&people=off) | [handbags](https://wonder-of-the-ikebukuro.vercel.app/?retail=handbags&sky=dusk&at=17:34&season=autumn&people=off) | 壁の服、トルソー、奥のラック、鞄の持ち手と鉄脚のテーブル |
+
+新しい5か所は地上から見る範囲。入館、階段の上下、地下への接続は含めない。第一西池ビルの駅側と駅のカフェ、旅行窓口の近景は[比較ガイド](../docs/guides/v1.5.5.pdf)、[18地点のスライダー](views/1.5.5.html)と[検査記録](reviews/v1.5.5.md)へ。
+
 ## 数え方と再検査
 
 - `npm run survey` で [台帳](output/retail.md) と [配置図](output/retail.svg) を再生成。路面と汎用は描画用の間口データを参照。角の眼鏡店と専用の5地点は代表点を記録する。地物IDは建物IDの先頭8桁。専用箇所の未計測の幅は「—」。

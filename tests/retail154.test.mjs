@@ -53,10 +53,10 @@ for (const { type, p } of city.roads) {
   if (type === '歩道部') street.polygon(p)
   if (type.startsWith('車道')) roadway.polygon(p)
 }
-test('店巡りは5業態×3距離。屋外の撮影位置は車道と車両の軌跡を外す', () => {
-  assert.equal(retailFronts.length, 5)
-  assert.equal(new Set(retailViews.map((v) => v.id)).size, 15)
-  assert.equal(retailViews.length, 15)
+test('店巡りは10か所×3距離。屋外の撮影位置は車道と車両の軌跡を外す', () => {
+  assert.equal(retailFronts.length, 10)
+  assert.equal(new Set(retailViews.map((v) => v.id)).size, 30)
+  assert.equal(retailViews.length, 30)
   const points = []
   const tracks = new Set(network(false).cars.map((car) => car.track))
   for (const track of tracks)
@@ -65,15 +65,18 @@ test('店巡りは5業態×3距離。屋外の撮影位置は車道と車両の�
     const { x, z } = stop.pose
     assert.equal(insideGame(x, z), stop.id === 'claw', stop.id)
     assert.ok(roadway.clear(x, z, 0.08), stop.id)
-    // The counter is on the private strip just behind the public paving.
-    if (!['claw', 'table'].includes(stop.id)) assert.ok(!street.clear(x, z, 0), stop.id)
+    // Three close-ups sit in the arcade, at a table or on the private
+    // walkway between the soy counter and the rails around Exit 3.
+    if (stop.id === 'soymilk') {
+      assert.ok(x > 42.2 && x < 43.09 && z > 44.35 && z < 46.16)
+    } else if (!['claw', 'table'].includes(stop.id)) assert.ok(!street.clear(x, z, 0), stop.id)
     for (const p of points) assert.ok(Math.hypot(x - p.x, z - (p.z ?? p.y)) > 2.35, stop.id)
     assert.ok(
       spots.some((_, i) => spotKey(i) === stop.spot),
       stop.id,
     )
     let current = stop
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < retailFronts.length; i++) {
       const next = otherShop(current, 1)
       assert.equal(otherShop(next, -1), current)
       assert.equal(stop.range, next.range)
@@ -81,7 +84,7 @@ test('店巡りは5業態×3距離。屋外の撮影位置は車道と車両の�
     }
     assert.equal(current, stop)
     const menu = retailMenu(stop)
-    assert.equal((menu.match(/data-retail=/g) || []).length, 15)
+    assert.equal((menu.match(/data-retail=/g) || []).length, 30)
     assert.equal((menu.match(/aria-pressed="true"/g) || []).length, 1)
     assert.ok(menu.includes(stop.title + 'の' + ranges[stop.range]))
   }
@@ -343,8 +346,7 @@ for (const mobile of [false, true])
           t.b.fromBufferAttribute(p, ix[i + 1]).applyMatrix4(transform)
           t.c.fromBufferAttribute(p, ix[i + 2]).applyMatrix4(transform)
           for (const space of paths)
-            if (space.intersectsTriangle(t))
-              assert.fail(g.name + ' ' + JSON.stringify({ space, t }))
+            if (space.intersectsTriangle(t)) assert.fail(g.name + ' ' + JSON.stringify({ space, t }))
         }
       }
     }

@@ -2,14 +2,14 @@ import * as T from 'three'
 import type { World } from '../world.ts'
 import { coverageMask } from './opticianLevel.ts'
 import { retailLight, setShopLight } from './retailLight.ts'
-import { probeFor, shopProbes } from './shopProbes.ts'
+import { probeFor, shopProbes, westProbes } from './shopProbes.ts'
 import { productAtlas } from './packaging.ts'
 
 // One clock per frontage. The room and both detail layers follow it even
 // while the shelf geometry is unloaded. Dimensions are in frontage space.
 export function shopLighting(key: string, origin?: { x: number; z: number }) {
-  const counter = key === 'izakaya' || key === 'ramen'
-  const cool = ['tea', 'sushi', 'mart', 'pharmacy', 'matsukiyo', 'game'].includes(key)
+  const counter = ['izakaya', 'ramen', 'soya', 'salon', 'cellar'].includes(key)
+  const cool = ['tea', 'sushi', 'mart', 'pharmacy', 'matsukiyo', 'game', 'bank', 'hall'].includes(key)
   const pitch =
     key === 'matsukiyo'
       ? 1.723
@@ -149,7 +149,7 @@ if(abs(k-1.)<.3){
 }else if(abs(k-10.)<.3) {
   // A thin LED film through the coloured fascia.
   albedo*=1.+power*(.28+.41*night);
-}else if(abs(k-11.)<.3){
+}else if(abs(k-11.)<.3 || (k>14.5 && k<16.5)){
   params=shop_felt;
   float velvet=pow(1.-clamp(dot(viewDir,n),0.,1.),3.);
   // A view-dependent short nap. Fade the fibres as soon as they
@@ -158,6 +158,23 @@ if(abs(k-1.)<.3){
   float visibleTuft=1.-smoothstep(.52,1.35,length(fwidth(nap)));
   albedo*=1.+(.19*retailNoise(floor(nap))-.095)*visibleTuft;
   albedo+=.126*velvet;
+  if(k>14.5){
+    // Broad folds and a woven check. Filter the two yarn scales
+    // independently so the bolt keeps its base colour at a distance.
+    vec2 warp=vec2(p.x+.48*p.z+.017*n.x+.004*sin(p.y*19.),p.y+.008*n.y);
+    float sideLight=.45+.55*max(0.,dot(n,normalize(vec3(-.65,.50,.57))));
+    float fold=sin(warp.x*72.+p.y*2.);
+    albedo*=sideLight*(.96+.065*fold+.048*fold*fold);
+    if(k>15.5){
+      vec2 cell=warp*13.4;
+      vec2 edge=abs(fract(cell)-.5);
+      vec2 sel=1.-smoothstep(vec2(.07),vec2(.43),fwidth(cell));
+      vec2 check=sel*(1.-smoothstep(.145,.19,edge));
+      albedo*=1.-.327*(check.x+check.y);
+      vec2 thread=sel*(1.-smoothstep(.008,.032,abs(edge-.283)));
+      albedo+=vec3(.083,.055,.029)*(thread.x+thread.y);
+    }
+  }
 }else if(abs(k-12.)<.3){
   // Thin running-bond tile, with the same mortar courses around a reveal.
   vec2 row=vec2((abs(n.x)>.5?p.z:p.x)/.212,p.y/.063);
@@ -246,9 +263,7 @@ export function retailOpaque(
       `,
     )
     s.vertexShader =
-      vary +
-      'attribute float surface;\n' +
-      s.vertexShader.replace('#include <begin_vertex>', vertex)
+      vary + 'attribute float surface;\n' + s.vertexShader.replace('#include <begin_vertex>', vertex)
     s.fragmentShader =
       vary +
       retailLight +
@@ -261,8 +276,11 @@ export function retailOpaque(
   return mat
 }
 
-const images = new WeakMap<World, { map: { value: T.Texture | null }; loaded: { value: number } }>()
-function streetImage(w: World) {
+type StreetImage = { map: { value: T.Texture | null }; loaded: { value: number } }
+const originalImages = new WeakMap<World, StreetImage>()
+const westImages = new WeakMap<World, StreetImage>()
+function streetImage(w: World, west: boolean) {
+  const images = west ? westImages : originalImages
   let probe = images.get(w)
   if (!probe) {
     // Sample the short fade only while a pane is actually drawn. Neither
@@ -282,7 +300,9 @@ function streetImage(w: World) {
     probe = { map, loaded }
     images.set(w, probe)
     new T.TextureLoader().load(
-      new URL('../models/shopStreet.webp', import.meta.url).href,
+      west
+        ? new URL('../models/westStreet.webp', import.meta.url).href
+        : new URL('../models/shopStreet.webp', import.meta.url).href,
       (tex) => {
         tex.colorSpace = T.SRGBColorSpace
         since = performance.now()
@@ -304,6 +324,7 @@ uniform vec4 phase;
 uniform float arcade;
 uniform vec4 capture;
 uniform vec2 direction;
+uniform float rowSize;
 uniform sampler2D probeMap;
 uniform float mapped;
 vec3 skyline(vec3 r,vec3 at,vec3 fallback){
@@ -313,7 +334,7 @@ vec3 skyline(vec3 r,vec3 at,vec3 fallback){
   float halfView=step(0.,t);
   float depth=max(.01,forward+abs(t));
   vec2 uv=vec2(.5+.5*(t+(1.-2.*halfView)*forward)/depth,.5+.7071*projected.y/depth);
-  vec2 point=(vec2(capture.z+halfView,capture.w)+clamp(uv,vec2(.013),vec2(.987)))*.25;
+  vec2 point=(vec2(capture.z+halfView,capture.w)+clamp(uv,vec2(.013),vec2(.987)))*vec2(.25,rowSize);
   vec3 a=texture2D(probeMap,point+vec2(0.,.5)).rgb;
   vec3 b=texture2D(probeMap,point).rgb;
   return mix(fallback,mix(a,b,phase.x),mapped*smoothstep(.0,.15,forward));
@@ -358,11 +379,15 @@ void main(){
 `
 export function retailGlass(w: World, lighting: ShopLighting) {
   const index = lighting.probe
-  const [x, z, yaw] = shopProbes[index] ?? [0, 0, 0]
+  const west = index >= shopProbes.length
+  const id = west ? index - shopProbes.length : index
+  const cameras = west ? westProbes : shopProbes
+  const [x, z, yaw] = cameras[id] ?? [0, 0, 0]
   const uniforms = {
     phase: { value: lighting.phase },
     arcade: { value: lighting.aisle.y },
-    capture: { value: new T.Vector4(x, z, 2 * (index % 2), 1 - Math.floor(index / 2)) },
+    capture: { value: new T.Vector4(x, z, 2 * (id % 2), cameras.length / 2 - 1 - Math.floor(id / 2)) },
+    rowSize: { value: 1 / cameras.length },
     direction: { value: new T.Vector2(Math.sin(yaw), -Math.cos(yaw)) },
     probeMap: { value: null as T.Texture | null },
     mapped: { value: 0 },
@@ -387,7 +412,7 @@ export function retailGlass(w: World, lighting: ShopLighting) {
   })
   if (index >= 0)
     mat.onBeforeCompile = (s) => {
-      const image = streetImage(w)
+      const image = streetImage(w, west)
       s.uniforms.probeMap = image.map
       s.uniforms.mapped = image.loaded
     }

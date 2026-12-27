@@ -1,10 +1,17 @@
-// Browser coverage for all five shop stops. Game renders in the actual
+// Browser coverage for all shop stops. Game renders in the actual
 // framebuffer, with no dependence on an external site.
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { shopPage } from '../tools/shop-page.mjs'
-import { retailViews, retailPose, otherShop, ranges, retailStop } from '../src/shops/retailViews.ts'
+import {
+  retailViews,
+  retailFronts,
+  retailPose,
+  otherShop,
+  ranges,
+  retailStop,
+} from '../src/shops/retailViews.ts'
 import { shopPoint } from '../src/shops/drugPlan.ts'
 import { gameEntries, front } from '../src/nishiike.ts'
 
@@ -75,10 +82,7 @@ async function checkDetail(p, label) {
           out + '/' + label + '-detail-' + end + '-' + i + '.jpg',
           Buffer.from(image.split(',')[1], 'base64'),
         )
-    assert.ok(
-      total > 100 && early > total * 0.2 && late > total * 0.2,
-      'no intermediate fade at ' + end,
-    )
+    assert.ok(total > 100 && early > total * 0.2 && late > total * 0.2, 'no intermediate fade at ' + end)
     assert.ok(cut < Math.max(4, total * 0.005), 'abrupt disappearance at ' + end)
   }
 }
@@ -174,11 +178,11 @@ async function tour(phone) {
     }, barriers),
     label + ' entered drugstore',
   )
-  for (let n = 0; n < 5; n++) {
+  for (let n = 0; n < retailFronts.length; n++) {
     await click('#next')
     stop = otherShop(stop, 1)
     await check(stop)
-    if (phone && ['seven', 'table', 'cosme', 'close'].includes(stop.id)) {
+    if (phone && ['seven', 'table', 'cosme', 'close', 'handbags', 'soymilk'].includes(stop.id)) {
       for (const size of [{ width: 844, height: 390 }, viewport]) {
         await p.setViewportSize(size)
         await p.waitForFunction(
@@ -197,7 +201,10 @@ async function tour(phone) {
   await click('#prev')
   await check(otherShop(stop, -1))
   await click('#how')
+  const title = `西口の店を巡る（${retailFronts.length}か所）`
+  assert.equal(await p.locator('#retailOpen').textContent(), title + '　→')
   await click('#retailOpen')
+  assert.equal(await p.locator('#sheetTitle').textContent(), title)
   assert.equal(await p.locator('[data-retail]').count(), retailViews.length)
   assert.ok(await p.locator('#contents').evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
   await snap('list')
@@ -218,7 +225,7 @@ async function tour(phone) {
   await click('#tourDusk')
   await check(retailStop('corner'))
   // Walk every exterior and entrance with the same public controls.
-  for (let n = 0; n < 5; n++) {
+  for (let n = 0; n < retailFronts.length; n++) {
     const range = n % 2
     await click('[data-retail-range="' + range + '"]')
     await check(retailViews[n * ranges.length + range])
@@ -293,10 +300,7 @@ async function tour(phone) {
         sky: 'night',
         clock: '03:10',
       })
-      const at = await saved.p.evaluate(() => [
-        window.shop.cam.position.x,
-        window.shop.cam.position.z,
-      ])
+      const at = await saved.p.evaluate(() => [window.shop.cam.position.x, window.shop.cam.position.z])
       const expected = retailStop(actual === 'arcade' ? actual : here).pose
       assert.equal(new URL(saved.p.url()).searchParams.get('retail'), actual)
       assert.ok(Math.hypot(at[0] - expected.x, at[1] - expected.z) < 0.001)

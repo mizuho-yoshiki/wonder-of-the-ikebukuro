@@ -146,6 +146,10 @@ def carton():
 
 
 carton()
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from atelier import displays
+displays(mesh, material, revolution)
 # Store an editable row, without renderer lights or reference images.
 for obj in models:
     obj.select_set(True)

@@ -3,9 +3,11 @@ import { timepiece, atDial, clockAxis } from '../src/clockWalk.ts'
 import { metroWalk } from '../src/metroWalk.ts'
 import { troughs } from '../src/approachLayout.ts'
 import { readFileSync } from 'node:fs'
-import { front as gameFront, nishiike, walkway } from '../src/nishiike.ts'
+import { extension } from '../src/shopRoofs.ts'
+import { retailStop } from '../src/shops/retailViews.ts'
+import { front as gameFront, nishiike, walkway, span as gameWidth } from '../src/nishiike.ts'
 import {
-  localWest,
+  stationAt, localWest,
   crossingFork, plazaLanding, rotaryCrossing, rotaryElbow, plazaWalk,
   stationOffset,
   exits,
@@ -80,6 +82,14 @@ export const sources = {
     'https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090045',
   ],
   plantec: ['PLANTEC｜エソラ池袋', 'https://plantec.co.jp/project/esolaikebukuro/'],
+  tobuPhoto: ['東武｜駅前から見た正面', 'https://tobu-p.com/images/02_tobu.jpg'],
+  tobuFloor: ['東武百貨店｜池袋店1階フロアマップ', 'https://www.tobu-dept.jp/ikebukuro/floormap/detail/1F'],
+  firstDoor: ['池袋陶芸教室｜第一西池ビルの道順', 'https://www.tougei.com/potteryclass/access.html'],
+  firstStairs: ['ゆうメンタルクリニック｜池袋駅からの道順', 'https://yuk2.net/about'],
+  eastClinic: ['イースト駅前クリニック｜三仲ビルの入口', 'https://www.eastcl.com/ikebukuro/'],
+  dipunto: ['Di PUNTO｜外観写真', 'https://tabelog.com/tokyo/A1305/A130501/13227782/dtlphotolst/4/smp2/'],
+  beardsley: ['BEARDSLEY｜店内の写真', 'https://www.metropro-sc.jp/photo/281-480.jpg'],
+  meetFresh: ['鮮芋仙｜エソラ池袋店', 'https://www.metropro-sc.jp/esola-ikebukuro/shop/index.jsp?bf=1&fmt=6&shopid=1038'],
   soy: ['豆乳専科｜Esola池袋店', 'https://tounyu-senka.jp/esola-ikebukuro/'],
   entrance: ['池袋駅3番出入口と店頭', 'https://taiwan-life852.com/ikebukuro-tonyusenka/'],
   salon: ['エステプロ・ラボ｜池袋', 'https://innerbeautysalon.jp/locations/ikebukuro/'],
@@ -411,8 +421,8 @@ add(
     [19.18, -1.65],
   ],
   'front stair',
-  'カウンターの傾きと外壁を確認。',
-  '出幅、営業時刻と窓口の奥の備品を確認。',
+  '傾いた外向きカウンターと奥の作業側。店内から菓子の段と値札も確認。',
+  '出幅と営業時間は推定。抽出機やカップの位置、菓子の種類は創作。',
 )
 add(
   'travel',
@@ -421,8 +431,8 @@ add(
   'viewplaza',
   block(12, -2.31, 9.65, 2.5),
   'front photo',
-  '提供写真のびゅうプラザを参照。',
-  '同じ画角で新旧の掲示と出入口を区別。',
+  '提供写真の時期のびゅうプラザを維持。窓越しに受付とパンフレットの見え方を確認。',
+  '窓口の奥、卓上の機器、ラックの段数や表紙は推定。',
 )
 add(
   'tower',
@@ -818,7 +828,7 @@ add(
   'B',
   'esola',
   parcel('33ee260d'),
-  'plate annexPast esola soy entrance',
+  'plate annexPast esola soy entrance meetFresh',
   'ガラス庇と白い館名、豆乳専科と鮮芋仙、手前に3番出入口。',
   '庇下の有効幅と仕上げは推定。地下通路は未接続。',
   '33ee260d',
@@ -829,9 +839,9 @@ add(
   'B',
   'southwall',
   parcel('24c06550'),
-  'plate esola annexPast salon plantec',
+  'plate esola annexPast salon plantec beardsley',
   '写真045のエソラの黒い下層、白い館名、薄青のパネルと北端の水平帯。',
-  '1階図からサロンと服飾の順を推定。街路側から見える範囲と什器の位置は要確認。',
+  '1階図に沿ってサロン、館入口、服飾の順に配置。道路から南面を一望できる写真で間口と庇の出幅を確かめたい。',
   '24c06550',
 )
 add(
@@ -1222,6 +1232,71 @@ add(
   '駅側へ折れる低い建物と赤・黄・茶の掲示。上の窓の高さを薬局と比較。',
   '現在のテナント、入口と掲示の内容は未確認。間口と照明は仮置き。',
   'b6f8076a',
+)
+
+// Keep the façade visible over the parcel polygon. A line means the
+// photographed frontage, never a claim about the interior floor plan.
+function shopEdge(id, title, camera, ends, refs, known, gap, property) {
+  const { spot, pose: { x, z, yaw, pitch, fov } } = camera
+  views[id] = [x, z, yaw, pitch, fov]
+  add(id, title, 'B', spot, ends.map(toLocal), refs, known, gap, property, 'line')
+}
+shopEdge(
+  'tobu-glass', '東武・広場北寄りの扉', retailStop('tobugate'),
+  [-18.7, -12.04].map((u) => stationAt(u, -1.629)), 'plate photo taxi26 tobuPhoto tobuFloor',
+  '写真5と乗り場からの斜め写真で暗い欄間、金色の館名とガラス扉を照合。',
+  '扉の後ろの風除室、1階案内と花の位置は推定。', 'fb241b42',
+)
+shopEdge(
+  'tobu-windows', '東武・連絡橋へ続く窓',
+  { spot: 'station', pose: { x: 92.92, z: -61.07, yaw: 2.58, pitch: 0, fov: 62 } },
+  [-0.5, 3.5].map((i) => extension.at(i * extension.span, 0.773)), 'plate tobuPhoto tobuFloor firstStairs',
+  '角から扉と飾り窓が続く。ストール、バッグ、アクセサリーは1階の取扱品目を参考にした。',
+  '展示順と幅は推定。駅前から見た最初の扉と窓の並びを確認したい。', 'fb241b42',
+)
+shopEdge(
+  'first-stairs', '第一西池ビル・みずほ側の階段',
+  { spot: 'taito', pose: { x: 74.85468, z: -57.82357, yaw: -2.76553, pitch: 0, fov: 56 } },
+  [-gameWidth / 2, -5.4].map((u) => gameFront(u, 0)), 'plate nishiike firstDoor firstStairs',
+  '正面左手のみずほ、縦の掲示、階段と昇降機。ゲーム店の扉から分離。',
+  '足元の金物、手すりや掲示の出幅、段数を確認したい。', nishiike,
+)
+shopEdge(
+  'sannaka', '三仲ビル・共同入口と地下の飲食店',
+  { spot: 'taito', pose: { ...retailStop('sannaka').pose, fov: 72 } },
+  [2.9, gameWidth / 2].map((u) => gameFront(u, 0)), 'plate descent cornerView eastClinic dipunto',
+  'ゲーム店と眼鏡店の間。ガラス戸、縦の掲示、電球のある庇と地下へ下る手すり。',
+  '段差、入口の幅と看板の出幅は推定。地下の店内は対象外。', nishiike,
+)
+const buildingEdge = (id) => city.buildings.find((b) => b.id.startsWith('bldg_' + id)).p
+const cafeWing = buildingEdge('33ee260d')
+shopEdge(
+  'esola-fresh', 'エソラ・角を回った鮮芋仙', retailStop('meetfresh'),
+  [cafeWing[6], cafeWing[0]], 'plate esola meetFresh soy',
+  '1階図と店の写真を照合。豆乳専科から角を回り、赤い丸と吊り文字、カウンターを見る。',
+  '奥の木棚、厨房の配置、植栽の高さは推定。', '33ee260d',
+)
+const [, , streetStart, streetEnd] = buildingEdge('24c06550')
+const streetLength = Math.hypot(streetEnd[0] - streetStart[0], streetEnd[1] - streetStart[1])
+const southEdge = (u) => streetStart.map((x, i) => x + (streetEnd[i] - x) * u / streetLength)
+shopEdge(
+  'esola-salon', 'エソラ・エステプロ・ラボ', retailStop('prolabo'),
+  [9.24, 14.22].map(southEdge), 'plate esola salon',
+  '館入口の公園側。白い三段の店名と黒地の金縁、向かって右の青い掲示と小瓶。',
+  '庇からの奥行き、ボトルや商品の数と内装の奥は推定。', '24c06550',
+)
+shopEdge(
+  'esola-entrance', 'エソラ・南面の館入口',
+  { spot: 'esola', pose: { x: 65.11842, z: 52.72619, yaw: -0.11755, pitch: 0, fov: 56 } },
+  [14.22, 19.45].map(southEdge), 'plate esola plantec',
+  'サロンと服飾店の間。フロア図に沿ってエスカレーターを間口と平行に置いた。',
+  '館名の大きさ、ガラス扉の枚数と吹き抜けの形は推定。', '24c06550',
+)
+shopEdge(
+  'esola-beardsley', 'エソラ・BEARDSLEY', retailStop('boutique'),
+  [19.45, streetLength - 0.53].map(southEdge), 'plate esola beardsley',
+  '駅側の角。植物の額、トルソー、鉄脚テーブル、敷物と吊り照明を室内写真と照合。',
+  '角のガラスの割付、歩道からの見え方と奥のラックの位置は未確認。', '24c06550',
 )
 export const records = rows
 export function mapData() {

@@ -2,10 +2,11 @@
 // or the frontages being captured. A missing map never blocks a doorway.
 import { chromium } from 'playwright'
 import { shopPage } from '../../tools/shop-page.mjs'
-import { shopProbes } from '../../src/shops/shopProbes.ts'
+import { shopProbes, westProbes } from '../../src/shops/shopProbes.ts'
 import { writeFile, mkdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
-const size = 256
+const west = process.argv.includes('--west')
+const size = west ? 192 : 256
 const browser = await chromium.launch({
   executablePath: process.env.CHROME || '/usr/bin/chromium',
   args: ['--disable-dev-shm-usage', '--enable-unsafe-swiftshader'],
@@ -29,6 +30,10 @@ try {
       lens.aspect = 1
       lens.fov = 90
       lens.updateProjectionMatrix()
+      assertEven(cameras.length)
+      function assertEven(n) {
+        if (n % 2) throw Error('The atlas stores two camera positions per row')
+      }
       for (const [light, sky] of ['day', 'night'].entries()) {
         document.querySelector('[data-time=' + sky + ']').click()
         window.step(1)
@@ -52,13 +57,16 @@ try {
       }
       return atlas.toDataURL('image/webp', 0.82)
     },
-    { size, cameras: shopProbes },
+    { size, cameras: west ? westProbes : shopProbes },
   )
   assert.deepEqual(errors, [])
   assert.match(data, /^data:image\/webp;base64,/)
   const folder = 'workbench/shopkit/output'
   await mkdir(folder, { recursive: true })
-  await writeFile(folder + '/shopStreet.webp', Buffer.from(data.split(',')[1], 'base64'))
+  await writeFile(
+    folder + (west ? '/westStreet.webp' : '/shopStreet.webp'),
+    Buffer.from(data.split(',')[1], 'base64'),
+  )
 } finally {
   await browser.close()
 }

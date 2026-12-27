@@ -1,10 +1,12 @@
-# 西口の店先を歩く　v1.5.4.2
+# 西口の店先を歩く　v1.5.5
 
 [品質の基準と点検手順](../retail.md) ・ [写真の出典](../sources.md) ・ [開発ロードマップ](../../ROADMAP.md)
 
 北から順に掲載。路面34区画、汎用31区画、専用5地点。うち平面31区画。区画の中心が散策範囲外にあるものは「外」。専用施設の位置は代表点。幅は模型の間口で単位はm。
 
 創作店舗は地物の位置を基準にCとした。A・Bは主に外観の裏付け。Lv.3は入れる部分がある。豊島会館の2区画は同じコンビニ。古い番号を使った保存リンクのためキーを保持。写真と異なる部分や推定の内装は[制作記録](../shops.md)を参照。
+
+駅前からエソラにかけては、同一の建物内に複数の売場や入口がある。[店巡りの30視点](../retail.md#tour155)では東武の窓・三仲ビル・エソラの区画も個別に選べる。写真と推定の区別は[v1.5.5の記録](../reviews/v1.5.5.md)を参照。
 
 ![建物と番号](retail.svg)
 
@@ -73,7 +75,7 @@
 | 61 | らーめん　小 町 | 汎用 | 平面 | C | 内 | 6ab42d76-1 | 6ab42d76 | 6.63 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=service&sky=day&season=autumn&people=off&here=72.1074%2C25.6214%2C-0.1012%2C0.045%2C70) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=service&sky=rain&season=autumn&people=off&here=72.1074%2C25.6214%2C-0.1012%2C0.045%2C70) | 建物外形は地理資料に基づく。店名・用途・間取りは仮設定。 |
 | 62 | うつわ 土と音 | 路面 | Lv.2 | C | 内 | pottery | eb003c86 | 6.02 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=pottery&sky=day&season=autumn&people=off) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=pottery&sky=rain&season=autumn&people=off) | 建物外形は地理資料に基づく。店名・用途・間取りは仮設定。 |
 | 63 | 西  池  袋  薬  局 | 汎用 | 平面 | C | 内 | b8d875a0-1 | b8d875a0 | 6.57 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=southback&sky=day&season=autumn&people=off&here=95.2598%2C29.5071%2C-1.6585%2C0.045%2C70) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=southback&sky=rain&season=autumn&people=off&here=95.2598%2C29.5071%2C-1.6585%2C0.045%2C70) | 架空の薬局。駅前のマツモトキヨシとは別の区画。 |
-| 64 | エソラ池袋 | 専用 | Lv.2 | B | 内 | esola | 33ee260d / 24c06550 | — | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=esola&sky=day&season=autumn&people=off) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=esola&sky=rain&season=autumn&people=off) | 公園側を代表点にした。1階図と角の写真。店の内側と共用部の奥は未接続。 [南面](https://wonder-of-the-ikebukuro.vercel.app/?spot=southwall&sky=day&season=autumn&people=off) |
+| 64 | エソラ池袋 | 専用 | Lv.2 | B | 内 | esola | 33ee260d / 24c06550 | — | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=esola&sky=day&season=autumn&people=off) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=esola&sky=rain&season=autumn&people=off) | 公園側を代表点にした。1階の豆乳専科・鮮芋仙と南面のエステプロ・ラボ・BEARDSLEYを歩道から見る。陳列と奥行きは推定。 [南面](https://wonder-of-the-ikebukuro.vercel.app/?spot=southwall&sky=day&season=autumn&people=off) |
 | 65 | 光映カメラ | 路面 | Lv.2 | C | 内 | film | 418d6d1d | 6.88 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=film&sky=day&season=autumn&people=off) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=film&sky=rain&season=autumn&people=off) | 建物外形は地理資料に基づく。店名・用途・間取りは仮設定。 |
 | 66 | 西  池  袋  薬  局 | 汎用 | 平面 | C | 内 | 17ab934b-0 | 17ab934b | 7.74 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=wingreturn&sky=day&season=autumn&people=off&here=-47.2017%2C61.6675%2C1.9581%2C0.045%2C70) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=wingreturn&sky=rain&season=autumn&people=off&here=-47.2017%2C61.6675%2C1.9581%2C0.045%2C70) | 架空の薬局。駅前のマツモトキヨシとは別の区画。 |
 | 67 | コンビニ　WEST 24 | 汎用 | 平面 | C | 外 | 4881a7d7-1 | 4881a7d7 | 6.74 | 遠景のみ | 建物外形は地理資料に基づく。店名・用途・間取りは仮設定。 |

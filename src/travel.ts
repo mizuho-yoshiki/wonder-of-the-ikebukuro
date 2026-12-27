@@ -1,4 +1,4 @@
-import {stationAnchor} from './west'
+import { stationAnchor } from './west'
 import * as T from 'three'
 import { Batch, metal, wood, light } from './shops/mesh'
 import type { Label } from './shops/signs'
@@ -6,7 +6,7 @@ import type { World } from './world'
 import { gateYaw, stationAt, atStation, travelDoor, inTravel } from './west'
 import { trading } from './timetable'
 
-const card = (n: number): Label => [n * 246, 268, 244, 360]
+const card = (n: number): Label => [n * 240 + (n >= 4 ? 64 : 0), 268, 238, 360]
 const board = (i: number): Label => [0, i * 132, 1040, 130]
 const counter = (i: number): Label => [i * 317, 648, 312, 114]
 const white = 0xf9f6ea,
@@ -37,6 +37,8 @@ function travelArt() {
     const [x, y] = card(i)
     p.save()
     p.translate(x, y)
+    // Leave the unprinted white UV swatch between 東北 and 房総.
+    p.scale(238 / 244, 1)
     p.beginPath()
     p.rect(0, 0, 244, 360)
     p.clip()
@@ -56,6 +58,53 @@ function travelArt() {
       for (let k = 0; k <= 32; k++)
         p.lineTo(k * 8, 132 + j * 32 + Math.sin(0.174 * k - i + j * 4) * 35 + Math.sin(2 * k) * 6)
       p.lineTo(255, 254)
+      p.fill()
+    }
+    if (i === 4 || i === 6) {
+      p.fillStyle = i === 4 ? '#41939d' : '#27749a'
+      p.fillRect(0, 172, 244, 80)
+      for (let j = 0; j < 15; j++) {
+        p.fillStyle = j % 2 ? '#91cbd0' : '#f0e1bf'
+        p.fillRect((j * 101) % 236, 177 + ((j * 7) % 39), 13 + (j % 4) * 8, 2)
+      }
+      p.fillStyle = '#faf2d9'
+      p.beginPath()
+      const mast = i === 4 ? 61 : 162
+      p.moveTo(mast, 140)
+      p.lineTo(mast, 190)
+      p.lineTo(mast + 32, 190)
+      p.fill()
+      p.fillStyle = '#873932'
+      p.fillRect(mast - 12, 193, 54, 5)
+    } else if (i === 2 || i === 5) {
+      const tower = i === 2 ? 76 : 176
+      p.fillStyle = '#b04f30'
+      p.fillRect(tower - 21, 131, 42, 94)
+      for (let j = 0; j < 3; j++) {
+        p.fillStyle = '#283a3e'
+        p.beginPath()
+        p.moveTo(tower, 107 + j * 34)
+        p.lineTo(tower - 42 - j * 7, 138 + j * 34)
+        p.lineTo(tower + 42 + j * 7, 138 + j * 34)
+        p.fill()
+        p.fillStyle = '#ffde9b'
+        for (const r of [-1, 0, 1]) p.fillRect(tower - 3 + r * 12, 140 + j * 34, 6, 7)
+      }
+    } else if (i === 0 || i === 7) {
+      const summit = i === 0 ? 167 : 86
+      p.fillStyle = '#ecf2ef'
+      p.beginPath()
+      for (const [dx, dy] of [
+        [-52, 57],
+        [0, 0],
+        [46, 55],
+        [18, 41],
+        [9, 52],
+        [-8, 37],
+        [-21, 54],
+        [-28, 43],
+      ])
+        p.lineTo(summit + dx, 96 + dy)
       p.fill()
     }
     p.fillStyle = '#eef1e8'
@@ -210,7 +259,25 @@ export function travelOffice(w: World) {
     box(dark, x + 0.337, 1.265, -5.923, 0.498, 0.337, 0.052)
     box(dark, x + 0.337, 1.127, -5.92, 0.062, 0.194, 0.082)
     box(steel, x + 0.337, 1.069, -5.921, 0.282, 0.027, 0.179)
-    box(0xe3eddd, x - 0.381, 1.053, -5.595, 0.419, 0.033, 0.314)
+    // Forms, pen, small PIN pad and the cable shroud behind the screen.
+    box(0x395f59, x + 0.152, 1.045, -5.54, 0.39, 0.012, 0.287)
+    box(0xe3eddd, x + 0.143, 1.057, -5.55, 0.321, 0.014, 0.233, 0, 0.07)
+    for (let j = 0; j < 4; j++)
+      box(0x849d95, x + 0.132, 1.065, -5.63 + 0.036 * j, j ? 0.215 : 0.142, 0.002, 0.004)
+    body.rod(0x244462, [x + 0.335, 1.065, -5.603], [x + 0.373, 1.052, -5.45], 0.008)
+    box(0x53585c, x + 0.617, 1.063, -5.529, 0.148, 0.048, 0.201)
+    box(0xcde4d3, x + 0.617, 1.088, -5.585, 0.112, 0.006, 0.052)
+    for (let k = 0; k < 9; k++)
+      box(
+        k === 8 ? green : dark,
+        x + 0.617 + ((k % 3) - 1) * 0.039,
+        1.09,
+        -5.53 + 0.033 * Math.floor(k / 3),
+        0.032,
+        0.009,
+        0.021,
+      )
+    box(0x676b68, x + 0.337, 1.249, -5.893, 0.219, 0.119, 0.037)
     for (const leg of [-0.201, 0.201])
       for (const dz of [-0.21, 0.21]) box(steel, x + leg, 0.238, -4.623 + dz, 0.038, 0.451, 0.038, metal)
     box(0x317967, x, 0.466, -4.61, 0.521, 0.119, 0.538)
@@ -227,7 +294,7 @@ export function travelOffice(w: World) {
     body.sign(card(z < -6 ? 5 : z < -5 ? 3 : 1), -0.014, 1.788, z, 0.863, 1.226, -Math.PI / 2)
     body.sign(card(z < -6 ? 0 : z < -5 ? 2 : 4), -4.832, 1.788, z, 0.863, 1.226, Math.PI / 2)
   }
-  for (const x of [-3.93, -1.771]) {
+  for (const x of [-3.995, -1.78]) {
     box(0x1b2424, x, 1.061, -5.57, 0.321, 0.087, 0.145)
     box(0xeee9d8, x, 1.117, -5.538, 0.22, 0.032, 0.086)
     box(steel, x, 1.23, -5.777, 0.018, 0.407, 0.018, metal)
@@ -238,6 +305,10 @@ export function travelOffice(w: World) {
   box(white, -0.597, 0.674, -2.18, 0.423, 1.339, 0.454)
   box(dark, -0.597, 1.34, -2.164, 0.49, 0.327, 0.071, 0, 0, -0.3)
   body.sign(counter(2), -0.597, 1.36, -2.108, 0.448, 0.151, 0, -0.3)
+  box(green, -0.597, 1.122, -1.946, 0.423, 0.048, 0.015)
+  box(dark, -0.597, 1.018, -1.949, 0.215, 0.039, 0.023)
+  box(white, -0.597, 0.995, -1.913, 0.142, 0.006, 0.077, 0, 0, 0.37)
+  box(steel, -0.597, 0.941, -1.912, 0.249, 0.016, 0.111, metal)
   hit(-0.597, -2.18, 0.546, 0.554)
   for (let j = 0; j < 4; j++) body.sign(card(j + 4), 0.551 + j * 1.002, 1.958, -3.458, 0.948, 1.36)
   for (const [x, z] of [
@@ -247,17 +318,28 @@ export function travelOffice(w: World) {
   ]) {
     const small = x < 0
     const width = small ? 0.538 : 1.846
-    box(0xc8b893, x, 0.554, z, width, 1.081, 0.386, wood)
+    // Four shallow pockets step away from the window. A solid cabinet here
+    // used to occlude all but the first row of covers.
+    box(0xc8b893, x, 0.113, z, width, 0.216, 0.433, wood)
+    box(oak, x, 0.658, z - 0.216, width, 0.906, 0.038, wood)
     hit(x, z, width, 0.522)
+    const columns = small ? 2 : 7
     for (let j = 0; j < 4; j++) {
       const y = 0.417 + j * 0.193,
-        dz = z + 0.242 - j * 0.088
-      for (let i = 0; i < (small ? 2 : 7); i++) {
-        const a = x - width / 2 + 0.142 + i * 0.258
-        box(white, a, y, dz, 0.234, 0.331, 0.072, 0, 0, -0.19)
-        body.sign(card((i + j + (x > 2 ? 3 : 0)) % 8), a, y, dz + 0.041, 0.224, 0.327, 0, -0.19)
+        dz = z + 0.16 - j * 0.103
+      box(oak, x, y - 0.177, dz, width, 0.022, 0.103, wood)
+      box(0xcdbd9d, x, y - 0.077, dz - 0.049, width, 0.193, 0.009, wood)
+      for (const side of [-1, 1])
+        box(steel, x + side * (width / 2 - 0.009), y - 0.052, dz, 0.018, 0.247, 0.102, metal)
+      for (let i = 0; i < columns; i++) {
+        const a = x + (i - (columns - 1) / 2) * 0.256
+        const n = (i * 3 + j + (x > 2 ? 3 : 0)) % 8
+        const thickness = 0.025 + 0.005 * ((i + 2 * j) % 4)
+        const depth = dz - 0.021 + thickness / 2
+        box(white, a, y, depth, 0.222, 0.331, thickness, 0, 0, -0.122)
+        body.sign(card(n), a, y, depth + thickness / 2 + 0.002, 0.218, 0.325, 0, -0.122)
       }
-      box(steel, x, y - 0.096, dz + 0.087, width, 0.045, 0.046, metal)
+      box(steel, x, y - 0.117, dz + 0.049, width, 0.022, 0.012, metal)
     }
   }
   install(body, 'office')

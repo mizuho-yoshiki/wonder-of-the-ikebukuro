@@ -100,30 +100,14 @@ export function wings(b: Batch) {
   }
   grid(wing.south, 2, 6)
   grid(wing.bend, 19, 6, wing.slope)
-  // Ribbed service front on the north end and department store windows to
-  // the south, on the building edge beyond the covered pedestrian area.
+  // The ribbed north front ends at the recessed entrance. The south
+  // displays and service bays share the side street datum in station.ts.
   for (let i = 0; i < 7; i++) {
     const x = -33.86 + i * 2.1
     box(0x6b706f, x, 2.02, 0.138, 2.098, 4.04, 0.27)
     box(0x2a323c, x, 1.95, 0.295, 1.87, 3.55, 0.105)
     for (let j = -2; j <= 2; j++) box(0x999999, x + j * 0.36, 1.97, 0.39, 0.044, 3.53, 0.088, metal)
     box(0xb7b6b0, x, 5.19, 0.65, 2.085, 2.67, 0.813, tile)
-  }
-  for (let j = -1; j < 9; j++) {
-    const th = j === -1 ? 0 : Math.atan(0.47),
-      c = Math.cos(th),
-      s = Math.sin(th)
-    const x = j === -1 ? 28.3 : 30.06 + c * (1.69 + j * 3.38),
-      z = j === -1 ? 0 : -s * (1.69 + j * 3.38)
-    for (const [y, d, w, h, t, col] of [
-      [2.01, 0.1, 3.39, 4.1, 0.21, 0x383537],
-      [1.69, 0.23, 3.01, 2.82, 0.11, 0x202930],
-      [3.66, 0.29, 3.37, 0.69, 0.298, 0x29272a],
-      [0.22, 0.32, 3.4, 0.36, 0.18, 0x777673],
-      [1.86, 0.314, 0.083, 2.96, 0.134, 0x918582],
-      [2.94, 0.329, 2.38, 0.058, 0.05, 0xd4c6a8],
-    ])
-      box(col, x + d * s, y, z + d * c, w, h, t, 0, th)
   }
 }
 

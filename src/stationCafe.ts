@@ -1,12 +1,14 @@
-import {stationAnchor} from './west'
+import { stationAnchor } from './west'
 import { actor } from './avatar/people'
 import * as T from 'three'
 import type { World } from './world'
 import { Batch, metal, wood, light, tile, print } from './shops/mesh'
 import { coffee, counterPoint, hatchAngle, stationAt, atStation, gateYaw, inRoastery } from './west'
+import { coffeeBar, hatchPastry, pastryShelf } from './shops/coffeeGoods.ts'
 import { trading } from './timetable'
 import {
   lettering,
+  welcome,
   menu,
   mural,
   emblem,
@@ -191,16 +193,13 @@ export function stationCafe(w: World) {
   box(0x24483a, 7.745, 1.608, -5.996, 5.973, 2.749, 0.087)
 
   for (const x of [4.94, 10.587]) box(walnut, x, 1.66, -4.874, 0.147, 3.35, 2.11, wood)
-  box(iron, 8.02, 1.992, -5.761, 4.05, 1.103, 0.151)
-  main.sign(menu, 8.02, 1.999, -5.676, 3.939, 1.021)
+  box(iron, 8.02, 2.099, -5.761, 4.05, 1.103, 0.151)
+  main.sign(menu, 8.02, 2.106, -5.676, 3.939, 1.021)
   box(0x4c2f1f, 7.888, 0.508, -5.52, 4.76, 0.973, 0.554, wood)
   box(steel, 7.888, 1.009, -5.52, 4.822, 0.063, 0.613, metal)
   box(ember, 7.871, 2.687, -5.44, 4.885, 0.032, 0.1, light)
-  for (let j = 0; j < 11; j++) {
-    const x = 5.83 + j * 0.367
-    part(oak, x, 1.174, -5.482, 0.24, 0.253, 0.118)
-    detail.sign(bag(j), x, 1.174, -5.41, 0.24, 0.253)
-  }
+  coffeeBar(main, detail)
+  hatchPastry(detail, front)
   // The outside photo shows a lit two-tier display behind the left
   // pane and pumps between the till and pickup, all on the angled sill.
   box(0x2e3032, 5.935, 1.379, front - 0.35, 0.61, 0.694, 0.05, metal)
@@ -211,9 +210,7 @@ export function stationCafe(w: World) {
     for (let i = -1; i <= 1; i++) {
       const x = 5.935 + i * 0.183
       part(cream, x, y + 0.05, front - 0.039, 0.127, 0.06, 0.013, 0, 0, -0.14)
-      if (y < 1.2) {
-        detail.oval(0xc17d32, x, y + 0.083, front - 0.181, 0.083, 0.067, 0.109)
-      } else {
+      if (y > 1.2) {
         part(oak, x, y + 0.115, front - 0.158, 0.133, 0.197, 0.086)
         detail.sign(bag(i + 1), x, y + 0.115, front - 0.109, 0.13, 0.193)
       }
@@ -226,15 +223,19 @@ export function stationCafe(w: World) {
     detail.pot(steel, x, 1.389, front - 0.178, 0.017, 0.117, 1, metal)
     part(cream, x, 1.445, front - 0.202, 0.028, 0.02, 0.087)
   }
-  for (const x of [6.42, 6.57, 6.72, 8.155, 8.311, 8.48]) {
-    const h = x < 7 ? 1 : 0
-    for (let j = 0; j < 5 + 5 * h; j++)
-      detail.pot(cream, x, 1.121 + j * 0.027, front + 0.073, 0.054, 0.154, 1.15)
+  for (const [i, x] of [6.42, 6.57, 6.72, 8.155, 8.311, 8.48].entries()) {
+    const count = [7, 11, 8, 5, 7, 4][i]
+    const h = [0.134, 0.164, 0.145][i % 3]
+    const r = 0.043 + (i % 3) * 0.003
+    detail.pot(cream, x, 1.047 + h / 2, front + 0.073, r, h, 1.16)
+    detail.pot(green, x, 1.047 + h * 0.57, front + 0.073, r * 1.079, 0.024, 1.047)
+    for (let j = 0; j < count; j++)
+      detail.pot(cream, x, 1.055 + h + j * 0.019, front + 0.073, r * 1.11, 0.022, 1.072)
   }
   for (let j = 0; j < 4; j++) cup(8.85 + 0.204 * j, 1.043, front - 0.11, true)
   box(0x262a27, 7.133, 1.114, front + 0.082, 0.084, 0.18, 0.09)
   box(iron, 7.133, 1.285, front + 0.098, 0.414, 0.261, 0.067, 0, 0, -0.188)
-  part(0xa1c0b8, 7.133, 1.286, front + 0.138, 0.362, 0.226, 0.012, 0, 0, -0.188)
+  detail.sign(welcome, 7.133, 1.287, front + 0.136, 0.373, 0.218, 0, -0.188)
   for (let j = 0; j < 3; j++) {
     const x = 7.555 + j * 0.16
     part(0xb08259, x, 1.174, front + 0.102, 0.132, 0.218, 0.097)
@@ -380,7 +381,7 @@ export function stationCafe(w: World) {
     for (let i = 0; i < 12; i++) detail.pot(cream, x, 1.086 + i * 0.022, -10.961, 0.049, 0.13, 1.185)
   box(0x274034, 8.192, 1.172, -10.833, 0.107, 0.39, 0.117)
   box(iron, 8.192, 1.412, -10.821, 0.571, 0.419, 0.104, 0, 0, -0.18)
-  part(0x76a991, 8.192, 1.421, -10.754, 0.521, 0.329, 0.018, 0, 0, -0.18)
+  detail.sign(welcome, 8.192, 1.423, -10.763, 0.512, 0.334, 0, -0.18)
   box(iron, 8.82, 1.065, -10.53, 0.181, 0.085, 0.206)
   box(0x274238, 6.29, 1.046, -10.796, 2.22, 0.086, 0.813)
   box(cream, 6.29, 1.914, -10.796, 2.232, 0.073, 0.828)
@@ -390,30 +391,7 @@ export function stationCafe(w: World) {
     const y = 1.097 + j * 0.273
     box(walnut, 6.29, y, -10.787, 2.17, 0.042, 0.747)
     box(ember, 6.29, y + 0.218, -10.473, 2.17, 0.022, 0.03, light)
-    for (let i = 0; i < 8; i++) {
-      const x = 5.42 + i * 0.247
-      part(cream, x, y + 0.042, -10.572, 0.148, 0.058, 0.024)
-      if (j === 1) {
-        part(cream, x, y + 0.108, -10.793, 0.174, 0.166, 0.209)
-        part(0xad6232, x, y + 0.196, -10.793, 0.174, 0.019, 0.208)
-      } else {
-        detail.oval(
-          j ? 0xc58238 : 0x99542c,
-          x,
-          y + 0.098,
-          -10.765,
-          0.097,
-          0.066,
-          0.137,
-          0.11,
-          0.3,
-          0,
-          true,
-        )
-        for (const side of [-1, 1])
-          detail.oval(0xdba451, x + side * 0.057, y + 0.115, -10.764, 0.026, 0.046, 0.076, side * 0.19)
-      }
-    }
+    pastryShelf(detail, j, y + 0.021)
   }
   // A counter and banquette behind the kiosk, clear of the return door.
   box(oak, 2.458, 1.017, -4.106, 4.202, 0.082, 0.626, wood)
@@ -553,7 +531,8 @@ export function stationCafe(w: World) {
       const { root } = person
       root.visible = dist < 36 && slot.along > slot.home + 0.046
       if (!root.visible) continue
-      const [xx, zz] = i === 1 ? stationAt(...counterPoint(slot.along, slot.z)) : stationAt(slot.along, slot.z)
+      const [xx, zz] =
+        i === 1 ? stationAt(...counterPoint(slot.along, slot.z)) : stationAt(slot.along, slot.z)
       root.position.set(xx, 0.207, zz)
       const angle =
         gateYaw +

@@ -66,7 +66,7 @@ function displays(w: World) {
   c.font = 'bold 39px Georgia'
   c.fillText('Di PUNTO', 1910, 420, 209)
   c.fillRect(1812, 459, 195, 3)
-  c.fillText('2 F', 1910, 508)
+  c.fillText('B1 / B2', 1910, 508, 210)
   // Small frames, labels, warm cove lights and their contact shadows on
   // individual shelves. The two display rows are also used on the near table.
   for (let row = 0; row < 2; row++) {

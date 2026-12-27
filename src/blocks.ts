@@ -897,6 +897,11 @@ function building(
       continue
     }
     const bays = Math.max(1, Math.round(len / (near ? 14 : 19)))
+    // The modelled ground floor wraps the two parcel edges at the
+    // station's south corner. Crop only the base of the lowest texture
+    // strip, keeping the windows above and the collision outline fixed.
+    const department = id === 'fb241b42' &&
+      ((b[0] === 97.77 && b[1] === -66.12) || (a[0] === 97.77 && a[1] === -66.12))
     const bw = len / bays
     const steps = near ? 4 : 6
     const spanX = Math.max(0.2, Math.min(1, Math.round(bw / 3.6) / 4))
@@ -911,7 +916,10 @@ function building(
         uv[3] *= count / steps
         const bottom = base + ((h - base) * floor) / upper
         const top = base + ((h - base) * (floor + count)) / upper
-        out.wall(l, r, floor ? bottom : base || -0.08, top, uv, tint, floor ? 0.95 : 0.66)
+        const lo = floor ? bottom : base || -0.08
+        const bottomEdge = department && !floor ? 3.58 : lo
+        if (bottomEdge > lo) uv[3] *= (top - bottomEdge) / (top - lo)
+        out.wall(l, r, bottomEdge, top, uv, tint, floor ? 0.95 : 0.66)
       }
     }
     if (!focal) continue

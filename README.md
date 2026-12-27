@@ -1,8 +1,18 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.5.4.2
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.5.5
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
 [ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ [開発ロードマップ](ROADMAP.md) ・ [店先を巡る](design/output/retail.md) ・ [v1.5.2.1　OWNDAYSの修正前後](design/reviews/v1.5.2.1.md)
+
+## v1.5.5　池袋駅西口からエソラの窓辺へ
+
+[東武の連絡橋側](https://wonder-of-the-ikebukuro.vercel.app/?retail=tobuwest&sky=dusk&at=17:34&season=autumn&people=off) ・ [三仲ビル](https://wonder-of-the-ikebukuro.vercel.app/?retail=dipunto&sky=dusk&at=17:34&season=autumn&people=off) ・ [エソラ公園側](https://wonder-of-the-ikebukuro.vercel.app/?retail=esolawest&sky=dusk&at=17:34&season=autumn&people=off) ・ [エソラ南面](https://wonder-of-the-ikebukuro.vercel.app/?retail=esolasouth&sky=dusk&at=17:34&season=autumn&people=off) ・ [鞄とニット](https://wonder-of-the-ikebukuro.vercel.app/?retail=handbags&sky=dusk&at=17:34&season=autumn&people=off)
+
+駅の旅行窓口とカフェ、東武百貨店のガラス扉と飾り窓を更新しました。タイトーの駅側から、地下に下りる飲食店の入口を経てOWNDAYSの角へ。エソラでは駅3番出入口を回り込み、カウンターの奥、南面のサロン、館入口と婦人服店を歩道から見られます。各店の位置は写真やフロア図を基にし、寸法、商品の組み合わせと一部の営業時間は推定です。
+
+[新旧比較 PDF](docs/guides/v1.5.5.pdf) ・ [18地点のスライダー](design/views/1.5.5.html)（HTMLを保存してブラウザで開く） ・ [店巡りの30視点](design/retail.md#tour155) ・ [実景と推定の区別](design/sources.md#sources155) ・ [レビューと検査結果](design/reviews/v1.5.5.md)
+
+[![エソラ南面の婦人服店。窓の奥のラックと手前の鉄脚テーブル](design/views/1.5.5.jpg)](https://wonder-of-the-ikebukuro.vercel.app/?retail=boutique&sky=dusk&at=17:34&season=autumn&people=off)
 
 ## v1.5.4.2　マツキヨの階段と西口やの窓際
 
@@ -10,11 +20,11 @@
 
 マツモトキヨシはドアのない店先で立ち止まります。歩道から右の通路を見ると、棚の先に階段の上り口が見えます。西口やでは、退店直後の一席に飲みかけのジョッキと焼き鳥の皿を残しました。街の時刻に合わせた演出で、ほかの席は片付いています。
 
-## 西口の5店を巡る
+## 西口の店を巡る（10か所）
 
 [コンビニのレジ](https://wonder-of-the-ikebukuro.vercel.app/?retail=seven&sky=dusk&at=17:34&season=autumn&people=off) ・ [酒場の窓際](https://wonder-of-the-ikebukuro.vercel.app/?retail=table&sky=dusk&at=17:34&season=autumn&people=off) ・ [ゲームセンターの入口](https://wonder-of-the-ikebukuro.vercel.app/?retail=arcade&sky=dusk&at=17:34&season=autumn&people=off) ・ [マツキヨの売り場](https://wonder-of-the-ikebukuro.vercel.app/?retail=medfront&sky=dusk&at=17:34&season=autumn&people=off) ・ [新旧比較 PDF](docs/guides/v1.5.4.1.pdf) ・ [実景照合と検証](design/reviews/v1.5.4.1.md)
 
-「操作方法と設定」から「西口の5つの店を巡る」を開きます。上の「全景」「店先」「陳列」で距離を選び、下の矢印で店を切り替えます。17時34分には5店が営業しています。「終了」でその場から歩き出せます。
+「操作方法と設定」から「西口の店を巡る（10か所）」を開きます。上の「全景」「店先」「陳列」で距離を選び、下の矢印で店を切り替えます。17時34分には新しい5か所も点灯しています。「終了」でその場から歩き出せます。
 
 [![タイトーステーションの1階。赤い矢印ボタンと決済端末、ガラスの中のぬいぐるみと箱の景品](design/views/1.5.4.1.jpg)](https://wonder-of-the-ikebukuro.vercel.app/?retail=claw&sky=dusk&at=17:34&season=autumn&people=off)
 
@@ -380,7 +390,7 @@ Node.js 24 と npm を使います。地理データと資料写真を同梱し�
 - ビルド後の `npm run test:startup` で WebGL 無効時の案内、取得の遅延、手動再試行、描画器の初期化、軽量起動、通信・データ異常を検査します。成功時には WebGL 2 の実描画ができる Chromium が必要です。
 - ビルド後の npm run test:browser で Chromium による PC とスマホの操作・遷移を検査します。CHROME 環境変数で実行ファイルを指定できます。既定では描画命令を省略します。npm run test:browser -- --render で描画結果も保存できます。OUT で出力先を指定できます。
 - ビルド後の `node workbench/shopkit/compare.mjs seven crate mini` で同じ位置・視線のゲーム画面と描画量を保存。詳細は[陳列部品と撮影方法](workbench/shopkit/README.md)を参照してください。
-- ビルド後の `npm run test:retail` で、通常・軽量の5店15視点、距離の切り替え、天候、閉店時の移動、縦横の回転を検査します。OUT で画面の保存先を指定できます。
+- ビルド後の `npm run test:retail` で、通常・軽量の10か所30視点、距離の切り替え、天候、閉店時の移動、縦横の回転を検査します。OUT で画面の保存先を指定できます。
 - ビルド後の `npm run test:optician` で店舗の読込・再訪・復旧と旧版の切り替えを実描画で検査します。負荷の比較は `npm run measure:optician` で再現できます。[制作データと測定方法](workbench/owndays/README.md)を参照してください。
 - ビルド後の `npm run test:districts` で公園の境界3往復、雨天の7地点7周、街区の解放、反射、画面回転と計測パネルを検査します。描画を省いた検査です。
 - `RESULTS=/tmp/west.json npm run measure` で4地点の春の昼・雨夜を2種類の画面で実際に描画します。`BASE` で別のビルドを指定できます。[比較条件と読み方](design/performance.md)を参照してください。

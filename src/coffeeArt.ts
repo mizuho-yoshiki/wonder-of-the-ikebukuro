@@ -3,6 +3,8 @@ import type { Label } from './shops/signs'
 
 // Local wayfinding, menu, package labels and botanical artwork. The
 // circular sign is an original coffee branch illustration.
+export const bakery = (i: number): Label => [(i % 3) * 141, Math.floor(i / 3) * 65, 138, 56]
+export const welcome: Label = [1627, 3, 306, 161]
 export const lettering: Label = [427, 0, 1194, 167]
 export const menu: Label = [0, 170, 1216, 322]
 export const mural: Label = [1024, 504, 1024, 516]
@@ -90,6 +92,31 @@ export function coffeeArt() {
   }
   p.fillStyle = 'white'
   p.fillRect(963, 506, 60, 60)
+  for (const [i, name] of [
+    'クロワッサン',
+    'チョコリング',
+    'シュガーリング',
+    'ベリータルト',
+    'ショコラ',
+    'いちごのケーキ',
+  ].entries()) {
+    start(bakery(i), paper)
+    label(name, 69, 25, 18, 129, dark)
+    label('COFFEE  &  BAKES', 69, 44, 12, 107, '#956343')
+    p.restore()
+  }
+  start(welcome, dark)
+  oval(62, 79, 38, 38, 0, paper)
+  oval(62, 79, 32, 32, 0, '#744b33')
+  oval(62, 79, 26, 26, 0, '#bd8b65')
+  for (const side of [-1, 1]) {
+    for (let j = 0; j < 3; j++) oval(62 + side * (4 + 2 * j), 88 - 8 * j, 4 + j, 8, side * 0.78, paper)
+  }
+  label('WELCOME', 196, 64, 24, 176, paper)
+  label('店内・お持ち帰り', 196, 102, 19, 173, gold)
+  p.fillStyle = gold
+  p.fillRect(118, 77, 153, 1)
+  p.restore()
   start(lettering, '#302d2c')
   label('STARBUCKS', 597, 138, 149, 1990, '#fffef1', 'center', 'sans-serif', 900)
   p.restore()

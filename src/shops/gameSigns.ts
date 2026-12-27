@@ -98,7 +98,7 @@ export function gameSigns(mobile: boolean) {
     ['薬 局', '#ffdb27', '#202035'],
     ['◢　アイフル', paper, red],
     ['E A S T', paper, '#10204a', 'EAST  C L I N I C'],
-    ['W I N E', '#4a1924', paper],
+    ['とん汁定食専門店', '#182338', paper],
     ['みずほ銀行', blue, paper],
     ['M I Z U H O', '#181b69', paper],
     ['両　替　 CHANGE', '#ffef40', '#132360'],

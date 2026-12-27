@@ -25,7 +25,7 @@ export async function stageGame(root, staging) {
     if (
       !f.isFile() ||
       (!required.includes(name) &&
-        !/^assets\/(?:belStreet|shopStreet)-[\w-]+\.webp$/.test(name) &&
+        !/^assets\/(?:belStreet|shopStreet|westStreet)-[\w-]+\.webp$/.test(name) &&
         !/^assets\/owndays-[\w-]+\.glb$/.test(name) &&
         !/^assets\/opticianGallery-[\w-]+\.js$/.test(name) &&
         !/^assets\/(?:faces|graphics|streets|index)-[\w-]+\.(?:webp|js|css)$/.test(name))

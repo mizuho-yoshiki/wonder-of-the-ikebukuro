@@ -30,7 +30,9 @@ test('共通のBlender原型は台の上から始まり、同じ形は再利用�
     assert.ok(Math.max(...g.index.array) < position.count)
     g.computeBoundingBox()
     assert.equal(g.boundingBox.min.y, 0)
-    assert.ok(g.boundingBox.max.y > 0 && g.boundingBox.max.y < 0.4)
+    const garment = ['Pleats', 'Tunic', 'Overcoat', 'Sleeve', 'Trouser'].includes(name)
+    assert.ok(g.boundingBox.max.y > 0 && g.boundingBox.max.y < (garment ? 1 : 0.4), name)
+    if (garment) assert.ok(g.boundingBox.max.y > 0.55, name)
     for (let i = 0; i < normal.count; i++) {
       assert.ok(Math.abs(new T.Vector3().fromBufferAttribute(normal, i).length() - 1) < 0.009)
       assert.ok(uv.getX(i) >= 0 && uv.getX(i) <= 1 && uv.getY(i) >= 0 && uv.getY(i) <= 1)

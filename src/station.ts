@@ -1,3 +1,5 @@
+import {extension} from './shopRoofs.ts'
+import { stationStores, wingStore, serviceBay } from './shops/department.ts'
 import { drugSigns } from './shops/drugSigns.ts'
 import { pharmacyShop } from './shops/drugstore.ts'
 import { northFront, northMaterial, type NorthParcel } from './northFront.ts'
@@ -368,36 +370,20 @@ export function station(w: World, buildings: NorthParcel[]) {
   for (const j of [-1, 0, 1]) {
     box(0xaaa497, gateCenter + (j * span) / 3, 3.364, -5.097, span / 3 - 0.025, 0.501, 0.12, 15)
   }
-  // The two northern bays retain their existing door and shutter.
-  for (let j = 0; j < 2; j++) {
-    const x = [-15.37, -8.26][j]
+  stationStores(w)
+  // Keep the original boundary across both the glazed and shuttered bays.
+  hit(-15.37, -4.89, 6.75, 6.26)
+  {
+    const x = -8.26
     box(0x383a3e, x, 1.782, -4, 6.6, 3.698, 4.35)
     hit(x, -4.89, 6.75, 6.26)
-    if (j === 1) {
-      // Ribbed shutter and a small inset access door.
-      box(0xd3d2cd, x, 1.72, -1.76, 6.68, 3.46, 0.21)
-      for (let i = 1; i < 36; i++) box(0x91928c, x, i * 0.092, -1.64, 6.64, 0.014, 0.017, metal)
-      box(iron, x - 2.42, 1.204, -1.58, 1.33, 2.38, 0.14)
-      box(0xa4a6a4, x - 2.42, 1.18, -1.499, 1.19, 2.25, 0.062)
-      box(0x323734, x - 2.42, 1.73, -1.455, 0.63, 0.44, 0.042)
-      box(silver, x - 2, 1.1, -1.39, 0.085, 0.45, 0.05, metal)
-      continue
-    }
-    box(iron, x, 0.253, -1.7, 6.71, 0.506, 0.29)
-    box(0x39434c, x, 1.724, -1.781, 6.59, 2.623, 0.089)
-    box(coal, x, 3.238, -1.647, 6.704, 0.817, 0.319)
-    for (let i = -3; i <= 3; i++) {
-      const a = x + i * 0.94
-      box(0x27292c, a + 0.467, 1.656, -1.495, 0.066, 2.664, 0.143, metal)
-      box(0xe7dbbf, a, 2.687, -1.641, 0.821, 0.043, 0.078, light)
-      box(0x91887d, a, 1.031, -1.594, 0.92, 0.061, 0.097, metal)
-      box(0x829799, a, 2.327, -1.708, 0.87, 0.462, 0.055)
-      if (i % 2) signs.sign(poster((i + 3) % 4), a, 1.576, -1.63, 0.549, 0.956)
-      else
-        for (const dx of [-0.309, 0.309])
-          box(silver, a + dx, 1.315, -1.543, 0.029, 0.53, 0.085, metal)
-    }
-    body.sign(signArea(2), x, 3.24, -1.463, 5.49, 0.673)
+    // Ribbed shutter and a small inset access door.
+    box(0xd3d2cd, x, 1.72, -1.76, 6.68, 3.46, 0.21)
+    for (let i = 1; i < 36; i++) box(0x91928c, x, i * 0.092, -1.64, 6.64, 0.014, 0.017, metal)
+    box(iron, x - 2.42, 1.204, -1.58, 1.33, 2.38, 0.14)
+    box(0xa4a6a4, x - 2.42, 1.18, -1.499, 1.19, 2.25, 0.062)
+    box(0x323734, x - 2.42, 1.73, -1.455, 0.63, 0.44, 0.042)
+    box(silver, x - 2, 1.1, -1.39, 0.085, 0.45, 0.05, metal)
   }
   body.mount(w, set(body, 'front'), 76)
   const plaza = new Batch(0, w.mobile),
@@ -560,36 +546,32 @@ function approach(w: World, m: T.Material) {
     return o
   }
   // The south extension faces the side street, parallel to the source parcel.
+  const datum = elevation(...extension.at(0, 0))
   const side = new Batch(0, w.mobile),
     box = side.box.bind(side)
-  for (let i = 0; i < 20; i++) {
-    const u = i * 5.59
+  for (let i = 0; i < extension.bays; i++) {
+    const u = i * extension.span
     box(0xb0ada8, u, 5.19, 0.43, 5.574, 2.88, 0.52, tile)
     box(0x524f4f, u, 3.626, 0.83, 5.598, 0.267, 1.544, metal)
     box(0xeee7db, u, 3.47, 0.96, 5.592, 0.099, 1.265)
-    for (const x of [-1.74, 0, 1.74])
-      side.pot(0xffe7be, u + x, 3.399, 1.323, 0.113, 0.047, 1, light)
-    box(0x524e49, u, 1.691, 0.36, 5.614, 3.436, 0.717, tile)
-    box(0xb9b8b2, u - 2.551, 1.792, 0.692, 0.498, 3.584, 0.566, tile)
-    if (i % 5 > 2) {
-      box(0xa9a8a3, u, 1.641, 0.755, 4.51, 3.434, 0.137, tile)
-      for (let j = 0; j < 14; j++) box(iron, u, 2.07 + j * 0.054, 0.85, 2.69, 0.022, 0.05, metal)
-    } else {
-      box(0x343a43, u, 1.863, 0.779, 4.132, 2.764, 0.062)
-      for (const k of [-1, 1]) {
-        side.sign(signArea((i + 1) % 3 === 1 ? 8 : 13), u + k * 0.948, 1.831, 0.827, 1.706, 1.742)
-        box(0xaea397, u + k * 1.915, 1.887, 0.847, 0.037, 2.706, 0.057, metal)
-      }
+    // A pair at each display, with fewer fittings above the service doors.
+    const lamps = i === 0 ? [-1.56, 0, 1.56] : i < 4 ? [-1.24, 1.24] : [0]
+    for (const x of lamps) {
+      side.pot(coal, u + x, 3.412, 1.323, 0.113, 0.023, 1, metal)
+      side.pot(0xffefcf, u + x, 3.394, 1.323, 0.087, 0.017, 1, light)
     }
+    const grade = elevation(...extension.at(u, 0.78)) - datum
+    box(0xb9b8b2, u - 2.551, 1.782 + grade / 2, 0.692, 0.498, 3.604 - grade, 0.566, tile)
+    if (!wingStore(w, i, datum)) serviceBay(side, i, grade)
     for (let k = 0; k < 7; k++)
       box(0x858783, u - 2.76 + k * 0.797, 5.24, 0.723, 0.022, 2.709, 0.073, metal)
-    if (i % 5 === 1) side.sign(signArea(5), u, 5.18, 0.817, 5.321, 0.884)
+    if (i === 1) side.sign(signArea(5), u, 5.18, 0.817, 5.321, 0.884)
   }
-  const yaw = -Math.PI / 2 + 0.041
-  mount(side, 98.01, -63.68, yaw, 'annex')
-  for (let i = 0; i < 20; i++) {
-    const u = i * 5.59
-    w.box(98.01 + u * Math.cos(yaw) - 0.416, -63.68 - u * Math.sin(yaw), 5.61, 0.976, yaw)
+  const yaw = extension.yaw
+  mount(side, ...extension.at(0, 0), yaw, 'annex')
+  for (let i = 0; i < extension.bays; i++) {
+    const u = i * extension.span
+    w.box(...extension.at(u, 0.416), 5.61, 0.976, yaw)
   }
   // Bands of shops on the western edge of the junction.
   const boards = new Batch(0, w.mobile)

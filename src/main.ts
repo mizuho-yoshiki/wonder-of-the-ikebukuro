@@ -1,5 +1,7 @@
 import {
   retailMenu,
+  retailTitle,
+  retailFronts,
   retailStop,
   otherShop,
   retailViews,
@@ -539,7 +541,7 @@ async function run() {
     $('count').hidden = !retail && !s.ref
     $('compare').hidden = !!retail || !s.ref
     $('refTotal').textContent = retail
-      ? String(retailViews.length / ranges.length).padStart(2, '0')
+      ? String(retailFronts.length).padStart(2, '0')
       : String(references.length)
     $('number').textContent = String((retail?.store ?? references.indexOf(s)) + 1).padStart(2, '0')
     $('name').textContent = retail?.title ?? s.name
@@ -1022,7 +1024,7 @@ async function run() {
     $('sheetTitle').textContent = '池袋駅と西口公園を歩く'
     $('contents').innerHTML =
       `<button class="line" id="places"><i data-icon="map"></i>散策マップを開く</button>
- <button class="line" id="retailOpen">西口の5つの店を巡る　→</button>
+ <button class="line" id="retailOpen">${retailTitle}　→</button>
  <button class="line" id="copyPlace"><i data-icon="link"></i>この場所のリンクをコピー</button>
  <p id="placeStatus" role="status" hidden></p>
  <input id="placeURL" aria-label="この場所のリンク" type="text" readonly hidden>
@@ -1109,7 +1111,7 @@ async function run() {
       }
     })
     $('retailOpen').onclick = () => {
-      $('sheetTitle').textContent = '西口の5つの店を巡る'
+      $('sheetTitle').textContent = retailTitle
       const panel = $('contents')
       panel.innerHTML = retailMenu(retail, !trading('game', w.minute))
       for (const b of panel.querySelectorAll<HTMLButtonElement>('[data-retail]')) {

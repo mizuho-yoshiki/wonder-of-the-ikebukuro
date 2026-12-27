@@ -1,6 +1,6 @@
 # 店先の素材・照明・陳列部品
 
-[制作基準](../../design/retail.md) ・ [眼鏡店の原型](../owndays/README.md) ・ [共通化の照合](../../design/reviews/v1.5.3.md) ・ [5店舗の展開](../../design/reviews/v1.5.4.md) ・ [4業態の再照合](../../design/reviews/v1.5.4.1.md)
+[制作基準](../../design/retail.md) ・ [眼鏡店の原型](../owndays/README.md) ・ [共通化の照合](../../design/reviews/v1.5.3.md) ・ [5店舗の展開](../../design/reviews/v1.5.4.md) ・ [4業態の再照合](../../design/reviews/v1.5.4.1.md) ・ [駅前とエソラ](../../design/reviews/v1.5.5.md)
 
 ## ほかの店に組み込む
 
@@ -28,9 +28,16 @@ fillShelf(s, {
 - 通常は商品を50m、小物を25m、軽量は42mと21mまで表示する。各距離の66%から段階的に薄くする。`detailScale` を使うと可動部と本体をそろえられる。表示終了と、街区を離れて拡大した頂点データを解放する時点は別。
 - [店巡り](../../src/shops/retailViews.ts)には全景、店先、陳列の順で1店3点の組を登録。全景は歩道から、入口は通行する人物・車の経路を避け、陳列は枠が商品を隠さない位置から選ぶ。実在店でも内装や棚割りが推定なら[資料台帳](../../design/sources.md)に残す。
 
+## 駅前とエソラの飾り窓
+
+- [窓と照明](../../src/shops/windows.ts)で原点、ガラス、時計、反射の向きを合わせる。車道側に出る金物や案内は同じ座標から通行判定を作る。窓だけの店は外壁側で通行を止める。タイトーの出入口と駅の開閉扉はそれぞれの建物側で扱う。
+- [エソラ](../../src/shops/esola.ts)は公園側の別棟と南面の入口を分けて配置。西の庇は[実景と雨の共通座標](../../src/shopRoofs.ts)から作る。飲食2店の手元、サロンと共用入口、洋服の台やラックは別の関数に分けた。窓越しに商品が残る距離ではハンガーも残す。細部の色と並びは同じ店に戻っても変えない。
+- [東武](../../src/shops/department.ts)は駅正面と連絡橋側、[第一西池と三仲](../../src/shops/arcadeNeighbours.ts)はゲーム店の両脇と折れ面で原点が違う。稜線と角の目地は地図の座標でつなぐ。[実際の壁と床を使う検査](../../tests/retail155.test.mjs)で、見えない外壁、階段、時刻、通行を確かめる。
+- 薄板の前後を重ねたままにすると遠くでちらつく。窓枠は上の横材の下端で止め、扉の途中を腰桟が横切らないよう、敷居と同じ場所で分割する。
+
 ## Blenderから部品を作り直す
 
-[shopkit.blend](shopkit.blend) は3種類の瓶、巻きラベル、各簡略形、袋、紙パックの計10点。正面は Blender の −Y、足元が Z=0。位置は編集用に横並びで、書き出すのは各部品のローカル頂点。形状を変更したら [原型生成手順](parts.py) と編集ファイルを同期する。Blender 4.3、Node.js 24 と npm ci 済みのリポジトリ直下で実行。
+[shopkit.blend](shopkit.blend) は3種類の瓶、巻きラベル、各簡略形、袋、紙パックの10点に、[服・鞄・靴・椅子・器などの原型](atelier.py)15点を加えた計25点。正面は Blender の −Y、足元が Z=0。位置は編集用に横並びで、書き出すのは各部品のローカル頂点。形状を変更したら [原型生成手順](parts.py) と編集ファイルを同期する。Blender 4.3、Node.js 24 と npm ci 済みのリポジトリ直下で実行。
 
 ```sh
 blender --background --factory-startup --python-exit-code 1 --python workbench/shopkit/parts.py -- workbench/shopkit/output
@@ -45,11 +52,13 @@ cmp src/shops/kitData.ts workbench/shopkit/output/kitData.ts
 ```sh
 npm run build
 node workbench/shopkit/capture.mjs
+node workbench/shopkit/capture.mjs --west
+node workbench/shopkit/compare.mjs tobuwest sannaka esolawest prolabo beardsley
 node workbench/shopkit/compare.mjs seven aisle crate mini close
 PHONE=1 SKY=rain node workbench/shopkit/compare.mjs seven close
 ```
 
-Chromium は CHROME で指定（既定 /usr/bin/chromium）。capture は [撮影点](../../src/shops/shopProbes.ts) の昼夜をゲーム内で描画し、output/shopStreet.webp にまとめる。実景写真・HUD・人物は使わない。別の建物と反射方向を確認したら必要なときだけ src/models に反映する。眼鏡店は角の両側を含む既存の専用画像を使う。
+Chromium は CHROME で指定（既定 /usr/bin/chromium）。capture は [撮影点](../../src/shops/shopProbes.ts) の昼夜をゲーム内で描画し、output/shopStreet.webp にまとめる。`--west` は駅・三仲・エソラ側8地点を別に撮影し、1面192pxで output/westStreet.webp に保存する。通常・軽量ともカメラ位置は共通。実景写真・HUD・人物は使わない。別の建物と反射方向を確認したら必要なときだけ src/models に反映する。眼鏡店は角の両側を含む既存の専用画像を使う。
 
 compare は BASE（既定 dist）の起動URLに位置・向き・画角・時刻を指定し、起動後のカメラ座標を検証する。出力は output/版番号 以下のJPEGとJSON。SKY は day、dusk、rain、night、AT はゲームの時刻、SAMPLES は1〜10フレーム。ソフトウェア描画での同期読み出し時間を含むため、端末のフレームレートには換算しない。
 

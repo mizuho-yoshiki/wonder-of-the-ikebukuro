@@ -67,7 +67,58 @@ export const retailFronts = [
       ['table', 'izakaya', 41.87, -33.5, 1.4723, -0.17519, 58],
     ],
   },
+  {
+    title: '東武百貨店',
+    portrait: 88,
+    caption: '池袋駅西口　／　広場、ガラス扉、服飾雑貨',
+    views: [
+      ['tobuwest', 'station', 91.43588, -67.62744, 1.96805, 0.028, 56],
+      ['tobugate', 'station', 111.54818, -110.00641, 1.97444, 0.041, 49],
+      ['tobusilk', 'station', 93.188, -57.718, 1.47966, -0.044, 40],
+    ],
+  },
+  {
+    title: 'Di PUNTO',
+    portrait: 87,
+    caption: '三仲ビル　／　地下への入口とメニュー',
+    views: [
+      ['sannaka', 'taito', 52.98, -65.56, 2.49006, 0.065, 60],
+      ['dipunto', 'taito', 58.66517, -63.76444, -2.57813, 0.026, 56],
+      ['wineboard', 'taito', 56.18018, -62.42658, -2.71831, -0.08, 68],
+    ],
+  },
+  {
+    title: '豆乳専科・鮮芋仙',
+    portrait: 81,
+    caption: 'エソラ公園側　／　庇、甘味店、豆乳のカウンター',
+    views: [
+      ['esolawest', 'esola', 33.95806, 47.2792, 1.47071, 0.178, 59],
+      ['meetfresh', 'esola', 35.75, 37.741, 1.63072, 0.072, 56],
+      ['soymilk', 'esola', 42.83402, 45.19287, 2.20435, -0.22, 58],
+    ],
+  },
+  {
+    title: 'エステプロ・ラボ',
+    portrait: 86,
+    caption: 'エソラ南面　／　館入口とボトルの陳列',
+    views: [
+      ['esolasouth', 'esola', 55, 52.2, 0.968, 0.05, 53],
+      ['prolabo', 'esola', 59.719, 51.64195, -0.05513, 0.005, 57],
+      ['bottles', 'esola', 59.26746, 50.97329, 0.36492, 0.285, 46],
+    ],
+  },
+  {
+    title: 'BEARDSLEY',
+    portrait: 83,
+    caption: 'エソラ南面　／　婦人服とバッグ',
+    views: [
+      ['boutique', 'esola', 78.66624, 49.08819, -1.08791, 0.029, 63],
+      ['beardsley', 'esola', 70.37714, 50.06105, -0.19855, -0.07, 56],
+      ['handbags', 'esola', 75.56464, 48.71135, 0.20166, -0.224, 43],
+    ],
+  },
 ] as const satisfies readonly Front[]
+export const retailTitle = `西口の店を巡る（${retailFronts.length}か所）`
 export const retailViews = retailFronts.flatMap(({ title, caption, views }, store) =>
   views.map(([id, spot, x, z, yaw, pitch, fov], range) => ({
     id,
@@ -101,7 +152,7 @@ export function otherShop(view: RetailView, direction: 1 | -1) {
 export function retailMenu(current?: RetailView, gameClosed = false) {
   return (
     '<p>左右の矢印で店を移ると、距離・時刻・天気を引き継ぎます。</p>' +
-    '<button class="line" id="tourDusk">5店が営業中の17時34分から巡る　→</button>' +
+    '<button class="line" id="tourDusk">夕方の17時34分から巡る　→</button>' +
     retailFronts
       .map(
         ({ title, caption, views }, i) =>
@@ -111,9 +162,7 @@ export function retailMenu(current?: RetailView, gameClosed = false) {
           title +
           '</h3><p>' +
           caption +
-          (gameClosed && views[2][0] === 'claw'
-            ? '<br>閉店中のため「陳列」は店先に移動します。'
-            : '') +
+          (gameClosed && views[2][0] === 'claw' ? '<br>閉店中のため「陳列」は店先に移動します。' : '') +
           '</p>' +
           '<div class="clockSettings">' +
           views
@@ -135,6 +184,6 @@ export function retailMenu(current?: RetailView, gameClosed = false) {
           '</div></section>',
       )
       .join('') +
-    '<p>タイトーの1階は10時から24時まで入れます。マツモトキヨシは入口を開放していますが、歩けるのは店先までです。ほかの3店も歩道からご覧ください。内装と商品には推定や創作が含まれます。</p>'
+    '<p>タイトーの1階は10時から24時まで入れます。マツモトキヨシは入口を開放していますが、歩けるのは店先までです。東武百貨店、エソラ、地下の飲食店などは、歩道から入口やショーウィンドウをご覧ください。内装と商品には推定や創作が含まれます。</p>'
   )
 }
