@@ -223,7 +223,9 @@ function printMenu(c: Pen, key: Menu) {
   c.restore()
   for (let i = 0; i < 4; i++) {
     const [x, y, w, h] = slip(key, i)
-    rect(c, i % 3 ? paper : '#ffe9a7', x, y, w, h)
+    // The outdoor slips under the skewer shop's lamp use heavier kraft.
+    const aged = key === 'skewers'
+    rect(c, aged ? (i % 3 ? '#e2c997' : '#dbbb79') : i % 3 ? paper : '#ffe9a7', x, y, w, h)
     const count = dishes[i].length
     Array.from(dishes[i]).forEach((ch, j) =>
       ink(
@@ -236,7 +238,7 @@ function printMenu(c: Pen, key: Menu) {
         23,
       ),
     )
-    ink(c, prices[i], x + 16, y + 118, 15, tint, 25)
+    ink(c, prices[i], x + 16, y + 118, aged ? 18 : 15, tint, aged ? 28 : 25)
   }
 }
 function sleeves(c: Pen) {

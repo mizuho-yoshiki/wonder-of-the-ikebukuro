@@ -206,11 +206,11 @@ export function tavern(s: Store) {
     for (let j = 0; j < 2; j++) {
       const xx = x - 0.413 + 0.795 * j
       b.box(dark, xx, 0.45, -0.953, 0.128, 0.712, 0.418, wood)
-      b.pot(iron, xx, 0.312, -0.379, 0.055, 0.466)
-      b.pot(0xa42b19, xx, 0.577, -0.379, 0.19, 0.083, 1, satin, 16)
-      g.pot(iron, xx, 0.105, -0.379, 0.16, 0.071, 0.766, metal)
-      g.pot(0xc43b20, xx, 0.617, -0.379, 0.182, 0.013, 0.96, satin)
-      g.pot(0x402d20, xx, 0.54, -0.379, 0.166, 0.037, 1, metal)
+      b.pot(iron, xx, 0.312, -0.428, 0.055, 0.466)
+      b.pot(0xa42b19, xx, 0.577, -0.428, 0.19, 0.083, 1, satin, 16)
+      g.pot(iron, xx, 0.105, -0.428, 0.16, 0.071, 0.766, metal)
+      g.pot(0xc43b20, xx, 0.617, -0.428, 0.182, 0.013, 0.96, satin)
+      g.pot(0x402d20, xx, 0.54, -0.428, 0.166, 0.037, 1, metal)
     }
     bulb(s, x, -0.732, 2.098)
   }
@@ -259,23 +259,25 @@ export function tavern(s: Store) {
     g.sign(strip((j + 1) % 8), x, y, -3.106, 0.219, 0.496)
     g.box(0xa76b36, x, y + 0.252, -3.093, 0.047, 0.051, 0.024, metal)
   }
-  b.sign(poster(2), -1.369, 1.382, 0.08, 0.393, 0.559)
+  b.sign(poster(2), -1.369, 1.382, 0.07, 0.393, 0.559)
   b.sign(poster(1), 1.391, 1.46, 0.08, 0.322, 0.518)
-  // Slatted crate stack and five sake bottles below the window.
+  // Both crate rims must stand clear of the descending shutter.
+  const crateZ = 0.745
   for (let k = 0; k < 2; k++) {
     const x = 2.663,
-      z = 0.406,
+      z = crateZ,
       h = 0.102 + k * 0.318
     b.box(0x752214, x, h + 0.13, z, 0.827, 0.25, 0.535)
     for (let j = 0; j < 2; j++) b.box(red, x, h + 0.047 + j * 0.204, z, 0.87, 0.077, 0.547)
     for (let j = 0; j <= 5; j++) g.box(red, x - 0.4 + j * 0.16, h + 0.144, z + 0.273, 0.034, 0.26, 0.025)
     f.sign(card(6), x, h + 0.145, z + 0.295, 0.248, 0.094)
   }
-  b.box(0x611819, 2.663, 0.703, 0.41, 0.788, 0.044, 0.495)
-  for (let j = 0; j < 6; j++) g.box(red, 2.663 + (j - 2.5) * 0.158, 0.742, 0.41, 0.012, 0.069, 0.508)
-  for (const z of [0.171, 0.329, 0.487, 0.645]) g.box(0x832619, 2.663, 0.748, z, 0.804, 0.054, 0.014)
-  bottles(s, 2.347, 0.408, 0.725, 5)
-  s.obstacle(2.663, 0.406, 0.899, 0.62)
+  b.box(0x611819, 2.663, 0.703, crateZ, 0.788, 0.044, 0.495)
+  for (let j = 0; j < 6; j++) g.box(red, 2.663 + (j - 2.5) * 0.158, 0.742, crateZ, 0.012, 0.069, 0.508)
+  for (const z of [-0.237, -0.079, 0.079, 0.237])
+    g.box(0x832619, 2.663, 0.748, crateZ + z, 0.804, 0.054, 0.014)
+  bottles(s, 2.347, crateZ, 0.725, 5)
+  s.obstacle(2.663, crateZ, 0.899, 0.62)
   lastGuest(s, windowTable - 0.413, tabletop, tableZ)
 }
 function stool(s: Store, x: number, z: number) {
@@ -335,7 +337,7 @@ export function ramen(s: Store) {
       g.pot(red, x - 0.125, 1.172, -1.843, 0.029, 0.088)
     }
   }
-  b.sign(poster(6), 1.95, 1.528, 0.059, 0.382, 0.592)
+  b.sign(poster(6), 1.95, 1.528, 0.063, 0.382, 0.592)
   // Illustrated ticket machine with recessed change and ticket slots.
   const x = -0.856
   s.fixture(0, 0.328, 0, () => {

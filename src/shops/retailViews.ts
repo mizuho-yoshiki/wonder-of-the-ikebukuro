@@ -200,7 +200,7 @@ export const retailFronts = [
   },
   {
     title: '炭焼き 梢',
-    caption: '創作店　／　木格子と酒瓶',
+    caption: '創作店　／　格子越しの灯りと焼き台',
     portrait: 87,
     views: [
       ['skewers', 'skewers', 54.86, -16.91, 2.83042, 0.06423, 59],
@@ -240,12 +240,12 @@ export const retailFronts = [
   },
   {
     title: 'らーめん 灯',
-    caption: '創作店　／　藍のれんと麺ゆで場',
+    caption: '創作店　／　藍のれんと丸い行灯',
     portrait: 94,
     views: [
       ['noodles', 'noodles', 72.42, -14.47, -0.0597, 0.05731, 61.06564],
       ['indigo', 'noodles', 74.83261, -16.58908, -0.73003, 0.00243, 57],
-      ['basket', 'noodles', 72.17301, -17.68832, 0.15548, -0.02056, 41],
+      ['basket', 'noodles', 72.18693, -17.41868, -0.09574, -0.04607, 48],
     ],
   },
   {
@@ -285,7 +285,7 @@ export const retailFronts = [
     views: [
       ['tsukemen', 'tsukemen', 38.2, -127.75, -1.55538, 0.00771, 61.06564],
       ['shiro', 'tsukemen', 35.25538, -124.83386, -0.76796, -0.00316, 54],
-      ['plates', 'tsukemen', 34.18649, -127.92588, -1.65108, -0.07193, 36],
+      ['plates', 'tsukemen', 34.18649, -127.92588, -1.9798, -0.124, 36],
     ],
   },
   {
@@ -342,6 +342,7 @@ export function retailPose(view: RetailView, portrait: boolean) {
   // screen keep both ends of the counter in frame when rotating the phone.
   if (view.id === 'seven') return { ...pose, fov: 94 }
   if (view.id === 'brasserie') return { ...pose, fov: 98 }
+  if (view.id === 'basket') return { ...pose, fov: 82 }
   if (view.id === 'pils') return { ...pose, fov: 84 }
   const angle = view.range === 0 ? retailFronts[view.store].portrait : view.range === 1 ? 78 : 62
   return { ...pose, fov: Math.max(angle, pose.fov) }

@@ -1,10 +1,11 @@
 import { laneAwningDepth } from '../shopRoofs.ts'
-import { SphereGeometry } from 'three'
+import { Shape, ShapeGeometry, SphereGeometry } from 'three'
 import { standing, roaster, noodleHouse } from './laneCounters.ts'
 import { dish } from './diningArt.ts'
-import { noren, placard } from './serviceware.ts'
+import { boards, overlap, lattice, panel, reedBlind, reveal, sash } from './joinery.ts'
+import { noren, placard, paperSlips } from './serviceware.ts'
 import { bottle } from './fixtures.ts'
-import { Store, metal, light, wood, tile, menuLamp } from './mesh.ts'
+import { Store, metal, light, wood, tile, brick, menuLamp, reeded } from './mesh.ts'
 import { plaque, bill, lantern } from '../fixtures.ts'
 export const laneNames = ['charcoal', 'records', 'noodles'] as const
 const red = 0xaf2919,
@@ -30,8 +31,8 @@ export function lane(s: Store, i: number) {
   box(coffee ? oak : 0xd8c1a0, 0, 1.52, -4.16, s.width, 3.26, 0.215, coffee ? wood : tile)
   for (const r of [-1, 1]) {
     box(frame, r * (h - 0.076), 1.7, -1.96, 0.162, 3.67, 4.27, wood)
-    box(frame, r * (h - 0.1), 1.44, 0.16, 0.186, 2.98, 0.36, metal)
-    s.obstacle(r * (h - 0.1), 0.16, 0.186, 0.36)
+    box(frame, r * (h - 0.1), 1.44, 0.11, 0.186, 2.98, 0.24, metal)
+    s.obstacle(r * (h - 0.1), 0.11, 0.186, 0.24)
   }
   box(frame, 0, 0.058, 0.02, s.width, 0.104, 0.17)
   box(paint, 0, 3.268, 0.093, s.width, 1.09, 0.533)
@@ -57,7 +58,57 @@ export function lane(s: Store, i: number) {
   for (let j = 0; j < 5; j++) {
     const x = (j - 2) * 1.185
     const finish = j === 1 ? s.leaf(1.13) : undefined
-    s.pane(x, j === 1 ? 1.535 : 1.751, j === 1 ? -0.122 : 0.048, 1.13, j === 1 ? 2.117 : 1.727)
+    const l = x - 0.563,
+      r = x + 0.563
+    const bay = [l, r, 1.009, 2.596] as const
+    if (j === 1) {
+      // The light-coloured divided door of the coffee shop slides
+      // with its glazing, plaque, kick panel and glazing bars.
+      const trim = coffee ? 0xf3dbab : frame
+      overlap(s, x, 0.568, 2.596, -0.099, frame, 0.134)
+      panel(s, [l, r, 0.485, 0.952], trim, wood, -0.098)
+      sash(s, bay, trim, i === 2 ? 0xeac698 : 0, -0.092, 0.059)
+      if (!skewers) {
+        for (const y of [1.288, 1.845, 2.171]) panel(s, [l, r, y, y + 0.028], trim, wood, -0.082, 0.032)
+        for (const dx of [-0.214, 0.214])
+          panel(s, [x + dx - 0.013, x + dx + 0.013, 1.04, 2.56], trim, wood, -0.084, 0.032)
+      }
+    } else if (coffee) {
+      if (j === 0) panel(s, bay, 0x904734, brick)
+      else if (j === 4) {
+        // Let the small rack of album jackets face the street.
+        reveal(s, bay, [l + 0.031, r - 0.031, 1.04, 1.841], 0x904734, brick, frame)
+      } else {
+        sash(s, bay, 0xd7bc91)
+        reedBlind(s, [l + 0.045, r - 0.045, j === 2 ? 2.031 : 1.691, 2.542])
+        for (const edge of [l + 0.072, r - 0.072])
+          panel(s, [edge, edge + 0.017, 1.043, 2.556], brass, metal, 0.094, 0.017)
+      }
+    } else if (skewers) {
+      if (j === 0) panel(s, bay, 0x603822, wood)
+      else if (j === 4) {
+        sash(s, bay, charcoal, 0xffd189)
+        lattice(s, [l, r, 1.017, 2.571], oak, 0.093, 0.037)
+      } else {
+        sash(s, bay, charcoal)
+        if (j === 3) paperSlips(s, 'charcoal', x, 2.032, 0.107, 0.172, 0.592)
+      }
+    } else {
+      if (j === 2) {
+        // The only opening on this side of the lane is the sliding
+        // entrance. A lit wall sign carries the shop even while it is shut.
+        boards(s, bay, 0x324358, 0.132)
+        ramenLight(s)
+      } else if (j === 3) {
+        sash(s, bay, charcoal, 0xdac394)
+        lattice(s, [l, r, 1.012, 2.57], charcoal, 0.083, 0.035)
+        for (const y of [1.265, 1.946, 2.159])
+          panel(s, [l, r, y, y + 0.025], charcoal, wood, 0.148, 0.041)
+      } else {
+        boards(s, bay, 0x303e54, 0.12)
+        lattice(s, [l, r, 2.002, 2.588], oak, 0.124, 0.025)
+      }
+    }
 
     box(frame, x, 0.969, j === 1 ? -0.117 : 0.12, 1.16, 0.083, 0.104)
     if (j !== 1) box(coffee ? 0x543420 : 0x904325, x, 0.505, 0.093, 1.137, 0.853, 0.15, wood)
@@ -66,11 +117,18 @@ export function lane(s: Store, i: number) {
       box(brass, x - 0.419, 1.22, -0.045, 0.031, 0.47, 0.029, metal)
       for (const y of [1.014, 1.422]) box(brass, x - 0.419, y, -0.084, 0.03, 0.031, 0.097, metal)
       box(frame, x, 0.287, -0.124, 1.137, 0.417, 0.15, wood)
-      b.sign(plaque(8 + i), x, 1.471, -0.117, 0.437, 0.127)
+      b.sign(plaque(8 + i), x, 1.471, -0.075, 0.437, 0.127)
     } else if (!coffee)
       for (let n = -3; n <= 3; n++) box(oak, x + n * 0.145, 0.532, 0.192, 0.061, 0.79, 0.068, wood)
     finish?.()
-    box(frame, x - 0.579, 1.367, 0.072, 0.064, 2.592, 0.14, wood)
+    if (j === 1 && i === 2) {
+      // Line the inside of both pockets. A grazing view along the lane
+      // can otherwise slip past the overlap and into the hidden kitchen.
+      // Leave the full track, including the back of the kick panel, clear.
+      panel(s, [-h + 0.14, l, 0.086, 2.596], frame, wood, -0.208, 0.032)
+      panel(s, [r, 0.625, 0.086, 2.596], frame, wood, -0.208, 0.032)
+    }
+    box(frame, x - 1.185 / 2, 1.367, 0.072, 0.064, 2.592, 0.14, wood)
   }
   if (coffee) roaster(s)
   else if (skewers) {
@@ -86,7 +144,6 @@ export function lane(s: Store, i: number) {
       f.sign(lantern(k % 4), x, y, 0.888, 0.171, 0.313)
     }
   } else {
-    noodleHouse(s)
     noren(s, 'noodles', -1.184, 2.482, 2.339, 0.576, 0.537, 2.666)
   }
   const x = h - 0.694
@@ -126,8 +183,45 @@ export function lane(s: Store, i: number) {
   }
   const key = laneNames[i]
   const mx = -h + 0.739
-  // Back the menu with wood, behind the pane and clear of the shutter.
-  placard(s, key, mx, 1.46, -0.048, skewers ? 0.47 : coffee ? 0.593 : 0.482)
+  // Fasten the menu to the left return, clear of the rolling shutter.
+  placard(s, key, mx, 1.46, 0.099, skewers ? 0.47 : coffee ? 0.593 : 0.482)
+  if (i === 2) {
+    s.casePane(mx, 1.46, 0.132, 0.481, 0.57)
+    s.behindDoor(() => noodleHouse(s))
+  }
+}
+
+// Round projecting sign on indigo shiplap. The dark bowl and three
+// wisps are cut from the same sheet and stand proud of the opal face.
+function ramenLight(s: Store) {
+  const b = s.base,
+    y = 1.557,
+    ink = 0x2b3040
+  b.rod(ink, [0, y, 0.075], [0, y, 0.16], 0.394, metal, 48)
+  b.rod(0xb9854a, [0, y, 0.16], [0, y, 0.176], 0.374, metal, 48)
+  b.rod(ink, [0, y, 0.176], [0, y, 0.19], 0.363, wood, 48)
+  b.rod(0xffe8b7, [0, y, 0.19], [0, y, 0.199], 0.332, reeded, 48)
+  const bowl = new Shape()
+  bowl.moveTo(-0.209, -0.021)
+  bowl.quadraticCurveTo(-0.182, -0.122, -0.079, -0.168)
+  bowl.lineTo(-0.079, -0.19)
+  bowl.lineTo(0.079, -0.19)
+  bowl.lineTo(0.079, -0.168)
+  bowl.quadraticCurveTo(0.182, -0.122, 0.209, -0.021)
+  bowl.closePath()
+  const marks = [bowl]
+  for (const x of [-0.093, 0, 0.093]) {
+    const steam = new Shape()
+    const h = x === 0 ? 0.224 : 0.169
+    steam.moveTo(x + 0.007, 0.042)
+    steam.bezierCurveTo(x - 0.086, h * 0.5, x + 0.023, h * 0.77, x - 0.008, h)
+    steam.bezierCurveTo(x + 0.066, h * 0.81, x - 0.027, h * 0.61, x + 0.007, 0.042)
+    marks.push(steam)
+  }
+  const emblem = new ShapeGeometry(marks, 12)
+  b.add(emblem, ink, [0, y, 0.201], [1, 1, 1])
+  emblem.dispose()
+  b.box(0x963726, 0, y + 0.004, 0.201, 0.446, 0.023, 0.003, wood)
 }
 
 // A bent, tapered leaf with a centre vein. Curl each tip down so

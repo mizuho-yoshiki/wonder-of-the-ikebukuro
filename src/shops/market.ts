@@ -1,6 +1,7 @@
 import { Store, light, wood, metal, tile } from './mesh.ts'
 import { dumplingShop, riceCase } from './kitchen.ts'
-import { noren } from './serviceware.ts'
+import { brace, overlap, lattice, panel, sash } from './joinery.ts'
+import { noren, paperSlips } from './serviceware.ts'
 import { register } from './marketSigns.ts'
 import { board, card, fascia, poster } from './signs.ts'
 const black = 0x282523,
@@ -49,7 +50,32 @@ export function market(s: Store, id: number) {
       b.box(c, u, 1.404, 0.041, 0.128, 2.84, 0.158, wood)
     b.box(c, x, 0.237, 0.034, w, 0.413, 0.157, wood)
     b.box(oak, x, 0.452, 0.043, w, 0.045, 0.142, wood)
-    if (id !== 1 || side > 0) {
+    if (id === 0) {
+      // A bright glass strip over the cook line. Milk glass to the
+      // right shields the diners seated directly against the street.
+      panel(s, [left, right, 0.474, 0.881], 0xcfb296, tile)
+      const split = side < 0 ? -1.994 : 2.015
+      for (const [a, d] of [
+        [left, split],
+        [split, right],
+      ]) {
+        const bottom = side < 0 ? 1.167 : 1.873
+        sash(s, [a, d, 0.881, bottom], red, 0xffe9c3)
+        sash(s, [a, d, bottom, 2.624], red)
+      }
+      if (side < 0) paperSlips(s, 'gyoza', -2.482, 2.256, 0.116, 0.179, 0.672)
+      else {
+        lattice(s, [left, right, 2.247, 2.602], red, 0.184, 0.024)
+        panel(s, [left, right, 2.221, 2.254], red, wood, 0.09)
+      }
+    } else if (id === 1) {
+      if (side > 0) panel(s, [left, right, 0.473, 2.623], teak)
+      else {
+        panel(s, [left, right, 2.269, 2.623], teak)
+        lattice(s, [left, right, 2.269, 2.62], oak, 0.116, 0.034, 0.112)
+        panel(s, [left, left + 0.16, 0.475, 2.269], teak)
+      }
+    } else {
       s.pane(x, 1.581, 0.038, w, 2.23)
       for (let u = left + 1.13; u < right - 0.11; u += 1.13)
         b.box(c, u, 1.573, 0.094, 0.034, 2.25, 0.056)
@@ -59,23 +85,30 @@ export function market(s: Store, id: number) {
       const u = door + 0.315 * side
       s.fixture(0, -0.163, 0, () => {
         b.box(c, u, 0.27, 0.021, 0.63, 0.425, 0.092, wood)
-        s.pane(u, 1.545, -0.013, 0.63, 2.14)
+        if (id === 0) {
+          sash(s, [u - 0.315, u + 0.315, 0.482, 1.239], red, 0xf8d6a8, 0.034)
+          overlap(s, door, 0.63, 2.619, 0.017, red, 0.157, side)
+          sash(s, [u - 0.315, u + 0.315, 1.239, 2.619], red, 0, 0.034)
+        } else s.pane(u, 1.545, -0.013, 0.63, 2.14)
         b.box(c, door + side * 0.022, 1.41, 0.024, 0.04, 2.636, 0.083)
         b.box(0xedbf72, door + side * 0.102, 1.158, 0.084, 0.025, 0.48, 0.037, metal)
       })
       finish()
     }
-    b.rod(black, [side * (h - 0.166), 2.15, 0.086], [side * (h - 0.166), 2.555, 1.13], 0.019)
+    brace(s, black, side * (h - 0.166), 2.737, 2.583)
   }
   if (id === 1) {
-    // This narrow shop has only 11 cm of fixed glass to the right.
+    // This narrow shop has only 11 cm of fixed wall to the right.
     // A single panel slides in front of the hatch. Its notice travels
-    // with it, inside the closed shutter (z=0.165).
+    // with it, inside the closed shutter (z=0.245).
     const finish = s.leaf(-1.221)
-    s.pane(door, 1.408, 0.139, 1.21, 2.418)
+    s.pane(door, 1.825, 0.139, 1.21, 1.342)
+    panel(s, [door - 0.593, door + 0.593, 0.206, 1.16], teak, wood, 0.143, 0.016)
+    lattice(s, [door - 0.552, door + 0.552, 0.222, 1.127], oak, 0.081, 0.023, 0.155)
+    panel(s, [door - 0.593, door + 0.593, 1.123, 1.165], teak, wood, 0.158, 0.025)
     for (const side of [-1, 1]) {
-      b.box(teak, door + side * 0.585, 1.356, 0.14, 0.041, 2.51, 0.022, wood)
-      b.box(teak, door, 1.357 + side * 1.171, 0.14, 1.177, 0.069, 0.022, wood)
+      b.box(teak, door + side * 0.607, 1.324, 0.14, 0.053, 2.446, 0.022, wood)
+      b.box(teak, door, 1.337 + side * 1.151, 0.14, 1.177, 0.069, 0.022, wood)
     }
     b.box(teak, door, 0.14, 0.14, 1.195, 0.15, 0.022, wood)
     b.box(0xe1b26e, door + 0.496, 1.169, 0.154, 0.031, 0.39, 0.015, metal)
@@ -91,7 +124,7 @@ export function market(s: Store, id: number) {
   b.sign(board(id), px - 0.004, 0.641, 0.831, 0.625, 1.058, -0.09)
   for (const k of [-1, 1]) {
     b.box(teak, px + 0.321 * k, 0.634, 0.77, 0.044, 1.238, 0.091, wood)
-    b.box(teak, px + 0.289 * k, 0.564, 0.483, 0.044, 1.224, 0.054, wood, 0, 0.442)
+    b.box(teak, px + 0.289 * k, 0.598, 0.623, 0.044, 1.214, 0.054, wood, 0, 0.22)
   }
   s.obstacle(px, 0.61, 0.774, 0.761)
   if (id === 0) dumplings(s)
@@ -119,8 +152,8 @@ function dumplings(s: Store) {
     b.sign(poster(0), x, 2.178, 0.95, 0.224, 0.371)
   }
   dumplingShop(s)
-  b.sign(poster(1), -1.605, 1.575, 0.136, 0.422, 0.624)
-  b.sign(poster(2), 2.427, 1.415, 0.136, 0.372, 0.599)
+  b.sign(poster(1), -1.605, 1.575, 0.062, 0.422, 0.624)
+  b.sign(poster(2), 2.427, 1.415, 0.068, 0.372, 0.599)
 }
 function rice(s: Store) {
   const b = s.base,

@@ -296,12 +296,13 @@ export function tsukemen(s: Store) {
   b.box(walnut, 0, 2.77, 0.43, s.width, 0.15, 0.777, wood)
   noren(s, 'tsukemen', -0.084, 2.628, 4.863, 0.596, 0.657, 2.77)
   for (const t of [-1, 1]) g.box(brass, 2.585 * t, 2.723, 0.672, 0.038, 0.101, 0.161, metal)
+  const lanternZ = 0.68
   for (const x of [-3.498, 3.433]) {
-    b.rod(iron, [x, 2.957, 0.562], [x, 2.512, 0.562], 0.021)
-    b.oval(0xee6035, x, 2.224, 0.562, 0.194, 0.34, 0.194, 0, 0, light, true)
-    for (const q of [-1, 1]) b.pot(iron, x, 2.224 + q * 0.314, 0.562, 0.105, 0.074)
+    b.rod(iron, [x, 2.957, lanternZ], [x, 2.512, lanternZ], 0.021)
+    b.oval(0xee6035, x, 2.224, lanternZ, 0.194, 0.34, 0.194, 0, 0, light, true)
+    for (const q of [-1, 1]) b.pot(iron, x, 2.224 + q * 0.314, lanternZ, 0.105, 0.074)
     for (let j = -5; j <= 5; j++)
-      g.pot(0x992b1c, x, 2.224 + 0.046 * j, 0.562, 0.198 * Math.sqrt(1 - (j * 0.136) ** 2), 0.009)
+      g.pot(0x992b1c, x, 2.224 + 0.046 * j, lanternZ, 0.198 * Math.sqrt(1 - (j * 0.136) ** 2), 0.009)
   }
 }
 

@@ -6,6 +6,7 @@
 
 | 公開版 | 主な変更 | 散策と記録 |
 | --- | --- | --- |
+| v1.5.6.1 | 飲食・食品店19店の板壁、型板ガラス、すだれ、格子戸と売り窓を作り分け | [行灯](https://wonder-of-the-ikebukuro.vercel.app/?retail=noodles&sky=dusk&at=17:34&season=autumn&people=off) ・ [新旧比較](../guides/v1.5.6.1.pdf) ・ [検査](../../design/reviews/v1.5.6.1.md) |
 | v1.5.6 | 西口公園のカフェ、劇場のバー、飲食店街の調理場・売り窓。店巡り30か所90視点、時計と花壇の黒ずみを修正 | [公園](https://wonder-of-the-ikebukuro.vercel.app/?retail=terrace&sky=dusk&at=17:34&season=autumn&people=off) ・ [新旧比較](../guides/v1.5.6.pdf) ・ [検査](../../design/reviews/v1.5.6.md) |
 | v1.5.5 | 駅の窓口・東武の入口と陳列、三仲ビル、エソラの4店と館入口。店巡りを10か所30視点へ | [エソラ南面](https://wonder-of-the-ikebukuro.vercel.app/?retail=esolasouth&sky=dusk&at=17:34&season=autumn&people=off) ・ [新旧比較](../guides/v1.5.5.pdf) ・ [検査](../../design/reviews/v1.5.5.md) |
 | v1.5.4.2 | マツキヨは開口を保って店頭まで。通路と階段をつなぎ、西口やの窓際一席に退店後の食器を時間限定で表示 | [階段](https://wonder-of-the-ikebukuro.vercel.app/?spot=gatefront&sky=dusk&season=autumn&people=off&here=124.03944,-139.98332,0.41849,-0.119,44&at=17:34) ・ [窓際](https://wonder-of-the-ikebukuro.vercel.app/?retail=table&sky=dusk&at=17:34&season=autumn&people=off) ・ [比較](../guides/v1.5.4.2.pdf) ・ [照合](../../design/reviews/v1.5.4.2.md) |

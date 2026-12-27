@@ -1,3 +1,4 @@
+import { overlap, boards, lattice, panel, reedBlind, sash } from './joinery.ts'
 import { noren } from './serviceware.ts'
 import { lane, laneNames } from './lane.ts'
 import { printed } from '../fixtures.ts'
@@ -54,6 +55,46 @@ export function storefronts(w: World, camera: T.Camera) {
     s.finish(shopKeys[i], i < 3 ? palette : south, camera)
   }
 }
+function pubFront(s: Store, tavern: boolean, l: number, r: number, left: boolean) {
+  const inset = 0.795
+  const head = 2.311
+  sash(s, [l, r, 2.385, 2.672], beam, 0xe0c899, 0.067, 0.023)
+  if (tavern) {
+    if (left) {
+      // The table next to the entrance sits behind two sandblasted
+      // lights. Its poster is on the second light, clear of the stiles.
+      const split = (l + r) / 2
+      for (const [a, b] of [
+        [l, split],
+        [split, r],
+      ]) {
+        sash(s, [a, b, inset, 1.773], beam, 0xe7d1a5, 0.087)
+        sash(s, [a, b, 1.773, head], beam)
+        lattice(s, [a + 0.047, b - 0.047, 1.809, 2.277], oak, 0.149, 0.024)
+      }
+      lattice(s, [l + 0.05, split - 0.05, 0.83, 1.743], oak, 0.145, 0.028)
+    } else {
+      // Lower the blind over the end table. From the right there is
+      // still a view of the used place setting by the window.
+      boards(s, [l, r, inset, 1.109], 0x77422a)
+      sash(s, [l, r, 1.109, head], beam)
+      reedBlind(s, [l + 0.039, r - 0.039, 1.766, 2.292])
+      lattice(s, [r - 0.631, r - 0.043, 1.143, 1.757], oak, 0.099, 0.037)
+    }
+  } else if (left) {
+    const cut = -1.094
+    boards(s, [l, cut, inset, head], 0x553629)
+    sash(s, [cut, r, 1.091, head], beam)
+    reedBlind(s, [cut + 0.042, r - 0.042, 1.838, 2.297])
+    lattice(s, [cut + 0.043, cut + 0.325, 1.091, 1.829], oak, 0.091, 0.035)
+    panel(s, [cut, r, 0.799, 1.092], oak)
+  } else {
+    sash(s, [l, r, inset, head], beam, 0xffdea3, 0.079)
+    lattice(s, [l, r, 1.898, head], oak)
+    panel(s, [l, r, 1.882, 1.917], beam, wood, 0.109)
+  }
+}
+
 function shell(s: Store, i: number) {
   const b = s.base,
     f = s.small,
@@ -79,9 +120,11 @@ function shell(s: Store, i: number) {
       x = (l + r) / 2
     b.box(modern ? 0x848b8f : beam, x, 0.183, 0.028, width, 0.301, 0.21, wood)
     b.box(modern ? 0xc0beb7 : oak, x, 0.331, 0.064, width, 0.056, 0.267, wood)
-    s.pane(x, 1.493, 0.031, width, 2.31)
-    if (width > 1.85) b.box(frame, x, 1.51, 0.07, 0.049, 2.324, 0.089)
-    if (!modern) {
+    if (modern) {
+      s.pane(x, 1.493, 0.031, width, 2.31)
+      if (width > 1.85) b.box(frame, x, 1.51, 0.07, 0.049, 2.324, 0.089)
+    } else {
+      pubFront(s, i === 0, l, r, side < 0)
       b.box(oak, x, 0.52, 0.08, width, 0.373, 0.071, wood)
       for (let t = l + 0.043; t < r; t += 0.105) b.box(beam, t, 0.512, 0.131, 0.031, 0.401, 0.046, wood)
       b.box(beam, x, 0.753, 0.095, width, 0.089, 0.131, wood)
@@ -90,23 +133,42 @@ function shell(s: Store, i: number) {
     }
     const finish = s.leaf(span * 0.48 * side)
     const dx = door + side * span * 0.25
-    s.pane(dx, 1.393, -0.027, span * 0.5, 2.56)
-    b.box(frame, door + side * 0.027, 1.38, 0.015, 0.048, 2.59, 0.081)
-    b.box(frame, dx, 0.177, 0.016, span * 0.5, 0.127, 0.078)
-    if (!modern) {
-      b.box(beam, dx, 0.485, 0.014, span * 0.5, 0.506, 0.066, wood)
-      b.box(oak, dx, 0.74, 0.021, span * 0.5, 0.079, 0.103, wood)
-      b.box(brass, door + side * 0.106, 1.215, 0.094, 0.03, 0.548, 0.044, metal)
-    } else {
-      b.box(0x117b71, dx, 1.18, 0.028, span * 0.5, 0.122, 0.016)
-      b.box(0xffbe3b, dx, 1.091, 0.028, span * 0.5, 0.033, 0.017)
-    }
+    s.fixture(0, modern ? 0 : -0.205, 0, () => {
+      if (modern) s.pane(dx, 1.393, -0.027, span * 0.5, 2.56)
+      else {
+        const lo = dx - span / 4,
+          hi = dx + span / 4
+        sash(s, [lo, hi, 0.779, 1.327], beam, i === 0 ? 0xcaa574 : 0xfce4b6, 0.053)
+        sash(s, [lo, hi, 1.327, 2.546], beam, 0, 0.053)
+        overlap(s, door, span / 2, 2.546, 0.04, frame, 0.096, side)
+        panel(s, [lo, hi, 1.884, 1.914], oak, wood, 0.054)
+      }
+      b.box(
+        frame,
+        door + side * 0.027,
+        modern ? 1.38 : 1.316,
+        0.015,
+        0.048,
+        modern ? 2.59 : 2.458,
+        0.081,
+      )
+      b.box(frame, dx, 0.177, 0.016, span * 0.5, 0.127, 0.078)
+      if (!modern) {
+        b.box(beam, dx, 0.485, 0.014, span * 0.5, 0.506, 0.066, wood)
+        b.box(oak, dx, 0.74, 0.021, span * 0.5, 0.079, 0.103, wood)
+        b.box(brass, door + side * 0.106, 1.215, 0.094, 0.03, 0.548, 0.044, metal)
+      } else {
+        b.box(0x117b71, dx, 1.18, 0.028, span * 0.5, 0.122, 0.016)
+        b.box(0xffbe3b, dx, 1.091, 0.028, span * 0.5, 0.033, 0.017)
+      }
+    })
     finish()
   }
   b.box(frame, 0, 2.737, 0.078, s.width, 0.144, 0.199)
+  if (!modern) panel(s, [door - span / 2, door + span / 2, 2.518, 2.67], beam, wood, 0.064, 0.091)
   b.box(modern ? 0xdddddd : oak, door, 2.355, 0.059, span, 0.127, 0.144, wood)
   const slide = s.leaf(span * 0.48)
-  b.sign(card(7), door + span * 0.214, 1.46, 0.069, 0.219, 0.135)
+  b.sign(card(7), door + span * 0.214, 1.46, modern ? 0.069 : -0.16, 0.219, 0.135)
   slide()
   b.box(paint, 0, 3.321, 0.16, s.width - 0.01, 0.976, 0.396)
   b.sign(fascia(i), 0, 3.327, 0.364, s.width - 0.1, 0.826)

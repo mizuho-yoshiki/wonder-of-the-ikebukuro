@@ -403,16 +403,17 @@ export function sobaShop(s: Store, door: number) {
   g.box(steel, x, 0.595, 1.047, 0.507, 0.024, 0.149, metal)
   g.box(0x8d6b47, x, 0.617, 1.119, 0.508, 0.042, 0.01, metal)
   // Deep eaves, raised hoops and wire caps around the soft paper light.
-  const p = 2.549
-  b.rod(coal, [p, 2.721, 0.521], [p, 2.391, 0.521], 0.016, metal)
-  b.oval(0xe65528, p, 2.061, 0.521, 0.179, 0.337, 0.179, 0, 0, lanternPaper, true)
-  for (const k of [-1, 1]) g.pot(coal, p, 2.061 + k * 0.298, 0.521, 0.118, 0.05, 1, metal)
+  const p = 2.549,
+    lanternZ = 0.65
+  b.rod(coal, [p, 2.721, lanternZ], [p, 2.391, lanternZ], 0.016, metal)
+  b.oval(0xe65528, p, 2.061, lanternZ, 0.179, 0.337, 0.179, 0, 0, lanternPaper, true)
+  for (const k of [-1, 1]) g.pot(coal, p, 2.061 + k * 0.298, lanternZ, 0.118, 0.05, 1, metal)
   for (let i = -4; i <= 4; i++)
     f.pot(
       0x8c2b1a,
       p,
       2.061 + i * 0.062,
-      0.521,
+      lanternZ,
       0.18 * Math.sqrt(1 - ((i * 0.062) / 0.337) ** 2),
       0.006,
       1,

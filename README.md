@@ -1,8 +1,18 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.5.6
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.5.6.1
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
 [ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ [開発ロードマップ](ROADMAP.md) ・ [店先を巡る](design/output/retail.md) ・ [v1.5.2.1　OWNDAYSの修正前後](design/reviews/v1.5.2.1.md)
+
+## v1.5.6.1　店先から見えるもの
+
+[藍のれんと丸い行灯](https://wonder-of-the-ikebukuro.vercel.app/?retail=noodles&sky=dusk&at=17:34&season=autumn&people=off) ・ [すだれの隙間から見る丼](https://wonder-of-the-ikebukuro.vercel.app/?retail=plates&sky=dusk&at=17:34&season=autumn&people=off) ・ [焼き台の小窓](https://wonder-of-the-ikebukuro.vercel.app/?retail=skewers&sky=dusk&at=17:34&season=autumn&people=off) ・ [窓際のカーテン](https://wonder-of-the-ikebukuro.vercel.app/?retail=parlor&sky=dusk&at=17:34&season=autumn&people=off) ・ [パンの陳列](https://wonder-of-the-ikebukuro.vercel.app/?retail=bakehouse&sky=dusk&at=17:34&season=autumn&people=off)
+
+西口の架空の飲食・食品店19店で、通りから店内がどこまで見えるかを見直しました。「らーめん 灯」は板壁と型板ガラスで客席が隠れ、戸を開けると奥が見えます。「炭焼き 梢」は焼き台だけがのぞく店。洋菓子店とパン屋は商品がよく見える大窓を残しました。
+
+[19店の新旧比較 PDF](docs/guides/v1.5.6.1.pdf) ・ [同じ視点の比較スライダー](design/views/1.5.6.1.html)（HTMLを保存して開く） ・ [参考にした写真](design/sources.md#sources1561) ・ [検証と独立レビュー](design/reviews/v1.5.6.1.md)
+
+[![夕方のらーめん 灯。藍色の板壁と丸い行灯](design/views/1.5.6.1.jpg)](https://wonder-of-the-ikebukuro.vercel.app/?retail=noodles&sky=dusk&at=17:34&season=autumn&people=off)
 
 ## v1.5.6　西口公園と飲食店街を歩く
 

@@ -96,7 +96,7 @@ export function dumplingShop(s: Store) {
   b.box(0xffc875, -1.462, 1.003, -1.798, 2.847, 0.021, 0.066, light)
   for (let j = 0; j < 4; j++) stool(s, -2.602 + j * 0.766, -1.388, cherry, 0.067, 0.705)
   for (const u of [-2.394, -0.914]) condiments(s, u, 1.131, -2.289, elm)
-  for (const z of [-0.799, -2.356]) table(s, 2.076, z)
+  for (const z of [-0.926, -2.413]) table(s, 2.076, z)
   stockBench(s, -0.924, 0.972, -3.582, 3.922, 0.625, 0.067)
   hood(s, -1.359, -3.908, 2.283, 2.012, 2.782)
   teppan(s, -1.921, 0.973, -3.584, 6, false)

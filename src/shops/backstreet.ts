@@ -2,6 +2,7 @@ import { SphereGeometry } from 'three'
 import {
   type Store,
   metal,
+  brick,
   wood,
   tile,
   light,
@@ -13,6 +14,7 @@ import {
 } from './mesh.ts'
 import { bottle, prototypeMesh as part, footShade } from './fixtures.ts'
 import { burner, donburi, stockBench, hood, stool, paperSlips, placard, noren } from './serviceware.ts'
+import { boards, lattice, panel, reveal, sash } from './joinery.ts'
 import { dish } from './diningArt.ts'
 import { condiments } from './dining.ts'
 import { cups, plates } from './crockery.ts'
@@ -50,9 +52,16 @@ function pinSpots(s: Store, x: number, z: number, n: number, col: number) {
   }
 }
 
+// Size the spice window in metres from the right-hand pier, keeping
+// the shelf, bottles and louvres together on the same centreline.
+function spiceWindow(s: Store) {
+  const centre = s.width / 2 - 0.14 - 1.028
+  return { centre, left: centre - 0.716, right: centre + 0.716 }
+}
+
 // Customer side. The clear break between the till and the left-hand
 // doorway continues into a single working lane behind the counter.
-export function kitchen(s: Store, i: number, x: number, width: number) {
+export function kitchen(s: Store, i: number, x: number, width: number, door: number) {
   const { base: b, goods: g, small: d } = s
   const skewers = i === 0,
     wok = i === 1,
@@ -66,7 +75,7 @@ export function kitchen(s: Store, i: number, x: number, width: number) {
     noren(
       s,
       key === 'skewers' ? 'skewers' : 'wok',
-      -1.14,
+      door,
       2.412,
       skewers ? 1.69 : 1.805,
       skewers ? 0.562 : 0.46,
@@ -162,8 +171,27 @@ export function kitchen(s: Store, i: number, x: number, width: number) {
   } else {
     // Spice kitchen. A two-level food sample cabinet sits beside the
     // doorway. The dishes stay inside its glazing, away from the seats.
-    const u = -2.658
+    const u = -s.width / 2 + 0.898,
+      { centre } = spiceWindow(s)
     currySamples(s, u)
+    // A single display shelf inside the small return window. Keep these
+    // jars close enough to be seen obliquely from the neighbouring lane.
+    b.box(brown, centre, 1.157, -0.076, 1.406, 0.052, 0.264, wood)
+    b.box(brass, centre, 1.186, -0.021, 1.375, 0.013, 0.017, metal)
+    for (const side of [-1, 1])
+      g.box(iron, centre + side * 0.58, 1.107, -0.067, 0.028, 0.049, 0.172, metal)
+    const spices = [0x922d14, 0xbd7814, 0xb7a038, 0x573529, 0x7c9029, 0xbe4b17]
+    for (const [j, c] of spices.entries()) {
+      const x = centre - 0.507 + j * 0.195 + (j < 2 ? 0 : 0.065),
+        z = -0.102 + 0.014 * Math.sin(j * 1.8)
+      const height = [0.222, 0.166, 0.244, 0.239, 0.181, 0.223][j],
+        top = 1.183 + height
+      g.pot(c, x, top - height * 0.5, z, 0.067, height, 1, enamel, 12)
+      g.pot(brass, x, top + 0.012, z, 0.069, 0.024, 1, metal, 12)
+      g.pot(0x502d1b, x, top + 0.034, z, 0.043, 0.019, 0.84, wood, 10)
+      g.box(cream, x, 1.28, z + 0.066, 0.078, 0.049, 0.006)
+      d.box(c, x, 1.281, z + 0.07, 0.049, 0.008, 0.002)
+    }
     b.box(0x60391c, 0, 2.399, 0.961, s.width - 0.05, 0.034, 0.07, wood)
     for (let j = 0; j < 22; j++) {
       const a = -s.width / 2 + ((j + 0.5) * s.width) / 22
@@ -329,4 +357,83 @@ function modelDish(s: Store, x: number, base: number, z: number, id: number) {
         0.027,
       )
   }
+}
+
+// The post to the left of the twin doors is sometimes only 19 cm
+// from the wall. The kitchen window is always in the other bay.
+export function diningBay(s: Store, i: number, l: number, r: number, side: 'entry' | 'counter') {
+  const bay = [l, r, 0.611, 2.637] as const
+  if (i === 0) {
+    if (side === 'entry') return boards(s, bay, brown)
+    // A low opening onto the brazier, sheltered by a thin cedar return.
+    const split = r - 0.696
+    reveal(s, [l, split, 0.611, 2.637], [l + 0.277, split - 0.09, 1.142, 1.687], 0xe0c393, 0, iron)
+    boards(s, [l, split, 0.611, 1.017], 0x77442b, 0.121, 0.102)
+    panel(s, [l, split, 1.014, 1.056], brown)
+    sash(s, [split, r, 0.611, 2.637], brown, 0xffcc82)
+    lattice(s, [split + 0.024, r - 0.021, 0.625, 2.634], 0x744228, 0.082, 0.038)
+    paperSlips(s, 'skewers', (l + split) / 2 + 0.111, 2.436, 0.12, 0.18, 0.645)
+  } else if (i === 1) {
+    if (side === 'entry') return panel(s, bay, 0x96261c, tile)
+    // Red lacquered rails, gold edging and a patterned privacy skirt.
+    const mid = l + 0.392 * (r - l)
+    for (const [a, b] of [
+      [l, mid],
+      [mid, r],
+    ]) {
+      sash(s, [a, b, 0.611, 1.312], red, 0xe2e9d4)
+      sash(s, [a, b, 1.312, 2.177], red)
+      sash(s, [a, b, 2.177, 2.637], red, 0xffdaad)
+    }
+    panel(s, [l, r, 1.205, 1.338], red, wood, 0.119)
+    for (const y of [1.214, 1.318]) panel(s, [l, r, y, y + 0.009], brass, metal, 0.123, 0.005)
+    for (let j = 0; j < 14; j++) {
+      const u = l + ((0.5 + j) * (r - l)) / 14
+      s.goods.box(brass, u, 1.27, 0.123, 0.058, 0.058, 0.006, metal, 0, 0, 0.7854)
+      s.goods.box(red, u, 1.27, 0.127, 0.035, 0.035, 0.004, wood, 0, 0, 0.7854)
+    }
+    paperSlips(s, 'wok', 0.043, 2.209, 0.115, 0.163, 0.619)
+  } else if (side === 'entry') {
+    // The samples are separately glazed. Keep the cabined dishes lit
+    // but close the wall immediately above the cabinet.
+    sash(s, [l, r, 0.611, 1.984], brown)
+    panel(s, [l, r, 1.984, 2.637], 0x9f5039, brick)
+  } else {
+    const { left, right } = spiceWindow(s)
+    reveal(s, bay, [left, right, 1.102, 2.082], 0x9c4936, brick, 0x40251c)
+    // A pair of narrow louvred shutters beside the spice window.
+    for (const x of [left - 0.186, right + 0.155]) {
+      panel(s, [x - 0.137, x + 0.137, 1.102, 2.082], iron)
+      for (let j = 0; j < 13; j++)
+        s.base.box(0x5d3725, x, 1.161 + j * 0.071, 0.102, 0.231, 0.058, 0.028, wood, 0, 0.418)
+    }
+    panel(s, [left, right, 1.892, 1.923], brown, wood, 0.1)
+    placard(s, 'curry', 0.424, 1.524, 0.102, 0.874, brown)
+    for (const x of [0.09, 0.758]) s.goods.box(brass, x, 2.165, 0.104, 0.027, 0.205, 0.031, metal)
+    s.base.box(iron, 0.424, 2.24, 0.115, 0.968, 0.062, 0.071, metal)
+    s.base.box(0xffce89, 0.424, 2.204, 0.134, 0.894, 0.012, 0.025, light)
+  }
+}
+
+export function diningLeaf(s: Store, i: number, x: number, side: number, frame: number) {
+  const l = x - 0.315,
+    r = x + 0.315
+  // The 44 mm slot between the cabinet and door lining also has to
+  // accommodate the pull on the reverse stroke.
+  panel(s, [l, r, 0.098, 1.007], frame, wood, -0.072, 0.034)
+  panel(s, [l + 0.071, r - 0.071, 0.19, 0.91], i === 1 ? 0x9b2e21 : 0x694127, wood, -0.065, 0.007)
+  if (i === 0) {
+    sash(s, [l, r, 1.007, 2.632], frame, 0xffdea2, -0.069)
+    lattice(s, [l + 0.037, r - 0.037, 1.014, 2.632], 0x714427, 0.107, 0.021, -0.06)
+  } else if (i === 1) {
+    sash(s, [l, r, 1.007, 1.309], frame, 0xffddb7, -0.069)
+    sash(s, [l, r, 1.309, 2.632], frame, 0, -0.069)
+  } else {
+    sash(s, [l, r, 1.007, 2.033], frame, 0, -0.069, 0.077)
+    panel(s, [l, r, 2.033, 2.632], frame, wood, -0.072, 0.038)
+    panel(s, [l + 0.067, r - 0.067, 1.746, 1.78], frame, wood, -0.061, 0.045)
+  }
+  const pull = x - side * 0.234
+  s.base.box(brass, pull, 1.18, -0.054, 0.026, 0.43, 0.018, metal)
+  for (const y of [0.994, 1.365]) s.base.box(brass, pull, y, -0.074, 0.031, 0.021, 0.044, metal)
 }

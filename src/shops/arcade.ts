@@ -1,3 +1,4 @@
+import { boards, overlap, lattice, panel, sash } from './joinery.ts'
 import { bakehouse, cellar } from './bakehouse.ts'
 import { trading } from '../timetable.ts'
 import * as T from 'three'
@@ -63,15 +64,25 @@ export function addArcade(w: World, camera: T.Camera) {
         span = h - 0.68
       box(oak, x, 0.23, 0, span, 0.37, 0.16, wood)
       box(brass, x, 0.435, 0.041, span, 0.044, 0.18, metal)
-      s.pane(x, 1.526, 0.014, span, 2.14)
+      if (i === 0 && side < 0) {
+        const l = x - span / 2,
+          r = x + span / 2
+        // Hide the tasting space, retain clear windows over the bottles.
+        sash(s, [l, x, 0.454, 2.607], frame, 0xc3d2d4)
+        lattice(s, [l, x, 0.489, 2.572], frame, 0.141, 0.043)
+        boards(s, [x, r, 0.454, 1.215], oak, 0.084)
+        sash(s, [x, r, 1.215, 2.607], frame)
+        panel(s, [l, r, 1.194, 1.222], brass, metal, 0.127, 0.06)
+      } else s.pane(x, 1.526, 0.014, span, 2.14)
       for (let k = 0; k < 3; k++)
         box(dark, side * (0.62 + (k * (h - 0.69)) / 2), 1.513, 0.005, 0.066, 2.872, 0.121)
-      box(frame, side * 0.591, 1.41, -0.23, 0.117, 2.79, 0.513)
-      box(brass, side * 0.525, 1.37, -0.434, 0.044, 2.58, 0.055, metal)
+      box(frame, side * 0.591, 1.41, i === 1 ? -0.23 : -0.103, 0.117, 2.79, i === 1 ? 0.513 : 0.257)
+      box(brass, side * 0.525, 1.37, i === 1 ? -0.434 : -0.207, 0.044, 2.58, 0.055, metal)
     }
-    box(frame, 0, 2.297, -0.39, 1.12, 0.081, 0.12)
+    box(frame, 0, 2.297, i === 1 ? -0.39 : -0.185, 1.12, 0.081, 0.12)
     box(dark, 0, 2.66, 0, width, 0.111, 0.097)
     const closeLeaf = s.leaf(-1.1)
+    if (i !== 1) overlap(s, 0, 0.538, 2.597, -0.364, frame, 0.193)
     box(frame, 0, 0.167, -0.393, 1.13, 0.183, 0.124)
     s.pane(0, 1.43, -0.421, 1.09, 2.51)
     box(brass, -0.394, 1.151, -0.284, 0.035, 0.69, 0.037, metal)

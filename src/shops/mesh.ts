@@ -51,6 +51,8 @@ export const wood = 1,
   menuLamp = 19,
   stainless = 20,
   polished = 21,
+  reeded = 22,
+  bamboo = 23,
   wrapper = 32,
   film = 33,
   contact = 64,
@@ -144,7 +146,9 @@ export class Batch {
     for (let j = 0; j < p.count; j++) {
       v.fromBufferAttribute(p, j).applyMatrix4(this.transform)
       n.fromBufferAttribute(normal, j).applyNormalMatrix(this.normals)
-      const u = (x + 2 + (w - 4) * uv.getX(j)) / 2048
+      // Reeds use the resting pane as their coordinate frame, so they
+      // slide with the leaf. Map the eight-metre span to a unit UV.
+      const u = kind === reeded ? 0.5 + (v.x - at[0]) / 8 : (x + 2 + (w - 4) * uv.getX(j)) / 2048
       const t = 1 - (y + 2 + (h - 4) * (1 - uv.getY(j))) / 1024
       const id = kind === tile && Math.abs(n.x) > 0.9 ? sideTile : kind
       let b = 0.74 + 0.26 * n.y + 0.1 * n.z - 0.17 * n.x
@@ -417,6 +421,18 @@ export class Store {
   readonly yaw: number
   readonly width: number
   rainCount?: number
+  // Append the interior last in a shop without clear windows. Keep its
+  // geometry in the same batches, ready before the door starts to move.
+  private screened?: { base: number; glass: number; stock: number; fine: number }
+  behindDoor(build: () => void) {
+    this.screened = {
+      base: this.base.indexCount,
+      glass: this.panes.indexCount,
+      stock: this.goods.indexCount,
+      fine: this.small.indexCount,
+    }
+    build()
+  }
   // Append the time-limited geometry only once the entire shop has been
   // built. Even later window panes and small fixtures must stay permanent.
   private timedDetail?: { visible: (minute: number) => boolean } & (
@@ -534,14 +550,24 @@ export class Store {
       mobile = world.mobile,
       origin = this.origin,
       timed = this.timedDetail,
+      room = this.screened,
       detail = timed && near.find((layer) => layer.tier === 2)?.mesh
     return {
       g,
       base,
       glass,
       rig,
-      update: (eye: { x: number; z: number }) => {
+      update: (eye: { x: number; z: number }, doorOpen = true) => {
         updateDetail(eye, origin, mobile, near)
+        if (room) {
+          base.geometry.setDrawRange(0, doorOpen ? Infinity : room.base)
+          glass.geometry.setDrawRange(0, doorOpen ? Infinity : room.glass)
+          // Use the current geometry after the player returns to this block.
+          for (const { mesh, tier } of near) {
+            const count = tier === 1 ? room.stock : room.fine
+            if (mesh.geometry.index) mesh.geometry.setDrawRange(0, doorOpen ? Infinity : count)
+          }
+        }
         if (timed && detail) {
           const present = detail.visible && timed.visible(world.minute)
           // The streamed geometry may have been unloaded and rebuilt since the last frame.
@@ -595,7 +621,7 @@ export class Store {
       setShopLight(rig.phase, world, glow)
       glass.visible = fraction < 1
       g.visible = !extra || world.detailedShops !== false
-      update(camera.position)
+      update(camera.position, slide > 0)
     })
     this.world.scene.add(g)
     return g
@@ -605,7 +631,9 @@ export class Store {
       width = this.width,
       base = 0x5b5854
     const frame = key === 'records' || key === 'books' ? 0x33483e : base
-    b.box(0x908d87, 0, 1.42, -0.035, width, 3.02, 0.12)
+    // Keep the front face and guide rails fixed. The thinner backing
+    // clears the mouldings and wall lights behind the shutter (z=.245).
+    b.box(0x908d87, 0, 1.42, 0.005, width, 3.02, 0.04)
     for (let k = 0; k < 29; k++) {
       const y = 0.085 + k * 0.095
       b.box(0xaeaba6, 0, y, 0.033, width, 0.075, 0.057, metal)

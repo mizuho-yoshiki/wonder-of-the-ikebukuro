@@ -39,12 +39,6 @@ export const workers: Staff[] = [
 // A reversible walk from the counter around its end to the street. Local
 // coordinates keep the door crossing aligned even on a rotated frontage.
 const doors: Record<string, number> = {
-  skewers: -1.14,
-  wok: -1.14,
-  patisserie: -1.14,
-  pottery: -1.14,
-  pharmacy: -1.14,
-  curry: -1.14,
   produce: -1.638,
   soba: -1.638,
   izakaya: 0.33,

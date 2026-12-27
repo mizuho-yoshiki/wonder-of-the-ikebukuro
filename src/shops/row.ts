@@ -1,3 +1,5 @@
+import { overlap, panel, sash, reedBlind } from './joinery.ts'
+import { paperSlips } from './serviceware.ts'
 import { sobaShop } from './laneCounters.ts'
 import * as T from 'three'
 import type { World } from '../world'
@@ -68,12 +70,17 @@ export function shopRow(w: World, camera: T.Camera) {
     const door = -1.638
     for (const u of [door - 0.578, door + 0.578]) box(frame, u, 1.44, 0.066, 0.068, 2.83, 0.108, wood)
     const finish = s.leaf(1.103)
-    s.pane(door, 1.28, 0.114, 1.08, 2.29)
-    box(iron, door, 0.194, 0.117, 1.12, 0.24, 0.077)
-    box(frame, door + 0.51, 1.28, 0.103, 0.057, 2.561, 0.072)
-    box(0xb5a681, door - 0.432, 1.22, 0.185, 0.049, 0.52, 0.064, metal)
-    if (k === 3)
-      for (let i = 0; i < 7; i++) box(frame, door - 0.47 + 0.158 * i, 1.274, 0.112, 0.03, 2.48, 0.044)
+    s.fixture(0, k === 3 ? -0.313 : 0, 0, () => {
+      if (k === 3) {
+        overlap(s, door, 0.54, 2.447, 0.075, frame, 0.179)
+        sash(s, [door - 0.54, door + 0.54, 0.311, 1.306], frame, 0xf7d5ab, 0.091)
+        sash(s, [door - 0.54, door + 0.54, 1.306, 2.416], frame, 0, 0.091)
+        for (let i = 0; i < 7; i++) box(frame, door - 0.47 + 0.158 * i, 1.274, 0.112, 0.03, 2.48, 0.044)
+      } else s.pane(door, 1.28, 0.114, 1.08, 2.29)
+      box(iron, door, 0.194, 0.117, 1.12, 0.24, 0.077)
+      box(frame, door + 0.51, 1.28, 0.103, 0.057, 2.561, 0.072)
+      box(0xb5a681, door - 0.432, 1.22, 0.185, 0.049, 0.52, 0.064, metal)
+    })
     finish()
     const right = h - 0.16,
       left = -1.04,
@@ -83,7 +90,16 @@ export function shopRow(w: World, camera: T.Camera) {
     if (k !== 2) {
       box(frame, wall, 0.244, 0.02, span, 0.481, 0.115, wood)
       for (let j = 0; j < 3; j++) {
-        s.pane(left + ((j + 0.5) * span) / 3, 1.48, 0.025, span / 3, 2.011)
+        const l = left + (j * span) / 3,
+          r = l + span / 3
+        sash(s, [l, r, 0.481, 1.259], frame, 0xe0d2ac)
+        if (j === 2) {
+          panel(s, [l, r, 1.259, 2.418], 0xd7b78a, 0)
+          paperSlips(s, 'soba', (l + r) / 2, 2.238, 0.119, 0.226, 0.814)
+        } else {
+          sash(s, [l, r, 1.259, 2.418], frame)
+          reedBlind(s, [l + 0.045, r - 0.045, j ? 1.999 : 1.63, 2.377])
+        }
         box(frame, left + ((j + 1) * span) / 3, 1.483, 0.072, 0.054, 2.38, 0.113)
       }
     }

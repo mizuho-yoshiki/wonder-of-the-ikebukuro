@@ -231,13 +231,14 @@ export function tantan(s: Store) {
     for (const side of [-1, 1]) b.box(0x723118, side * 0.624, 1.78, 0.029, 0.051, 1.426, 0.077, wood)
   })
   // Hanging lanterns, wood lattice and bamboo steamers.
+  const lanternZ = 0.694
   for (const x of [-1.753, 3.157]) {
-    b.rod(brass, [x, 2.766, 0.618], [x, 2.464, 0.618], 0.014)
-    b.oval(0xe84d26, x, 2.198, 0.618, 0.225, 0.299, 0.225, 0, 0, light, true)
-    for (const sign of [-1, 1]) b.pot(black, x, 2.198 + sign * 0.274, 0.618, 0.141, 0.076)
+    b.rod(brass, [x, 2.766, lanternZ], [x, 2.464, lanternZ], 0.014)
+    b.oval(0xe84d26, x, 2.198, lanternZ, 0.225, 0.299, 0.225, 0, 0, light, true)
+    for (const sign of [-1, 1]) b.pot(black, x, 2.198 + sign * 0.274, lanternZ, 0.141, 0.076)
     for (let j = -4; j <= 4; j++)
-      g.pot(0x7e2010, x, 2.198 + 0.05 * j, 0.618, 0.227 * Math.sqrt(1 - (j / 6) ** 2), 0.009)
-    g.sign(badge(3), x, 2.198, 0.853, 0.266, 0.266)
+      g.pot(0x7e2010, x, 2.198 + 0.05 * j, lanternZ, 0.227 * Math.sqrt(1 - (j / 6) ** 2), 0.009)
+    g.sign(badge(3), x, 2.198, lanternZ + 0.235, 0.266, 0.266)
   }
   for (let j = 0; j < 12; j++)
     b.box(0x622117, -s.width / 2 + 0.166, 1.53, -0.318 - j * 0.231, 0.083, 2.34, 0.056, wood)

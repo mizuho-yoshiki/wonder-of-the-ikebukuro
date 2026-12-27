@@ -1,3 +1,4 @@
+import { boards, lattice, sash } from './joinery.ts'
 import * as T from 'three'
 import { type Store, wood, metal, light, tile } from './mesh.ts'
 import { bottle } from './fixtures.ts'
@@ -117,9 +118,9 @@ export function parkGrill(s: Store) {
   }
   for (let j = 0; j < 5; j++) plates(s, 1.875 + 0.282 * j, 1.028, -3.476, 7 - j, 0xf4dfb3)
   paperSlips(s, 'yakitori', 0.873, 2.376, -3.631, 0.273, 0.842)
-  placard(s, 'yakitori', 0.997, 1.814, -0.097, 0.455)
-  for (const u of [0.829, 1.161]) g.rod(brass, [u, 2.101, -0.094], [u, 2.413, -0.097], 0.008, metal)
-  // Two short lattice panels leave a view of food at eye level.
+  // A menu on the closed return and a serving window on the grill side.
+  placard(s, 'yakitori', 1.267, 1.454, 0.099, 0.669)
+  for (const u of [1.011, 1.523]) g.rod(brass, [u, 1.854, 0.093], [u, 2.04, 0.093], 0.008, metal)
   for (const x of [-1.882, -0.655, 0.657, 1.88]) {
     b.box(walnut, x, 1.281, -0.032, 0.104, 2.563, 0.153, wood)
     g.box(coal, x, 0.173, 0.016, 0.122, 0.296, 0.193, metal)
@@ -128,15 +129,24 @@ export function parkGrill(s: Store) {
     b.box(coal, x, 0.292, 0.007, 1.121, 0.556, 0.121, wood)
     for (let i = -4; i <= 4; i++) g.box(oak, x + 0.12 * i, 0.336, 0.076, 0.056, 0.437, 0.052, wood)
     b.box(oak, x, 0.587, 0.038, 1.121, 0.057, 0.148, wood)
-    s.pane(x, 1.465, 0.024, 1.118, 1.718)
-    for (let i = -4; i <= 4; i++) g.box(oak, x + 0.121 * i, 2.126, 0.081, 0.032, 0.443, 0.049, wood)
+    const l = x - 0.56,
+      r = x + 0.56
+    if (x < 0) {
+      boards(s, [l, r, 0.611, 1.077], walnut)
+      sash(s, [l, r, 1.077, 1.675], coal)
+      boards(s, [l, r, 1.675, 1.977], walnut)
+    } else boards(s, [l, r, 0.611, 1.977], 0x452819, 0.125)
+    sash(s, [l, r, 1.977, 2.428], walnut, 0xf9c87b)
+    lattice(s, [l, r, 1.977, 2.428], oak, 0.119)
   }
-  // Glazed sliding door, inset sill and pull. Avoid a solid waist rail
-  // across the door, and keep the curtain outside the rolling grille.
+  // Inset timber door, glazed only at face height under the curtain.
   b.box(oak, 0, 0.06, 0.026, 1.236, 0.092, 0.255, wood)
-  s.pane(0, 1.242, -0.029, 1.21, 2.276)
+  boards(s, [-0.605, 0.605, 0.377, 1.308], walnut, 0.121, -0.013)
+  sash(s, [-0.605, 0.605, 1.308, 1.816], walnut, 0, 0.012)
+  sash(s, [-0.605, 0.605, 1.816, 2.48], walnut, 0xf7d49b, 0.012)
+  lattice(s, [-0.605, 0.605, 1.816, 2.48], oak, 0.122, 0.031, 0.047)
   b.box(walnut, 0, 0.25, -0.024, 1.198, 0.263, 0.066, wood)
-  for (const x of [-0.557, -0.392, 0.401, 0.534]) g.box(oak, x, 1.357, -0.022, 0.027, 2.188, 0.061, wood)
+  for (const x of [-0.557, -0.392, 0.401, 0.534]) g.box(oak, x, 1.357, 0.024, 0.027, 2.188, 0.039, wood)
   b.box(brass, -0.489, 1.171, 0.078, 0.034, 0.462, 0.035, metal)
   for (const y of [0.981, 1.361]) g.box(brass, -0.489, y, 0.055, 0.033, 0.028, 0.091, metal)
   noren(s, 'yakitori', 0.01, 2.503, 2.073, 0.58, 0.579, 2.634)

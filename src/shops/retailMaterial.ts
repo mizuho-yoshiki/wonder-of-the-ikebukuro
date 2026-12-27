@@ -172,6 +172,28 @@ if(abs(k-1.)<.3){
   if(n.y>.9) albedo*=.88+.2*pool;
   params=shop_wood;
   params.x-=vein*1.54;
+}else if(abs(k-22.)<.3){
+  // Privacy glass: blur the light from each fitting into a broad pool,
+  // never draw sharp seats behind it. A fluted face catches the street
+  // as one moves. Filter ribs independently of the larger reflection.
+  float rib=(vMapUv.x-.5)*8.*49.;
+  float ridge=sin(rib*6.2832);
+  float fade=1.-smoothstep(.14,.53,fwidth(rib));
+  float sheen=smoothstep(.68,.975,abs(r.x+.16*r.z));
+  float reflection=.17*sheen+fade*(.038*ridge+.09*pow(max(.0,ridge),6.));
+  float beam=.25+.27*pool+.20*smoothstep(.92,2.48,p.y);
+  fill=street*(.35+reflection+.174*max(.0,r.y))+lamp*beam;
+  params=vec3(.36,.02,.38);
+}else if(abs(k-23.)<.3){
+  // Split reed blind. Diffuse a fraction of the room light through the
+  // gaps and roll away the fibre pattern below a pixel.
+  float row=p.y*84.;
+  float fade=1.-smoothstep(.14,.61,fwidth(row));
+  float gap=smoothstep(.30,.49,abs(fract(row)-.5));
+  float straw=retailNoise(vec2(floor(row),floor((p.x+.13)*2.)));
+  albedo*=1.+fade*(.18*(straw-.5)+.12-.58*gap);
+  fill+=lamp*(.19+.17*pool+.56*fade*gap);
+  params=shop_felt;
 }else if(abs(k-2.)<.3) {
   params=shop_alloy;
 }else if(abs(k-21.)<.3){
@@ -347,7 +369,7 @@ export function retailOpaque(
       `
        ${detail ? 'if(detailSize<1. && belSample()>=detailSize) discard;' : ''}
        ${finer ? 'if(vShop.w>95.5 && belSample()<fineShare) discard;' : ''}
-       if(vShop.w<63.5||vShop.w>95.5) {
+       if(abs(vShop.w-22.)>.3 && (vShop.w<63.5||vShop.w>95.5)) {
          if(vShop.w>16.5&&vShop.w<19.5) diffuseColor*=texture2D(diningMap,vMapUv);
          else ${labels ? 'if(vShop.w>=31.5) diffuseColor*=texture2D(productMap,vMapUv); else' : ''} {
           #include <map_fragment>

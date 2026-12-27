@@ -2,6 +2,8 @@ import * as T from 'three'
 import type { World } from '../world'
 import type { Point } from '../bounds.ts'
 import { elevation } from '../pavement.ts'
+import { overlap, boards, lattice, panel, reveal, sash } from './joinery.ts'
+import { paperSlips, placard } from './serviceware.ts'
 import { Store, materials, wood, metal, light, tile } from './mesh.ts'
 import { name, badge, offer, hoursSign, southSigns } from './southSigns.ts'
 import { southSites } from './southSites.ts'
@@ -66,7 +68,14 @@ export function southShops(w: World, camera: T.Camera) {
     const slide = shop.leaf(1.194)
     // Recess the leaf, including its handle, behind the display sill.
     shop.fixture(0, traditional ? -0.157 : 0, 0, () => {
-      shop.pane(door, 1.334, -0.047, 1.196, 2.468)
+      if (traditional) {
+        overlap(shop, door, 0.6, 2.546, -0.014, frame)
+        const l = door - 0.54,
+          r = door + 0.54
+        boards(shop, [l, r, 0.292, 1.074], frame, 0.119, -0.019)
+        sash(shop, [l, r, 1.074, 2.378], frame, i === 3 ? 0xffbc84 : 0, -0.006)
+        for (const h of [1.324, 1.934]) panel(shop, [l, r, h, h + 0.039], frame, wood, 0.009)
+      } else shop.pane(door, 1.334, -0.047, 1.196, 2.468)
       for (const sign of [-1, 1]) {
         box(frame, door + sign * 0.57, 1.335, -0.046, 0.064, 2.541, 0.078)
         box(frame, door, 1.334 + sign * 1.143, -0.047, 1.15, 0.217, 0.079)
@@ -83,10 +92,24 @@ export function southShops(w: World, camera: T.Camera) {
     box(trim, (left + right) / 2, sill, 0.045, right - left, 0.045, 0.165, metal)
     // Leave a real serving hatch at the sweet shop, with a raised wood sill.
     if (i === 1) {
-      box(0x81522d, (left + right) / 2, 0.922, -0.142, right - left, 0.12, 0.575, wood)
+      // A slot behind the lip keeps the moving leaf clear of the counter.
+      panel(shop, [left, right, 0.862, 0.982], 0x81522d, wood, 0.145, 0.203)
+      panel(shop, [-0.664, right, 0.862, 0.982], 0x81522d, wood, -0.058, 0.371)
+      panel(shop, [left, -0.664, 0.862, 0.982], 0x81522d, wood, -0.258, 0.171)
       for (let j = left + 0.101; j < right; j += 0.117)
         box(0x915d31, j, 0.486, 0.084, 0.045, 0.684, 0.074, wood)
-    } else {
+      // A low splash screen in front of the hot plates. Keep the
+      // handover space between the irons and the display case open.
+      sash(shop, [left, 0.581, 0.982, 1.394], frame, 0, 0.088, 0.028)
+      boards(shop, [left, -1.663, 1.394, 2.538], frame, 0.101)
+      boards(shop, [3.124, right, 0.982, 2.538], frame, 0.096)
+      panel(shop, [-1.663, 3.124, 2.211, 2.538], frame)
+      lattice(shop, [-1.663, 3.124, 2.226, 2.521], 0xb8783d, 0.124, 0.047)
+      for (const u of [-1.664, 1.181, 3.137])
+        panel(shop, [u - 0.035, u + 0.035, 0.982, 2.514], frame, wood, 0.133, 0.109)
+      panel(shop, [-1.655, 3.134, 2.163, 2.216], trim, wood, 0.147, 0.115)
+    } else if (i === 3) spiceHouse(shop, left, right, frame)
+    else {
       shop.pane((left + right) / 2, 1.27 + sill / 2, 0.073, right - left, 2.537 - sill)
       const mullions = [[-0.14, 1.98], [0], [0.343], [0.039, 2.262], [-0.36, 1.58]][i]
       for (const u of mullions) box(frame, u, 1.258 + sill / 2, 0.077, 0.051, 2.519 - sill, 0.111, metal)
@@ -130,4 +153,44 @@ export function southShops(w: World, camera: T.Camera) {
     tenants[i](shop)
     shop.finish(key, palette, camera, hoursSign(i))
   }
+}
+
+// Tall red screens in front of the seats, a low clear window over the
+// sesame counter, and a menu inset in the rendered wall between them.
+function spiceHouse(s: Store, l: number, r: number, frame: number) {
+  const mid = 0.425,
+    start = 1.762
+  panel(s, [l, r, 0.417, 0.977], frame)
+  panel(s, [l, r, 0.962, 0.992], brass, metal, 0.098)
+  reveal(s, [l, mid, 0.992, 2.528], [-1.83, 0.212, 1.164, 1.94], 0x98352b, wood, charcoal)
+  panel(s, [mid, start, 0.992, 2.528], 0xeecb98, 0)
+  placard(s, 'tantan', 1.092, 1.723, 0.1, 0.799)
+  for (const a of [mid, start]) panel(s, [a - 0.039, a + 0.039, 0.992, 2.524], frame, wood, 0.141, 0.071)
+  for (let j = 0; j < 3; j++) {
+    const w = (r - start) / 3,
+      a = start + j * w,
+      x = a + 0.5 * w
+    sash(s, [a, a + w, 0.992, 2.528], frame, 0xffbc89)
+    // Two courses of diamond muntins in relief.
+    for (const y of [1.436, 2.08]) {
+      for (const sign of [-1, 1])
+        for (const direction of [-1, 1])
+          s.base.box(
+            frame,
+            x + 0.145 * sign,
+            y + 0.145 * direction,
+            0.092,
+            0.441,
+            0.028,
+            0.041,
+            wood,
+            0,
+            0,
+            (-sign * direction * Math.PI) / 4,
+          )
+      s.base.box(brass, x, y, 0.073, 0.096, 0.096, 0.011, metal, 0, 0, Math.PI / 4)
+    }
+  }
+  for (const y of [1.073, 1.758, 2.421]) panel(s, [start, r, y, y + 0.032], frame, wood, 0.133, 0.071)
+  paperSlips(s, 'tantan', -0.748, 2.477, 0.112, 0.112, 0.411)
 }

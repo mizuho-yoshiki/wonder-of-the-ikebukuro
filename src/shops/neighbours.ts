@@ -1,5 +1,5 @@
 import { pastry } from './patisserie.ts'
-import { kitchen } from './backstreet.ts'
+import { kitchen, diningBay, diningLeaf } from './backstreet.ts'
 import * as T from 'three'
 import { Store, materials, wood, tile, light, metal, type Batch } from './mesh.ts'
 import { heading, lettering, flag, offer, closed, storefront, carton } from './lettering.ts'
@@ -64,16 +64,22 @@ export function streetside(w: World, camera: T.Camera) {
     box(frame, 0, 0.05, 0.05, width, 0.104, 0.4)
     box(frame, 0, 2.727, 0.05, width, 0.188, 0.26)
     // A sliding entrance at left and a deep display on the right.
-    const door = -1.14,
-      span = 1.26,
-      left = door + span / 2 + 0.07,
+    // Measure from the left reveal. Narrow bays have a short return,
+    // the spice kitchen needs a full 1.58 m for its display cabinet.
+    const span = 1.26,
+      jamb = 0.07,
+      edge = -h + 0.134,
+      pocket = i === 5 ? 1.58 : i === 0 ? 0.2 : 0.265,
+      door = food ? edge + pocket + jamb + span / 2 : -1.14,
+      left = door + span / 2 + jamb,
       right = h - 0.14
-    const glass = (l: number, r: number) => {
+    const glass = (l: number, r: number, side: 'entry' | 'counter') => {
       if (r - l < 0.05) return
       const mid = (l + r) / 2,
         y = food ? 0.59 : 0.29
       box(frame, mid, y * 0.5, 0.076, r - l, y, 0.14, wood)
       box(dark ? oak : cream, mid, y, 0.104, r - l, 0.046, 0.19, metal)
+      if (food) return diningBay(s, i, l, r, side)
       s.pane(mid, 1.335 + y * 0.5, 0.066, r - l, 2.67 - y)
       const panes = Math.ceil((r - l) / (dark ? 1.09 : 1.67))
       for (let k = 1; k < panes; k++)
@@ -87,18 +93,29 @@ export function streetside(w: World, camera: T.Camera) {
         ])
           box(t, mid, v, 0.081, r - l, 0.069, 0.012)
     }
-    glass(-h + 0.134, door - span / 2 - 0.07)
-    glass(left, right)
+    glass(edge, door - span / 2 - jamb, 'entry')
+    glass(left, right, 'counter')
     for (const sign of [-1, 1]) {
       box(wall, sign * (h - 0.047), 1.52, -1.64, 0.096, 3.18, 3.44, dark ? wood : tile)
       box(frame, sign * (h - 0.072), 1.44, 0.078, 0.145, 2.88, 0.22, metal)
       box(frame, door + sign * 0.66, 1.4, 0.04, 0.07, 2.776, 0.16)
-      const stop = s.leaf(sign * 0.604),
+      // Keep the left panel within the very short pocket beside the
+      // yakitori and Chinese kitchens even at full travel.
+      const room = sign < 0 && food ? h + door - span / 2 - 0.114 : 0.604
+      const stop = s.leaf(sign * T.MathUtils.clamp(room, 0, 0.604)),
         u = door + sign * 0.315
-      s.pane(u, 1.35, -0.056, 0.623, 2.55)
-      box(frame, u, 0.216, -0.016, 0.623, 0.246, 0.068)
-      box(frame, door + sign * 0.022, 1.35, -0.019, 0.042, 2.615, 0.066)
-      box(brass, door + sign * 0.082, 1.17, 0.03, 0.025, 0.456, 0.028, metal)
+      if (food) {
+        diningLeaf(s, i, u, sign, frame)
+        stop()
+        continue
+      }
+      s.fixture(0, i === 2 ? -0.102 : 0, 0, () => {
+        if (i === 2) box(frame, u + sign * 0.328, 1.348, -0.016, 0.063, 2.513, 0.041)
+        s.pane(u, 1.35, -0.056, 0.623, 2.55)
+        box(frame, u, 0.216, -0.016, 0.623, 0.246, 0.068)
+        box(frame, door + sign * 0.022, 1.35, -0.019, 0.042, 2.615, 0.066)
+        box(brass, door + sign * 0.082, 1.17, 0.03, 0.025, 0.456, 0.028, metal)
+      })
       stop()
     }
     box(frame, door, 2.331, 0.085, 1.31, 0.082, 0.1)
@@ -119,9 +136,30 @@ export function streetside(w: World, camera: T.Camera) {
     box(color, blade, 3.29, 1.09, 0.472, 0.902, 0.147)
     B.sign(flag(i), blade, 3.29, 1.171, 0.444, 0.875)
     const c = food ? 0.81 : drug ? 0.59 : i === 2 ? 0.884 : 1.01
-    box(i === 3 ? 0xbda078 : color, 0, 2.716, c * 0.5 + 0.18, width, 0.13, c, 0, drug ? 0 : 0.21)
+    // The valance follows the facade. Pitch about local X; yaw would
+    // bury one end of the canopy in the door and leave the other end open.
+    const slope = drug ? 0 : 0.21
+    const rise = Math.tan(slope)
+    const frontHeight = 2.669
+    box(
+      i === 3 ? 0xbda078 : color,
+      0,
+      frontHeight + rise * c * 0.5,
+      0.18 + c * 0.5,
+      width,
+      0.13,
+      c / Math.cos(slope),
+      0,
+      0,
+      slope,
+    )
     box(drug ? 0x87c658 : color, 0, 2.512, c + 0.15, width, 0.236, 0.062)
-    box(drug ? 0xddeeff : 0xffdda0, 0, 2.512, c * 0.56, width - 0.34, 0.042, 0.123, light)
+    const railZ = c * 0.56
+    const under = frontHeight + (0.18 + c - railZ) * rise - 0.065 / Math.cos(slope)
+    for (const x of [-h + 0.324, h - 0.324])
+      box(ink, x, (under + 2.535) * 0.5, railZ, 0.048, under - 2.522, 0.055, metal)
+    box(ink, 0, 2.546, railZ, width - 0.317, 0.033, 0.147, metal)
+    box(drug ? 0xddeeff : 0xffdda0, 0, 2.512, railZ, width - 0.34, 0.042, 0.123, light)
     if (i === 2) {
       for (let u = -h + 0.12; u < h; u += 0.236) box(0xede0bd, u, 2.505, c + 0.188, 0.08, 0.224, 0.014)
     }
@@ -150,7 +188,7 @@ export function streetside(w: World, camera: T.Camera) {
         food ? wood : metal,
       )
     }
-    if (food) kitchen(s, i, display, spanX)
+    if (food) kitchen(s, i, display, spanX, door)
     if (i === 2) pastry(s, display, spanX)
     if (i === 3 || i === 4) shelving(s, i, display, spanX)
     if (i !== 2) {
@@ -159,7 +197,8 @@ export function streetside(w: World, camera: T.Camera) {
       G.box(0x40474a, register, 1.324, -1.739, 0.312, 0.239, 0.054, metal, 0, -0.16)
       F.box(0x748886, register, 1.34, -1.703, 0.269, 0.191, 0.017, 0, 0, -0.16)
     }
-    s.finish(storefront[i][0], palette, camera, closed(i))
+    const group = s.finish(storefront[i][0], palette, camera, closed(i))
+    group.userData.streetDoor = door
   }
 }
 
