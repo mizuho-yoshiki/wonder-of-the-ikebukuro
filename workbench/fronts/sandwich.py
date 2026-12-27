@@ -3,6 +3,7 @@ The 9.5 m chamfer is the photo frontage. The long side wall is in the lane.
 """
 
 from math import pi
+from fittings import stool
 from architecture import (
     H,
     W,
@@ -29,7 +30,7 @@ from architecture import (
     warm,
     window,
 )
-from model import O, add, bar, box, letters, pane, path, ring, rng, rod, section, shade, sign, source, turn
+from model import O, add, bar, box, letters, pane, path, rng, rod, section, sign, source, turn
 
 pine = 0x243D32
 ink = 0x22292B
@@ -305,28 +306,7 @@ for signum, x, y, l in [(1, 1.832, 6.74, 4.704), (-1, 5.397, 7.179, 3.846), (1, 
     for j in range(int(l / 0.609)):
         u = x + signum * 0.517
         v = y - l * 0.5 + 0.411 + j * 0.629
-        turn(
-            O,
-            "Iron",
-            ink,
-            u,
-            v,
-            0.057,
-            [(0.136, 0.0), (0.148, 0.039), (0.044, 0.069), (0.046, 0.537), (0.09, 0.552)],
-            14,
-        )
-        turn(
-            O,
-            "Wall",
-            0x302C28,
-            u,
-            v,
-            0.605,
-            [(0.131, 0.0), (0.187, 0.013), (0.176, 0.073), (0.139, 0.089)],
-            18,
-        )
-        ring(O, "Iron", slate, u, v, 0.249, 0.159, 0.014, 14)
-        shade(O, u, v, 0.057, 0.412, 0.412)
+        stool(O, u, v, 0.057, "footrest", ink, 0x302C28, "Wall", foot=slate, shadow=0.412)
 box(O, "Oak", wood, 3.641, 8.936, 0.884, 3.061, 0.41, 0.076, 0.011)
 plaque(O, "tomato", 3.582, 9.104, 1.709, 1.529, 1.226, "Print", wood, 0.053)
 for s, x in [(1, 1.652), (-1, 5.579)]:

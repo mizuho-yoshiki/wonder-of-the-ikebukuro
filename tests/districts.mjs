@@ -312,5 +312,5 @@ export async function checkDistricts(page, phone) {
   await click('#how')
   await click('#meterToggle')
   assert.equal(new URL(page.url()).searchParams.get('stats'), '1')
-  console.log(profile, 'meter ok')
+  console.log('PASS', profile, 'meter ok')
 }

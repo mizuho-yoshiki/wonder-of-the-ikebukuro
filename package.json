@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "desk": "python3 tools/dev",
+    "desk:check": "python3 -m unittest discover -s tools/dev",
     "survey": "node tools/survey.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",

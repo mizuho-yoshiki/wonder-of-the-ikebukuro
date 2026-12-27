@@ -80,6 +80,7 @@ try {
       if (i) assert.ok(sample.version > data.samples[i - 1].version, 'stalled clock hands')
     }
     await p.close()
+    console.log('PASS', phone ? 'phone' : 'pc', 'clock, planter and winter foliage')
   }
 } finally {
   await browser.close()

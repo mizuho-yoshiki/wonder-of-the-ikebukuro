@@ -7,3 +7,4 @@ design/output/
 .vercel/
 node_modules/
 dist/
+.dev/

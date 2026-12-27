@@ -3,6 +3,7 @@ The isolated high rooftop point on the map is not nine additional shop floors.
 """
 
 from math import cos, pi, sin
+from fittings import chilled, gondola, snack_case
 from architecture import (
     H,
     W,
@@ -322,53 +323,37 @@ stock = [
 
 
 def fridge(f, n):
-    length = n * 0.878
-    box(f, "Wall", 0xBBB5A8, length / 2, 0.37, 1.082, length + 0.067, 0.562, 2.061)
-    box(f, "Iron", 0x797471, length / 2, 0.106, 1.088, length - 0.024, 0.087, 1.844)
-    box(f, "Iron", 0xE3DED3, length / 2, 0.01, 0.166, length + 0.029, 0.217, 0.192, 0.007)
-    box(f, "Wall", 0xE3DFD7, length / 2, 0.043, 2.071, length + 0.041, 0.31, 0.217, 0.006)
-    for j in range(6):
-        z = 0.365 + j * 0.286
-        box(f, "Wall", 0xF3F0E7, length / 2, 0.059, z - 0.017, length, 0.238, 0.034, 0.004)
-        box(f, "Iron", 0x928D82, length / 2, -0.052, z - 0.021, length, 0.017, 0.044)
-        box(f, "Glow", 0xFFFBEC, length / 2, -0.052, z + 0.259, length, 0.017, 0.02)
-        for i in range(n):
-            where = f.at(0.442 + i * 0.876, 0, 0, z)
-            if (i == 0 and j > 1) or (i == 1 and j == 5):
-                instance("Fresh rice", where, lambda: rice(True))
-            elif i == 1 or (i == 0 and j == 1):
-                instance("Deli", where, meal)
-            else:
-                t = (
-                    (8, 5, 8, 1, 3, 8),
-                    (3, 3, 3, 4, 7, 4),
-                    (1, 3, 1, 8, 1, 3),
-                    (4, 7, 4, 4, 7, 4),
-                    (6, 0, 9, 6, 9, 0),
-                    (10, 10, 2, 5, 2, 5),
-                )[i][j]
-                instance("Chilled tray " + str(t), where, lambda: stockline(stock[t]))
-            if (i, j) in [(0, 4), (1, 2), (3, 3), (4, 5), (5, 2)]:
-                plaque(
-                    f,
-                    "clip" + str((i + j) % 6),
-                    0.629 + i * 0.876,
-                    -0.132,
-                    z - 0.041,
-                    0.207,
-                    0.099,
-                    "Tag",
-                    steel,
-                    0.013,
-                    0.004,
-                )
-    for j in range(n + 1):
-        x = j * 0.878
-        box(f, "Iron", 0xC0C0B7, x, -0.096, 1.144, 0.027, 0.066, 1.799)
-        if j < n:
-            box(f, "Iron", slate, x + 0.067, -0.132, 1.033, 0.028, 0.071, 0.492, 0.007)
-            sign(f, "aisle" + str(j), x + 0.441, -0.12, 2.073, 0.771, 0.181, "Lit")
-    pane(f, "Case", 0xD7F9EE, length / 2, -0.097, 1.131, length, 1.729)
+    def fill(i, j, z, where):
+        if (i == 0 and j > 1) or (i == 1 and j == 5):
+            instance("Fresh rice", where, lambda: rice(True))
+        elif i == 1 or (i == 0 and j == 1):
+            instance("Deli", where, meal)
+        else:
+            t = (
+                (8, 5, 8, 1, 3, 8),
+                (3, 3, 3, 4, 7, 4),
+                (1, 3, 1, 8, 1, 3),
+                (4, 7, 4, 4, 7, 4),
+                (6, 0, 9, 6, 9, 0),
+                (10, 10, 2, 5, 2, 5),
+            )[i][j]
+            instance("Chilled tray " + str(t), where, lambda: stockline(stock[t]))
+        if (i, j) in [(0, 4), (1, 2), (3, 3), (4, 5), (5, 2)]:
+            plaque(
+                f,
+                "clip" + str((i + j) % 6),
+                0.629 + i * 0.876,
+                -0.132,
+                z - 0.041,
+                0.207,
+                0.099,
+                "Tag",
+                steel,
+                0.013,
+                0.004,
+            )
+
+    chilled(f, ["aisle" + str(k) for k in range(n)], slate, fill)
 
 
 fridge(O.at(17.539, 4.57), 6)
@@ -393,28 +378,17 @@ def foodrow(flavour):
             sign(O, "price" + str((j + flavour) % 12), x, -0.056, -0.016, 0.089, 0.039, "Tag")
 
 
-def gondola(f, kind):
-    box(f, "Iron", 0x98958D, 1.244, 0.007, 0.79, 2.503, 0.061, 1.464)
-    box(f, "Wall", 0xC7C1AB, 1.24, 0.011, 0.134, 2.532, 0.712, 0.177)
-    for s in (-1, 1):
-        g = f if s == -1 else f.at(2.489, 0, pi)
-        for j in range(5):
-            z = 0.257 + j * 0.251
-            box(g, "Wall", 0xFFF5E5, 1.236, -0.18, z - 0.019, 2.542, 0.325, 0.039)
-            box(g, "Iron", 0xAAA797, 1.236, -0.34, z - 0.015, 2.543, 0.018, 0.036)
-            for i in range(2):
-                k = (2 * kind + i + 3 * j) % 6
-                instance(
-                    "Savoury snacks " + str(k), g.at(0.118 + i * 1.197, -0.306, 0, z), lambda: foodrow(k)
-                )
-    for j in (0, 2.468):
-        box(f, "Wall", 0xF4F2E4, j, 0.004, 0.776, 0.05, 0.695, 1.458)
-    sign(f.at(0, 0, -pi / 2), ("sweets", "milk", "rice")[kind], 0, -0.031, 0.968, 0.611, 0.83)
+def snack_aisle(f, kind):
+    def fill(i, j, tray):
+        k = (2 * kind + i + 3 * j) % 6
+        instance("Savoury snacks " + str(k), tray, lambda: foodrow(k))
+
+    gondola(f, ("sweets", "milk", "rice")[kind], fill)
 
 
 # The shelves stop well short of both the glazing and the tills.
 for j, x in enumerate((14.46, 16.85, 19.18)):
-    gondola(O.at(x, 1.31, pi / 2), j)
+    snack_aisle(O.at(x, 1.31, pi / 2), j)
 end = O.at(19.673, 1.511, pi / 2)
 for i in (0.417, 1.287):
     instance("Packed rice", end.at(i, 0, 0, 0.941), rice)
@@ -455,28 +429,7 @@ for x in (0.62, 1.699):
         rod(g, "Iron", steel, (x + v, 0.361, 2.11), (x + v, 0.361, 2.49), 0.006)
     plaque(g, "register", x, 0.354, 2.066, 0.757, 0.156, "Lit", alu, 0.069)
 # Glass warming cabinet with split wire shelves and a smaller drinks station.
-for x in (2.311, 3.108):
-    for y in (0.089, 0.581):
-        box(g, "Iron", steel, x, y, 1.416, 0.029, 0.032, 0.706)
-for z in (1.089, 1.314, 1.506, 1.714):
-    box(g, "Iron", steel, 2.707, 0.336, z, 0.827, 0.552, 0.036)
-    if z < 1.7:
-        for i in range(6):
-            ellipse(
-                g,
-                "Object",
-                rng.choice([0xE5AA4F, 0xE28E24, 0xA9501A]),
-                2.398 + 0.121 * i,
-                0.201,
-                z + 0.062,
-                0.053,
-                0.095,
-                0.049,
-                7,
-            )
-    else:
-        box(g, "Glow", warm, 2.709, 0.124, z - 0.024, 0.773, 0.037, 0.018)
-pane(g, "Case", 0xFAF8EC, 2.708, 0.087, 1.403, 0.78, 0.602)
+snack_case(g, 2.707, 0.336, (1.089, 1.314, 1.506, 1.714), (0xE5AA4F, 0xE28E24, 0xA9501A))
 sign(g, "hot", 2.69, 0.046, 1.698, 0.299, 0.107, "Lit")
 for j in range(3):
     for x in (2.479, 2.924):

@@ -16,6 +16,8 @@ from functools import lru_cache
 root = Path(__file__).resolve().parent
 sys.path.insert(0, str(root))
 sys.dont_write_bytecode = True
+from finish import board_uv, properties, weather
+from studio import export_glb, render_views
 args = sys.argv[sys.argv.index("--") + 1 :]
 # Keep each set of measured fronts, texture sheets and working copies isolated.
 if "fronts" in args:
@@ -107,10 +109,25 @@ def texture(role):
     return {"Oak": "grain", "Twill": "twill", "Print": key, "Lit": key, "Tag": key}.get(kind)
 
 
+# Optional per-shop properties keyed by the precise material name.
+# Set before publish() so the Blender preview and the GLB share a finish.
+_finishes = {}
+_built = set()
+
+
+def set_finish(role, *, roughness=None, metallic=None):
+    """Configure a shop material before its first mesh is built."""
+    if role in _built:
+        raise ValueError(f"Material already built: {role}")
+    options = dict(roughness=roughness, metallic=metallic)
+    properties(*styles[surface(role)], **options)
+    _finishes[role] = options
+
+
 @lru_cache(None)
 def material(role):
     kind = surface(role)
-    rough, metal = styles[kind]
+    rough, metal = properties(*styles[kind], **_finishes.get(role, {}))
     m = bpy.data.materials.new(role)
     m.use_nodes = True
     nt = m.node_tree
@@ -143,6 +160,7 @@ def material(role):
         if hasattr(m.cycles, "emission_sampling"):
             m.cycles.emission_sampling = "NONE"
     m.use_backface_culling = False
+    _built.add(role)
     return m
 
 
@@ -168,7 +186,9 @@ def preview_materials():
                 fresnel.inputs[0].default_value = 1.5
                 fresnel.location = (200, 590)
                 nt.links.new(fresnel.outputs[0], blend.inputs[0])
-                bs.inputs["Metallic"].default_value = 1
+                # The legacy Fresnel preview brightens glass. Respect explicit finishes.
+                if _finishes.get(role, {}).get("metallic") is None:
+                    bs.inputs["Metallic"].default_value = 1
             nt.links.new(tr.outputs[0], blend.inputs[1])
             nt.links.new(bs.outputs[0], blend.inputs[2])
             nt.links.new(blend.outputs[0], nt.nodes.get("Material Output").inputs[0])
@@ -217,7 +237,7 @@ def add(role, c, v, faces, b=0, uv=None, smooth=False):
 faces6 = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
 
 
-def box(f, role, c, x, y, z, w, t, h, b=0, pitch=0):
+def box(f, role, c, x, y, z, w, t, h, b=0, pitch=0, *, grain=None, wear=None):
     assert min(w, t, h) > 0, (role, w, t, h)
     p, q = cos(pitch), sin(pitch)
     v = [
@@ -228,13 +248,11 @@ def box(f, role, c, x, y, z, w, t, h, b=0, pitch=0):
     uv = None
     if surface(role) in ("Oak", "Twill"):
         # A board keeps its own grain even when the shop front is oblique.
-        offset = rng.random()
-        uv = []
-        for k in (-1, 1):
-            for u, j in [(-1, -1), (1, -1), (1, 1), (-1, 1)]:
-                a, d, e = u * w / 2, j * t / 2, k * h / 2
-                i, l = (a, d + e) if w >= max(t, h) else (d, a + e) if t >= h else (e, a + d)
-                uv.append((i * 0.79 + offset, l * 1.8 + offset))
+        uv = board_uv(w, t, h, rng.random(), **(grain or {}))
+    elif grain:
+        raise ValueError("Grain needs Oak or Twill")
+    if wear:
+        c = weather(v, c, **wear)
     add(role, c, v, faces6, b, uv)
 
 
@@ -523,8 +541,8 @@ def contact():
                 continue
             centre = sum((Vector(pt) for pt in v), Vector()) / 8
             colours = []
-            rgb = tint(c)
-            for pt in v:
+            for vertex_index, pt in enumerate(v):
+                rgb = tint(c[vertex_index] if isinstance(c, list) else c)
                 pos = Vector(pt)
                 edge = (pos - centre).normalized()
                 occ = 0
@@ -581,24 +599,7 @@ def publish(views):
     scene["footprint"] = json.dumps(site, ensure_ascii=False)
     scene["kit"] = ",".join(sorted(m.name for m in bpy.data.meshes if m.users == 0))
     print("Authored", key, dict(counts), "Linked parts", sum(map(len, linked.values())), flush=True)
-    for o in scene.objects:
-        o.select_set(o.type == "MESH")
-    bpy.ops.export_scene.gltf(
-        filepath=str(output / (key + ".glb")),
-        export_format="GLB",
-        export_yup=True,
-        export_normals=True,
-        export_texcoords=True,
-        export_materials="EXPORT",
-        export_vertex_color="ACTIVE",
-        export_cameras=False,
-        export_lights=False,
-        export_animations=False,
-        export_apply=False,
-        export_keep_originals=False,
-        use_selection=True,
-        export_image_format="AUTO",
-    )
+    export_glb(scene, output / (key + ".glb"))
     if "fronts" in args:
         for mesh in scene.objects:
             if mesh.type == "MESH" and mesh.data.materials[0].name.startswith("Shut_"):
@@ -637,18 +638,7 @@ def publish(views):
                 area.spaces.active.region_3d.view_perspective = "CAMERA"
     scene.render.filepath = "//" + key + "-"
     bpy.ops.wm.save_as_mainfile(filepath=str(output / (key + ".blend")), compress=True)
-    for name in args[1:]:
-        if name not in cams:
-            continue
-        scene.camera = cams[name]
-        scene.render.filepath = str(output / (key + "-" + name + ".png"))
-        if "proof" in args:
-            scene.render.resolution_percentage = 63
-            scene.cycles.samples = 16
-        if "quick" in args[1:]:
-            scene.render.resolution_percentage = 50
-            scene.cycles.samples = 5
-        bpy.ops.render.render(write_still=True)
+    render_views(scene, cams, args, output, key)
 
 
 # The individual shops can use these functions directly in Blender.

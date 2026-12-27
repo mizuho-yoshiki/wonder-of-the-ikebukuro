@@ -1,5 +1,7 @@
 # 西口の街路をBlenderから組み込む
 
+[共通部品・店舗別パラメータと圧縮の手順](../README.md) ・ [資料抽出と画像検査](../../docs/development.md)
+
 [v1.5.7 の実景資料](../../design/sources.md#sources157) ・ [台帳と散策リンク](../../design/output/retail.md) ・ [写真と試遊で決めた基準](../../design/retail.md#quality) ・ [新旧比較](../../design/views/1.5.7.html) ・ [測定とレビュー](../../design/reviews/v1.5.7.md)
 
 新規の店と再制作の基本は**店舗全体をBlenderで作る**こと。形状、印刷面と材質は編集用ファイルから再現し、Three.js側は時計、雨、照明、開閉、判定と表示範囲を管理する。ゲーム内で歩いたときにOWNDAYS、GLOBAL RING CAFÉ、マツモトキヨシ、西口やに並ぶかを判断する。

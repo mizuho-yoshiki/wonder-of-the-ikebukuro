@@ -3,6 +3,7 @@ Look across the right-hand case before reaching the tills. No stock against the 
 """
 
 from math import atan2, cos, pi, sin, tau
+from fittings import cup_stack, stool
 from architecture import (
     H,
     W,
@@ -458,17 +459,7 @@ box(O, "Oak", 0xCF9567, W * 0.5, 0.492, 4.605, W - 0.762, 0.582, 0.093, 0.012)
 box(O, "Oak", 0x885944, W * 0.5, 0.265, 4.121, W - 0.396, 0.13, 0.906, 0.005)
 for j in range(11):
     x = 0.691 + j * 0.805
-    turn(O, "Iron", graphite, x, 1.095, 3.69, [(0.17, 0), (0.164, 0.02), (0.03, 0.037), (0.03, 0.508)], 12)
-    turn(
-        O,
-        "Twill",
-        0xC9AA84,
-        x,
-        1.095,
-        4.191,
-        [(0.197, 0), (0.206, 0.034), (0.206, 0.138), (0.185, 0.153)],
-        16,
-    )
+    stool(O, x, 1.095, 3.69, "disc", graphite, 0xC9AA84, "Twill")
     if j % 2:
         continue
     rod(O, "Iron", steel, (x + 0.308, 0.53, 5.628), (x + 0.308, 0.53, 7.19), 0.007)
@@ -488,17 +479,7 @@ for i in range(37):
 # Ceramic cups and napkin dispensers are grouped at the end of the
 # service bench, away from the customer side of the pastry case.
 for j in range(3):
-    for k in range(4 + j):
-        turn(
-            machine,
-            "Object",
-            day,
-            0.896 + 0.131 * j,
-            -0.514,
-            1.0 + 0.019 * k,
-            [(0.035, 0.0), (0.041, 0.039), (0.046, 0.116), (0.043, 0.122)],
-            12,
-        )
+    cup_stack(machine, 0.896 + 0.131 * j, -0.514, 1.0, 4 + j, day)
 for j in range(4):
     box(machine, "Object", 0x6B4B32, 1.654, -0.382, 1.014 + j * 0.026, 0.375, 0.354, 0.024, 0.006)
 # Vertical timber screen behind the till, two framed offers on the rear wall.

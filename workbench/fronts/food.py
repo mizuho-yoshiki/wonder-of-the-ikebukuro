@@ -3,6 +3,7 @@ reconstruct a dated frontage. The yakitori room is a tenancy study only.
 """
 
 from math import cos, pi, sin
+from fittings import condiments, sake, stool
 from architecture import (
     W,
     alu,
@@ -39,7 +40,6 @@ from model import (
     key,
     letters,
     pane,
-    part,
     path,
     ring,
     rng,
@@ -127,20 +127,7 @@ def lantern(f, x, y, z, h=2.717, s=1):
 
 
 def bottle(f, j, s=1):
-    instance("House sake", f, lambda: part(O, "Sake", "Object", 0x304332, 0, 0, 0), s)
-    grid(
-        "Tag",
-        0xFFFFFF,
-        7,
-        1,
-        lambda u, v: f(
-            0.048 * s * sin((u - 0.5) * 2.29), -0.048 * s * cos((u - 0.5) * 2.29), s * (0.038 + 0.158 * v)
-        ),
-        "sake" + str(j % 6),
-        smooth=True,
-    )
-    turn(f, "Fine", 0xDEC08B, 0, 0, 0.314 * s, [(0.019 * s, 0), (0.018 * s, 0.038 * s)], 10)
-
+    sake(f, "sake" + str(j % 6), s)
 
 def barrel():
     turn(
@@ -374,8 +361,7 @@ def roomgrill():
         for i in (-1, 1):
             box(O, "Iron", graphite, x + i * 0.694, y, 0.489, 0.046, 0.604, 0.69)
             g = O.at(x + 0.24 * i, y + 0.589 * i)
-            turn(g, "Iron", 0x6D675C, 0, 0, 0.144, [(0.151, 0.0), (0.059, 0.04), (0.047, 0.399)], 9)
-            turn(g, "Object", 0x8A261C, 0, 0, 0.533, [(0.166, 0), (0.177, 0.036), (0.157, 0.079)], 12)
+            stool(g, 0, 0, 0.144, "diner", 0x6D675C, 0x8A261C)
         box(O, "Iron", steel, x, y, 1.002, 0.687, 0.43, 0.169, 0.015)
         for i in range(14):
             box(O, "Iron", char, x - 0.274 + 0.042 * i, y, 1.093, 0.019, 0.328, 0.019)
@@ -482,30 +468,7 @@ def supper():
             )
     for j, x in enumerate((2.229, 3.694, 4.963)):
         g = O.at(x, 2.317, 0.111 * j - 0.08, 1.034)
-        box(g, "Oak", 0x59321E, 0, 0, 0.021, 0.318, 0.215, 0.039, 0.005)
-        for i in (-1, 0, 1):
-            turn(
-                g,
-                "Lacquer",
-                (0x4F2319, 0xAA1C0F, 0xEEE9D5)[i + 1],
-                i * 0.09,
-                0.031,
-                0.041,
-                [(0.034, 0), (0.041, 0.057), (0.036, 0.107), (0.022, 0.134)],
-                10,
-            )
-            rod(g, "Object", char, (i * 0.09, 0.031, 0.167), (i * 0.09, 0.031, 0.195), 0.029, 10)
-        turn(g, "Object", char, 0.198, 0.07, 0, [(0.054, 0), (0.06, 0.132)], 14)
-        for i in range(8):
-            rod(
-                g,
-                "Oak",
-                0xE7C485,
-                (0.194, 0.065, 0.037),
-                (0.223 + 0.041 * cos(i * 1.87), 0.069 + 0.029 * sin(i * 1.87), 0.251 + 0.014 * sin(i)),
-                0.004,
-                6,
-            )
+        condiments(g, char)
     for j in (0, 1):
         x = 3.04 + 0.836 * j
         rod(O, "Iron", steel, (x, 2.942, 1.213), (x, 2.942, 1.422), 0.023)

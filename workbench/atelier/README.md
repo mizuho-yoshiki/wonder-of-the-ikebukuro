@@ -43,15 +43,13 @@ blender -b --factory-startup --python-exit-code 1 --python workbench/atelier/mod
 
 ## 3　配信版を作る
 
-圧縮には gltfpack 0.23.0 の Meshoptimizer と GPU インスタンスを使う。Draco は使わない。圧縮後も部材名を残す。写真とレンダーを照合してから、必要な店だけ更新する。
+圧縮には[共通の書き出し手順](../README.md)に従い、PATH または `GLTFPACK` で指定した gltfpack 0.23.0 の Meshoptimizer と GPU インスタンスを使う。Draco は使わない。圧縮後も部材名を残す。写真とレンダーを照合してから、必要な店だけ更新する。
 
 ```sh
 cd workbench/atelier
 for key in cafe drug izakaya
 do
-  npx --yes --package=gltfpack@0.23.0 gltfpack \
-    -i "output/$key.glb" -o "output/${key}Study.glb" \
-    -cc -vp 16 -vt 16 -vn 10 -at 20 -ar 16 -as 20 -km -mi -v || exit 1
+  python3 ../pack.py "output/$key.glb" "output/${key}Study.glb" || exit 1
   cp "output/$key.blend" ./
   cp "output/${key}Study.glb" ../../src/models/
 done

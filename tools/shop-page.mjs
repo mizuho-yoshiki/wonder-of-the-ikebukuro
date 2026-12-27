@@ -31,6 +31,7 @@ export async function shopPage(
     people = false,
     viewport,
     deviceScaleFactor = 1,
+    seed,
     fail = false,
   } = {},
 ) {
@@ -40,6 +41,15 @@ export async function shopPage(
     hasTouch: phone,
     deviceScaleFactor,
   })
+  // Only the offline paired-image test opts in. Keep random scenery stable across builds.
+  if (seed !== undefined)
+    await p.addInitScript((start) => {
+      let state = start >>> 0
+      Math.random = () => {
+        state = (Math.imul(1664525, state) + 1013904223) >>> 0
+        return state / 4294967296
+      }
+    }, seed)
   const errors = [],
     assets = []
   p.on('pageerror', (e) => errors.push(String(e)))
@@ -61,6 +71,7 @@ export async function shopPage(
     if (path.startsWith('assets/index-') && ext === '.js') {
       const source = body.toString()
       const [, gl, scene, cam] = source.match(/([\w$]+)\.render\(([\w$]+),([\w$]+)\)/)
+      const optician = source.match(/([\w$]+)\.setBufferHeight\([\w$]+\.domElement\.height\)/)?.[1]
       const fronts = source.match(/([\w$]+)\.setPixels\([\w$]+\.domElement\.height\)/)?.[1]
       const studies = source.match(/([\w$]+)\.setHeight\([\w$]+\.domElement\.height\)/)?.[1]
       const mirror = source.match(
@@ -70,6 +81,8 @@ export async function shopPage(
         /([\w$]+)\.frame\([\w$]+,[\w$]+\),/,
         '$&window.shop={world:$1,studies:' +
           (studies ?? 'undefined') +
+          ',optician:' +
+          (optician ?? 'undefined') +
           ',fronts:' +
           (fronts ?? 'undefined') +
           ',mirror:' +

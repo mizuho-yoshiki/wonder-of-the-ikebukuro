@@ -1,0 +1,15 @@
+{
+  "site": "cafe",
+  "target": "study/cafe",
+  "views": [
+    {"id":"entry", "zone":"outside", "angle":"front", "stop":"cafe-1"},
+    {"id":"left", "zone":"outside", "angle":"oblique", "stop":"cafe-2"},
+    {"id":"right", "zone":"outside", "angle":"oblique", "stop":"cafe-3"},
+    {"id":"door", "zone":"outside", "angle":"near", "stop":"cafe-4"},
+    {"id":"square", "zone":"outside", "angle":"far", "pose":[-8.2,-5.7,1.87,0.047,46], "portrait":[-8.2,-5.7,1.87,0.047,78]},
+    {"id":"till", "zone":"inside", "angle":"front", "pose":[19.532,2.034,1.572,-0.135,64]},
+    {"id":"bar", "zone":"inside", "angle":"oblique", "stop":"order"},
+    {"id":"books", "zone":"inside", "angle":"near", "stop":"library"},
+    {"id":"salon", "zone":"inside", "angle":"far", "pose":[19.79,-1.94,3.03,0.0,68]}
+  ]
+}
