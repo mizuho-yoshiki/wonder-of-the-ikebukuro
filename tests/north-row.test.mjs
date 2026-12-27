@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three'
+import { Bounds } from '../src/bounds.ts'
 import { BusinessDay } from '../src/daylight.ts'
 import { northRow, northTop } from '../src/shops/northRow.ts'
 
@@ -21,13 +22,13 @@ test('公園北面の4棟。屋上最高点を主屋と分離し、各1面に限
   let pc
   for (const mobile of [false, true]) {
     const updates = []
-    const world = {
+    const world = Object.assign(new Bounds(), {
       mobile,
       scene: new T.Scene(),
       tick: (f) => updates.push(f),
       light: () => {},
       business: new BusinessDay(),
-    }
+    })
     const cam = new T.PerspectiveCamera()
     cam.position.set(9, 1.63, -69)
     let triangles = 0

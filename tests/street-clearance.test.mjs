@@ -1,5 +1,7 @@
 import { northStreet, northTrees } from '../src/northStreet.ts'
 import { atDial, clockBollards, clockCrossings, planeTrees } from '../src/clockWalk.ts'
+import { finish } from '../src/fixtures.ts'
+import { Batch } from '../src/shops/mesh.ts'
 import { hands, streetClock } from '../src/streetClock.ts'
 import { before, test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -20,7 +22,7 @@ import { crossings, signal, signalPost } from '../src/traffic/network.ts'
 import { railings } from '../src/traffic/rails.ts'
 import { west } from '../src/west.ts'
 
-let street
+let street, clockScene
 const asphalt = new Bounds()
 const plaza = new Bounds()
 for (const { type, p } of city.roads) if (type.startsWith('車')) asphalt.polygon(p)
@@ -49,6 +51,7 @@ before(() => {
     blocks(w, city, new T.PerspectiveCamera())
     streetlife(w)
     streetClock(w)
+    clockScene = w.scene
     northStreet(w)
     for (const p of northTrees) w.disc(...p, 0.61)
     railings(w)
@@ -66,6 +69,38 @@ before(() => {
     street = w.fork()
   } finally {
     delete globalThis.document
+  }
+})
+
+test('街時計の針を描くキャンバスが支柱・花壇・鎖の色に掛からない', () => {
+  const mesh = (name) => clockScene.getObjectByName('Service wall/' + name)
+  const faces = mesh('Dials')
+  assert.ok(faces.material.map.isCanvasTexture)
+  assert.equal(faces.geometry.index.count, 4 * 6)
+  for (const name of ['Clock', 'Clock chain']) {
+    const obj = mesh(name)
+    assert.equal(obj.material.map, null)
+    assert.ok(obj.material.vertexColors)
+    assert.ok(obj.geometry.attributes.color.count > 0)
+  }
+})
+
+test('同じ図柄を屋内と屋外で使っても先に読み込んだ方の照明を引き継がない', () => {
+  for (const [a, b] of [
+    ['Service wall/park', 'shop'],
+    ['shop', 'Service wall/park'],
+  ]) {
+    const w = { scene: new T.Scene(), tick() {} }
+    const tex = new T.Texture()
+    const make = (name) => {
+      const batch = new Batch(0, true)
+      batch.box(0x838373, 0, 1, 0, 1, 1, 1)
+      return finish(w, batch, name, [0, 0], 0, 0, tex).material
+    }
+    const first = make(a)
+    const second = make(b)
+    assert.equal(first, make(a))
+    assert.notEqual(first.customProgramCacheKey(), second.customProgramCacheKey())
   }
 })
 

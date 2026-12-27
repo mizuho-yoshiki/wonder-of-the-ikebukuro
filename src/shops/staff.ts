@@ -18,7 +18,7 @@ export const workers: Staff[] = [
   ['records', 0.95, -2.89, 12, '#526556'],
   ['noodles', 0.45, -2.91, 17, '#d3c2b8'],
   ['books', -0.38, -2.71, 5, '#e9ceaa'],
-  ['bakery', -0.43, -2.73, 17, '#e3dbce'],
+  ['bakery', -0.43, -2.704, 17, '#e3dbce'],
   ['bottles', -0.42, -2.74, 6, '#414d5a'],
   // The two registers are 1.435 m apart on the same wall. Coordinates
   // here are measured from two different halves of the 10.686 m frontage.
@@ -27,8 +27,8 @@ export const workers: Staff[] = [
   ['produce', 0.567, -2.481, 6, '#507351'],
   ['soba', 0.39, -2.496, 5, '#e2decc'],
   ['mart', -1.447, -2.82, 6, '#448f80'],
-  ['skewers', 0.44, -2.413, 11, '#242a32'],
-  ['wok', 0.309, -2.422, 8, '#f3ebe2'],
+  ['skewers', 0.44, -2.38, 11, '#242a32'],
+  ['wok', 0.309, -2.372, 8, '#f3ebe2'],
   ['patisserie', 0.81, -2.421, 6, '#e2d3b5'],
   ['pottery', 0.71, -2.42, 12, '#395d65'],
   ['pharmacy', 0.574, -2.396, 5, '#efece8'],
@@ -56,19 +56,13 @@ const doors: Record<string, number> = {
   noodles: -1.185,
   charcoal: -1.185,
 }
-export function shiftWalk(
-  key: string,
-  shop: T.Object3D,
-  x: number,
-  z: number,
-  world: World,
-  sees: InView,
-) {
+export function shiftRoute(key: string, shop: T.Object3D, x: number, z: number) {
   const north = northSites.find((site) => site.key === key)
   const south = southSites.find((site) => site.key === key)
   const u = shop.userData.streetDoor ?? north?.door ?? south?.door ?? doors[key] ?? 0
   const lane = u === -1.185
-  const side = lane ? -2.39 : ['bottles', 'bakery', 'books'].includes(key) ? -1.41 : u
+  const arcade = ['bottles', 'bakery', 'books'].includes(key)
+  const side = key === 'ramen' ? 1.825 : lane ? -2.39 : arcade ? -1.471 : u
   const checkout = key === 'tea' || key === 'sushi'
   const points = [
     [1, x, z],
@@ -80,16 +74,34 @@ export function shiftWalk(
           [0.74, u, -6.71],
         ]
       : [[0.74, side, z]]),
-    [0.614, side, -0.53],
+    // Turn before the glazed cases, then follow the centre of the aisle.
+    ...(arcade
+      ? [
+          [0.645, side, -1.482],
+          [0.572, u, -1.482],
+        ]
+      : [[0.614, side, -0.53]]),
     [0.534, u, -0.44],
     [0.408, u, 1.12],
     [0.363, u + 0.25, 1.45],
     [0.159, u + 0.25, 1.45],
-  ].map(([k, a, b]) => ({
+  ]
+  return { checkout, north, south, points }
+}
+
+export function shiftWalk(
+  key: string,
+  shop: T.Object3D,
+  x: number,
+  z: number,
+  world: World,
+  sees: InView,
+) {
+  const route = shiftRoute(key, shop, x, z)
+  const { checkout, north, south } = route
+  const points = route.points.map(([k, a, b]) => ({
     k,
-    p: new T.Vector3(a, b < 0 ? 0.08 : 0.028, b)
-      .applyQuaternion(shop.quaternion)
-      .add(shop.position),
+    p: new T.Vector3(a, b < 0 ? 0.08 : 0.028, b).applyQuaternion(shop.quaternion).add(shop.position),
   }))
   const facing = shop.rotation.y
   const working = facing + (checkout ? -Math.PI / 2 : Math.PI)

@@ -29,13 +29,21 @@ export function surveyRetail(mobile = false) {
     { get: (o, k) => o[k] ?? (() => {}) },
   )
   const old = globalThis.document
+  const frame = []
   const w = Object.assign(new Bounds(), {
     mobile,
     scene: new T.Scene(),
     walker: new T.Vector3(),
     business: new BusinessDay(),
+    gameApproach: [false, false],
+    gamePlay: 0,
+    gameOccupied: false,
+    gameShutter: 0,
+    minute: 1054,
     light() {},
-    tick() {},
+    tick(callback) {
+      frame.push(callback)
+    },
   })
   const rows = []
   try {
@@ -74,7 +82,13 @@ export function surveyRetail(mobile = false) {
     if (old === undefined) delete globalThis.document
     else globalThis.document = old
   }
-  return { w, rows, city }
+  // Pose the actual moving glass and opaque parts when testing a
+  // particular point in the opening/closing cycle.
+  function shift(phase) {
+    w.business.phase = () => phase
+    for (const tick of frame) tick(0, 0)
+  }
+  return { w, rows, city, shift }
 }
 
 // A frontage can cross two simulation bays (the convenience store) or
@@ -124,7 +138,7 @@ const distinct = [
     3,
     'A',
     [20.68, 3.81],
-    '公園の施設図面。客側通路へ入れる。内装や品物は創作。',
+    '施設図面と店内写真を参照。注文台と窓際の通路を歩ける。表示の内容・商品は創作。',
   ],
   [
     'belgaube',
@@ -133,7 +147,7 @@ const distinct = [
     2,
     'B',
     hall(-1.42, 37.15).map(rounded),
-    '劇場北のテラス。公式写真に基づく外観。席数と配置は推定。',
+    '劇場北のテラスとロビーから同じカウンターを見る。家具の数や配置・営業時間は推定。',
   ],
 ]
 // Station side of the pharmacy crosswalk. A hand-picked walkable camera
@@ -259,7 +273,7 @@ export function retailReport(rows, version) {
     '',
     '創作店舗は地物の位置を基準にCとした。A・Bは主に外観の裏付け。Lv.3は入れる部分がある。豊島会館の2区画は同じコンビニ。古い番号を使った保存リンクのためキーを保持。写真と異なる部分や推定の内装は[制作記録](../shops.md)を参照。',
     '',
-    '駅前からエソラにかけては、同一の建物内に複数の売場や入口がある。[店巡りの30視点](../retail.md#tour155)では東武の窓・三仲ビル・エソラの区画も個別に選べる。写真と推定の区別は[v1.5.5の記録](../reviews/v1.5.5.md)を参照。',
+    '[店巡りの90視点](../retail.md#tour156)はフロアや区画を選んで見比べるための案内。東武の窓・三仲ビル・エソラに加えて、西口公園のカフェ、劇場のベル・オーブ、飲食店街も選べる。[駅前](../reviews/v1.5.5.md)と[公園・飲食店街](../reviews/v1.5.6.md)の制作記録に実景と推定の範囲を記載。',
     '',
     '![建物と番号](retail.svg)',
     '',

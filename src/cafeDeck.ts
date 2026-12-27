@@ -4,6 +4,7 @@ import type { Bounds, Point } from './bounds.ts'
 // Terrace edge from sheet 1 and the three awnings on the official night view
 // (globalring-theatre.com/images/top/top_slide3.jpg). Furniture is movable.
 export const terraceYaw = -0.13
+export const salonAngle = 0.305
 const c = Math.cos(terraceYaw),
   s = Math.sin(terraceYaw)
 export const terraceAt = (x: number, z: number): Point => [x * c + z * s, z * c - x * s]

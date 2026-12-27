@@ -33,6 +33,7 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
+| [v1.5.6](guides/v1.5.6.pdf) | 西口公園と飲食店街を歩く。店内・売り窓と冬の時計台 | [30地点を比較するHTML](../design/views/1.5.6.html) ・ [カフェ](https://wonder-of-the-ikebukuro.vercel.app/?retail=terrace&sky=dusk&at=17:34&season=autumn&people=off) ・ [時計台](https://wonder-of-the-ikebukuro.vercel.app/?spot=station&sky=dusk&season=winter&at=17%3A34&here=35.26598%2C49.63513%2C-1.94471%2C0.07704%2C77) ・ [照合と検査](../design/reviews/v1.5.6.md) |
 | [v1.5.5](guides/v1.5.5.pdf) | 池袋駅西口からエソラへ。入口・陳列・窓越しの新旧比較 | [18地点を比較するHTML](../design/views/1.5.5.html) ・ [東武](https://wonder-of-the-ikebukuro.vercel.app/?retail=tobuwest&sky=dusk&at=17:34&season=autumn&people=off) ・ [BEARDSLEY](https://wonder-of-the-ikebukuro.vercel.app/?retail=boutique&sky=dusk&at=17:34&season=autumn&people=off) ・ [照合と検査](../design/reviews/v1.5.5.md) |
 | [v1.5.4.2](guides/v1.5.4.2.pdf) | マツモトキヨシの棚と階段、西口やの窓際の一席と片付け後 | [上り口](https://wonder-of-the-ikebukuro.vercel.app/?spot=gatefront&sky=dusk&season=autumn&people=off&here=124.03944,-139.98332,0.41849,-0.119,44&at=17:34) ・ [窓際](https://wonder-of-the-ikebukuro.vercel.app/?retail=table&sky=dusk&at=17:34&season=autumn&people=off) ・ [照合記録](../design/reviews/v1.5.4.2.md) |
 | [v1.5.4.1](guides/v1.5.4.1.pdf) | コンビニ、酒場、ゲームセンター、ドラッグストアの新旧8組と筐体の細部 | [店先を見る](https://wonder-of-the-ikebukuro.vercel.app/?retail=medfront&sky=dusk&at=17:34&season=autumn&people=off) ・ [照合記録](../design/reviews/v1.5.4.1.md) |

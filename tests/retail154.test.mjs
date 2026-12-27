@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { World } from '../src/world.ts'
+import { inCafe, inHall } from '../src/district.ts'
 import { Bounds } from '../src/bounds.ts'
 import { spots, spotKey } from '../src/shots.ts'
 import { network } from '../src/traffic/network.ts'
@@ -53,10 +54,10 @@ for (const { type, p } of city.roads) {
   if (type === '歩道部') street.polygon(p)
   if (type.startsWith('車道')) roadway.polygon(p)
 }
-test('店巡りは10か所×3距離。屋外の撮影位置は車道と車両の軌跡を外す', () => {
-  assert.equal(retailFronts.length, 10)
-  assert.equal(new Set(retailViews.map((v) => v.id)).size, 30)
-  assert.equal(retailViews.length, 30)
+test('店巡りは30か所×3距離。広場・歩道・細街路を検査し、車両の軌跡を外す', () => {
+  assert.equal(retailFronts.length, 30)
+  assert.equal(new Set(retailViews.map((v) => v.id)).size, 90)
+  assert.equal(retailViews.length, 90)
   const points = []
   const tracks = new Set(network(false).cars.map((car) => car.track))
   for (const track of tracks)
@@ -64,12 +65,27 @@ test('店巡りは10か所×3距離。屋外の撮影位置は車道と車両の
   for (const stop of retailViews) {
     const { x, z } = stop.pose
     assert.equal(insideGame(x, z), stop.id === 'claw', stop.id)
-    assert.ok(roadway.clear(x, z, 0.08), stop.id)
-    // Three close-ups sit in the arcade, at a table or on the private
-    // walkway between the soy counter and the rails around Exit 3.
-    if (stop.id === 'soymilk') {
-      assert.ok(x > 42.2 && x < 43.09 && z > 44.35 && z < 46.16)
-    } else if (!['claw', 'table'].includes(stop.id)) assert.ok(!street.clear(x, z, 0), stop.id)
+    // Three narrow lanes have no separate footway polygon. Limit these
+    // exceptions to the named blocks and test the actual traffic below.
+    const front = retailFronts[stop.store].views[0][0]
+    if (front === 'mimosa') {
+      assert.ok(x > 55 && x < 59 && z > 3 && z < 7.4, stop.id)
+    } else if (front === 'parlor' || front === 'tsukemen') {
+      assert.ok(x > 34 && x < 39 && z > -129 && z < -122, stop.id)
+    } else if (
+      ['wok', 'skewers', 'charcoal', 'bakehouse', 'records', 'noodles', 'sakeya', 'soba'].includes(front)
+    ) {
+      assert.ok(x > 51 && x < 80 && z > -18.6 && z <= -14, stop.id)
+    } else {
+      assert.ok(roadway.clear(x, z, 0.08), stop.id)
+      if (stop.id === 'soymilk') {
+        assert.ok(x > 42.2 && x < 43.09 && z > 44.35 && z < 46.16)
+      } else if (front === 'terrace') {
+        assert.equal(inCafe(x, z), stop.id !== 'terrace')
+      } else if (front === 'brewery') {
+        assert.equal(inHall(x, z), stop.id !== 'brewery')
+      } else if (!['claw', 'table'].includes(stop.id)) assert.ok(!street.clear(x, z, 0), stop.id)
+    }
     for (const p of points) assert.ok(Math.hypot(x - p.x, z - (p.z ?? p.y)) > 2.35, stop.id)
     assert.ok(
       spots.some((_, i) => spotKey(i) === stop.spot),
@@ -84,7 +100,7 @@ test('店巡りは10か所×3距離。屋外の撮影位置は車道と車両の
     }
     assert.equal(current, stop)
     const menu = retailMenu(stop)
-    assert.equal((menu.match(/data-retail=/g) || []).length, 30)
+    assert.equal((menu.match(/data-retail=/g) || []).length, 90)
     assert.equal((menu.match(/aria-pressed="true"/g) || []).length, 1)
     assert.ok(menu.includes(stop.title + 'の' + ranges[stop.range]))
   }
@@ -113,7 +129,11 @@ test('3距離の共有は縦横で再構図し、歩いた時だけ実座標を�
       const turn = { ...pose, yaw: pose.yaw + 0.07, fov: pose.fov - 1 }
       const q2 = new URL(placeLink(base, { ...values, pose: turn })).searchParams
       const copy = readPose(q2.get('here'), () => true)
-      for (const k of Object.keys(turn)) assert.ok(Math.abs(copy[k] - turn[k]) < 0.00001)
+      for (const k of Object.keys(turn)) {
+        // The first view of the sake shop turns across the ±π seam.
+        const d = copy[k] - turn[k]
+        assert.ok(Math.abs(k === 'yaw' ? Math.atan2(Math.sin(d), Math.cos(d)) : d) < 0.00001, stop.id)
+      }
       for (const change of [{ retail: '<unknown>' }, { spot: 'park' }])
         assert.equal(
           new URL(placeLink(base, { ...values, ...change })).searchParams.has('retail'),

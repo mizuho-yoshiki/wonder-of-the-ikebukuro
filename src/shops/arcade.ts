@@ -1,3 +1,4 @@
+import { bakehouse, cellar } from './bakehouse.ts'
 import { trading } from '../timetable.ts'
 import * as T from 'three'
 import type { World } from '../world'
@@ -48,7 +49,11 @@ export function addArcade(w: World, camera: T.Camera) {
     }
     for (const x of [-2, 0, 2]) {
       base.rod(dark, [x, 2.9, -0.95], [x, 2.39, -0.95], 0.016)
-      base.pot(brass, x, 2.43, -0.95, 0.197, 0.173, 0.31, metal)
+      if (i === 2) {
+        base.pot(0xb33019, x, 2.426, -0.95, 0.214, 0.166, 0.673, metal, 20)
+        stock.pot(0xde4524, x, 2.548, -0.95, 0.144, 0.087, 0.34, metal, 16)
+        small.pot(brass, x, 2.347, -0.95, 0.216, 0.012, 1, metal, 20)
+      } else base.pot(brass, x, 2.43, -0.95, 0.197, 0.173, 0.31, metal)
       base.oval(cream, x, 2.33, -0.95, 0.12, 0.049, 0.12, 0, 0, light, true)
       box(cream, x, 2.762, -2.66, 1.37, 0.06, 0.13, light)
     }
@@ -64,133 +69,80 @@ export function addArcade(w: World, camera: T.Camera) {
       box(frame, side * 0.591, 1.41, -0.23, 0.117, 2.79, 0.513)
       box(brass, side * 0.525, 1.37, -0.434, 0.044, 2.58, 0.055, metal)
     }
-    const closeLeaf = s.leaf(-1.1)
     box(frame, 0, 2.297, -0.39, 1.12, 0.081, 0.12)
-    box(frame, 0, 0.167, -0.393, 1.13, 0.183, 0.124)
     box(dark, 0, 2.66, 0, width, 0.111, 0.097)
+    const closeLeaf = s.leaf(-1.1)
+    box(frame, 0, 0.167, -0.393, 1.13, 0.183, 0.124)
     s.pane(0, 1.43, -0.421, 1.09, 2.51)
     box(brass, -0.394, 1.151, -0.284, 0.035, 0.69, 0.037, metal)
     for (const y of [0.847, 1.45]) box(brass, -0.394, y, -0.35, 0.034, 0.047, 0.136, metal)
     closeLeaf()
-    box(0x5c3b29, 0, 0.53, -2.12, 2.19, 1.04, 0.71, wood)
-    box(0xc99d67, 0, 1.07, -2.12, 2.31, 0.081, 0.82, wood)
+    box(0x5c3b29, 0, 0.53, -2.093, 2.19, 1.04, 0.636, wood)
+    box(0xc99d67, 0, 1.07, -2.093, 2.31, 0.081, 0.714, wood)
     box(dark, 0.38, 1.22, -2.07, 0.413, 0.27, 0.085, metal, 0, -0.18)
     box(0x7da6a5, 0.38, 1.216, -2.024, 0.36, 0.21, 0.016, light, 0, -0.18)
-    // Display racks at two depths keep their silhouettes even at a distance.
-    const racks: [number, number, number, number][] = [
-      [-1.873, -0.68, 2.214, 3],
-      [1.873, -0.68, 2.214, 3],
-      [0, -3.241, 5.72, 5],
-    ]
-    for (const [x, z, span, rows] of racks) {
-      const rear = rows === 5
-      const y0 = rear ? 0.26 : 0.544,
-        dy = rear ? 0.451 : 0.432
-      const top = y0 + dy * rows
-      for (const side of [-1, 1]) box(oak, x + (side * span) / 2, top * 0.5, z, 0.069, top, 0.484, wood)
-      box(0x422b22, x, y0 / 2, z, span, y0, 0.478, wood)
-      if (rear) box(0x30241f, x, top / 2, z - 0.22, span, top, 0.072)
-      for (let r = 0; r <= rows; r++) {
-        const y = y0 + r * dy
-        box(oak, x, y, z, span, 0.049, 0.492, wood)
-        box(brass, x, y + 0.012, z + 0.245, span, 0.017, 0.023, metal)
-        if (r === rows) continue
-        box(0xffcb7a, x, y + dy - 0.032, z + 0.19, span - 0.113, 0.015, 0.049, light)
-        if (i === 1) {
-          const count = Math.floor(span * (rear ? 6 : 9))
-          for (let k = 0; k < count; k++) {
-            const u = x + span * ((k + 0.5) / count - 0.5),
-              ht = 0.215 + s.random() * 0.154
-            const c = paper[Math.floor(s.random() * paper.length)]
-            const l = span / count - 0.009
-            stock.box(
-              c,
-              u,
-              y + 0.031 + ht / 2,
-              z + 0.051,
-              l,
-              ht,
-              0.241,
-              0,
-              0,
-              0,
-              (s.random() - 0.5) * 0.057,
-            )
-            if (!rear) {
-              for (const t of [0.077, ht - 0.048])
-                small.box(cream, u, y + t, z + 0.174, l * 0.66, 0.007, 0.007)
-              small.box(dark, u, y + 0.159, z + 0.174, 0.018, 0.096, 0.005)
-            }
-          }
-        } else if (i === 0) {
-          const count = Math.floor(span * (rear ? 3.4 : 5.3))
-          for (let k = 0; k < count; k++) {
-            const u = x + span * ((k + 0.5) / count - 0.5),
-              ht = 0.161 + s.random() * 0.065,
-              col = [0x213932, 0x5e301c, 0x424725, 0x292935][(k + r) % 4]
-            stock.pot(col, u, y + 0.025 + ht / 2, z + 0.083, 0.065, ht, 0.955, 0, 7)
-            stock.pot(col, u, y + 0.044 + ht, z + 0.083, 0.062, 0.055, 0.36, 0, 7)
-            stock.pot(col, u, y + 0.11 + ht, z + 0.083, 0.023, 0.094, 1, 0, 6)
-            if (!rear) {
-              small.pot(
-                k % 3 ? brass : 0x8e2921,
+    if (i === 0) cellar(s)
+    else if (i === 2) bakehouse(s)
+    else {
+      // Display racks at two depths keep their silhouettes even at a distance.
+      const racks: [number, number, number, number][] = [
+        [-1.873, -0.817, 2.214, 3],
+        [1.873, -0.817, 2.214, 3],
+        [0, -3.241, 5.72, 5],
+      ]
+      for (const [x, z, span, rows] of racks) {
+        const rear = rows === 5
+        const y0 = rear ? 0.26 : 0.544,
+          dy = rear ? 0.451 : 0.432
+        const top = y0 + dy * rows
+        for (const side of [-1, 1])
+          box(oak, x + (side * span) / 2, top * 0.5, z, 0.069, top, 0.484, wood)
+        box(0x422b22, x, y0 / 2, z, span, y0, 0.478, wood)
+        if (rear) box(0x30241f, x, top / 2, z - 0.22, span, top, 0.072)
+        for (let r = 0; r <= rows; r++) {
+          const y = y0 + r * dy
+          box(oak, x, y, z, span, 0.049, 0.492, wood)
+          box(brass, x, y + 0.012, z + 0.245, span, 0.017, 0.023, metal)
+          if (r === rows) continue
+          box(0xffcb7a, x, y + dy - 0.032, z + 0.19, span - 0.113, 0.015, 0.049, light)
+          {
+            const count = Math.floor(span * (rear ? 6 : 9))
+            for (let k = 0; k < count; k++) {
+              const u = x + span * ((k + 0.5) / count - 0.5),
+                ht = 0.215 + s.random() * 0.154
+              const c = paper[Math.floor(s.random() * paper.length)]
+              const l = span / count - 0.009
+              stock.box(
+                c,
                 u,
-                y + 0.151 + ht,
-                z + 0.083,
-                0.026,
-                0.043,
-                1,
-                metal,
-                6,
+                y + 0.031 + ht / 2,
+                z + 0.051,
+                l,
+                ht,
+                0.241,
+                0,
+                0,
+                0,
+                (s.random() - 0.5) * 0.057,
               )
-              small.sign(ticket(8 + ((k + r) % 4)), u, y + 0.118, z + 0.149, 0.096, 0.091)
+              if (!rear) {
+                for (const t of [0.077, ht - 0.048])
+                  small.box(cream, u, y + t, z + 0.174, l * 0.66, 0.007, 0.007)
+                small.box(dark, u, y + 0.159, z + 0.174, 0.018, 0.096, 0.005)
+              }
             }
           }
-        } else {
-          for (let k = 0; k < Math.floor(span / 0.52); k++) {
-            const u = x - span * 0.5 + 0.33 + 0.531 * k
-            stock.box(0xa26e42, u, y + 0.056, z, 0.495, 0.05, 0.397, wood)
-            for (const back of [0, 1]) {
-              const v = z + 0.09 - back * 0.171
-              stock.oval(
-                [0xd78333, 0xe9a762, 0xba6329][r % 3],
-                u,
-                y + 0.141,
-                v,
-                0.182,
-                0.096,
-                0.085,
-                0,
-                s.random() * 0.28,
-                0,
-                !rear,
+          if (!rear)
+            for (const side of [-1, 1])
+              small.sign(
+                ticket(((2 * r + (side === 1 ? 1 : 0)) % 4) + 4),
+                x + side * 0.54,
+                y - 0.018,
+                z + 0.264,
+                0.21,
+                0.103,
               )
-              if (!rear)
-                for (const n of [-1, 0, 1])
-                  small.oval(
-                    cream,
-                    u + n * 0.078,
-                    y + 0.227 - 0.009 * n * n,
-                    v,
-                    0.012,
-                    0.012,
-                    0.057,
-                    0,
-                    -0.31,
-                  )
-            }
-          }
         }
-        if (!rear)
-          for (const side of [-1, 1])
-            small.sign(
-              ticket(((2 * r + (side === 1 ? 1 : 0)) % 4) + (i === 1 ? 4 : i === 0 ? 8 : 0)),
-              x + side * 0.54,
-              y - 0.018,
-              z + 0.264,
-              0.21,
-              0.103,
-            )
       }
     }
     s.finish(tenant, palette, camera)

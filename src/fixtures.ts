@@ -208,7 +208,12 @@ export function printed(world: World) {
   paper.set(world, tex)
   return tex
 }
-const set = new WeakMap<T.Texture, T.MeshBasicMaterial>()
+// Atlas-backed fixtures share by texture. Unprinted street furniture has
+// no UV dependency and can share one vertex-colour material per world.
+// The same printed atlas is also used by fixtures in the park. Keep
+// the two shader variants separate, independent of district load order.
+const indoorSet = new WeakMap<T.Texture | World, T.MeshBasicMaterial>()
+const outdoorSet = new WeakMap<T.Texture | World, T.MeshBasicMaterial>()
 export function finish(
   w: World,
   b: Batch,
@@ -216,14 +221,15 @@ export function finish(
   at: Point = [0, 0],
   yaw = 0,
   y = 0,
-  tex = printed(w),
+  tex: T.Texture | null = printed(w),
 ) {
-  let m = set.get(tex)
+  const outdoor = name.startsWith('Service wall/')
+  const set = outdoor ? outdoorSet : indoorSet
+  let m = set.get(tex ?? w)
   if (!m) {
     m = new T.MeshBasicMaterial({ map: tex, vertexColors: true })
     const night = { value: 0 }
     w.tick(() => (night.value = w.illumination))
-    const outdoor = name.startsWith('Service wall/')
     m.customProgramCacheKey = () => (outdoor ? 'service-exterior' : 'west-gate')
     m.onBeforeCompile = (shader) => {
       shader.uniforms.night = night
@@ -252,7 +258,7 @@ export function finish(
  diffuseColor.rgb*=illum*soft*foot;`,
         )
     }
-    set.set(tex, m)
+    set.set(tex ?? w, m)
   }
   const obj = b.mesh(m)
   obj.name = name

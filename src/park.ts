@@ -11,7 +11,8 @@ import {
 import { fallenLeaves } from './fallenLeaves.ts'
 import { theatreLeaves } from './theatreGarden.ts'
 import { northTrees } from './northStreet.ts'
-import { planeTrees } from './clockWalk.ts'
+import { crates, counterX, terraceAt } from './cafeDeck.ts'
+import { atDial, planeTrees, timepiece, dialShrub } from './clockWalk.ts'
 import { troughs } from './approachLayout.ts'
 import { elevation } from './pavement.ts'
 import { parkFittings } from './parkFittings.ts'
@@ -181,13 +182,7 @@ export function park(w: World) {
           c.stroke()
           const turn = j % 2 === 1 ? 1 : -1
           if (level > 0)
-            twig(
-              nx,
-              ny,
-              a + turn * (0.42 + random() * 0.62),
-              len * (0.47 + random() * 0.17),
-              level - 1,
-            )
+            twig(nx, ny, a + turn * (0.42 + random() * 0.62), len * (0.47 + random() * 0.17), level - 1)
           else {
             leaf(x, y, a + turn * (0.44 + random() * 0.82), 14 + random() * 14)
             if (j === n - 1) leaf(nx, ny, a, 18 + random() * 11)
@@ -473,9 +468,7 @@ export function park(w: World) {
         const split = knot.clone().lerp(peak, 0.46)
         for (const side of [-1, 1]) {
           const az = b + side * (0.7 + 0.44 * sin(k + 7 * i))
-          const end = peak
-            .clone()
-            .add(new V(0.56 * cos(az), 0.32 + 0.22 * cos(i + a), 0.56 * sin(az)))
+          const end = peak.clone().add(new V(0.56 * cos(az), 0.32 + 0.22 * cos(i + a), 0.56 * sin(az)))
           const join = side < 0 ? split : peak
           limb([join, end], [0.012, 0.0025], barkTone, 3)
           if (!w.mobile && side > 0) {
@@ -663,6 +656,58 @@ export function park(w: World) {
   const beforeGarden = seed
   section = theatre
   theatreLeaves(w, frond)
+  // Keep the clock bed in the same seasonal batch as the plane trees.
+  // Crossed sprays hide the low core, not the opening under the stone bird.
+  section = south
+  const plinth = elevation(...timepiece)
+  for (let j = 0; j < 9; j++) {
+    for (const k of [-1, 1]) {
+      const [x, z] = atDial(0.77 + 0.204 * j, 0.202 * k)
+      const size = j === 6 ? 0.68 : 0.51 + 0.054 * cos(3.65 * j + k)
+      const pt = new V(x, plinth + 0.342 + size * 0.479, z)
+      const tone = new T.Color([0x708439, 0x446537, 0x537a39, 0x82914a][(j + k + 2) % 4])
+      const a = j * 2.4 + k
+      frond(pt, size, a, 0.14, tone)
+      frond(pt, size, a + 1.57, -0.37, tone)
+      const [lipX, lipZ] = atDial(0.765 + 0.204 * j, 0.308 * k)
+      frond(new V(lipX, plinth + 0.552 + 0.048 * sin(j * 1.6), lipZ), 0.425, a + 0.553, 0.243, tone)
+      pt.y += size * 0.29
+      frond(pt, size, a + 0.7, 1.18, tone)
+    }
+  }
+  for (const [i, [u, y, v]] of dialShrub.entries()) {
+    const [x, z] = atDial(u, v)
+    const pt = new V(x, plinth + y - 0.047, z)
+    const tone = new T.Color(i % 2 ? 0x67994e : 0x537638)
+    for (const a of [0, 1.61, 3.37]) frond(pt, 0.476, i * 2.3 + a, 0.39 * cos(a), tone)
+  }
+  // A narrow verge grows between the steel foot and the paving.
+  for (let i = 0; i < 13; i++) {
+    const a = (i * tau) / 13
+    const [x, z] = atDial(0.352 * cos(a), 0.352 * sin(a))
+    frond(
+      new V(x, plinth + 0.062, z),
+      0.255 + 0.048 * sin(i * 7),
+      a,
+      0.136,
+      new T.Color(i % 2 ? 0x6d832e : 0x788b3d),
+    )
+  }
+  // Individual trailing twigs on the movable timber planters. The same
+  // cart coordinates place the canopy, stems, castors and collision boxes.
+  section = parkTrees
+  for (const [n, mid] of crates.entries()) {
+    for (let j = 0; j < 12; j++) {
+      const [x, z] = terraceAt(counterX + (j % 2 ? 0.139 : -0.129), mid + 0.137 * ((j >> 1) - 2.5))
+      const size = 0.719 + 0.136 * sin(17 * j + n)
+      const p = new V(x, 0.772 + 0.117 * cos(j) + 0.106 * n, z)
+      const tone = new T.Color([0x557642, 0x76945a, 0x496248, 0x7e8d5d][(j + n) % 4])
+      frond(p, size, j * 2.39, 0.16, tone)
+      frond(p, size, j * 2.39 + 1.529, -0.425, tone)
+      p.y += 0.211
+      frond(p, size * 0.837, j * 2.39 + 1.032, 1.1, tone)
+    }
+  }
   seed = beforeGarden
   const wood = new T.MeshPhongMaterial({ map: bark, vertexColors: true, shininess: 3 })
   const leafMat = new T.MeshLambertMaterial({
@@ -823,8 +868,7 @@ export function park(w: World) {
       put(g, wash, 0, 0.017, 0, length + 0.031, 1, 1.18, plane)
       for (const side of [-1, 1])
         for (const t of [-0.38, 0.38]) {
-          put(g, steel, length * t, 0.348, side * 0.17, 0.018, 0.018, 0.009, unit).rotation.x =
-            PI / 2
+          put(g, steel, length * t, 0.348, side * 0.17, 0.018, 0.018, 0.009, unit).rotation.x = PI / 2
         }
       if (k % 3 === 1) put(g, plate, length * 0.14, 0.317, 0.17, 0.196, 0.136, 0.009)
     }
@@ -948,21 +992,11 @@ export function park(w: World) {
           side * 0.133,
         )
         put(frame, dark, u + side * 0.038, 0.026, face * 0.181, 0.077, 0.052, 0.087)
-        put(
-          frame,
-          steel,
-          u - side * 0.038,
-          0.584,
-          face * 0.041,
-          0.025,
-          0.009,
-          0.025,
-          unit,
-        ).rotation.x = PI / 2
+        put(frame, steel, u - side * 0.038, 0.584, face * 0.041, 0.025, 0.009, 0.025, unit).rotation.x =
+          PI / 2
       }
       put(frame, grey, u + side * 0.014, 0.2, 0, 0.022, 0.027, 0.26)
-      put(frame, notice, 0, 0.555, side * 0.045, 0.639, 0.206, 1, decal).rotation.y =
-        side < 0 ? PI : 0
+      put(frame, notice, 0, 0.555, side * 0.045, 0.639, 0.206, 1, decal).rotation.y = side < 0 ? PI : 0
     }
   }
   const scatter = fallenLeaves(w, sites)

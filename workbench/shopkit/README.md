@@ -35,9 +35,16 @@ fillShelf(s, {
 - [東武](../../src/shops/department.ts)は駅正面と連絡橋側、[第一西池と三仲](../../src/shops/arcadeNeighbours.ts)はゲーム店の両脇と折れ面で原点が違う。稜線と角の目地は地図の座標でつなぐ。[実際の壁と床を使う検査](../../tests/retail155.test.mjs)で、見えない外壁、階段、時刻、通行を確かめる。
 - 薄板の前後を重ねたままにすると遠くでちらつく。窓枠は上の横材の下端で止め、扉の途中を腰桟が横切らないよう、敷居と同じ場所で分割する。
 
+## 西口公園と飲食店街
+
+- [カップ・小皿・抽出器](../../src/shops/crockery.ts)、[短冊・カウンター・厨房](../../src/shops/serviceware.ts)は共通。器の原型は底が高さ0で、吊るすときだけ上下を反転する。餃子・おむすび・パン・鯛焼きは札と原型を分け、トレーの奥行きと開口からの距離を変える。
+- のれんは一枚ずつ[布の原型](kitchen.py)のUVを使う。[献立と絵柄](../../src/shops/diningArt.ts)は共用の印刷面に収め、既存の看板、無地の参照領域と分ける。店の業態と文字が一致するか全景、斜め、窓際で見る。
+- [店員の経路](../../src/shops/staff.ts)は棚や厨房を動かしたときに見直す。閉じたシャッターの補強材を含めて通行幅と雨宿りの位置を確認する。[検査](../../tests/retail156.test.mjs)と `npm run test:browser` を併用する。
+- [公園のカフェ](../../src/cafe.ts)は円弧に沿ったガラス、[劇場のバー](../../src/shops/belgian.ts)はロビー側とテラス側の両方を同じ空間で作る。[写真・推定範囲](../../design/sources.md#sources156)と[店巡りの撮影点](../../src/shops/retailViews.ts)を変更後に照合する。
+
 ## Blenderから部品を作り直す
 
-[shopkit.blend](shopkit.blend) は3種類の瓶、巻きラベル、各簡略形、袋、紙パックの10点に、[服・鞄・靴・椅子・器などの原型](atelier.py)15点を加えた計25点。正面は Blender の −Y、足元が Z=0。位置は編集用に横並びで、書き出すのは各部品のローカル頂点。形状を変更したら [原型生成手順](parts.py) と編集ファイルを同期する。Blender 4.3、Node.js 24 と npm ci 済みのリポジトリ直下で実行。
+[shopkit.blend](shopkit.blend) は3種類の瓶、巻きラベル、各簡略形、袋、紙パックの10点に、[服・鞄・靴・椅子・器などの原型](atelier.py)15点、[飲食店の部品](kitchen.py)10点を加えた計35点。正面は Blender の −Y、足元が Z=0。位置は編集用に横並びで、書き出すのは各部品のローカル頂点。形状を変更したら [原型生成手順](parts.py) と編集ファイルを同期する。Blender 4.3、Node.js 24 と npm ci 済みのリポジトリ直下で実行。
 
 ```sh
 blender --background --factory-startup --python-exit-code 1 --python workbench/shopkit/parts.py -- workbench/shopkit/output
@@ -53,12 +60,13 @@ cmp src/shops/kitData.ts workbench/shopkit/output/kitData.ts
 npm run build
 node workbench/shopkit/capture.mjs
 node workbench/shopkit/capture.mjs --west
+node workbench/shopkit/capture.mjs --food
 node workbench/shopkit/compare.mjs tobuwest sannaka esolawest prolabo beardsley
 node workbench/shopkit/compare.mjs seven aisle crate mini close
 PHONE=1 SKY=rain node workbench/shopkit/compare.mjs seven close
 ```
 
-Chromium は CHROME で指定（既定 /usr/bin/chromium）。capture は [撮影点](../../src/shops/shopProbes.ts) の昼夜をゲーム内で描画し、output/shopStreet.webp にまとめる。`--west` は駅・三仲・エソラ側8地点を別に撮影し、1面192pxで output/westStreet.webp に保存する。通常・軽量ともカメラ位置は共通。実景写真・HUD・人物は使わない。別の建物と反射方向を確認したら必要なときだけ src/models に反映する。眼鏡店は角の両側を含む既存の専用画像を使う。
+Chromium は CHROME で指定（既定 /usr/bin/chromium）。capture は [撮影点](../../src/shops/shopProbes.ts) の昼夜をゲーム内で描画し、output/shopStreet.webp にまとめる。`--west` は駅・三仲・エソラ側8地点を別に撮影し、1面192pxで output/westStreet.webp に保存する。`--food` は劇場と飲食店の18面を昼夜・左右から各144pxで撮影し、output/foodStreet.webp にまとめる。通常・軽量ともカメラ位置は共通。実景写真・HUD・人物は使わない。別の建物と反射方向を確認したら必要なときだけ src/models に反映する。眼鏡店は角の両側を含む既存の専用画像を使う。
 
 compare は BASE（既定 dist）の起動URLに位置・向き・画角・時刻を指定し、起動後のカメラ座標を検証する。出力は output/版番号 以下のJPEGとJSON。SKY は day、dusk、rain、night、AT はゲームの時刻、SAMPLES は1〜10フレーム。ソフトウェア描画での同期読み出し時間を含むため、端末のフレームレートには換算しない。
 

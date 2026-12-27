@@ -1,6 +1,8 @@
 import { Store, light, wood, metal, tile } from './mesh.ts'
-import { condiments } from './dining.ts'
-import { board, card, cloth, fascia, poster } from './signs.ts'
+import { dumplingShop, riceCase } from './kitchen.ts'
+import { noren } from './serviceware.ts'
+import { register } from './marketSigns.ts'
+import { board, card, fascia, poster } from './signs.ts'
 const black = 0x282523,
   oak = 0xc18a56,
   teak = 0x6f3b25,
@@ -45,35 +47,46 @@ export function market(s: Store, id: number) {
     b.box(id === 0 ? 0xe5bc96 : 0xe9dbbe, side * (h - 0.051), 1.41, -depth / 2, 0.11, 2.88, depth, wood)
     for (const u of [side * (h - 0.074), door + 0.69 * side])
       b.box(c, u, 1.404, 0.041, 0.128, 2.84, 0.158, wood)
-    b.box(c, x, 0.237, 0.052, w, 0.413, 0.175, wood)
-    b.box(oak, x, 0.452, 0.094, w, 0.045, 0.213, wood)
+    b.box(c, x, 0.237, 0.034, w, 0.413, 0.157, wood)
+    b.box(oak, x, 0.452, 0.043, w, 0.045, 0.142, wood)
     if (id !== 1 || side > 0) {
       s.pane(x, 1.581, 0.038, w, 2.23)
       for (let u = left + 1.13; u < right - 0.11; u += 1.13)
         b.box(c, u, 1.573, 0.094, 0.034, 2.25, 0.056)
     }
-    const finish = s.leaf(0.625 * side)
-    const u = door + 0.315 * side
-    b.box(c, u, 0.27, 0.021, 0.63, 0.425, 0.092, wood)
-    s.pane(u, 1.545, -0.013, 0.63, 2.14)
-    b.box(c, door + side * 0.022, 1.41, 0.024, 0.04, 2.636, 0.083)
-    b.box(0xedbf72, door + side * 0.102, 1.158, 0.084, 0.025, 0.48, 0.037, metal)
-    finish()
+    if (id !== 1) {
+      const finish = s.leaf(0.625 * side)
+      const u = door + 0.315 * side
+      s.fixture(0, -0.163, 0, () => {
+        b.box(c, u, 0.27, 0.021, 0.63, 0.425, 0.092, wood)
+        s.pane(u, 1.545, -0.013, 0.63, 2.14)
+        b.box(c, door + side * 0.022, 1.41, 0.024, 0.04, 2.636, 0.083)
+        b.box(0xedbf72, door + side * 0.102, 1.158, 0.084, 0.025, 0.48, 0.037, metal)
+      })
+      finish()
+    }
     b.rod(black, [side * (h - 0.166), 2.15, 0.086], [side * (h - 0.166), 2.555, 1.13], 0.019)
+  }
+  if (id === 1) {
+    // This narrow shop has only 11 cm of fixed glass to the right.
+    // A single panel slides in front of the hatch. Its notice travels
+    // with it, inside the closed shutter (z=0.165).
+    const finish = s.leaf(-1.221)
+    s.pane(door, 1.408, 0.139, 1.21, 2.418)
+    for (const side of [-1, 1]) {
+      b.box(teak, door + side * 0.585, 1.356, 0.14, 0.041, 2.51, 0.022, wood)
+      b.box(teak, door, 1.357 + side * 1.171, 0.14, 1.177, 0.069, 0.022, wood)
+    }
+    b.box(teak, door, 0.14, 0.14, 1.195, 0.15, 0.022, wood)
+    b.box(0xe1b26e, door + 0.496, 1.169, 0.154, 0.031, 0.39, 0.015, metal)
+    b.sign(poster(3), door + 0.198, 1.564, 0.145, 0.349, 0.488)
+    finish()
   }
   b.box(c, 0, 2.695, 0.02, s.width, 0.16, 0.203, wood)
   b.box(c, door, 2.32, 0.06, 1.407, 0.076, 0.102, wood)
-  if (id !== 2) {
-    const n = id ? 3 : 4,
-      x = id ? -0.63 : door
-    b.rod(black, [x - 0.972, 2.373, 0.352], [x + 0.972, 2.373, 0.352], 0.019)
-    for (let j = 0; j < n; j++) {
-      const xx = x + (0.5 + j - n / 2) * 0.447
-      b.box(id ? green : red, xx, 2.085, 0.35, 0.435, 0.561, 0.025)
-      b.sign(cloth(id ? j + 4 : j), xx, 2.085, 0.368, 0.431, 0.544)
-    }
-  }
-  const px = id === 1 ? h - 0.39 : -h + 0.459
+  if (id === 0) noren(s, 'gyoza', door, 2.411, 1.841, 0.5, 0.573, 2.69)
+  if (id === 1) noren(s, 'rice', -0.72, 2.386, 1.63, 0.483, 0.581, 2.69)
+  const px = -h + 0.459
   b.box(black, px, 0.637, 0.788, 0.685, 1.147, 0.072, wood, -0.09)
   b.sign(board(id), px - 0.004, 0.641, 0.831, 0.625, 1.058, -0.09)
   for (const k of [-1, 1]) {
@@ -86,18 +99,16 @@ export function market(s: Store, id: number) {
   else flowers(s)
 }
 function dumplings(s: Store) {
-  const b = s.base,
-    g = s.goods,
-    f = s.small
+  const b = s.base
   for (let j = 0; j < 4; j++) {
     const x = [-2.63, -1.95, 1.93, 2.626][j]
-    b.rod(black, [x, 2.76, 0.742], [x, 2.19, 0.742], 0.011)
-    b.pot(black, x, 1.988, 0.742, 0.107, 0.59, 1)
+    b.rod(black, [x, 2.76, 0.742], [x, 2.43, 0.742], 0.011)
+    b.pot(black, x, 2.179, 0.742, 0.107, 0.59, 1)
     for (let k = -5; k <= 5; k++)
       b.pot(
         j % 2 ? 0xe6481b : 0xffcf7a,
         x,
-        1.988 + 0.047 * k,
+        2.179 + 0.047 * k,
         0.742,
         0.204 - 0.003 * k * k,
         0.045,
@@ -105,113 +116,32 @@ function dumplings(s: Store) {
         light,
         12,
       )
-    b.sign(poster(0), x, 1.987, 0.95, 0.224, 0.371)
+    b.sign(poster(0), x, 2.178, 0.95, 0.224, 0.371)
   }
-  b.box(teak, 0, 0.573, -2.194, 5.989, 1.01, 0.589, wood)
-  b.box(oak, 0, 1.116, -2.205, 6.1, 0.125, 0.902, wood)
-  b.box(steel, 0, 0.641, -3.582, 6.01, 1.19, 0.653, metal)
-  b.box(steel, 0.342, 2.403, -3.487, 3.504, 0.526, 0.872, metal)
-  b.box(cream, 0.342, 2.12, -3.173, 3.233, 0.031, 0.073, light)
-  for (const x of [-2.04, -1.55, 1.633, 2.082, 2.501]) {
-    const n = 2 + Math.floor(s.random() * 4)
-    for (let j = 0; j < n; j++) {
-      g.pot(oak, x, 1.283 + j * 0.097, -3.47, 0.195, 0.096, 1, wood)
-      g.pot(teak, x, 1.24 + j * 0.097, -3.47, 0.196, 0.012, 1, wood)
-    }
-    g.pot(cream, x, 1.255 + n * 0.097, -3.47, 0.2, 0.047, 1, wood)
-    f.rod(teak, [x - 0.06, 1.294 + n * 0.097, -3.47], [x + 0.06, 1.294 + n * 0.097, -3.47], 0.016)
-  }
-  for (let j = 0; j < 7; j++) {
-    const x = (j - 3) * 0.799
-    b.pot(black, x, 0.408, -1.463, 0.051, 0.675)
-    b.pot(black, x, 0.126, -1.463, 0.212, 0.048, 1, metal)
-    b.pot(0xbd391d, x, 0.739, -1.463, 0.217, 0.093)
-    if (j % 2 === 0) {
-      b.pot(black, x, 2.421, -2.295, 0.013, 0.882)
-      b.pot(red, x, 2.056, -2.295, 0.225, 0.246, 0.282)
-      b.pot(0xffe7a2, x, 1.921, -2.295, 0.198, 0.035, 1, light)
-      g.pot(black, x - 0.184, 1.255, -2.362, 0.056, 0.155)
-      for (let k = 0; k < 7; k++)
-        f.rod(
-          oak,
-          [x - 0.197, 1.27, -2.369],
-          [x - 0.232 + k * 0.016, 1.48 + s.random() * 0.05, -2.341],
-          0.005,
-        )
-      for (const off of [0, 0.11]) {
-        g.pot(0x682711, x + off, 1.254, -2.346, 0.041, 0.148)
-        f.pot(red, x + off, 1.341, -2.346, 0.042, 0.032, 0.63)
-      }
-    }
-  }
-  // Window seats share a tray of condiments at the edge of the table.
-  for (const x of [-1.946, -0.691, 2.177]) {
-    b.box(teak, x, 0.445, -0.591, 0.13, 0.78, 0.464, wood)
-    b.box(oak, x, 0.848, -0.606, 1.06, 0.087, 0.728, wood)
-    for (let k = 0; k < 2; k++) {
-      const u = x + (k - 0.5) * 0.65
-      b.pot(red, u, 0.549, -1.144, 0.165, 0.088)
-      b.pot(black, u, 0.293, -1.144, 0.047, 0.477)
-    }
-    condiments(s, x + (x > 0 ? 0.31 : -0.31), 0.8915, -0.382, oak)
-  }
-  b.sign(poster(1), -1.364, 1.575, 0.136, 0.422, 0.624)
+  dumplingShop(s)
+  b.sign(poster(1), -1.605, 1.575, 0.136, 0.422, 0.624)
   b.sign(poster(2), 2.427, 1.415, 0.136, 0.372, 0.599)
 }
 function rice(s: Store) {
   const b = s.base,
-    g = s.goods,
-    f = s.small
-  b.box(teak, -0.794, 0.583, 0.046, 2.521, 0.786, 0.493, wood)
-  b.box(oak, -0.794, 0.965, 0.014, 2.602, 0.098, 0.777, wood)
-  b.box(teak, -0.794, 1.537, 0.032, 2.57, 0.061, 0.633, wood)
-  b.box(cream, -0.794, 1.501, 0.232, 2.45, 0.02, 0.037, light)
-  s.casePane(-0.794, 1.252, 0.318, 2.516, 0.502)
-  for (const x of [-2, -1.187, -0.365, 0.418]) b.box(teak, x, 1.248, 0.309, 0.034, 0.501, 0.035)
-  for (let j = 0; j < 4; j++) {
-    const x = -1.718 + j * 0.608
-    g.sign(card(j), x, 1.094, 0.349, 0.229, 0.122)
-    for (let r = 0; r < 2; r++) {
-      const y = 1.059 + 0.194 * r,
-        z = 0.147 - 0.272 * r
-      b.box(0x373c2c, x, y - 0.017, z, 0.557, 0.052, 0.227)
-      for (let i = 0; i < 3; i++) {
-        const xx = x + (i - 1) * 0.172
-        g.pot(cream, xx, y + 0.082, z, 0.087, 0.151, 0.352, 0, 6)
-        g.oval(cream, xx, y + 0.144, z, 0.039, 0.026, 0.034)
-        g.box(0x19261b, xx, y + 0.057, z + 0.062, 0.083, 0.091, 0.037, 0, 0, -0.247)
-        f.oval(
-          [0xf98b58, 0xb83329, 0x72633a, 0xf7ae95][j],
-          xx,
-          y + 0.115,
-          z + 0.047,
-          0.019,
-          0.017,
-          0.018,
-        )
-      }
-    }
-  }
+    g = s.goods
+  riceCase(s)
   b.box(oak, 0, 0.519, -2.77, 4.038, 0.926, 0.759, wood)
   b.box(cream, 0, 0.994, -2.77, 4.084, 0.082, 0.8)
-  for (let j = 0; j < 3; j++) {
-    const x = -1.47 + j * 0.642
-    b.pot(steel, x, 1.188, -2.68, 0.249, 0.323, 0.96, metal)
-    b.pot(black, x, 1.368, -2.68, 0.259, 0.055)
-    g.box(cream, x, 1.407, -2.68, 0.142, 0.047, 0.047)
-  }
   for (let j = 0; j < 8; j++)
-    g.box(oak, 1.292, 1.058 + j * 0.048, -2.742, 0.817, 0.041, 0.475, wood, 0.02 * j)
+    g.box(oak, 1.481, 1.058 + j * 0.048, -2.742, 0.697, 0.041, 0.475, wood, 0.02 * j)
   for (let j = 0; j < 3; j++) {
     const x = -1.48 + j * 1.32
     b.pot(black, x, 2.593, -1.194, 0.011, 0.431)
     b.pot(0xffdaa1, x, 2.329, -1.194, 0.157, 0.25, 0.58, light)
   }
-  b.sign(poster(3), 1.54, 1.417, 0.112, 0.423, 0.604)
-  b.sign(poster(4), -0.141, 0.588, 0.302, 0.481, 0.644)
-  b.box(black, 0.089, 1.685, 0.05, 0.337, 0.225, 0.178)
-  g.box(0x79a394, 0.083, 1.702, 0.154, 0.299, 0.12, 0.049, light)
-  s.obstacle(-0.82, 0.141, 2.55, 0.463)
+  b.sign(poster(4), -0.141, 0.588, 0.113, 0.481, 0.644)
+  b.box(black, 0.089, 1.685, -0.111, 0.337, 0.225, 0.178)
+  g.box(steel, 0.09, 1.56, -0.119, 0.068, 0.094, 0.066, metal)
+  g.box(0x304239, 0.083, 1.702, -0.007, 0.299, 0.12, 0.049)
+  s.small.sign(register, 0.083, 1.702, 0.018, 0.295, 0.117)
+  s.small.box(0xa6d758, 0.211, 1.603, -0.021, 0.014, 0.008, 0.006, light)
+  s.obstacle(-0.784, -0.181, 2.58, 0.604)
 }
 function flowers(s: Store) {
   const b = s.base,

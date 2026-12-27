@@ -39,6 +39,15 @@ const city = JSON.parse(readFileSync(new URL('../public/city.json', import.meta.
 export const sources = {
   lobby: ['劇場内部の写真｜Morio 2015年7月', 'https://commons.wikimedia.org/wiki/File:Tokyo_Metropolitan_Theatre_interior_2015_July_1.jpg'],
   lobbyPlan: ['劇場の沿革｜改修後の写真', 'https://www.geigeki.jp/about/development_history/'],
+  theatreShops: ['東京芸術劇場｜ショップ・レストラン', 'https://www.geigeki.jp/facilities/shop/'],
+  theatreBeer: [
+    '食べログ｜ベル・オーブ 東京芸術劇場・店内写真',
+    'https://tabelog.com/tokyo/A1305/A130501/13146508/dtlphotolst/3/smp2/',
+  ],
+  parkCafe: [
+    'としまらいふ｜グローバルリングカフェ・窓と店内',
+    'https://toshima-life.com/global-ring-cafe/',
+  ],
   theatreFront: ['東京芸術劇場｜正面全景', 'https://www.geigeki.jp/about/'],
   theatreDiagram: ['東京芸術劇場｜1階案内図', 'https://www.geigeki.jp/facilities/floor_map/'],
   theatreWest: [
@@ -770,13 +779,13 @@ add(
 )
 add(
   'bellclock',
-  '二灯と鐘の街時計',
+  '二灯と三つの鐘の街時計',
   'B',
   'clockbell',
   [atDial(2.635), timepiece].map(toLocal),
   'annex annexRoad plate',
-  '文字盤、白い球灯と鐘、右の花壇と低い鎖の位置関係。',
-  '向き・寸法・時計の面数や石鳥の造形は推定。',
+  '四つの数字と白い球灯、前の二つと奥の鐘、花壇の透かし台座と石鳥を照合。',
+  '向き・寸法・時計の面数、石鳥の背面と植栽の種類は推定。',
   undefined,
   'line',
 )
@@ -882,9 +891,9 @@ add(
   'A',
   'parkterrace',
   parcel('b3a249ef'),
-  'plate plan global wood grove',
-  '外形・正面の木組みとガラス、パラソルと木箱、北端の案内を照合。',
-  '什器は移動式で個数と並びは固定できない。',
+  'plate plan global wood grove parkCafe',
+  '正面の木組みとガラス、パラソル、北の売り窓と案内、注文台・客席の意匠を照合。',
+  '座席の割り付けと什器の寸法は推定。品物・表示は創作。',
   'b3a249ef',
 )
 add(
@@ -1074,13 +1083,13 @@ add(
 )
 add(
   'terrace-north',
-  'ベル・オーブのテラス',
+  'ベル・オーブのテラスとカウンター',
   'B',
   'belgaube',
   stage(-6, 3.16, 32.85, 41.45),
-  'theatreTerrace theatreFront theatreDiagram',
-  '曲面と白い壁の間。黒い柵、三つのパラソルと木床。',
-  '席の並びと店内は推定。営業時間の連動と入店は対象外。',
+  'theatreTerrace theatreFront theatreDiagram theatreShops theatreBeer',
+  '劇場北の柵、パラソルと木床。ロビー側のカウンター・吊りグラス・アーチとサーバーを照合。',
+  '席数・室内の奥行き・開閉時刻は推定。店内客席は見学のみ。',
 )
 add(
   'dropoff',

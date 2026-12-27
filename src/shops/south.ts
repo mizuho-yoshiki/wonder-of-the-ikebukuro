@@ -64,14 +64,17 @@ export function southShops(w: World, camera: T.Camera) {
     box(charcoal, door, 0.072, 0.024, 1.29, 0.061, 0.297, metal)
     for (const d of [0.084, 0.121, 0.158]) box(0xb0aea3, door, 0.106, d, 1.216, 0.009, 0.012, metal)
     const slide = shop.leaf(1.194)
-    shop.pane(door, 1.334, -0.047, 1.196, 2.468)
-    for (const sign of [-1, 1]) {
-      box(frame, door + sign * 0.57, 1.335, -0.046, 0.064, 2.541, 0.078)
-      box(frame, door, 1.334 + sign * 1.143, -0.047, 1.15, 0.217, 0.079)
-    }
-    box(trim, door - 0.43, 1.119, 0.049, 0.041, 0.511, 0.04, metal)
-    for (const y of [0.894, 1.342]) box(trim, door - 0.43, y, 0.017, 0.037, 0.041, 0.079)
-    bld.sign(offer(i), door, 1.659, 0.01, 0.65, 0.36)
+    // Recess the leaf, including its handle, behind the display sill.
+    shop.fixture(0, traditional ? -0.157 : 0, 0, () => {
+      shop.pane(door, 1.334, -0.047, 1.196, 2.468)
+      for (const sign of [-1, 1]) {
+        box(frame, door + sign * 0.57, 1.335, -0.046, 0.064, 2.541, 0.078)
+        box(frame, door, 1.334 + sign * 1.143, -0.047, 1.15, 0.217, 0.079)
+      }
+      box(trim, door - 0.43, 1.119, 0.049, 0.041, 0.511, 0.04, metal)
+      for (const y of [0.894, 1.342]) box(trim, door - 0.43, y, 0.017, 0.037, 0.041, 0.079)
+      bld.sign(offer(i), door, 1.659, 0.01, 0.65, 0.36)
+    })
     slide()
     box(frame, 0, 2.71, 0.047, width, 0.342, 0.207, wood)
     box(trim, 0, 2.537, 0.147, width, 0.042, 0.054, metal)
@@ -86,8 +89,7 @@ export function southShops(w: World, camera: T.Camera) {
     } else {
       shop.pane((left + right) / 2, 1.27 + sill / 2, 0.073, right - left, 2.537 - sill)
       const mullions = [[-0.14, 1.98], [0], [0.343], [0.039, 2.262], [-0.36, 1.58]][i]
-      for (const u of mullions)
-        box(frame, u, 1.258 + sill / 2, 0.077, 0.051, 2.519 - sill, 0.111, metal)
+      for (const u of mullions) box(frame, u, 1.258 + sill / 2, 0.077, 0.051, 2.519 - sill, 0.111, metal)
     }
     box(frame, 0, 3.35, 0.13, width, 1.076, 0.459, wood)
     box(charcoal, 0, 3.882, 0.237, width, 0.096, 0.728)

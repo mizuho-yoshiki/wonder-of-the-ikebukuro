@@ -1,7 +1,9 @@
 import * as T from 'three'
+import { specials } from './diningArt.ts'
 import { blank, board, card, cloth, fascia, poster, type Label } from './signs.ts'
 
 // Same UV layout as the north end of the street. All three businesses are fictional.
+export const register: Label = [8, 940, 192, 72]
 export function marketSigns() {
   const canvas = document.createElement('canvas')
   canvas.width = 2048
@@ -74,6 +76,10 @@ export function marketSigns() {
     ctx.restore()
   }
   box(...blank, 'white')
+  draw(register, '#316155', () => {
+    title('いらっしゃいませ', 96, 21, 21, '#bceac7', 182, 'sans-serif')
+    title('こ め 屋', 96, 51, 22, '#bceac7', 171)
+  })
   draw(fascia(0), red, () => {
     box(5, 6, 1014, 148, gold)
     box(9, 10, 1006, 140, red)
@@ -99,9 +105,11 @@ export function marketSigns() {
     title('池 袋　花 日 和', 669, 81, 65, cream, 457, 'serif', 500)
     box(5, 148, 1014, 2, gold)
   })
+  const riceMenu = specials('rice')
+  const line = ({ dish, price }: { dish: string; price: string }) => dish + '　' + price
   const menu = [
-    ['羽根つき餃子　420', '水餃子　480', '麻婆豆腐　690', 'レモンサワー　390'],
-    ['焼き鮭　260', '紀州梅　210', '昆布　200', '明太子　280'],
+    specials('gyoza').map(line),
+    riceMenu.map(line),
     ['一輪挿し　550', 'ミニブーケ　980', '花束　3,300〜', '劇場へのお届け'],
   ]
   for (let i = 0; i < 3; i++)
@@ -121,14 +129,21 @@ export function marketSigns() {
     })
     draw(card(j), cream, () => {
       title(
-        ['鮭', '紀州梅', '昆布', '明太子', '本日限定', 'お祝い', '季節の花', '花束'][j],
+        [...riceMenu.map((m) => m.dish), '本日限定', 'お祝い', '季節の花', '花束'][j],
         64,
         27,
         24,
         ink,
         116,
       )
-      title(['260', '210', '200', '280', '420', '3,300', '550', '980'][j] + '円', 64, 57, 20, red, 110)
+      title(
+        [...riceMenu.map((m) => m.price), '420', '3,300', '550', '980'][j] + '円',
+        64,
+        57,
+        20,
+        red,
+        110,
+      )
     })
     draw(poster(j), [red, '#e5ad36', ink, leaf, '#f3dfc2', leaf, '#ffeede', '#885534'][j], () => {
       const c = j === 4 || j === 6 ? ink : cream

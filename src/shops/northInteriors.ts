@@ -1,6 +1,11 @@
+import { condiments, noodleBar } from './dining.ts'
+import { cups, plates, kettle, grinder } from './crockery.ts'
+import { stockBench, donburi, burner, paperSlips, noren, placard, hood, stool } from './serviceware.ts'
+import { baskets } from './laneCounters.ts'
+import { dish } from './diningArt.ts'
 import * as T from 'three'
-import { type Store, wood, metal, light, print as painted } from './mesh.ts'
-import { print, spiral, mirror, medallion, motif } from './northSigns.ts'
+import { type Store, wood, metal, light, menuLamp, fabric, print as painted } from './mesh.ts'
+import { print, spiral, mirror, medallion } from './northSigns.ts'
 
 const silver = 0xcad3ce,
   iron = 0x282425,
@@ -42,8 +47,7 @@ export function barber(s: Store) {
   for (const x of [-1.16, 0.46]) {
     b.box(iron, x, 1.816, -3.28, 1.356, 1.596, 0.078)
     b.sign(mirror, x, 1.81, -3.233, 1.236, 1.488)
-    for (const side of [-1, 1])
-      b.box(paper, x + side * 0.681, 1.814, -3.18, 0.046, 1.369, 0.074, light)
+    for (const side of [-1, 1]) b.box(paper, x + side * 0.681, 1.814, -3.18, 0.046, 1.369, 0.074, light)
     b.oval(0xf5f4e8, x, 0.993, -2.906, 0.316, 0.111, 0.231, 0, 0, 0, true)
     b.oval(0x718f91, x, 1.068, -2.91, 0.232, 0.047, 0.159)
     g.rod(silver, [x, 0.996, -3.144], [x, 1.246, -3.144], 0.024, metal)
@@ -69,13 +73,7 @@ export function barber(s: Store) {
     for (const q of [-1, 1]) {
       b.rod(silver, [x + 0.35 * q, 0.53, z + 0.22], [x + 0.416 * q, 0.86, z + 0.22], 0.024, metal)
       b.box(0x302627, x + 0.412 * q, 0.874, z, 0.113, 0.092, 0.642)
-      g.rod(
-        silver,
-        [x + 0.221 * q, 0.497, z + 0.27],
-        [x + 0.221 * q, 0.235, z + 0.691],
-        0.021,
-        metal,
-      )
+      g.rod(silver, [x + 0.221 * q, 0.497, z + 0.27], [x + 0.221 * q, 0.235, z + 0.691], 0.021, metal)
     }
     b.box(iron, x, 0.24, z + 0.698, 0.612, 0.039, 0.206, metal)
     for (let j = -3; j <= 3; j++)
@@ -86,38 +84,60 @@ export function barber(s: Store) {
 export function parlor(s: Store) {
   const b = s.base,
     g = s.goods,
-    f = s.small
+    d = s.small
   const velvet = 0x6c2625
   counter(s, -0.093, -1.569, 1.74, 0x683523)
-  for (const y of [1.17, 1.702, 2.235]) {
-    b.box(dark, -0.333, y, -3.12, 3.663, 0.067, 0.385, wood)
-    b.box(0xffb370, -0.33, y - 0.039, -2.96, 3.5, 0.018, 0.032, light)
+  // Rather than identical sets, the older coffeehouse stores the cups
+  // by outline and the beans in brass-lidded canisters above the bar.
+  b.box(walnut, -0.338, 0.536, -3.104, 3.753, 0.939, 0.445, wood)
+  b.box(oak, -0.338, 1.029, -3.103, 3.836, 0.051, 0.483, wood)
+  grinder(s, 0.81, 1.055, -3.059, 0x763024, 0.77)
+  grinder(s, 1.254, 1.055, -3.059, 0x40473c, 0.626)
+  for (let j = 0; j < 3; j++) plates(s, -1.859 + 0.302 * j, 1.055, -3.107, 10 - j * 2, paper)
+  for (const y of [1.329, 1.786, 2.277]) {
+    b.box(dark, -0.736, y, -3.171, 2.786, 0.057, 0.33, wood)
+    b.box(0xffb370, -0.738, y - 0.039, -3.017, 2.582, 0.018, 0.031, light)
     for (let j = 0; j < 9; j++) {
-      const x = -1.839 + j * 0.383
-      if (y === 1.702) {
-        g.pot([0x77312a, 0x274334, 0x293748][j % 3], x, y + 0.174, -3.045, 0.112, 0.28, 1, metal)
-        f.pot(brass, x, y + 0.32, -3.045, 0.115, 0.024)
+      const u = -1.946 + j * 0.303,
+        top = y + 0.029
+      if (y === 1.786) {
+        const color = [0x923d2f, 0x274334, 0x293748][Math.floor(j / 3)]
+        g.pot(color, u, top + 0.137, -3.145, 0.109, 0.273, 1, metal, 14)
+        g.pot(brass, u, top + 0.283, -3.145, 0.114, 0.022, 1, metal, 14)
+        d.box(paper, u, top + 0.154, -3.033, 0.092, 0.074, 0.007)
+        for (let k = 0; k < 3; k++)
+          d.box(color, u, top + 0.172 - 0.018 * k, -3.029, 0.061 - k * 0.005, 0.006, 0.003)
       } else {
-        g.pot(paper, x, y + 0.106, -3.036, 0.069, 0.136, 1.18)
-        g.oval(paper, x + 0.085, y + 0.111, -3.035, 0.045, 0.043, 0.015)
+        if (j === 6 && y > 2) continue
+        cups(g, u, top, -3.113, (j % 3) + 1, j < 5 ? paper : 0xb2cecc)
+        d.rod(brass, [u - 0.126, top - 0.034, -2.981], [u + 0.119, top - 0.034, -2.981], 0.007, metal)
       }
     }
   }
-  // Brass coffee siphons, warming lamp and a service tray.
+  placard(s, 'parlor', 1.599, 2.095, -3.283, 0.824, brass)
+  kettle(s, 0.537, 1.053, -1.557, 1.141, brass, 0.321)
+  cups(g, -0.743, 1.053, -1.637, 3, paper)
+  for (let i = 0; i < 3; i++) plates(s, -0.417 + i * 0.258, 1.055, -3.119, 5 + i, 0xc8e1dc)
+  // Brass coffee siphons. Clear upper chambers surround the filter.
   for (const x of [-0.39, -0.09, 0.21]) {
     g.pot(brass, x, 1.094, -1.514, 0.118, 0.077, 0.73, metal)
     g.rod(brass, [x - 0.106, 1.095, -1.516], [x - 0.106, 1.581, -1.516], 0.013)
     g.oval(0x392724, x, 1.27, -1.52, 0.1, 0.113, 0.1, 0, 0, 0, true)
-    g.pot(0x9aa29a, x, 1.454, -1.52, 0.078, 0.194, 1.24, metal)
-    f.pot(iron, x, 1.554, -1.52, 0.102, 0.029)
-    f.oval(0xffab4f, x, 1.152, -1.52, 0.023, 0.064, 0.023, 0, 0, light)
+    s.panes.pot(paper, x, 1.454, -1.52, 0.078, 0.194, 1.24, 1, 16)
+    d.pot(0x58311c, x, 1.383, -1.52, 0.076, 0.057, 1.04)
+    d.pot(brass, x, 1.448, -1.52, 0.086, 0.023, 1, metal)
+    d.rod(silver, [x, 1.38, -1.52], [x, 1.524, -1.52], 0.008, metal)
+    g.box(walnut, x - 0.124, 1.387, -1.521, 0.035, 0.262, 0.058, wood)
+    d.pot(iron, x, 1.554, -1.52, 0.102, 0.029)
+    d.oval(0xffab4f, x, 1.152, -1.52, 0.023, 0.064, 0.023, 0, 0, light)
   }
-  b.box(velvet, 2.074, 0.496, -1.493, 0.622, 0.406, 2.39)
-  b.box(velvet, 2.361, 1.043, -1.493, 0.157, 0.943, 2.38)
+  b.box(dark, 2.074, 0.22, -1.493, 0.525, 0.313, 2.252, wood)
+  b.box(velvet, 2.074, 0.487, -1.493, 0.622, 0.33, 2.39, fabric)
+  for (let i = 0; i < 6; i++)
+    g.box(0x833533, 2.023, 0.626, -0.502 - i * 0.394, 0.565, 0.074, 0.385, fabric)
+  b.box(velvet, 2.361, 1.043, -1.493, 0.157, 0.943, 2.38, fabric)
   b.box(brass, 2.361, 1.521, -1.493, 0.162, 0.043, 2.411, metal)
-  for (let i = 0; i < 11; i++)
-    g.box(0x401f1e, 2.268, 1.038, -0.412 - i * 0.215, 0.022, 0.874, 0.018)
-  const handle = new T.TorusGeometry(0.034, 0.009, 5, 9)
+  for (let i = 0; i < 11; i++) g.box(0x401f1e, 2.268, 1.038, -0.412 - i * 0.215, 0.022, 0.874, 0.018)
   for (const z of [-0.795, -2.052]) {
     const x = 1.428
     shadow(s, x, z, 0.434, 0.386)
@@ -125,15 +145,20 @@ export function parlor(s: Store) {
     b.pot(brass, x, 0.439, z, 0.042, 0.649, 1, metal)
     b.pot(walnut, x, 0.796, z, 0.423, 0.079, 1, wood, 18)
     b.pot(0xe2ceb1, x, 0.84, z, 0.408, 0.016, 1, 0, 18)
-    g.pot(paper, x, 0.867, z, 0.137, 0.027)
-    g.pot(paper, x, 0.929, z, 0.074, 0.104, 1.14)
-    g.pot(0x3f2118, x, 0.984, z, 0.072, 0.004)
-    f.add(handle, paper, [x + 0.093, 0.93, z], [1, 1, 1])
+    g.box(velvet, x + 0.071, 0.86, z - 0.071, 0.244, 0.024, 0.182, wood, 0.19)
+    d.box(0xf4d8b6, x + 0.075, 0.874, z - 0.071, 0.171, 0.005, 0.117, 0, 0.19)
+    for (let j = 0; j < 4; j++)
+      d.box(walnut, x + 0.061 + j * 0.004, 0.877, z - 0.102 + j * 0.021, 0.112, 0.002, 0.006, 0, 0.19)
     g.pot(0x34624e, x - 0.204, 0.976, z - 0.135, 0.043, 0.252, 0.62)
-    f.rod(0x568043, [x - 0.204, 1.105, z - 0.135], [x - 0.246, 1.246, z - 0.108], 0.006)
+    d.rod(0x568043, [x - 0.204, 1.105, z - 0.135], [x - 0.246, 1.246, z - 0.108], 0.006)
     g.oval(0xf8c563, x - 0.246, 1.256, z - 0.108, 0.064, 0.053, 0.052)
   }
-  b.sign(print(1), 1.893, 1.993, -3.32, 0.872, 0.478)
+  for (let j = 0; j < 3; j++)
+    s.fixture(2.451, -0.606 - 0.873 * j, -Math.PI / 2, () => {
+      b.box(brass, 0, 2.027, 0, 0.546, 0.627, 0.048, metal)
+      b.box(walnut, 0, 2.027, 0.024, 0.487, 0.574, 0.016, wood)
+      b.sign(j === 0 ? print(1) : medallion, 0, 2.022, 0.033, 0.459, j === 0 ? 0.284 : 0.452)
+    })
 }
 
 export function bouquet(s: Store) {
@@ -228,59 +253,55 @@ export function tsukemen(s: Store) {
     g = s.goods,
     f = s.small
   counter(s, 0.854, -1.504, 4.832, walnut)
-  b.box(silver, 0.727, 2.463, -2.863, 4.53, 0.629, 0.889, metal)
-  b.box(iron, 0.727, 2.157, -2.51, 4.636, 0.106, 0.316)
-  b.box(0xffd8aa, 0.727, 2.099, -2.557, 4.42, 0.031, 0.153, light)
-  b.box(silver, 0.542, 0.556, -3.049, 5.472, 0.968, 0.55, metal)
-  for (const x of [-1.53, 1.343, 2.285]) {
-    b.pot(silver, x, 1.316, -3.022, 0.272, 0.573, 1, metal)
-    b.pot(iron, x, 1.604, -3.022, 0.28, 0.036)
-    b.pot(silver, x, 1.632, -3.022, 0.287, 0.029, 0.86, metal)
-    g.pot(iron, x, 1.677, -3.022, 0.065, 0.066)
-    for (const side of [-1, 1]) g.box(iron, x + 0.301 * side, 1.467, -3.022, 0.097, 0.113, 0.075)
+  const top = 0.933
+  stockBench(s, 0.43, top, -3.051, 5.835, 0.552, 0.068)
+  hood(s, 0.438, -3.337, 3.544, 2.074, 2.81)
+  for (const [x, r] of [
+    [-0.922, 0.232],
+    [0.837, 0.25],
+    [1.536, 0.219],
+  ])
+    burner(s, x, top, -3.022, r, x < 0 || x > 1)
+  baskets(s, -0.064, top, -3.041)
+  for (let i = 0; i < 4; i++) {
+    donburi(g, 2.164 + i * 0.279, top, -2.98, 4 + (i % 2), i < 2)
+    donburi(g, -2.265 + i * 0.26, top, -2.956, 6 - i, i % 2 === 1)
   }
-  for (let j = 0; j < 5; j++) {
-    const x = -0.999 + j * 0.899
-    shadow(s, x, -0.641, 0.308, 0.295)
-    b.pot(iron, x, 0.107, -0.641, 0.239, 0.048)
-    b.pot(silver, x, 0.355, -0.641, 0.057, 0.494, 1, metal)
-    b.pot(red, x, 0.614, -0.641, 0.216, 0.109)
-    b.pot(0xd85837, x, 0.676, -0.641, 0.211, 0.035)
-    if (j === 0 || j === 3) {
-      g.pot(paper, x, 1.119, -1.47, 0.109, 0.128, 1.52)
-      g.pot(0xe4ad58, x, 1.189, -1.47, 0.151, 0.036)
-      g.pot(iron, x + 0.288, 1.115, -1.568, 0.081, 0.139, 1.36)
-      g.pot(0x703623, x + 0.288, 1.186, -1.568, 0.091, 0.013)
-      g.box(0x263529, x - 0.083, 1.283, -1.549, 0.119, 0.171, 0.012, 0, 0.1, 0.31)
-      f.oval(paper, x + 0.044, 1.216, -1.423, 0.058, 0.028, 0.041)
-      f.oval(0xe78721, x + 0.049, 1.231, -1.423, 0.032, 0.017, 0.029)
-    } else {
-      g.pot(iron, x, 1.142, -1.712, 0.065, 0.183)
-      for (let k = 0; k < 8; k++)
-        f.rod(
-          oak,
-          [x, 1.212, -1.71],
-          [x - 0.065 + 0.017 * k, 1.338 + s.random() * 0.04, -1.708 + s.random() * 0.026],
-          0.008,
-        )
-      g.pot(0xe5d7b9, x + 0.172, 1.14, -1.715, 0.051, 0.17)
-      f.pot(red, x + 0.172, 1.236, -1.715, 0.054, 0.034)
+  paperSlips(s, 'tsukemen', 2.869, 2.44, -3.279, 0.243, 0.723)
+  placard(s, 'tsukemen', -2.163, 1.908, -3.305, 0.866)
+  for (let j = 0; j < 6; j++) {
+    const x = -1.147 + j * 0.789
+    shadow(s, x, -0.771, 0.329, 0.311)
+    stool(s, x, -0.771, 0x542920, 0.065, 0.675)
+    if (j % 2 === 0) condiments(s, x, 1.053, -1.669, oak)
+    else noodleBar(s, x, 1.053, -1.531, j)
+  }
+  // A slim ticket machine, read by customers before joining the row.
+  // The 1.14 m clear entrance at x = -2.85 is independent of the machine.
+  // Turn the buttons towards the entrance. Keep the rear corner off
+  // the first stool and leave the sliding panel a free track in front.
+  s.fixture(-1.847, -0.699, -0.701, () => {
+    b.box(0xb5a994, 0, 0.988, 0, 0.593, 1.826, 0.478, metal)
+    b.box(iron, -0.001, 1.424, 0.255, 0.544, 0.842, 0.062)
+    for (let j = 0; j < 4; j++) {
+      const y = 1.714 - j * 0.183
+      g.box(brass, 0, y, 0.303, 0.507, 0.143, 0.034)
+      g.sign(dish('tsukemen', j), -0.036, y, 0.323, 0.396, 0.092, 0, 0, menuLamp)
+      f.box(0xf58a5e, 0.205, y, 0.311, 0.046, 0.054, 0.033, light)
     }
-  }
-  // Suspended cloth and the hanging lanterns stay outside the rolling grille.
-  b.rod(dark, [-3.66, 2.772, 0.5], [3.66, 2.772, 0.5], 0.039)
-  for (let j = 0; j < 10; j++) {
-    const x = -2.583 + j * 0.574
-    b.box(0x262d3c, x, 2.432, 0.512, 0.561, 0.672, 0.034)
-    b.box(0xf1d7a6, x, 2.157, 0.537, 0.557, 0.016, 0.014)
-    if (j % 3 === 1) b.sign(motif(3), x, 2.486, 0.541, 0.397, 0.395)
-  }
+    g.box(iron, 0, 0.829, 0.251, 0.362, 0.068, 0.05)
+    b.box(iron, 0, 0.528, 0.275, 0.378, 0.106, 0.097)
+    g.box(silver, 0, 0.461, 0.316, 0.403, 0.036, 0.136, metal)
+  })
+  b.box(walnut, 0, 2.77, 0.43, s.width, 0.15, 0.777, wood)
+  noren(s, 'tsukemen', -0.084, 2.628, 4.863, 0.596, 0.657, 2.77)
+  for (const t of [-1, 1]) g.box(brass, 2.585 * t, 2.723, 0.672, 0.038, 0.101, 0.161, metal)
   for (const x of [-3.498, 3.433]) {
-    b.rod(iron, [x, 2.957, 0.562], [x, 2.37, 0.562], 0.021)
-    b.oval(0xee6035, x, 2.093, 0.562, 0.194, 0.34, 0.194, 0, 0, light, true)
-    for (const q of [-1, 1]) b.pot(iron, x, 2.093 + q * 0.314, 0.562, 0.105, 0.074)
+    b.rod(iron, [x, 2.957, 0.562], [x, 2.512, 0.562], 0.021)
+    b.oval(0xee6035, x, 2.224, 0.562, 0.194, 0.34, 0.194, 0, 0, light, true)
+    for (const q of [-1, 1]) b.pot(iron, x, 2.224 + q * 0.314, 0.562, 0.105, 0.074)
     for (let j = -5; j <= 5; j++)
-      g.pot(0x992b1c, x, 2.093 + 0.046 * j, 0.562, 0.198 * Math.sqrt(1 - (j * 0.136) ** 2), 0.009)
+      g.pot(0x992b1c, x, 2.224 + 0.046 * j, 0.562, 0.198 * Math.sqrt(1 - (j * 0.136) ** 2), 0.009)
   }
 }
 
@@ -312,8 +333,7 @@ export function guitar(s: Store) {
     b.oval(0x50352b, x, y + 0.012, z + 0.122, 0.075, 0.075, 0.007, 0, 0, 0, true)
     g.oval(0x1d1b1b, x, y + 0.012, z + 0.132, 0.058, 0.058, 0.007, 0, 0, 0, true)
     b.box(dark, x, y - 0.134, z + 0.132, 0.157, 0.033, 0.025)
-    for (let k = 0; k < 12; k++)
-      f.box(silver, x, y + 0.13 + k * 0.04, z + 0.123, 0.068, 0.005, 0.007)
+    for (let k = 0; k < 12; k++) f.box(silver, x, y + 0.13 + k * 0.04, z + 0.123, 0.068, 0.005, 0.007)
     for (const side of [-1, 1]) {
       for (let j = 0; j < 3; j++)
         g.box(silver, x + side * 0.058, y + 0.659 + j * 0.063, z + 0.069, 0.031, 0.022, 0.026)

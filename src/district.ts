@@ -3,7 +3,7 @@ import { lobby, directories, bridgePiers } from './atriumLayout.ts'
 import { eastRise } from './theatreEastAccess.ts'
 import { westFloor } from './theatreWestFloor.ts'
 import { courtBounds, theatreCover, theatreEast, vestibule, porchEnd } from './theatreCourt.ts'
-import { deckBounds, parasolCover, terraceAt } from './cafeDeck.ts'
+import { deckBounds, parasolCover, salonAngle, terraceAt, terraceYaw } from './cafeDeck.ts'
 import { extraRoof } from './shelterRoofs.ts'
 import { arcadeHeight, underArcadeRoof } from './arcadeSteps.ts'
 import { squareStair, inCabin } from './square.ts'
@@ -18,10 +18,7 @@ import { elevation } from './pavement.ts'
 export const angle = Math.atan2(303, 122)
 const c = Math.cos(angle),
   s = Math.sin(angle)
-export const hall = (u: number, v: number): Point => [
-  -41.88 - c * u - s * v,
-  -11.97 + s * u - c * v,
-]
+export const hall = (u: number, v: number): Point => [-41.88 - c * u - s * v, -11.97 + s * u - c * v]
 export const foyer = (x: number, z: number): Point => [
   -(x + 41.88) * c + (z + 11.97) * s,
   -(x + 41.88) * s - (z + 11.97) * c,
@@ -110,6 +107,8 @@ export function hallBounds(w: Bounds) {
   box(2.2, porchEnd, 2, 0.16)
   box(38.36, 22.2, 6.5, 38.6)
   box(22.2, 38.36, 38.6, 6.5)
+  // Bar stools along the garden bay, kept clear of the through route.
+  box(7.84, 34.718, 3.98, 0.806)
   // The steps and escalators lead beyond the playable ground floor.
   const { left, right } = lobby
   const buffer = 0.64
@@ -150,12 +149,37 @@ export function cafeBounds(w: Bounds) {
     )
   }
   for (let i = 0; i < 12; i++) {
-    if (i !== 1 && i !== 2) wall(polar(19, i), polar(19, i + 1))
-    wall(polar(25.1, i), polar(25.1, i + 1))
+    // Keep the outside line at r=18.93. The timber diagonals and
+    // brackets extend to r=19.31 on the customer side of each bay.
+    if (i !== 1 && i !== 2) {
+      const a = -0.251 + ((i + 0.5) * 0.766) / 12
+      w.box(...polar(19.125, i + 0.5), 0.397, 1.28, -a)
+    }
+    // Unplayable service spaces behind the cabinetry meet the outer
+    // skin. A copied position must not land in a gap between them.
+    const a = -0.251 + ((i + 0.5) * 0.766) / 12
+    w.box(...polar(24.27, i + 0.5), 1.775, 1.602, -a)
   }
   for (const i of [0, 12]) wall(polar(19, i), polar(25.1, i))
-  w.box(...bar(21.97, 0.44), 3.64, 8.94, -0.13)
-  w.box(...bar(19.09, 0), 0.24, 5.88, -0.13)
-  w.box(...bar(21.58, -5.98), 2.6, 3.9, -0.13)
-  w.box(...bar(21.19, 6.76), 5.63, 3.84, -0.13)
+  // The serving shelf projects past both sides of the north window,
+  // between the jambs at 20 and 22 metres from the ring centre.
+  w.box(
+    21.027 * Math.cos(0.251) + 0.162 * Math.sin(0.251),
+    -21.027 * Math.sin(0.251) + 0.162 * Math.cos(0.251),
+    2.108,
+    0.724,
+    0.251,
+  )
+  // The staff area includes the service gap. The three window tables
+  // follow the actual tangent and leave a continuous 1.4 m customer aisle.
+  w.box(...bar(22.28, 0), 3.75, 8.105, terraceYaw)
+  w.box(...bar(22.523, 4.534), 2.798, 1.338, terraceYaw)
+  w.box(...bar(21.87, -5.98), 2.99, 3.875, terraceYaw)
+  w.box(
+    ...bar(21.39 * Math.cos(salonAngle), 21.39 * Math.sin(salonAngle)),
+    4.08,
+    2.83,
+    terraceYaw - salonAngle,
+  )
+  w.box(...bar(20.52 * Math.cos(0.375), 20.52 * Math.sin(0.375)), 2.92, 0.242, terraceYaw - 0.375)
 }

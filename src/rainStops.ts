@@ -7,7 +7,7 @@ export const rainStops: Record<
   number,
   { places: Point[]; seconds: number; gaze: number; range: number }
 > = {
-  4: { places: [[42.85, -8.42]], seconds: Infinity, gaze: -1.47, range: 42 },
+  4: { places: [[42.75, -8.42]], seconds: Infinity, gaze: -1.47, range: 42 },
   12: { places: [[42.49, -27.51]], seconds: Infinity, gaze: -1.86, range: 38 },
   17: {
     places: [
@@ -28,11 +28,11 @@ export const rainStops: Record<
     range: 13,
   },
   10: { places: [hall(14, 1.4)], seconds: 12.5, gaze: 1.27, range: 29 },
-  52: { places: [[66.28, -17.9]], seconds: 8.6, gaze: -2.87, range: 16 },
+  52: { places: [[66.28, -17.65]], seconds: 8.6, gaze: -2.87, range: 16 },
   54: {
     places: [
-      [42.53, -20.81],
-      [42.48, -34.62],
+      [42.45, -20.81],
+      [42.39, -34.62],
     ],
     seconds: 7.25,
     gaze: -1.28,

@@ -4,19 +4,18 @@
 
 ## 現在地
 
-**フェーズ2　西口の店舗を改善中** ・ [公開版 v1.5.5](design/reviews/v1.5.5.md) ・ [10か所を巡る](https://wonder-of-the-ikebukuro.vercel.app/?retail=esolasouth&sky=dusk&at=17:34&season=autumn&people=off) ・ [新旧の比較](docs/guides/v1.5.5.pdf) ・ [共通部品と編集手順](workbench/shopkit/README.md)
+**フェーズ2　西口の店舗を改善中** ・ [公開版 v1.5.6](design/reviews/v1.5.6.md) ・ [30か所を巡る](https://wonder-of-the-ikebukuro.vercel.app/?retail=terrace&sky=dusk&at=17:34&season=autumn&people=off) ・ [新旧の比較](docs/guides/v1.5.6.pdf) ・ [共通部品と編集手順](workbench/shopkit/README.md)
 
 地上の対象範囲は東西228m・南北210mの矩形です。建物内に入れる範囲は限られます。駅中央の地下と広場側の地下通路はまだつながっていません。季節は東京の暦に合わせ、[自動進行](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&cycle=1)では朝・昼・夕・夜・雨が約3分で一巡します。
 
 ## 立体店舗の品質向上
 
-**v1.5.5　駅前・エソラ周辺の立体店舗の高品質化と、既存店舗を含めた街並みの仕上げ**　東武の入口と窓、駅のカフェと旅行窓口、三仲ビル、エソラ1階を更新しました。タイトーとOWNDAYSの店内を引き継ぎ、両店を結ぶ看板や歩道との境目を整えました。
+**v1.5.6　西口公園と飲食店街**　公園のカフェと劇場のベル・オーブを写真と照合し、創作の飲食・食品店は厨房、陳列、品書きを業態ごとに組み直しました。[店巡り](design/retail.md#tour156)は30か所90視点です。[冬の時計台と花壇](https://wonder-of-the-ikebukuro.vercel.app/?spot=station&sky=dusk&season=winter&at=17%3A34&here=35.26598%2C49.63513%2C-1.94471%2C0.07704%2C77)が黒く見える不具合も修正しました。
 
 [店舗配置図と散策リンク](design/output/retail.md) ・ [店舗の制作基準](design/retail.md) ・ [写真と未確認箇所](design/sources.md)
 
 | 予定版 | 作業 | 完了の目安 |
 | --- | --- | --- |
-| v1.5.6 | 西口公園と飲食店街を再制作 | のれん、調理場、品書きや陳列を各店で変え、カフェから路地まで歩いて確認 |
 | v1.5.7 | 平面の店先と仮の用途を再点検 | 近くの陳列は立体化。遠景の外観、裏口や壁を区別し、仮の店名の反復を減らす |
 | v1.5.8 | 店舗の通し点検 | 通常・軽量で昼、夜、雨、閉店、遠近、当たり判定を比較。v1.5.0と同条件で測る |
 

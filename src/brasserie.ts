@@ -1,4 +1,5 @@
-import * as T from 'three'
+import { DeckShade } from './shops/deckShade.ts'
+import { belgianRoom } from './shops/belgian.ts'
 import { angle, hall } from './district.ts'
 import { Batch, light, metal, wood } from './shops/mesh.ts'
 import { theatreShrub as shrub, finishTheatreBed } from './theatreGarden.ts'
@@ -11,180 +12,9 @@ const centre = 37.15,
 const iron = 0x2c2929,
   steel = 0xb6b2ab
 
-function paint(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) {
-  const canvas = document.createElement('canvas')
-  canvas.width = w
-  canvas.height = h
-  draw(canvas.getContext('2d')!)
-  const tex = new T.CanvasTexture(canvas)
-  tex.colorSpace = T.SRGBColorSpace
-  tex.anisotropy = 4
-  return tex
-}
-
-function letters(c: CanvasRenderingContext2D) {
-  c.textAlign = 'center'
-  c.fillStyle = '#fffefa'
-  c.shadowColor = '#1c1111'
-  c.shadowBlur = 8
-  c.shadowOffsetY = 5
-  c.font = 'bold 94px Georgia, serif'
-  ;[...'BELGAUBE'].forEach((ch, i) => c.fillText(ch, 75 + i * 99 + (i >= 4 ? 100 : 0), 121))
-  c.font = 'italic bold 45px Georgia, serif'
-  c.fillText('Café', 999, 54)
-  c.font = 'bold 93px Georgia, serif'
-  c.fillText('Brasserie', 1175, 138, 454)
-  c.lineWidth = 19
-  c.lineCap = 'round'
-  c.strokeStyle = '#ee2174'
-  c.beginPath()
-  c.moveTo(434, 122)
-  c.bezierCurveTo(547, 33, 406, 21, 510, 122)
-  c.stroke()
-}
-
-// Two original layers for the view through the window. The room, furniture
-// and light fittings beyond the glass are estimated from street photographs.
-function dining(c: CanvasRenderingContext2D) {
-  const fill = (x: number, y: number, w: number, h: number, color: string) => {
-    c.fillStyle = color
-    c.fillRect(x, y, w, h)
-  }
-  const glow = (x: number, y: number, r: number) => {
-    const g = c.createRadialGradient(x, y, 0, x, y, r)
-    g.addColorStop(0, '#fff3ac')
-    g.addColorStop(0.37, '#ffb95583')
-    g.addColorStop(1, '#ff993300')
-    c.fillStyle = g
-    c.fillRect(x - r, y - r, r * 2, r * 2)
-  }
-  fill(0, 512, 1024, 512, '#462622')
-  for (let x = 0; x < 1024; x += 128) {
-    fill(x, 514, 125, 510, '#bc8659')
-    glow(x + 64, 644, 149)
-    fill(x, 512, 5, 512, '#6f4539')
-    fill(x, 515, 128, 16, '#ffedb6')
-    fill(x, 904, 125, 120, '#683224')
-  }
-  fill(232, 581, 574, 341, '#2c1e18')
-  for (let j = 0; j < 3; j++) {
-    const y = 694 + 86 * j
-    fill(245, y - 77, 549, 78, '#5e3b2b')
-    for (let i = 0; i < 28; i++) {
-      const x = 254 + 19 * i,
-        h = 32 + Math.sin(i * 21 + j * 4) * 8
-      fill(x + 4, y - h - 19, 5, 22, '#24140d')
-      fill(x, y - h, 13, h, i % 3 ? '#322116' : '#41412b')
-      fill(x + 1, y - h + 2, 2, h - 6, '#c38044')
-      fill(x + 2, y - 21, 10, 13, ['#eed8a6', '#b04e2c', '#f8b853'][(i + j) % 3])
-    }
-    fill(245, y, 549, 4, '#f6bd75')
-    fill(245, y + 9, 549, 3, '#ffe8a4')
-  }
-  for (const x of [242, 432, 607, 778]) fill(x, 595, 11, 298, '#381f19')
-  fill(183, 877, 659, 142, '#713824')
-  fill(177, 869, 671, 15, '#eab071')
-  fill(177, 867, 671, 5, '#fff2b1')
-  for (let x = 194; x < 840; x += 11) fill(x, 890, 4, 129, '#48271d')
-  for (const x of [104, 325, 699, 920]) {
-    fill(x, 512, 3, 214, '#533923')
-    glow(x, 726, 107)
-    fill(x - 19, 711, 39, 30, '#fff6c6')
-    fill(x - 22, 707, 45, 6, '#a16636')
-  }
-  // Transparent foreground layer above the back wall in the atlas.
-  for (const x of [106, 332, 692, 918]) {
-    fill(x - 6, 417, 12, 91, '#482a20')
-    fill(x - 88, 409, 176, 12, '#a35432')
-    fill(x - 88, 406, 176, 4, '#ffdc93')
-    for (const i of [-1, 1]) {
-      const a = x + 49 * i
-      fill(a - 23, 403, 5, 103, '#69351e')
-      fill(a + 17, 403, 5, 103, '#69351e')
-      fill(a - 24, 392, 48, 36, '#b96a33')
-      fill(a - 24, 391, 48, 4, '#ffde9c')
-      fill(a - 18, 401, 36, 11, '#7c4128')
-      fill(a - 23, 457, 45, 7, '#753b22')
-    }
-    fill(x - 9, 378, 18, 28, '#a86135')
-    glow(x, 375, 39)
-    fill(x - 5, 366, 10, 16, '#ffface')
-  }
-}
-
-function glazing(w: World) {
-  const night = { value: 0 }
-  w.tick(() => (night.value = w.illumination))
-  // Trace the camera ray into a virtual room, keeping the real plane flush
-  // against the solid theatre wall even when viewed obliquely from the street.
-  const glass = new T.ShaderMaterial({
-    uniforms: { room: { value: paint(1024, 1024, dining) }, night },
-    vertexShader: `
-      varying vec3 ray;
-      varying vec2 pane;
-      void main(){
-        vec4 p=modelMatrix*vec4(position,1.);
-        ray=(p.xyz-cameraPosition)*mat3(modelMatrix);
-        pane=uv;
-        gl_Position=projectionMatrix*viewMatrix*p;
-      }`,
-    fragmentShader: `
-      uniform sampler2D room;
-      uniform float night;
-      varying vec3 ray;
-      varying vec2 pane;
-      void main(){
-        vec2 dir=ray.xy/max(-ray.z,.01)/vec2(8.6,3.9);
-        vec2 edge=(step(vec2(0.),dir)-pane)*sign(dir)/max(abs(dir),vec2(.00001));
-        edge=mix(vec2(100.),edge,step(vec2(.00001),abs(dir)));
-        // Top half carries chair cutouts. Leave a gutter to prevent bleeding.
-        const float band=.495, furniture=.502, rear=5.5;
-        float depth=min(rear,min(edge.x,edge.y));
-        vec2 uv=pane+depth*dir;
-        vec3 color=texture2D(room,vec2(uv.x,uv.y*band)).rgb;
-        if(depth<rear){
-          float strip=smoothstep(.965,.997,uv.y);
-          float pool=pow(.5+.5*cos(depth*4.),3.);
-          float seam=step(.987,fract(depth*.84));
-          color=vec3(.85,.46,.21)*(.44+.47*uv.y+.26*pool-.19*seam);
-          if(edge.y<edge.x) color=mix(vec3(.27,.12,.05),vec3(.94,.67,.37),uv.y);
-          else if(uv.y>.84 && uv.y<.89) color=vec3(.26,.025,.014);
-          if(edge.x<edge.y) color+=vec3(.9,.72,.32)*strip;
-        }
-        for(int i=0;i<2;i++){
-          float d=3.8-2.3*float(i);
-          vec2 q=pane+dir*d;
-          vec4 chairs=texture2D(room,vec2(q.x,furniture+q.y*band));
-          if(d<depth && q.y<.39) color=mix(color,chairs.rgb,chairs.a);
-        }
-        float glint=pow(.5+.5*cos(normalize(ray).x*28.-ray.y*.3),12.);
-        float fresnel=pow(1.-abs(normalize(ray).z),3.);
-        vec3 sky=mix(vec3(.21,.31,.36),vec3(.05,.08,.13),night);
-        color=mix(color*(.51+.55*night),sky,.12+.39*fresnel+.18*glint);
-        gl_FragColor=vec4(color,1.);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-  })
-  const text = new T.MeshBasicMaterial({
-    map: paint(1440, 176, letters),
-    transparent: true,
-    depthWrite: false,
-  })
-  const [x, z] = hall(3.16, centre)
-  const pane = new T.Mesh(new T.PlaneGeometry(width, 3.9), glass)
-  pane.position.set(x, 1.95, z)
-  pane.rotation.y = yaw
-  pane.name = 'BELG AUBE / dining room'
-  const sign = new T.Mesh(new T.PlaneGeometry(6.6, 0.8), text)
-  sign.position.set(-0.12, 1.38, 0.2)
-  pane.add(sign)
-  w.scene.add(pane)
-}
-
 function parasol(b: Batch, x: number, z: number, side: number) {
   const pole = x + side * 1.12,
-    fabric = x === 0 ? 0x666561 : 0x34313b
+    fabric = x < 0 ? 0x666561 : 0x34313b
   b.box(iron, pole, 0.14, z, 0.47, 0.1, 0.47)
   b.pot(iron, pole, 1.45, z, 0.036, 2.58, 1, metal)
   b.rod(iron, [pole, 2.72, z], [x, 2.52, z], 0.025)
@@ -201,16 +31,21 @@ function parasol(b: Batch, x: number, z: number, side: number) {
   }
 }
 
-function table(b: Batch, x: number, z: number) {
+function table(b: Batch, ao: DeckShade, x: number, z: number) {
+  ao.add(x, z, 1.177, 0.869, 0.33)
   for (const i of [-1, 1]) {
     const u = x + i * 0.36
+    ao.add(u, z, 0.375, 0.376, 0.65)
     b.pot(iron, u, 0.117, z, 0.19, 0.05)
     b.pot(iron, u, 0.46, z, 0.037, 0.68)
     for (const side of [-1, 1]) {
       const d = z + side * (0.616 + 0.04 * Math.sin(x * 7 + side * i))
+      ao.add(u, d, 0.483, 0.451, 0.38)
       // Raked legs and a curved woven back with a rolled top edge.
       for (const s of [-1, 1]) {
         const leg = u + 0.203 * s
+        ao.add(leg, d - side * 0.198, 0.092, 0.094, 0.72)
+        ao.add(leg, d + side * 0.206, 0.092, 0.094, 0.72)
         b.rod(iron, [leg, 0.092, d - side * 0.198], [leg, 0.54, d - side * 0.15], 0.016)
         b.rod(iron, [leg, 0.092, d + side * 0.206], [leg, 0.93, d + side * 0.197], 0.018)
         b.rod(iron, [leg, 0.71, d + side * 0.17], [leg, 0.66, d - side * 0.18], 0.017)
@@ -251,8 +86,7 @@ function garden(b: Batch) {
     const x = side * 3.42,
       z = 4.29
     b.rod(0x685341, [x, 0.1, z], [x + 0.08, 3.21, z - 0.1], 0.055)
-    for (const sign of [-1, 1])
-      b.rod(0xae8b61, [x + sign * 0.42, 0.11, z + 0.14], [x, 1.77, z], 0.032)
+    for (const sign of [-1, 1]) b.rod(0xae8b61, [x + sign * 0.42, 0.11, z + 0.14], [x, 1.77, z], 0.032)
     for (let k = 0; k < 10; k++) {
       const a = k * 2.4,
         dx = 0.39 * Math.cos(a),
@@ -276,13 +110,13 @@ function garden(b: Batch) {
   }
   for (let i = -4; i <= 4; i++) b.pot(iron, i * 1.057, 0.53, 3.45, 0.023, 0.924, 1, metal)
   for (const side of [-1, 1])
-    for (let j = 0; j < 5; j++)
-      b.pot(iron, 4.228 * side, 0.53, 2.21 - j * 1.29, 0.023, 0.924, 1, metal)
+    for (let j = 0; j < 5; j++) b.pot(iron, 4.228 * side, 0.53, 2.21 - j * 1.29, 0.023, 0.924, 1, metal)
 }
 
 export function brasserie(w: World) {
   const b = new Batch(0, w.mobile)
-  glazing(w)
+  const ao = new DeckShade()
+  belgianRoom(w, hall(3.16, centre), yaw, width)
   b.box(0x91897c, 0, 4.032, -3.047, width, 0.334, 0.274, metal)
   b.box(iron, 0, 3.878, -2.937, width, 0.042, 0.077)
   b.box(0xffdfa6, 0, 3.857, -2.99, 8.46, 0.018, 0.071, light)
@@ -312,12 +146,15 @@ export function brasserie(w: World) {
       wood,
     )
   for (const side of [-1, 1]) {
-    table(b, side * 2.727, 0.57)
-    parasol(b, side * 2.727, 0.57, side)
+    // Two aisles from the double doors to the tables. Keep the
+    // cantilever posts and feet outside the chair backs.
+    table(b, ao, side * 2.91, -1.21)
+    table(b, ao, side * 1.61, 1.43)
+    parasol(b, side * 2.59, 1.43, side)
+    ao.add(side * 2.59, 1.43, 1.516, 1.545, 0.27)
+    ao.add(side * 3.71, 1.43, 0.48, 0.481, 0.75)
   }
-  table(b, 0, -0.247)
-  table(b, 0, 2.052)
-  parasol(b, 0, 0.89, 1)
+  ao.place(w.scene, hall(0, centre), yaw, 0.091)
   garden(b)
   finishTheatreBed(w, b, 'BELG AUBE / terrace', hall(0, centre), yaw)
   // One continuous footprint behind the fence, including both rail returns.

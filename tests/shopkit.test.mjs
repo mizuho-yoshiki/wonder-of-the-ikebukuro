@@ -31,7 +31,11 @@ test('共通のBlender原型は台の上から始まり、同じ形は再利用�
     g.computeBoundingBox()
     assert.equal(g.boundingBox.min.y, 0)
     const garment = ['Pleats', 'Tunic', 'Overcoat', 'Sleeve', 'Trouser'].includes(name)
-    assert.ok(g.boundingBox.max.y > 0 && g.boundingBox.max.y < (garment ? 1 : 0.4), name)
+    if (name === 'Noren') {
+      const span = g.boundingBox.getSize(new T.Vector3())
+      assert.ok(Math.abs(span.x - 0.48) < 0.001 && Math.abs(span.y - 0.64) < 0.002)
+      assert.ok(span.z >= 0.04 && span.z < 0.06)
+    } else assert.ok(g.boundingBox.max.y > 0 && g.boundingBox.max.y < (garment ? 1 : 0.4), name)
     if (garment) assert.ok(g.boundingBox.max.y > 0.55, name)
     for (let i = 0; i < normal.count; i++) {
       assert.ok(Math.abs(new T.Vector3().fromBufferAttribute(normal, i).length() - 1) < 0.009)
@@ -72,8 +76,7 @@ for (const mobile of [false, true]) {
       for (const batch of [a, b]) bottle(batch, item, [0.163, 1.16, -0.202], 1, 0.215)
       const g = a.geometry(),
         saved = b.geometry()
-      for (const k in g.attributes)
-        assert.deepEqual(saved.attributes[k].array, g.attributes[k].array)
+      for (const k in g.attributes) assert.deepEqual(saved.attributes[k].array, g.attributes[k].array)
       assert.deepEqual(g.index.array, saved.index.array)
       assert.equal(g.attributes.pivot, undefined)
       assert.equal(g.attributes.normal.normalized, true)
@@ -198,13 +201,7 @@ test('豊島会館は正面と直交する通路の左右でも最下段の値�
     let total = 0
     const faces = new Set()
     for (const entry of [false, true]) {
-      const s = new Store(
-        new World(mobile),
-        new T.Vector3(43, 0, entry ? -42.42 : -47.76),
-        0,
-        5.34,
-        324,
-      )
+      const s = new Store(new World(mobile), new T.Vector3(43, 0, entry ? -42.42 : -47.76), 0, 5.34, 324)
       metroMarket(s, entry)
       const blockers = [s.base, s.goods].map((b) => b.mesh(new T.MeshBasicMaterial()))
       const { position: p, surface: k, normal } = s.small.geometry().attributes

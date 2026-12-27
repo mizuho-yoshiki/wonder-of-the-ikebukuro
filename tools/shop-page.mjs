@@ -22,6 +22,7 @@ export async function shopPage(
     pose: customPose,
     retail,
     sky = 'dusk',
+    season = 'autumn',
     clock = '',
     old = false,
     comparison = false,
@@ -111,7 +112,7 @@ export async function shopPage(
   const query = new URLSearchParams({
     spot,
     sky,
-    season: 'autumn',
+    season,
     people: people ? 'on' : 'off',
   })
   if (!spot) query.delete('spot')

@@ -2,11 +2,12 @@
 // or the frontages being captured. A missing map never blocks a doorway.
 import { chromium } from 'playwright'
 import { shopPage } from '../../tools/shop-page.mjs'
-import { shopProbes, westProbes } from '../../src/shops/shopProbes.ts'
+import { shopProbes, westProbes, foodProbes, foodKeys } from '../../src/shops/shopProbes.ts'
 import { writeFile, mkdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const west = process.argv.includes('--west')
-const size = west ? 192 : 256
+const food = process.argv.includes('--food')
+const size = food ? 144 : west ? 192 : 256
 const browser = await chromium.launch({
   executablePath: process.env.CHROME || '/usr/bin/chromium',
   args: ['--disable-dev-shm-usage', '--enable-unsafe-swiftshader'],
@@ -18,8 +19,21 @@ try {
     old: true,
   })
   const data = await p.evaluate(
-    ({ size, cameras }) => {
+    ({ size, cameras, keys }) => {
       const { scene, gpu, cam, world } = window.shop
+      // Avoid feedback if a previous version of the same reflection
+      // already exists. Keep the opposite shops lit for the narrow lanes.
+      if (keys)
+        scene.traverse((o) => {
+          const m = o.material
+          if (!m?.uniforms?.mapped) return
+          // A material seen during startup may already hold the shared
+          // 'loaded' uniform. Detach it without clearing the shared flag.
+          m.onBeforeCompile = () => {}
+          m.uniforms.mapped = { value: 0 }
+          m.uniforms.probeMap = { value: null }
+          m.needsUpdate = true
+        })
       const atlas = document.createElement('canvas')
       atlas.width = 4 * size
       atlas.height = cameras.length * size
@@ -38,10 +52,25 @@ try {
         document.querySelector('[data-time=' + sky + ']').click()
         window.step(1)
         for (const [id, [x, z, yaw]] of cameras.entries()) {
+          const hidden = []
           world.detail.update(x, z)
+          if (keys) {
+            world.walker.set(x, 1.58, z)
+            world.frame(window.time / 1000, 0)
+          }
           scene.traverse((o) => {
-            if (/^(traffic|walker|passenger|fare|rider|bus|taxi|shop|shutter)\//.test(o.name))
+            const shop =
+              keys && (keys[id] === 'belgaube' ? 'BELG AUBE / dining room' : 'shop/' + keys[id])
+            const target = keys
+              ? o.name === shop || o.name === 'shutter/' + keys[id]
+              : /^(shop|shutter)\//.test(o.name)
+            if (
+              o.visible &&
+              (target || /^(traffic|walker|passenger|fare|rider|bus|taxi)\//.test(o.name))
+            ) {
+              hidden.push(o)
               o.visible = false
+            }
           })
           lens.position.set(x, 1.58, z)
           for (const side of [0, 1]) {
@@ -53,18 +82,19 @@ try {
               (Math.floor(id / 2) + (light * cameras.length) / 2) * size,
             )
           }
+          for (const o of hidden) o.visible = true
         }
       }
       return atlas.toDataURL('image/webp', 0.82)
     },
-    { size, cameras: west ? westProbes : shopProbes },
+    { size, keys: food ? foodKeys : null, cameras: food ? foodProbes : west ? westProbes : shopProbes },
   )
   assert.deepEqual(errors, [])
   assert.match(data, /^data:image\/webp;base64,/)
   const folder = 'workbench/shopkit/output'
   await mkdir(folder, { recursive: true })
   await writeFile(
-    folder + (west ? '/westStreet.webp' : '/shopStreet.webp'),
+    folder + (food ? '/foodStreet.webp' : west ? '/westStreet.webp' : '/shopStreet.webp'),
     Buffer.from(data.split(',')[1], 'base64'),
   )
 } finally {

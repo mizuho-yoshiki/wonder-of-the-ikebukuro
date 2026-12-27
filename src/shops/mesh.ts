@@ -44,6 +44,13 @@ export const wood = 1,
   vinyl = 14,
   linen = 15,
   plaid = 16,
+  // Dedicated restaurant sheet. Reuse the usual print, cloth and
+  // backlight response without offsetting labels on the parent fascia.
+  menuInk = 17,
+  menuCloth = 18,
+  menuLamp = 19,
+  stainless = 20,
+  polished = 21,
   wrapper = 32,
   film = 33,
   contact = 64,
@@ -82,6 +89,7 @@ export class Batch {
   private directions: number[] = []
   readonly lit: boolean
   labels = false
+  menus = false
   indices: number[] = []
   private point = new T.Vector3()
   private normal = new T.Vector3()
@@ -107,6 +115,7 @@ export class Batch {
     label = blank,
   ) {
     this.labels ||= usesPackaging(kind)
+    this.menus ||= kind >= menuInk && kind <= menuLamp
     this.emit(undefined, undefined, shape, color, at, size, kind, rotation, label)
   }
   protected emit(
@@ -124,9 +133,7 @@ export class Batch {
       v = this.point,
       n = this.normal
     const q =
-      rotation instanceof T.Quaternion
-        ? rotation
-        : this.rot.setFromEuler(this.angles.set(...rotation))
+      rotation instanceof T.Quaternion ? rotation : this.rot.setFromEuler(this.angles.set(...rotation))
     this.transform.compose(v.set(...at), q, n.set(...size))
     this.normals.getNormalMatrix(this.transform)
     const p = shape.attributes.position,
@@ -143,9 +150,7 @@ export class Batch {
       let b = 0.74 + 0.26 * n.y + 0.1 * n.z - 0.17 * n.x
       if (!this.lit && kind === metal)
         b *=
-          0.72 +
-          0.25 * Math.sin(n.x * 12) +
-          0.68 * Math.abs(n.y * 0.68 - n.x * 0.52 + n.z * 0.45) ** 12
+          0.72 + 0.25 * Math.sin(n.x * 12) + 0.68 * Math.abs(n.y * 0.68 - n.x * 0.52 + n.z * 0.45) ** 12
       if (kind === print) b = 1.06
       if (kind === light) b = 1.66
       if (this.lit) b = 1
@@ -156,8 +161,7 @@ export class Batch {
           dst.position.setXYZ(i, x + v.x * c - v.z * s, y + v.y, z + v.x * s + v.z * c)
         } else dst.position.setXYZ(i, v.x, v.y, v.z)
         if (dst.normal) {
-          if (pose)
-            dst.normal.setXYZ(i, n.x * pose.c - n.z * pose.s, n.y, n.x * pose.s + n.z * pose.c)
+          if (pose) dst.normal.setXYZ(i, n.x * pose.c - n.z * pose.s, n.y, n.x * pose.s + n.z * pose.c)
           else dst.normal.setXYZ(i, n.x, n.y, n.z)
         }
         dst.uv.setXY(i, u, t)
@@ -334,6 +338,7 @@ export class Recipe extends Batch {
       placement: this.placement,
     })
     this.labels ||= usesPackaging(kind)
+    this.menus ||= kind >= menuInk && kind <= menuLamp
     this.count += length
     this.vertices += shape.attributes.position.count
     this.byteIds &&= byteMaterial(kind)
@@ -495,9 +500,9 @@ export class Store {
     g.userData.frontageWidth = this.width
     g.position.copy(this.origin)
     g.rotation.y = this.yaw
-    const rig = shopLighting(key, this.origin)
+    const rig = shopLighting(key, this.origin, this.width)
     const base = this.base.mesh(
-      retailOpaque(tex, rig, undefined, this.base.labels, this.world.mobile),
+      retailOpaque(tex, rig, undefined, this.base.labels, this.world.mobile, undefined, this.base.menus),
     )
     const glass = this.panes.mesh(retailGlass(this.world, rig))
     g.add(base)
@@ -517,6 +522,7 @@ export class Store {
           batch.labels,
           this.world.mobile,
           batch === this.goods && batch.labels ? fineShare : undefined,
+          batch.menus,
         ),
         this.origin,
         batch === this.goods ? this.rainCount : undefined,
@@ -539,8 +545,7 @@ export class Store {
         if (timed && detail) {
           const present = detail.visible && timed.visible(world.minute)
           // The streamed geometry may have been unloaded and rebuilt since the last frame.
-          if (detail.geometry.index)
-            detail.geometry.setDrawRange(0, present ? Infinity : timed.fine)
+          if (detail.geometry.index) detail.geometry.setDrawRange(0, present ? Infinity : timed.fine)
           glass.geometry.setDrawRange(0, present ? Infinity : timed.glass)
         }
       },
@@ -579,7 +584,7 @@ export class Store {
       const slide =
         T.MathUtils.smoothstep(phase, 0.35, 0.433) * (1 - T.MathUtils.smoothstep(phase, 0.58, 0.66))
       moveLeaf(slide)
-      const fraction = world.business?.shutter(key) ?? Number(!trading(key, world.minute ?? 1050))
+      const fraction = world.business?.shutter(key) ?? Number(!trading(key, world.minute ?? 1054))
       const glow = world.business?.light(key) ?? 1 - fraction
       if (closed) {
         closed.visible = fraction > 0
@@ -617,14 +622,20 @@ export class Store {
         vertexColors: true,
       }),
     )
-    // Translate rigid slats behind the housing, clip above the lintel.
+    // Keep the entire travel of the slats and reinforcing bars free
+    // even when someone waits at a closed window until it opens.
+    this.obstacle(0, 0.2225, width, 0.445)
+    // Translate rigid slats behind the housing. Clip relative to this
+    // shop's floor, including the higher pavements south of the park.
     const mat = mesh.material as T.MeshBasicMaterial
+    const floor = this.origin.y
     mat.onBeforeCompile = (shader) => {
+      shader.uniforms.shopFloor = { value: floor }
       shader.vertexShader =
-        'varying float headroom;\n' +
+        'uniform float shopFloor; varying float headroom;\n' +
         shader.vertexShader.replace(
           '#include <begin_vertex>',
-          '#include <begin_vertex>\n headroom=(modelMatrix*vec4(position,1.)).y;',
+          '#include <begin_vertex>\n headroom=(modelMatrix*vec4(position,1.)).y-shopFloor;',
         )
       shader.fragmentShader =
         'varying float headroom;\n' +

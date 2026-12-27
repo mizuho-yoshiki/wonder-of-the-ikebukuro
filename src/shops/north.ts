@@ -63,14 +63,17 @@ export function northShops(w: World, camera: T.Camera) {
       display = right - left
     for (const u of [door - 0.61, door + 0.61]) box(frame, u, 1.44, 0.055, 0.075, 2.81, 0.135, wood)
     const slide = shop.leaf(1.136)
-    shop.pane(door, 1.333, -0.023, 1.119, 2.47)
-    for (const side of [-1, 1]) {
-      box(frame, door + side * 0.55, 1.32, -0.034, 0.06, 2.57, 0.071)
-      box(frame, door, 1.314 + side * 1.163, -0.035, 1.107, 0.12, 0.071)
-    }
-    box(brass, door - 0.41, 1.24, 0.044, 0.039, 0.398, 0.052, metal)
-    for (const y of [1.066, 1.418]) box(brass, door - 0.41, y, 0.007, 0.042, 0.037, 0.117)
-    B.sign(print(i), door, 1.668, 0.014, 0.582, 0.323)
+    // Recess the leaf, including its handle, behind the display sill.
+    shop.fixture(0, i === 1 || i === 3 ? -0.162 : 0, 0, () => {
+      shop.pane(door, 1.333, -0.023, 1.119, 2.47)
+      for (const side of [-1, 1]) {
+        box(frame, door + side * 0.55, 1.32, -0.034, 0.06, 2.57, 0.071)
+        box(frame, door, 1.314 + side * 1.163, -0.035, 1.107, 0.12, 0.071)
+      }
+      box(brass, door - 0.41, 1.24, 0.044, 0.039, 0.398, 0.052, metal)
+      for (const y of [1.066, 1.418]) box(brass, door - 0.41, y, 0.007, 0.042, 0.037, 0.117)
+      B.sign(print(i), door, 1.668, 0.014, 0.582, 0.323)
+    })
     slide()
     const sill = [0.32, 0.49, 0.16, 0.23, 0.38][i]
     box(frame, (left + right) / 2, sill / 2, 0.02, display, sill, 0.164, wood)

@@ -226,11 +226,15 @@ bright*=.60+.4*joint;
       if (side) b.sign(uv, z, y, x, l, h, -pi / 2)
       else b.sign(uv, x, y, z, l, h, pi)
     }
-    wall(21.3, 2.71, 37.71, 35.8, 5.42, 4.91, stone, tile)
-    wall(21.2, 2.77, 34.97, 35.6, 1.3, 0.39, iron, metal)
-    wall(21.2, 4.91, 35.03, 35.6, 0.082, 0.45, glow, light)
-    wall(21.2, 2.36, 35.13, 35.6, 4.49, 0.21, oak, wood)
-    for (let i = 0; i < 5; i++) {
+    // The first garden bay opens into BELG AUBE. Leave the walls of
+    // the other gallery intact, including the storey above the bar.
+    const start = side ? 3.4 : 10.22
+    if (!side) wall(6.81, 4.71, 37.71, 6.82, 1.42, 4.91, stone, tile)
+    wall((start + 39.2) / 2, 2.71, 37.71, 39.2 - start, 5.42, 4.91, stone, tile)
+    wall((start + 39) / 2, 2.77, 34.97, 39 - start, 1.3, 0.39, iron, metal)
+    wall((start + 39) / 2, 4.91, 35.03, 39 - start, 0.082, 0.45, glow, light)
+    wall((start + 39) / 2, 2.36, 35.13, 39 - start, 4.49, 0.21, oak, wood)
+    for (let i = side ? 0 : 1; i < 5; i++) {
       const x = 6.95 + i * 6.75
       wall(x, 1.74, 34.93, 6.19, 3.35, 0.23, 0x302622)
       wall(x, 1.09, 34.78, 6.04, 0.091, 0.56, cream)

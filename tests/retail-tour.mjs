@@ -13,11 +13,72 @@ import {
   retailStop,
 } from '../src/shops/retailViews.ts'
 import { shopPoint } from '../src/shops/drugPlan.ts'
+import { bar, hall } from '../src/district.ts'
+import { cafeWest, cafeEast, cafeFork } from '../src/southWalk.ts'
+import { clockAxis } from '../src/clockWalk.ts'
 import { gameEntries, front } from '../src/nishiike.ts'
 
 // Follow the centreline of each open aisle on the full map. World.move
 // also catches unrelated scenery or a second, uncut building footprint.
+// Follow the signed crossing from the park to the shop pavement,
+// then walk through the lane. Enter the theatre from its lobby.
+const at = (id) => {
+  const { x, z } = retailStop(id).pose
+  return [x, z]
+}
+const parkWalks = [
+  [
+    at('library'),
+    bar(19.65, 3.67),
+    at('order'),
+    bar(19.66, -1.45),
+    bar(19.66, -4.72),
+    bar(17.31, -4.72),
+    bar(15.64, -4.52),
+    [16.05, 2.18],
+  ],
+  [
+    [16.05, 2.18],
+    bar(16.05, 5.78),
+    [15.34, 10.18],
+    [18.12, 14.96],
+    [23.66, 24.06],
+    cafeWest,
+    cafeEast,
+    cafeFork,
+    [38.88, 8.96],
+    [40, -10.3],
+    [40, -15.37],
+  ],
+  [
+    [40, -15.37],
+    [50, -15.37],
+    [60, -15.61],
+    [70, -15.93],
+    [80, -16.14],
+  ],
+  [
+    [40, -15.37],
+    [40, -22],
+    [39, -32],
+    [39, -36],
+  ],
+  clockAxis,
+  [
+    at('pils'),
+    at('brasserie'),
+    hall(9.56, 31.69),
+    hall(11, 30.1),
+    hall(15.71, 26.6),
+    hall(15.75, 21.83),
+    hall(14, 17.98),
+    hall(11, 12),
+    hall(7, 7),
+  ],
+]
+
 const paths = [
+  ...parkWalks.flatMap((path) => path.slice(1).map((to, i) => [path[i], to])),
   ...[-2.492, -0.299, 2.099].map((x) => [shopPoint(x, 1.61), shopPoint(x, 0.385)]),
   [shopPoint(-3.86, 0.54), shopPoint(3.86, 0.54)],
   ...gameEntries.map((gate) => [front(gate, 1.847), front(gate, -7.254)]),
@@ -98,6 +159,13 @@ async function tour(phone) {
     sky: 'dusk',
     clock: '17:34',
   })
+  // Catch an unreachable camera before starting the whole tour.
+  const blocked = await p.evaluate(
+    (stops) =>
+      stops.filter(({ pose }) => !window.shop.world.clear(pose.x, pose.z, 0.255)).map((x) => x.id),
+    retailViews,
+  )
+  assert.deepEqual(blocked, [], label + ' obstructed view')
   const snap = async (key) => {
     if (out) await p.screenshot({ path: out + '/' + label + '-' + key + '.jpg', quality: 93 })
   }
@@ -182,7 +250,22 @@ async function tour(phone) {
     await click('#next')
     stop = otherShop(stop, 1)
     await check(stop)
-    if (phone && ['seven', 'table', 'cosme', 'close', 'handbags', 'soymilk'].includes(stop.id)) {
+    if (
+      phone &&
+      [
+        'seven',
+        'table',
+        'cosme',
+        'close',
+        'handbags',
+        'soymilk',
+        'order',
+        'pils',
+        'onigiri',
+        'charcoalgrill',
+        'bream',
+      ].includes(stop.id)
+    ) {
       for (const size of [{ width: 844, height: 390 }, viewport]) {
         await p.setViewportSize(size)
         await p.waitForFunction(
@@ -208,6 +291,8 @@ async function tour(phone) {
   assert.equal(await p.locator('[data-retail]').count(), retailViews.length)
   assert.ok(await p.locator('#contents').evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
   await snap('list')
+  await click('[data-area="wok"]')
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.retail), 'wok')
   await click('[data-retail="medfront"]')
   await check(retailStop('medfront'))
   await click('[data-retail-range="0"]')
@@ -268,6 +353,26 @@ async function tour(phone) {
   await closed.p.locator('#next').click()
   assert.equal(new URL(closed.p.url()).searchParams.get('retail'), 'cosme')
   await closed.p.locator('#prev').click()
+  for (const [requested, actual] of [
+    ['library', 'terrace'],
+    ['order', 'terrace'],
+    ['brasserie', 'brewery'],
+    ['pils', 'brewery'],
+  ]) {
+    await closed.p.locator('#how').click()
+    await closed.p.locator('#retailOpen').click()
+    await closed.p.locator('[data-area="terrace"]').click()
+    await closed.p.locator('[data-retail="' + requested + '"]').click()
+    const uri = new URL(closed.p.url())
+    assert.equal(uri.searchParams.get('retail'), actual)
+    assert.equal(uri.searchParams.has('here'), false)
+    assert.match(await closed.p.locator('#toast').textContent(), /閉[店館]中/)
+  }
+  await closed.p.locator('#next').click()
+  assert.equal(new URL(closed.p.url()).searchParams.get('retail'), 'stall')
+  await closed.p.locator('#how').click()
+  await closed.p.locator('#retailOpen').click()
+  await closed.p.locator('[data-retail="claw"]').click()
   await closed.p.locator('#how').click()
   await closed.p.locator('#retailOpen').click()
   assert.match(await closed.p.locator('#contents').textContent(), /閉店中/)

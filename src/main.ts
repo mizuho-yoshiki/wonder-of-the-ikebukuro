@@ -777,18 +777,33 @@ async function run() {
     storefront = undefined
     if (!saved) third = false
     const requested = saved ?? stop.pose
-    const locked =
-      !trading('game', w.minute) &&
-      (insideGame(requested.x, requested.z) || atGameShutter(requested.x, requested.z))
-    const destination = locked ? retailStop('arcade')! : stop
-    const camera = locked || !saved ? retailPose(destination, cam.aspect < 1) : saved
+    const closed =
+      closedEntry(w.minute, 0, 0, requested.x, requested.z) ??
+      (!trading('game', w.minute) && atGameShutter(requested.x, requested.z) ? 'game' : undefined)
+    const outside =
+      closed === 'game'
+        ? 'arcade'
+        : closed === 'cafe'
+          ? 'terrace'
+          : closed === 'desk'
+            ? 'brewery'
+            : undefined
+    const destination = outside ? retailStop(outside)! : stop
+    const camera = outside || !saved ? retailPose(destination, cam.aspect < 1) : saved
     const index = spots.findIndex((_, n) => spotKey(n) === destination.spot)
     position(index, weather, camera, destination)
-    if (locked) {
-      // Report the actual camera to the link and indicator, but preserve
-      // the requested distance at the next shop in either direction.
-      afterClosedDoor = retailStop('claw')
-      show('タイトーは閉店中のため店先に移動しました。陳列は10時から24時まで見られます。', 4100)
+    if (outside) {
+      // Share the actual outside view. Carry the requested viewing
+      // distance across a closed door when cycling to the next shop.
+      afterClosedDoor = closed === 'game' ? retailStop('claw') : stop
+      show(
+        closed === 'game'
+          ? 'タイトーは閉店中のため店先に移動しました。陳列は10時から24時まで見られます。'
+          : closed === 'cafe'
+            ? '閉店中のためテラスからの全景に移動しました。店内は7時から22時まで見られます。'
+            : '劇場は閉館中です。店の外観に移動しました。ロビーは9時から22時まで見られます。',
+        4100,
+      )
     }
   }
   for (const b of distances)
@@ -1113,7 +1128,19 @@ async function run() {
     $('retailOpen').onclick = () => {
       $('sheetTitle').textContent = retailTitle
       const panel = $('contents')
-      panel.innerHTML = retailMenu(retail, !trading('game', w.minute))
+      panel.innerHTML = retailMenu(
+        retail,
+        !trading('game', w.minute),
+        !trading('cafe', w.minute),
+        !trading('desk', w.minute),
+      )
+      for (const b of panel.querySelectorAll<HTMLButtonElement>('[data-area]')) {
+        b.onclick = () => {
+          const section = $('shop-' + b.dataset.area)
+          section.scrollIntoView({ block: 'start' })
+          section.querySelector('button')?.focus({ preventScroll: true })
+        }
+      }
       for (const b of panel.querySelectorAll<HTMLButtonElement>('[data-retail]')) {
         b.onclick = () => visitShop(retailStop(b.dataset.retail)!)
       }

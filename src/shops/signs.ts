@@ -6,14 +6,11 @@ export const fascia = (i: number): Label => [0, i * 160, 1024, 160]
 export const board = (i: number): Label => [i * 320, 512, 320, 416]
 export const product = (i: number): Label => [i * 80, 936, 80, 80]
 export const strip = (i: number): Label => [640 + i * 32, 936, 32, 80]
-export const poster = (i: number): Label => [
-  1024 + (i % 4) * 256,
-  Math.floor(i / 4) * 352,
-  256,
-  352,
-]
+export const poster = (i: number): Label => [1024 + (i % 4) * 256, Math.floor(i / 4) * 352, 256, 352]
 export const cloth = (i: number): Label => [1024 + i * 128, 720, 128, 196]
 export const card = (i: number): Label => [1024 + i * 128, 936, 128, 80]
+// Unused strip between the large shop names and the three easels.
+export const extraKey = (i: number): Label => [i * 64, 480, 64, 32]
 export const payPad: Label = [901, 936, 115, 80]
 export const blank: Label = [968, 512, 48, 48]
 export function paintedSigns() {
@@ -265,16 +262,33 @@ export function paintedSigns() {
         111,
         'sans-serif',
       )
-      type(
-        ['¥850', '¥980', '¥1050', '¥880', 'NEW', 'SALE', '人気', 'OPEN'][i],
-        64,
-        64,
-        19,
-        red,
-        105,
-      )
+      type(['¥850', '¥980', '¥1050', '¥880', 'NEW', 'SALE', '人気', 'OPEN'][i], 64, 64, 19, red, 105)
     })
   }
+  const extras = [
+    ['特製醤油', 1200],
+    ['特製塩', 1230],
+    ['特製つけ', 1380],
+    ['味噌', 940],
+    ['大盛', 130],
+    ['替え玉', 160],
+    ['味付玉子', 130],
+    ['海苔', 100],
+    ['メンマ', 150],
+    ['焼豚', 320],
+    ['九条ねぎ', 150],
+    ['辛味', 80],
+    ['小ライス', 120],
+    ['焼豚丼', 370],
+    ['瓶ビール', 600],
+    ['黒烏龍茶', 240],
+  ] as const
+  for (const [i, [item, price]] of extras.entries())
+    paint(extraKey(i), () => {
+      rect(0, 0, 64, 32, [paper, '#fbf6dd', '#eaf2dc', '#e4f3fd'][i >> 2])
+      type(item, 32, 14, 13, black, 56, 'sans-serif')
+      type('¥' + price, 32, 27, 12, red, 56, 'sans-serif')
+    })
   paint(payPad, () => {
     rect(0, 0, 115, 80, '#f2f7f1')
     rect(0, 0, 115, 23, '#005445')

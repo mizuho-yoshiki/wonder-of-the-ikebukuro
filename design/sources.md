@@ -480,3 +480,37 @@ v1.2.24.3 で同じ意匠を南側にも適用。2019年7月の south24 で見�
 3. **ゲーム店の両隣**　駅側の階段・みずほの下端と、公園側の三仲ビル共同入口・地下への曲がり角が見える、歩道の正面か斜めの写真。看板の出幅や段差が判断しやすい。
 
 いずれも歩道から撮影可能な範囲で足りる。店内の撮影や通行人の顔、車の番号が読める画像は不要。
+
+<a id="sources156"></a>
+
+## v1.5.6　西口公園のカフェ・劇場のバー・飲食店街・街時計
+
+[地図と新旧比較](../docs/guides/v1.5.6.pdf) ・ [各店の散策リンク](retail.md#tour156) ・ [区画台帳](output/retail.md) ・ [独立レビューと検証](reviews/v1.5.6.md)
+
+### 場所を特定できるもの
+
+| 地点と典拠 | 写真や図で確認したところ | 推定したところ |
+| --- | --- | --- |
+| [GLOBAL RING CAFÉ](https://wonder-of-the-ikebukuro.vercel.app/?retail=terrace&sky=dusk&at=17:34&season=autumn&people=off)　[公園公式](https://globalring-theatre.com/)、[施設の平面図](https://globalring-theatre.com/news/wp-content/uploads/2025/02/zumen_250207.pdf)、[ウッドデザイン賞の内装写真](https://www.wooddesign.jp/db/production/1293/)、[としまらいふの店舗写真](https://toshima-life.com/global-ring-cafe/) | 公園側のガラス・斜材、白いパラソル、角卓と板張りの椅子、北側の販売窓と案内、木の本棚、格子柄の腰掛け、黒いメニュー、抽出機、金属のタップ、4本のナッツの容器 | テーブルの個数・間隔、棚奥の寸法、商品、パンフレット、メニューの図案。異なる時点の写真を併用し、現在の常設品や営業内容を保証しない |
+| [ベル・オーブ 東京芸術劇場](https://wonder-of-the-ikebukuro.vercel.app/?retail=brasserie&sky=dusk&at=17:34&season=autumn&people=off)　[1階案内図](https://www.geigeki.jp/facilities/floor_map/)、[劇場の店舗紹介](https://www.geigeki.jp/facilities/shop/)、[店舗公式写真](https://www.belgaube.com/ikebukuro.html)、[食べログの内観写真](https://tabelog.com/tokyo/A1305/A130501/13146508/dtlphotolst/3/smp2/) | 劇場と公園の位置関係、テラス側の店名とロビー側の2段の文字、棚の半円の縁、吊りグラス、木製の椅子、銀の注ぎ口と手前の銘柄札 | 窓とロビーの間の室内寸法、卓数、グラス・タップの数、銘柄札や黒板の内容。見える範囲を作り、客席の奥は省略 |
+| [東武アネックス前の時計](https://wonder-of-the-ikebukuro.vercel.app/?spot=station&sky=dusk&season=winter&at=17%3A34&here=35.26598%2C49.63513%2C-1.94471%2C0.07704%2C77)　[オフィスナビの周辺写真](https://www.office-navi.jp/building/02020755/)、提供された冬17時34分のゲーム内視点 | 時計の上の白い球、四方のうち写真で見える面の数字、手前2個と奥1個の鐘、支柱の輪、2000の文字、フクロウと台座、植え込み、鎖の柵 | 文字盤の裏面、鐘の奥行き、細かな銘文、石像の背面、植生の種類は推定。提供されたリンクは不具合と修正前後の再現に使用 |
+
+時計は指定の場所から、針が文字盤の中央を覆う時刻でも周囲の色が残るか調べた。植え込みと石像を描く部材が、丸ごと針の色を拾う状態だった。今は4面の文字盤だけが時計の画像を使う。元のゲームの地物の位置、公園の円弧と劇場の向きは維持した。
+
+### 業態の参考写真
+
+以下の19店は創作店。配置はゲーム内の建物区画を利用した。写真で似た什器を確認できても、その場所に実在する店としては扱わない。過去の店舗や池袋以外の写真も含む。既存の「西口や」は1店として数えた。
+
+| ゲーム内の創作店 | 参照写真・案内 | 作り分けた内容 |
+| --- | --- | --- |
+| 公園北の焼鳥店、炭焼き 梢、たち呑み 千鳥、西口や | [三ぞう 池袋芸術劇場前店](https://r.gnavi.co.jp/4bhzv6ue0000/equipment/seat/)、[大衆酒場 カドヤ 池袋店](https://kadoyaikebukuro.owst.jp/gallery)、[鳥貴族の串](https://torikizoku.co.jp/about/yakitori/) | カウンターの客席、瓶の列と短冊、串、立ち飲み用の足掛け。公園北は台形の敷地に沿わせた |
+| 餃子酒場 池ふく、町中華 双葉、担々麺 紅蓮 | [餃子のかっちゃん 池袋東口](https://toshima-life.com/gyozano-kacchan/)、[中華そば麒麟](https://toshima-life.com/chukasoba-kirin-open/) | 戸口と店内の赤、丸椅子、鉄板・蒸籠と鍋、メニュー |
+| 中華そば 梟、らーめん 灯、つけ麺 小町、立喰いそば 坂道 | [麺創房無敵家](https://mutekiya.com/)、[調理工程](https://mutekiya.com/making/index.html)、[山下本気うどん 池袋北口](https://toshima-life.com/yamashita-honki-udon-open/) | 寸胴、湯切りかご、換気フード、器を積む位置、券売機や大きな品書き |
+| おむすび こめ屋、鯛焼き こがね | [おにぎり専門店ぼんご](https://www.onigiribongo.info/)、[鳴門鯛焼本舗の店先](https://www.taiyaki.co.jp/shop/)、[商品の形](https://www.taiyaki.co.jp/menu.html) | 海苔と具が見える売り窓、焼き型、陳列の向きと値札 |
+| 珈琲 栞、喫茶 銀の椅子、カレー食堂 太陽 | [旧ドリームコーヒー](https://toshima-life.com/dream-coffe-close/)、[旧キッチンチェック](https://toshima-life.com/kitchen-check-close/) | カップやコーヒー器具、木製カウンター。レコード棚や食品サンプルの構成は創作 |
+| 洋菓子 ミモザ、小麦と月 | [旧カフェコムサ池袋西武店](https://toshima-life.com/cafecommeca-seibu-close/)、[ジャックインザドーナツ](https://toshima-life.com/jack-donuts/)、[ポンパドウル](https://www.pompadour.co.jp/passion/)、[旧目白ジョアン](https://toshima-life.com/johan-pronto-close/) | 段の違う陳列、トレーと札、ケーキの断面、パンの焼き色 |
+| 藤屋酒店 | [横浜君嶋屋の店内](https://kimijimaya.co.jp/shop)、[銀座店](https://kimijimaya.co.jp/shop/ginza) | 瓶棚の高さと並べ方、店内で飲めるカウンター |
+
+**資料の扱い**　公開写真・地図の画面や投稿者の画像は形、順番、色、用途の照合に使用。今回の比較ガイドとHTMLはゲームの描画だけを掲載する。外部写真の転載、看板への貼り込み、人物の転用は行わない。ショーウインドーの反射は人物や車両を外したゲーム内の街から生成した。名称と表示は現地との照合用に簡略化している。店舗の公認・提携や商用利用の許諾を示すものではない。
+
+**追加で優先したい資料**　①公園カフェの南寄りの出入口から注文台と窓際の客席を同時に見た写真。②劇場ロビーのカウンター脇からテラス方向へ、窓とテーブルの並びが分かる写真。③実在店に置き換えたい路地があれば、地図の位置と、通りの角から両隣の間口まで入る斜めの写真。店内の撮影は許されている場所で、人物が写らないものを優先する。

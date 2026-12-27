@@ -156,8 +156,7 @@ export function noodleBar(s: Store, x: number, y: number, z: number, i: number) 
 // One recently vacated place, during short gaps between seatings. The
 // register and kitchen still follow the shop's regular 16:00–01:00 shift.
 const departures = [17 * 60 + 28, 19 * 60 + 38, 21 * 60 + 9, 23 * 60 + 14]
-const awaitingClearance = (minute: number) =>
-  departures.some((at) => minute >= at && minute < at + 15)
+const awaitingClearance = (minute: number) => departures.some((at) => minute >= at && minute < at + 15)
 
 export function lastGuest(s: Store, x: number, y: number, z: number) {
   s.scheduleDetail(awaitingClearance, () => usedPlaceSetting(s, x, y, z))
@@ -206,15 +205,7 @@ function usedPlaceSetting(s: Store, x: number, y: number, z: number) {
   for (let i = 0; i < 9; i++) {
     const a = i * 1.61,
       radius = i % 2 ? 0.038 : 0.031
-    g.oval(
-      pearl,
-      u + Math.cos(a) * radius,
-      y + 0.069,
-      v + Math.sin(a) * radius,
-      0.009,
-      0.005,
-      0.005,
-    )
+    g.oval(pearl, u + Math.cos(a) * radius, y + 0.069, v + Math.sin(a) * radius, 0.009, 0.005, 0.005)
   }
   // Grip turned towards the vacant stool.
   const handle = [

@@ -1,9 +1,11 @@
+import { hood, stockBench, donburi, burner } from './serviceware.ts'
+import { baskets } from './laneCounters.ts'
 import * as T from 'three'
 import { coffeeMachine } from './marketFood.ts'
 import { pubTable, pubCounter, noodleBar, lastGuest } from './dining.ts'
-import { Store, light, backlit, metal, wood, satin, lanternPaper, tile } from './mesh.ts'
+import { Store, light, backlit, stainless, metal, wood, satin, lanternPaper, tile } from './mesh.ts'
 import { bottledStock, fillShelf, footShade, packedRow } from './fixtures.ts'
-import { poster, card, strip, payPad } from './signs.ts'
+import { poster, card, strip, payPad, extraKey } from './signs.ts'
 const black = 0x282324,
   iron = 0x534d4b,
   silver = 0xb7babc,
@@ -100,8 +102,8 @@ export function tavern(s: Store) {
   }
   // Brushed hood with grease filters, dark grill bars and a row of order slips.
   b.box(0x8d9391, 0, 1.126, -4.066, 2.547, 2.243, 0.14, metal)
-  b.box(0x6e6b65, 0, 2.394, -3.845, 2.554, 0.487, 0.769, metal)
-  b.box(silver, 0, 2.152, -3.477, 2.574, 0.114, 0.13, metal)
+  b.box(0x6e6b65, 0, 2.394, -3.845, 2.554, 0.487, 0.769, stainless)
+  b.box(silver, 0, 2.152, -3.477, 2.574, 0.114, 0.13, stainless)
   for (let j = 0; j < 22; j++)
     g.box(iron, -1.16 + j * 0.111, 2.288, -3.454, 0.08, 0.127, 0.061, metal, 0, 0, 0.19)
   b.box(0xffde8b, 0, 2.08, -3.644, 2.309, 0.022, 0.062, light)
@@ -155,8 +157,8 @@ export function tavern(s: Store) {
     }
   }
   for (let k = 0; k < 3; k++) {
-    const x = 0.555 + 0.175 * k
-    g.pot(iron, x, 1.181, -3.812, 0.074, 0.191, 0.917, metal, 9)
+    const x = 0.91 + 0.143 * k
+    g.pot(iron, x, 1.181, -3.812, 0.065, 0.191, 0.917, stainless, 12)
     g.pot(0x412c25, x, 1.279, -3.812, 0.064, 0.008, 1, 0, 9)
     for (let j = 0; j < 5; j++) {
       const u = x + 0.017 * (j - 2)
@@ -266,15 +268,12 @@ export function tavern(s: Store) {
       h = 0.102 + k * 0.318
     b.box(0x752214, x, h + 0.13, z, 0.827, 0.25, 0.535)
     for (let j = 0; j < 2; j++) b.box(red, x, h + 0.047 + j * 0.204, z, 0.87, 0.077, 0.547)
-    for (let j = 0; j <= 5; j++)
-      g.box(red, x - 0.4 + j * 0.16, h + 0.144, z + 0.273, 0.034, 0.26, 0.025)
+    for (let j = 0; j <= 5; j++) g.box(red, x - 0.4 + j * 0.16, h + 0.144, z + 0.273, 0.034, 0.26, 0.025)
     f.sign(card(6), x, h + 0.145, z + 0.295, 0.248, 0.094)
   }
   b.box(0x611819, 2.663, 0.703, 0.41, 0.788, 0.044, 0.495)
-  for (let j = 0; j < 6; j++)
-    g.box(red, 2.663 + (j - 2.5) * 0.158, 0.742, 0.41, 0.012, 0.069, 0.508)
-  for (const z of [0.171, 0.329, 0.487, 0.645])
-    g.box(0x832619, 2.663, 0.748, z, 0.804, 0.054, 0.014)
+  for (let j = 0; j < 6; j++) g.box(red, 2.663 + (j - 2.5) * 0.158, 0.742, 0.41, 0.012, 0.069, 0.508)
+  for (const z of [0.171, 0.329, 0.487, 0.645]) g.box(0x832619, 2.663, 0.748, z, 0.804, 0.054, 0.014)
   bottles(s, 2.347, 0.408, 0.725, 5)
   s.obstacle(2.663, 0.406, 0.899, 0.62)
   lastGuest(s, windowTable - 0.413, tabletop, tableZ)
@@ -291,24 +290,37 @@ export function ramen(s: Store) {
   const b = s.base,
     g = s.goods,
     f = s.small
-  b.box(silver, 0, 0.688, -3.711, 4.58, 1.228, 0.862, metal)
-  b.box(silver, 0, 1.987, -4.065, 4.58, 1.422, 0.198, metal)
-  b.box(0x686468, -0.121, 2.471, -3.676, 3.408, 0.412, 1.03, metal)
-  b.box(0xfff8c9, -0.121, 2.239, -3.486, 3.193, 0.048, 0.177, light)
+  // Behind the L-shaped counter the narrow aisle opens by the right wall.
+  stockBench(s, 0, 0.957, -3.811, 4.249, 0.758, 0.069)
+  hood(s, -0.232, -4.233, 2.713, 2.054, 2.745)
+  burner(s, -1.201, 0.957, -3.706, 0.255, true)
+  burner(s, -0.521, 0.957, -3.746, 0.229, false)
+  baskets(s, 0.376, 0.957, -3.792)
   for (let j = 0; j < 3; j++) {
-    const x = -1.021 + j * 0.667
-    b.pot(silver, x, 1.53, -3.609, 0.268, 0.46, 1.076, metal)
-    b.pot(black, x, 1.763, -3.609, 0.285, 0.016)
-    for (let d = -1; d < 2; d += 2)
-      g.box(iron, x + d * 0.307, 1.652, -3.61, 0.13, 0.046, 0.11, metal)
+    const u = 1.364 + j * 0.286
+    donburi(g, u, 0.957, -3.66, 6 - j, j === 2)
+    donburi(g, u, 1.598, -4.014, 3 + j, j === 0)
+  }
+  b.box(iron, 1.628, 1.567, -4.019, 0.962, 0.059, 0.439, stainless)
+  for (const x of [1.218, 2.026]) {
+    g.box(iron, x, 1.408, -4.205, 0.031, 0.295, 0.058, metal)
+    g.rod(silver, [x, 1.311, -4.204], [x, 1.548, -3.871], 0.013, metal)
+  }
+  g.box(cream, -1.887, 1.752, -4.212, 0.493, 0.692, 0.026)
+  g.sign(poster(7), -1.887, 1.752, -4.195, 0.484, 0.681)
+  for (let j = 0; j < 4; j++) {
+    const x = 1.225 + j * 0.248
+    g.box(0xd9a976, x, 2.313, -4.192, 0.228, 0.377, 0.048, wood)
+    g.sign(card([0, 3, 1, 2][j]), x, 2.342, -4.166, 0.214, 0.214)
+    f.box(red, x, 2.202, -4.163, 0.105, 0.016, 0.004)
   }
   b.box(red, -0.393, 0.574, -1.65, 3.665, 1.003, 0.651)
   b.box(cedar, -0.392, 1.075, -1.65, 3.684, 0.106, 0.791, wood)
   b.box(red, -0.399, 1.162, -1.986, 3.682, 0.103, 0.098)
-  b.box(cedar, -1.98, 1.052, -0.848, 0.477, 0.11, 1.598, wood)
+  b.box(cedar, -2.011, 1.052, -0.657, 0.397, 0.11, 1.214, wood)
   for (let j = 0; j < 5; j++) {
-    const x = -1.61 + j * 0.669
-    stool(s, x, -0.889)
+    const x = -1.509 + j * 0.645
+    stool(s, x, -1.036)
     noodleBar(s, x, 1.128, -1.616, j)
     if (j % 2 === 0) {
       bulb(s, x, -1.66, 2.185)
@@ -323,30 +335,29 @@ export function ramen(s: Store) {
       g.pot(red, x - 0.125, 1.172, -1.843, 0.029, 0.088)
     }
   }
-  b.rod(iron, [-0.698, 2.015, -2.525], [-0.211, 2.015, -2.525], 0.019)
-  for (const x of [-0.66, -0.25]) b.rod(iron, [x, 2.015, -2.525], [x, 2.76, -2.525], 0.009)
-  b.sign(poster(7), -0.454, 1.677, -2.526, 0.49, 0.677)
   b.sign(poster(6), 1.95, 1.528, 0.059, 0.382, 0.592)
   // Illustrated ticket machine with recessed change and ticket slots.
-  const x = -0.728
-  b.box(0xdedace, x, 1.013, 0.429, 0.738, 1.882, 0.476, metal)
-  b.box(iron, x, 0.169, 0.423, 0.772, 0.208, 0.532)
-  b.box(0x241c1c, x, 1.488, 0.678, 0.695, 0.797, 0.037)
-  b.box(0xfff3d0, x, 1.973, 0.42, 0.773, 0.107, 0.541, light)
-  for (let j = 0; j < 5; j++)
-    for (let k = 0; k < 4; k++) {
-      const u = x - 0.238 + k * 0.159,
-        y = 1.798 - 0.148 * j
-      g.box(j === 0 ? 0xe5933a : 0xece6cb, u, y, 0.705, 0.148, 0.113, 0.03)
-      f.sign(card((k + j) % 4), u, y, 0.723, 0.137, 0.088)
-      g.box(j === 0 ? 0xe7ab30 : 0x6fcf89, u, y - 0.057, 0.726, 0.077, 0.012, 0.015, light)
-    }
-  b.box(black, x + 0.156, 0.943, 0.695, 0.276, 0.118, 0.055)
-  b.box(iron, x, 0.574, 0.696, 0.493, 0.121, 0.044)
-  b.box(black, x, 0.59, 0.72, 0.417, 0.083, 0.017)
-  g.box(red, x - 0.183, 0.957, 0.719, 0.155, 0.038, 0.031)
-  g.box(silver, x, 0.503, 0.764, 0.545, 0.039, 0.189, metal)
-  s.obstacle(x, 0.412, 0.774, 0.625)
+  const x = -0.856
+  s.fixture(0, 0.328, 0, () => {
+    b.box(0xdedace, x, 1.013, 0.429, 0.738, 1.882, 0.476, metal)
+    b.box(iron, x, 0.169, 0.423, 0.772, 0.208, 0.532)
+    b.box(0x241c1c, x, 1.488, 0.678, 0.695, 0.797, 0.037)
+    b.box(0xfff3d0, x, 1.973, 0.42, 0.773, 0.107, 0.541, light)
+    for (let j = 0; j < 5; j++)
+      for (let k = 0; k < 4; k++) {
+        const u = x - 0.238 + k * 0.159,
+          y = 1.798 - 0.148 * j
+        g.box(j === 0 ? 0xe5933a : 0xece6cb, u, y, 0.705, 0.148, 0.113, 0.03)
+        f.sign(j === 0 ? card([0, 3, 1, 2][k]) : extraKey((j - 1) * 4 + k), u, y, 0.723, 0.137, 0.088)
+        g.box(j === 0 ? 0xe7ab30 : 0x6fcf89, u, y - 0.057, 0.726, 0.077, 0.012, 0.015, light)
+      }
+    b.box(black, x + 0.156, 0.943, 0.695, 0.276, 0.118, 0.055)
+    b.box(iron, x, 0.574, 0.696, 0.493, 0.121, 0.044)
+    b.box(black, x, 0.59, 0.72, 0.417, 0.083, 0.017)
+    g.box(red, x - 0.183, 0.957, 0.719, 0.155, 0.038, 0.031)
+    g.box(silver, x, 0.503, 0.764, 0.545, 0.039, 0.189, metal)
+  })
+  s.obstacle(x, 0.803, 0.807, 0.752)
 }
 export function mart(s: Store) {
   const b = s.base,
@@ -357,8 +368,7 @@ export function mart(s: Store) {
   for (let j = -2; j <= 2; j++) {
     const x = j * 1.429
     b.box(silver, x, 2.706, -2.151, 0.228, 0.1, 3.983, metal)
-    for (let k = 0; k < 3; k++)
-      b.box(0xf3ffff, x, 2.646, -0.82 - k * 1.303, 0.174, 0.034, 1.202, light)
+    for (let k = 0; k < 3; k++) b.box(0xf3ffff, x, 2.646, -0.82 - k * 1.303, 0.174, 0.034, 1.202, light)
     b.box(0x8299a4, x, 1.285, -3.981, 1.396, 2.422, 0.292, metal)
     b.box(0xe6ffff, x, 2.341, -3.717, 1.39, 0.247, 0.204, light)
     b.box(turquoise, x, 2.382, -3.606, 1.361, 0.075, 0.028)
@@ -479,8 +489,7 @@ export function mart(s: Store) {
   // Umbrellas stay in a stand under the eaves.
   const x = -3.193
   b.box(iron, x, 0.151, 0.482, 0.711, 0.217, 0.474)
-  for (const side of [-1, 1])
-    b.box(silver, x + 0.325 * side, 0.454, 0.476, 0.042, 0.699, 0.396, metal)
+  for (const side of [-1, 1]) b.box(silver, x + 0.325 * side, 0.454, 0.476, 0.042, 0.699, 0.396, metal)
   b.box(silver, x, 0.746, 0.491, 0.714, 0.097, 0.436, metal)
   s.obstacle(x, 0.449, 0.764, 0.683)
   umbrella(s, x - 0.235, 0.542)

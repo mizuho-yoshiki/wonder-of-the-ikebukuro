@@ -1,5 +1,5 @@
 import { front } from './nishiike.ts'
-import { cellarAwning, deckHeight, soyDeck, extension } from './shopRoofs.ts'
+import { cellarAwning, deckHeight, soyDeck, extension, laneAwningDepth } from './shopRoofs.ts'
 import type { Point } from './bounds.ts'
 
 // Metres in the park frame. A and B are the centres of the short ends.
@@ -45,7 +45,7 @@ const shops = [
   awning([43.59, -3.93], [43.73, 0.31], 1.18, 2.73),
   awning([42.56, 8.37], [40.61, 15.44], 1.18, 2.73),
   // Only the first three bays on Nishiike's back lane carry cloth awnings.
-  awning([56.46, -17.96], [75.1875, -18.9275], 0.93, 2.7),
+  awning([56.46, -17.96], [75.1875, -18.9275], laneAwningDepth, 2.7),
 ]
 
 // In shops/neighbours the overhangs rotate about their own centres. Use

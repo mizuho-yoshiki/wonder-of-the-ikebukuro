@@ -46,7 +46,7 @@
 
 ## v1.5.5　駅前とエソラを含む10か所30視点
 
-「操作方法と設定」から「西口の店を巡る（10か所）」を選ぶ。上の5店と次の5か所を同じ時刻で比べられる。東武は距離ごとに別の入口や窓を見る。エソラの飲食2店は同じ庇の角を挟んだ一組。
+「操作方法と設定」から「西口の店を巡る」を選ぶ。上の5店と次の5か所を同じ時刻で比べられる。東武は距離ごとに別の入口や窓を見る。エソラの飲食2店は同じ庇の角を挟んだ一組。
 
 | 場所 | 全景 | 店先 | 陳列 | 歩道から見比べるところ |
 | --- | --- | --- | --- | --- |
@@ -57,6 +57,41 @@
 | BEARDSLEY　Lv.2 | [boutique](https://wonder-of-the-ikebukuro.vercel.app/?retail=boutique&sky=dusk&at=17:34&season=autumn&people=off) | [beardsley](https://wonder-of-the-ikebukuro.vercel.app/?retail=beardsley&sky=dusk&at=17:34&season=autumn&people=off) | [handbags](https://wonder-of-the-ikebukuro.vercel.app/?retail=handbags&sky=dusk&at=17:34&season=autumn&people=off) | 壁の服、トルソー、奥のラック、鞄の持ち手と鉄脚のテーブル |
 
 新しい5か所は地上から見る範囲。入館、階段の上下、地下への接続は含めない。第一西池ビルの駅側と駅のカフェ、旅行窓口の近景は[比較ガイド](../docs/guides/v1.5.5.pdf)、[18地点のスライダー](views/1.5.5.html)と[検査記録](reviews/v1.5.5.md)へ。
+
+<a id="tour156"></a>
+
+## v1.5.6　公園と飲食店街を含む30か所90視点
+
+[散策ガイド（地図と新旧比較）](../docs/guides/v1.5.6.pdf) ・ [新旧を重ねて比較するHTML](views/1.5.6.html) ・ [資料と再現範囲](sources.md#sources156) ・ [検証](reviews/v1.5.6.md) ・ [冬の時計と花壇](https://wonder-of-the-ikebukuro.vercel.app/?spot=station&sky=dusk&season=winter&at=17%3A34&here=35.26598%2C49.63513%2C-1.94471%2C0.07704%2C77)
+
+「操作方法と設定」から「西口の店を巡る（30か所）」を開き、地域、店先、距離を選ぶ。上の10か所に次の20か所を加えた。「全景」「店先」「陳列」の3種類がある。縦画面では店ごとの画角に切り替わる。元の[西口や](https://wonder-of-the-ikebukuro.vercel.app/?retail=izakaya&sky=dusk&at=17:34&season=autumn&people=off)も厨房とのれんを更新したため、今回手を入れたのは合計21店。
+
+| 店 | 全景 | 店先 | 陳列 | 確認するところ |
+| --- | --- | --- | --- | --- |
+| GLOBAL RING CAFÉ　Lv.3 | [terrace](https://wonder-of-the-ikebukuro.vercel.app/?retail=terrace&sky=dusk&at=17:34&season=autumn&people=off) | [library](https://wonder-of-the-ikebukuro.vercel.app/?retail=library&sky=dusk&at=17:34&season=autumn&people=off) | [order](https://wonder-of-the-ikebukuro.vercel.app/?retail=order&sky=dusk&at=17:34&season=autumn&people=off) | 白いパラソル、窓辺の客席、注文台 |
+| ベル・オーブ　Lv.2 | [brewery](https://wonder-of-the-ikebukuro.vercel.app/?retail=brewery&sky=dusk&at=17:34&season=autumn&people=off) | [brasserie](https://wonder-of-the-ikebukuro.vercel.app/?retail=brasserie&sky=dusk&at=17:34&season=autumn&people=off) | [pils](https://wonder-of-the-ikebukuro.vercel.app/?retail=pils&sky=dusk&at=17:34&season=autumn&people=off) | テラス、ロビー、銀色のビールサーバー |
+| 公園北の焼鳥店　創作 | [grill](https://wonder-of-the-ikebukuro.vercel.app/?retail=grill&sky=dusk&at=17:34&season=autumn&people=off) | [yakitoridoor](https://wonder-of-the-ikebukuro.vercel.app/?retail=yakitoridoor&sky=dusk&at=17:34&season=autumn&people=off) | [stall](https://wonder-of-the-ikebukuro.vercel.app/?retail=stall&sky=dusk&at=17:34&season=autumn&people=off) | 斜めの敷地と焼き台 |
+| 洋菓子 ミモザ　創作 | [mimosa](https://wonder-of-the-ikebukuro.vercel.app/?retail=mimosa&sky=dusk&at=17:34&season=autumn&people=off) | [pastry](https://wonder-of-the-ikebukuro.vercel.app/?retail=pastry&sky=dusk&at=17:34&season=autumn&people=off) | [cakes](https://wonder-of-the-ikebukuro.vercel.app/?retail=cakes&sky=dusk&at=17:34&season=autumn&people=off) | 焼き菓子と生菓子 |
+| おむすび こめ屋　創作 | [rice](https://wonder-of-the-ikebukuro.vercel.app/?retail=rice&sky=dusk&at=17:34&season=autumn&people=off) | [ricecase](https://wonder-of-the-ikebukuro.vercel.app/?retail=ricecase&sky=dusk&at=17:34&season=autumn&people=off) | [onigiri](https://wonder-of-the-ikebukuro.vercel.app/?retail=onigiri&sky=dusk&at=17:34&season=autumn&people=off) | 売り窓と木箱 |
+| 餃子酒場 池ふく　創作 | [gyoza](https://wonder-of-the-ikebukuro.vercel.app/?retail=gyoza&sky=dusk&at=17:34&season=autumn&people=off) | [dumplings](https://wonder-of-the-ikebukuro.vercel.app/?retail=dumplings&sky=dusk&at=17:34&season=autumn&people=off) | [skillet](https://wonder-of-the-ikebukuro.vercel.app/?retail=skillet&sky=dusk&at=17:34&season=autumn&people=off) | 店口の提灯と鉄板 |
+| 中華そば 梟　創作 | [ramen](https://wonder-of-the-ikebukuro.vercel.app/?retail=ramen&sky=dusk&at=17:34&season=autumn&people=off) | [brothbar](https://wonder-of-the-ikebukuro.vercel.app/?retail=brothbar&sky=dusk&at=17:34&season=autumn&people=off) | [tickets](https://wonder-of-the-ikebukuro.vercel.app/?retail=tickets&sky=dusk&at=17:34&season=autumn&people=off) | 赤いカウンターと食券機 |
+| 町中華 双葉　創作 | [wok](https://wonder-of-the-ikebukuro.vercel.app/?retail=wok&sky=dusk&at=17:34&season=autumn&people=off) | [wokbar](https://wonder-of-the-ikebukuro.vercel.app/?retail=wokbar&sky=dusk&at=17:34&season=autumn&people=off) | [simmer](https://wonder-of-the-ikebukuro.vercel.app/?retail=simmer&sky=dusk&at=17:34&season=autumn&people=off) | ガス台と中華鍋 |
+| 炭焼き 梢　創作 | [skewers](https://wonder-of-the-ikebukuro.vercel.app/?retail=skewers&sky=dusk&at=17:34&season=autumn&people=off) | [lanterns](https://wonder-of-the-ikebukuro.vercel.app/?retail=lanterns&sky=dusk&at=17:34&season=autumn&people=off) | [coal](https://wonder-of-the-ikebukuro.vercel.app/?retail=coal&sky=dusk&at=17:34&season=autumn&people=off) | 木格子と酒瓶 |
+| たち呑み 千鳥　創作 | [charcoal](https://wonder-of-the-ikebukuro.vercel.app/?retail=charcoal&sky=dusk&at=17:34&season=autumn&people=off) | [standing](https://wonder-of-the-ikebukuro.vercel.app/?retail=standing&sky=dusk&at=17:34&season=autumn&people=off) | [charcoalgrill](https://wonder-of-the-ikebukuro.vercel.app/?retail=charcoalgrill&sky=dusk&at=17:34&season=autumn&people=off) | 一列の提灯と串焼き |
+| 小麦と月　創作 | [bakehouse](https://wonder-of-the-ikebukuro.vercel.app/?retail=bakehouse&sky=dusk&at=17:34&season=autumn&people=off) | [bread](https://wonder-of-the-ikebukuro.vercel.app/?retail=bread&sky=dusk&at=17:34&season=autumn&people=off) | [crust](https://wonder-of-the-ikebukuro.vercel.app/?retail=crust&sky=dusk&at=17:34&season=autumn&people=off) | 窯とパンの陳列 |
+| 珈琲 栞　創作 | [records](https://wonder-of-the-ikebukuro.vercel.app/?retail=records&sky=dusk&at=17:34&season=autumn&people=off) | [sleeves](https://wonder-of-the-ikebukuro.vercel.app/?retail=sleeves&sky=dusk&at=17:34&season=autumn&people=off) | [drip](https://wonder-of-the-ikebukuro.vercel.app/?retail=drip&sky=dusk&at=17:34&season=autumn&people=off) | レコードとハンドドリップ |
+| らーめん 灯　創作 | [noodles](https://wonder-of-the-ikebukuro.vercel.app/?retail=noodles&sky=dusk&at=17:34&season=autumn&people=off) | [indigo](https://wonder-of-the-ikebukuro.vercel.app/?retail=indigo&sky=dusk&at=17:34&season=autumn&people=off) | [basket](https://wonder-of-the-ikebukuro.vercel.app/?retail=basket&sky=dusk&at=17:34&season=autumn&people=off) | 藍のれんと麺ゆで場 |
+| 藤屋酒店　創作 | [sakeya](https://wonder-of-the-ikebukuro.vercel.app/?retail=sakeya&sky=dusk&at=17:34&season=autumn&people=off) | [cellar](https://wonder-of-the-ikebukuro.vercel.app/?retail=cellar&sky=dusk&at=17:34&season=autumn&people=off) | [amber](https://wonder-of-the-ikebukuro.vercel.app/?retail=amber&sky=dusk&at=17:34&season=autumn&people=off) | 角打ちと瓶の棚 |
+| 立喰いそば 坂道　創作 | [soba](https://wonder-of-the-ikebukuro.vercel.app/?retail=soba&sky=dusk&at=17:34&season=autumn&people=off) | [buckwheat](https://wonder-of-the-ikebukuro.vercel.app/?retail=buckwheat&sky=dusk&at=17:34&season=autumn&people=off) | [broth](https://wonder-of-the-ikebukuro.vercel.app/?retail=broth&sky=dusk&at=17:34&season=autumn&people=off) | 立ち席とそば釜 |
+| 喫茶 銀の椅子　創作 | [parlor](https://wonder-of-the-ikebukuro.vercel.app/?retail=parlor&sky=dusk&at=17:34&season=autumn&people=off) | [lounge](https://wonder-of-the-ikebukuro.vercel.app/?retail=lounge&sky=dusk&at=17:34&season=autumn&people=off) | [siphon](https://wonder-of-the-ikebukuro.vercel.app/?retail=siphon&sky=dusk&at=17:34&season=autumn&people=off) | 深紅のベンチとサイフォン |
+| つけ麺 小町　創作 | [tsukemen](https://wonder-of-the-ikebukuro.vercel.app/?retail=tsukemen&sky=dusk&at=17:34&season=autumn&people=off) | [shiro](https://wonder-of-the-ikebukuro.vercel.app/?retail=shiro&sky=dusk&at=17:34&season=autumn&people=off) | [plates](https://wonder-of-the-ikebukuro.vercel.app/?retail=plates&sky=dusk&at=17:34&season=autumn&people=off) | 白のれんと丼 |
+| カレー食堂 太陽　創作 | [curry](https://wonder-of-the-ikebukuro.vercel.app/?retail=curry&sky=dusk&at=17:34&season=autumn&people=off) | [spice](https://wonder-of-the-ikebukuro.vercel.app/?retail=spice&sky=dusk&at=17:34&season=autumn&people=off) | [samples](https://wonder-of-the-ikebukuro.vercel.app/?retail=samples&sky=dusk&at=17:34&season=autumn&people=off) | 黄色い庇と食品サンプル |
+| 鯛焼き こがね　創作 | [taiyaki](https://wonder-of-the-ikebukuro.vercel.app/?retail=taiyaki&sky=dusk&at=17:34&season=autumn&people=off) | [iron](https://wonder-of-the-ikebukuro.vercel.app/?retail=iron&sky=dusk&at=17:34&season=autumn&people=off) | [bream](https://wonder-of-the-ikebukuro.vercel.app/?retail=bream&sky=dusk&at=17:34&season=autumn&people=off) | 焼き型と持ち帰り窓口 |
+| 担々麺 紅蓮　創作 | [tantan](https://wonder-of-the-ikebukuro.vercel.app/?retail=tantan&sky=dusk&at=17:34&season=autumn&people=off) | [pepper](https://wonder-of-the-ikebukuro.vercel.app/?retail=pepper&sky=dusk&at=17:34&season=autumn&people=off) | [sesame](https://wonder-of-the-ikebukuro.vercel.app/?retail=sesame&sky=dusk&at=17:34&season=autumn&people=off) | 紅のれんと香辛料の壺 |
+
+- 公園のカフェには営業時間内に入れる。劇場はロビーとテラス側から店内を見られる。閉館時に店内のリンクを開くと、屋外の全景へ移る。営業時間や休業日はゲーム用に簡略化した。
+- 創作店の陳列は歩道側から見られる。名称と価格はゲーム用。店員が動く場所では調理台や棚と移動経路が重ならないか、外では雨宿りやシャッターの開閉を妨げないかを確認する。
+- 見比べる順路は[カフェの客席](https://wonder-of-the-ikebukuro.vercel.app/?retail=library&sky=dusk&at=17:34&season=autumn&people=off)からテラスを出て、公園東の横断歩道を渡り、[おむすび屋](https://wonder-of-the-ikebukuro.vercel.app/?retail=rice&sky=dusk&at=17:34&season=autumn&people=off)から北へ。餃子酒場の先で東へ曲がり、たち呑み、喫茶、そばの店へ進む。[劇場](https://wonder-of-the-ikebukuro.vercel.app/?retail=brasserie&sky=dusk&at=17:34&season=autumn&people=off)と[時計台](https://wonder-of-the-ikebukuro.vercel.app/?spot=station&sky=dusk&season=winter&at=17%3A34&here=35.26598%2C49.63513%2C-1.94471%2C0.07704%2C77)は別の経路として点検する。
 
 ## 数え方と再検査
 

@@ -2,13 +2,49 @@ import * as T from 'three'
 import type { World } from '../world.ts'
 import { coverageMask } from './opticianLevel.ts'
 import { retailLight, setShopLight } from './retailLight.ts'
-import { probeFor, shopProbes, westProbes } from './shopProbes.ts'
+import { probeFor, shopProbes, westProbes, foodProbes, foodKeys } from './shopProbes.ts'
+import { diningArt } from './diningArt.ts'
 import { productAtlas } from './packaging.ts'
 
 // One clock per frontage. The room and both detail layers follow it even
 // while the shelf geometry is unloaded. Dimensions are in frontage space.
-export function shopLighting(key: string, origin?: { x: number; z: number }) {
-  const counter = ['izakaya', 'ramen', 'soya', 'salon', 'cellar'].includes(key)
+// Distances from the glass to the working wall. A recessed bench
+// receives much less ambient light below the pass than at working height.
+const rooms: Record<string, number> = {
+  charcoal: 4.046,
+  records: 4.046,
+  noodles: 4.046,
+  soba: 3.05,
+  gyoza: 3.911,
+  rice: 3.132,
+  bakery: 3.553,
+  bottles: 3.553,
+  patisserie: 3.298,
+  curry: 3.298,
+  skewers: 3.298,
+  wok: 3.298,
+  izakaya: 4.245,
+  ramen: 4.245,
+  restaurant: 3.7,
+  taiyaki: 3.203,
+  tantan: 3.34,
+  parlor: 3.3,
+  tsukemen: 3.31,
+}
+export function shopLighting(key: string, origin?: { x: number; z: number }, width = 0) {
+  const counter = [
+    'izakaya',
+    'ramen',
+    'soya',
+    'salon',
+    'cellar',
+    'belgaube',
+    'charcoal',
+    'records',
+    'skewers',
+    'parlor',
+    'restaurant',
+  ].includes(key)
   const cool = ['tea', 'sushi', 'mart', 'pharmacy', 'matsukiyo', 'game', 'bank', 'hall'].includes(key)
   const pitch =
     key === 'matsukiyo'
@@ -25,10 +61,15 @@ export function shopLighting(key: string, origin?: { x: number; z: number }) {
   const ledge = key === 'matsukiyo' ? 0.78 : counter || key === 'mart' ? 1.08 : 0.42
   return {
     phase: new T.Vector4(0, 1, 0, 0),
-    aisle: new T.Vector2(Number(key === 'matsukiyo'), Number(key === 'game')),
+    aisle: new T.Vector4(
+      Number(key === 'matsukiyo'),
+      Number(key === 'game'),
+      width / 2,
+      rooms[key] ?? 0,
+    ),
     // Colour temperature, spacing of spots, awning reach, underside
     fittings: new T.Vector4(
-      cool ? 1 : counter ? 0 : 0.44,
+      cool ? 1 : counter ? 0 : key === 'cafe' ? 0.18 : 0.44,
       pitch,
       ledge,
       key === 'matsukiyo' ? 3.12 : 2.66,
@@ -56,6 +97,7 @@ const finish = `
 #include <color_fragment>
 vec3 p=vShop.xyz;
 float k=vShop.w;
+if(k>16.5&&k<19.5) k=k<17.5?5.:(k<18.5?15.:10.);
 float occlusion=1.;
 if(k>=95.5) k-=64.;
 else if(k>=63.5) {
@@ -87,6 +129,22 @@ float stockShade = dense * (1. - .24*smoothstep(-.25,.41,p.z));
 indoor*=1.-stockShade*(.095+.31*smoothstep(.96,5.9,-p.z));
 // Cabinet tubes cast across the play field. The trim blocks light at
 // ankle height and under the console. A warm bounce reaches the ceiling.
+if(aisle.w>.0){
+  // Low-frequency occlusion at the two side walls, floor and rear
+  // corners. Shorter falloff from the pendants over the customer pass.
+  float side=1.-smoothstep(.05,.62,aisle.z-abs(p.x));
+  float wall=1.-smoothstep(.03,.82,aisle.w+p.z);
+  float seam=1.-smoothstep(.0,.47,p.y-.075);
+  float overhead=smoothstep(2.26,2.83,p.y);
+  float corner=clamp(side+wall+seam+overhead-1.,.0,1.);
+  float task=1.-smoothstep(.08,.92,abs(p.y-1.266));
+  float pass=1.-smoothstep(.19,1.07,abs(p.z+1.463));
+  float apron=1.-smoothstep(.51,1.124,p.y);
+  float oak=1.-smoothstep(.0,.26,abs(p.z+1.276));
+  float glow=(.079+.35*pool)*task;
+  indoor*=max(.25,.747-.269*corner-.188*overhead-.192*apron*(.3+oak)+.063*pool);
+  indoor+=lamp*(glow*(.64+.43*pass)+.171*task*wall+.201*max(n.y,.0));
+}
 if(aisle.y>.5){
   float x=abs(p.x+1.25);
   float cases=smoothstep(2.55,3.,x)*(1.-smoothstep(3.96,4.09,x))*smoothstep(.32,.62,-p.z)*(1.-smoothstep(7.36,7.66,-p.z));
@@ -116,6 +174,19 @@ if(abs(k-1.)<.3){
   params.x-=vein*1.54;
 }else if(abs(k-2.)<.3) {
   params=shop_alloy;
+}else if(abs(k-21.)<.3){
+  params=vec3(.21,.91,.11);
+}else if(abs(k-20.)<.3){
+  // Brushed steel reflects a broad fluorescent strip, the dark hood
+  // and the warmer counter. Filter the grain on distant saucepans.
+  params=vec3(.35,.69,.07);
+  float brush=retailNoise(vec2(floor(p.y*570.),floor((p.x+p.z)*8.)))-.5;
+  float grain=brush*.17*(1.-smoothstep(.002,.011,fwidth(p.y)));
+  float wall=abs(r.x+.12*r.z);
+  float streak=1.-smoothstep(.016,.22,abs(wall-.68));
+  float lower=smoothstep(-.37,.17,r.y);
+  albedo*=.60+.27*lower+grain+.151*sin(9.*wall+.28*p.x);
+  fill*=.93+.32*streak;
 }else if(abs(k-4.)<.3||abs(k-7.)<.3) {
   vec2 section=k>6.5?vec2(p.z*2.8,p.y*5.6):vec2(p.x*2.8,p.y*5.6+p.z*2.8);
   vec2 width=fwidth(section);
@@ -166,7 +237,8 @@ if(abs(k-1.)<.3){
     float fold=sin(warp.x*72.+p.y*2.);
     albedo*=sideLight*(.96+.065*fold+.048*fold*fold);
     if(k>15.5){
-      vec2 cell=warp*13.4;
+      // Flat seat cushions use the two horizontal axes, unlike a hanging textile.
+      vec2 cell=(abs(n.y)>.7?p.xz:warp)*13.4;
       vec2 edge=abs(fract(cell)-.5);
       vec2 sel=1.-smoothstep(vec2(.07),vec2(.43),fwidth(cell));
       vec2 check=sel*(1.-smoothstep(.145,.19,edge));
@@ -228,6 +300,23 @@ if(abs(k-3.)<.3) {
     col+=F*reflected*(.43+.39*metalness+.36*wet+.32*coat);
     col+=(.18*street+.55*lamp)*glint/(1.+glint);
     col+=lamp*coat*strip*.145;
+    if(abs(k-21.)<.3){
+      // Chrome and burnished copper pick up the dark bar and the
+      // arched cabinet lighting as the viewer moves around the rail.
+      float wall=abs(r.x+.12*r.z);
+      float bank=1.-smoothstep(.035,.23,abs(wall-.47));
+      float rim=1.-smoothstep(.029,.09,abs(r.y-.326));
+      float low=1.-smoothstep(-.46,.0,r.y);
+      vec3 image=mix(vec3(.058,.074,.07),vec3(.54,.728,.86),bank);
+      image+=rim*ceiling*1.27+vec3(.46,.273,.127)*low;
+      col=col*.46+albedo*image*(.07+.81*power);
+    }
+    if(abs(k-20.)<.3){
+      float window=abs(r.x+.12*r.z);
+      vec3 reflection=mix(vec3(.26,.17,.084),vec3(.57,.626,.705),smoothstep(-.3,.68,r.y));
+      col=col*.763+reflection*(.071+.32*power)*(.31+.66*window+.956*pow(abs(cos(window*7.)),14.));
+      col+=lamp*.348*pow(max(0.,1.-abs(r.y-.26)),27.);
+    }
   }
   diffuseColor.rgb=col*occlusion;
 }
@@ -239,6 +328,7 @@ export function retailOpaque(
   labels = false,
   mobile = false,
   finer?: { value: number },
+  menus = false,
 ) {
   const mat = new T.MeshBasicMaterial({ vertexColors: true, map: tex })
   mat.customProgramCacheKey = () =>
@@ -249,6 +339,8 @@ export function retailOpaque(
     s.uniforms.fittings = { value: light.fittings }
     if (detail) s.uniforms.detailSize = detail
     if (finer) s.uniforms.fineShare = finer
+    // Keep the existing shader variants. Unused samplers use the renderer fallback.
+    s.uniforms.diningMap = { value: menus ? diningArt(mobile) : null }
     if (labels) s.uniforms.productMap = { value: productAtlas(mobile) }
     s.fragmentShader = s.fragmentShader.replace(
       '#include <map_fragment>',
@@ -256,7 +348,8 @@ export function retailOpaque(
        ${detail ? 'if(detailSize<1. && belSample()>=detailSize) discard;' : ''}
        ${finer ? 'if(vShop.w>95.5 && belSample()<fineShare) discard;' : ''}
        if(vShop.w<63.5||vShop.w>95.5) {
-         ${labels ? 'if(vShop.w>=31.5) diffuseColor*=texture2D(productMap,vMapUv); else' : ''} {
+         if(vShop.w>16.5&&vShop.w<19.5) diffuseColor*=texture2D(diningMap,vMapUv);
+         else ${labels ? 'if(vShop.w>=31.5) diffuseColor*=texture2D(productMap,vMapUv); else' : ''} {
           #include <map_fragment>
          }
        }
@@ -267,7 +360,7 @@ export function retailOpaque(
     s.fragmentShader =
       vary +
       retailLight +
-      'uniform vec4 phase,fittings; uniform vec2 aisle;\n' +
+      'uniform vec4 phase,fittings; uniform vec4 aisle; uniform sampler2D diningMap;\n' +
       (labels ? 'uniform sampler2D productMap;\n' : '') +
       (finer ? 'uniform float fineShare;\n' : '') +
       (detail ? coverageMask + 'uniform float detailSize;\n' : '') +
@@ -279,8 +372,9 @@ export function retailOpaque(
 type StreetImage = { map: { value: T.Texture | null }; loaded: { value: number } }
 const originalImages = new WeakMap<World, StreetImage>()
 const westImages = new WeakMap<World, StreetImage>()
-function streetImage(w: World, west: boolean) {
-  const images = west ? westImages : originalImages
+const foodImages = new WeakMap<World, StreetImage>()
+function streetImage(w: World, west: boolean, food: boolean) {
+  const images = food ? foodImages : west ? westImages : originalImages
   let probe = images.get(w)
   if (!probe) {
     // Sample the short fade only while a pane is actually drawn. Neither
@@ -300,9 +394,11 @@ function streetImage(w: World, west: boolean) {
     probe = { map, loaded }
     images.set(w, probe)
     new T.TextureLoader().load(
-      west
-        ? new URL('../models/westStreet.webp', import.meta.url).href
-        : new URL('../models/shopStreet.webp', import.meta.url).href,
+      food
+        ? new URL('../models/foodStreet.webp', import.meta.url).href
+        : west
+          ? new URL('../models/westStreet.webp', import.meta.url).href
+          : new URL('../models/shopStreet.webp', import.meta.url).href,
       (tex) => {
         tex.colorSpace = T.SRGBColorSpace
         since = performance.now()
@@ -324,11 +420,11 @@ uniform vec4 phase;
 uniform float arcade;
 uniform vec4 capture;
 uniform vec2 direction;
-uniform float rowSize;
+uniform float rowSize,opposite;
 uniform sampler2D probeMap;
 uniform float mapped;
 vec3 skyline(vec3 r,vec3 at,vec3 fallback){
-  vec3 projected=r+(at-vec3(capture.x,1.58,capture.y))/mix(19.,5.,smoothstep(.1,.7,-r.y));
+  vec3 projected=r+(at-vec3(capture.x,1.58,capture.y))/mix(opposite,min(5.,opposite),smoothstep(.1,.7,-r.y));
   float t=dot(projected.xz,vec2(-direction.y,direction.x));
   float forward=max(.004,dot(projected.xz,direction));
   float halfView=step(0.,t);
@@ -346,7 +442,10 @@ void main(){
   vec3 r=reflect(d,n);
   float outer=1.-interior;
   vec2 glassUv=vec2(dot(at.xz,vec2(-n.z,n.x)),at.y);
-  vec3 bead=rainBead(glassUv,outer*phase.z*(1.-smoothstep(.94,2.5,at.y)));
+  // phase.z is uniform across the draw: derivatives in rainBead stay
+  // defined and dry glass does not pay for noise or droplet filtering.
+  vec3 bead=vec3(0.);
+  if(phase.z>.001) bead=rainBead(glassUv,outer*phase.z*(1.-smoothstep(.94,2.5,at.y)));
   r.xy+=bead.xy;
   vec3 dusk=mix(vec3(.36,.55,.74),vec3(.07,.102,.165),phase.x);
   vec3 col=dusk*(.49+.5*max(.0,r.y));
@@ -379,15 +478,33 @@ void main(){
 `
 export function retailGlass(w: World, lighting: ShopLighting) {
   const index = lighting.probe
-  const west = index >= shopProbes.length
-  const id = west ? index - shopProbes.length : index
-  const cameras = west ? westProbes : shopProbes
+  const food = index >= shopProbes.length + westProbes.length
+  const west = index >= shopProbes.length && !food
+  const id = food
+    ? index - shopProbes.length - westProbes.length
+    : west
+      ? index - shopProbes.length
+      : index
+  const cameras = food ? foodProbes : west ? westProbes : shopProbes
   const [x, z, yaw] = cameras[id] ?? [0, 0, 0]
   const uniforms = {
     phase: { value: lighting.phase },
     arcade: { value: lighting.aisle.y },
     capture: { value: new T.Vector4(x, z, 2 * (id % 2), cameras.length / 2 - 1 - Math.floor(id / 2)) },
     rowSize: { value: 1 / cameras.length },
+    // Avoid reflecting a far building in the 5.8 m lane. The outside
+    // windows of the shops on both sides face each other almost directly.
+    opposite: {
+      value:
+        food &&
+        ['charcoal', 'records', 'noodles', 'soba', 'bakery', 'bottles', 'skewers', 'wok'].includes(
+          foodKeys[id],
+        )
+          ? 5.18
+          : food && ['parlor', 'tsukemen'].includes(foodKeys[id])
+            ? 6.18
+            : 19,
+    },
     direction: { value: new T.Vector2(Math.sin(yaw), -Math.cos(yaw)) },
     probeMap: { value: null as T.Texture | null },
     mapped: { value: 0 },
@@ -412,7 +529,7 @@ export function retailGlass(w: World, lighting: ShopLighting) {
   })
   if (index >= 0)
     mat.onBeforeCompile = (s) => {
-      const image = streetImage(w, west)
+      const image = streetImage(w, west, food)
       s.uniforms.probeMap = image.map
       s.uniforms.mapped = image.loaded
     }

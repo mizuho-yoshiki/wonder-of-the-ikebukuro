@@ -19,6 +19,9 @@ export const cellarAwning = {
   height: arcadeFloor + 2.59 - 0.423 / 2,
 }
 
+// The three cloth canopies also shelter pedestrians when the shutters are down.
+export const laneAwningDepth = 1.15
+
 const along = -Math.PI / 2 + 0.041
 export const extension = {
   yaw: along,

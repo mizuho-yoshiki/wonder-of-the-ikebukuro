@@ -5,7 +5,7 @@ import { sliding } from './entrances'
 import * as T from 'three'
 import type { World } from './world'
 import { furnishCafe } from './cafe'
-import { cafeRoof, polar, terraceYaw, menuBoard, cone, parasols, parasolX } from './cafeDeck.ts'
+import { cafeRoof, polar, terraceYaw, menuBoard, cone } from './cafeDeck.ts'
 import { cafeGlazing, cafeCladding, cafeLetters } from './cafeFacade.ts'
 
 // GLOBAL RING THEATRE, plans 1/2/4 (2019.8). Dimensions in m from plaza grade.
@@ -214,16 +214,7 @@ export function stage(w: World): void {
     g.add(b)
     return b
   }
-  function strip(
-    g: T.Group,
-    mat: M,
-    x: number,
-    y: number,
-    z: number,
-    dx: number,
-    dy: number,
-    yaw = 0,
-  ) {
+  function strip(g: T.Group, mat: M, x: number, y: number, z: number, dx: number, dy: number, yaw = 0) {
     const b = new T.Mesh(flat, mat)
     b.position.set(x, y, z)
     b.scale.set(dx, dy, 1)
@@ -332,8 +323,7 @@ export function stage(w: World): void {
     for (const h of [0.63, 3.6, 6.55]) box(side, steel, 0, h, 0, 0.21, 0.085, 7.22)
     for (const a of [-3, -1.5, 0, 1.5, 3]) box(side, light, -s * 0.11, 0.68, a, 0.08, 0.08, 0.18)
     box(t, reveal, s * 6.023, 8.68, 16.42, 0.45, 1.94, 0.49)
-    for (let i = 0; i < 7; i++)
-      box(t, steel, s * 6.023, 7.91 + i * 0.255, 16.165, 0.42, 0.021, 0.014)
+    for (let i = 0; i < 7; i++) box(t, steel, s * 6.023, 7.91 + i * 0.255, 16.165, 0.42, 0.021, 0.014)
     // Buckled cheek of the proscenium catches the light from either side.
     const edge = [7.09, 6.64, 7.27, 6.91, 7.05]
     for (let i = 0; i < 4; i++)
@@ -365,8 +355,7 @@ export function stage(w: World): void {
       for (let k = 0; k < 4; k++) {
         const y = 1.62 + k * 2.4
         box(wing, steel, s * 0.088, y, a, 0.059, 2.37, 0.042)
-        for (const u of [-0.96, 0.96])
-          box(wing, satin, s * 0.107, y + 0.982, a + u, 0.047, 0.05, 0.05)
+        for (const u of [-0.96, 0.96]) box(wing, satin, s * 0.107, y + 0.982, a + u, 0.047, 0.05, 0.05)
       }
     }
     box(wing, steel, 0, 5.2, 5, 0.53, 9.91, 0.58)
@@ -733,7 +722,15 @@ export function stage(w: World): void {
     const a = side < 0 ? from : from + span
     const end = group(cafe, 0, 0, 0, -a)
     truss(group(end, 20.53, 0, 0), 3, 3.15, side)
-    strip(end, glazing, 20.53, 1.355, 0, 3.15, 2.356)
+    if (side > 0) strip(end, glazing, 20.53, 1.355, 0, 3.15, 2.356)
+    else {
+      // North take-away counter. Leave an actual opening between
+      // the two sashes and close it with the cafe blinds after hours.
+      for (const x of [19.4975, 21.585]) strip(end, glazing, x, 1.355, 0, 1.029, 2.356)
+      strip(end, glazing, 20.545, 0.618, 0, 1.031, 0.88)
+      const [x, z] = polar(20.545, a)
+      screens.box(0x544b41, x, 1.414, z, 1.03, 2.34, 0.026, 0, -a)
+    }
     wall(end, 23.61, soffit * 0.5, 0, 3.04, soffit)
     box(end, steel, 23.61, 0.109, 0, 3.045, 0.218, 0.17)
     box(end, rail, 22, 2.59, side * 0.175, 6.39, 0.113, 0.564)
@@ -753,16 +750,7 @@ export function stage(w: World): void {
       grille.position.set(23.6, 2.632, 0.026)
       end.add(grille)
       for (let i = 0; i < 14; i++)
-        box(
-          end,
-          rail,
-          23.6,
-          2.69 + i * 0.059,
-          0.047,
-          Math.min(1.653, 1.941 - i * 0.14),
-          0.022,
-          0.036,
-        )
+        box(end, rail, 23.6, 2.69 + i * 0.059, 0.047, Math.min(1.653, 1.941 - i * 0.14), 0.022, 0.036)
     }
   }
   cafeLetters(cafe, rail, lamp)
@@ -819,13 +807,16 @@ export function stage(w: World): void {
     transparent: true,
     depthWrite: false,
   })
-  const marker = group(cafe, 0, 0, 0, -(from + span))
-  box(marker, steel, 19.62, 2.683, 0.274, 0.08, 0.194, 0.119)
-  strip(marker, info, 19.62, 2.976, 0.295, 0.583, 0.583)
-  const rim = new T.Mesh(new T.CylinderGeometry(0.298, 0.298, 0.103, 24), rail)
-  rim.rotation.x = PI / 2
-  rim.position.set(19.62, 2.976, 0.243)
-  marker.add(rim)
+  for (const side of [-1, 1]) {
+    const marker = group(cafe, 0, 0, 0, -(side > 0 ? from + span : from))
+    box(marker, steel, 19.62, 2.683, side * 0.274, 0.08, 0.194, 0.119)
+    const face = group(marker, 19.62, 2.976, side * 0.295, side > 0 ? 0 : Math.PI)
+    strip(face, info, 0, 0, 0, 0.583, 0.583)
+    const rim = new T.Mesh(new T.CylinderGeometry(0.298, 0.298, 0.103, 24), rail)
+    rim.rotation.x = PI / 2
+    rim.position.z = -0.054
+    face.add(rim)
+  }
   // A lit cone beside the north corner is visible in both official views.
   const dessert = group(cafe, cone[0], 0, cone[1])
   box(dessert, steel, 0, 0.06, 0, 0.346, 0.114, 0.346)
@@ -833,12 +824,39 @@ export function stage(w: World): void {
   const biscuit = new T.Mesh(new T.CylinderGeometry(0.154, 0.035, 0.439, 12), warm)
   biscuit.position.y = 0.521
   dessert.add(biscuit)
-  for (let k = 0; k < 5; k++) {
-    const scoop = new T.Mesh(new T.SphereGeometry(0.177 - k * 0.025, 10, 5), lamp)
-    scoop.position.set(0.017 * Math.cos(k * 1.92), 0.771 + k * 0.062, 0)
-    scoop.scale.y = 0.611
-    dessert.add(scoop)
+  // A continuous, tapering swirl on the illuminated pavement sign.
+  const twist = new T.CatmullRomCurve3(
+    Array.from({ length: 52 }, (_, j) => {
+      const t = j / 51,
+        a = PI * 7 * t,
+        r = 0.127 * (1 - t * t)
+      return new T.Vector3(r * Math.sin(a), 0.757 + 0.384 * t + 0.079 * t ** 14, r * Math.cos(a))
+    }),
+  )
+  const spiral = new T.TubeGeometry(twist, 64, 1, 8, false)
+  const p = spiral.attributes.position
+  for (let j = 0; j <= 64; j++) {
+    const a = j / 64,
+      centre = twist.getPointAt(a),
+      radius = 0.063 * (1 - 0.996 * a ** 9)
+    for (let k = 0; k <= 8; k++) {
+      const id = j * 9 + k
+      const vertex = new T.Vector3()
+        .fromBufferAttribute(p, id)
+        .sub(centre)
+        .multiplyScalar(radius)
+        .add(centre)
+      p.setXYZ(id, vertex.x, vertex.y, vertex.z)
+    }
   }
+  spiral.computeVertexNormals()
+  dessert.add(new T.Mesh(spiral, lamp))
+  const filling = new T.Mesh(new T.CylinderGeometry(0.034, 0.155, 0.328, 20), lamp)
+  filling.position.y = 0.885
+  dessert.add(filling)
+  const edge = new T.Mesh(new T.CylinderGeometry(0.164, 0.16, 0.047, 20), warm)
+  edge.position.y = 0.712
+  dessert.add(edge)
   const terrace = group(cafe, 0, 0, 0, terraceYaw)
   // The plan's terrace polygon is asymmetric. Trim both ends of every
   // plank against its own edge, stopping at the curved facade.
@@ -863,25 +881,5 @@ export function stage(w: World): void {
     rod(aFrame, steel, [-0.174, 0.07, s * 0.364], [-0.055, 1.279, s * 0.364], 0.042)
     rod(aFrame, steel, [0.235, 0.07, s * 0.364], [-0.055, 1.279, s * 0.364], 0.042)
   }
-  const ringTop = new T.CylinderGeometry(0.399, 0.399, 0.06, 20)
-  for (const z of parasols)
-    for (const x of z ? [parasolX, 17] : [parasolX]) {
-      const mesh = new T.Mesh(ringTop, warm)
-      mesh.position.set(x, 0.812, z)
-      terrace.add(mesh)
-      box(terrace, steel, x, 0.42, z, 0.08, 0.737, 0.08)
-      box(terrace, steel, x, 0.085, z, 0.425, 0.042, 0.425)
-      for (const s of [-1, 1]) {
-        const chair = group(terrace, x, 0, z + s * 0.69, s < 0 ? PI : 0)
-        for (const d of [-1, 1]) {
-          rod(chair, steel, [d * 0.206, 0.068, -0.213], [d * 0.196, 0.536, -0.174], 0.03)
-          rod(chair, steel, [d * 0.209, 0.068, 0.216], [d * 0.196, 0.538, 0.17], 0.03)
-          rod(chair, steel, [d * 0.196, 0.53, 0.17], [d * 0.196, 0.928, 0.236], 0.03)
-        }
-        for (let j = -2; j <= 2; j++) box(chair, wood, 0, 0.55, j * 0.076, 0.433, 0.036, 0.067)
-        for (let j = 0; j < 3; j++)
-          box(chair, wood, 0, 0.734 + j * 0.066, 0.206 + j * 0.011, 0.428, 0.054, 0.025)
-      }
-    }
   w.batch(cafe)
 }

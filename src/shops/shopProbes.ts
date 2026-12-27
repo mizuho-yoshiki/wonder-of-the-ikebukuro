@@ -45,9 +45,42 @@ const westKeys: Record<string, number> = {
   accessories: 7,
 }
 
+// A separate local reflection for each side of a narrow lane. Measured
+// 70 cm in front of each signed bay, looking out along its local +Z.
+// Keep pairs together. Each consecutive pair occupies one atlas row.
+const dining: Record<string, [number, number, number]> = {
+  charcoal: [59.6174, -17.4222, 3.09],
+  records: [65.8599, -17.7447, 3.09],
+  noodles: [72.1024, -18.0672, 3.09],
+  soba: [78.3449, -18.3897, 3.09],
+  gyoza: [42.891, -8.0623, -1.6247],
+  rice: [42.9604, -1.7869, -1.6038],
+  bakery: [65.692, -13.8612, -0.0377],
+  bottles: [78.6053, -14.3478, -0.0377],
+  skewers: [56.0078, -13.7793, -0.0461],
+  wok: [53.7672, -17.3752, 3.117],
+  curry: [52.9898, -112.3252, 3.1205],
+  patisserie: [58.424, 7.1709, -0.0515],
+  restaurant: [8.029, -70.7577, -3.0543],
+  parlor: [38.9252, -125.5853, -1.5919],
+  tsukemen: [33.7049, -127.8154, 1.5844],
+  taiyaki: [-43.5607, -123.9968, -0.2933],
+  tantan: [-60.3993, -74.94, -2.6437],
+  belgaube: [-77.2603, -23.5636, 0.3828],
+}
+export const foodProbes = Object.values(dining)
+export const foodKeys = Object.keys(dining)
+
 // Only the same frontage can use an offset probe. The generic fictional
 // pharmacy on the other side of the park shares opening hours, not a view.
 export function probeFor(key: string, origin?: { x: number; z: number }) {
+  const food = foodKeys.indexOf(key)
+  if (food >= 0) {
+    const [x, z] = foodProbes[food]
+    return !origin || Math.hypot(origin.x - x, origin.z - z) < 2
+      ? shopProbes.length + westProbes.length + food
+      : -1
+  }
   const office = westKeys[key]
   const id = office === undefined ? (shopProbeKeys[key] ?? -1) : shopProbes.length + office
   if (id < 0 || !origin) return id

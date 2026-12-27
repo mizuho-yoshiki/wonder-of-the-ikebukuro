@@ -1,3 +1,4 @@
+import { parkGrill } from './grillHouse.ts'
 import * as T from 'three'
 import { finish } from '../fixtures.ts'
 import { elevation } from '../pavement.ts'
@@ -55,12 +56,7 @@ const labels = [
   ['フロアガイド', '#422e2e', '#fff9ef'],
 ]
 // Reserve the common blank UV in row 4. Seven rows fit the atlas.
-const label = (i: number): Label => [
-  (i % 3) * 576,
-  Math.floor(i / 3) * 146,
-  i === 10 ? 365 : 570,
-  140,
-]
+const label = (i: number): Label => [(i % 3) * 576, Math.floor(i / 3) * 146, i === 10 ? 365 : 570, 140]
 const tower: Label = [1742, 0, 124, 1024],
   pub: Label = [1875, 0, 164, 1024]
 const paper = new WeakMap<World, T.CanvasTexture>()
@@ -286,11 +282,9 @@ function shintoBuilding(b: Batch, w: number, h: number) {
   }
   for (const x of [1.5, 4.81, 8.36]) box(0xfff3ca, x, 2.706, -1.19, 1.16, 0.04, 0.37, light)
   box(0x443937, 8.417, 1.55, -0.32, 2.25, 2.65, 0.18)
-  for (let j = 0; j < 4; j++)
-    panel(b, [7, 18, 10, 6][j], 8.417, 2.22 - j * 0.435, -0.158, 2.04, 0.377)
+  for (let j = 0; j < 4; j++) panel(b, [7, 18, 10, 6][j], 8.417, 2.22 - j * 0.435, -0.158, 2.04, 0.377)
   box(0x24201d, 1.54, 1.61, -1.61, 2.12, 2.84, 0.17)
-  for (let j = 0; j < 14; j++)
-    box(0x483228, 0.65 + j * 0.13, 1.45, -1.453, 0.052, 2.38, 0.062, wood)
+  for (let j = 0; j < 14; j++) box(0x483228, 0.65 + j * 0.13, 1.45, -1.453, 0.052, 2.38, 0.062, wood)
   b.sign(pub, 1.47, 1.462, -1.387, 0.515, 2.32)
   for (const x of [0.91, 2.04]) {
     b.rod(ash, [x, 2.21, -0.59], [x, 2.74, -0.59], 0.018)
@@ -396,61 +390,18 @@ function corner(b: Batch, w: number, h: number) {
     panel(b, [8, 9, 16, 7, 6, 17][j], w - 0.41, 2.61 - j * 0.362, 0.105, 0.769, 0.315)
 }
 function grill(s: Store) {
+  parkGrill(s)
   const b = s.base,
-    h = s.width / 2,
     box = b.box.bind(b)
-  const oak = 0x825336,
-    dark = 0x342522
-  // Keep the display shallow on this skewed lot. Leave the door free of stock.
-  box(dark, 0, 1.44, -0.81, s.width, 3.01, 0.161)
-  box(dark, 0, 3.0, -0.38, s.width, 1.3, 0.843)
-  box(0x907a67, 0, -0.028, -0.32, s.width, 0.166, 0.851)
-  for (const x of [h - 0.076, -h + 0.076, -0.635, 0.685]) {
-    box(oak, x, 1.291, -0.365, 0.126, 2.64, 0.836, wood)
-    box(0x3c3631, x, 0.155, 0.04, 0.14, 0.31, 0.14)
-  }
-  for (let i = 0; i < 11; i++) {
-    const x = -h + 0.172 + i * 0.353
-    box(0xe5af71, x, 1.61, -0.678, 0.324, 1.47, 0.04, light)
-    box(0x7e542f, x, 1.65, -0.637, 0.028, 1.385, 0.131, wood)
-    if (i % 3 === 0) box(0xffca89, x, 2.298, -0.39, 0.274, 0.04, 0.32, light)
-  }
-  for (const y of [0.87, 1.27])
-    for (const x of [-1.295, 1.338]) box(0xb5753b, x, y, -0.401, 1.242, 0.074, 0.407, wood)
-  for (const x of [-0.494, 0.02, 0.525]) box(0x765033, x, 1.503, -0.572, 0.084, 1.741, 0.074, wood)
-  for (let i = 0; i < 7; i++)
-    box(0x96623e, 0.02, 0.767 + i * 0.223, -0.59, 1.04, 0.035, 0.052, wood)
-  for (const y of [0.559, 1.69, 2.34]) box(oak, 0, y, 0.052, s.width, 0.099, 0.087, wood)
-  box(dark, 0, 0.258, 0.059, s.width, 0.548, 0.137)
-  for (let i = 0; i < 26; i++) box(oak, -1.891 + i * 0.151, 0.296, 0.14, 0.048, 0.475, 0.028, wood)
-  for (const x of [-1.312, 0, 1.312]) s.pane(x, 1.365, 0.048, 1.211, 1.808)
-  for (const x of [-1.316, 1.333])
-    for (const dx of [-0.36, -0.12, 0.12, 0.36]) box(oak, x + dx, 1.427, 0.079, 0.037, 1.67, 0.041)
-  for (const x of [-0.538, 0.538]) box(0xc69547, x, 1.11, 0.127, 0.034, 0.482, 0.051, metal)
-  for (let i = 0; i < 16; i++) {
-    const x = -1.84 + i * 0.239,
-      u = s.goods
-    if (Math.abs(x) < 0.77) continue
-    const c = [0x2c5236, 0x482921, 0x925121, 0x4d632c][i % 4]
-    u.pot(c, x, 1.461, -0.302, 0.079, 0.31)
-    u.pot(c, x, 1.658, -0.302, 0.031, 0.126)
-    u.pot(i % 2 ? 0xffebc1 : 0xcb4734, x, 1.477, -0.302, 0.081, 0.136)
-    if (!b.mobile) {
-      s.small.pot(0xffd179, x, 1.72, -0.302, 0.036, 0.029, 1, metal)
-      s.small.pot(0xe0c99a, x, 0.983, -0.347, 0.068, 0.152, 1.3)
-    }
-  }
   box(0x372121, 0, 3.143, 0.106, s.width, 1.016, 0.36, wood)
   panel(b, 11, 0, 3.144, 0.342, s.width * 0.592, 0.472)
   box(0x643828, 0, 2.673, 0.332, s.width, 0.081, 0.785, wood, 0, 0.113)
   box(0xffedbf, 0, 2.602, 0.562, s.width - 0.298, 0.042, 0.061, light)
-  for (let j = 0; j < 3; j++) box(0x82342b, (j - 1) * 0.446, 2.139, 0.17, 0.431, 0.715, 0.026)
-  b.sign(label(12), 0, 2.147, 0.186, 1.282, 0.296)
   for (const x of [-1.59, 1.62]) {
     b.rod(iron, [x, 2.633, 0.635], [x, 2.36, 0.635], 0.017)
     bonbori(b, x, 2.115, 0.635, 0.164, 0.536, 0xe4502d)
   }
-  panel(b, 14, 1.361, 0.746, 0.164, 1.129, 0.273)
+  panel(b, 14, 1.26, 0.363, 0.164, 1.066, 0.251)
 }
 export function northRow(w: World, camera: T.Camera, id: string, a: Point, b: Point, h: number) {
   // Match the edge in parcel order; the junctions and sky line then follow

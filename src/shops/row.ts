@@ -1,3 +1,4 @@
+import { sobaShop } from './laneCounters.ts'
 import * as T from 'three'
 import type { World } from '../world'
 import type { Point } from '../bounds'
@@ -7,9 +8,7 @@ import { metroDoor, metroMarket } from './metroMarket.ts'
 import { metroSigns } from './metroSigns.ts'
 import { nameplates, ticket, title } from './hours.ts'
 const oak = 0x936140,
-  cedar = 0xc89c6a,
-  iron = 0x282524,
-  ivory = 0xf4ecd9
+  iron = 0x282524
 export const rowKeys = ['tea', 'sushi', 'produce', 'soba'] as const
 export function parcelShop(id: string, x: number, j: number) {
   if (id === '263ed88b' && x === 43.17) return j
@@ -67,16 +66,14 @@ export function shopRow(w: World, camera: T.Camera) {
     }
     // Sliding door on the left, unobstructed aisle from the back counter.
     const door = -1.638
-    for (const u of [door - 0.578, door + 0.578])
-      box(frame, u, 1.44, 0.066, 0.068, 2.83, 0.108, wood)
+    for (const u of [door - 0.578, door + 0.578]) box(frame, u, 1.44, 0.066, 0.068, 2.83, 0.108, wood)
     const finish = s.leaf(1.103)
     s.pane(door, 1.28, 0.114, 1.08, 2.29)
     box(iron, door, 0.194, 0.117, 1.12, 0.24, 0.077)
     box(frame, door + 0.51, 1.28, 0.103, 0.057, 2.561, 0.072)
     box(0xb5a681, door - 0.432, 1.22, 0.185, 0.049, 0.52, 0.064, metal)
     if (k === 3)
-      for (let i = 0; i < 7; i++)
-        box(frame, door - 0.47 + 0.158 * i, 1.274, 0.112, 0.03, 2.48, 0.044)
+      for (let i = 0; i < 7; i++) box(frame, door - 0.47 + 0.158 * i, 1.274, 0.112, 0.03, 2.48, 0.044)
     finish()
     const right = h - 0.16,
       left = -1.04,
@@ -92,51 +89,7 @@ export function shopRow(w: World, camera: T.Camera) {
     }
     box(frame, 0, 2.606, 0.062, width, 0.388, 0.13, wood)
     if (k === 3) {
-      for (let j = 0; j < 8; j++) {
-        const x = -h + ((j + 0.5) * width) / 8
-        box(color, x, 2.369, 0.334, width / 8 - 0.028, 0.541, 0.043)
-        box(0xeacda0, x, 2.15, 0.36, width / 8 - 0.038, 0.013, 0.009)
-        if (j % 2) base.sign(title(key), x, 2.389, 0.366, width / 8 - 0.065, 0.183)
-      }
-      for (let j = 0; j < 16; j++) box(oak, j * 0.167 - 0.84, 1.45, -3.02, 0.064, 2.81, 0.058, wood)
-      box(0x715034, 0.56, 0.552, -1.724, 3.125, 0.985, 0.671, wood)
-      box(cedar, 0.56, 1.046, -1.72, 3.215, 0.083, 0.797, wood)
-      for (let j = 0; j < 4; j++) {
-        const u = j * 0.782 - 0.594
-        base.pot(iron, u, 0.344, -0.879, 0.069, 0.58, 1, metal)
-        base.pot(iron, u, 0.106, -0.879, 0.231, 0.062)
-        base.pot(0xb83b25, u, 0.632, -0.879, 0.216, 0.091, 0.97, wood)
-        g.pot(iron, u, 1.19, -1.88, 0.065, 0.19)
-        g.pot(0xbf3424, u, 1.299, -1.88, 0.067, 0.035)
-        g.pot(ivory, u + 0.149, 1.155, -1.78, 0.052, 0.123)
-        for (let t = 0; t < 9; t++)
-          f.rod(
-            cedar,
-            [u - 0.174, 1.118, -1.731],
-            [u - 0.191 + 0.014 * t, 1.361 + 0.04 * s.random(), -1.726 + s.random() * 0.04],
-            0.006,
-          )
-        g.pot(0x392014, u - 0.134, 1.16, -1.713, 0.071, 0.15)
-      }
-      // Ticket machine, bowls on the pass, and a hanging paper lantern.
-      box(0xb3b1a8, 1.958, 1.032, -0.52, 0.718, 1.94, 0.418, metal)
-      for (let i = 0; i < 5; i++)
-        for (let j = 0; j < 5; j++)
-          g.box(
-            j === 1 ? 0xffce75 : 0xf3e9d3,
-            1.7 + i * 0.128,
-            1.29 + j * 0.108,
-            -0.291,
-            0.112,
-            0.087,
-            0.041,
-            light,
-          )
-      for (let j = 0; j < 3; j++) {
-        g.pot(ivory, j * 0.336 - 0.677, 1.166, -1.466, 0.069, 0.135, 1.7)
-        g.pot(0x57331c, j * 0.336 - 0.677, 1.236, -1.466, 0.103, 0.008)
-      }
-      base.oval(0xe65528, 2.532, 1.937, 0.494, 0.184, 0.341, 0.184, 0, 0, light, true)
+      sobaShop(s, door)
     } else {
       for (let j = 0; j < 12; j++) {
         const u = ((j - 5.5) * width) / 12
