@@ -73,10 +73,10 @@ test('shop origin, return angles and apertures match the street survey', () => {
   }
   const ledger = catalogue()
   for (const [k, rank, level, graphics] of [
-    ['cafe', 'A', 3, 3],
+    ['cafe', 'A', 3, 4],
     ['owndays', 'A', 2, 4],
-    ['gatefront', 'B', 2, 3],
-    ['izakaya', 'C', 2, 3],
+    ['gatefront', 'B', 2, 4],
+    ['izakaya', 'C', 2, 4],
   ]) {
     const entry = ledger.find((e) => e.key === k)
     assert.deepEqual([entry.rank, entry.level, entry.graphics.level], [rank, level, graphics])

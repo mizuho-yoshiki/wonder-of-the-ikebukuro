@@ -97,6 +97,21 @@ export function clipGround(camera: T.PerspectiveCamera, level: number) {
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
 }
 
+// Both the renderer and narrow storefronts need the exact reflected field of view.
+export function reflectedView(
+  mirror: T.PerspectiveCamera,
+  cam: T.PerspectiveCamera,
+  level: number,
+) {
+  mirror.copy(cam, false)
+  mirror.position.y = 2 * level - cam.position.y
+  mirror.rotation.set(-cam.rotation.x, cam.rotation.y, 0, 'YXZ')
+  mirror.fov = Math.min(124, cam.fov + 7)
+  mirror.updateProjectionMatrix()
+  mirror.updateMatrixWorld()
+  clipGround(mirror, level)
+}
+
 // Reproject the last reflected image during short movements only. A map
 // jump or a new camera can leave that image completely outside the view.
 export class ReflectionCadence {

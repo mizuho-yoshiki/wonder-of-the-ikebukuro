@@ -54,26 +54,39 @@ for (const { type, p } of city.roads) {
   if (type === '歩道部') street.polygon(p)
   if (type.startsWith('車道')) roadway.polygon(p)
 }
-test('店巡りは30か所×3距離。広場・歩道・細街路を検査し、車両の軌跡を外す', () => {
-  assert.equal(retailFronts.length, 30)
-  assert.equal(new Set(retailViews.map((v) => v.id)).size, 90)
-  assert.equal(retailViews.length, 90)
+test('店巡りは39か所×3距離。広場・歩道・細街路を検査し、車両の軌跡を外す', () => {
+  assert.equal(retailFronts.length, 39)
+  assert.equal(new Set(retailViews.map((v) => v.id)).size, 117)
+  assert.equal(retailViews.length, 117)
   const points = []
   const tracks = new Set(network(false).cars.map((car) => car.track))
   for (const track of tracks)
-    for (let d = 0; d < track.length; d += 0.1) points.push(track.spline.getPointAt(d / track.length))
+    for (let d = 0; d < track.length; d += 0.1)
+      points.push(track.spline.getPointAt(d / track.length))
   for (const stop of retailViews) {
     const { x, z } = stop.pose
     assert.equal(insideGame(x, z), stop.id === 'claw', stop.id)
-    // Three narrow lanes have no separate footway polygon. Limit these
+    // Several narrow lanes have no separate footway polygon. Limit these
     // exceptions to the named blocks and test the actual traffic below.
     const front = retailFronts[stop.store].views[0][0]
-    if (front === 'mimosa') {
+    if (['kogumaya', 'yakitori-lane'].includes(front)) {
+      assert.ok(x > 41 && x < 66 && z > -143.26 && z < -137.79, stop.id)
+    } else if (front === 'bento') {
+      assert.ok(x > -16 && x < -10 && z > -103 && z < -97, stop.id)
+    } else if (front === 'media') {
+      assert.ok(x > 82 && x < 88 && z > 0.2 && z < 5.41, stop.id)
+    } else if (front === 'family') {
+      assert.ok(x > 79 && x < 89 && z > 19.62 && z < 24.45, stop.id)
+    } else if (stop.id === 'reception') {
+      assert.ok(x > -33.7 && x < -32 && z > -121 && z < -119 && roadway.clear(x, z, 0.09), stop.id)
+    } else if (front === 'mimosa') {
       assert.ok(x > 55 && x < 59 && z > 3 && z < 7.4, stop.id)
     } else if (front === 'parlor' || front === 'tsukemen') {
       assert.ok(x > 34 && x < 39 && z > -129 && z < -122, stop.id)
     } else if (
-      ['wok', 'skewers', 'charcoal', 'bakehouse', 'records', 'noodles', 'sakeya', 'soba'].includes(front)
+      ['wok', 'skewers', 'charcoal', 'bakehouse', 'records', 'noodles', 'sakeya', 'soba'].includes(
+        front,
+      )
     ) {
       assert.ok(x > 51 && x < 80 && z > -18.6 && z <= -14, stop.id)
     } else {
@@ -100,7 +113,7 @@ test('店巡りは30か所×3距離。広場・歩道・細街路を検査し、
     }
     assert.equal(current, stop)
     const menu = retailMenu(stop)
-    assert.equal((menu.match(/data-retail=/g) || []).length, 90)
+    assert.equal((menu.match(/data-retail=/g) || []).length, 117)
     assert.equal((menu.match(/aria-pressed="true"/g) || []).length, 1)
     assert.ok(menu.includes(stop.title + 'の' + ranges[stop.range]))
   }
@@ -132,7 +145,10 @@ test('3距離の共有は縦横で再構図し、歩いた時だけ実座標を�
       for (const k of Object.keys(turn)) {
         // The first view of the sake shop turns across the ±π seam.
         const d = copy[k] - turn[k]
-        assert.ok(Math.abs(k === 'yaw' ? Math.atan2(Math.sin(d), Math.cos(d)) : d) < 0.00001, stop.id)
+        assert.ok(
+          Math.abs(k === 'yaw' ? Math.atan2(Math.sin(d), Math.cos(d)) : d) < 0.00001,
+          stop.id,
+        )
       }
       for (const change of [{ retail: '<unknown>' }, { spot: 'park' }])
         assert.equal(
@@ -262,7 +278,10 @@ test('駅北側の薬局は実区画の表3面だけを置き換える。角、�
 test('薬店の敷地と店頭の境界は地物の丸め、始点、向きに左右されない', () => {
   const { p } = city.buildings.find((b) => b.id.slice(5, 13) === pharmacyId)
   for (let start = 0; start < p.length; start++) {
-    const outline = [...p.slice(start), ...p.slice(0, start)].map(([x, z]) => [x + 0.004, z - 0.005])
+    const outline = [...p.slice(start), ...p.slice(0, start)].map(([x, z]) => [
+      x + 0.004,
+      z - 0.005,
+    ])
     for (const ring of [outline, outline.slice().reverse()]) {
       assert.equal(ring.filter((a, j) => drugstoreEdge(a, ring[(j + 1) % ring.length])).length, 3)
       const w = new Bounds()
@@ -366,7 +385,8 @@ for (const mobile of [false, true])
           t.b.fromBufferAttribute(p, ix[i + 1]).applyMatrix4(transform)
           t.c.fromBufferAttribute(p, ix[i + 2]).applyMatrix4(transform)
           for (const space of paths)
-            if (space.intersectsTriangle(t)) assert.fail(g.name + ' ' + JSON.stringify({ space, t }))
+            if (space.intersectsTriangle(t))
+              assert.fail(g.name + ' ' + JSON.stringify({ space, t }))
         }
       }
     }
@@ -446,11 +466,15 @@ test('カプセル売場は当たり判定の内側に収まり、左右の通�
       const geo = b.geometry()
       geo.computeBoundingBox()
       for (const p of [geo.boundingBox.min, geo.boundingBox.max]) {
-        assert.ok(Math.abs(p.x - gameDoor) <= 0.77 && Math.abs(p.z + 4.03) <= 1.465, JSON.stringify(p))
+        assert.ok(
+          Math.abs(p.x - gameDoor) <= 0.77 && Math.abs(p.z + 4.03) <= 1.465,
+          JSON.stringify(p),
+        )
       }
     }
     for (const sign of [-1, 1]) {
-      for (let d = -1; d >= -7; d -= 0.1) assert.ok(w.clear(...front(gameDoor + 1.67 * sign, d), 0.33))
+      for (let d = -1; d >= -7; d -= 0.1)
+        assert.ok(w.clear(...front(gameDoor + 1.67 * sign, d), 0.33))
     }
   }
 })

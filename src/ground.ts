@@ -1,5 +1,5 @@
 import { terrain } from './terrain.ts'
-import { clipGround, pavingMask, ReflectionCadence, waterUV } from './pavementWater.ts'
+import { reflectedView, pavingMask, ReflectionCadence, waterUV } from './pavementWater.ts'
 import { beds as parkBeds, boards as parkBoards } from './parkBoundary.ts'
 import { arcadeCut } from './arcadeSteps.ts'
 import { booth } from './square.ts'
@@ -861,11 +861,14 @@ export function ground(w: World, city: any) {
      vec2 warp=(med.xy-.5)*vec2(.014,.073)*(1.-.85*puddle)+(fine.rg-.5)*vec2(.012,.035);
      warp*=1.-.45*intact*puddle;
      warp+=ripple*.087*fall;
+     ${w.mobile ? 'warp*=.68;' : ''}
      vec2 pos=clamp(uv+warp,.001,.999);
      vec3 reflected=texture2D(refMap,pos).rgb;
      // Break up the reflected silhouette vertically on rougher stone.
-     vec2 scatter=vec2(.001,.012)*(.31+stoneRoughness)*(1.-.79*puddle);
-     reflected=mix(reflected,.5*(texture2D(refMap,pos+scatter).rgb+texture2D(refMap,pos-scatter).rgb),.49);
+     // The compact target uses the same three taps with less distortion and
+     // a slightly wider horizontal footprint to soften sparkling sill edges.
+     vec2 scatter=${w.mobile ? 'vec2(.0032,.009)' : 'vec2(.001,.012)'}*(.31+stoneRoughness)*(1.-.79*puddle);
+     reflected=mix(reflected,.5*(texture2D(refMap,pos+scatter).rgb+texture2D(refMap,pos-scatter).rgb),${w.mobile ? '.61' : '.49'});
      float facing=clamp((cameraPosition.y-plaza.y)/max(.01,length(cameraPosition-plaza)),.0,1.);
      float spec=(.15+.34*puddle+.126*asphalt+.095*intact*puddle+.08*fall)*(1.-.57*facing);
      spec*=1.-.66*paint;
@@ -902,14 +905,8 @@ export function ground(w: World, city: any) {
       return
     }
     if (!cadence.refresh(cam, t, w.mobile)) return
-    mirror.copy(cam)
     uni.level.value = level
-    mirror.position.y = 2 * level - cam.position.y
-    mirror.rotation.set(-cam.rotation.x, cam.rotation.y, 0, 'YXZ')
-    mirror.fov = Math.min(124, cam.fov + 7)
-    mirror.updateProjectionMatrix()
-    mirror.updateMatrixWorld()
-    clipGround(mirror, level)
+    reflectedView(mirror, cam, level)
     uni.proj.value.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
     floor.visible = false
     const previous = renderer.getRenderTarget()

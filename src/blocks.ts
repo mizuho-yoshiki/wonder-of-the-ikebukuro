@@ -17,7 +17,7 @@ import { parcelShop, shopRow } from './shops/row.ts'
 import { frontage } from './frontage.ts'
 import { nishiike, shopFootprint, walkway, local as gameLocal } from './nishiike.ts'
 import { firstNishiike } from './shops/gameFront.ts'
-import { trading } from './timetable.ts'
+import { byLot, clockwise, streetCap, frontFixtures } from './shops/frontSites.ts'
 import { addArcade } from './shops/arcade.ts'
 import * as T from 'three'
 import type { World } from './world'
@@ -30,8 +30,7 @@ const greyTile: Region = [870, 1990, 88, 54]
 const stone: Region = [1990, 2020, 16, 16]
 const lamp: Region = [2020, 2020, 16, 16]
 const front = (i: number): Region => [(i % 4) * 512, (i >> 2) * 512, 512, 512]
-const shop = (i: number): Region => [(i % 4) * 512, 1024 + (i >> 2) * 256, 512, 256]
-const strip = (i: number): Region => [(i % 4) * 512, 1536 + (i >> 2) * 80, 512, 80]
+const busSign: Region = [0, 1536, 512, 80]
 const fin = (i: number): Region => [i * 72, 1696, 72, 352]
 const panel = (i: number): Region => [576 + (i % 4) * 368, 1696 + (i >> 2) * 144, 368, 144]
 function random(seed: number) {
@@ -160,142 +159,13 @@ function sheets(mobile: boolean) {
       rect(tx, y + 113, 512, 2, 'rgba(255,255,255,.32)')
     }
   }
-  const products = [
-    '#f4cd84',
-    '#7a94ac',
-    '#cf6448',
-    '#d8cebf',
-    '#636157',
-    '#bea744',
-    '#535551',
-    '#6d3a3a',
-  ]
+  // Keep the shelter out of the shop atlas. All former flat windows have
+  // building-specific Blender elevations, including their distant art.
+  rect(...busSign, '#235460', '#235460')
+  letters('バ ス の り ば', 256, 1576, 446, 45, '#fffff2', '#fff4cf', 'sans-serif')
   for (let i = 0; i < 8; i++) {
-    const [x, y] = shop(i)
-    rect(x, y, 512, 256, '#333237', '#131113')
-    for (let k = 0; k < 6; k++) {
-      const q = x + 7 + k * 84
-      rect(q, y + 8, 79, 239, i % 2 ? '#917e65' : '#6b7376', i % 2 ? '#f0ba77' : '#b4a888')
-      rect(q + 5, y + 23, 68, 5, '#eae5c6', '#fffecb')
-      rect(q + 15, y + 48, 45, 3, '#c5b299', '#ffe9be')
-      rect(q, y + 68, 79, 3, '#322a21', '#2c291d')
-      if (k === 2 || k === 3) {
-        rect(q + 5, y + 71, 68, 171, '#49535d', '#574632')
-        rect(q + (k === 2 ? 64 : 11), y + 138, 5, 44, '#dbd0b0', '#d9bf90')
-        rect(q + 12, y + 103, 52, 11, '#cad0cb', '#725e4f')
-      } else {
-        for (let row = 0; row < 4; row++) {
-          const u = y + 102 + row * 37
-          rect(q + 4, u, 71, 5, '#483b31', '#492d1e')
-          for (let b = 0; b < 7; b++) {
-            const h = 8 + next() * 22
-            const c = products[Math.floor(next() * products.length)]
-            rect(q + 5 + 10 * b, u - h, 9, h, c, c)
-          }
-        }
-      }
-      // Less prominent frontages use the existing two atlases. Keep their
-      // goods, colour temperature and posters consistent with their business.
-      if (i === 3) {
-        rect(q, y + 9, 79, 16, '#e9fff9', '#dcffff')
-        rect(q, y + 28, 79, 8, '#008697', '#00baa9')
-        rect(q, y + 38, 79, 5, '#ffc147', '#ffbf49')
-        rect(q, y + 137, 79, 7, '#1b7783', '#448878')
-      }
-      if (i === 4 || i === 5) {
-        const ramen = i === 5
-        if (k === 2 || k === 3) {
-          for (let l = 0; l < 2; l++) {
-            const idx = (k - 2) * 2 + l
-            const bg = ramen ? '#ffe5ab' : '#212744',
-              fg = ramen ? '#45170d' : '#ffefbc'
-            rect(q + l * 40, y + 67, 38, 62, bg, bg)
-            letters(
-              (ramen ? 'らーめん' : '炭火酒場')[idx],
-              q + 19 + l * 40,
-              y + 98,
-              32,
-              29,
-              fg,
-              fg,
-              'serif',
-            )
-          }
-          rect(q, y + 163, 79, 80, '#47221b', '#31201a')
-        } else {
-          rect(q, y + 69, 79, 176, '#9d5d35', '#d48147')
-          for (let j = 0; j < 3; j++) {
-            const dx = q + 4 + j * 25
-            rect(dx, y + 74, 20, 50, '#f4c287', '#ffc182')
-            const food = (ramen ? ['醤油', '味玉', '餃子'] : ['地酒', '串焼', '煮込'])[j]
-            for (let n = 0; n < 2; n++)
-              letters(food[n], dx + 10, y + 86 + 20 * n, 18, 16, '#452118', '#512216', 'serif')
-          }
-          rect(q, y + 131, 79, 7, '#edb16d', '#ffbd79')
-          rect(q, y + 138, 79, 104, '#39211a', '#432317')
-          rect(q + 11, y + 154, 52, 12, '#962b19', '#a7361d')
-          rect(q + 31, y + 166, 10, 25, '#231c1b', '#281813')
-          rect(q, y + 184, 79, 61, '#492820', '#522818')
-          for (let j = 0; j < 8; j++) rect(q + j * 10, y + 185, 4, 60, '#22130f', '#261510')
-          if (k === 0 || k === 5) {
-            rect(q + 27, y + 9, 21, 118, '#301d14', '#1f140b')
-            rect(q + 17, y + 38, 42, 78, '#dc4318', '#fe5520')
-            for (let n = 0; n < 2; n++)
-              letters(
-                (ramen ? '中華' : '酒場')[n],
-                q + 38,
-                y + 62 + n * 31,
-                31,
-                27,
-                '#200f09',
-                '#301a14',
-                'serif',
-              )
-          }
-        }
-      }
-      rect(q, y + 8, 79, 239, 'rgba(22,38,53,.19)', 'rgba(25,20,12,.31)')
-      rect(q, y + 8, 2, 239, '#a6a8a7')
-      rect(q + 15, y + 8, 11, 239, 'rgba(163,187,203,.15)')
-      if (i !== 4 && i !== 5 && (i + k) % 3 === 0) rect(q + 8, y + 63, 62, 61, '#ece2c9', '#c8c1a5')
-      if (i !== 4 && i !== 5 && (i + k) % 3 === 0)
-        letters(
-          ['珈琲', '新刊', 'くすり', '24H', '', '', '眼鏡', '花束'][i],
-          q + 39,
-          y + 92,
-          51,
-          18,
-          '#592c22',
-          '#502622',
-        )
-    }
-  }
-  const colors = [
-    '#26342c',
-    '#213248',
-    '#2b816f',
-    '#066770',
-    '#4b2e1d',
-    '#962818',
-    '#37628a',
-    '#255148',
-  ]
-  for (let i = 0; i < 8; i++) {
-    const [x, y] = strip(i),
-      [vx, vy] = fin(i),
+    const [vx, vy] = fin(i),
       [ax, ay] = panel(i)
-    rect(x, y, 512, 80, colors[i], colors[i])
-    rect(x, y + 70, 512, 3, '#cbb381', '#9f7953')
-    letters(
-      streetNames[i],
-      x + 256,
-      y + 38,
-      440,
-      40,
-      '#f9eed3',
-      '#fff4cf',
-      i % 3 ? 'sans-serif' : 'serif',
-    )
     const s = [
       '眼鏡ライフ',
       'カラオケ',
@@ -627,28 +497,16 @@ function shelter(world: World, m: Walls, p: Pt[], h: number, id: string) {
     const { s, r } = block(u - 0.075, 0, 0.15, h - 0.17, -0.95, 0.16, 0x605e57)
     m.wall(r, s, 0, h - 0.17, stone, 0x605e57)
   }
-  if (id !== '902e01a2') block(0.29, 1.85, 1.5, 0.5, -0.86, 0.09, 0xeff6f5, strip(3))
+  if (id !== '902e01a2') block(0.29, 1.85, 1.5, 0.5, -0.86, 0.09, 0xeff6f5, busSign)
 }
-
-export const streetNames = [
-  '喫茶　銀の椅子',
-  'BOOKS   MOKU',
-  '西  池  袋  薬  局',
-  'コンビニ　WEST 24',
-  '炭 火 酒 場　よりみち',
-  'らーめん　小 町',
-  '南口眼鏡店',
-  'フラワーショップ　風',
-] as const
 
 // Optional geometry audit for npm run survey. No second set of street
 // coordinates or mock plan for the old flat windows.
 export type FrontageAudit = {
   model: (lot: string, group: T.Object3D) => void
-  bay: (lot: string, index: number, left: Pt, right: Pt, style: number, level: number) => void
+  bay: (lot: string, index: number, left: Pt, right: Pt, name: string) => void
 }
-const rib = 0xb7bab8,
-  edgeColor = 0x544f4e
+const rib = 0xb7bab8
 const trim = [0x364047, 0x995d44, 0xd2c9bb, 0x9a9da2, 0xaaaeb4, 0xeee9d5, 0x676664, 0x373e44]
 function building(
   world: World,
@@ -658,20 +516,18 @@ function building(
   near: boolean,
   addStore: ReturnType<typeof storefronts>,
   facesRoad: ReturnType<typeof frontage>,
-  units: Map<string, Walls>,
   extra: ReturnType<typeof addArcade>,
   row: ReturnType<typeof shopRow>,
   equipment: ReturnType<typeof utilities>,
-  stats: { shops: number; utility: number; models: number },
+  stats: { unassigned: number; utility: number; models: number; fronts: number; addresses: number },
   local: ReturnType<typeof streetside>,
   camera: T.Camera,
   reveals?: Reveals,
   audit?: FrontageAudit,
 ) {
-  const h = northTop(id, item.h)
-  const p = T.ShapeUtils.isClockWise(item.p.map(([x, z]) => new T.Vector2(x, z)))
-    ? item.p
-    : item.p.slice().reverse()
+  const frontSite = byLot.get(id)
+  const h = frontSite?.roof ?? northTop(id, item.h)
+  const p = clockwise(item.p)
   if (p.length < 3) return
   if (id === '713c2da5') return arcadeStairs(world)
   if (id === 'a267374d') return westCanopy(world, p, h)
@@ -679,6 +535,7 @@ function building(
   const games = id === nishiike
   if (id === annexId) return annex(world, out, p, h)
   if (id !== '33ee260d') world.polygon(games ? shopFootprint(p) : p)
+  if (frontSite) frontFixtures(world, frontSite, p)
   const plazaEdges = id === 'fb241b42' ? plazaSkyline(out, p, h) : undefined
   const seed = parseInt(id, 16) || 1
   if (games) firstNishiike(world)
@@ -691,7 +548,7 @@ function building(
   const base = near && h > 6 ? 3.82 : 0
   const tiers = base ? southTiers(id, p, h) : undefined
   if (tiers) southUpper(id, tiers, base, out, (a, b) => edge(out, a, b))
-  else out.cap(p, h, 0x77797e)
+  else out.cap(streetCap(frontSite, p), h, 0x77797e)
   // Both PLATEAU volumes share one frontage. No random ground-floor
   // tenants, condensers or upper hoardings on the real shop windows.
   if (tiers && esola(world, id, p, base, out)) return
@@ -733,6 +590,19 @@ function building(
   for (let i = 0; i < p.length; i++) {
     const a = p[i],
       b = p[(i + 1) % p.length]
+    // Keep the original PLATEAU outline for collisions. The complete edge,
+    // including upper windows, belongs to the Blender layer or its baked view.
+    if (frontSite?.edges.includes(i)) {
+      if (i === frontSite.edges[0]) {
+        const { len, at } = edge(out, a, b)
+        const width = len / Math.max(1, Math.round(len / 6.9))
+        stats.fronts++
+        stats.addresses += frontSite.bays.length
+        for (const j of frontSite.bays)
+          audit?.bay(id, j, at(j * width), at((j + 1) * width), frontSite.name)
+      }
+      continue
+    }
     // The folded shop frontage supplies both its own walls and stock room.
     if (id === pharmacyId && drugstoreEdge(a, b)) continue
     if (id === glassesCorner && a[1] < -60 && b[1] < -55) {
@@ -845,48 +715,16 @@ function building(
             }
             continue
           }
-          showSign = true
-          const key = ['records', 'books', 'shop', 'mart', 'izakaya', 'ramen', 'shop', 'flowers'][n]
           if (trial) {
             extra(j, l, r)
+            showSign = true
             stats.models++
             continue
           }
-          audit?.bay(id, j, l, r, n, 0)
-          stats.shops++
-          function surface(name: string) {
-            if (!units.has(name)) units.set(name, new Walls())
-            return units.get(name)!
-          }
-          const open = surface('open/' + key)
-          const project = edge(open, a, b).block
-          if (key !== 'mart') {
-            const shut = surface('off/' + key)
-            for (let k = 0; k < 6; k++)
-              shut.wall(l, r, -0.08 + k * 0.5, 0.424 + k * 0.5, [604, 1990, 222, 50], cornice, 0.85)
-            const rail = edge(shut, a, b).block
-            rail(u, 2.92, w, 0.91, 0, 0.21, cornice)
-            for (let k = 0; k <= 2; k++)
-              rail(u + (w - 0.09) * k * 0.5, 0, 0.09, 2.95, 0, 0.087, 0x575855)
-            rail(u, 2.9, w, 0.124, 0.01, 0.39, edgeColor)
-          }
-          const visible = Math.min(1, w / 5.6)
-          const [sx, sy, sw, sh] = shop(n)
-          open.wall(at(u), at(u + w), -0.08, 3.11, [sx, sy, sw * visible, sh], 0xffffff, 0.75)
-          open.wall(at(u), at(u + w), 3.1, base + 0.01, stone, cornice)
-          if (focal && w > 3.1) {
-            // Projecting sign, metal piers, kickplate and the shadow of the canopy.
-            project(u, 2.92, w, 0.78, 0, 0.19, 0xffffff, strip(n))
-            project(u, 3.71, w, 0.095, 0, 0.49, edgeColor)
-            project(u + 0.09, 3.64, w - 0.18, 0.055, 0.4, 0.065, 0xfffcee, lamp)
-            project(u, 0.04, 0.17, 2.89, 0, 0.16, edgeColor)
-            project(u + w - 0.17, 0.04, 0.17, 2.89, 0, 0.16, edgeColor)
-            project(u, 0, w, 0.135, 0, 0.125, 0x5f5953)
-            for (let k = 1; k < 6; k++)
-              project(u + (k * w) / 6 - 0.019, 0.14, 0.038, 2.8, 0, 0.055, 0x393f43)
-            for (const k of [-1, 1])
-              project(u + w * 0.5 + k * 0.1, 0.92, 0.022, 0.56, 0.05, 0.045, 0xc8c5b8)
-          }
+          // A newly imported street may have an unrecorded use. Keep its
+          // physical wall until surveyed instead of inventing a shop.
+          stats.unassigned++
+          out.wall(l, r, -0.2, base + 0.01, stone, cornice, 0.77)
         }
       } else out.wall(a, b, -0.08, base, stone, cornice, 0.45)
     }
@@ -1018,9 +856,7 @@ function building(
 // LOD2 separates the roof, service towers and the covered road crossing.
 function roofElements(out: Walls, id: string, p: Pt[]) {
   const solid = (points: Pt[], bottom: number, top: number, tint: number) => {
-    const verts = T.ShapeUtils.isClockWise(points.map(([x, z]) => new T.Vector2(x, z)))
-      ? points
-      : points.slice().reverse()
+    const verts = clockwise(points)
     for (const [j, a] of verts.entries())
       out.wall(a, verts[(j + 1) % verts.length], bottom, top, stone, tint, 0.64)
     out.cap(verts, top, 0x96959a)
@@ -1138,10 +974,9 @@ export function blocks(
     row = shopRow(w, camera),
     local = streetside(w, camera),
     equipment = utilities(w)
-  const units = new Map<string, Walls>(),
-    facesRoad = frontage(city),
+  const facesRoad = frontage(city),
     extra = addArcade(w, camera)
-  const stats = { shops: 0, utility: 0, models: 0 }
+  const stats = { unassigned: 0, utility: 0, models: 0, fronts: 0, addresses: 0 }
   w.scene.userData.frontage = stats
   const [map, emissiveMap] = sheets(w.mobile)
   const material = new T.MeshPhongMaterial({
@@ -1220,7 +1055,6 @@ export function blocks(
       detailed,
       addStore,
       facesRoad,
-      units,
       extra,
       row,
       equipment,
@@ -1239,41 +1073,6 @@ export function blocks(
   }
   equipment.finish()
   w.scene.userData.services = equipment.counts
-  for (const [key, unit] of units) {
-    const [type, tenant] = key.split('/')
-    const layer = unit.mesh(material, false)
-    layer.name = 'front/' + key
-    layer.receiveShadow = true
-    w.scene.add(layer)
-    const mat = material.clone()
-    layer.material = mat
-    // Slide the roller face behind the fixed sign band of the distant bays.
-    const height = { value: 0 }
-    mat.onBeforeCompile = (s) => {
-      s.uniforms.travel = height
-      s.vertexShader =
-        'uniform float travel; varying float localY;\n' +
-        s.vertexShader.replace(
-          '#include <begin_vertex>',
-          '#include <begin_vertex>\n transformed.y+=travel;localY=transformed.y;',
-        )
-      s.fragmentShader =
-        'uniform float travel; varying float localY;\n' +
-        s.fragmentShader.replace(
-          '#include <color_fragment>',
-          '#include <color_fragment>\n if(travel>0. && localY>3.82) discard;',
-        )
-    }
-    w.tick(() => {
-      const closed = w.business?.shutter(tenant) ?? Number(!trading(tenant, w.minute))
-      const glow = w.business?.light(tenant) ?? 1 - closed
-      height.value = type === 'off' ? 3.93 * (1 - closed) : 0
-      mat.emissiveIntensity = material.emissiveIntensity * glow
-      mat.shininess = material.shininess
-      mat.color.setScalar(type === 'off' ? 1 : 0.32 + 0.68 * glow)
-      layer.visible = type === 'off' ? closed > 0 : closed < 1
-    })
-  }
   for (const row of near.values()) if (row.indices.length) w.scene.add(row.mesh(material, true))
   w.scene.add(far.mesh(material, false))
   reveals?.mount(w, material)

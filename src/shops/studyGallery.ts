@@ -1,6 +1,5 @@
 import * as T from 'three'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { studioModel, studioResources, studioSurface } from './studioAsset.ts'
 import type { World } from '../world.ts'
 import type { Site } from './study.ts'
 import { winterLights } from '../west.ts'
@@ -24,8 +23,7 @@ export type StudyGallery = {
 }
 
 export async function loadStudy(w: World, site: Site): Promise<StudyGallery> {
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-  const { scene } = await loader.loadAsync(files[site.name])
+  const scene = await studioModel(files[site.name])
   const ring = site.name === 'cafe'
   const atlas = ring ? await new T.TextureLoader().loadAsync(reflection).catch(() => null) : null
   if (atlas) atlas.colorSpace = T.SRGBColorSpace
@@ -48,8 +46,7 @@ export function prepareStudy(
   const u = studyUniforms(site, probe)
   const bulbs = ring ? terraceLights(u) : undefined
   const finishByKey = new Map<string, ReturnType<typeof studyMaterial>>()
-  const materials = new Set<T.Material>()
-  const meshes: T.Mesh[] = []
+  const { materials, meshes, dispose: release } = studioResources(scene)
   const labels = new Set<string>()
   const left = new T.Group(),
     right = new T.Group()
@@ -57,33 +54,11 @@ export function prepareStudy(
   const noren: T.Mesh[] = []
   const detail: { mesh: T.Mesh; bounds: T.Sphere; threshold: number }[] = []
   const dispose = () => {
-    scene.removeFromParent()
+    release()
     bulbs?.geometry.dispose()
     bulbs?.material.dispose()
-    const geometries = new Set<T.BufferGeometry>()
-    const images = new Set<T.Texture>()
-    const sources = new Set<ImageBitmap>()
-    for (const o of meshes) {
-      if (o instanceof T.InstancedMesh) o.dispose()
-      geometries.add(o.geometry)
-    }
-    for (const m of materials) {
-      if ('map' in m && m.map instanceof T.Texture) images.add(m.map)
-      m.dispose()
-    }
-    for (const t of images) {
-      t.dispose()
-      if (t.source.data?.close) sources.add(t.source.data)
-    }
-    sources.forEach((i) => i.close())
-    geometries.forEach((g) => g.dispose())
     atlas?.dispose()
   }
-  scene.traverse((o) => {
-    if (!(o instanceof T.Mesh)) return
-    meshes.push(o)
-    for (const m of [o.material].flat()) materials.add(m)
-  })
   try {
     scene.name = 'study/' + name
     left.name = 'door/left'
@@ -91,14 +66,8 @@ export function prepareStudy(
     scene.add(left, right)
     scene.updateMatrixWorld(true)
     for (const mesh of meshes) {
-      const m = mesh.material
-      if (!(m instanceof T.MeshStandardMaterial))
-        throw Error('Expected one PBR material per primitive')
+      const m = studioSurface(mesh, name)
       const label = m.name
-      // GLTFLoader can resolve a scene with a null map after a failed
-      // image decode. Keep the old store rather than publishing blank signs.
-      if (/(^|_)(Print|Tag|Lit|Oak|Twill)$/.test(label) && !m.map)
-        throw Error('Missing shop texture ' + name + '/' + label)
       labels.add(label)
       // Reparent in model space; quantization lives on the original parents.
       if (label.startsWith('Left_')) left.attach(mesh)

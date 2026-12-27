@@ -1,0 +1,532 @@
+"""Two different alleys. The grill's curtain, freezer, crates and sign stand
+reconstruct a dated frontage. The yakitori room is a tenancy study only.
+"""
+
+from math import cos, pi, sin
+from architecture import (
+    W,
+    alu,
+    blade,
+    blades,
+    cabinet,
+    drainage,
+    entry,
+    framed,
+    graphite,
+    light,
+    meter,
+    plaque,
+    plinth,
+    room,
+    seal,
+    shutter,
+    staff,
+    steel,
+    storeys,
+    vent,
+    wall,
+    warm,
+    window,
+)
+from model import (
+    O,
+    artuv,
+    bar,
+    box,
+    ellipse,
+    grid,
+    instance,
+    key,
+    letters,
+    pane,
+    part,
+    path,
+    ring,
+    rng,
+    rod,
+    section,
+    sign,
+    source,
+    turn,
+)
+
+coal = 0x362720
+char = 0x211F1E
+cedar = 0x814423
+cream = 0xE5D4B2
+patina = 0x634737
+red = 0xAB241D
+
+
+def drape(f, name, a, b, z, h, n, fold=False):
+    rod(f, "Oak", 0xC8A172, (a - 0.043, 0.0, z + h + 0.047), (b + 0.043, 0, z + h + 0.047), 0.016, 10)
+    width = (b - a) / n
+    for k in range(n):
+        x = a + k * width
+
+        def cloth(u, v):
+            curl = (1 - v) ** 2
+            roll = 0.198 * curl * (1 - u) if fold and k == n - 1 else 0.013 * curl * sin(9 * u + k)
+            return f(
+                x + 0.006 + u * (width - 0.015) + 0.024 * curl * sin(5 * u + k),
+                -0.016 + 0.026 * cos(9 * u + k + v) + 0.006 * sin(41 * u) - 0.033 * curl,
+                z + h * v + roll,
+            )
+
+        grid("Print", 0xFFFFFF, 22, 5, cloth, uvfn=lambda u, v: artuv(name, (k + u) / n, v), smooth=True)
+        for p in (0.16, 0.5, 0.84):
+            box(
+                f,
+                "Cotton",
+                0x514033 if fold else coal,
+                x + width * p,
+                -0.005,
+                z + h + 0.03,
+                0.063,
+                0.051,
+                0.086,
+                0.007,
+            )
+        path(O, "Cotton", 0x4B3224, [cloth(i / 16, 0) for i in range(17)], 0.004, 5)
+
+
+def singlelamp(paper=True):
+    def radius(z):
+        return 0.221 - 0.082 * (abs(z) / 0.35) ** 3
+
+    turn(
+        O,
+        "Letter",
+        0xFFE5BF if paper else 0xFF4621,
+        0,
+        0,
+        0,
+        [(radius(j * 0.0125) - 0.003 * (j % 2), j * 0.0125) for j in range(-28, 29)],
+        20,
+    )
+    for j in (-1, 1):
+        turn(O, "Iron", 0x302424, 0, 0, 0.35 * j, [(0.134, -0.023), (0.134, 0.021)], 14)
+        ring(O, "Rib", red if paper else char, 0, 0, 0.316 * j, 0.164, 0.009, 24)
+    for j in range(-10, 11):
+        z = j * 0.029
+        ring(O, "Rib", 0xD39665 if paper else 0x75291D, 0, 0, z, radius(z) - 0.001, 0.0028, 18)
+
+    def printed(u, v):
+        z = 0.57 * (v - 0.5)
+        t = 1.079 * (u - 0.5)
+        return (radius(z) + 0.005) * sin(t), -(radius(z) + 0.005) * cos(t), z
+
+    grid("Lit", 0xFFFFFF, 10, 16, printed, "lantern" if paper else "banner", smooth=True)
+
+
+def lantern(f, x, y, z, h=2.717, s=1):
+    instance("Paper lantern", f.at(x, y, 0.09, z), lambda: singlelamp(key == "grill"), s)
+    rod(f, "Iron", char, (x, y, z + 0.35 * s), (x, y, h), 0.012)
+    rod(f, "Iron", char, (x, y - 0.064, h), (x, 0.34, h), 0.02)
+    source(f, x, y + 0.3, z, (x, 0.855, z - 0.706), 24, 0.245, (1, 0.492, 0.153))
+
+
+def bottle(f, j, s=1):
+    instance("House sake", f, lambda: part(O, "Sake", "Object", 0x304332, 0, 0, 0), s)
+    grid(
+        "Tag",
+        0xFFFFFF,
+        7,
+        1,
+        lambda u, v: f(
+            0.048 * s * sin((u - 0.5) * 2.29), -0.048 * s * cos((u - 0.5) * 2.29), s * (0.038 + 0.158 * v)
+        ),
+        "sake" + str(j % 6),
+        smooth=True,
+    )
+    turn(f, "Fine", 0xDEC08B, 0, 0, 0.314 * s, [(0.019 * s, 0), (0.018 * s, 0.038 * s)], 10)
+
+
+def barrel():
+    turn(
+        O,
+        "Iron",
+        0x818992,
+        0,
+        0,
+        0,
+        [
+            (0.104, 0.003),
+            (0.113, 0.016),
+            (0.113, 0.051),
+            (0.107, 0.057),
+            (0.111, 0.162),
+            (0.107, 0.202),
+            (0.107, 0.32),
+            (0.112, 0.333),
+            (0.104, 0.36),
+            (0.091, 0.36),
+            (0.091, 0.334),
+            (0.027, 0.322),
+            (0.021, 0.359),
+        ],
+        28,
+    )
+    # Folded rims, tap well, and the darker strip under each rolled rib.
+    for z in (0.059, 0.139, 0.264, 0.325):
+        turn(O, "Iron", 0x474C52, 0, 0, z, [(0.111, -0.016), (0.114, -0.011), (0.112, 0.003)], 24)
+        ring(O, "Iron", 0xB6BFBD, 0, 0, z + 0.004, 0.111, 0.007)
+    for z in (0.012, 0.35):
+        ring(O, "Iron", 0x69717A, 0, 0, z, 0.102, 0.006)
+    turn(
+        O, "Iron", 0x373F43, 0, 0, 0.32, [(0.081, 0.002), (0.081, 0.014), (0.025, 0.019), (0.024, 0.035)], 20
+    )
+    ring(O, "Iron", 0xC1C6CC, 0, 0, 0.352, 0.024, 0.004)
+    for a in (0, pi):
+        box(O.at(0, 0, a), "Iron", 0x1D2026, 0, -0.108, 0.342, 0.076, 0.013, 0.021, 0.004)
+    grid(
+        "Tag",
+        0xFFFFFF,
+        8,
+        1,
+        lambda u, v: O(0.113 * sin((u - 0.5) * 1.258), -0.113 * cos((u - 0.5) * 1.258), 0.182 + 0.052 * v),
+        "draftbeer",
+        smooth=True,
+    )
+
+
+def crate(f, x, y, z, c):
+    box(f, "Object", c, x, y, z + 0.037, 0.453, 0.312, 0.069, 0.008)
+    for i in (-1, 1):
+        box(f, "Object", c, x + 0.216 * i, y, z + 0.17, 0.022, 0.312, 0.276, 0.004)
+        for v in range(9):
+            box(f, "Object", c, x - 0.211 + 0.052 * v, y + 0.146 * i, z + 0.159, 0.014, 0.018, 0.214)
+        for v in (0.123, 0.181, 0.242, 0.28):
+            box(f, "Object", c, x, y + 0.146 * i, z + v, 0.444, 0.02, 0.013)
+        box(f, "Object", c, x, y + i * 0.147, z + 0.29, 0.46, 0.031, 0.042, 0.005)
+    sign(f, "crate", x, y - 0.165, z + 0.155, 0.153, 0.061, "Tag")
+
+
+def menu(f, a, b, y, z):
+    width = (b - a) / 12
+    for i in range(12):
+        g = f.at(a + width * (i + 0.5), y, rng.uniform(-0.062, 0.062))
+        h = 0.523 + rng.uniform(-0.019, 0.019)
+        box(g, "Oak", 0x915937, 0, 0, z, width - 0.01, 0.058, h, 0.005)
+        sign(g, "slip" + str(i), 0, -0.033, z, width - 0.043, h - 0.051)
+        rod(g, "Iron", 0x48342B, (0, -0.028, z + h / 2 - 0.014), (0, -0.039, z + h / 2 - 0.014), 0.008)
+
+
+def lamp(f, x, y, z):
+    rod(f, "Iron", char, (x, y, z), (x, y + 0.021, z + 0.149), 0.009)
+    turn(f, "Iron", char, x, y, z, [(0.037, -0.029), (0.035, 0.048)], 9)
+    ellipse(f, "Glow", 0xFFC482, x, y, z - 0.074, 0.047, 0.047, 0.064)
+    source(f, x, y - 0.085, z - 0.132, (x, y + 0.409, z - 0.833), 17, 0.219, (1, 0.605, 0.26))
+
+
+def roomgrill():
+    section("01  Two adjacent service fronts · duct and sign structure")
+    storeys(O, W, 3.527, 3, 4, 0x84796E, 0x524944, "panel")
+    wall(O, 0, 2.252, 0xC3AE92, -0.2, 3.536, 0.002, 0.133)
+    wall(O, 6.582, W, 0x464950, -0.2, 3.536, 0.001, 0.163)
+    plinth(O, 6.582, W, 0x272A2D)
+    shutter(O, 0.066, 1.982, -0.11, 2.311, 0xB2A895)
+    staff(O, 7.256, W - 0.3, -0.017, 0x363C42, 2.514, "private")
+    drainage(O, 2.142, -0.072)
+    meter(O, 6.847, -0.039, 1.379, 1)
+    for j in range(3):
+        cabinet(O, 2.953 + j * 0.978, -0.262, 3.931)
+    for j in range(2):
+        path(
+            O,
+            "Iron",
+            char,
+            [
+                (2.135, -0.06, 4.606 + j * 0.03),
+                (2.575, -0.146, 4.544 + j * 0.03),
+                (5.5, -0.232, 4.394 + j * 0.03),
+                (6.92, -0.147, 4.452 + j * 0.03),
+                (6.985, -0.115, 2.569 + j * 0.039),
+            ],
+            0.012,
+        )
+    # Very little clear sidewalk here. All loose stock sits inside the recess.
+    room(O, 2.252, 6.582, 6.636, 2.955, 0.145, 0.417, 0x604B3F, 0x8D5D3B, 0xBCA278, 0x4C3C34)
+    wall(O, 2.235, 6.628, 0x3E342D, 2.891, 3.546, -0.075, 0.4)
+    wall(O, 2.245, 6.611, 0x46362A, 2.765, 3.164, -0.484, 0.731, "Iron")
+    for x in (2.338, 6.516):
+        box(O, "Oak", 0x714427, x, 0.069, 1.46, 0.181, 0.289, 3.102, 0.007)
+        box(O, "Iron", 0x383133, x, -0.084, 2.069, 0.207, 0.038, 0.134)
+        bar(O, "Iron", char, (x, -0.024, 2.36), (x, -0.44, 2.79), 0.041)
+    for x in (2.913, 3.817, 4.666, 5.477, 6.218):
+        lamp(O, x, -0.341, 2.735)
+    menu(O, 2.586, 6.262, -0.017, 2.473)
+    for x in (2.501, 2.645, 4.441, 6.379):
+        box(O, "Iron", char, x, 0.821, 1.318, 0.066, 0.086, 2.436)
+    window(O, 2.55, 5.164, 3, 0.829, 0.306, 2.286, 0x625044, 0, 1.606)
+    wall(O, 2.386, 5.167, 0x6C4331, 0.043, 0.307, 0.76, 0.116, "Oak")
+    entry(O, 5.19, 6.425, 0.941, 2.746, char, False)
+    wall(O, 2.323, 6.51, cedar, 2.279, 2.994, 0.839, 0.119, "Oak")
+    # The sliced paper graphics follow each separately folded panel.
+    drape(O.at(0, 0.039), "store", 2.511, 6.331, 1.486, 0.659, 6, True)
+    sign(O, "draft", 3.987, 0.784, 1.28, 0.198, 0.287)
+    sign(O, "garden", 4.652, 0.776, 1.249, 0.18, 0.249)
+    for i in range(3):
+        x = 5.185 + i * 0.417
+        grid(
+            "Case",
+            0xB8A993,
+            6,
+            9,
+            lambda u, v: O(
+                x + 0.43 * u,
+                0.704 + 0.052 * sin(11 * u + v) + 0.029 * v,
+                0.18 + 1.806 * v + 0.033 * cos(9 * u),
+            ),
+            smooth=True,
+        )
+    lantern(O, 6.542, -0.279, 1.812, 2.729, 1.14)
+    section("02  Curbside sign · freezer, kegs and labelled crates")
+    for x in (2.938, 4.345):
+        size = 1.217 if x < 3 else 1.398
+        box(O, "Wall", 0xE0DFD2, x, 0.493, 0.674, size, 0.584, 0.928, 0.011)
+        box(O, "Wall", 0xF7F1DD, x, 0.493, 1.166, size + 0.022, 0.602, 0.078, 0.009)
+        box(O, "Iron", steel, x, 0.185, 1.082, 0.147, 0.061, 0.063, 0.006)
+        # Cabinet trim, compressor vents and a door latch.
+        box(O, "Iron", 0x78756C, x, 0.199, 1.122, size, 0.019, 0.015)
+        box(O, "Iron", 0x7C766D, x, 0.198, 0.274, size, 0.021, 0.097)
+        for i in range(9):
+            box(O, "Iron", 0x716A64, x + size * 0.292, 0.195, 0.354 + i * 0.018, 0.314, 0.016, 0.009)
+        for j in (-1, 1):
+            box(O, "Iron", alu, x + j * size * 0.42, 0.156, 1.135, 0.061, 0.087, 0.129, 0.004)
+        box(O, "Iron", 0x3D4845, x - size * 0.23, 0.183, 0.453, 0.172, 0.04, 0.084, 0.006)
+        box(O, "Object", 0x951D18, x - size * 0.23, 0.159, 0.459, 0.079, 0.013, 0.027)
+        box(O, "Object", 0x89B721, x - size * 0.19, 0.159, 0.45, 0.024, 0.013, 0.022)
+
+        for side in (-1, 1):
+            box(O, "Iron", graphite, x + side * (size / 2 - 0.131), 0.42, 0.181, 0.069, 0.132, 0.076)
+    plaque(O, "freezer", 4.711, 0.172, 0.938, 0.281, 0.121, "Print", graphite, 0.025, 0.003)
+    box(O, "Iron", 0x417E9C, 4.087, 0.559, 1.257, 0.49, 0.426, 0.111, 0.012)
+    box(O, "Lacquer", 0x6DBEAA, 4.087, 0.557, 1.307, 0.519, 0.463, 0.029, 0.009)
+    for x in (2.732, 3.209, 4.792):
+        g = O.at(x, 0.543, rng.uniform(-0.1, 0.1))
+        for j in range(3):
+            box(g, "Object", 0xDEE0CB, 0, 0, 1.221 + j * 0.024, 0.296, 0.33, 0.024, 0.006)
+    # Spare bags tucked into a recycling crate.
+    for j in range(3):
+        ellipse(
+            O,
+            "Object",
+            rng.choice([0xE8D3BD, 0xEDE4D7, 0xE0CFB5]),
+            4.146 + j * 0.133,
+            0.066,
+            0.467,
+            0.093,
+            0.116,
+            0.113,
+            8,
+        )
+
+    for j in range(3):
+        x = 2.212 + j * 0.328
+        box(O, "Object", 0x383D34, x, 0.065, 0.371, 0.313, 0.32, 0.459, 0.017)
+        for i in range(1 + j * 2):
+            box(O, "Object", 0x504B34, x, 0.065, 0.646 + 0.052 * i, 0.335, 0.333, 0.081, 0.017)
+    crate(O, 3.422, 0.021, 0.151, red)
+    for i in range(4):
+        for j in range(2):
+            bottle(O.at(3.268 + i * 0.101, -0.043 + 0.13 * j, 0.09 * i, 0.214), i + j, 0.844)
+    crate(O, 4.246, 0.05, 0.148, 0x6A2B2A)
+    for j in (0, 1):
+        crate(O, 6.422, 0.241, 0.146 + 0.318 * j, 0x98AC42)
+    for t in range(4):
+        a = O.at(5.244 + t * 0.293, 0.603)
+        rod(a, "Iron", steel, (0, 0, 1.8), (0, 0, 2.327), 0.006)
+    # Suspended vinyl carries a pale reflected stripe at each folded edge.
+    for k in range(3):
+        start = 5.185 + k * 0.417
+        for j in (0, 0.427):
+            path(
+                O,
+                "Iron",
+                0x8B7966,
+                [
+                    (
+                        start + j,
+                        0.704 + 0.052 * sin(11 * j / 0.43 + t * 0.111) + 0.029 * t * 0.111,
+                        0.18 + 0.2 * t + 0.033 * cos(9 * j / 0.43),
+                    )
+                    for t in range(10)
+                ],
+                0.005,
+                6,
+            )
+    # Keep the recycling bags clear of the stacked kegs.
+    for z, a in ((0.149, 0.301), (0.51, -0.174)):
+        instance("Steel keg", O.at(3.848, 0.014, a, z), barrel)
+    s = O.at(6.817, -0.132, -0.336)
+    box(s, "Iron", char, 0, 0, 0.102, 0.659, 0.434, 0.079, 0.005)
+    box(s, "Iron", red, 0, 0, 0.799, 0.548, 0.196, 1.265, 0.008)
+    sign(s, "board", 0, -0.102, 0.803, 0.432, 1.09, "Lit")
+    for side in (-1, 1):
+        for i in range(9):
+            ellipse(s, "Glow", warm, 0.246 * side, -0.107, 0.25 + i * 0.136, 0.019, 0.019, 0.019, 7)
+    section("03  Grill tables · exhaust hoods · worktop")
+    for j in range(3):
+        y = 1.852 + j * 1.617
+        x = 3.637
+        box(O, "Oak", 0xC78B5A, x, y, 0.878, 1.577, 0.722, 0.074, 0.006)
+        for i in (-1, 1):
+            box(O, "Iron", graphite, x + i * 0.694, y, 0.489, 0.046, 0.604, 0.69)
+            g = O.at(x + 0.24 * i, y + 0.589 * i)
+            turn(g, "Iron", 0x6D675C, 0, 0, 0.144, [(0.151, 0.0), (0.059, 0.04), (0.047, 0.399)], 9)
+            turn(g, "Object", 0x8A261C, 0, 0, 0.533, [(0.166, 0), (0.177, 0.036), (0.157, 0.079)], 12)
+        box(O, "Iron", steel, x, y, 1.002, 0.687, 0.43, 0.169, 0.015)
+        for i in range(14):
+            box(O, "Iron", char, x - 0.274 + 0.042 * i, y, 1.093, 0.019, 0.328, 0.019)
+        turn(
+            O,
+            "Iron",
+            0x776F60,
+            x,
+            y,
+            1.719,
+            [(0.229, 0), (0.245, 0.039), (0.113, 0.259), (0.109, 1.164), (0.132, 1.248)],
+            14,
+        )
+        for k in range(5):
+            ring(O, "Iron", steel, x, y, 2.084 + 0.151 * k, 0.11, 0.014, 12)
+        light(O, x + 0.747, y, 2.955, 56)
+    box(O, "Iron", steel, 5.979, 4.329, 0.637, 0.818, 3.582, 0.942)
+    for j in range(3):
+        box(O, "Oak", cedar, 5.983, 3.246 + j * 1.201, 1.134, 0.91, 1.196, 0.078)
+    for j in range(6):
+        bottle(O.at(5.807, 2.895 + j * 0.216, -pi / 3, 1.179), j)
+    menu(O, 2.875, 5.636, 6.471, 2.205)
+    light(O, 5.84, 2.121, 2.953, 67)
+    return {
+        "front": ((4.203, -6.78, 1.592), (4.28, 0, 1.919), 43),
+        "detail": ((5.719, -2.247, 1.559), (4.461, 0.214, 1.478), 46),
+    }
+
+
+def supper():
+    section("01  Narrow lane · washroom stack and roller cabinet")
+    storeys(O, W, 3.37, 3, 3, 0x9A907D, 0x473F35, "punch")
+    wall(O, 0, 1.381, 0x9E8B71, -0.2, 3.38)
+    wall(O, 5.692, W, 0x857867, -0.2, 3.38)
+    plinth(O, 5.692, W)
+    seal(O, 0.052, 1.256, 0.235, 3.34, 0, 0x665748, 0.361, 0.184)
+    meter(O, 0.266, -0.051, 1.423)
+    cabinet(O, 0.529, -0.315, 0.457)
+    drainage(O, 1.109, -0.095)
+    staff(O, 6.087, 7.282, -0.045, 0x686156, 2.196, "private", True)
+    vent(O, 6.632, -0.02, 2.582, 1.294, 0.338)
+    for j in range(2):
+        path(
+            O,
+            "Iron",
+            0x968777,
+            [
+                (5.915 + j * 0.078, -0.063, 0.041),
+                (5.915 + j * 0.078, -0.063, 3.256),
+                (6.311 + j * 0.078, -0.111, 3.64),
+                (6.311 + j * 0.078, -0.12, 4.12),
+            ],
+            0.038,
+        )
+    section("02  Counter · exposed grill and sake")
+    room(O, 1.381, 5.692, 3.768, 2.755, 0.092, 0.32, 0x7B6148, 0xB78D62, 0xA7805D, 0x633B26)
+    for x in (1.547, 2.84, 4.01, 5.556):
+        box(O, "Oak", 0x603219, x, 0.083, 1.417, 0.173, 0.237, 2.914, 0.006)
+    for a, b in ((1.632, 2.766), (4.085, 5.494)):
+        wall(O, a, b, 0x4A2918, 0.015, 2.76, 0.161, 0.083, "Oak")
+        framed(O, (a + b) * 0.5, 0.098, 1.401, b - a, 1.175, 0xB38143, char)
+        blades(O, (a + b) * 0.5, 0.034, 1.401, b - a - 0.031, 1.223, 10, cedar)
+        blades(O, (a + b) * 0.5, 0.064, 0.449, b - a - 0.034, 0.704, 6, patina)
+    plaque(O, "garden", 4.601, -0.052, 1.155, 0.623, 0.863, "Lit", coal, 0.067)
+    entry(O, 2.952, 3.935, 0.394, 2.536, 0x572916, False)
+    # High vertical frosted screen, counter visible only through narrow upper lights.
+    for i in (0, 1):
+        pane(O, "Wall", 0x926346, 3.205 + 0.461 * i, 0.403, 0.498, 0.434, 0.696)
+    wall(O, 2.886, 4.017, coal, 2.36, 2.855, 0.22, 0.054)
+    drape(O.at(0, -0.055), "store", 2.801, 4.053, 1.703, 0.501, 3)
+    shutter(O, 1.478, 5.579, -0.178, 2.78, 0x797267, True)
+    wall(O, 1.383, 5.694, coal, 2.728, 3.384, -0.237, 0.489, "Oak")
+    letters(O, "串焼き  炭火", 3.516, -0.27, 3.023, 2.829, 0.434, 0xFFC572, 0.038)
+    box(O, "Iron", 0x4E3430, 3.539, -0.277, 3.421, 4.511, 0.971, 0.077, pitch=0.129)
+    lantern(O, 1.595, -0.393, 1.873, 2.738, 0.825)
+    blade(O, "catch", 5.406, -0.454, 2.413, 0.437, 1.481, 0x703B25)
+    plaque(O, "pop", 6.666, -0.124, 1.428, 0.297, 0.421, "Print", 0x755E48, 0.084)
+    box(O, "Oak", 0xD19457, 3.53, 2.278, 0.991, 3.831, 0.524, 0.085, 0.009)
+    box(O, "Oak", cedar, 3.53, 2.352, 0.503, 3.821, 0.302, 0.893)
+    for x in [1.962, 2.647, 3.35, 4.017, 4.75, 5.211]:
+        turn(O, "Iron", char, x, 1.502, 0.093, [(0.154, 0), (0.078, 0.028), (0.061, 0.56)], 12)
+        turn(O, "Oak", cedar, x, 1.502, 0.655, [(0.163, 0), (0.174, 0.054), (0.162, 0.065)], 12)
+    for x in (2.041, 4.127):
+        box(O, "Oak", cedar, x, 3.557, 1.562, 1.129, 0.248, 0.074)
+        for j in range(6):
+            bottle(O.at(x - 0.445 + j * 0.175, 3.509, 0.128 * j, 1.598), j, 0.919)
+    box(O, "Iron", 0x97938A, 3.536, 3.223, 1.221, 0.846, 0.525, 0.269)
+    for j in range(11):
+        box(O, "Iron", char, 3.161 + j * 0.074, 3.247, 1.369, 0.013, 0.413, 0.018)
+    # A visible cooking station even in an empty bar. Leave all the
+    # counter seats free, with a few condiment sets between them.
+    for j in range(5):
+        for i in range(4):
+            u = 3.22 + j * 0.151
+            turn(
+                O,
+                "Object",
+                0x373131,
+                u,
+                3.139 + i * 0.061,
+                1.351,
+                [(0.028, 0.0), (0.031, 0.023), (0.026, 0.036)],
+                6,
+            )
+    for j, x in enumerate((2.229, 3.694, 4.963)):
+        g = O.at(x, 2.317, 0.111 * j - 0.08, 1.034)
+        box(g, "Oak", 0x59321E, 0, 0, 0.021, 0.318, 0.215, 0.039, 0.005)
+        for i in (-1, 0, 1):
+            turn(
+                g,
+                "Lacquer",
+                (0x4F2319, 0xAA1C0F, 0xEEE9D5)[i + 1],
+                i * 0.09,
+                0.031,
+                0.041,
+                [(0.034, 0), (0.041, 0.057), (0.036, 0.107), (0.022, 0.134)],
+                10,
+            )
+            rod(g, "Object", char, (i * 0.09, 0.031, 0.167), (i * 0.09, 0.031, 0.195), 0.029, 10)
+        turn(g, "Object", char, 0.198, 0.07, 0, [(0.054, 0), (0.06, 0.132)], 14)
+        for i in range(8):
+            rod(
+                g,
+                "Oak",
+                0xE7C485,
+                (0.194, 0.065, 0.037),
+                (0.223 + 0.041 * cos(i * 1.87), 0.069 + 0.029 * sin(i * 1.87), 0.251 + 0.014 * sin(i)),
+                0.004,
+                6,
+            )
+    for j in (0, 1):
+        x = 3.04 + 0.836 * j
+        rod(O, "Iron", steel, (x, 2.942, 1.213), (x, 2.942, 1.422), 0.023)
+        box(O, "Iron", alu, x, 2.958, 1.518, 0.027, 0.025, 0.224)
+    turn(
+        O,
+        "Iron",
+        0x817566,
+        3.517,
+        3.178,
+        2.071,
+        [(0.348, 0), (0.353, 0.07), (0.136, 0.306), (0.133, 0.741)],
+        14,
+    )
+    menu(O, 1.611, 5.471, 3.641, 2.337)
+    for x in (2.034, 3.539, 5.023):
+        light(O, x, 2.125, 2.745, 48)
+    return {
+        "front": ((4.587, -5.963, 1.586), (3.759, 0.154, 1.884), 46),
+        "detail": ((2.371, -1.972, 1.565), (3.824, 0.117, 1.488), 54),
+    }
+
+
+views = roomgrill() if key == "grill" else supper()

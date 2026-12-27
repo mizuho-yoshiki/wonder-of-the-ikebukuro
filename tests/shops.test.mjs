@@ -313,10 +313,12 @@ test('実際の建物から34軒生成し、移設4店の歩道・外形、雨�
     assert.equal(w.scene.userData.frontage.models, 34)
 
     assert.ok(w.scene.getObjectByName('First Nishiike / 1F'))
-    assert.equal(w.scene.userData.frontage.shops, 31)
+    assert.equal(w.scene.userData.frontage.unassigned, 0)
+    assert.equal(w.scene.userData.frontage.fronts, 23)
+    assert.equal(w.scene.userData.frontage.addresses, 31)
     assert.equal(
       Object.values(w.scene.userData.services).reduce((a, b) => a + b, 0),
-      101,
+      78,
     )
     assert.equal(spots.length, 175)
     checkRelocatedShops(w, city)

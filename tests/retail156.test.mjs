@@ -4,7 +4,15 @@ import { readFileSync } from 'node:fs'
 import { surveyRetail } from '../design/retail.mjs'
 import { shiftRoute, workers } from '../src/shops/staff.ts'
 import { foodKeys, foodProbes, probeFor, westProbes, shopProbes } from '../src/shops/shopProbes.ts'
-import { curtainKeys, dish, drape, jacket, slip, specials, wallMenu } from '../src/shops/diningArt.ts'
+import {
+  curtainKeys,
+  dish,
+  drape,
+  jacket,
+  slip,
+  specials,
+  wallMenu,
+} from '../src/shops/diningArt.ts'
 import { menuInk, menuLamp } from '../src/shops/mesh.ts'
 import * as art from '../src/shops/parkArt.ts'
 import { retailStop, sections, retailMenu } from '../src/shops/retailViews.ts'
@@ -79,7 +87,10 @@ test('店巡りの地区ボタンは全景に合わせ、営業前・閉店後�
     assert.ok(menu.includes('data-area="' + id + '"') && menu.includes('id="shop-' + id + '"'))
     return view.store
   })
-  assert.equal(starts.length, 6)
+  assert.deepEqual(
+    sections.map(([id]) => id),
+    ['corner', 'tobuwest', 'terrace', 'mimosa', 'wok', 'parlor', 'donut', 'stretch'],
+  )
   assert.equal(starts[0], 0)
   assert.ok(starts.slice(1).every((n, i) => n > starts[i]))
   for (const [id, closed] of [
@@ -151,7 +162,8 @@ for (const mobile of [false, true])
       assert.ok(w.scene.getObjectByName('shop/patisserie').visible)
     }
     const staff = workers.filter(
-      ([key]) => ['izakaya', 'ramen'].includes(key) || (key !== 'restaurant' && foodKeys.includes(key)),
+      ([key]) =>
+        ['izakaya', 'ramen'].includes(key) || (key !== 'restaurant' && foodKeys.includes(key)),
     )
     assert.equal(staff.length, 18)
     for (const [key, x, z] of staff) {

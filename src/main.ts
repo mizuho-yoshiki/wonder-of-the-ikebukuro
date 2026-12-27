@@ -11,6 +11,7 @@ import {
 } from './shops/retailViews.ts'
 import { studyPoint, studyPoints, studyPose } from './shops/studyViews.ts'
 import { studyPanel } from './shops/studyPanel.ts'
+import { mountFronts } from './shops/frontStreet.ts'
 import { mountStudies, versionOf } from './shops/study.ts'
 import { mountOptician, shopPose, type ShopView } from './shops/optician.ts'
 import { performanceView } from './performanceView'
@@ -270,6 +271,7 @@ async function run() {
   const mood = atmosphere(w, renderer, cam)
   w.detailedShops = args.get('detail') !== 'flat'
   blocks(w, city, cam)
+  const streetModels = mountFronts(w, cam, city.buildings)
   const optician = mountOptician(w, cam, args.get('eyewear') === 'old')
   let storefront: ShopView | undefined
   let retail: RetailView | undefined
@@ -421,6 +423,7 @@ async function run() {
     renderer.setSize(W, H, false)
     optician.setBufferHeight(renderer.domElement.height)
     studies.setHeight(renderer.domElement.height)
+    streetModels.setPixels(renderer.domElement.height)
     canvas.style.width = W + 'px'
     canvas.style.height = H + 'px'
     canvas.style.margin = 'auto'

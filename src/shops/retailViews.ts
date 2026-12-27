@@ -318,6 +318,96 @@ export const retailFronts = [
       ['sesame', 'tantan', -61.81025, -75.00354, 0.57992, -0.09531, 43],
     ],
   },
+  {
+    title: 'ミスタードーナツ',
+    caption: '池袋西口ショップ　／　I.TOWER',
+    portrait: 98,
+    views: [
+      ['donut', 'guitar', 77.16844, -143.1749, -0.97487, 0.24668, 58],
+      ['iced', 'guitar', 73.24999, -144.33414, -0.92117, 0.04801, 59],
+      ['glaze', 'guitar', 70.66608, -144.78518, -0.61167, -0.08447, 34],
+    ],
+  },
+  {
+    title: '大衆焼肉コグマヤ',
+    caption: '路地の焼肉店　／　提灯と冷凍庫',
+    portrait: 98,
+    views: [
+      ['kogumaya', 'guitar', 54.78, -138.77, 0.01915, 0.02738, 54],
+      ['chochin', 'guitar', 56.116, -140.455, -0.35787, -0.03838, 64],
+      ['barrels', 'guitar', 55.815, -141.456, -0.63816, -0.30496, 54],
+    ],
+  },
+  {
+    title: '串焼きの路地',
+    caption: '創作店　／　木格子と小さな焼き台',
+    portrait: 98,
+    views: [
+      ['yakitori-lane', 'guitar', 45.47184, -142.28892, -3.1207, 0.03383, 56],
+      ['lattice', 'guitar', 46.38989, -140.40649, -2.79632, -0.05947, 61],
+      ['hearth', 'guitar', 45.15896, -138.16073, -3.12127, -0.12834, 29],
+    ],
+  },
+  {
+    title: 'サブウェイ',
+    caption: '池袋西口店　／　野菜ケースとエイブル角',
+    portrait: 96,
+    views: [
+      ['subway-west', 'guitar', 69.33578, -127.97223, -0.75525, 0.11488, 51],
+      ['subdoor', 'guitar', 66.93771, -131.50625, -1.41406, 0.02798, 63],
+      ['topping', 'guitar', 64.23199, -130.5405, -0.65611, -0.0947, 28],
+    ],
+  },
+  {
+    title: 'Dr.stretch',
+    caption: '池袋ルミエールビル　／　左の階段と右の店先',
+    portrait: 98,
+    views: [
+      ['stretch', 'taiyaki', -29.45935, -123.02999, -2.55998, 0.12623, 54],
+      ['fascia', 'taiyaki', -30.15207, -121.30433, -2.17763, 0.10714, 62],
+      ['reception', 'taiyaki', -33.56945, -119.96775, -3.00135, -0.12423, 36],
+    ],
+  },
+  {
+    title: 'キンコーズ',
+    caption: '池袋西口店　／　角の窓と右の入口',
+    portrait: 98,
+    views: [
+      ['printshop', 'cycles', -98.48, -90.5, -0.55087, 0.15887, 65],
+      ['printdoor', 'cycles', -96.69, -93.591, -0.69825, 0.0213, 58],
+      ['copiers', 'cycles', -98.49, -92.83, -0.80072, -0.0619, 46],
+    ],
+  },
+  {
+    title: '持ち帰り弁当',
+    caption: '創作店　／　弁当の見本と温かいおかず',
+    portrait: 98,
+    views: [
+      ['bento', 'northwalk', -14.64986, -101.97535, 2.34346, 0.06005, 58],
+      ['takeout', 'northwalk', -14.1853, -98.30828, 1.74196, -0.05095, 57],
+      ['boxlunch', 'northwalk', -11.46122, -99.65926, 2.50445, -0.24109, 42],
+    ],
+  },
+  {
+    title: '中古ソフト店',
+    caption: '過去の外観を参考にした創作店　／　赤い庇とジャケット',
+    portrait: 98,
+    views: [
+      ['media', 'service', 85.66871, 0.87843, -3.04184, 0.07629, 57],
+      ['used', 'service', 84.32562, 3.08867, 2.73261, -0.088, 59],
+      ['discs', 'service', 86.34197, 5.10156, 3.01054, -0.39668, 39],
+    ],
+  },
+  {
+    title: 'ファミリーマート',
+    caption: '池袋西口駅前店　／　タグリート池袋',
+    portrait: 98,
+    views: [
+      ['family', 'service', 86.22429, 23.64249, -0.81029, 0.03852, 63],
+      ['martdoor', 'service', 83.68128, 22.38608, 0.00272, -0.05895, 61],
+      ['fm-chilled', 'service', 83.25995, 20.28692, -0.40587, -0.11567, 44],
+    ],
+  },
 ] as const satisfies readonly Front[]
 export const retailTitle = `西口の店を巡る（${retailFronts.length}か所）`
 export const retailViews = retailFronts.flatMap(({ title, caption, views }, store) =>
@@ -364,6 +454,8 @@ export const sections = [
   ['mimosa', '公園から駅へ'],
   ['wok', '飲食店の路地'],
   ['parlor', '北・南の通り'],
+  ['donut', '西口北の横丁'],
+  ['stretch', '大通り・駅南側'],
 ] as const
 // Menu labels and IDs are all authored literals. Never interpolate URL values.
 export function retailMenu(

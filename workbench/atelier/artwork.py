@@ -95,7 +95,7 @@ def badge(x, y, r, c, t, bg=paper):
     text(t, x, y, int(r * 1.2), bg, "sb", int(1.45 * r))
 
 
-def sheet(name, width):
+def sheet(name, width, *, lossless=False):
     # Shelf packing with replicated border pixels, never neighbouring price labels.
     xy = {}
     x = y = bottom = 0
@@ -110,7 +110,11 @@ def sheet(name, width):
     for key, (x, y, w, h) in xy.items():
         pixels = np.pad(np.asarray(images[key]), ((6, 6), (6, 6), (0, 0)), mode="edge")
         atlas.paste(Image.fromarray(pixels), (x - 6, y - 6))
-    atlas.save(out / (name + ".jpg"), quality=94, subsampling=0, optimize=True)
+    if lossless:
+        # Crisp flat artwork compresses better without JPEG ringing at the stroke edges.
+        atlas.save(out / (name + ".png"), optimize=True)
+    else:
+        atlas.save(out / (name + ".jpg"), quality=94, subsampling=0, optimize=True)
     (out / (name + ".json")).write_text(json.dumps(xy))
     print(name, atlas.size, len(xy))
     images.clear()
@@ -616,9 +620,9 @@ class Outline(BasePen):
             pts.pop()
 
 
-def letters():
+def letters(lines=None):
     glyphData = {}
-    for style, line in [("sb", "西口や"), ("b", "マツモトキヨシmatsukiyoGLOBAL RING CAFÉ")]:
+    for style, line in lines or [("sb", "西口や"), ("b", "マツモトキヨシmatsukiyoGLOBAL RING CAFÉ")]:
         tt = TTFont(path(style), fontNumber=0)
         glyphs = tt.getGlyphSet()
         for k in sorted(set(line)):

@@ -1,0 +1,122 @@
+# 西口の街路をBlenderから組み込む
+
+[v1.5.7 の実景資料](../../design/sources.md#sources157) ・ [台帳と散策リンク](../../design/output/retail.md) ・ [写真と試遊で決めた基準](../../design/retail.md#quality) ・ [新旧比較](../../design/views/1.5.7.html) ・ [測定とレビュー](../../design/reviews/v1.5.7.md)
+
+新規の店と再制作の基本は**店舗全体をBlenderで作る**こと。形状、印刷面と材質は編集用ファイルから再現し、Three.js側は時計、雨、照明、開閉、判定と表示範囲を管理する。ゲーム内で歩いたときにOWNDAYS、GLOBAL RING CAFÉ、マツモトキヨシ、西口やに並ぶかを判断する。
+
+## 原型を選ぶ
+
+同じ地物に並ぶ複数の窓や裏口は1棟に収める。`.blend` には写真を取り込まず、自作の印刷面、素材、共有部品、確認用カメラと照明を保持。編集前にコピーを取り、確定した変更は生成側にも反映する。`export.sh` は対象の編集ファイルと配信GLBを上書きする。旧版はGitの履歴で辿れる。
+
+| 現地で確かめる場所 | 編集用ファイル | 設計 |
+| --- | --- | --- |
+| I.TOWERのビル玄関、二層の窓、ドーナツの棚とトレー | [donut](donut.blend) | [donut.py](donut.py) |
+| タグリート池袋、角と上階、冷蔵設備・レジと陳列 | [family](family.blend) | [family.py](family.py) |
+| サブウェイの横長のカウンターと具材、隣の不動産店 | [sandwich](sandwich.blend) | [sandwich.py](sandwich.py) |
+| コグマヤののれん・提灯とケース、別区画の格子の店 | [grill](grill.blend)・[supper](supper.blend) | [food.py](food.py) |
+| 藤久ビル西1号館と西2号館、池袋ルミエールビル、事務所、銀行の路地 | [azalea](azalea.blend)・[print](print.blend)・[stretch](stretch.blend)・[post](post.blend)・[bank](bank.blend) | [office.py](office.py) |
+| 弁当、青い広告面、エソラの駐車場、南の宿泊施設 | [passage](passage.blend)・[media](media.blend)・[parking](parking.blend)・[hotel](hotel.blend) | [street.py](street.py) |
+| 北の範囲外の通り、上階へ通じる入口と塞いだ区画 | [noodle](noodle.blend)・[steps](steps.blend)・[quick](quick.blend)・[lanes](lanes.blend)・[phone](phone.blend) | [secondary.py](secondary.py) |
+| 南の範囲外のビル玄関、宿泊棟、搬入口 | [arcade](arcade.blend)・[lodge](lodge.blend)・[offices](offices.blend)・[delivery](delivery.blend) | [secondary.py](secondary.py) |
+
+## 位置と向き
+
+1. [原資料](../../design/sources.md#sources157)で建物の位置、地上階の出入口、上階、庇、隣の区画との境、目隠しの高さを読む。資料の年と推定箇所は別に記録する。屋上の一部の高さを棟全体に広げない。
+2. `public/city.json` の建物IDと辺を [frontSites.ts](../../src/shops/frontSites.ts) に指定。`edges` は外壁に使う辺、`bays` はv1.5.6.2以前の区画番号。角をまたぐ場合も同じ建物でひとつの原点を使う。駅側に扉がある場合、以前の台帳が別の面を指していても実景で直す。
+3. `node workbench/fronts/survey.mjs` で [survey.json](survey.json) を更新する。`origin` は最初の辺を歩道から見た左端。Blenderはメートル単位でXが右、Yが室内奥、Zが上。`frame(i)` で角を回り込む。ゲームでは上方向がYで、`yaw` の回転と地盤高を適用する。`frontFixtures` は張り出した什器と歩道の境界。建物外形は残し、道路や歩道をずらさない。
+4. [台帳の記述](../../design/addresses.mjs)に裏付け、見える範囲、画質を独立して記録。近づける店の目標はLv.3以上、主要店はLv.4以上。入店させない店でも店内には入口から続く余白、接客面と裏動線を設ける。壁や通用口を無理に店にしない。
+
+## モデルと資料を再生成する
+
+リポジトリのルートで実行。Node.js 24、Blender 4.3.2、Python 3、Pillow、numpy、fonttools、Noto Sans CJK・Noto Serif CJK の和文TTC、gltfpack 0.23.0を使用。[3店舗の原型と環境](../atelier/README.md)の `model.py` と `artwork.py` も使う。印刷原稿は [printwork.py](printwork.py)、壁・建具や照明の原型は [architecture.py](architecture.py)。`GLTFPACK` に実行ファイルの場所を指定できる。
+
+```bash
+node workbench/fronts/survey.mjs --check
+python3 workbench/fronts/printwork.py
+EXTRA_VIEWS=detail bash workbench/fronts/export.sh donut family grill sandwich azalea supper stretch post print bank passage media parking hotel
+bash workbench/fronts/export.sh noodle steps quick lanes phone arcade lodge offices delivery
+python3 workbench/fronts/atlas.py
+blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P workbench/fronts/check_sources.py
+npm run survey
+```
+
+- まず1棟ずつ `blender -b --factory-startup -t 2 --python-exit-code 1 --python workbench/fronts/build.py -- print fronts front detail proof` のように実行し、`workbench/fronts/output/` の正面・斜めのレンダーを資料と比較。`print` を対象名に置換する。タイル、角、隣の入口、床段差、窓越しの棚の順も確認する。
+- 修正時は対象名を `printwork.py` と `export.sh` の末尾に絞れる。`atlas.py` は全棟の面別レンダーが必要。画角や壁の寸法を変えたら必ず遠景も作り直す。追加した面のパディングが重なると処理を止める。
+- `Shut_` で始まる部材を閉じ切った位置で作る。ゲームで時刻に合わせて巻き取る。確認用レンダーは開店状態。PBR・ガラス・布・金属・木材の区別は配信後も部材名に残す。印刷面の文字はPNG、質感はJPEG、遠景の正射投影は1枚のWebPに集約。配信用の [GLB](../../src/models/fronts/) はMeshopt圧縮。ファミリーマートは小さな反復の結合で描画回数を抑え、他の棟では繰り返し部材にGPUインスタンスを活用する。
+- 編集データと配信モデルは通常のGitで管理する。複製される大容量ファイルや履歴の増加が問題になった段階でLFSを検討する。配信物にはGLBと遠景の画像だけを含め、作業用原稿、原型と比較画像を除く。
+
+[原型の検査](check_sources.py)は原型を1点ずつ開き、確認用のカメラと照明、テクスチャの埋め込み、外部ファイルへのリンクの有無を確認する。撮影用のカメラや照明はゲームには含めない。
+
+## ゲームで確かめる
+
+[frontStreet.ts](../../src/shops/frontStreet.ts) は建物中心からの半径に頼らず各辺の端点を含む最短距離で表示を決める。通常は34〜47m、軽量は24〜37mで遠景と近景を同じ画素の選び方で徐々に交代する。範囲外の棟は18〜28mと11〜21m。正面の店を優先し、通常2件・軽量1件まで取得。モデルに失敗したら遠景を保ち、再試行する。正面を離れた場合、通常63m・軽量53mを超えると解放する。裏側と範囲外は早く解放する。
+
+```bash
+npm run deploy:check
+npm run test:fronts
+npm run test:retail
+npm run measure:fronts
+```
+
+[測定スクリプト](measure.mjs)は `BASE`（既定は `dist`）と、任意の `PREVIOUS` の公開用ビルドを同じ位置で比較する。`PREVIOUS=/path/to/old/dist npm run measure:fronts -- donut family` のように対象を選べる。出力は `output/timing/measure.json`。Chromiumの実行ファイルは `CHROME` で指定可能。地理と視点の確認、画像の読込失敗、店先での近接と離脱、昼・夕・夜・雨・閉店時の違いを確認し、[レビュー手順](../../design/reviews/README.md)に従って別々に照合する。端末実測とソフトウェア描画は区別する。
+
+### 拡大と時間帯の再検査
+
+[撮影用スクリプト](capture.mjs)は、現在の店巡りの9地点から全景・店先・細部の順に27枚を保存する。旧ビルドにも現在のカメラを当てる。人物を止め、入店できない店ではガラスの外側に立つ。撮影時の座標・画角・明るさ・濡れ・表示中の棟を `views.json` に残す。
+
+```bash
+node workbench/fronts/capture.mjs
+ADDRESSES=1 node workbench/fronts/capture.mjs
+BASE=/path/to/previous/dist OUTPUT=workbench/fronts/output/before node workbench/fronts/capture.mjs
+PHONE=1 LITE=1 SKY=rain CLOCK=19:25 node workbench/fronts/capture.mjs donut kogumaya family
+SKY=day CLOCK=12:20 node workbench/fronts/capture.mjs donut kogumaya family
+SKY=night CLOCK=23:35 node workbench/fronts/capture.mjs donut kogumaya family
+```
+
+既定は秋の夕方17時34分、通常画質920×560。`PHONE=1` は縦画面390×754、`LITE=1` は軽量画質。`ADDRESSES=1` は歩いて近づける旧区画の確認を追加する。旧区画の幅は調査時の分割長で、現況の店の間口と区別する。
+
+通信の停滞時も遠景を残す。街区を離れたら取得中のGLBを中断して次の店を優先し、すでに復号中なら遅れて届いたモデルを解放する。同じ地点で25秒を超えた取得は打ち切って再試行する。`npm run test:fronts` は応答停止中の移動と再試行を通常・軽量の両方で検査する。
+
+### 撮影した画像を1つの比較ファイルにまとめる
+
+[比較HTML](../../design/views/1.5.7.html) の左右は同じ地点で撮った画像。ゲーム本体には、旧31区画の仮店舗や比較画像を同梱しない。前版を用意するには、v1.5.6.2（`5326168`）の別の作業ツリーで `npm ci && npm run build` を実行する。以下はv1.5.7のリポジトリ直下で実行する。ImageMagickの `convert` とWebP対応が必要。
+
+```bash
+previous=/path/to/previous/dist
+shots=workbench/fronts/output/compare
+for version in after before
+do
+  export BASE=dist
+  prefix=
+  dusk=dusk
+  if [ "$version" = before ]; then
+    export BASE="$previous"
+    prefix=old-
+    dusk=before
+  fi
+  ADDRESSES=$([ "$version" = after ] && echo 1 || echo 0) OUTPUT="$shots/$dusk" node workbench/fronts/capture.mjs
+  OUTPUT="$shots/${prefix}noon" SKY=day CLOCK=12:20 node workbench/fronts/capture.mjs
+  OUTPUT="$shots/${prefix}late" SKY=night CLOCK=23:35 node workbench/fronts/capture.mjs
+  OUTPUT="$shots/${prefix}mobile" PHONE=1 LITE=1 SKY=rain CLOCK=19:25 node workbench/fronts/capture.mjs
+done
+unset BASE
+node workbench/fronts/album.mjs "$shots"
+node workbench/fronts/check-album.mjs
+node workbench/fronts/guide.mjs "$shots"
+```
+
+[比較ガイド](../../docs/guides/v1.5.7.pdf)は上記の撮影結果と[店ごとの説明](guide.json)、[略図](map.mjs)、台帳の21視点から構成する。地図に使う建物と道路はゲームの `public/city.json`。Chromium と Noto Sans CJK JP、Noto Serif CJK JP が必要。別名で保存する場合は `node workbench/fronts/guide.mjs "$shots" "$shots/guide.pdf"`。旧版の夕景は店巡りに該当する27視点のみ撮る。
+
+9か所の全景・店先・細部について4条件、合計108組を収録する。各組の旧版・新版で `views.json` のカメラ、分単位の時刻、天候、季節、画面寸法と軽量設定を合わせる。画像はそのままWebPに変換して埋め込み、閲覧時にゲームの配信や外部画像を要求しない。店巡りのリンクは現在の公開版へ移動する。
+
+### 視野の端と反射を確かめる
+
+`CHECK_BOXES` に対象の視点をカンマ区切りで指定すると、同一画面で店の部品ごとの描画範囲の検査を無効・有効の順で比較する。昼夜や扉の状態を固定し、影、濡れた路面の反射も含む。`different` は最終画像のRGBが異なる画素数。0以外のときは部品の境界と反射側のカメラを調べる。
+
+```bash
+views=donut,glaze,hearth,kogumaya,subway-west,family,boxlunch
+CHECK_BOXES="$views" node workbench/fronts/capture.mjs
+CHECK_BOXES="$views" PHONE=1 LITE=1 SKY=rain CLOCK=19:25 node workbench/fronts/capture.mjs
+```
+
+入店できない店でも閉店後の状態を検査する。`SKY=night CLOCK=23:35` では、I.TOWERの暗い2階と明るいビル玄関、Dr.stretchの暗い1階と地下へ通じる明るい階段を確認する。営業時間の根拠は[上階と時間帯の再照合](../../design/sources.md#上階と時間帯の再照合)に残す。シャッターと照明が連動する範囲を変えたら、[時刻別テスト](../../tests/fronts.test.mjs)と同じ建物の旧版・新版の撮影をやり直す。

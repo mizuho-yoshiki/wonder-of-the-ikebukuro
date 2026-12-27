@@ -4,18 +4,18 @@
 
 <a id="quality"></a>
 
-## v1.5.6.2　歩いて判断する3店舗の比較
+## v1.5.7からの標準　店舗全体をBlenderで制作
 
 [7視点ずつの比較ガイド](../docs/guides/v1.5.6.2.pdf) ・ [試作データと再生成手順](../workbench/atelier/README.md) ・ [実景との照合](sources.md#sources1562) ・ [数値・独立レビュー・制約](reviews/v1.5.6.2.md)
 
-全域への採用は試遊後に決める。撮影地点を変えずに **旧版**（v1.5.6.1の店舗）、**新形状**（新しい形と印刷面、簡易照明）、**仕上げ**（木目・布・光沢・ガラス反射・個別の照明）を切り替える。新形状にも配色、商品ラベル、接地陰影は残る。旧版との比較は形状以外の差を含む。新形状と仕上げの比較では同じGLB、同じ扉と時計を使う。
+v1.5.6.2の試遊を経て、下記4店を主要店舗の画質基準に決定した。店舗全体の形・材質はBlender、環境・動作・通行・負荷管理はThree.jsが担う。既存3店では引き続き比較できる。撮影地点を変えずに **旧版**（v1.5.6.1の店舗）、**新形状**（新しい形と印刷面、簡易照明）、**仕上げ**（木目・布・光沢・ガラス反射・個別の照明）を切り替える。新形状にも配色、商品ラベル、接地陰影は残る。旧版との比較は形状以外の差を含む。新形状と仕上げの比較では同じGLB、同じ扉と時計を使う。
 
 | 対象 | 店ごとに見る違い | 資料 | 入店範囲 | グラフィック |
 | --- | --- | --- | --- | --- |
 | [OWNDAYS](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&shopview=close&sky=dusk&people=off) | ガラスと黒い枠、斜めから見た棚、フレームや値札の重なり、歩行時の変化 | A | 窓越し | Lv.4・基準 |
-| [GLOBAL RING CAFÉ](https://wonder-of-the-ikebukuro.vercel.app/?retail=terrace&atelier=finish&sky=dusk&season=autumn&people=off) | 弧を描く外壁、斜材、パラソルと客席、[本棚](https://wonder-of-the-ikebukuro.vercel.app/?retail=library&atelier=finish&sky=dusk&season=autumn&people=off)、[注文台](https://wonder-of-the-ikebukuro.vercel.app/?retail=order&atelier=finish&sky=dusk&season=autumn&people=off)の層 | A | 注文台と窓際の通路 | Lv.3・Lv.4候補 |
-| [マツモトキヨシ](https://wonder-of-the-ikebukuro.vercel.app/?retail=medfront&atelier=finish&sky=dusk&season=autumn&people=off) | 折れた壁面、開放口、棚の密度、[値札と容器](https://wonder-of-the-ikebukuro.vercel.app/?retail=cosme&atelier=finish&sky=dusk&season=autumn&people=off)、[階段までの通路](https://wonder-of-the-ikebukuro.vercel.app/?retail=drug-6&atelier=finish&sky=dusk&season=autumn&people=off) | B | 歩道から見る。入口は開放、入店不可 | Lv.3・Lv.4候補 |
-| [居酒屋 西口や](https://wonder-of-the-ikebukuro.vercel.app/?retail=izakaya-1&atelier=finish&sky=dusk&season=autumn&people=off) | 格子とすりガラス、のれん、[厨房](https://wonder-of-the-ikebukuro.vercel.app/?retail=izakaya-6&atelier=finish&sky=dusk&season=autumn&people=off)、[17時34分の一席](https://wonder-of-the-ikebukuro.vercel.app/?retail=table&atelier=finish&sky=dusk&season=autumn&people=off)と片付け後 | C・創作 | 戸と窓の外まで | Lv.3・Lv.4候補 |
+| [GLOBAL RING CAFÉ](https://wonder-of-the-ikebukuro.vercel.app/?retail=terrace&atelier=finish&sky=dusk&season=autumn&people=off) | 弧を描く外壁、斜材、パラソルと客席、[本棚](https://wonder-of-the-ikebukuro.vercel.app/?retail=library&atelier=finish&sky=dusk&season=autumn&people=off)、[注文台](https://wonder-of-the-ikebukuro.vercel.app/?retail=order&atelier=finish&sky=dusk&season=autumn&people=off)の層 | A | 注文台と窓際の通路 | Lv.4・基準 |
+| [マツモトキヨシ](https://wonder-of-the-ikebukuro.vercel.app/?retail=medfront&atelier=finish&sky=dusk&season=autumn&people=off) | 折れた壁面、開放口、棚の密度、[値札と容器](https://wonder-of-the-ikebukuro.vercel.app/?retail=cosme&atelier=finish&sky=dusk&season=autumn&people=off)、[階段までの通路](https://wonder-of-the-ikebukuro.vercel.app/?retail=drug-6&atelier=finish&sky=dusk&season=autumn&people=off) | B | 歩道から見る。入口は開放、入店不可 | Lv.4・基準 |
+| [居酒屋 西口や](https://wonder-of-the-ikebukuro.vercel.app/?retail=izakaya-1&atelier=finish&sky=dusk&season=autumn&people=off) | 格子とすりガラス、のれん、[厨房](https://wonder-of-the-ikebukuro.vercel.app/?retail=izakaya-6&atelier=finish&sky=dusk&season=autumn&people=off)、[17時34分の一席](https://wonder-of-the-ikebukuro.vercel.app/?retail=table&atelier=finish&sky=dusk&season=autumn&people=off)と片付け後 | C・創作 | 戸と窓の外まで | Lv.4・基準 |
 
 上部の一覧で視点、下部の矢印で店、天気ボタンで昼・夕・夜・雨を変更する。「戻す」で同じ位置に戻り、「標準／軽量」で描画解像度を変える。「終了」はその場で散歩に戻る。メニューの現在地コピーでも比較モードを共有できる。席の割付や商品など資料で確かめられない内容は現況の案内に使わない。
 
@@ -128,9 +128,31 @@ v1.5.6.1 で創作店19店の店構えを改修。全景は同じ場所から撮
 - 創作店の陳列は歩道側から見られる。名称と価格はゲーム用。店員が動く場所では調理台や棚と移動経路が重ならないか、外では雨宿りやシャッターの開閉を妨げないかを確認する。
 - 見比べる順路は[カフェの客席](https://wonder-of-the-ikebukuro.vercel.app/?retail=library&sky=dusk&at=17:34&season=autumn&people=off)からテラスを出て、公園東の横断歩道を渡り、[おむすび屋](https://wonder-of-the-ikebukuro.vercel.app/?retail=rice&sky=dusk&at=17:34&season=autumn&people=off)から北へ。餃子酒場の先で東へ曲がり、たち呑み、喫茶、そばの店へ進む。[劇場](https://wonder-of-the-ikebukuro.vercel.app/?retail=brasserie&sky=dusk&at=17:34&season=autumn&people=off)と[時計台](https://wonder-of-the-ikebukuro.vercel.app/?spot=station&sky=dusk&season=winter&at=17%3A34&here=35.26598%2C49.63513%2C-1.94471%2C0.07704%2C77)は別の経路として点検する。
 
+<a id="tour157"></a>
+
+## v1.5.7　西口北とエソラ裏の街路
+
+「操作方法と設定」から「西口の店を巡る（39か所）」を開き、「西口北の横丁」「大通り・駅南側」へ。**今回の9か所は歩道・路地から見る店**で、入店範囲はすべて「外から見る」。正面・店先・陳列のリンクは秋の17時34分にそろえた。天候はゲーム内で変更できる。
+
+| 店巡りの順 | 資料 | 描画 | 距離を選ぶ | 確認点と推定 |
+| --- | --- | --- | --- | --- |
+| ミスタードーナツ | A | Lv.4 | [全景](https://wonder-of-the-ikebukuro.vercel.app/?retail=donut&sky=dusk&at=17:34&season=autumn&people=off) ・ [店先](https://wonder-of-the-ikebukuro.vercel.app/?retail=iced&sky=dusk&at=17:34&season=autumn&people=off) ・ [陳列](https://wonder-of-the-ikebukuro.vercel.app/?retail=glaze&sky=dusk&at=17:34&season=autumn&people=off) | 入口右の陳列とトレー、会計、2階の窓際。独立したビル玄関は店の右。 店内の奥行き、売場の品数は推定。 |
+| 大衆焼肉コグマヤ | B | Lv.4 | [全景](https://wonder-of-the-ikebukuro.vercel.app/?retail=kogumaya&sky=dusk&at=17:34&season=autumn&people=off) ・ [店先](https://wonder-of-the-ikebukuro.vercel.app/?retail=chochin&sky=dusk&at=17:34&season=autumn&people=off) ・ [陳列](https://wonder-of-the-ikebukuro.vercel.app/?retail=barrels&sky=dusk&at=17:34&season=autumn&people=off) | 通りから少し奥まったのれん、電球、提灯、店先の冷凍庫と樽。 卓数や厨房、メニューは推定。 |
+| 串焼きの路地 | C | Lv.3 | [全景](https://wonder-of-the-ikebukuro.vercel.app/?retail=yakitori-lane&sky=dusk&at=17:34&season=autumn&people=off) ・ [店先](https://wonder-of-the-ikebukuro.vercel.app/?retail=lattice&sky=dusk&at=17:34&season=autumn&people=off) ・ [陳列](https://wonder-of-the-ikebukuro.vercel.app/?retail=hearth&sky=dusk&at=17:34&season=autumn&people=off) | 木格子、曇りガラスと焼き台。通りから奥まで見通せる幅を絞った。 業態と店内は創作。 |
+| サブウェイ | A | Lv.4 | [全景](https://wonder-of-the-ikebukuro.vercel.app/?retail=subway-west&sky=dusk&at=17:34&season=autumn&people=off) ・ [店先](https://wonder-of-the-ikebukuro.vercel.app/?retail=subdoor&sky=dusk&at=17:34&season=autumn&people=off) ・ [陳列](https://wonder-of-the-ikebukuro.vercel.app/?retail=topping&sky=dusk&at=17:34&season=autumn&people=off) | 不動産店と駅側に並ぶ入口。壁際の席、具材ごとに分かれた注文台。 店境と側壁、座席の位置は推定。 |
+| Dr.stretch | A | Lv.3 | [全景](https://wonder-of-the-ikebukuro.vercel.app/?retail=stretch&sky=dusk&at=17:34&season=autumn&people=off) ・ [店先](https://wonder-of-the-ikebukuro.vercel.app/?retail=fascia&sky=dusk&at=17:34&season=autumn&people=off) ・ [陳列](https://wonder-of-the-ikebukuro.vercel.app/?retail=reception&sky=dusk&at=17:34&season=autumn&people=off) | 左の階段と右の黒い店先、カウンターと奥の施術室。 受付とベッドの位置は推定。 |
+| キンコーズ | A | Lv.3 | [全景](https://wonder-of-the-ikebukuro.vercel.app/?retail=printshop&sky=dusk&at=17:34&season=autumn&people=off) ・ [店先](https://wonder-of-the-ikebukuro.vercel.app/?retail=printdoor&sky=dusk&at=17:34&season=autumn&people=off) ・ [陳列](https://wonder-of-the-ikebukuro.vercel.app/?retail=copiers&sky=dusk&at=17:34&season=autumn&people=off) | 斜めに切った角の掲示、その右の入口。複合機と赤い作業椅子。 機器配置とブラインドの開閉時刻は推定。 |
+| 持ち帰り弁当 | C | Lv.3 | [全景](https://wonder-of-the-ikebukuro.vercel.app/?retail=bento&sky=dusk&at=17:34&season=autumn&people=off) ・ [店先](https://wonder-of-the-ikebukuro.vercel.app/?retail=takeout&sky=dusk&at=17:34&season=autumn&people=off) ・ [陳列](https://wonder-of-the-ikebukuro.vercel.app/?retail=boxlunch&sky=dusk&at=17:34&season=autumn&people=off) | 手前に見本と温かいおかず。隣の閉じた区画とも見比べる。 業態と売場は創作。 |
+| 中古ソフト店 | B | Lv.3 | [全景](https://wonder-of-the-ikebukuro.vercel.app/?retail=media&sky=dusk&at=17:34&season=autumn&people=off) ・ [店先](https://wonder-of-the-ikebukuro.vercel.app/?retail=used&sky=dusk&at=17:34&season=autumn&people=off) ・ [陳列](https://wonder-of-the-ikebukuro.vercel.app/?retail=discs&sky=dusk&at=17:34&season=autumn&people=off) | 青い広告面と赤い庇、棚で色と向きが変わるジャケット。 2011年の街並みを参考にした創作店。現況は未確認。 |
+| ファミリーマート | A | Lv.4 | [全景](https://wonder-of-the-ikebukuro.vercel.app/?retail=family&sky=dusk&at=17:34&season=autumn&people=off) ・ [店先](https://wonder-of-the-ikebukuro.vercel.app/?retail=martdoor&sky=dusk&at=17:34&season=autumn&people=off) ・ [陳列](https://wonder-of-the-ikebukuro.vercel.app/?retail=fm-chilled&sky=dusk&at=17:34&season=autumn&people=off) | 連続する帯、目隠しと透明な入口。棚と冷蔵ケース、右のレジ。 棚と会計の配置、広告は推定。 |
+
+- [キンコーズの閉店後](https://wonder-of-the-ikebukuro.vercel.app/?retail=printshop&sky=night&at=22:20&season=autumn&people=off)、[コグマヤの開店前](https://wonder-of-the-ikebukuro.vercel.app/?retail=kogumaya&sky=day&at=13:00&season=autumn&people=off)、[雨のファミリーマート](https://wonder-of-the-ikebukuro.vercel.app/?retail=family&sky=rain&at=20:15&season=autumn&people=off)で、窓の明るさ、ガラス、路面の映り込みを見る。曜日や年末年始の営業時間は省略した。
+- [資料と判断の根拠](sources.md#sources157) ・ [制作と再生成](../workbench/fronts/README.md) ・ [9か所の比較ガイド](../docs/guides/v1.5.7.pdf) ・ [旧版と重ねる](views/1.5.7.html) ・ [測定と独立レビュー](reviews/v1.5.7.md)
+- 複数の窓や異なる面を持つ棟をまとめて作り直した。かつての平面31区画に対応するのは23棟で、接近できる14棟、範囲外の9棟。車路、シャッター、事務所、通用口も数に入る。近づけない棟も範囲拡張時に台帳から再評価する。
+
 ## 数え方と再検査
 
-- `npm run survey` で [台帳](output/retail.md) と [配置図](output/retail.svg) を再生成。路面と汎用は描画用の間口データを参照。角の眼鏡店と専用の5地点は代表点を記録する。地物IDは建物IDの先頭8桁。専用箇所の未計測の幅は「—」。
+- `npm run survey` で [台帳](output/retail.md) と [配置図](output/retail.svg) を再生成。路面と街路は描画用の間口と地物の辺を参照。角の眼鏡店と専用の5地点は代表点を記録する。地物IDは建物IDの先頭8桁。専用箇所の未計測の幅は「—」。
 - 店先の中心が範囲外でも歩道から見える場合はリンクを残す。歩道内に立てない場合は「遠景のみ」。番号は北から並べ直すので、改修対象の記録にはキーと版を使う。各区画の情報は登記上の店舗数と異なる。
 - `node --test tests/retail.test.mjs` で通常・軽量の配置、リンクの展開、実在店の複数区画、生成物との一致を検査する。実際の遮蔽や周りの信号柱は画面でも再確認。
 - Blenderでの形状はメートル単位。地物を動かさず、面の向きと足元の高さを確認してGLBを読み込む。時間、雨、当たり判定、遠近切替はゲーム側で検証。機材や資料の制約はレビューに記録。

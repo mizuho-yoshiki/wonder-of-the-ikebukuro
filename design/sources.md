@@ -548,3 +548,52 @@ v1.2.24.3 で同じ意匠を南側にも適用。2019年7月の south24 で見�
 | [横浜君嶋屋](https://kimijimaya.co.jp/shop)、[旧目白ジョアン](https://toshima-life.com/johan-pronto-close/)、[旧カフェコムサ池袋西武店](https://toshima-life.com/cafecommeca-seibu-close/) | 通路に向いた瓶の列、店の外から目に入る商品棚やショーケース | 「藤屋酒店」は瓶が並ぶ側を広く、角打ち側を狭くした。パン・洋菓子は陳列を隠さず、窓枠と戸の納まりを調整。各店の幅や窓の寸法はゲームの区画に合わせている |
 
 窓の面積や透け具合を写真から実測したものではない。外部写真は観察にのみ使用し、比較用の画像とガラスの反射はゲームから生成した。実在店の間口まで合わせる場合は、区画の位置が分かる営業中の正面写真と、歩道から両隣のつながりが見える斜めの写真があると、壁の奥行きや引き戸の向きを判断できる。
+
+<a id="sources157"></a>
+
+## v1.5.7　西口の街路23棟
+
+[街路台帳](output/retail.md) ・ [同じ地点から見る新旧](views/1.5.7.html) ・ [店巡り](retail.md#tour157) ・ [制作手順](../workbench/fronts/README.md) ・ [検証記録](reviews/v1.5.7.md)
+
+地物は[国土交通省 PLATEAU 豊島区 2025年度](data.md)の建物外形・屋根・用途と現地の見通しで照合。既存の都市データを座標変換、簡略化し、街路に面する辺を選んだ（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。棟によって用途の調査は2021年。隣棟の塔屋を店全体の高さにしない。[OpenStreetMapの周辺地図](https://www.openstreetmap.org/#map=18/35.7302/139.7088)（[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)）の施設名も場所探しに参照した。ゲームの形状はPLATEAUと既存の街の座標に合わせた。
+
+以下は照合に使った公開ページ。写真そのものはゲーム、比較資料、再配布する制作データに含めない。外壁、商品パッケージ、告知はBlenderの形状と独自に描画した版面で表現した。建物を識別する店名と、ゲーム内の創作名・参考価格・印刷物は区別して扱う。店名とロゴ等の権利は各権利者に帰属。営業案内には各店の最新情報を利用すること。
+
+### 西口北側と横丁
+
+| 建物IDの先頭 | 確認した資料と取り入れた特徴 | 推定・留保 |
+| --- | --- | --- |
+| `db74685c` | 西池袋1-20-1。[I.TOWERの外観と玄関](https://best-tokyo.com/office/items/21088)、[ミスタードーナツ公式](https://md.mapion.co.jp/b/misterdonut/info/1888/)、[店頭](https://tabelog.com/tokyo/A1305/A130501/13159710/)と[内観](https://tabelog.com/tokyo/A1305/A130501/13159710/dtlphotolst/3/smp2/)。ビル入口は右。店内右の多段ケース、手前から奥へ進む会計、2階の窓際席。 | 透明ケースの段間、各トレーの品数、レジ裏の奥行き。北端の境界にかかるので、全景は歩道側から見る。 |
+| `4d4b4fb9` | 西池袋1-20-2。[運営元](https://www.getto-tokyo.com/brand-list)・[大衆焼肉コグマヤ外観と店内](https://syupo.com/archives/104968)・[写真](https://s.tabelog.com/tokyo/A1305/A130501/13209169/)。布のれん、提灯、短冊、頭上の裸電球、店頭の冷凍庫、箱・樽。 | 奥のテーブル数と厨房、値札とメニュー。 |
+| `e6d94105` | 同じ西池袋1-19-6の[サブウェイ](https://subway.co.jp/shop/5737/)と[エイブル](https://shop.able.co.jp/000000073/)。[並びと庇](https://tabelog.com/tokyo/A1305/A130501/13057781/dtlphotolst/4/smp2/)、[具材ケースと壁際のカウンター席](https://tabelog.com/tokyo/A1305/A130501/13057781/dtlphotolst/3/smp2/)を照合。駅向きに店を並べ、隣の路地に同じ正面を繰り返さない。 | 松長ビルと松本ビルは別の建物。地図の一つの輪郭に沿って外壁を分けた。店境の位置、側面と室内の奥行きは概算。 |
+| `cd3d456d` | [藤久ビル西1号館](https://www.office-navi.jp/building/02038518/)・[周辺の目印](https://advanced-net.co.jp/service/ikebukuro-westexit-testcenter/)。横長の棟の丸みを持つ窓枠、端部の色、車路、シャッター、募集表示、ビル玄関。 | 写真にある貸室の状態を採用。現在の空室状況は未確認。 |
+| `a9c6b538` | 西池袋1-17-7。[池袋ルミエールビル](https://www.office-navi.jp/building/02043275/)・[Dr.stretch](https://doctorstretch.com/access/ikebukuro/)。左の階段と右の黒い店先を分離。 | 受付、ベッド、上階の見通し。 |
+| `eea67645` | 西池袋3-28-1。[藤久ビル西2号館の外壁、ビル入口と荷捌き口](https://www.office-navi.jp/building/02054115/)・[キンコーズ池袋西口店の公式写真](https://www.kinkos.co.jp/store/tokyo/t018/)。角の掲示と右のガラス扉、黒い複合機、作業席。 | 施設写真で開閉状態が異なる。店の明かりに合わせて角のブラインドを動かすのはゲームの演出。機器の向きと台数は推定。 |
+| `f32b2fc9` | 西池袋1-17-10。[SBI新生銀行 池袋フィナンシャルセンター](https://www.sbishinseibank.co.jp/tempo/005/ikebukuro.html)。大通り側の窓口と建物の長い側面を区別。 | 路地の通用口、設備の配置。 |
+
+### エソラ裏と南側
+
+| 建物IDの先頭 | 確認した資料と取り入れた特徴 | 推定・留保 |
+| --- | --- | --- |
+| `6ab42d76` | 西池袋1-13-1。[豊島区の周辺図](https://www.city.toshima.lg.jp/documents/50275/48_1.pdf)、[タグリート池袋の外観](https://www.chintai-jimusho.com/building/61427/265480/)、[ファミリーマート池袋西口駅前店](https://tabelog.com/tokyo/A1305/A130501/13241478/)、[上階の店舗](https://tottsuanikebukuro.owst.jp/)。連続した帯、目隠しのある窓、入口の位置関係と品種。 | 旧写真の上階テナントは更新。レジ、冷蔵ケース、商品、奥のバックヤードは推定。隣棟の高い部分を低層の屋上と分けた。 |
+| `b8d875a0` | [タイムズエソラ池袋](https://btimes.jp/tokyo/park/33303/)と向かいの通りの写真。黒い大きな庇、扉、植栽と車路の区分。 | 機械の寸法、車路の奥行き。 |
+| `bb03e954` | [まち歩き写真](https://townphoto.net/tokyo/ikebukuro.html)の旧風景で確認した青い広告面と赤い庇。 | 2011年の外観を手掛かりにした創作店。現在のテナント、商品の配置は未確認。 |
+| `17ab934b` | 南端にかかる宿泊施設。PLATEAUの用途を照合。 | 玄関・車寄せ・荷物カートは仮設計。固有名を付けていない。 |
+
+### 確定を待つ区画
+
+- `0ab57270` の串焼きと `2c98e62f` の弁当は業態から創作した。`f8f7157c` は業務用途に合わせた玄関。写真があれば、どの入口を使うか分かるように建物の角と隣の店を含めて確認したい。
+- 範囲外の9棟は用途に合った窓、軒、階段、玄関や搬入口を優先。住居と判定した棟は今回の対象に含まれない。役割と確度は[区画別に記録](addresses.mjs)した。
+- 店舗の照明は原則として掲載時の平日を使い、資料のない店は仮時刻。祝日・臨時休業や営業中のブラインド操作、撮影年による広告差は再現していない。
+
+### 上階と時間帯の再照合
+
+同じ住所でも建物・フロアごとに資料を分けた。写真の撮影年が不明な箇所がある。外観は掲載時の並び、時刻は平日の通常営業を手がかりにした演出。現地での営業案内には使用しない。
+
+| 場所 | 照合した資料 | ゲームの見え方 |
+| --- | --- | --- |
+| 西池袋1-19-6 松長ビル | [サブウェイ](https://subway.co.jp/shop/5737/)・[ハウスコムの正面写真](https://www.housecom.jp/shop/ikebukuro-hc/)・[健康堂整骨院の案内](https://kkd-ikbwest.com/access/) | 1階の飲食店は8時半〜21時、2階の不動産店は10〜18時、3階の整骨院は11〜22時。入口の明かりが上階まで一斉に消えないようにした。 |
+| 同番地 松本ビル | [建物の外観](https://www.oasis-estate.jp/building/56976)・[エイブル](https://shop.able.co.jp/000000073/)・[ウォーハンマー店舗一覧](https://warhammer.jp/how-to-buy/) | 1階のエイブルを10〜18時に設定。2階の店名、上階の鉄骨や赤いアコムの表示は輪郭と位置を簡略化。 |
+| 西池袋1-17-7 池袋ルミエールビル | [正面と階段の写真](https://www.office-navi.jp/building/02043275/)・[Dr.stretch](https://doctorstretch.com/access/ikebukuro/)・[喫茶室ルノアール](https://www.ginza-renoir.co.jp/shopsearch/shops/tokyo/toshima-ku/ikebukuro-nishiguchi.html)・[GROVEの所在階](https://www.global-grove.com/access.html)と[営業時間](https://ggar905.gorp.jp/) | 1階は11〜21時、2階は7時半〜22時、地下1階は19〜翌5時。階段側の案内、地下のカップとダーツの図は自作。深夜は地下の店の灯りが残る。 |
+
+[地上階の記録](../src/shops/frontSites.ts)では上記のほか、ミスタードーナツを8〜22時、キンコーズを9〜22時に設定した。`official` は掲載の通常時刻、`assumed` は推定（コンビニの終日営業、定食店の7〜23時など）、`always-lit` はホテルの玄関や駐車施設の常夜灯。[別フロアの点灯](../src/shops/frontHours.ts)を含め、営業開始後と終了前の6分間に明るさを変える。明るさ、消灯後の残光、シャッターの動きは推定。

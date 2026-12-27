@@ -1,7 +1,7 @@
 {
   "name": "wonder-of-the-ikebukuro",
   "private": true,
-  "version": "1.5.6+2",
+  "version": "1.5.7",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -16,6 +16,8 @@
     "test:clock": "node tests/clock-corner.mjs",
     "test:retail": "node tests/retail-tour.mjs",
     "test:atelier": "node tests/atelier.mjs",
+    "test:fronts": "node tests/front-street.mjs",
+    "measure:fronts": "node workbench/fronts/measure.mjs",
     "measure:atelier": "node workbench/atelier/measure.mjs",
     "test:optician": "node tests/optician.mjs",
     "measure:optician": "node tools/measure-optician.mjs",

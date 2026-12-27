@@ -16,8 +16,11 @@ from functools import lru_cache
 root = Path(__file__).resolve().parent
 sys.path.insert(0, str(root))
 sys.dont_write_bytecode = True
-output = root / "output"
 args = sys.argv[sys.argv.index("--") + 1 :]
+# Keep each set of measured fronts, texture sheets and working copies isolated.
+if "fronts" in args:
+    root = root.parent / "fronts"
+output = root / "output"
 key = args[0]
 site = json.loads((root / "survey.json").read_text())[key]
 labels = json.loads((output / (key + ".json")).read_text())
@@ -64,7 +67,8 @@ def tint(c):
 
 @lru_cache(None)
 def img(filename):
-    i = bpy.data.images.load(str(output / (filename + ".jpg")))
+    ext = ".png" if "fronts" in args and filename == key else ".jpg"
+    i = bpy.data.images.load(str(output / (filename + ext)))
     i.pack()
     return i
 
@@ -496,7 +500,7 @@ def contact():
     ff = []
 
     def solid(p, r):
-        return not p and surface(r) in ("Wall", "Oak", "Iron", "Lacquer", "Cotton", "Twill", "Object")
+        return not p and not r.startswith("Shut_") and surface(r) in ("Wall", "Oak", "Iron", "Lacquer", "Cotton", "Twill", "Object")
 
     for (_, p, r, _), data in items.items():
         if not solid(p, r):
@@ -570,7 +574,7 @@ def camera(name, p, t, fov):
 
 
 def publish(views):
-    if "quick" not in args:
+    if "quick" not in args[1:]:
         contact()
     for data_key, data in items.items():
         make_mesh(*data_key, data)
@@ -595,6 +599,11 @@ def publish(views):
         use_selection=True,
         export_image_format="AUTO",
     )
+    if "fronts" in args:
+        for mesh in scene.objects:
+            if mesh.type == "MESH" and mesh.data.materials[0].name.startswith("Shut_"):
+                mesh.hide_render = True
+                mesh.hide_set(True)
     preview_materials()
     source(O, -4, -7, 8, (0, 0, 2), 830, 8, (0.92, 0.91, 1), "Sky / square")
     source(O, 9, 5, 12, (0, 1, 2), 1030, 10, (1, 0.91, 0.79), "Sky / roof")
@@ -633,7 +642,10 @@ def publish(views):
             continue
         scene.camera = cams[name]
         scene.render.filepath = str(output / (key + "-" + name + ".png"))
-        if "quick" in args:
+        if "proof" in args:
+            scene.render.resolution_percentage = 63
+            scene.cycles.samples = 16
+        if "quick" in args[1:]:
             scene.render.resolution_percentage = 50
             scene.cycles.samples = 5
         bpy.ops.render.render(write_still=True)

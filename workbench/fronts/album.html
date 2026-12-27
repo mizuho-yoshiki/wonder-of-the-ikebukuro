@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>西口の店先を歩く ｜ Wonder of the Ikebukuro ・ v1.5.7</title>
+    <style>
+      :root {
+        --ink: #192e31;
+        --teal: #105653;
+        --sea: #176864;
+        --paper: #f8f6ee;
+        --muted: #526564;
+        --hair: #c5cfc8;
+        --amber: #965120;
+        --gold: #ffc880;
+        font-family: 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans CJK JP', sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+        font-size: 16px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      h1,
+      h2,
+      p,
+      figure {
+        margin: 0;
+      }
+      button,
+      select,
+      a {
+        touch-action: manipulation;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+      button,
+      select {
+        border: 1px solid var(--hair);
+        background: transparent;
+        border-radius: 6px;
+        min-height: 40px;
+      }
+      button {
+        padding: 6px 12px;
+        font-weight: 600;
+        font-size: 0.87rem;
+      }
+      button:hover,
+      select:hover {
+        background: #e3eadd;
+      }
+      :focus-visible {
+        outline: 3px solid #d26c26;
+        outline-offset: 3px;
+      }
+      button[aria-pressed='true'] {
+        background: var(--teal);
+        color: #fff;
+        border-color: var(--teal);
+      }
+      a {
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.22em;
+      }
+      header,
+      main,
+      footer {
+        max-width: 1320px;
+        margin: auto;
+        padding-inline: clamp(14px, 3vw, 44px);
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-block: 18px;
+      }
+      header strong {
+        font-family: Georgia, serif;
+        letter-spacing: 0.025em;
+        font-size: clamp(1rem, 1.6vw, 1.4rem);
+      }
+      header span,
+      .eyebrow,
+      #progress {
+        font-size: 0.76rem;
+        color: var(--teal);
+        font-weight: 700;
+        letter-spacing: 0.13em;
+      }
+      header strong span {
+        color: var(--amber);
+        font-size: inherit;
+      }
+      h1,
+      h2 {
+        font-family: 'Yu Mincho', 'Hiragino Mincho ProN', 'Noto Serif CJK JP', serif;
+        line-height: 1.28;
+      }
+      h1 {
+        font-size: clamp(1.65rem, 3vw, 2.6rem);
+        letter-spacing: 0.04em;
+      }
+      h2 {
+        font-size: clamp(1.35rem, 2vw, 2rem);
+        margin: 0.28em 0;
+      }
+      .mast {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-top: 2px solid var(--teal);
+        padding: 19px 0;
+      }
+      nav {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+      }
+      select {
+        font-weight: 600;
+        width: min(65vw, 270px);
+        padding: 0 7px;
+        background: #fff;
+      }
+      nav button {
+        font-size: 1.35rem;
+        line-height: 1;
+      }
+      .tabset {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .options {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 0 0 15px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 2.65fr) minmax(246px, 1fr);
+        gap: clamp(18px, 2.6vw, 38px);
+        align-items: start;
+      }
+      figure {
+        min-width: 0;
+      }
+      .stage {
+        background: #172728;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 1px 5px #0001;
+      }
+      #frame {
+        margin: 0 auto;
+        position: relative;
+        aspect-ratio: 920 / 560;
+        --cut: 38%;
+      }
+      #frame.tall {
+        aspect-ratio: 390 / 754;
+        width: min(100%, 34vh);
+        min-width: min(225px, 100%);
+      }
+      #frame img {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: block;
+        user-select: none;
+      }
+      #previous {
+        clip-path: inset(0 calc(100% - var(--cut)) 0 0);
+      }
+      #frame input {
+        opacity: 0;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        cursor: ew-resize;
+        margin: 0;
+        touch-action: pan-y;
+      }
+      #frame:focus-within {
+        outline: 4px solid var(--gold);
+        outline-offset: -4px;
+      }
+      #bar {
+        position: absolute;
+        width: 2px;
+        left: var(--cut);
+        transform: translateX(-50%);
+        top: 0;
+        bottom: 0;
+        box-shadow: 0 0 4px #0004;
+        background: white;
+        pointer-events: none;
+      }
+      #bar::after {
+        content: '‹　›';
+        font:
+          700 20px/42px Georgia,
+          serif;
+        color: var(--teal);
+        text-align: center;
+        background: #fff;
+        position: absolute;
+        width: 42px;
+        border-radius: 50%;
+        box-shadow: 0 1px 7px #0005;
+        left: -20px;
+        top: calc(50% - 21px);
+      }
+      .tag {
+        position: absolute;
+        top: 10px;
+        background: #102323df;
+        color: #fff;
+        font-size: 0.75rem;
+        padding: 4px 9px;
+        line-height: 1.5;
+        border-radius: 3px;
+        pointer-events: none;
+      }
+      #now {
+        right: 10px;
+        background: #07544eee;
+      }
+      #prev {
+        left: 10px;
+      }
+      figcaption {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        align-items: center;
+        margin-top: 10px;
+        font-size: 0.8rem;
+        color: var(--muted);
+        flex-wrap: wrap;
+      }
+      #reveal button {
+        font-size: 0.8rem;
+        padding: 6px 9px;
+        min-height: 36px;
+      }
+      aside {
+        border-top: 1px solid var(--ink);
+        padding: 13px 0;
+      }
+      p {
+        font-size: 0.94rem;
+        line-height: 1.84;
+        margin-top: 15px;
+      }
+      .notes {
+        color: var(--muted);
+        font-size: 0.83rem;
+        line-height: 1.7;
+      }
+      #provenance {
+        border-top: 1px dotted var(--hair);
+        padding-top: 14px;
+      }
+      #rank {
+        display: block;
+        color: var(--amber);
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      .live {
+        background: var(--teal);
+        padding: 12px 14px;
+        text-decoration: none;
+        font-size: 0.9rem;
+        color: #fff;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 20px;
+        border-radius: 6px;
+        font-weight: bold;
+      }
+      .live:hover {
+        background: #0a3f3e;
+      }
+      #light {
+        font-weight: bold;
+        color: var(--teal);
+      }
+      footer {
+        margin-top: 22px;
+        padding-bottom: 26px;
+      }
+      footer nav {
+        border-top: 1px solid var(--hair);
+        padding: 15px 0 0;
+        gap: 20px;
+        flex-wrap: wrap;
+        color: var(--teal);
+        font-size: 0.85rem;
+      }
+      footer .notes {
+        max-width: 63em;
+      }
+      @media (max-width: 850px) {
+        .layout {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+        .mast {
+          align-items: start;
+          flex-direction: column;
+          padding-top: 13px;
+          padding-bottom: 13px;
+        }
+        .mast nav {
+          width: 100%;
+        }
+        select {
+          flex: 1;
+        }
+        aside {
+          padding: 12px 0 0;
+        }
+        header {
+          padding-block: 12px;
+        }
+        .tabset {
+          gap: 4px;
+        }
+        button {
+          padding-inline: 10px;
+        }
+        .notes,
+        p {
+          margin-top: 8px;
+        }
+        footer {
+          margin-top: 16px;
+        }
+        h1 {
+          font-size: 1.6rem;
+        }
+      }
+      @media (max-width: 540px) {
+        .options .tabset {
+          width: 100%;
+        }
+        .options button {
+          flex: auto;
+          font-size: 0.81rem;
+          padding-inline: 6px;
+        }
+        header span {
+          font-size: 0.7rem;
+        }
+        header strong {
+          font-size: 0.95rem;
+        }
+        footer nav {
+          gap: 10px;
+        }
+        #frame.tall {
+          width: min(100%, 30vh);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>Wonder <span>of the</span> Ikebukuro</strong><span>WEST　1.5.7</span>
+    </header>
+    <main>
+      <div class="mast">
+        <h1>西口の店先を歩く</h1>
+        <nav aria-label="店巡り">
+          <button type="button" id="back" aria-label="前の場所">‹</button>
+          <select id="place" aria-label="店を選ぶ"></select>
+          <button type="button" id="next" aria-label="次の場所">›</button>
+        </nav>
+      </div>
+      <div class="options">
+        <div class="tabset" role="group" aria-label="カメラ" id="poses"></div>
+        <div class="tabset" role="group" aria-label="時間と天気" id="skies"></div>
+      </div>
+      <div class="layout">
+        <figure>
+          <div class="stage">
+            <div id="frame">
+              <img id="latest" alt="新版の画面" /><img id="previous" alt="旧版の画面" />
+              <span id="now" class="tag">v1.5.7</span><span id="prev" class="tag">v1.5.6.2</span
+              ><span id="bar"></span>
+              <input
+                id="position"
+                type="range"
+                min="0"
+                max="100"
+                value="38"
+                aria-label="旧版を表示する割合"
+              />
+            </div>
+          </div>
+          <figcaption>
+            <div class="tabset" id="reveal" role="group" aria-label="比較の方法">
+              <button type="button" id="onlyOld">旧版</button>
+              <button type="button" id="both">左右で比較</button>
+              <button type="button" id="onlyNew">新版</button>
+            </div>
+            <span>画面の境目を左右に動かせます</span>
+          </figcaption>
+        </figure>
+        <aside aria-live="polite">
+          <div id="progress"></div>
+          <h2 id="shop"></h2>
+          <div id="light" class="notes"></div>
+          <p id="look"></p>
+          <p id="provenance" class="notes"><span id="rank"></span><span id="note"></span></p>
+          <a id="play" class="live" target="_blank" rel="noopener"
+            ><span>この位置から街を歩く</span><span>↗</span></a
+          >
+        </aside>
+      </div>
+      <noscript
+        >比較にはJavaScriptを有効にしてください。下の比較ガイドもご利用いただけます。</noscript
+      >
+    </main>
+    <footer>
+      <nav aria-label="関連資料">
+        <a
+          href="https://github.com/mizuho-yoshiki/wonder-of-the-ikebukuro/blob/main/docs/guides/v1.5.7.pdf"
+          >比較ガイド ↗</a
+        >
+        <a
+          href="https://github.com/mizuho-yoshiki/wonder-of-the-ikebukuro/blob/main/design/sources.md#sources157"
+          >実景の出典 ↗</a
+        >
+        <a
+          href="https://github.com/mizuho-yoshiki/wonder-of-the-ikebukuro/blob/main/design/reviews/v1.5.7.md"
+          >検証の記録 ↗</a
+        >
+      </nav>
+      <p class="notes">
+        左右は同じ位置・画角で撮影したゲーム画面です。人物を非表示にし、秋の同じ時刻に合わせました。雨の夜はスマホ幅での軽量表示です。現地の写真やスマホ実機の画面は含みません。今回の店は通りから眺められます。ゲームへのリンクは現在の公開版を開きます。
+      </p>
+    </footer>
+    <script type="application/json" id="pictures">
+      /*DATA*/
+    </script>
+    <script>
+      const { tour, conditions, frames } = JSON.parse(
+        document.getElementById('pictures').textContent,
+      )
+      const $ = (id) => document.getElementById(id),
+        number = (i) => String(i + 1).padStart(2, '0')
+      let spot = 0,
+        pose = 0,
+        sky = 0
+      const labels = ['全景', '店先', '細部']
+      tour.forEach((item, i) =>
+        $('place').add(new Option(number(i) + '　' + item.title, String(i))),
+      )
+      function switches(group, items, pick) {
+        return items.map((name, i) => {
+          const b = document.createElement('button')
+          b.type = 'button'
+          b.textContent = name
+          b.addEventListener('click', () => {
+            pick(i)
+            show()
+          })
+          $(group).appendChild(b)
+          return b
+        })
+      }
+      const angles = switches('poses', labels, (i) => (pose = i))
+      const times = switches(
+        'skies',
+        conditions.map((c) => c[1]),
+        (i) => (sky = i),
+      )
+      function press(buttons, index) {
+        buttons.forEach((b, i) => b.setAttribute('aria-pressed', i === index))
+      }
+      function position(value) {
+        $('position').value = value
+        $('position').setAttribute(
+          'aria-valuetext',
+          `旧版 ${value} パーセント、新版 ${100 - value} パーセント`,
+        )
+        $('frame').style.setProperty('--cut', value + '%')
+        $('prev').hidden = value < 30
+        $('now').hidden = value > 70
+        $('bar').hidden = value === 0 || value === 100
+        press([$('onlyOld'), $('both'), $('onlyNew')], value === 100 ? 0 : value === 0 ? 2 : 1)
+      }
+      function show() {
+        const { title, ids, look, note, rank, level } = tour[spot]
+        const [condition, label, clock, weather] = conditions[sky],
+          id = ids[pose]
+        const [old, current] = frames[id + '-' + condition]
+        const tall = condition === 'mobile'
+        $('frame').classList.toggle('tall', tall)
+        $('place').value = String(spot)
+        press(times, sky)
+        press(angles, pose)
+        $('previous').src = old
+        $('latest').src = current
+        $('progress').textContent = '西口　／　' + number(spot) + '　—　09'
+        $('shop').textContent = title
+        $('light').textContent =
+          `${labels[pose]}　秋 ${clock}　${tall ? '雨・軽量画質' : '通常画質'}`
+        $('previous').alt = title + '　' + labels[pose] + '　' + label + '　旧版 v1.5.6.2'
+        $('latest').alt = title + '　' + labels[pose] + '　' + label + '　新版 v1.5.7'
+        $('look').textContent =
+          id === 'topping' || id === 'subdoor' || id === 'copiers'
+            ? '旧版で一色に見える部分は、この位置にあった建物の壁です。' + look
+            : look
+        $('rank').textContent = `資料 ${rank}　／　描画 Lv.${level}`
+        $('note').textContent = note
+        const query = new URLSearchParams({
+          retail: id,
+          sky: weather,
+          season: 'autumn',
+          at: clock,
+          people: 'off',
+        })
+        if (tall) query.set('lite', '1')
+        $('play').href = 'https://wonder-of-the-ikebukuro.vercel.app/?' + query
+        if (location.hash !== '#' + id + '.' + condition)
+          location.replace('#' + id + '.' + condition)
+      }
+      function selectFromHash() {
+        const [id, condition] = location.hash.slice(1).split('.')
+        const entry = tour.findIndex((x) => x.ids.includes(id))
+        if (entry >= 0) {
+          spot = entry
+          pose = tour[spot].ids.indexOf(id)
+        }
+        sky = Math.max(
+          0,
+          conditions.findIndex((c) => c[0] === condition),
+        )
+        show()
+      }
+      $('place').onchange = (e) => {
+        spot = Number(e.target.value)
+        show()
+      }
+      $('next').onclick = () => {
+        spot = (spot + 1) % tour.length
+        show()
+      }
+      $('back').onclick = () => {
+        spot = (spot + tour.length - 1) % tour.length
+        show()
+      }
+      $('onlyOld').onclick = () => position(100)
+      $('onlyNew').onclick = () => position(0)
+      $('both').onclick = () => position(50)
+      $('position').oninput = (e) => position(Number(e.target.value))
+      addEventListener('hashchange', selectFromHash)
+      position(38)
+      selectFromHash()
+    </script>
+  </body>
+</html>

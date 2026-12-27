@@ -61,6 +61,7 @@ export async function shopPage(
     if (path.startsWith('assets/index-') && ext === '.js') {
       const source = body.toString()
       const [, gl, scene, cam] = source.match(/([\w$]+)\.render\(([\w$]+),([\w$]+)\)/)
+      const fronts = source.match(/([\w$]+)\.setPixels\([\w$]+\.domElement\.height\)/)?.[1]
       const studies = source.match(/([\w$]+)\.setHeight\([\w$]+\.domElement\.height\)/)?.[1]
       const mirror = source.match(
         /\.info\.reset\(\),([\w$]+)\([\w$]+,[\w$]+,[\w$]+\),[\w$]+\.render\(/,
@@ -69,6 +70,8 @@ export async function shopPage(
         /([\w$]+)\.frame\([\w$]+,[\w$]+\),/,
         '$&window.shop={world:$1,studies:' +
           (studies ?? 'undefined') +
+          ',fronts:' +
+          (fronts ?? 'undefined') +
           ',mirror:' +
           (mirror ?? 'undefined') +
           ',gpu:' +

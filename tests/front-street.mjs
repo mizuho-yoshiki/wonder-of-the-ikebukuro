@@ -1,0 +1,215 @@
+// Exercise the local production bundle. Only the intercepted HTML/JS response
+// exposes scene state, never a public debug route. Use npm run test:fronts.
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+import { shopPage } from '../tools/shop-page.mjs'
+import { retailStop, retailPose } from '../src/shops/retailViews.ts'
+import { elevation } from '../src/pavement.ts'
+
+const chrome = await chromium.launch({
+  executablePath: process.env.CHROME || '/usr/bin/chromium',
+  args: ['--enable-unsafe-swiftshader', '--disable-dev-shm-usage'],
+})
+const loadPath = /\/f_(\w+)-[^/]+\.glb$/
+const cases = [
+  ['kogumaya', 'grill'],
+  ['fm-chilled', 'family'],
+  ['topping', 'sandwich'],
+  ['hearth', 'supper'],
+  ['reception', 'stretch'],
+  ['printdoor', 'print'],
+  ['donut', 'donut'],
+  ['discs', 'media'],
+  ['boxlunch', 'passage'],
+]
+async function walk(phone) {
+  let count = 0
+  const { p, errors, assets } = await shopPage(chrome, {
+    phone,
+    lite: phone,
+    view: null,
+    spot: null,
+    retail: 'kogumaya',
+    sky: phone ? 'rain' : 'dusk',
+    clock: '17:34',
+    people: false,
+    viewport: phone ? { width: 390, height: 754 } : { width: 928, height: 556 },
+    fail: (path) => loadPath.exec(path)?.[1] === 'grill' && ++count === 1,
+  })
+  try {
+    const poseOf = (id) => {
+      const pose = retailPose(retailStop(id), phone)
+      return { ...pose, y: elevation(pose.x, pose.z) + 1.61 }
+    }
+    const k = poseOf('kogumaya')
+    const boot = await p.evaluate(() => {
+      const { cam, world: w } = window.shop
+      return { x: cam.position.x, z: cam.position.z, lite: w.mobile, fov: cam.fov, wet: w.wetness }
+    })
+    assert.ok(Math.hypot(boot.x - k.x, boot.z - k.z) < 0.004, JSON.stringify(boot))
+    assert.equal(boot.lite, phone)
+    if (phone) assert.ok(boot.wet > 0)
+    await p.waitForFunction(
+      () => {
+        const { fronts: f } = window.shop
+        return (
+          f.rows.find((r) => r.site.name === 'grill').status === 'fallback' &&
+          f.texture.loaded.value === 1
+        )
+      },
+      null,
+      { polling: 60 },
+    )
+    const fallback = await p.evaluate(() => {
+      const { fronts: f, scene, cam, gpu } = window.shop
+      gpu.render(scene, cam)
+      const row = f.rows.findIndex((r) => r.site.name === 'grill')
+      return {
+        visible: scene.getObjectByName('street/distant').visible,
+        share: f.states[row].x,
+        attached: !!f.rows[row].model,
+      }
+    })
+    assert.deepEqual(fallback, { visible: true, share: 0, attached: false })
+    assert.equal(count, 1)
+    await p.evaluate(() => {
+      const { world: w } = window.shop
+      for (let i = 0; i < 90; i++) w.frame(2, 0.063)
+    })
+    for (const [id, name] of cases) {
+      await p.evaluate(({ x, y, z, yaw, pitch, fov }) => {
+        const { world: w, cam } = window.shop
+        cam.position.set(x, y, z)
+        cam.rotation.set(pitch, -yaw, 0, 'YXZ')
+        cam.fov = fov
+        cam.updateProjectionMatrix()
+        cam.updateMatrixWorld()
+        w.walker.set(x, y, z)
+        w.minute = 1054
+        for (let i = 0; i < 42; i++) {
+          w.detail.update(x, z)
+          if (!w.detail.stats().pending) break
+        }
+        w.frame(3, 0.06)
+      }, poseOf(id))
+      await p.waitForFunction(
+        () => {
+          const { fronts: f, world: w } = window.shop
+          w.frame(3, 0.067)
+          return !f.rows.some((r) => r.status === 'loading' || (r.model && r.weight < 1))
+        },
+        null,
+        { polling: 80 },
+      )
+      const check = await p.evaluate((name) => {
+        const { fronts: f, world: w, scene, cam, gpu } = window.shop
+        const ix = f.rows.findIndex((r) => r.site.name === name)
+        const model = f.rows[ix].model
+        if (!model) throw Error(name + ' ' + f.rows[ix].status)
+        const roller = model.scene.getObjectByName('roller/' + name)
+        const plane = scene.getObjectByName('street/distant')
+        const loaded = f.rows.filter((r) => r.model)
+        const attached = scene.children.filter(
+          (o) => o.name.startsWith('street/') && o.name !== 'street/distant',
+        )
+        const valid = loaded.every((r) => r.model.scene.parent === scene)
+        let draws = 0
+        const clean = []
+        model.scene.traverse((o) => {
+          if (!o.isMesh) return
+          const prev = o.onBeforeRender
+          o.onBeforeRender = function (...args) {
+            if (args[2] === cam) draws++
+            return prev.apply(this, args)
+          }
+          clean.push(() => (o.onBeforeRender = prev))
+        })
+        gpu.info.reset()
+        gpu.render(scene, cam)
+        const gl = gpu.getContext()
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
+        clean.forEach((restore) => restore())
+        const state = {
+          draws,
+          share: f.states[ix].x,
+          power: f.states[ix].y,
+          loaded: loaded.length,
+          valid: valid && attached.length === loaded.length,
+          clear: w.clear(cam.position.x, cam.position.z, 0.255),
+          closed: !!roller.children.length,
+          open: !roller.visible,
+          switched: false,
+          plate: plane.visible,
+          loadFailed: f.rows.filter((r) => r.status === 'fallback').map((r) => r.site.name),
+          calls: gpu.info.render.calls,
+          triangles: gpu.info.render.triangles,
+          error: gl.getError(),
+        }
+        w.minute = 170
+        w.frame(4, 0.05)
+        state.switched =
+          f.states[ix].y === (name === 'family' ? 1 : 0) &&
+          (!roller.children.length || roller.visible)
+        if (roller.children.length) gpu.render(scene, cam)
+        return state
+      }, name)
+      console.log(phone ? 'lite' : 'normal', id, check.draws, check.calls, check.triangles)
+      assert.deepEqual(errors, [])
+      assert.equal(check.error, 0)
+      assert.deepEqual(check.loadFailed, [])
+      assert.ok(check.draws > 0 && check.plate && check.clear && check.valid, JSON.stringify(check))
+      assert.equal(check.power, 1)
+      assert.equal(check.share, 1)
+      assert.ok(check.open && check.switched, id)
+      // The splayed print-shop window has two moving blinds.
+      assert.equal(check.closed, ['print', 'supper', 'media', 'passage'].includes(name), id)
+      if (id === 'kogumaya') assert.equal(count, 2)
+    }
+    const unloaded = await p.evaluate(() => {
+      const { cam, world: w, fronts: f } = window.shop
+      const objects = f.rows.filter((r) => r.model).map((r) => r.model.scene)
+      const mats = new Set(),
+        geo = new Set(),
+        images = new Set()
+      const watch = (set, target) => {
+        if (!target || set.has(target)) return
+        set.add(target)
+        target.addEventListener('dispose', () => set.delete(target))
+      }
+      for (const o of objects)
+        o.traverse((obj) => {
+          if (!obj.material) return
+          watch(mats, obj.material)
+          watch(geo, obj.geometry)
+          watch(images, obj.material.map)
+        })
+      let atlas = true
+      f.texture.map.value.addEventListener('dispose', () => (atlas = false))
+      // Move beyond all frontage hysteresis ranges in a single tick.
+      cam.position.set(-184, 1.61, -224)
+      w.frame(5, 0.05)
+      return {
+        atlas,
+        detached: objects.every((o) => !o.parent),
+        on: f.rows.filter((r) => r.model).length,
+        geo: geo.size,
+        mats: mats.size,
+        images: images.size,
+      }
+    })
+    assert.deepEqual(unloaded, { atlas: true, detached: true, on: 0, geo: 0, mats: 0, images: 0 })
+    const fetched = new Set(assets.filter((a) => loadPath.test(a.path)).map((a) => a.path))
+    assert.ok(fetched.size >= cases.length && fetched.size < 23, [...fetched].join(' '))
+    assert.equal(assets.filter((a) => a.path.includes('frontStreet-')).length, 1)
+    assert.deepEqual(errors, [])
+    console.log('retry and release OK', fetched.size, 'unique files in', cases.length, 'stops')
+  } finally {
+    await p.close()
+  }
+}
+try {
+  if (!process.argv.includes('--pc')) await walk(true)
+  if (!process.argv.includes('--phone')) await walk(false)
+} finally {
+  await chrome.close()
+}

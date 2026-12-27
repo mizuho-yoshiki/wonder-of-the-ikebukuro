@@ -13,8 +13,8 @@ test('店舗台帳で同一店の複数区画・専用施設・範囲外を区�
   assert.equal(rows.length, 70)
   assert.equal(new Set(rows.map((r) => r.key)).size, rows.length)
   assert.equal(rows.filter((r) => r.group === '路面').length, 34)
-  assert.equal(rows.filter((r) => r.group === '汎用').length, 31)
-  assert.equal(rows.filter((r) => r.style !== undefined && r.inside).length, 20)
+  assert.equal(rows.filter((r) => r.group === '街路').length, 31)
+  assert.equal(rows.filter((r) => r.building && r.inside).length, 20)
   assert.equal(rows.filter((r) => r.group === '専用').length, 5)
   assert.deepEqual(
     rows

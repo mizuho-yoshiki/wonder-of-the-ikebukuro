@@ -2,10 +2,13 @@
 // Node only. The stub supplies canvas metrics, never images or collision data.
 import { readFileSync } from 'node:fs'
 import * as T from 'three'
+import { retailViews, retailStop } from '../src/shops/retailViews.ts'
+import { frontLayout } from '../src/shops/frontSites.ts'
 import { Bounds, area } from '../src/bounds.ts'
 import { hall } from '../src/district.ts'
 import { BusinessDay } from '../src/daylight.ts'
-import { blocks, streetNames } from '../src/blocks.ts'
+import { streetRecord } from './addresses.mjs'
+import { blocks } from '../src/blocks.ts'
 import { spots, spotKey } from '../src/shots.ts'
 
 const city = JSON.parse(readFileSync(new URL('../public/city.json', import.meta.url)))
@@ -65,16 +68,13 @@ export function surveyRetail(mobile = false) {
           rank: lot === '263ed88b' ? 'B' : 'C',
         })
       },
-      bay(lot, index, l, r, style, level) {
+      bay(lot, index, l, r, name) {
         rows.push({
           key: lot + '-' + index,
           lot,
           l,
           r,
-          title: streetNames[style],
-          level,
-          rank: 'C',
-          style,
+          ...streetRecord(name, index),
         })
       },
     })
@@ -97,7 +97,7 @@ export function surveyRetail(mobile = false) {
 // and the extent that can be visited. Unreviewed legacy stock is provisional.
 const graphicsReview = new Map([
   ['owndays', { level: 4, verdict: '基準' }],
-  ...['cafe', 'gatefront', 'izakaya'].map((key) => [key, { level: 3, verdict: 'Lv.4候補' }]),
+  ...['cafe', 'gatefront', 'izakaya'].map((key) => [key, { level: 4, verdict: '基準' }]),
 ])
 const routes = { bottles: 'books', bakery: 'books', tea: 'sushi', restaurant: 'yakitori' }
 const distinct = [
@@ -161,8 +161,25 @@ const distinct = [
 const pharmacy = [104.227, -135.7215, 1.18265, 0.23, 73.03311]
 const publicUrl = 'https://wonder-of-the-ikebukuro.vercel.app/'
 
-function viewpoint(w, l, r) {
-  const [x, z] = centre(l, r)
+// The legacy bays were roughly equal strips. Locate an actual opening
+// along the registered edge, while preserving the bay key and survey width.
+const frontSites = frontLayout(city.buildings).sites
+const focus = {
+  'cd3d456d-1': (3.421 + 10.023) / 2,
+  'cd3d456d-2': (14.013 + 18.226) / 2,
+  'eea67645-0': 0,
+  'eea67645-1': (10.822 + 13.832) / 2,
+}
+function marker({ key, building, l, r }) {
+  if (!(key in focus)) return centre(l, r)
+  const {
+    origin: [x, z],
+    yaw,
+  } = frontSites.find((s) => s.name === building)
+  return [x + focus[key] * Math.cos(yaw), z - focus[key] * Math.sin(yaw)]
+}
+function viewpoint(w, l, r, [x, z], key) {
+  if (key === 'eea67645-0') return Object.values(retailStop('printshop').pose)
   const a = Math.atan2(r[1] - l[1], r[0] - l[0]),
     sn = Math.sin(a),
     c = Math.cos(a)
@@ -176,9 +193,9 @@ export function catalogue(mobile = false) {
   const { w, rows } = surveyRetail(mobile)
   const entries = rows.map((item) => {
     const { l, r, key } = item
-    const centrePoint = centre(l, r)
+    const centrePoint = marker(item)
     const spot = routes[key] ?? key
-    const here = map.has(key) ? undefined : viewpoint(w, l, r)
+    const here = map.has(key) ? undefined : viewpoint(w, l, r, centrePoint, key)
     const distance = (s) => Math.hypot(s.x - centrePoint[0], s.z - centrePoint[1])
     const address = map.has(spot)
       ? spot
@@ -188,13 +205,13 @@ export function catalogue(mobile = false) {
             .sort(([, a], [, b]) => distance(a) - distance(b))[0]?.[0]
         : undefined
     const market = item.lot === '263ed88b'
-    const note = market
-      ? '豊島会館。道案内⑧と店舗写真。1店を2区画で表現。レジ位置と棚割りは推定。'
-      : key === 'mart'
-        ? '豊島会館とは別の建物の創作店。'
-        : item.style === 2
-          ? '架空の薬局。駅前のマツモトキヨシとは別の区画。'
-          : '建物外形は地理資料に基づく。店名・用途・間取りは仮設定。'
+    const note =
+      item.note ??
+      (market
+        ? '豊島会館。道案内⑧と店舗写真。1店を2区画で表現。レジ位置と棚割りは推定。'
+        : key === 'mart'
+          ? '豊島会館とは別の建物の創作店。'
+          : '建物外形は地理資料に基づく。店名・用途・間取りは仮設定。')
     return {
       ...item,
       point: centrePoint.map(rounded),
@@ -221,17 +238,13 @@ export function catalogue(mobile = false) {
     .map((e) => {
       const [x, z] = e.point
       const inside = x >= area.west && x <= area.east && z >= area.north && z <= area.south
-      const group =
-        e.key === 'owndays' || (e.l && e.style === undefined)
-          ? '路面'
-          : e.style !== undefined
-            ? '汎用'
-            : '専用'
+      const group = e.building ? '街路' : e.key === 'owndays' || e.l ? '路面' : '専用'
       // Seed unevaluated entries from how the facade was built, never from access.
-      const graphics = graphicsReview.get(e.key) ?? {
-        level: group === '汎用' ? 1 : 2,
-        verdict: '暫定',
-      }
+      const graphics = e.graphics ??
+        graphicsReview.get(e.key) ?? {
+          level: 2,
+          verdict: '暫定',
+        }
       return { ...e, group, inside, graphics }
     })
     .sort((a, b) => a.point[1] - b.point[1] || a.point[0] - b.point[0])
@@ -277,17 +290,21 @@ export function retailReport(rows, version) {
     '',
     '北から順に掲載。路面' +
       count((r) => r.group === '路面') +
-      '区画、汎用' +
-      count((r) => r.group === '汎用') +
-      '区画、専用' +
+      '区画、街路' +
+      count((r) => r.group === '街路') +
+      '区画（' +
+      new Set(rows.map((r) => r.building).filter(Boolean)).size +
+      '棟）、専用' +
       count((r) => r.group === '専用') +
       '地点。うち平面' +
       count((r) => !r.level) +
-      '区画。区画の中心が散策範囲外にあるものは「外」。専用施設の位置は代表点。幅は模型の間口で単位はm。',
+      '区画。区画の中心が散策範囲外にあるものは「外」。専用施設の位置は代表点。幅の単位はm。路面は模型の間口、街路は旧調査区画の長さを示す。',
     '',
-    '創作店舗は地物の位置を基準にCとした。A・Bは主に外観の裏付け。入店範囲と[グラフィックの評価](../retail.md#quality)を別に記録。図の色は従来の入店範囲を示す。豊島会館の2区画は同じコンビニ。古い番号を使った保存リンクのためキーを保持。写真と異なる部分や推定の内装は[制作記録](../shops.md)を参照。',
+    '創作店舗は地物の位置を基準にCとした。A・Bは主に外観の裏付け。入店範囲と[グラフィックの評価](../retail.md#quality)を別に記録。図の色は従来の入店範囲を示す。豊島会館の2区画は同じコンビニ。街路は地物と旧区画キーを維持。棟内の車路・シャッターや入口は実際の開口を中心に撮影し、幅欄の数値とは区別した。サブウェイは正面を駅側に改めたため、掲載順と幅を更新。写真と異なる部分や推定の内装は[制作記録](../shops.md)を参照。',
     '',
-    '[店巡りの90視点](../retail.md#tour156)はフロアや区画を選んで見比べるための案内。東武の窓・三仲ビル・エソラに加えて、西口公園のカフェ、劇場のベル・オーブ、飲食店街も選べる。[駅前](../reviews/v1.5.5.md)と[公園・飲食店街](../reviews/v1.5.6.md)の制作記録に実景と推定の範囲を記載。創作の飲食・食品店19店は[通りからの見え方](../reviews/v1.5.6.1.md)も参照。',
+    '[店巡りの' +
+      retailViews.length +
+      '視点](../retail.md#tour157)で店先と距離を選べる。[街路23棟の制作記録](../reviews/v1.5.7.md)も参照。東武の窓・三仲ビル・エソラに加えて、西口公園のカフェ、劇場のベル・オーブ、飲食店街も選べる。[駅前](../reviews/v1.5.5.md)と[公園・飲食店街](../reviews/v1.5.6.md)の制作記録に実景と推定の範囲を記載。創作の飲食・食品店19店は[通りからの見え方](../reviews/v1.5.6.1.md)も参照。',
     '',
     '![建物と番号](retail.svg)',
     '',

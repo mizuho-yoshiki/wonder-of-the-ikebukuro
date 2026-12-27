@@ -5,24 +5,30 @@ import { cafeArc } from './openings.ts'
 import { coverageMask } from './opticianLevel.ts'
 import { retailLight } from './retailLight.ts'
 import { ringProbes, shopProbes } from './shopProbes.ts'
+import { frontLight, frontFinish, oppositeStreet, tenantPower } from './frontLighting.ts'
 import type { Site } from './study.ts'
 
 // The signed offsets are in the same shop frame as the authoring scene:
 // p.x across the shop, p.y height, p.z positive into the shop.
 export function studyUniforms(
-  site: Site,
+  site: Pick<Site, 'origin' | 'yaw'> & { name: Site['name'] | 'street' },
   probe: { map: { value: T.Texture | null }; loaded: { value: number } },
 ) {
   const [x, z] = [site.origin.x, site.origin.z]
   const samples = site.name === 'cafe' ? ringProbes : shopProbes
   return {
     shopPhase: { value: new T.Vector4() },
+    tenants: { value: new T.Vector4() },
     anchor: { value: new T.Vector4(x, z, Math.cos(site.yaw), Math.sin(site.yaw)) },
     datum: { value: site.origin.y },
     look: { value: new T.Vector4(0, 1, 0, 0) },
     viewScale: { value: new T.Vector4() },
-    modelType: { value: site.name === 'cafe' ? 0 : site.name === 'drug' ? 1 : 2 },
+    modelType: {
+      value: site.name === 'cafe' ? 0 : site.name === 'drug' ? 1 : site.name === 'street' ? 3 : 2,
+    },
     streetAtlas: probe.map,
+    returns: { value: [new T.Vector3(0, 0, 500), new T.Vector3(0, 0, 500)] },
+    sheetPixels: { value: new T.Vector2() },
     mapped: probe.loaded,
     probes: {
       value: samples.map(([u, v, angle]) => new T.Vector4(u, v, Math.sin(angle), -Math.cos(angle))),
@@ -125,19 +131,34 @@ if(modelType<.5 && inside<.5 && norm.z<-.1){
   windowTone=mix(windowTone,blue,.59*clerestory);
   base+=clerestory*.427+.109*daylight*upper;
 }
+if(modelType==3.){
+  if(inside<.5){
+    // The laminated outside pane has a second faint highlight. Suppress
+    // it near eye level after dark so window displays stay readable.
+    float daytime=1.-night;
+    float gloss=smoothstep(-.21,.29,ray.y);
+    float glint=pow(max(.0,1.-abs(ray.y-.182)),19.);
+    windowTone+=vec3(.094,.127,.156)*glint*daytime;
+    base+=.022+.086*gloss*daytime;
+  }else{
+    // A pair of fluorescent tubes in the bakery and chilled cabinets.
+    float tube=1.-smoothstep(.005,.029,abs(fract(.188+ray.y*1.64+ray.x*.051)-.5));
+    windowTone+=tube*power*vec3(.36,.318,.266);
+  }
+}
 float alpha=min(.796,base+.628*fresnel+.16*bead.z+.029*wet);
 diffuseColor=vec4(mix(tint,windowTone,look.y),mix(.17,alpha,look.y));
 `
 // Broad local light fields are tied to the fitted ceiling and worktops.
 // No lamp adds a shadow map, and the moon never lights a shuttered shelf.
-const solid = `
+const solidShader = (street: boolean) => `
 float h=p.y;
 float interior=0.;
 float floorLift=.51+.49*smoothstep(0.,.473,h);
 float keyLight=.78;
 float wash=.0;
 float fall=1.;
-${storeLighting}
+${street ? frontLight : storeLighting}
 float nl=clamp(dot(n,normalize(vec3(-.517,.798,.312))),0.,1.);
 float outLight=.567+.218*n.y+.336*nl;
 vec3 sky=mix(vec3(1.019,1.052,1.101),vec3(.114,.127,.188),night);
@@ -179,6 +200,7 @@ if(look.y>.5){
   lamps=power*vec3(.814,.786,.731)*interior;
   ambient=sky*(.673+.227*n.y+.169*nl)*mix(1.,.395,interior);
 }
+${street ? frontFinish : ''}
 float lightFactor=finish.z;
 vec3 lit=surfaceTint*(ambient+lamps)*floorLift+clamp(spec,-.037,.716);
 // Roll bright paper into the shoulder; retain colour in the white
@@ -193,6 +215,8 @@ if(lightFactor>.0){
 }
 diffuseColor.rgb=max(lit,vec3(.0));
 `
+const solid = solidShader(false)
+const streetSolid = solidShader(true)
 const shade = `
 diffuseColor.a=(1.-diffuseColor.r)*.61;
 diffuseColor.rgb=vec3(.018,.013,.012);
@@ -207,7 +231,15 @@ export function studyMaterial(
   const role = name.split('_').at(-1)!
   const pane = role === 'Glass' || role === 'Case'
   const ao = role === 'Shade'
-  const glowing = role === 'Glow' ? 1.7 : role === 'Letter' ? 1 : role === 'Lit' ? 0.613 : 0
+  const glowing = name.startsWith('Upper_')
+    ? -1
+    : role === 'Glow'
+      ? 1.7
+      : role === 'Letter'
+        ? 1
+        : role === 'Lit'
+          ? 0.613
+          : 0
   const threshold = role === 'Tag' ? 26 : role === 'Rib' ? 17 : role === 'Fine' ? 21 : 0
   const transparent = pane || ao
   const m = new T.MeshBasicMaterial({
@@ -223,9 +255,10 @@ export function studyMaterial(
   })
   m.name = name
   const raw = role === 'Oak' || role === 'Twill'
-  const body = ao ? shade : pane ? glass : solid
+  const street = uniforms.modelType.value === 3
+  const body = ao ? shade : pane ? glass : street ? streetSolid : solid
   m.customProgramCacheKey = () =>
-    'study-' + (ao ? 'foot' : pane ? 'pane' : raw ? 'grain' : 'surface')
+    (street ? 'front-' : 'study-') + (ao ? 'foot' : pane ? 'pane' : raw ? 'grain' : 'surface')
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
     shader.uniforms.finish = {
@@ -244,25 +277,40 @@ export function studyMaterial(
       )
     shader.fragmentShader =
       declarations +
-      (pane ? panes : '') +
-      shader.fragmentShader.replace('#include <color_fragment>', begin + body)
+      (street ? 'uniform vec4 tenants;\n' : '') +
+      (pane ? (street ? oppositeStreet : panes) : street ? 'uniform vec3 returns[2];\n' : '') +
+      shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        begin + (street ? tenantPower : '') + body,
+      )
   }
   return { material: m, threshold }
 }
 
 // The four bulbs under each canvas are part of the Blender mesh. Add only
 // their optical glow here, in one depth-tested pass during winter lighting.
-export function terraceLights({ look, shopPhase, viewScale }: Uniforms) {
+export function terraceLights(u: Uniforms) {
   const coords: number[] = []
   const { offset, height } = deckBulb
   for (const x of parasols)
     for (const u of [-offset, offset])
       for (const v of [-offset, offset])
         coords.push(x + u, height - 0.023, cafeArc.radius - parasolX + v)
+  const lights = lampGlow(u, coords, true)
+  lights.name = 'study/cafe/terraceLight'
+  return lights
+}
+
+export function lampGlow(
+  { look, shopPhase, viewScale }: Uniforms,
+  coords: number[],
+  terrace = false,
+) {
   const geo = new T.BufferGeometry()
   geo.setAttribute('position', new T.Float32BufferAttribute(coords, 3))
   const material = new T.ShaderMaterial({
     uniforms: { look, shopPhase, viewScale },
+    defines: terrace ? { WINTER_TERRACE: 1 } : {},
     transparent: true,
     depthWrite: false,
     blending: T.AdditiveBlending,
@@ -275,7 +323,11 @@ export function terraceLights({ look, shopPhase, viewScale }: Uniforms) {
         // Lift the light to the near surface of its glass sphere.
         eye.xyz*=1.-min(.35,.065/distanceToLamp);
         gl_Position=projectionMatrix*eye;
+        #ifdef WINTER_TERRACE
         gl_PointSize=clamp(.74*viewScale.w/max(.1,-eye.z),7.,88.);
+        #else
+        gl_PointSize=clamp(.96*viewScale.w/max(.1,-eye.z),3.,154.);
+        #endif
         energy=smoothstep(.39,1.64,distanceToLamp);
       }
     `,
@@ -286,12 +338,18 @@ export function terraceLights({ look, shopPhase, viewScale }: Uniforms) {
         vec2 uv=gl_PointCoord-.5;
         float rr=dot(uv,uv);
         float halo=.31*exp(-23.*rr)+.73*exp(-137.*rr);
-        gl_FragColor=vec4(1.,.614,.244,halo*energy*look.x*look.z*shopPhase.x*shopPhase.y);
+        #ifdef WINTER_TERRACE
+          gl_FragColor=vec4(1.,.614,.244,halo*energy*look.x*look.z*shopPhase.x*shopPhase.y);
+        #else
+          float weight=(.34+.66*shopPhase.x)*look.x*shopPhase.y;
+          bool streetLight=look.w==3.;
+          vec3 tint=streetLight?vec3(1.,.598,.168):vec3(1.,.807,.565);
+          gl_FragColor=vec4(tint,halo*energy*weight*(streetLight?.82:.36));
+        #endif
       }
     `,
   })
   const lights = new T.Points(geo, material)
-  lights.name = 'study/cafe/terraceLight'
   lights.visible = false
   lights.renderOrder = 4
   return lights
