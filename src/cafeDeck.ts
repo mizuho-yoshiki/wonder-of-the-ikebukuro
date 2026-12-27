@@ -10,6 +10,7 @@ const c = Math.cos(terraceYaw),
 export const terraceAt = (x: number, z: number): Point => [x * c + z * s, z * c - x * s]
 export const parasolX = 14.29
 export const parasols = [-2.54, 0, 2.54]
+export const deckBulb = { offset: 0.732, height: 2.132 }
 export const crates = [-0.77, 1.41, 3.74]
 export const counterX = 13.41
 export const counters = [
@@ -21,6 +22,15 @@ export const menuBoard = polar(18.17, -0.044)
 export const cone = polar(18.1, -0.27)
 export const shadeWidth = 1.25
 export const cafeRoof = 4.85
+
+// Coordinates at the north end are relative to the window, with positive
+// depth towards the shop. Both the projection survey and Bounds use them.
+export const takeout = {
+  radius: 20.545,
+  counter: { x: -0.482, depth: 0.161, width: 2.108, thickness: 0.724 },
+  back: { x: 0, depth: 1.221, width: 1.81, thickness: 0.159 },
+  shelves: { x: 0, depth: 0.828, width: 1.497, thickness: 0.406 },
+}
 
 // Square canvas, aligned with the terrace. Round to the nearest of the three
 // poles for a single containment check, even in the rain vertex shader.

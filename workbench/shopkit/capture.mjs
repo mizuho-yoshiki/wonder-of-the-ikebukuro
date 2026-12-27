@@ -2,9 +2,16 @@
 // or the frontages being captured. A missing map never blocks a doorway.
 import { chromium } from 'playwright'
 import { shopPage } from '../../tools/shop-page.mjs'
-import { shopProbes, westProbes, foodProbes, foodKeys } from '../../src/shops/shopProbes.ts'
+import {
+  shopProbes,
+  ringProbes,
+  westProbes,
+  foodProbes,
+  foodKeys,
+} from '../../src/shops/shopProbes.ts'
 import { writeFile, mkdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
+const ring = process.argv.includes('--ring')
 const west = process.argv.includes('--west')
 const food = process.argv.includes('--food')
 const size = food ? 144 : west ? 192 : 256
@@ -17,6 +24,7 @@ try {
     sky: 'day',
     viewport: { width: 960, height: 640 },
     old: true,
+    atelier: 'old',
   })
   const data = await p.evaluate(
     ({ size, cameras, keys }) => {
@@ -87,14 +95,25 @@ try {
       }
       return atlas.toDataURL('image/webp', 0.82)
     },
-    { size, keys: food ? foodKeys : null, cameras: food ? foodProbes : west ? westProbes : shopProbes },
+    {
+      size,
+      keys: food ? foodKeys : null,
+      cameras: ring ? ringProbes : food ? foodProbes : west ? westProbes : shopProbes,
+    },
   )
   assert.deepEqual(errors, [])
   assert.match(data, /^data:image\/webp;base64,/)
   const folder = 'workbench/shopkit/output'
   await mkdir(folder, { recursive: true })
   await writeFile(
-    folder + (food ? '/foodStreet.webp' : west ? '/westStreet.webp' : '/shopStreet.webp'),
+    folder +
+      (ring
+        ? '/ringStreet.webp'
+        : food
+          ? '/foodStreet.webp'
+          : west
+            ? '/westStreet.webp'
+            : '/shopStreet.webp'),
     Buffer.from(data.split(',')[1], 'base64'),
   )
 } finally {

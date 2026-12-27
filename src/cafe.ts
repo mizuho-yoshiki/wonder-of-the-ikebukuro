@@ -203,10 +203,17 @@ export function furnishCafe(w: World) {
   const s = windowAt(w, terraceAt(19, 0), terraceYaw - Math.PI / 2, 14.41)
   const ao = new DeckShade()
   terrace(s, ao)
-  ao.place(w.scene, terraceAt(19, 0), terraceYaw - Math.PI / 2, 0.066)
+  const shadow = ao.place(w.scene, terraceAt(19, 0), terraceYaw - Math.PI / 2, 0.066)
   ringWall(s)
   salon(s)
   ringBar(s)
   notices(s)
-  showWindow(s, 'cafe', parkArt(w), () => w.business.light('cafe'), 'Global Ring Café')
+  const { g } = showWindow(
+    s,
+    'cafe',
+    parkArt(w),
+    () => w.business.light('cafe'),
+    'Global Ring Café',
+  )
+  return [g, shadow]
 }

@@ -2,6 +2,22 @@
 
 2026年12月21日調査、12月22日に提供資料を追記。対象は池袋駅西口（中央）、ロータリーと池袋西口公園一帯。地物の座標基準は [地理データの記録](data.md) に従う。駅前の資料を増やす目的は、位置・形状・用途・撮影時期を別々に確かめること。写真の公開日を撮影日と見なさない。
 
+<a id="sources1562"></a>
+
+## 3店舗の専用モデル　v1.5.6.2
+
+[制作手順](../workbench/atelier/README.md) ・ [比較地点](retail.md#quality) ・ [地物とゲーム内の寸法](../workbench/atelier/survey.json)
+
+2026年12月27日に再照合。下表の写真は構造・素材・見え方の参照に使用。画像の再配布やテクスチャへの貼付は行わない。ゲームの反射には自作の街の描画を使う。看板、商品、広告の版面は描き起こしで、実際の販売価格・広告日程を示すものではない。地物の出典は[PLATEAUと道路](data.md)、文字は[Noto CJK](https://github.com/notofonts/noto-cjk)のアウトライン・描画を使用。
+
+| 店と資料 | 写真や図面から判断した箇所 | 推定・創作した箇所 |
+| --- | --- | --- |
+| GLOBAL RING CAFÉ　[施設図](https://globalring-theatre.com/news/wp-content/uploads/2025/02/zumen_250207.pdf)・[ウッドデザイン賞](https://www.wooddesign.jp/db/production/1293/)・[公園公式](https://globalring-theatre.com/)・[店舗写真](https://toshima-life.com/global-ring-cafe/)・提供写真 | 噴水を囲む円弧、三角の斜材、正面から見たサインとひさし、白いパラソル、窓辺の木製家具とチェックの座面、木の書架、案内窓口、背面の菱形外壁と通用扉 | 緩い曲線の分割、外壁の裏側、書架・機器・照明の正確な寸法、冊子や料理名、座席数 |
+| マツモトキヨシ 池袋西口駅前店　[改装前後](https://toshima-life.com/matsukiyo-ikebukuro-close/)・[店舗情報](https://www.matsukiyococokara-online.com/map/?kid=10001005)・提供の駅前俯瞰 | 地物 ceb28e30 の角と隣棟、改装後の濃色外壁と黄帯、開放口、販促幕、上階窓、奥の階段。俯瞰の旧黄色壁と撮影時期を区別 | 階段寸法、棚の並び、商品の形、吹き抜けの範囲、上部広告の内容。2階の売場は対象外 |
+| 西口や　[カドヤ 池袋店](https://kadoyaikebukuro.owst.jp/gallery)・[三ぞう 池袋芸術劇場前店](https://r.gnavi.co.jp/4bhzv6ue0000/equipment/seat/) | 地物 14329a65。池袋の酒場の丸椅子、木のカウンター、縦の短冊、厨房と配膳口、照明の高さと密度を参考にした | 店の存在、外観、のれん、提灯、メニュー、扉、厨房の仕切り、片付け時刻は創作。写真の店の所在地や内装の再現として扱わない |
+
+冬のパラソルとリングの光は[豊島区「2021年〜2022年まち歩きアルバム 西池袋020」](https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090020)も照合。[同梱済みの写真](../public/refs/020.jpg)を[比較ガイド](../docs/guides/v1.5.6.2.pdf)で縮小表示した。© 豊島区、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。白いパラソル下の電球の間隔・灯数・明るさと点灯時刻は推定。写真にある奥のビルの広告、樹木の密度や光量は未一致。
+
 ## 店内の通路と退店後の一席　v1.5.4.2
 
 [前版の資料](#retail-1541)を再照合。マツモトキヨシの開放された間口と奥の階段は改装後の写真に合わせた。通路幅、売り場の奥行き、2階の踊り場は推定。西口やは窓際の一席だけに退店後の食器を置く。献立や片付けの時刻はゲームの演出。[確認記録](reviews/v1.5.4.2.md)

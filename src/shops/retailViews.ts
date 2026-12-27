@@ -331,7 +331,10 @@ export const retailViews = retailFronts.flatMap(({ title, caption, views }, stor
     pose: { x, z, yaw, pitch, fov },
   })),
 )
-export type RetailView = (typeof retailViews)[number]
+export type RetailView = Omit<(typeof retailViews)[number], 'id' | 'pose'> & {
+  id: string
+  pose: { x: number; z: number; yaw: number; pitch: number; fov: number }
+}
 export function retailStop(id?: string | null) {
   return retailViews.find((view) => view.id === id)
 }
@@ -389,7 +392,9 @@ export function retailMenu(
           title +
           '</h3><p>' +
           caption +
-          (gameClosed && views[2][0] === 'claw' ? '<br>閉店中のため「陳列」は店先に移動します。' : '') +
+          (gameClosed && views[2][0] === 'claw'
+            ? '<br>閉店中のため「陳列」は店先に移動します。'
+            : '') +
           '</p>' +
           ((cafeClosed && views[0][0] === 'terrace') || (hallClosed && views[0][0] === 'brewery')
             ? '<br>営業時間外です。屋内の視点は「全景」に移動します。'

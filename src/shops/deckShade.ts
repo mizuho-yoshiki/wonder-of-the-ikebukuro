@@ -42,5 +42,6 @@ export class DeckShade {
     mesh.renderOrder = -1
     mesh.name = 'Terrace / contact shade'
     scene.add(mesh)
+    return mesh
   }
 }

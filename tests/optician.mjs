@@ -246,15 +246,20 @@ async function denseScreen() {
 }
 async function failed() {
   let hits = 0
-  const { p, errors } = await shopPage(browser, {
-    fail: () => ++hits === 1,
+  // Other stores can preload at this position. Only fail and count
+  // requests for the lens shop, independent of the network order.
+  const { p, errors, assets } = await shopPage(browser, {
+    fail: (path) => path.startsWith('assets/owndays-') && ++hits === 1,
     view: 'door',
     comparison: true,
     sky: 'rain',
     clock: '19:44',
   })
   await p.waitForFunction(
-    () => performance.getEntriesByType('resource').some((e) => e.name.endsWith('.glb')),
+    () =>
+      performance
+        .getEntriesByType('resource')
+        .some((e) => e.name.includes('/owndays-') && e.name.endsWith('.glb')),
     null,
     { polling: 100, timeout: 30000 },
   )
@@ -277,6 +282,7 @@ async function failed() {
   assert.equal(await p.locator('#shopNew').getAttribute('aria-pressed'), 'true')
   await photograph(p, 'entrance-after-retry')
   assert.equal(hits, 2)
+  assert.equal(assets.filter((a) => a.path.startsWith('assets/owndays-')).length, 1)
   assert.deepEqual(errors, [])
   console.log('503 → old geometry → single retry OK')
   await p.close()

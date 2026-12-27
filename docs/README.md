@@ -33,6 +33,7 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
+| [v1.5.6.2](guides/v1.5.6.2.pdf) | カフェ・マツキヨ・西口やの3段階比較。昼、夕、夜、雨とPC・スマホ幅 | [比較HTML](../design/views/1.5.6.2.html) ・ [ゲームで切替](https://wonder-of-the-ikebukuro.vercel.app/?retail=terrace&atelier=finish&sky=dusk&season=autumn&people=off) ・ [編集用モデル](../workbench/atelier/README.md) ・ [検査](../design/reviews/v1.5.6.2.md) |
 | [v1.5.6.1](guides/v1.5.6.1.pdf) | 店先から見えるもの。西口の飲食・食品店19店を同じ視点で比較 | [19店の比較スライダー](../design/views/1.5.6.1.html) ・ [すだれと丼](https://wonder-of-the-ikebukuro.vercel.app/?retail=plates&sky=dusk&at=17:34&season=autumn&people=off) ・ [照合と検査](../design/reviews/v1.5.6.1.md) |
 | [v1.5.6](guides/v1.5.6.pdf) | 西口公園と飲食店街を歩く。店内・売り窓と冬の時計台 | [30地点を比較するHTML](../design/views/1.5.6.html) ・ [カフェ](https://wonder-of-the-ikebukuro.vercel.app/?retail=terrace&sky=dusk&at=17:34&season=autumn&people=off) ・ [時計台](https://wonder-of-the-ikebukuro.vercel.app/?spot=station&sky=dusk&season=winter&at=17%3A34&here=35.26598%2C49.63513%2C-1.94471%2C0.07704%2C77) ・ [照合と検査](../design/reviews/v1.5.6.md) |
 | [v1.5.5](guides/v1.5.5.pdf) | 池袋駅西口からエソラへ。入口・陳列・窓越しの新旧比較 | [18地点を比較するHTML](../design/views/1.5.5.html) ・ [東武](https://wonder-of-the-ikebukuro.vercel.app/?retail=tobuwest&sky=dusk&at=17:34&season=autumn&people=off) ・ [BEARDSLEY](https://wonder-of-the-ikebukuro.vercel.app/?retail=boutique&sky=dusk&at=17:34&season=autumn&people=off) ・ [照合と検査](../design/reviews/v1.5.5.md) |

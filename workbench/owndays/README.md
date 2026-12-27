@@ -1,6 +1,6 @@
 # ベルビルの角をBlenderで編集する
 
-[v1.5.2.1の窓際と歩行時の比較](../../docs/guides/v1.5.2.1.pdf) ・ [初回試作 v1.5.2](../../docs/guides/v1.5.2.pdf) ・ [ゲームで比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&shopview=corner&sky=dusk&season=autumn&people=off) ・ [資料O1〜O3](../../design/sources.md#店舗の点検資料v151から)
+[3店舗の全体制作とゲーム内比較](../atelier/README.md) ・ [v1.5.2.1の窓際と歩行時の比較](../../docs/guides/v1.5.2.1.pdf) ・ [初回試作 v1.5.2](../../docs/guides/v1.5.2.pdf) ・ [ゲームで比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&shopview=corner&sky=dusk&season=autumn&people=off) ・ [資料O1〜O3](../../design/sources.md#店舗の点検資料v151から)
 
 [owndays.blend](owndays.blend) を Blender 4.3.2 で開くと店全体を確認できる。カメラは横断口の `From crossing`、窓際の `Showcase`、公園側の `Entrance`、駅側の `From station`。眼鏡は開いた7種と折りたたんだ2種で形ごとにメッシュを共有する。スタジオの地面と光源は比較画像専用。
 

@@ -1,3 +1,4 @@
+import { pubDoor, leafTravel } from './openings.ts'
 import { overlap, boards, lattice, panel, reedBlind, sash } from './joinery.ts'
 import { noren } from './serviceware.ts'
 import { lane, laneNames } from './lane.ts'
@@ -102,8 +103,8 @@ function shell(s: Store, i: number) {
   const modern = i === 1,
     paint = [0x271d18, 0xfafbf3, 0x802016][i]
   const frame = modern ? 0x737d85 : dark
-  const door = [0.33, -0.35, 0.77][i],
-    span = modern ? 1.96 : 1.39
+  const door = [pubDoor.centre, -0.35, 0.77][i],
+    span = [pubDoor.span, 1.96, 1.39][i]
   const wall = [0xa26b48, 0xf3f4ef, 0xeebab0][i]
   b.box(wall, 0, 1.52, -4.33, s.width, 3.36, 0.17, i === 0 ? wood : tile)
   b.box(modern ? 0xdddeda : 0x634e43, 0, -0.021, -2.1, s.width, 0.18, 4.46, tile)
@@ -131,7 +132,7 @@ function shell(s: Store, i: number) {
       b.box(beam, x, 2.35, 0.09, width, 0.082, 0.102)
       for (let t = l + 0.071; t < r; t += 0.214) b.box(beam, t, 2.534, 0.092, 0.027, 0.28, 0.067)
     }
-    const finish = s.leaf(span * 0.48 * side)
+    const finish = s.leaf(span * leafTravel * side)
     const dx = door + side * span * 0.25
     s.fixture(0, modern ? 0 : -0.205, 0, () => {
       if (modern) s.pane(dx, 1.393, -0.027, span * 0.5, 2.56)
@@ -167,7 +168,7 @@ function shell(s: Store, i: number) {
   b.box(frame, 0, 2.737, 0.078, s.width, 0.144, 0.199)
   if (!modern) panel(s, [door - span / 2, door + span / 2, 2.518, 2.67], beam, wood, 0.064, 0.091)
   b.box(modern ? 0xdddddd : oak, door, 2.355, 0.059, span, 0.127, 0.144, wood)
-  const slide = s.leaf(span * 0.48)
+  const slide = s.leaf(span * leafTravel)
   b.sign(card(7), door + span * 0.214, 1.46, modern ? 0.069 : -0.16, 0.219, 0.135)
   slide()
   b.box(paint, 0, 3.321, 0.16, s.width - 0.01, 0.976, 0.396)

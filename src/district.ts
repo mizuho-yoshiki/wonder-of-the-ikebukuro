@@ -1,9 +1,10 @@
+import { cafeArc } from './shops/openings.ts'
 import { atPharmacy } from './shops/drugPlan.ts'
 import { lobby, directories, bridgePiers } from './atriumLayout.ts'
 import { eastRise } from './theatreEastAccess.ts'
 import { westFloor } from './theatreWestFloor.ts'
 import { courtBounds, theatreCover, theatreEast, vestibule, porchEnd } from './theatreCourt.ts'
-import { deckBounds, parasolCover, salonAngle, terraceAt, terraceYaw } from './cafeDeck.ts'
+import { deckBounds, parasolCover, salonAngle, takeout, terraceAt, terraceYaw } from './cafeDeck.ts'
 import { extraRoof } from './shelterRoofs.ts'
 import { arcadeHeight, underArcadeRoof } from './arcadeSteps.ts'
 import { squareStair, inCabin } from './square.ts'
@@ -18,7 +19,10 @@ import { elevation } from './pavement.ts'
 export const angle = Math.atan2(303, 122)
 const c = Math.cos(angle),
   s = Math.sin(angle)
-export const hall = (u: number, v: number): Point => [-41.88 - c * u - s * v, -11.97 + s * u - c * v]
+export const hall = (u: number, v: number): Point => [
+  -41.88 - c * u - s * v,
+  -11.97 + s * u - c * v,
+]
 export const foyer = (x: number, z: number): Point => [
   -(x + 41.88) * c + (z + 11.97) * s,
   -(x + 41.88) * s - (z + 11.97) * c,
@@ -135,10 +139,9 @@ export function hallBounds(w: Bounds) {
 }
 export function cafeBounds(w: Bounds) {
   deckBounds(w)
-  const polar = (r: number, i: number): Point => [
-    r * Math.cos(-0.251 + (i * 0.766) / 12),
-    r * Math.sin(-0.251 + (i * 0.766) / 12),
-  ]
+  const { start, span, count, radius, back } = cafeArc
+  const angle = (i: number) => start + (i * span) / count
+  const polar = (r: number, i: number): Point => [r * Math.cos(angle(i)), r * Math.sin(angle(i))]
   const wall = (a: Point, b: Point) => {
     w.box(
       (a[0] + b[0]) / 2,
@@ -148,28 +151,27 @@ export function cafeBounds(w: Bounds) {
       Math.atan2(a[1] - b[1], b[0] - a[0]),
     )
   }
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < count; i++) {
     // Keep the outside line at r=18.93. The timber diagonals and
     // brackets extend to r=19.31 on the customer side of each bay.
     if (i !== 1 && i !== 2) {
-      const a = -0.251 + ((i + 0.5) * 0.766) / 12
+      const a = angle(i + 0.5)
       w.box(...polar(19.125, i + 0.5), 0.397, 1.28, -a)
     }
     // Unplayable service spaces behind the cabinetry meet the outer
     // skin. A copied position must not land in a gap between them.
-    const a = -0.251 + ((i + 0.5) * 0.766) / 12
+    const a = angle(i + 0.5)
     w.box(...polar(24.27, i + 0.5), 1.775, 1.602, -a)
   }
-  for (const i of [0, 12]) wall(polar(19, i), polar(25.1, i))
-  // The serving shelf projects past both sides of the north window,
-  // between the jambs at 20 and 22 metres from the ring centre.
-  w.box(
-    21.027 * Math.cos(0.251) + 0.162 * Math.sin(0.251),
-    -21.027 * Math.sin(0.251) + 0.162 * Math.cos(0.251),
-    2.108,
-    0.724,
-    0.251,
-  )
+  for (const i of [0, count]) wall(polar(radius, i), polar(back, i))
+  // Keep both versions walkable along the same customer aisle, including
+  // the projecting shelves and opaque partition behind the takeout window.
+  const c = Math.cos(start)
+  const s = Math.sin(start)
+  for (const { x, depth, width, thickness } of [takeout.counter, takeout.back, takeout.shelves]) {
+    const r = takeout.radius - x
+    w.box(r * c - depth * s, r * s + depth * c, width, thickness, -start)
+  }
   // The staff area includes the service gap. The three window tables
   // follow the actual tangent and leave a continuous 1.4 m customer aisle.
   w.box(...bar(22.28, 0), 3.75, 8.105, terraceYaw)

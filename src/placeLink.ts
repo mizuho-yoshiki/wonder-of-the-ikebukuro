@@ -1,3 +1,5 @@
+import { studyPoint, studyPose } from './shops/studyViews.ts'
+import { versionOf, type ModelVersion } from './shops/study.ts'
 import { retailStop, retailPose } from './shops/retailViews.ts'
 import { surfaceQuery } from './streetWeather.ts'
 import type { Season, Weather } from './calendar.ts'
@@ -17,7 +19,21 @@ type View = {
   oldOptician?: boolean
   shopView?: ShopView
   retail?: string
+  atelier?: ModelVersion
+  lite?: boolean
+  lowResolution?: boolean
   pose?: Pose
+}
+// The low-detail startup profile also changes the renderer and draw distance.
+// A live resolution change must not silently switch that profile on reload.
+export function studyQuality(q: URLSearchParams, reduced: boolean, low = reduced) {
+  if (reduced) q.set('lite', '1')
+  else q.delete('lite')
+  if (low !== reduced) q.set('scale', low ? '68' : '100')
+  else q.delete('scale')
+}
+export function resolutionScale(value: string | null, reduced: boolean) {
+  return value === '100' ? 1 : value === '68' || reduced ? 0.68 : 1
 }
 // Only allow game state into the link. Do not forward unrelated query or hash values.
 export function placeLink(url: string, v: View) {
@@ -37,19 +53,33 @@ export function placeLink(url: string, v: View) {
   // camera as well when the player has moved, turned or zoomed.
   const stop = v.spot === 'owndays' ? v.shopView : undefined
   if (stop) q.set('shopview', stop)
-  const retail = retailStop(v.retail)
+  const mode = versionOf(v.atelier ?? null)
+  const point = mode ? studyPoint(v.retail) : undefined
+  const retail = point?.stop ?? retailStop(v.retail)
   const tour = !stop && retail?.spot === v.spot ? retail : undefined
   if (tour) q.set('retail', tour.id)
+  if (tour && point && mode) {
+    q.set('atelier', mode)
+    studyQuality(q, !!v.lite, v.lowResolution)
+  }
   if (v.pose) {
     const { x, z, yaw, pitch, fov } = v.pose
     if ((stop || tour) && !v.third) {
-      const fixed = stop ? shopPose(stop, false) : retailPose(tour!, false)
-      const portrait = stop ? shopPose(stop, true) : retailPose(tour!, true)
-      if (
-        Math.hypot(x - fixed.x, z - fixed.z, yaw - fixed.yaw, pitch - fixed.pitch) < 0.00001 &&
-        [fixed.fov, portrait.fov].some((angle) => Math.abs(fov - angle) < 0.00001)
-      )
-        return target.href
+      for (const portrait of [false, true]) {
+        const fixed = stop
+          ? shopPose(stop, portrait)
+          : (point ? studyPose : retailPose)(tour!, portrait)
+        if (
+          Math.hypot(
+            x - fixed.x,
+            z - fixed.z,
+            yaw - fixed.yaw,
+            pitch - fixed.pitch,
+            fov - fixed.fov,
+          ) < 0.00001
+        )
+          return target.href
+      }
     }
     const a = Math.atan2(Math.sin(yaw), Math.cos(yaw))
     q.set('here', [x, z, a, pitch, fov].map((n) => Number(n.toFixed(5))).join(','))

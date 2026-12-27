@@ -10,6 +10,13 @@ export const shopProbes: [number, number, number][] = [
   [42.88, -21.77, -1.574],
   [...west(-34.61, 6.45), Math.PI - (gateYaw + Math.atan2(8.5, -0.1))],
 ]
+// Views from the two arcs and the two short end walls of GLOBAL RING CAFÉ.
+export const ringProbes: [number, number, number][] = [
+  [18.15, -2.25, -1.694],
+  [17.73, 5.93, -1.247],
+  [20, -5.53, -0.251],
+  [17.66, 10.88, 2.627],
+]
 export const shopProbeKeys: Record<string, number> = {
   tea: 0,
   sushi: 0,

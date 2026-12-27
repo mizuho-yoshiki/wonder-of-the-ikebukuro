@@ -21,6 +21,8 @@ export async function shopPage(
     spot = 'owndays',
     pose: customPose,
     retail,
+    atelier,
+    lite,
     sky = 'dusk',
     season = 'autumn',
     clock = '',
@@ -51,7 +53,7 @@ export async function shopPage(
     if (url.origin !== 'https://game.invalid') return route.abort()
     const path = url.pathname.slice(1) || 'index.html'
     const ext = extname(path)
-    if (fail && ext === '.glb' && (typeof fail !== 'function' || fail())) {
+    if (fail && ext === '.glb' && (typeof fail !== 'function' || fail(path))) {
       return route.fulfill({ status: 503, body: 'unavailable' })
     }
     let body = await readFile(join(base, path))
@@ -59,9 +61,23 @@ export async function shopPage(
     if (path.startsWith('assets/index-') && ext === '.js') {
       const source = body.toString()
       const [, gl, scene, cam] = source.match(/([\w$]+)\.render\(([\w$]+),([\w$]+)\)/)
+      const studies = source.match(/([\w$]+)\.setHeight\([\w$]+\.domElement\.height\)/)?.[1]
+      const mirror = source.match(
+        /\.info\.reset\(\),([\w$]+)\([\w$]+,[\w$]+,[\w$]+\),[\w$]+\.render\(/,
+      )?.[1]
       body = source.replace(
         /([\w$]+)\.frame\([\w$]+,[\w$]+\),/,
-        '$&window.shop={world:$1,gpu:' + gl + ',scene:' + scene + ',cam:' + cam + '},',
+        '$&window.shop={world:$1,studies:' +
+          (studies ?? 'undefined') +
+          ',mirror:' +
+          (mirror ?? 'undefined') +
+          ',gpu:' +
+          gl +
+          ',scene:' +
+          scene +
+          ',cam:' +
+          cam +
+          '},',
       )
     }
     return route.fulfill({
@@ -124,6 +140,8 @@ export async function shopPage(
     query.set('here', pose.join(','))
   }
   if (retail) query.set('retail', retail)
+  if (atelier) query.set('atelier', atelier)
+  if (lite) query.set('lite', '1')
   if (old) query.set('eyewear', 'old')
   if (clock) query.set('at', clock)
   await p.goto('https://game.invalid/?' + query)

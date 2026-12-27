@@ -1,3 +1,4 @@
+import { slidingTravel, cafeEntry, slidingSpan } from './shops/openings.ts'
 import { inside, type Facility } from './daylight.ts'
 import { trading } from './timetable.ts'
 import * as T from 'three'
@@ -14,6 +15,7 @@ export function sliding(
   height: number,
   facility: Facility = 'desk',
 ) {
+  const span = facility === 'cafe' ? cafeEntry.span : slidingSpan
   const glass = new T.MeshPhongMaterial({
     color: 0x9fbfce,
     transparent: true,
@@ -91,9 +93,10 @@ export function sliding(
     sign.visible = !open && t < 0.05
     sign.userData.aperture = t
     for (const { g, dir } of leaves) {
-      const dx = dir * (0.588 + 1.13 * t)
+      const dx = dir * (span / 4 + slidingTravel * t)
       g.position.x = p[0] + Math.cos(yaw) * dx
       g.position.z = p[1] - Math.sin(yaw) * dx
     }
   })
+  return leaves.map(({ g }) => g)
 }

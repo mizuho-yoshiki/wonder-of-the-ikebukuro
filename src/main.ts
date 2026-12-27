@@ -9,6 +9,9 @@ import {
   ranges,
   type RetailView,
 } from './shops/retailViews.ts'
+import { studyPoint, studyPoints, studyPose } from './shops/studyViews.ts'
+import { studyPanel } from './shops/studyPanel.ts'
+import { mountStudies, versionOf } from './shops/study.ts'
 import { mountOptician, shopPose, type ShopView } from './shops/optician.ts'
 import { performanceView } from './performanceView'
 import { Following, dailyMenu, closeDay } from './follow'
@@ -17,7 +20,7 @@ import { gameContext, bootProblem, type BootStage } from './startup.ts'
 import { northStreet } from './northStreet.ts'
 import { streetClock } from './streetClock.ts'
 import { approach } from './approach'
-import { placeLink, readPose, type Pose } from './placeLink.ts'
+import { placeLink, readPose, resolutionScale, studyQuality, type Pose } from './placeLink.ts'
 import { rainScene } from './rainStops'
 import { arcadeStair, arcadeYaw, arcadeRun, arcadeDepth } from './arcadeSteps.ts'
 import { playbill } from './playtimes'
@@ -314,6 +317,9 @@ async function run() {
     elapsed = 0
   await skinReady.catch(() => {})
   const scene = w.scene
+  const initialModel = versionOf(args.get('atelier'))
+  let studying = !!initialModel
+  const studies = mountStudies(w, cam, initialModel ?? 'finish')
   const meter = performanceView(w, renderer, args.get('stats') === '1')
   const sheet = $<HTMLDialogElement>('sheet'),
     area = $('hud'),
@@ -350,7 +356,7 @@ async function run() {
     py = 0,
     split = false,
     hidden = false,
-    quality = reduced ? 0.68 : 1
+    quality = resolutionScale(studying ? args.get('scale') : null, reduced)
   let tick = 0,
     then = 0,
     walking = false,
@@ -363,6 +369,38 @@ async function run() {
     drag = stick = -1
     sx = sz = 0
     $('joystick').firstElementChild!.removeAttribute('style')
+  }
+  const atelier = studyPanel(
+    studies,
+    visitShop,
+    () => {
+      meter.reset()
+      updateUrl()
+    },
+    toggleQuality,
+    () => {
+      endStudy()
+      retail = undefined
+      afterClosedDoor = undefined
+      shopTitle()
+      updateUrl()
+    },
+  )
+  function endStudy() {
+    studying = false
+    studies.select('finish')
+    atelier.present(undefined, false)
+  }
+  function toggleQuality() {
+    meter.reset()
+    quality = quality === 1 ? 0.68 : 1
+    resize()
+    sheet.close()
+    if (studying) {
+      atelier.present(retail, quality !== 1)
+      updateUrl()
+    }
+    show(quality === 1 ? '標準画質' : '軽量画質　解像度 68%')
   }
   function resize() {
     let W = innerWidth,
@@ -382,9 +420,32 @@ async function run() {
     renderer.setPixelRatio(dpr)
     renderer.setSize(W, H, false)
     optician.setBufferHeight(renderer.domElement.height)
+    studies.setHeight(renderer.domElement.height)
     canvas.style.width = W + 'px'
     canvas.style.height = H + 'px'
     canvas.style.margin = 'auto'
+    const portrait = W < H
+    if (
+      studying &&
+      retail &&
+      !walking &&
+      !third &&
+      !split &&
+      !zoom &&
+      portrait !== cam.aspect < 1
+    ) {
+      const prev = studyPose(retail, !portrait)
+      // Reframe an untouched preset. Never teleport somebody who has walked
+      // or turned the phone to inspect a particular detail.
+      if (Math.hypot(x - prev.x, z - prev.z, yaw - prev.yaw, pitch - prev.pitch) < 0.00001) {
+        const next = studyPose(retail, portrait)
+        x = next.x
+        z = next.z
+        yaw = face = next.yaw
+        pitch = next.pitch
+        meter.reset()
+      }
+    }
     cam.aspect = W / H
     projection()
   }
@@ -393,7 +454,7 @@ async function run() {
     // sightseeing shot is a different camera, even at the same location.
     if ((retail || storefront) && !walking && !third && !split) {
       const lens = retail
-        ? retailPose(retail, cam.aspect < 1)
+        ? (studying ? studyPose : retailPose)(retail, cam.aspect < 1)
         : shopPose(storefront!, cam.aspect < 1)
       cam.fov = clamp(lens.fov + zoom, 16, 98)
       cam.updateProjectionMatrix()
@@ -451,6 +512,13 @@ async function run() {
     else u.searchParams.delete('shopview')
     if (retail) u.searchParams.set('retail', retail.id)
     else u.searchParams.delete('retail')
+    if (studying) {
+      u.searchParams.set('atelier', studies.mode)
+      studyQuality(u.searchParams, reduced, quality !== 1)
+    } else {
+      u.searchParams.delete('atelier')
+      u.searchParams.delete('scale')
+    }
     if (meter.enabled) u.searchParams.set('stats', '1')
     else u.searchParams.delete('stats')
     if (following) u.searchParams.set('journey', following.chapter)
@@ -537,7 +605,9 @@ async function run() {
   }
   function shopTitle() {
     const s = spots[i]
-    tour.hidden = !retail || meter.enabled
+    atelier.present(studying ? retail : undefined, quality !== 1)
+    const point = atelier.point
+    tour.hidden = !retail || meter.enabled || !!point
     $('count').hidden = !retail && !s.ref
     $('compare').hidden = !!retail || !s.ref
     $('refTotal').textContent = retail
@@ -548,11 +618,22 @@ async function run() {
     $('english').textContent = retail?.caption ?? s.caption
     for (const b of distances)
       b.setAttribute('aria-pressed', String(retail?.range === Number(b.dataset.retailRange)))
+    if (point) {
+      $('refTotal').textContent = '03'
+      $('number').textContent = String(point.shop + 1).padStart(2, '0')
+      $('english').textContent =
+        point.label + '  /  ' + (point.index + 1) + '・' + studyPoints[point.shop].length
+    }
     $('next').title = retail ? '次の店' : '次の散策地点'
     $('prev').title = retail ? '前の店' : '前の散策地点'
     for (const id of ['prev', 'next']) $(id).setAttribute('aria-label', $(id).title)
   }
   function position(j: number, sky?: Weather, saved?: Pose, stop?: RetailView) {
+    if (studying && !studyPoint(stop?.id) && (retail || stop)) endStudy()
+    if (studying && stop) {
+      automatic = false
+      meter.reset()
+    }
     retail = stop
     afterClosedDoor = undefined
     turnInCar = undefined
@@ -789,7 +870,8 @@ async function run() {
             ? 'brewery'
             : undefined
     const destination = outside ? retailStop(outside)! : stop
-    const camera = outside || !saved ? retailPose(destination, cam.aspect < 1) : saved
+    const camera =
+      outside || !saved ? (studying ? studyPose : retailPose)(destination, cam.aspect < 1) : saved
     const index = spots.findIndex((_, n) => spotKey(n) === destination.spot)
     position(index, weather, camera, destination)
     if (outside) {
@@ -1095,6 +1177,11 @@ async function run() {
   <div class="clockSettings"><button id="gameDusk">夕方の店先</button><button id="gameRain">雨の夜</button></div>
  </section>
  <section class="climate">
+  <h3>3店舗の新旧比較</h3>
+  <p>「旧版」は従来の店、「新形状」はBlender版を均一な照明で、「仕上げ」は素材と店内照明を加えた状態で表示します。下の左右ボタンで店を、上の一覧で撮影地点を選べます。画質ボタンは、その場で解像度を100%と68%に変更します。メニューの「街の描画を計測」で選択中の店と表示の数値を確認できます。西口やは架空の店です。</p>
+  <div class="clockSettings"><button data-atelier="terrace">カフェ</button><button data-atelier="medfront">マツキヨ</button><button data-atelier="izakaya-1">西口や</button></div>
+ </section>
+ <section class="climate">
   <h3>OWNDAYS 池袋西口店</h3>
   <p>比較地点へ移動後、画面の「旧版」「試作」か B キーで店頭を切り替えます。店内は窓越しの再現で、配置は推定です。</p>
   <div class="clockSettings"><button id="seeCorner">横断口へ</button><button id="seeFrames">窓際へ</button></div>
@@ -1173,6 +1260,9 @@ async function run() {
         oldOptician: optician.original,
         shopView: storefront,
         retail: retail?.id,
+        atelier: studying ? studies.mode : undefined,
+        lite: reduced,
+        lowResolution: quality !== 1,
         pose: aerial || split ? undefined : { x, z, yaw, pitch, fov: cam.fov },
       })
       try {
@@ -1331,12 +1421,12 @@ async function run() {
       shopTitle()
       updateUrl()
     })
-    $('quality').onclick = () => {
-      meter.reset()
-      quality = quality === 1 ? 0.68 : 1
-      resize()
-      sheet.close()
-      show(quality === 1 ? '標準画質' : '軽量画質')
+    $('quality').onclick = toggleQuality
+    for (const button of sheet.querySelectorAll<HTMLButtonElement>('[data-atelier]')) {
+      button.onclick = () => {
+        studying = true
+        visitShop(studyPoint(button.dataset.atelier)!.stop)
+      }
     }
     drawIcons()
     sheet.showModal()
@@ -1353,6 +1443,7 @@ async function run() {
     }
   }
   function moveStop(direction: 1 | -1) {
+    if (atelier.point && !split) return atelier.move(direction)
     if (retail && !split) return visitShop(otherShop(afterClosedDoor ?? retail, direction))
     if (split) {
       const ref =
@@ -1474,7 +1565,8 @@ async function run() {
     projection()
   }
   window.onkeydown = (e) => {
-    if (sheet.open || e.altKey || e.ctrlKey || e.metaKey) return
+    if (e.target instanceof HTMLSelectElement || sheet.open || e.altKey || e.ctrlKey || e.metaKey)
+      return
     if (following) {
       if (e.key === 'Escape') closeDay.click()
       return
@@ -1783,7 +1875,12 @@ async function run() {
     )
     w.detail.update(cam.position.x, cam.position.z)
     w.frame(tick, dt)
+    if (studies.shadowsChanged()) {
+      renderer.shadowMap.needsUpdate = true
+      if (studying && meter.enabled) meter.reset()
+    }
     if (storefront || !shopCompare.hidden) refreshShopControls()
+    if (studying) atelier.refresh()
     audio?.update(
       w.walker.x,
       w.walker.z,
@@ -1798,7 +1895,17 @@ async function run() {
     renderer.info.reset()
     mirror(renderer, cam, tick)
     renderer.render(scene, cam)
-    meter.update(now, sheet.open || split)
+    const report =
+      meter.enabled && atelier.point
+        ? atelier.report +
+          '　' +
+          formatMinute(w.minute) +
+          (weather === 'rain' ? ' 雨' : '') +
+          '　解像度 ' +
+          Math.round(quality * 100) +
+          '%'
+        : ''
+    meter.update(now, sheet.open || split, report)
     requestAnimationFrame(loop)
   }
   canvas.addEventListener('webglcontextlost', (e) => {
@@ -1813,7 +1920,10 @@ async function run() {
       ? undefined
       : readPose(args.get('here'), (ax, az) => lift.clear(w, ax, az))
   const shop = args.get('shopview')
-  const startShop = retailStop(args.get('retail'))
+  const startShop =
+    (studying ? studyPoint(args.get('retail'))?.stop : undefined) ??
+    retailStop(args.get('retail')) ??
+    (studying && !args.has('spot') && !saved ? studyPoints[0][0].stop : undefined)
   if (!initialSplit && startShop && !args.has('demo') && !args.has('journey'))
     visitShop(startShop, saved)
   else if (

@@ -19,6 +19,7 @@ export function performanceView(w: World, renderer: WebGLRenderer, enabled: bool
     lastFreed = -1,
     memory = 0
   let history: number[] = []
+  let comparison = ''
   let result = ''
   // Accumulate all render passes (including the reflected street on wet
   // ground and any shadow refresh). The loop resets once before drawing.
@@ -37,8 +38,12 @@ export function performanceView(w: World, renderer: WebGLRenderer, enabled: bool
   panel.hidden = !enabled
   document.addEventListener('visibilitychange', () => stats.pause())
 
-  function update(now: number, paused: boolean) {
+  function update(now: number, paused: boolean, subject = '') {
     if (!enabled) return
+    if (comparison !== subject) {
+      comparison = subject
+      reset()
+    }
     if (paused || document.hidden) {
       stats.pause()
       return
@@ -73,8 +78,20 @@ export function performanceView(w: World, renderer: WebGLRenderer, enabled: bool
         .join(' '),
     )
     result = [
-      'Wonder of the Ikebukuro v' + __GAME_VERSION__ + '　' + (w.mobile ? '軽量モデル' : '通常モデル'),
-      '画面 ' + innerWidth + '×' + innerHeight + '　描画 ' + canvas.width + '×' + canvas.height + ' px',
+      'Wonder of the Ikebukuro v' +
+        __GAME_VERSION__ +
+        '　' +
+        (w.mobile ? '軽量モデル' : '通常モデル'),
+      ...(comparison ? [comparison] : []),
+      '画面 ' +
+        innerWidth +
+        '×' +
+        innerHeight +
+        '　描画 ' +
+        canvas.width +
+        '×' +
+        canvas.height +
+        ' px',
       '直近 ' + n + ' フレーム　' + fps.textContent,
       '間隔の中央値 ' +
         ms(median) +

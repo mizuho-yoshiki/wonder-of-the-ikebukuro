@@ -1136,3 +1136,58 @@ h2 {
 #retailTour .strip button {
   min-width: 48px;
 }
+
+#atelier {
+  position: absolute;
+  top: calc(max(25px, env(safe-area-inset-top)) + var(--d) + 11px);
+  left: max(var(--g), env(safe-area-inset-left));
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+#atelier button, #atelier select {
+  height: 36px;
+  width: auto;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+#atelier select {
+  background: transparent;
+  border: 0;
+  color: var(--gold);
+  max-width: 130px;
+}
+#atelier option, #atelier optgroup {
+  background: #142031;
+  color: #fff;
+}
+#atelier output {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  border-radius: 14px;
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--gold);
+}
+@media (max-width: 825px) {
+  #hud:has(#atelier:not([hidden])) .brand span { display: none; }
+  #atelier {
+    top: calc(max(18px, env(safe-area-inset-top)) + var(--d) + 9px);
+    gap: 4px;
+    flex-direction: column;
+  }
+  #atelier button, #atelier select { font-size: 12px; padding: 0 8px; height: 34px; }
+  #atelier select { max-width: 120px; }
+  #atelier:not([hidden]) ~ #meter {
+    top: calc(max(18px, env(safe-area-inset-top)) + var(--d) + 128px);
+    left: var(--g);
+    right: auto;
+  }
+}
+@media (max-height: 480px) and (min-width: 530px) {
+  #atelier { flex-direction: row; }
+}

@@ -775,7 +775,7 @@
 <polygon points="418.5,2495.1 422.3,2485.6 361.7,2461.3 357.9,2470.8"/>
 <polygon points="706.9,2635 762.4,2659.4 784.7,2608.4 729.3,2584.2"/>
 </g>
-<rect x="0" y="0" width="1920" height="80" fill="#132e3b"/><text x="55" y="52" font-size="32" fill="white">池袋西口　店舗配置図　v1.5.6.1　　 ↑ 北　　 破線内が散策範囲</text>
+<rect x="0" y="0" width="1920" height="80" fill="#132e3b"/><text x="55" y="52" font-size="32" fill="white">池袋西口　店舗配置図　v1.5.6.2　　 ↑ 北　　 破線内が散策範囲</text>
 <rect x="107.5" y="205" width="1710" height="1575" fill="none" stroke="#5b635f" stroke-width="3" stroke-dasharray="12 9"/>
 <g font-size="25" fill="#344854"><text x="725" y="1100">西口公園</text><text x="390" y="1115">東京芸術劇場</text><text x="1510" y="559">駅前広場</text></g>
 <g><title>BOOKS   MOKU 6b6be0fe-0　建物外形は地理資料に基づく。店名・用途・間取りは仮設定。</title><path d="M1223.7 101.2 L1223.7 101.2" stroke="#9d6645" stroke-width="3"/><circle cx="1223.7" cy="101.2" r="18" fill="#9d6645" stroke="white" stroke-width="2"/><text x="1223.7" y="107.2" fill="white" font-size="18" text-anchor="middle">1</text></g>
@@ -848,4 +848,4 @@
 <g><title>炭 火 酒 場　よりみち 77eed759-0　建物外形は地理資料に基づく。店名・用途・間取りは仮設定。</title><path d="M483.4 1982.2 L483.4 1982.2" stroke="#9d6645" stroke-width="3"/><circle cx="483.4" cy="1982.2" r="18" fill="#9d6645" stroke="white" stroke-width="2"/><text x="483.4" y="1988.2" fill="white" font-size="18" text-anchor="middle">68</text></g>
 <g><title>BOOKS   MOKU 05d98647-0　建物外形は地理資料に基づく。店名・用途・間取りは仮設定。</title><path d="M641.8 2061.3 L641.8 2061.3" stroke="#9d6645" stroke-width="3"/><circle cx="641.8" cy="2061.3" r="18" fill="#9d6645" stroke="white" stroke-width="2"/><text x="641.8" y="2067.3" fill="white" font-size="18" text-anchor="middle">69</text></g>
 <g><title>らーめん　小 町 efecebd0-0　建物外形は地理資料に基づく。店名・用途・間取りは仮設定。</title><path d="M813.6 2073.5 L813.6 2073.5" stroke="#9d6645" stroke-width="3"/><circle cx="813.6" cy="2073.5" r="18" fill="#9d6645" stroke="white" stroke-width="2"/><text x="813.6" y="2079.5" fill="white" font-size="18" text-anchor="middle">70</text></g>
-<rect y="2160" width="1920" height="80" fill="#fff"/><g font-size="26"><text x="50" y="2210" fill="#9d6645">● 平面</text><text x="250" y="2210" fill="#65598f">● Lv.1 外観</text><text x="500" y="2210" fill="#126668">● Lv.2 窓越し</text><text x="820" y="2210" fill="#225697">● Lv.3 入店可</text><text x="1220" y="2210">地物原典　国土交通省 PLATEAU 豊島区 2025</text></g></svg>
+<rect y="2160" width="1920" height="80" fill="#fff"/><g font-size="26"><text x="50" y="2210" fill="#9d6645">● 平面</text><text x="250" y="2210" fill="#65598f">● 外観</text><text x="500" y="2210" fill="#126668">● 外から見る</text><text x="820" y="2210" fill="#225697">● 一部入店可</text><text x="1220" y="2210">地物原典　国土交通省 PLATEAU 豊島区 2025</text></g></svg>

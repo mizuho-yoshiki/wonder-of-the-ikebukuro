@@ -93,6 +93,12 @@ export function surveyRetail(mobile = false) {
 
 // A frontage can cross two simulation bays (the convenience store) or
 // several PLATEAU edges (the optician). Count each under a stable key.
+// Graphics is a production assessment, independent of the evidence grade
+// and the extent that can be visited. Unreviewed legacy stock is provisional.
+const graphicsReview = new Map([
+  ['owndays', { level: 4, verdict: '基準' }],
+  ...['cafe', 'gatefront', 'izakaya'].map((key) => [key, { level: 3, verdict: 'Lv.4候補' }]),
+])
 const routes = { bottles: 'books', bakery: 'books', tea: 'sushi', restaurant: 'yakitori' }
 const distinct = [
   [
@@ -221,7 +227,12 @@ export function catalogue(mobile = false) {
           : e.style !== undefined
             ? '汎用'
             : '専用'
-      return { ...e, group, inside }
+      // Seed unevaluated entries from how the facade was built, never from access.
+      const graphics = graphicsReview.get(e.key) ?? {
+        level: group === '汎用' ? 1 : 2,
+        verdict: '暫定',
+      }
+      return { ...e, group, inside, graphics }
     })
     .sort((a, b) => a.point[1] - b.point[1] || a.point[0] - b.point[0])
 }
@@ -236,14 +247,17 @@ export function shopLink(row, sky = 'day') {
 export function retailReport(rows, version) {
   const list = rows.map((r, i) => {
     const address = shopLink(r)
-    const label = address ? '[昼](' + address + ') ・ [雨夜](' + shopLink(r, 'rain') + ')' : '遠景のみ'
+    const label = address
+      ? '[昼](' + address + ') ・ [雨夜](' + shopLink(r, 'rain') + ')'
+      : '遠景のみ'
     return (
       '| ' +
       [
         i + 1,
         r.title,
         r.group,
-        r.level ? 'Lv.' + r.level : '平面',
+        ['平面', '建具', '外から見る', '一部入店可'][r.level],
+        'Lv.' + r.graphics.level + '（' + r.graphics.verdict + '）',
         r.rank,
         r.inside ? '内' : '外',
         r.key,
@@ -271,14 +285,14 @@ export function retailReport(rows, version) {
       count((r) => !r.level) +
       '区画。区画の中心が散策範囲外にあるものは「外」。専用施設の位置は代表点。幅は模型の間口で単位はm。',
     '',
-    '創作店舗は地物の位置を基準にCとした。A・Bは主に外観の裏付け。Lv.3は入れる部分がある。豊島会館の2区画は同じコンビニ。古い番号を使った保存リンクのためキーを保持。写真と異なる部分や推定の内装は[制作記録](../shops.md)を参照。',
+    '創作店舗は地物の位置を基準にCとした。A・Bは主に外観の裏付け。入店範囲と[グラフィックの評価](../retail.md#quality)を別に記録。図の色は従来の入店範囲を示す。豊島会館の2区画は同じコンビニ。古い番号を使った保存リンクのためキーを保持。写真と異なる部分や推定の内装は[制作記録](../shops.md)を参照。',
     '',
     '[店巡りの90視点](../retail.md#tour156)はフロアや区画を選んで見比べるための案内。東武の窓・三仲ビル・エソラに加えて、西口公園のカフェ、劇場のベル・オーブ、飲食店街も選べる。[駅前](../reviews/v1.5.5.md)と[公園・飲食店街](../reviews/v1.5.6.md)の制作記録に実景と推定の範囲を記載。創作の飲食・食品店19店は[通りからの見え方](../reviews/v1.5.6.1.md)も参照。',
     '',
     '![建物と番号](retail.svg)',
     '',
-    '| 番号 | 店先 | 区分 | 立体 | 資料 | 範囲 | キー | 地物 | 幅 | 本番で見る | 確認できた範囲 |',
-    '| ---: | --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- |',
+    '| 番号 | 店先 | 区分 | 見える範囲 | グラフィック | 資料 | 散策範囲 | キー | 地物 | 幅 | 本番で見る | 確認できた範囲 |',
+    '| ---: | --- | --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- |',
     ...list,
     '',
   ].join('\n')
@@ -288,7 +302,8 @@ export function retailMap(rows, version) {
   const scale = 7.5
   const X = (x) => +(850 + x * scale).toFixed(1),
     Y = (z) => +(1300 + z * scale).toFixed(1)
-  const draw = ({ p }) => '<polygon points="' + p.map(([x, z]) => X(x) + ',' + Y(z)).join(' ') + '"/>'
+  const draw = ({ p }) =>
+    '<polygon points="' + p.map(([x, z]) => X(x) + ',' + Y(z)).join(' ') + '"/>'
   const used = []
   const pins = rows.map((r, i) => {
     const x = X(r.point[0]),
@@ -356,7 +371,7 @@ export function retailMap(rows, version) {
       '" fill="none" stroke="#5b635f" stroke-width="3" stroke-dasharray="12 9"/>',
     '<g font-size="25" fill="#344854"><text x="725" y="1100">西口公園</text><text x="390" y="1115">東京芸術劇場</text><text x="1510" y="559">駅前広場</text></g>',
     ...pins,
-    '<rect y="2160" width="1920" height="80" fill="#fff"/><g font-size="26"><text x="50" y="2210" fill="#9d6645">● 平面</text><text x="250" y="2210" fill="#65598f">● Lv.1 外観</text><text x="500" y="2210" fill="#126668">● Lv.2 窓越し</text><text x="820" y="2210" fill="#225697">● Lv.3 入店可</text><text x="1220" y="2210">地物原典　国土交通省 PLATEAU 豊島区 2025</text></g></svg>',
+    '<rect y="2160" width="1920" height="80" fill="#fff"/><g font-size="26"><text x="50" y="2210" fill="#9d6645">● 平面</text><text x="250" y="2210" fill="#65598f">● 外観</text><text x="500" y="2210" fill="#126668">● 外から見る</text><text x="820" y="2210" fill="#225697">● 一部入店可</text><text x="1220" y="2210">地物原典　国土交通省 PLATEAU 豊島区 2025</text></g></svg>',
     '',
   ].join('\n')
 }

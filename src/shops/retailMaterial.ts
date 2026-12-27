@@ -395,7 +395,7 @@ type StreetImage = { map: { value: T.Texture | null }; loaded: { value: number }
 const originalImages = new WeakMap<World, StreetImage>()
 const westImages = new WeakMap<World, StreetImage>()
 const foodImages = new WeakMap<World, StreetImage>()
-function streetImage(w: World, west: boolean, food: boolean) {
+export function streetImage(w: World, west: boolean, food: boolean) {
   const images = food ? foodImages : west ? westImages : originalImages
   let probe = images.get(w)
   if (!probe) {
@@ -512,7 +512,9 @@ export function retailGlass(w: World, lighting: ShopLighting) {
   const uniforms = {
     phase: { value: lighting.phase },
     arcade: { value: lighting.aisle.y },
-    capture: { value: new T.Vector4(x, z, 2 * (id % 2), cameras.length / 2 - 1 - Math.floor(id / 2)) },
+    capture: {
+      value: new T.Vector4(x, z, 2 * (id % 2), cameras.length / 2 - 1 - Math.floor(id / 2)),
+    },
     rowSize: { value: 1 / cameras.length },
     // Avoid reflecting a far building in the 5.8 m lane. The outside
     // windows of the shops on both sides face each other almost directly.

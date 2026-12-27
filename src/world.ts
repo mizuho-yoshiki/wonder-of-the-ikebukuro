@@ -45,7 +45,7 @@ export class World extends Bounds {
   }
   // Fold static primitives using shared materials. Preserve object-space UVs,
   // vertex colors, mirrored winding, and material references for lighting.
-  batch(g: T.Group) {
+  batch(g: T.Group, target: T.Object3D = this.scene) {
     const meshes = new Map<string, { mat: T.Material; geo: T.BufferGeometry[] }>()
     g.updateWorldMatrix(true, true)
     const special: T.Object3D[] = []
@@ -82,12 +82,12 @@ export class World extends Bounds {
       }
       meshes.get(k)!.geo.push(geo)
     })
-    for (const o of special) this.scene.attach(o)
+    for (const o of special) target.attach(o)
     for (const { mat, geo } of meshes.values()) {
       const mesh = new T.Mesh(geo.length === 1 ? geo[0] : mergeGeometries(geo), mat)
       mesh.castShadow = !mat.transparent && !(mat instanceof T.MeshBasicMaterial)
       mesh.receiveShadow = mesh.castShadow
-      this.scene.add(mesh)
+      target.add(mesh)
     }
     g.removeFromParent()
   }

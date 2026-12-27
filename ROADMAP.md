@@ -4,18 +4,19 @@
 
 ## 現在地
 
-**フェーズ2　西口の店舗を改善中** ・ [公開版 v1.5.6.1](design/reviews/v1.5.6.1.md) ・ [30か所を巡る](https://wonder-of-the-ikebukuro.vercel.app/?retail=terrace&sky=dusk&at=17:34&season=autumn&people=off) ・ [19店の新旧比較](docs/guides/v1.5.6.1.pdf) ・ [共通部品と編集手順](workbench/shopkit/README.md)
+**フェーズ2　西口3店の比較版** ・ [v1.5.6.2](design/reviews/v1.5.6.2.md) ・ [新旧を切り替える](https://wonder-of-the-ikebukuro.vercel.app/?retail=terrace&atelier=finish&sky=dusk&season=autumn&people=off) ・ [比較資料](docs/guides/v1.5.6.2.pdf) ・ [Blenderの制作手順](workbench/atelier/README.md)
 
 地上の対象範囲は東西228m・南北210mの矩形です。建物内に入れる範囲は限られます。駅中央の地下と広場側の地下通路はまだつながっていません。季節は東京の暦に合わせ、[自動進行](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&cycle=1)では朝・昼・夕・夜・雨が約3分で一巡します。
 
 ## 立体店舗の品質向上
 
-**v1.5.6.1　飲食店街の店構え**　[西口公園と飲食店街の再制作](design/reviews/v1.5.6.md)に続き、創作の19店で格子戸やすだれ、売り窓を作り分けました。[店巡り](design/retail.md#tour156)は30か所90視点です。
+地理の整合性、リアリティ、PC・スマホの快適さ、制作効率の順で判断します。[カフェ](https://wonder-of-the-ikebukuro.vercel.app/?retail=order&atelier=finish&sky=dusk&season=autumn&people=off)・[マツモトキヨシ](https://wonder-of-the-ikebukuro.vercel.app/?retail=medfront&atelier=finish&sky=dusk&season=autumn&people=off)・[西口や](https://wonder-of-the-ikebukuro.vercel.app/?retail=izakaya-1&atelier=finish&sky=dusk&season=autumn&people=off)の旧版、新形状、仕上げを比較できます。
 
 [店舗配置図と散策リンク](design/output/retail.md) ・ [店舗の制作基準](design/retail.md) ・ [写真と未確認箇所](design/sources.md)
 
 | 予定版 | 作業 | 完了の目安 |
 | --- | --- | --- |
+| テストプレイ後 | 3店舗とOWNDAYSの品質・負荷を再評価 | 指摘を反映し、池袋全域に適用する制作方式を決定 |
 | v1.5.7 | 平面の店先と仮の用途を再点検 | 近くの陳列は立体化。遠景の外観、裏口や壁を区別し、仮の店名の反復を減らす |
 | v1.5.8 | 店舗の通し点検 | 通常・軽量で昼、夜、雨、閉店、遠近、当たり判定を比較。v1.5.0と同条件で測る |
 

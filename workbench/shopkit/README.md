@@ -1,6 +1,6 @@
 # 店先の素材・照明・陳列部品
 
-[制作基準](../../design/retail.md) ・ [眼鏡店の原型](../owndays/README.md) ・ [共通化の照合](../../design/reviews/v1.5.3.md) ・ [5店舗の展開](../../design/reviews/v1.5.4.md) ・ [4業態の再照合](../../design/reviews/v1.5.4.1.md) ・ [駅前とエソラ](../../design/reviews/v1.5.5.md)
+[3店舗の全体制作とゲーム内比較](../atelier/README.md) ・ [制作基準](../../design/retail.md) ・ [眼鏡店の原型](../owndays/README.md) ・ [共通化の照合](../../design/reviews/v1.5.3.md) ・ [5店舗の展開](../../design/reviews/v1.5.4.md) ・ [4業態の再照合](../../design/reviews/v1.5.4.1.md) ・ [駅前とエソラ](../../design/reviews/v1.5.5.md)
 
 ## ほかの店に組み込む
 

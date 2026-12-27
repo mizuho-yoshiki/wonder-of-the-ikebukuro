@@ -18,6 +18,10 @@ export const pharmacyRear: Point[] = [
   [130.4, -147.15],
   [126.87, -140.98],
 ]
+// Centre of the yellow fascia and the clear frontage are measured from
+// the three edge origins, positive depth into the store in Blender.
+export const pharmacyBelt = { height: 3.193, depth: -0.14, thickness: 0.173, width: 0.549 }
+export const entranceLip = 0.046
 export const pharmacyId = 'ceb28e30'
 function cornerIndex([x, z]: Point) {
   const [u, d] = localWest(x, z)
@@ -65,7 +69,7 @@ export function shopPoint(x: number, z: number, face = 0): Point {
 // The building lot remains solid. Fill the space out to the lip of each
 // display, including the open mat between carts. No glass or door is drawn.
 export function pharmacyObstacles(w: Bounds) {
-  const lip = 0.046,
+  const lip = entranceLip,
     back = projection + 0.1
   faces.forEach(({ width, yaw }, i) => {
     w.box(...shopPoint(0, (lip - back) / 2, i), width + 0.04, lip + back, yaw)

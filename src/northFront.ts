@@ -248,15 +248,15 @@ function policeBox(b: Batch, parcel: NorthParcel) {
   policeEntrance(b)
   front.sign(stationBoard, 0, 2.65, 0.438, 3.41, 0.55)
 }
-export function northFront(b: Batch, world: World, parcels: NorthParcel[]) {
+export function northFront(b: Batch, world: World, parcels: NorthParcel[], store = b) {
   const police = parcels.find((row) => row.id.slice(5, 13) === 'a87f4715')
   if (police) policeBox(b, police)
   // Tag only the shop's luminous surfaces after baking their normal tints.
   // The police sign and the three adjacent door lights have separate hours.
-  const start = b.surface.length
-  pharmacy(b, world)
-  for (let i = start; i < b.surface.length; i++) {
-    if (b.surface[i] === print || b.surface[i] === light) b.surface[i] = pharmacyLight
+  const start = store.surface.length
+  pharmacy(store, world)
+  for (let i = start; i < store.surface.length; i++) {
+    if (store.surface[i] === print || store.surface[i] === light) store.surface[i] = pharmacyLight
   }
   // b6f8076a, the much lower row in the gap to the station. Avoid assigning
   // a current tenant from the coloured vertical signs in the old photograph.

@@ -1,8 +1,18 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.5.6.1
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.5.6.2
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
 [ゲームを開く](https://wonder-of-the-ikebukuro.vercel.app/) ・ [開発ロードマップ](ROADMAP.md) ・ [店先を巡る](design/output/retail.md) ・ [v1.5.2.1　OWNDAYSの修正前後](design/reviews/v1.5.2.1.md)
+
+## v1.5.6.2　3店で試す、BlenderとThree.jsの分担
+
+[グローバルリングカフェ](https://wonder-of-the-ikebukuro.vercel.app/?retail=terrace&atelier=finish&sky=dusk&season=autumn&people=off) ・ [マツモトキヨシ](https://wonder-of-the-ikebukuro.vercel.app/?retail=medfront&atelier=finish&sky=dusk&season=autumn&people=off) ・ [西口や](https://wonder-of-the-ikebukuro.vercel.app/?retail=izakaya-1&atelier=finish&sky=dusk&season=autumn&people=off)
+
+「旧版 → 新形状 → 仕上げ」の順に押すと、その場所に立ったまま店の見え方を比較できます。新形状は専用モデルと簡易照明、仕上げは同じ形状に反射や店内の光を加えた表示です。各店7視点。下の左右ボタンで店を替え、「戻す」で指定の位置に戻り、「終了」で散策を続けられます。天気・時間帯のボタンやメニューの「街の描画を計測」も使えます。
+
+カフェは営業時間中に客席へ入れます。マツキヨは開放した店先まで、西口やは格子越しに眺める創作店です。未確認の奥行きや商品は推定です。ほかの街区に適用する方式は試遊を経て決めます。
+
+[比較ガイド PDF](docs/guides/v1.5.6.2.pdf) ・ [360枚の比較シートを保存して開く](design/views/1.5.6.2.html) ・ [豊島区の写真と見比べる冬の夜景](https://wonder-of-the-ikebukuro.vercel.app/?spot=parkcafe&sky=night&season=winter&people=off&compare=1) ・ [3店の編集データと制作手順](workbench/atelier/README.md) ・ [実景資料](design/sources.md#sources1562) ・ [検査と独立レビュー](design/reviews/v1.5.6.2.md)
 
 ## v1.5.6.1　店先から見えるもの
 
@@ -411,6 +421,7 @@ Node.js 24 と npm を使います。地理データと資料写真を同梱し�
 - ビルド後の npm run test:browser で Chromium による PC とスマホの操作・遷移を検査します。CHROME 環境変数で実行ファイルを指定できます。既定では描画命令を省略します。npm run test:browser -- --render で描画結果も保存できます。OUT で出力先を指定できます。
 - ビルド後の `node workbench/shopkit/compare.mjs seven crate mini` で同じ位置・視線のゲーム画面と描画量を保存。詳細は[陳列部品と撮影方法](workbench/shopkit/README.md)を参照してください。
 - ビルド後の `npm run test:clock` は冬の17時34分に東武アネックス前から街時計を見て、針が動いた後も時計の柱・花壇・低木の色が保たれるか、PC幅とスマホ幅で検査します。
+- 3店の新旧比較はビルド後に `npm run test:atelier`。画角の保持、タッチ、戸口、旧版への復帰と再読込、遠近の切り替えを確認します。`npm run measure:atelier` で同じ画角の描画時間と形状容量を記録します。[撮影と測定の手順](workbench/atelier/README.md)
 - ビルド後の `npm run test:retail` で、通常・軽量の30か所90視点、公園から路地の往復、距離の切り替え、天候、閉店時の移動、縦横の回転を検査します。OUT で画面の保存先を指定できます。
 - ビルド後の `npm run test:optician` で店舗の読込・再訪・復旧と旧版の切り替えを実描画で検査します。負荷の比較は `npm run measure:optician` で再現できます。[制作データと測定方法](workbench/owndays/README.md)を参照してください。
 - ビルド後の `npm run test:districts` で公園の境界3往復、雨天の7地点7周、街区の解放、反射、画面回転と計測パネルを検査します。描画を省いた検査です。

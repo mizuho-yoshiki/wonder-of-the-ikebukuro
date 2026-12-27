@@ -6,6 +6,7 @@
 
 | 公開版 | 主な変更 | 散策と記録 |
 | --- | --- | --- |
+| v1.5.6.2 | カフェ・マツキヨ・西口やの専用モデルを同じ視点で旧版、形状、仕上げの順に比較 | [3店を試す](https://wonder-of-the-ikebukuro.vercel.app/?retail=terrace&atelier=finish&sky=dusk&season=autumn&people=off) ・ [比較ガイド](../guides/v1.5.6.2.pdf) ・ [検査](../../design/reviews/v1.5.6.2.md) |
 | v1.5.6.1 | 飲食・食品店19店の板壁、型板ガラス、すだれ、格子戸と売り窓を作り分け | [行灯](https://wonder-of-the-ikebukuro.vercel.app/?retail=noodles&sky=dusk&at=17:34&season=autumn&people=off) ・ [新旧比較](../guides/v1.5.6.1.pdf) ・ [検査](../../design/reviews/v1.5.6.1.md) |
 | v1.5.6 | 西口公園のカフェ、劇場のバー、飲食店街の調理場・売り窓。店巡り30か所90視点、時計と花壇の黒ずみを修正 | [公園](https://wonder-of-the-ikebukuro.vercel.app/?retail=terrace&sky=dusk&at=17:34&season=autumn&people=off) ・ [新旧比較](../guides/v1.5.6.pdf) ・ [検査](../../design/reviews/v1.5.6.md) |
 | v1.5.5 | 駅の窓口・東武の入口と陳列、三仲ビル、エソラの4店と館入口。店巡りを10か所30視点へ | [エソラ南面](https://wonder-of-the-ikebukuro.vercel.app/?retail=esolasouth&sky=dusk&at=17:34&season=autumn&people=off) ・ [新旧比較](../guides/v1.5.5.pdf) ・ [検査](../../design/reviews/v1.5.5.md) |

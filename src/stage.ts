@@ -5,6 +5,7 @@ import { sliding } from './entrances'
 import * as T from 'three'
 import type { World } from './world'
 import { furnishCafe } from './cafe'
+import { cafeArc, cafeDoorAngle, cafeEntry } from './shops/openings.ts'
 import { cafeRoof, polar, terraceYaw, menuBoard, cone } from './cafeDeck.ts'
 import { cafeGlazing, cafeCladding, cafeLetters } from './cafeFacade.ts'
 
@@ -491,13 +492,24 @@ export function stage(w: World): void {
   // estimated using the station-facing end and the 16 upper lights of
   // globalring-theatre.com/images/top/top_slide3.jpg, not a surveyed height.
   const cafe = new T.Group()
-  const from = -0.251,
-    span = 0.766,
-    count = 12,
-    inc = span / count
+  // The blinds and the closed sign remain in the scene for both versions.
+  const original = new T.Group()
+  original.name = 'original/cafe'
+  w.scene.add(original)
+  const { start: from, span, count } = cafeArc
+  const inc = span / count
   cafeBounds(w)
-  const entryAngle = from + 2 * inc
-  sliding(w, polar(18.81, entryAngle), Math.PI / 2 - entryAngle, 0.149, 2.39, 'cafe')
+  const entryAngle = cafeDoorAngle
+  original.add(
+    ...sliding(
+      w,
+      polar(cafeEntry.radius, entryAngle),
+      Math.PI / 2 - entryAngle,
+      0.149,
+      2.39,
+      'cafe',
+    ),
+  )
   const screens = new Batch(0, w.mobile)
   const rail = darkFrame
   const soffit = cafeRoof - 0.22
@@ -754,7 +766,7 @@ export function stage(w: World): void {
     }
   }
   cafeLetters(cafe, rail, lamp)
-  furnishCafe(w)
+  original.add(...furnishCafe(w))
   // Warm translucent acrylic behind the upper truss gives depth without
   // dynamic lights. Interior details stay visible from the terrace.
   const lampMap = canvas(256, 256, (c) => {
@@ -881,5 +893,5 @@ export function stage(w: World): void {
     rod(aFrame, steel, [-0.174, 0.07, s * 0.364], [-0.055, 1.279, s * 0.364], 0.042)
     rod(aFrame, steel, [0.235, 0.07, s * 0.364], [-0.055, 1.279, s * 0.364], 0.042)
   }
-  w.batch(cafe)
+  w.batch(cafe, original)
 }

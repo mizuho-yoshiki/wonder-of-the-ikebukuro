@@ -42,6 +42,20 @@
             <button data-shop-pose="close">窓際</button>
           </div>
         </div>
+        <nav id="atelier" aria-label="3店舗の新旧比較" hidden>
+          <div class="glass strip" role="group" aria-label="店舗の仕上げ">
+            <button data-model="old" title="v1.5.6.1 の店">旧版</button>
+            <button data-model="form" title="Blender版を均一な照明で見る">新形状</button>
+            <button data-model="finish" title="素材、反射、店内照明を含む">仕上げ</button>
+          </div>
+          <div class="glass strip">
+            <select aria-label="店舗と撮影地点"></select>
+            <button data-home title="この撮影地点に戻る">戻す</button>
+            <button id="atelierQuality" title="画質の切り替え">標準</button>
+            <button data-leave title="比較を終了して散歩に戻る">終了</button>
+          </div>
+          <output class="glass" hidden></output>
+        </nav>
         <nav id="retailTour" aria-label="店先を巡る" hidden>
           <div class="glass strip" role="group" aria-label="店を見る距離">
             <button data-retail-range="0">全景</button>

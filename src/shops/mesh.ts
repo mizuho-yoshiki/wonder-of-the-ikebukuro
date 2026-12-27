@@ -620,7 +620,8 @@ export class Store {
       // The original cornice and awning stay mounted as the grille travels.
       setShopLight(rig.phase, world, glow)
       glass.visible = fraction < 1
-      g.visible = !extra || world.detailedShops !== false
+      if (key !== 'izakaya') g.visible = !extra || world.detailedShops !== false
+      if (key === 'izakaya') g.userData.slide = slide
       update(camera.position, slide > 0)
     })
     this.world.scene.add(g)

@@ -156,7 +156,8 @@ export function noodleBar(s: Store, x: number, y: number, z: number, i: number) 
 // One recently vacated place, during short gaps between seatings. The
 // register and kitchen still follow the shop's regular 16:00–01:00 shift.
 const departures = [17 * 60 + 28, 19 * 60 + 38, 21 * 60 + 9, 23 * 60 + 14]
-const awaitingClearance = (minute: number) => departures.some((at) => minute >= at && minute < at + 15)
+export const awaitingClearance = (minute: number) =>
+  departures.some((at) => minute >= at && minute < at + 15)
 
 export function lastGuest(s: Store, x: number, y: number, z: number) {
   s.scheduleDetail(awaitingClearance, () => usedPlaceSetting(s, x, y, z))
