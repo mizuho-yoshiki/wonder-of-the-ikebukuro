@@ -65,8 +65,10 @@ test('実測の間口を変えずに旧31区画を23棟へ戻す。品質と入�
       assert.ok(street.clear(r.here[0], r.here[1]), r.key)
     }
   }
-  // Workbench sources stay off Vercel.
-  if (existsSync(filePath)) {
+  // Vercel can leave an empty directory after .vercelignore strips the
+  // workbench. A partial local set must still fail the source checks.
+  const sources = ['survey.mjs', 'survey.json', ...sites.map(({ name }) => name + '.blend')]
+  if (sources.some((name) => existsSync(filePath + name))) {
     const { surveyText } = await import('../workbench/fronts/survey.mjs')
     assert.equal(readFileSync(filePath + 'survey.json', 'utf8'), surveyText())
     for (const { name } of sites) assert.ok(readFileSync(filePath + name + '.blend').length > 20000)
