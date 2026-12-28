@@ -437,7 +437,9 @@ def supper():
     letters(O, "串焼き  炭火", 3.516, -0.27, 3.023, 2.829, 0.434, 0xFFC572, 0.038)
     box(O, "Iron", 0x4E3430, 3.539, -0.277, 3.421, 4.511, 0.971, 0.077, pitch=0.129)
     lantern(O, 1.595, -0.393, 1.873, 2.738, 0.825)
-    blade(O, "catch", 5.406, -0.454, 2.413, 0.437, 1.481, 0x703B25)
+    # Mount on the pier beside the moving shutter. Clear the pavement
+    # by 2.17 m while staying below the sloping edge of the awning.
+    blade(O, "catch", 5.655, -0.49, 2.735, 0.36, 1.13, 0x703B25)
     plaque(O, "pop", 6.666, -0.124, 1.428, 0.297, 0.421, "Print", 0x755E48, 0.084)
     box(O, "Oak", 0xD19457, 3.53, 2.278, 0.991, 3.831, 0.524, 0.085, 0.009)
     box(O, "Oak", cedar, 3.53, 2.352, 0.503, 3.821, 0.302, 0.893)

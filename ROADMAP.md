@@ -4,7 +4,7 @@
 
 ## 現在地
 
-**フェーズ2　西口の街路23棟** ・ [v1.5.7](design/reviews/v1.5.7.md) ・ [西口北の店先から歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=donut&sky=dusk&season=autumn&at=17:34&people=off) ・ [比較ガイド](docs/guides/v1.5.7.pdf) ・ [Blenderの制作手順](workbench/fronts/README.md)
+**フェーズ2　西口の店舗の通し点検** ・ [v1.5.8](design/reviews/v1.5.8.md) ・ [公園のカフェから歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=cafe-4&atelier=finish&sky=dusk&season=autumn&at=17:34&people=off) ・ [比較ガイド](docs/guides/v1.5.8.pdf) ・ [Blenderの制作手順](workbench/fronts/README.md)
 
 旧平面31区画を建物ごとに再制作。店巡りは39か所・117視点。地上の対象範囲は東西228m・南北210mの矩形です。建物内に入れる範囲は限られます。駅中央の地下と広場側の地下通路はまだつながっていません。季節は東京の暦に合わせ、[自動進行](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&cycle=1)では朝・昼・夕・夜・雨が約3分で一巡します。
 
@@ -16,9 +16,10 @@
 
 | 予定版 | 作業 | 完了の目安 |
 | --- | --- | --- |
-| v1.5.8 | 店舗の通し点検 | PC・スマホの通常・軽量で四季、昼夕夜、雨、閉店、遠近、当たり判定を比較。v1.5.0と同条件で測る |
+| v1.6.0 | 西口五差路 | 公園・駅から交差点へ接続し、各角の建物、地下出口、横断と誘導路を昼と雨の夜に往復 |
+| v1.6系 | 西口大通りと横丁への接続 | 五差路の試遊結果を反映し、次の街区を同じ基準で確認 |
 
-**拡張の前に**　スマホ実機で連続歩行時の発熱と描画負荷を確認します。次の候補は五差路方面です。[西口の制作基準・資料待ち・地域別目標](docs/roadmap/west.md)
+[西口の制作基準・資料待ち・地域別目標](docs/roadmap/west.md)
 
 ## 全10フェーズ
 

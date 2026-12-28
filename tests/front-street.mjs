@@ -53,8 +53,7 @@ async function walk(phone) {
       () => {
         const { fronts: f } = window.shop
         return (
-          f.rows.find((r) => r.site.name === 'grill').status === 'fallback' &&
-          f.texture.loaded.value === 1
+          f.rows.find((r) => r.site.name === 'grill').status === 'fallback' && f.texture.loaded.value === 1
         )
       },
       null,
@@ -76,6 +75,8 @@ async function walk(phone) {
       const { world: w } = window.shop
       for (let i = 0; i < 90; i++) w.frame(2, 0.063)
     })
+    let grouped = 0
+    let rejected = 0
     for (const [id, name] of cases) {
       await p.evaluate(({ x, y, z, yaw, pitch, fov }) => {
         const { world: w, cam } = window.shop
@@ -114,12 +115,26 @@ async function walk(phone) {
         )
         const valid = loaded.every((r) => r.model.scene.parent === scene)
         let draws = 0
+        let indexedGroups = 0
+        let excluded = 0
         const clean = []
         model.scene.traverse((o) => {
           if (!o.isMesh) return
+          if (Array.isArray(o.material)) {
+            const g = o.geometry
+            if (o.castShadow || !g.index) throw Error('invalid opaque batch: ' + o.name)
+            if (o.visible !== (g.groups.length !== 0)) throw Error('empty batch shown: ' + o.name)
+            excluded += g.index.count - g.groups.reduce((n, part) => n + part.count, 0)
+          }
           const prev = o.onBeforeRender
           o.onBeforeRender = function (...args) {
-            if (args[2] === cam) draws++
+            if (args[2] === cam) {
+              draws++
+              if (Array.isArray(o.material)) {
+                if (!o.geometry.groups.includes(args[5])) throw Error('missing render group: ' + o.name)
+                indexedGroups++
+              }
+            }
             return prev.apply(this, args)
           }
           clean.push(() => (o.onBeforeRender = prev))
@@ -131,6 +146,8 @@ async function walk(phone) {
         clean.forEach((restore) => restore())
         const state = {
           draws,
+          indexedGroups,
+          excluded,
           share: f.states[ix].x,
           power: f.states[ix].y,
           loaded: loaded.length,
@@ -148,8 +165,7 @@ async function walk(phone) {
         w.minute = 170
         w.frame(4, 0.05)
         state.switched =
-          f.states[ix].y === (name === 'family' ? 1 : 0) &&
-          (!roller.children.length || roller.visible)
+          f.states[ix].y === (name === 'family' ? 1 : 0) && (!roller.children.length || roller.visible)
         if (roller.children.length) gpu.render(scene, cam)
         return state
       }, name)
@@ -158,6 +174,8 @@ async function walk(phone) {
       assert.equal(check.error, 0)
       assert.deepEqual(check.loadFailed, [])
       assert.ok(check.draws > 0 && check.plate && check.clear && check.valid, JSON.stringify(check))
+      grouped += check.indexedGroups
+      rejected += check.excluded
       assert.equal(check.power, 1)
       assert.equal(check.share, 1)
       assert.ok(check.open && check.switched, id)
@@ -165,39 +183,82 @@ async function walk(phone) {
       assert.equal(check.closed, ['print', 'supper', 'media', 'passage'].includes(name), id)
       if (id === 'kogumaya') assert.equal(count, 2)
     }
-    const unloaded = await p.evaluate(() => {
-      const { cam, world: w, fronts: f } = window.shop
-      const objects = f.rows.filter((r) => r.model).map((r) => r.model.scene)
-      const mats = new Set(),
-        geo = new Set(),
-        images = new Set()
-      const watch = (set, target) => {
-        if (!target || set.has(target)) return
-        set.add(target)
-        target.addEventListener('dispose', () => set.delete(target))
-      }
-      for (const o of objects)
-        o.traverse((obj) => {
-          if (!obj.material) return
-          watch(mats, obj.material)
-          watch(geo, obj.geometry)
-          watch(images, obj.material.map)
-        })
-      let atlas = true
-      f.texture.map.value.addEventListener('dispose', () => (atlas = false))
-      // Move beyond all frontage hysteresis ranges in a single tick.
-      cam.position.set(-184, 1.61, -224)
-      w.frame(5, 0.05)
-      return {
-        atlas,
-        detached: objects.every((o) => !o.parent),
-        on: f.rows.filter((r) => r.model).length,
-        geo: geo.size,
-        mats: mats.size,
-        images: images.size,
-      }
-    })
-    assert.deepEqual(unloaded, { atlas: true, detached: true, on: 0, geo: 0, mats: 0, images: 0 })
+    // Walk back twice into the same loaded area after unloading it. The GLB
+    // format can assign one material per primitive or an array to a batch.
+    console.log('actual batch draws / excluded indices', grouped, rejected)
+    assert.ok(grouped > 0 && rejected > 0)
+    const last = poseOf('fm-chilled')
+    const reclaimed = []
+    for (let lap = 0; lap < 2; lap++) {
+      await p.evaluate(({ x, y, z, yaw, pitch, fov }) => {
+        const { cam, world: w } = window.shop
+        cam.position.set(x, y, z)
+        cam.rotation.set(pitch, -yaw, 0, 'YXZ')
+        cam.fov = fov
+        cam.updateProjectionMatrix()
+        cam.updateMatrixWorld()
+        w.walker.set(x, y, z)
+        w.frame(5, 0.06)
+      }, last)
+      await p.waitForFunction(
+        () => {
+          const { fronts: f, world: w } = window.shop
+          w.frame(5, 0.061)
+          return (
+            f.rows.some((r) => r.site.name === 'family' && r.model) &&
+            !f.rows.some((r) => r.status === 'loading' || (r.model && r.weight < 1))
+          )
+        },
+        null,
+        { polling: 80, timeout: 120000 },
+      )
+      const unloaded = await p.evaluate(() => {
+        const { cam, world: w, fronts: f, gpu, scene } = window.shop
+        gpu.render(scene, cam)
+        const mem = () => [gpu.info.memory.geometries, gpu.info.memory.textures, gpu.info.programs.length]
+        const before = mem()
+        const objects = f.rows.filter((r) => r.model).map((r) => r.model.scene)
+        const mats = new Set(),
+          geo = new Set(),
+          images = new Set()
+        const watch = (set, target) => {
+          if (!target || set.has(target)) return
+          set.add(target)
+          target.addEventListener('dispose', () => set.delete(target))
+        }
+        for (const o of objects)
+          o.traverse((obj) => {
+            if (!obj.material) return
+            for (const material of [obj.material].flat()) {
+              watch(mats, material)
+              watch(images, material.map)
+            }
+            watch(geo, obj.geometry)
+          })
+        let atlas = true
+        f.texture.map.value.addEventListener('dispose', () => (atlas = false))
+        // Move beyond all frontage hysteresis ranges in a single tick.
+        cam.position.set(-184, 1.61, -224)
+        w.frame(5, 0.05)
+        return {
+          before,
+          after: mem(),
+          atlas,
+          detached: objects.every((o) => !o.parent),
+          on: f.rows.filter((r) => r.model).length,
+          geo: geo.size,
+          mats: mats.size,
+          images: images.size,
+        }
+      })
+      const { before, after, ...remaining } = unloaded
+      assert.deepEqual(remaining, { atlas: true, detached: true, on: 0, geo: 0, mats: 0, images: 0 })
+      assert.ok(after[0] < before[0] && after[1] < before[1], JSON.stringify(unloaded))
+      reclaimed.push({ before, after })
+    }
+    console.log('GPU geometries, textures, programs before/after unload', JSON.stringify(reclaimed))
+    assert.deepEqual(errors, [])
+    assert.ok(reclaimed[1].after[2] <= reclaimed[0].after[2], 'shader count grew after identical unloads')
     const fetched = new Set(assets.filter((a) => loadPath.test(a.path)).map((a) => a.path))
     assert.ok(fetched.size >= cases.length && fetched.size < 23, [...fetched].join(' '))
     assert.equal(assets.filter((a) => a.path.includes('frontStreet-')).length, 1)

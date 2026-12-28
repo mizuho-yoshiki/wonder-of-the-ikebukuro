@@ -180,10 +180,18 @@ test('23棟の実ファイルを展開。陳列・立て看板・機器が歩行
         return
       }
       if (!o.isMesh) return
-      assert.ok(o.material.isMeshBasicMaterial)
+      const [mat] = [o.material].flat()
+      assert.ok(mat.isMeshBasicMaterial)
+      if (Array.isArray(o.material)) {
+        assert.equal(o.material.length, 1)
+        assert.equal(mat.name, 'Fixed')
+        assert.deepEqual(o.geometry.groups, [
+          { start: 0, count: o.geometry.index.count, materialIndex: 0 },
+        ])
+      }
       watch(o.geometry)
-      watch(o.material)
-      if (o.material.map) watch(o.material.map)
+      watch(mat)
+      if (mat.map) watch(mat.map)
       if (o.isInstancedMesh) watch(o)
       triangles +=
         ((o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3) * (o.count || 1)
@@ -196,10 +204,8 @@ test('23棟の実ファイルを展開。陳列・立て看板・機器が歩行
     for (const on of [1, 0]) {
       model.update({ illumination: 0.7, wetness: 0 }, camera, 760, 1, on, 1 - on)
       scene.updateMatrixWorld(true)
-      if (!s.distant) {
-        const clips = streetClips(scene, street)
-        assert.equal(clips.length, 0, s.name + ' ' + JSON.stringify(clips[0]))
-      }
+      const clips = streetClips(scene, street)
+      assert.equal(clips.length, 0, s.name + ' ' + JSON.stringify(clips[0]))
       if (on) {
         for (const box of measuredFixtures(scene, s)) {
           // Up to six centimetres for the sill or bevel. Quantised

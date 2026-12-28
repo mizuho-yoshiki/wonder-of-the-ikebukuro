@@ -57,7 +57,12 @@ const declarations =
   coverageMask +
   retailLight +
   `
-uniform vec4 shopPhase,anchor,look,viewScale,finish;
+uniform vec4 shopPhase,anchor,look,viewScale;
+#ifdef STREET_PALETTE
+flat varying vec4 finish;
+#else
+uniform vec4 finish;
+#endif
 uniform float modelType,datum;
 vec3 localPoint(vec3 rel){
  return vec3(dot(rel.xz,vec2(anchor.z,-anchor.w)),rel.y,-dot(rel.xz,anchor.wz));
@@ -222,15 +227,9 @@ diffuseColor.a=(1.-diffuseColor.r)*.61;
 diffuseColor.rgb=vec3(.018,.013,.012);
 `
 
-export function studyMaterial(
-  name: string,
-  base: T.MeshStandardMaterial,
-  uniforms: Uniforms,
-  colors: boolean,
-) {
+function finishOf(base: T.MeshStandardMaterial) {
+  const name = base.name
   const role = name.split('_').at(-1)!
-  const pane = role === 'Glass' || role === 'Case'
-  const ao = role === 'Shade'
   const glowing = name.startsWith('Upper_')
     ? -1
     : role === 'Glow'
@@ -240,12 +239,33 @@ export function studyMaterial(
         : role === 'Lit'
           ? 0.613
           : 0
-  const threshold = role === 'Tag' ? 26 : role === 'Rib' ? 17 : role === 'Fine' ? 21 : 0
-  const transparent = pane || ao
+  return new T.Vector4(
+    base.roughness,
+    base.metalness,
+    role === 'Case' ? 1 : role === 'Glass' ? 0 : glowing,
+    role === 'Tag' ? 26 : role === 'Rib' ? 17 : role === 'Fine' ? 21 : 0,
+  )
+}
+
+export function studyMaterial(
+  name: string,
+  base: T.MeshStandardMaterial,
+  uniforms: Uniforms,
+  colors: boolean,
+  palette?: T.MeshStandardMaterial[],
+) {
+  const role = name.split('_').at(-1)!
+  const pane = role === 'Glass' || role === 'Case'
+  const ao = role === 'Shade'
+  const finish = finishOf(base)
+  const threshold = finish.w
+  // A filtered coverage mask on the opal face, backed by solid metal letters.
+  const diffuser = role === 'Letter' && uniforms.modelType.value === 0 && !!base.map
+  const transparent = pane || ao || diffuser
   const m = new T.MeshBasicMaterial({
     map: base.map,
     vertexColors: colors,
-    side: T.DoubleSide,
+    side: diffuser ? T.FrontSide : T.DoubleSide,
     forceSinglePass: true,
     transparent,
     depthWrite: !transparent,
@@ -258,31 +278,50 @@ export function studyMaterial(
   const street = uniforms.modelType.value === 3
   const body = ao ? shade : pane ? glass : street ? streetSolid : solid
   m.customProgramCacheKey = () =>
-    (street ? 'front-' : 'study-') + (ao ? 'foot' : pane ? 'pane' : raw ? 'grain' : 'surface')
+    (street ? 'front-' : 'study-') +
+    (palette ? 'fixed-' + palette.length + '-' : '') +
+    (diffuser ? 'opal' : ao ? 'foot' : pane ? 'pane' : raw ? 'grain' : 'surface')
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
-    shader.uniforms.finish = {
-      value: new T.Vector4(
-        base.roughness,
-        base.metalness,
-        pane ? Number(role === 'Case') : glowing,
-        threshold,
-      ),
-    }
+    shader.uniforms.finish = { value: finish }
     shader.vertexShader = varyings + shader.vertexShader.replace('#include <begin_vertex>', vertex)
+    if (palette) {
+      shader.uniforms.finishes = { value: palette.map(finishOf) }
+      shader.vertexShader =
+        `uniform vec4 finishes[${palette.length}];
+      flat varying vec4 finish;
+      ` +
+        shader.vertexShader.replace(
+          '#include <color_vertex>',
+          `
+        #include <color_vertex>
+        finish=finishes[int(color.a*255.+.5)];
+        vColor.a=1.;
+      `,
+        )
+    }
+    if (diffuser)
+      // At the far side of the square an entire cap height fits in a few
+      // pixels. Compensate partial coverage there without whitening the
+      // bronze returns, filling the counters or changing the close view.
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `
+        #include <map_fragment>
+        float narrow = smoothstep(.032,.201,length(vec2(dFdx(vMapUv.y),dFdy(vMapUv.y))));
+        diffuseColor.a = 1. - pow(max(0., 1.-diffuseColor.a), 1.+4.1*narrow);`,
+      )
     if (raw)
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <map_fragment>',
         '#ifdef USE_MAP\n diffuseColor.rgb*=mix(vec3(1.),texture2D(map,vMapUv).rgb,look.y);\n#endif',
       )
     shader.fragmentShader =
+      (palette ? '#define STREET_PALETTE\n' : '') +
       declarations +
       (street ? 'uniform vec4 tenants;\n' : '') +
       (pane ? (street ? oppositeStreet : panes) : street ? 'uniform vec3 returns[2];\n' : '') +
-      shader.fragmentShader.replace(
-        '#include <color_fragment>',
-        begin + (street ? tenantPower : '') + body,
-      )
+      shader.fragmentShader.replace('#include <color_fragment>', begin + (street ? tenantPower : '') + body)
   }
   return { material: m, threshold }
 }
@@ -294,18 +333,13 @@ export function terraceLights(u: Uniforms) {
   const { offset, height } = deckBulb
   for (const x of parasols)
     for (const u of [-offset, offset])
-      for (const v of [-offset, offset])
-        coords.push(x + u, height - 0.023, cafeArc.radius - parasolX + v)
+      for (const v of [-offset, offset]) coords.push(x + u, height - 0.023, cafeArc.radius - parasolX + v)
   const lights = lampGlow(u, coords, true)
   lights.name = 'study/cafe/terraceLight'
   return lights
 }
 
-export function lampGlow(
-  { look, shopPhase, viewScale }: Uniforms,
-  coords: number[],
-  terrace = false,
-) {
+export function lampGlow({ look, shopPhase, viewScale }: Uniforms, coords: number[], terrace = false) {
   const geo = new T.BufferGeometry()
   geo.setAttribute('position', new T.Float32BufferAttribute(coords, 3))
   const material = new T.ShaderMaterial({

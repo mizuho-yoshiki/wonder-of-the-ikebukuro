@@ -51,7 +51,10 @@ export function studioResources(scene: T.Group) {
 export function studioSurface(mesh: T.Mesh, name: string) {
   const m = mesh.material
   if (!(m instanceof T.MeshStandardMaterial)) throw Error('Expected one PBR material per primitive')
-  if (/(^|_)(Print|Tag|Lit|Oak|Twill)$/.test(m.name) && !m.map)
+  if (
+    (/(^|_)(Print|Tag|Lit|Oak|Twill)$/.test(m.name) || (name === 'cafe' && m.name === 'Letter')) &&
+    !m.map
+  )
     throw Error('Missing shop texture ' + name + '/' + m.name)
   return m
 }

@@ -35,6 +35,7 @@ blender -b --factory-startup --python-exit-code 1 --python workbench/atelier/mod
 blender -b --factory-startup --python-exit-code 1 --python workbench/atelier/model.py -- izakaya front seat
 ```
 
+- 原型を作る前に、上記の順に `artwork.py` を実行する。3店用の文字輪郭は `atelier/output/type.json` に出る。カフェの乳白文字はこの輪郭から黒い側面と同寸の透過画像 `diffuser.png` と余白の寸法 `diffuser.json` を作り、GLBの発光面にだけ割り当てる。書体間の同一文字の上書きはエラーにする。街区の `fronts/printwork.py` は保存先を `fronts/output` に切り替え、独立した輪郭を生成する。
 - [artwork.py](artwork.py) で文字の輪郭、看板、商品、価格表示、木目、織り目を作る。生成した画像は編集用ファイルとGLBに内包する。元の写真や地図の画像は同梱しない。
 - [model.py](model.py) は各店のスクリプトを実行する。形状を用途ごとにまとめ、[共通部品](../shopkit/README.md)のデミタス、やかん、詰替袋、小皿や徳利も位置や色、寸法を合わせて使う。角の丸み、面の向き、木目の方向、戸と枠の隙間、接地影を近くから見る。
 - `output/` に未圧縮GLB、編集用の圧縮済み.blend、指定したカメラのCycles画像ができる。カメラ名を省くとレンダーを省略。末尾に `quick` を付けると構図確認用の低サンプルになる。完成確認は72サンプル、1152×720。光源と `Ground · studio only` は確認用で、GLBには出力しない。

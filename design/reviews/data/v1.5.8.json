@@ -1,0 +1,1809 @@
+{
+  "chromium": "156.0.8078.79",
+  "renderer": "WebGL 2, SwiftShader, synchronous readback",
+  "sky": "dusk",
+  "season": "autumn",
+  "clock": "17:34",
+  "people": false,
+  "samples": 5,
+  "rows": [
+    {
+      "version": "1.5.7",
+      "id": "donut",
+      "phone": false,
+      "boot": 35033,
+      "pose": [
+        77.1684,
+        1.8,
+        -143.1749,
+        -0.9749,
+        0.2467,
+        58,
+        1054,
+        0
+      ],
+      "width": 920,
+      "height": 560,
+      "lite": false,
+      "ready": 36295,
+      "first": 47508,
+      "warm": [
+        11206.1,
+        10427.3
+      ],
+      "frames": [
+        {
+          "ms": 10865.8,
+          "calls": 86,
+          "triangles": 335262
+        },
+        {
+          "ms": 12448.6,
+          "calls": 86,
+          "triangles": 335262
+        },
+        {
+          "ms": 11095.3,
+          "calls": 86,
+          "triangles": 335262
+        },
+        {
+          "ms": 8542.9,
+          "calls": 86,
+          "triangles": 335262
+        },
+        {
+          "ms": 10126.3,
+          "calls": 86,
+          "triangles": 335262
+        }
+      ],
+      "loaded": [
+        {
+          "name": "quick",
+          "meshBytes": 240504,
+          "loadMs": 13036
+        },
+        {
+          "name": "donut",
+          "meshBytes": 1847592,
+          "loadMs": 13241
+        },
+        {
+          "name": "grill",
+          "meshBytes": 1086072,
+          "loadMs": 179
+        },
+        {
+          "name": "sandwich",
+          "meshBytes": 1473128,
+          "loadMs": 193
+        },
+        {
+          "name": "supper",
+          "meshBytes": 722652,
+          "loadMs": 90
+        }
+      ],
+      "mainShopCalls": {
+        "quick": 8,
+        "donut": 24,
+        "grill": 18,
+        "sandwich": 5,
+        "supper": 3
+      },
+      "ms": 10615.78,
+      "fps": 0.0942,
+      "calls": 86,
+      "triangles": 335262,
+      "meshBytes": 117434959,
+      "geometries": 994,
+      "gpuTextures": 23,
+      "jsHeap": 261494869,
+      "sourceBytes": 7794479,
+      "streetBytes": 3045432
+    },
+    {
+      "version": "1.5.8",
+      "id": "donut",
+      "phone": false,
+      "boot": 47465,
+      "pose": [
+        77.1684,
+        1.8,
+        -143.1749,
+        -0.9749,
+        0.2467,
+        58,
+        1054,
+        0
+      ],
+      "width": 920,
+      "height": 560,
+      "lite": false,
+      "ready": 49349,
+      "first": 66477,
+      "warm": [
+        17123.5,
+        8905.6
+      ],
+      "frames": [
+        {
+          "ms": 10078.6,
+          "calls": 67,
+          "triangles": 338510
+        },
+        {
+          "ms": 9692.8,
+          "calls": 67,
+          "triangles": 338510
+        },
+        {
+          "ms": 10118.8,
+          "calls": 67,
+          "triangles": 338510
+        },
+        {
+          "ms": 12227.3,
+          "calls": 67,
+          "triangles": 338510
+        },
+        {
+          "ms": 10696.9,
+          "calls": 67,
+          "triangles": 338510
+        }
+      ],
+      "loaded": [
+        {
+          "name": "quick",
+          "meshBytes": 414328,
+          "loadMs": 17793
+        },
+        {
+          "name": "donut",
+          "meshBytes": 2346748,
+          "loadMs": 17843
+        },
+        {
+          "name": "grill",
+          "meshBytes": 1782000,
+          "loadMs": 275
+        },
+        {
+          "name": "sandwich",
+          "meshBytes": 1879848,
+          "loadMs": 300
+        },
+        {
+          "name": "supper",
+          "meshBytes": 1077884,
+          "loadMs": 130
+        }
+      ],
+      "mainShopCalls": {
+        "quick": 4,
+        "donut": 19,
+        "grill": 11,
+        "sandwich": 3,
+        "supper": 2
+      },
+      "ms": 10562.88,
+      "fps": 0.0947,
+      "calls": 67,
+      "triangles": 338510,
+      "meshBytes": 119565819,
+      "geometries": 967,
+      "gpuTextures": 24,
+      "jsHeap": 257595800,
+      "sourceBytes": 7832256,
+      "streetBytes": 3078712
+    },
+    {
+      "version": "1.5.7",
+      "id": "kogumaya",
+      "phone": false,
+      "boot": 35587,
+      "pose": [
+        54.78,
+        1.8,
+        -138.77,
+        0.0192,
+        0.0274,
+        54,
+        1054,
+        0
+      ],
+      "width": 920,
+      "height": 560,
+      "lite": false,
+      "ready": 37227,
+      "first": 49695,
+      "warm": [
+        12430.2,
+        5669.4
+      ],
+      "frames": [
+        {
+          "ms": 5154.7,
+          "calls": 47,
+          "triangles": 206675
+        },
+        {
+          "ms": 4962.1,
+          "calls": 47,
+          "triangles": 206675
+        },
+        {
+          "ms": 5808.4,
+          "calls": 47,
+          "triangles": 206675
+        },
+        {
+          "ms": 6412.7,
+          "calls": 47,
+          "triangles": 206675
+        },
+        {
+          "ms": 4922.6,
+          "calls": 47,
+          "triangles": 206675
+        }
+      ],
+      "loaded": [
+        {
+          "name": "phone",
+          "meshBytes": 138740,
+          "loadMs": 76
+        },
+        {
+          "name": "donut",
+          "meshBytes": 1847592,
+          "loadMs": 618
+        },
+        {
+          "name": "grill",
+          "meshBytes": 1086072,
+          "loadMs": 10720
+        },
+        {
+          "name": "sandwich",
+          "meshBytes": 1473128,
+          "loadMs": 10737
+        },
+        {
+          "name": "supper",
+          "meshBytes": 722652,
+          "loadMs": 600
+        }
+      ],
+      "mainShopCalls": {
+        "grill": 18,
+        "sandwich": 4,
+        "donut": 8
+      },
+      "ms": 5452.1,
+      "fps": 0.1834,
+      "calls": 47,
+      "triangles": 206675,
+      "meshBytes": 112650721,
+      "geometries": 979,
+      "gpuTextures": 19,
+      "jsHeap": 299994113,
+      "sourceBytes": 5665495,
+      "streetBytes": 3017184
+    },
+    {
+      "version": "1.5.8",
+      "id": "kogumaya",
+      "phone": false,
+      "boot": 35591,
+      "pose": [
+        54.78,
+        1.8,
+        -138.77,
+        0.0192,
+        0.0274,
+        54,
+        1054,
+        0
+      ],
+      "width": 920,
+      "height": 560,
+      "lite": false,
+      "ready": 37162,
+      "first": 48361,
+      "warm": [
+        11196.8,
+        5103.9
+      ],
+      "frames": [
+        {
+          "ms": 6796.3,
+          "calls": 38,
+          "triangles": 209721
+        },
+        {
+          "ms": 8428.2,
+          "calls": 38,
+          "triangles": 209721
+        },
+        {
+          "ms": 4909.8,
+          "calls": 38,
+          "triangles": 209721
+        },
+        {
+          "ms": 6183.7,
+          "calls": 38,
+          "triangles": 209721
+        },
+        {
+          "ms": 4985.8,
+          "calls": 38,
+          "triangles": 209721
+        }
+      ],
+      "loaded": [
+        {
+          "name": "phone",
+          "meshBytes": 228140,
+          "loadMs": 90
+        },
+        {
+          "name": "donut",
+          "meshBytes": 2346748,
+          "loadMs": 268
+        },
+        {
+          "name": "grill",
+          "meshBytes": 1782000,
+          "loadMs": 13802
+        },
+        {
+          "name": "sandwich",
+          "meshBytes": 1879848,
+          "loadMs": 13716
+        },
+        {
+          "name": "supper",
+          "meshBytes": 1077884,
+          "loadMs": 302
+        }
+      ],
+      "mainShopCalls": {
+        "sandwich": 3,
+        "grill": 13,
+        "donut": 5
+      },
+      "ms": 6260.76,
+      "fps": 0.1597,
+      "calls": 38,
+      "triangles": 209721,
+      "meshBytes": 114697157,
+      "geometries": 952,
+      "gpuTextures": 19,
+      "jsHeap": 239472589,
+      "sourceBytes": 5703237,
+      "streetBytes": 3050464
+    },
+    {
+      "version": "1.5.7",
+      "id": "subway-west",
+      "phone": false,
+      "boot": 38235,
+      "pose": [
+        69.3358,
+        1.8,
+        -127.9722,
+        -0.7552,
+        0.1149,
+        51,
+        1054,
+        0
+      ],
+      "width": 920,
+      "height": 560,
+      "lite": false,
+      "ready": 39653,
+      "first": 57251,
+      "warm": [
+        17592.8,
+        8790.4
+      ],
+      "frames": [
+        {
+          "ms": 9293.3,
+          "calls": 85,
+          "triangles": 345978
+        },
+        {
+          "ms": 11692.3,
+          "calls": 85,
+          "triangles": 345978
+        },
+        {
+          "ms": 7500.6,
+          "calls": 85,
+          "triangles": 345978
+        },
+        {
+          "ms": 8669.9,
+          "calls": 85,
+          "triangles": 345978
+        },
+        {
+          "ms": 8141.2,
+          "calls": 85,
+          "triangles": 345978
+        }
+      ],
+      "loaded": [
+        {
+          "name": "donut",
+          "meshBytes": 1847592,
+          "loadMs": 16705
+        },
+        {
+          "name": "grill",
+          "meshBytes": 1086072,
+          "loadMs": 291
+        },
+        {
+          "name": "sandwich",
+          "meshBytes": 1473128,
+          "loadMs": 16801
+        },
+        {
+          "name": "supper",
+          "meshBytes": 722652,
+          "loadMs": 299
+        }
+      ],
+      "mainShopCalls": {
+        "donut": 19,
+        "sandwich": 14,
+        "grill": 19
+      },
+      "ms": 9059.46,
+      "fps": 0.1104,
+      "calls": 85,
+      "triangles": 345978,
+      "meshBytes": 114320161,
+      "geometries": 974,
+      "gpuTextures": 24,
+      "jsHeap": 236927153,
+      "sourceBytes": 5568943,
+      "streetBytes": 2920632
+    },
+    {
+      "version": "1.5.8",
+      "id": "subway-west",
+      "phone": false,
+      "boot": 38217,
+      "pose": [
+        69.3358,
+        1.8,
+        -127.9722,
+        -0.7552,
+        0.1149,
+        51,
+        1054,
+        0
+      ],
+      "width": 920,
+      "height": 560,
+      "lite": false,
+      "ready": 39283,
+      "first": 51629,
+      "warm": [
+        12344.4,
+        7683.2
+      ],
+      "frames": [
+        {
+          "ms": 8005,
+          "calls": 70,
+          "triangles": 349024
+        },
+        {
+          "ms": 9861.7,
+          "calls": 70,
+          "triangles": 349024
+        },
+        {
+          "ms": 10313.9,
+          "calls": 70,
+          "triangles": 349024
+        },
+        {
+          "ms": 11985.5,
+          "calls": 70,
+          "triangles": 349024
+        },
+        {
+          "ms": 8342.4,
+          "calls": 70,
+          "triangles": 349024
+        }
+      ],
+      "loaded": [
+        {
+          "name": "donut",
+          "meshBytes": 2346748,
+          "loadMs": 13234
+        },
+        {
+          "name": "grill",
+          "meshBytes": 1782000,
+          "loadMs": 176
+        },
+        {
+          "name": "sandwich",
+          "meshBytes": 1879848,
+          "loadMs": 13283
+        },
+        {
+          "name": "supper",
+          "meshBytes": 1077884,
+          "loadMs": 191
+        }
+      ],
+      "mainShopCalls": {
+        "donut": 16,
+        "sandwich": 9,
+        "grill": 12
+      },
+      "ms": 9701.7,
+      "fps": 0.1031,
+      "calls": 70,
+      "triangles": 349024,
+      "meshBytes": 116277197,
+      "geometries": 951,
+      "gpuTextures": 24,
+      "jsHeap": 332917036,
+      "sourceBytes": 5606685,
+      "streetBytes": 2953912
+    },
+    {
+      "version": "1.5.7",
+      "id": "family",
+      "phone": false,
+      "boot": 53048,
+      "pose": [
+        86.2243,
+        1.61,
+        23.6425,
+        -0.8103,
+        0.0385,
+        63,
+        1054,
+        0
+      ],
+      "width": 920,
+      "height": 560,
+      "lite": false,
+      "ready": 54354,
+      "first": 74597,
+      "warm": [
+        20240.8,
+        17899
+      ],
+      "frames": [
+        {
+          "ms": 19796.4,
+          "calls": 432,
+          "triangles": 1122929
+        },
+        {
+          "ms": 30962.2,
+          "calls": 432,
+          "triangles": 1122929
+        },
+        {
+          "ms": 22040.4,
+          "calls": 432,
+          "triangles": 1122929
+        },
+        {
+          "ms": 22550.1,
+          "calls": 432,
+          "triangles": 1122929
+        },
+        {
+          "ms": 13297.8,
+          "calls": 432,
+          "triangles": 1122929
+        }
+      ],
+      "loaded": [
+        {
+          "name": "media",
+          "meshBytes": 630396,
+          "loadMs": 172
+        },
+        {
+          "name": "family",
+          "meshBytes": 2853096,
+          "loadMs": 34385
+        },
+        {
+          "name": "parking",
+          "meshBytes": 487632,
+          "loadMs": 34327
+        }
+      ],
+      "mainShopCalls": {
+        "family": 13,
+        "media": 25
+      },
+      "ms": 21729.38,
+      "fps": 0.046,
+      "calls": 432,
+      "triangles": 1122929,
+      "meshBytes": 119116073,
+      "geometries": 953,
+      "gpuTextures": 88,
+      "jsHeap": 242915210,
+      "sourceBytes": 5365613,
+      "streetBytes": 2070300
+    },
+    {
+      "version": "1.5.8",
+      "id": "family",
+      "phone": false,
+      "boot": 63292,
+      "pose": [
+        86.2243,
+        1.61,
+        23.6425,
+        -0.8103,
+        0.0385,
+        63,
+        1054,
+        0
+      ],
+      "width": 920,
+      "height": 560,
+      "lite": false,
+      "ready": 65134,
+      "first": 85138,
+      "warm": [
+        20002.7,
+        12325.6
+      ],
+      "frames": [
+        {
+          "ms": 21111.2,
+          "calls": 315,
+          "triangles": 902071
+        },
+        {
+          "ms": 19096.6,
+          "calls": 315,
+          "triangles": 902071
+        },
+        {
+          "ms": 20100.4,
+          "calls": 315,
+          "triangles": 902071
+        },
+        {
+          "ms": 15372.1,
+          "calls": 315,
+          "triangles": 902071
+        },
+        {
+          "ms": 26936.3,
+          "calls": 315,
+          "triangles": 902071
+        }
+      ],
+      "loaded": [
+        {
+          "name": "media",
+          "meshBytes": 1000636,
+          "loadMs": 215
+        },
+        {
+          "name": "family",
+          "meshBytes": 3069196,
+          "loadMs": 40640
+        },
+        {
+          "name": "parking",
+          "meshBytes": 799936,
+          "loadMs": 40520
+        }
+      ],
+      "mainShopCalls": {
+        "family": 11,
+        "media": 19
+      },
+      "ms": 20523.32,
+      "fps": 0.0487,
+      "calls": 315,
+      "triangles": 902071,
+      "meshBytes": 120027389,
+      "geometries": 939,
+      "gpuTextures": 87,
+      "jsHeap": 267124043,
+      "sourceBytes": 5370067,
+      "streetBytes": 2070292
+    },
+    {
+      "version": "1.5.7",
+      "id": "bento",
+      "phone": false,
+      "boot": 61321,
+      "pose": [
+        -14.6499,
+        1.8917,
+        -101.9754,
+        2.3435,
+        0.06,
+        58,
+        1054,
+        0
+      ],
+      "width": 920,
+      "height": 560,
+      "lite": false,
+      "ready": 62793,
+      "first": 88301,
+      "warm": [
+        25506.1,
+        10637.7
+      ],
+      "frames": [
+        {
+          "ms": 15199.4,
+          "calls": 343,
+          "triangles": 829577
+        },
+        {
+          "ms": 13461.4,
+          "calls": 344,
+          "triangles": 836588
+        },
+        {
+          "ms": 15808.3,
+          "calls": 343,
+          "triangles": 836470
+        },
+        {
+          "ms": 12218,
+          "calls": 342,
+          "triangles": 836468
+        },
+        {
+          "ms": 16288.7,
+          "calls": 342,
+          "triangles": 836468
+        }
+      ],
+      "loaded": [
+        {
+          "name": "azalea",
+          "meshBytes": 681740,
+          "loadMs": 282
+        },
+        {
+          "name": "stretch",
+          "meshBytes": 678780,
+          "loadMs": 263
+        },
+        {
+          "name": "bank",
+          "meshBytes": 659924,
+          "loadMs": 35202
+        },
+        {
+          "name": "passage",
+          "meshBytes": 932476,
+          "loadMs": 35203
+        }
+      ],
+      "mainShopCalls": {
+        "passage": 13,
+        "bank": 4
+      },
+      "ms": 14595.16,
+      "fps": 0.0685,
+      "calls": 343,
+      "triangles": 835114,
+      "meshBytes": 106094765,
+      "geometries": 943,
+      "gpuTextures": 78,
+      "jsHeap": 230099742,
+      "sourceBytes": 5169445,
+      "streetBytes": 1874132
+    },
+    {
+      "version": "1.5.8",
+      "id": "bento",
+      "phone": false,
+      "boot": 61838,
+      "pose": [
+        -14.6499,
+        1.8917,
+        -101.9754,
+        2.3435,
+        0.06,
+        58,
+        1054,
+        0
+      ],
+      "width": 920,
+      "height": 560,
+      "lite": false,
+      "ready": 63035,
+      "first": 83949,
+      "warm": [
+        20911,
+        9600.5
+      ],
+      "frames": [
+        {
+          "ms": 12545.5,
+          "calls": 336,
+          "triangles": 829577
+        },
+        {
+          "ms": 15401.4,
+          "calls": 337,
+          "triangles": 836588
+        },
+        {
+          "ms": 20632.3,
+          "calls": 336,
+          "triangles": 836470
+        },
+        {
+          "ms": 24377,
+          "calls": 335,
+          "triangles": 836468
+        },
+        {
+          "ms": 32116.4,
+          "calls": 335,
+          "triangles": 836468
+        }
+      ],
+      "loaded": [
+        {
+          "name": "azalea",
+          "meshBytes": 714720,
+          "loadMs": 286
+        },
+        {
+          "name": "stretch",
+          "meshBytes": 1212104,
+          "loadMs": 242
+        },
+        {
+          "name": "bank",
+          "meshBytes": 791960,
+          "loadMs": 42874
+        },
+        {
+          "name": "passage",
+          "meshBytes": 1681116,
+          "loadMs": 42867
+        }
+      ],
+      "mainShopCalls": {
+        "passage": 7,
+        "bank": 3
+      },
+      "ms": 21014.52,
+      "fps": 0.0476,
+      "calls": 336,
+      "triangles": 835114,
+      "meshBytes": 107541745,
+      "geometries": 925,
+      "gpuTextures": 78,
+      "jsHeap": 231834383,
+      "sourceBytes": 5173899,
+      "streetBytes": 1874124
+    },
+    {
+      "version": "1.5.7",
+      "id": "donut",
+      "phone": true,
+      "boot": 42690,
+      "pose": [
+        77.1684,
+        1.8,
+        -143.1749,
+        -0.9749,
+        0.2467,
+        98,
+        1054,
+        0
+      ],
+      "width": 265,
+      "height": 512,
+      "lite": true,
+      "ready": 44455,
+      "first": 54612,
+      "warm": [
+        10154.9,
+        2148.9
+      ],
+      "frames": [
+        {
+          "ms": 1532.4,
+          "calls": 62,
+          "triangles": 299218
+        },
+        {
+          "ms": 2858.2,
+          "calls": 62,
+          "triangles": 299218
+        },
+        {
+          "ms": 2792,
+          "calls": 62,
+          "triangles": 299218
+        },
+        {
+          "ms": 3254.6,
+          "calls": 62,
+          "triangles": 299218
+        },
+        {
+          "ms": 2783.4,
+          "calls": 62,
+          "triangles": 299218
+        }
+      ],
+      "loaded": [
+        {
+          "name": "quick",
+          "meshBytes": 240504,
+          "loadMs": 43
+        },
+        {
+          "name": "donut",
+          "meshBytes": 1847592,
+          "loadMs": 14679
+        },
+        {
+          "name": "grill",
+          "meshBytes": 1086072,
+          "loadMs": 177
+        },
+        {
+          "name": "sandwich",
+          "meshBytes": 1473128,
+          "loadMs": 290
+        },
+        {
+          "name": "supper",
+          "meshBytes": 722652,
+          "loadMs": 196
+        }
+      ],
+      "mainShopCalls": {
+        "donut": 24,
+        "quick": 5,
+        "sandwich": 4,
+        "grill": 9
+      },
+      "ms": 2644.12,
+      "fps": 0.3782,
+      "calls": 62,
+      "triangles": 299218,
+      "meshBytes": 99517846,
+      "geometries": 894,
+      "gpuTextures": 20,
+      "jsHeap": 302916228,
+      "sourceBytes": 5693743,
+      "streetBytes": 3045432
+    },
+    {
+      "version": "1.5.8",
+      "id": "donut",
+      "phone": true,
+      "boot": 44951,
+      "pose": [
+        77.1684,
+        1.8,
+        -143.1749,
+        -0.9749,
+        0.2467,
+        98,
+        1054,
+        0
+      ],
+      "width": 265,
+      "height": 512,
+      "lite": true,
+      "ready": 47567,
+      "first": 59571,
+      "warm": [
+        12003,
+        2310.5
+      ],
+      "frames": [
+        {
+          "ms": 2998.7,
+          "calls": 47,
+          "triangles": 302138
+        },
+        {
+          "ms": 2878.6,
+          "calls": 47,
+          "triangles": 302138
+        },
+        {
+          "ms": 3198.5,
+          "calls": 47,
+          "triangles": 302138
+        },
+        {
+          "ms": 3344.9,
+          "calls": 47,
+          "triangles": 302138
+        },
+        {
+          "ms": 2594.6,
+          "calls": 47,
+          "triangles": 302138
+        }
+      ],
+      "loaded": [
+        {
+          "name": "quick",
+          "meshBytes": 414328,
+          "loadMs": 180
+        },
+        {
+          "name": "donut",
+          "meshBytes": 2346748,
+          "loadMs": 13250
+        },
+        {
+          "name": "grill",
+          "meshBytes": 1782000,
+          "loadMs": 390
+        },
+        {
+          "name": "sandwich",
+          "meshBytes": 1879848,
+          "loadMs": 391
+        },
+        {
+          "name": "supper",
+          "meshBytes": 1077884,
+          "loadMs": 440
+        }
+      ],
+      "mainShopCalls": {
+        "donut": 19,
+        "quick": 1,
+        "sandwich": 2,
+        "grill": 5
+      },
+      "ms": 3003.06,
+      "fps": 0.333,
+      "calls": 47,
+      "triangles": 302138,
+      "meshBytes": 101648706,
+      "geometries": 867,
+      "gpuTextures": 20,
+      "jsHeap": 216548289,
+      "sourceBytes": 5731485,
+      "streetBytes": 3078712
+    },
+    {
+      "version": "1.5.7",
+      "id": "kogumaya",
+      "phone": true,
+      "boot": 43362,
+      "pose": [
+        54.78,
+        1.8,
+        -138.77,
+        0.0192,
+        0.0274,
+        98,
+        1054,
+        0
+      ],
+      "width": 265,
+      "height": 512,
+      "lite": true,
+      "ready": 45074,
+      "first": 53684,
+      "warm": [
+        8608.8,
+        3672.1
+      ],
+      "frames": [
+        {
+          "ms": 1951.6,
+          "calls": 39,
+          "triangles": 161639
+        },
+        {
+          "ms": 2376.1,
+          "calls": 39,
+          "triangles": 161639
+        },
+        {
+          "ms": 1721.2,
+          "calls": 39,
+          "triangles": 161639
+        },
+        {
+          "ms": 2267.7,
+          "calls": 39,
+          "triangles": 161639
+        },
+        {
+          "ms": 2421.8,
+          "calls": 39,
+          "triangles": 161639
+        }
+      ],
+      "loaded": [
+        {
+          "name": "phone",
+          "meshBytes": 138740,
+          "loadMs": 81
+        },
+        {
+          "name": "donut",
+          "meshBytes": 1847592,
+          "loadMs": 268
+        },
+        {
+          "name": "grill",
+          "meshBytes": 1086072,
+          "loadMs": 18198
+        },
+        {
+          "name": "sandwich",
+          "meshBytes": 1473128,
+          "loadMs": 197
+        },
+        {
+          "name": "supper",
+          "meshBytes": 722652,
+          "loadMs": 144
+        }
+      ],
+      "mainShopCalls": {
+        "grill": 19,
+        "sandwich": 4
+      },
+      "ms": 2147.68,
+      "fps": 0.4656,
+      "calls": 39,
+      "triangles": 161639,
+      "meshBytes": 98850678,
+      "geometries": 897,
+      "gpuTextures": 17,
+      "jsHeap": 214648298,
+      "sourceBytes": 5665495,
+      "streetBytes": 3017184
+    },
+    {
+      "version": "1.5.8",
+      "id": "kogumaya",
+      "phone": true,
+      "boot": 52803,
+      "pose": [
+        54.78,
+        1.8,
+        -138.77,
+        0.0192,
+        0.0274,
+        98,
+        1054,
+        0
+      ],
+      "width": 265,
+      "height": 512,
+      "lite": true,
+      "ready": 55551,
+      "first": 65131,
+      "warm": [
+        9547.6,
+        1372.9
+      ],
+      "frames": [
+        {
+          "ms": 1750.2,
+          "calls": 31,
+          "triangles": 162969
+        },
+        {
+          "ms": 1722.1,
+          "calls": 31,
+          "triangles": 162969
+        },
+        {
+          "ms": 1500.3,
+          "calls": 31,
+          "triangles": 162969
+        },
+        {
+          "ms": 1296.3,
+          "calls": 31,
+          "triangles": 162969
+        },
+        {
+          "ms": 1188.6,
+          "calls": 31,
+          "triangles": 162969
+        }
+      ],
+      "loaded": [
+        {
+          "name": "phone",
+          "meshBytes": 228140,
+          "loadMs": 48
+        },
+        {
+          "name": "donut",
+          "meshBytes": 2346748,
+          "loadMs": 295
+        },
+        {
+          "name": "grill",
+          "meshBytes": 1782000,
+          "loadMs": 15759
+        },
+        {
+          "name": "sandwich",
+          "meshBytes": 1879848,
+          "loadMs": 321
+        },
+        {
+          "name": "supper",
+          "meshBytes": 1077884,
+          "loadMs": 254
+        }
+      ],
+      "mainShopCalls": {
+        "grill": 12,
+        "sandwich": 3
+      },
+      "ms": 1491.5,
+      "fps": 0.6705,
+      "calls": 31,
+      "triangles": 162969,
+      "meshBytes": 100897114,
+      "geometries": 870,
+      "gpuTextures": 17,
+      "jsHeap": 215291366,
+      "sourceBytes": 5703237,
+      "streetBytes": 3050464
+    },
+    {
+      "version": "1.5.7",
+      "id": "subway-west",
+      "phone": true,
+      "boot": 24133,
+      "pose": [
+        69.3358,
+        1.8,
+        -127.9722,
+        -0.7552,
+        0.1149,
+        96,
+        1054,
+        0
+      ],
+      "width": 265,
+      "height": 512,
+      "lite": true,
+      "ready": 25379,
+      "first": 28451,
+      "warm": [
+        3070.9,
+        825.9
+      ],
+      "frames": [
+        {
+          "ms": 907.1,
+          "calls": 65,
+          "triangles": 237207
+        },
+        {
+          "ms": 801.7,
+          "calls": 65,
+          "triangles": 237207
+        },
+        {
+          "ms": 1002,
+          "calls": 65,
+          "triangles": 237207
+        },
+        {
+          "ms": 788.9,
+          "calls": 65,
+          "triangles": 237207
+        },
+        {
+          "ms": 822.9,
+          "calls": 65,
+          "triangles": 237207
+        }
+      ],
+      "loaded": [
+        {
+          "name": "donut",
+          "meshBytes": 1847592,
+          "loadMs": 167
+        },
+        {
+          "name": "grill",
+          "meshBytes": 1086072,
+          "loadMs": 58
+        },
+        {
+          "name": "sandwich",
+          "meshBytes": 1473128,
+          "loadMs": 5876
+        },
+        {
+          "name": "supper",
+          "meshBytes": 722652,
+          "loadMs": 105
+        }
+      ],
+      "mainShopCalls": {
+        "sandwich": 14,
+        "donut": 10,
+        "grill": 15
+      },
+      "ms": 864.52,
+      "fps": 1.1567,
+      "calls": 65,
+      "triangles": 237207,
+      "meshBytes": 99982556,
+      "geometries": 891,
+      "gpuTextures": 24,
+      "jsHeap": 314163771,
+      "sourceBytes": 5568943,
+      "streetBytes": 2920632
+    },
+    {
+      "version": "1.5.8",
+      "id": "subway-west",
+      "phone": true,
+      "boot": 19852,
+      "pose": [
+        69.3358,
+        1.8,
+        -127.9722,
+        -0.7552,
+        0.1149,
+        96,
+        1054,
+        0
+      ],
+      "width": 265,
+      "height": 512,
+      "lite": true,
+      "ready": 21294,
+      "first": 26851,
+      "warm": [
+        5556.1,
+        1103
+      ],
+      "frames": [
+        {
+          "ms": 1035.9,
+          "calls": 50,
+          "triangles": 240253
+        },
+        {
+          "ms": 1071.9,
+          "calls": 50,
+          "triangles": 240253
+        },
+        {
+          "ms": 929.8,
+          "calls": 50,
+          "triangles": 240253
+        },
+        {
+          "ms": 959,
+          "calls": 50,
+          "triangles": 240253
+        },
+        {
+          "ms": 996.9,
+          "calls": 50,
+          "triangles": 240253
+        }
+      ],
+      "loaded": [
+        {
+          "name": "donut",
+          "meshBytes": 2346748,
+          "loadMs": 241
+        },
+        {
+          "name": "grill",
+          "meshBytes": 1782000,
+          "loadMs": 172
+        },
+        {
+          "name": "sandwich",
+          "meshBytes": 1879848,
+          "loadMs": 6072
+        },
+        {
+          "name": "supper",
+          "meshBytes": 1077884,
+          "loadMs": 202
+        }
+      ],
+      "mainShopCalls": {
+        "sandwich": 9,
+        "donut": 7,
+        "grill": 8
+      },
+      "ms": 998.7,
+      "fps": 1.0013,
+      "calls": 50,
+      "triangles": 240253,
+      "meshBytes": 101939592,
+      "geometries": 868,
+      "gpuTextures": 24,
+      "jsHeap": 217609805,
+      "sourceBytes": 5606685,
+      "streetBytes": 2953912
+    },
+    {
+      "version": "1.5.7",
+      "id": "family",
+      "phone": true,
+      "boot": 33346,
+      "pose": [
+        86.2243,
+        1.61,
+        23.6425,
+        -0.8103,
+        0.0385,
+        98,
+        1054,
+        0
+      ],
+      "width": 265,
+      "height": 512,
+      "lite": true,
+      "ready": 34449,
+      "first": 41489,
+      "warm": [
+        7038,
+        3901.2
+      ],
+      "frames": [
+        {
+          "ms": 3713.1,
+          "calls": 313,
+          "triangles": 784581
+        },
+        {
+          "ms": 2655.1,
+          "calls": 313,
+          "triangles": 784581
+        },
+        {
+          "ms": 2784.4,
+          "calls": 313,
+          "triangles": 784581
+        },
+        {
+          "ms": 4255.4,
+          "calls": 313,
+          "triangles": 784581
+        },
+        {
+          "ms": 2573.1,
+          "calls": 313,
+          "triangles": 784581
+        }
+      ],
+      "loaded": [
+        {
+          "name": "media",
+          "meshBytes": 630396,
+          "loadMs": 111
+        },
+        {
+          "name": "family",
+          "meshBytes": 2853096,
+          "loadMs": 21053
+        },
+        {
+          "name": "parking",
+          "meshBytes": 487632,
+          "loadMs": 42
+        }
+      ],
+      "mainShopCalls": {
+        "family": 13,
+        "parking": 2,
+        "media": 6
+      },
+      "ms": 3196.22,
+      "fps": 0.3129,
+      "calls": 313,
+      "triangles": 784581,
+      "meshBytes": 103966880,
+      "geometries": 871,
+      "gpuTextures": 77,
+      "jsHeap": 218338048,
+      "sourceBytes": 5365613,
+      "streetBytes": 2070300
+    },
+    {
+      "version": "1.5.8",
+      "id": "family",
+      "phone": true,
+      "boot": 51857,
+      "pose": [
+        86.2243,
+        1.61,
+        23.6425,
+        -0.8103,
+        0.0385,
+        98,
+        1054,
+        0
+      ],
+      "width": 265,
+      "height": 512,
+      "lite": true,
+      "ready": 53464,
+      "first": 60830,
+      "warm": [
+        7358.6,
+        1660
+      ],
+      "frames": [
+        {
+          "ms": 1218.3,
+          "calls": 224,
+          "triangles": 661603
+        },
+        {
+          "ms": 1856.6,
+          "calls": 224,
+          "triangles": 661603
+        },
+        {
+          "ms": 1901.9,
+          "calls": 224,
+          "triangles": 661603
+        },
+        {
+          "ms": 1795.8,
+          "calls": 224,
+          "triangles": 661603
+        },
+        {
+          "ms": 1516.2,
+          "calls": 224,
+          "triangles": 661603
+        }
+      ],
+      "loaded": [
+        {
+          "name": "media",
+          "meshBytes": 1000636,
+          "loadMs": 401
+        },
+        {
+          "name": "family",
+          "meshBytes": 3069196,
+          "loadMs": 32177
+        },
+        {
+          "name": "parking",
+          "meshBytes": 799936,
+          "loadMs": 151
+        }
+      ],
+      "mainShopCalls": {
+        "family": 11,
+        "parking": 1,
+        "media": 3
+      },
+      "ms": 1657.76,
+      "fps": 0.6032,
+      "calls": 224,
+      "triangles": 661603,
+      "meshBytes": 104878196,
+      "geometries": 857,
+      "gpuTextures": 76,
+      "jsHeap": 219142777,
+      "sourceBytes": 5370067,
+      "streetBytes": 2070292
+    },
+    {
+      "version": "1.5.7",
+      "id": "bento",
+      "phone": true,
+      "boot": 48908,
+      "pose": [
+        -14.6499,
+        1.8917,
+        -101.9754,
+        2.3435,
+        0.06,
+        98,
+        1054,
+        0
+      ],
+      "width": 265,
+      "height": 512,
+      "lite": true,
+      "ready": 50475,
+      "first": 56422,
+      "warm": [
+        5946.5,
+        2395.1
+      ],
+      "frames": [
+        {
+          "ms": 2080.5,
+          "calls": 283,
+          "triangles": 684292
+        },
+        {
+          "ms": 2911.5,
+          "calls": 283,
+          "triangles": 684292
+        },
+        {
+          "ms": 1864.9,
+          "calls": 283,
+          "triangles": 684292
+        },
+        {
+          "ms": 1690.7,
+          "calls": 283,
+          "triangles": 684292
+        },
+        {
+          "ms": 1260,
+          "calls": 283,
+          "triangles": 684292
+        }
+      ],
+      "loaded": [
+        {
+          "name": "azalea",
+          "meshBytes": 681740,
+          "loadMs": 102
+        },
+        {
+          "name": "stretch",
+          "meshBytes": 678780,
+          "loadMs": 172
+        },
+        {
+          "name": "bank",
+          "meshBytes": 659924,
+          "loadMs": 129
+        },
+        {
+          "name": "passage",
+          "meshBytes": 932476,
+          "loadMs": 23549
+        }
+      ],
+      "mainShopCalls": {
+        "passage": 13,
+        "bank": 4
+      },
+      "ms": 1961.52,
+      "fps": 0.5098,
+      "calls": 283,
+      "triangles": 684292,
+      "meshBytes": 93213356,
+      "geometries": 856,
+      "gpuTextures": 69,
+      "jsHeap": 206356442,
+      "sourceBytes": 5169445,
+      "streetBytes": 1874132
+    },
+    {
+      "version": "1.5.8",
+      "id": "bento",
+      "phone": true,
+      "boot": 43190,
+      "pose": [
+        -14.6499,
+        1.8917,
+        -101.9754,
+        2.3435,
+        0.06,
+        98,
+        1054,
+        0
+      ],
+      "width": 265,
+      "height": 512,
+      "lite": true,
+      "ready": 44683,
+      "first": 51098,
+      "warm": [
+        6414.2,
+        2856
+      ],
+      "frames": [
+        {
+          "ms": 3083.6,
+          "calls": 276,
+          "triangles": 684292
+        },
+        {
+          "ms": 2560.7,
+          "calls": 276,
+          "triangles": 684292
+        },
+        {
+          "ms": 1847.4,
+          "calls": 276,
+          "triangles": 684292
+        },
+        {
+          "ms": 4415.5,
+          "calls": 276,
+          "triangles": 684292
+        },
+        {
+          "ms": 5099.8,
+          "calls": 276,
+          "triangles": 684292
+        }
+      ],
+      "loaded": [
+        {
+          "name": "azalea",
+          "meshBytes": 714720,
+          "loadMs": 159
+        },
+        {
+          "name": "stretch",
+          "meshBytes": 1212104,
+          "loadMs": 115
+        },
+        {
+          "name": "bank",
+          "meshBytes": 791960,
+          "loadMs": 128
+        },
+        {
+          "name": "passage",
+          "meshBytes": 1681116,
+          "loadMs": 27503
+        }
+      ],
+      "mainShopCalls": {
+        "passage": 7,
+        "bank": 3
+      },
+      "ms": 3401.4,
+      "fps": 0.294,
+      "calls": 276,
+      "triangles": 684292,
+      "meshBytes": 94660336,
+      "geometries": 838,
+      "gpuTextures": 69,
+      "jsHeap": 208246166,
+      "sourceBytes": 5173899,
+      "streetBytes": 1874124
+    }
+  ]
+}

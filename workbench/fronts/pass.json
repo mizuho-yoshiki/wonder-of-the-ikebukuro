@@ -1,0 +1,26 @@
+{
+  "site": "store-pass",
+  "target": "study/cafe",
+  "views": [
+    {"id":"entry", "zone":"outside", "angle":"front", "stop":"cafe-1"},
+    {"id":"left", "zone":"outside", "angle":"oblique", "stop":"cafe-2"},
+    {"id":"right", "zone":"outside", "angle":"oblique", "stop":"cafe-3"},
+    {"id":"door", "zone":"outside", "angle":"near", "stop":"cafe-4"},
+    {"id":"square", "zone":"outside", "angle":"far", "pose":[-8.2, -5.7, 1.87, 0.047, 46], "portrait":[-8.2, -5.7, 1.87, 0.047, 78]},
+    {"id":"till", "zone":"inside", "angle":"front", "pose":[19.532, 2.034, 1.572, -0.135, 64]},
+    {"id":"bar", "zone":"inside", "angle":"oblique", "stop":"order"},
+    {"id":"books", "zone":"inside", "angle":"near", "stop":"library"},
+    {"id":"salon", "zone":"inside", "angle":"far", "pose":[19.79, -1.94, 3.03, 0.0, 68]},
+    {"id":"donut", "stop":"donut", "angle":"front", "zone":"outside", "target":"street/donut"},
+    {"id":"glaze", "stop":"glaze", "angle":"near", "zone":"outside", "target":"street/donut"},
+    {"id":"yakitori-lane", "stop":"yakitori-lane", "angle":"front", "zone":"outside", "target":"street/supper"},
+    {"id":"subway-west", "stop":"subway-west", "angle":"oblique", "zone":"outside", "target":"street/sandwich"},
+    {"id":"subdoor", "stop":"subdoor", "angle":"near", "zone":"outside", "target":"street/sandwich"},
+    {"id":"family", "stop":"family", "angle":"oblique", "zone":"outside", "target":"street/family"},
+    {"id":"martdoor", "stop":"martdoor", "angle":"front", "zone":"outside", "target":"street/family"},
+    {"id":"fm-chilled", "stop":"fm-chilled", "angle":"near", "zone":"outside", "target":"street/family"},
+    {"id":"medfront", "stop":"medfront", "angle":"near", "zone":"outside", "target":"study/drug"},
+    {"id":"inn", "stop":"inn", "angle":"near", "zone":"outside", "target":"study/izakaya"},
+    {"id":"close", "stop":"close", "angle":"near", "zone":"outside", "target":"bel/model"}
+  ]
+}

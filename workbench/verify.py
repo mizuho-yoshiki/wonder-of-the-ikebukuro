@@ -43,6 +43,7 @@ def check(name, group, args):
             "twill.jpg",
             name + ".json",
             name + (".png" if street else ".jpg"),
+            *(("diffuser.json", "diffuser.png") if name == "cafe" else ()),
         ):
             shutil.copyfile(source / "output" / file, out / file)
         script = folder / ("build.py" if street else "model.py")

@@ -18,6 +18,7 @@ sys.path.insert(0, str(root))
 sys.dont_write_bytecode = True
 from finish import board_uv, properties, weather
 from studio import export_glb, render_views
+
 args = sys.argv[sys.argv.index("--") + 1 :]
 # Keep each set of measured fronts, texture sheets and working copies isolated.
 if "fronts" in args:
@@ -69,7 +70,7 @@ def tint(c):
 
 @lru_cache(None)
 def img(filename):
-    ext = ".png" if "fronts" in args and filename == key else ".jpg"
+    ext = ".png" if filename == "diffuser" or ("fronts" in args and filename == key) else ".jpg"
     i = bpy.data.images.load(str(output / (filename + ext)))
     i.pack()
     return i
@@ -105,6 +106,8 @@ def surface(role):
 
 
 def texture(role):
+    if key == "cafe" and role == "Letter":
+        return "diffuser"
     kind = surface(role)
     return {"Oak": "grain", "Twill": "twill", "Print": key, "Lit": key, "Tag": key}.get(kind)
 
@@ -145,6 +148,9 @@ def material(role):
     if tex:
         im = nodes.new("ShaderNodeTexImage")
         im.image = img(tex)
+        if tex == "diffuser":
+            wire(im.outputs["Alpha"], bs.inputs["Alpha"])
+            m.surface_render_method = "DITHERED"
         im.location = (-700, 550)
         mix = nodes.new("ShaderNodeMixRGB")
         mix.blend_type = "MULTIPLY"
@@ -159,7 +165,8 @@ def material(role):
         bs.inputs["Emission Strength"].default_value = {"Glow": 4.6, "Letter": 2.2, "Lit": 0.54}[kind]
         if hasattr(m.cycles, "emission_sampling"):
             m.cycles.emission_sampling = "NONE"
-    m.use_backface_culling = False
+    # The thin diffuser is backed by bronze. Match the one-sided game material.
+    m.use_backface_culling = tex == "diffuser"
     _built.add(role)
     return m
 
@@ -518,7 +525,11 @@ def contact():
     ff = []
 
     def solid(p, r):
-        return not p and not r.startswith("Shut_") and surface(r) in ("Wall", "Oak", "Iron", "Lacquer", "Cotton", "Twill", "Object")
+        return (
+            not p
+            and not r.startswith("Shut_")
+            and surface(r) in ("Wall", "Oak", "Iron", "Lacquer", "Cotton", "Twill", "Object")
+        )
 
     for (_, p, r, _), data in items.items():
         if not solid(p, r):

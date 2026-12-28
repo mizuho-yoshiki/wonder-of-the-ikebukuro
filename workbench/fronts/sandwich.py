@@ -129,7 +129,44 @@ lift(O, 0.722, 5.494, 0x8B8378, 0.951)
 light(O, 0.811, 1.548, 2.609, 21)
 light(O, 0.721, 4.865, 2.609, 32)
 # Along the dividing column a small menu is visible from the pavement.
-plaque(O, "floors", 0.288, -0.063, 1.659, 0.562, 1.22, "Print", steel, 0.113)
+# The directory projects from a narrow, weathered pier, not from the
+# common corridor. Conduit bends around the pipe cap below the sign.
+wall(O, 0.049, 0.536, 0x817E79, -0.16, 2.625, -0.048, 0.377)
+plaque(O, "floors", 0.317, -0.226, 1.679, 0.518, 1.14, "Print", steel, 0.184)
+box(O, "Iron", 0x514D47, 0.332, -0.082, 0.574, 0.392, 0.085, 1.071)
+for z in (0.479, 0.792):
+    box(O, "Iron", 0xCABDAE, 0.33, -0.167, z, 0.292, 0.112, 0.221, 0.009)
+    box(O, "Iron", 0x504D43, 0.369, -0.228, z, 0.048, 0.014, 0.014)
+for x in (0.279, 0.384):
+    path(O, "Iron", 0xDDD5C4, [(x + 0.054, -0.055, 0.103), (x, -0.147, 0.176), (x, -0.147, 0.381)], 0.017)
+for r, d, c in ((0.089, 0.188, slate), (0.108, 0.237, 0x353537), (0.076, 0.301, steel)):
+    rod(O, "Iron", c, (0.256, -0.122, 0.988), (0.256, -d, 0.988), r, 12)
+path(
+    O,
+    "Iron",
+    0xBFB4A0,
+    [
+        (0.163, -0.141, 0.073),
+        (0.059, -0.138, 0.217),
+        (0.059, -0.138, 1.011),
+        (0.035, -0.141, 1.076),
+        (0.035, -0.141, 2.563),
+    ],
+    0.018,
+)
+for z in (0.242, 0.737, 1.31, 2.167, 2.477):
+    box(O, "Iron", steel, 0.06, -0.091, z, 0.091, 0.155, 0.024)
+# Weighted foot and the small amber stair notice beside the mats.
+for x in (0.234, 0.519):
+    box(O, "Iron", 0x38393D, x, -0.27, 0.072, 0.278, 0.321, 0.145, 0.038)
+    box(O, "Iron", 0x16171A, x, -0.424, 0.071, 0.146, 0.022, 0.057, 0.009)
+    rod(O, "Iron", slate, (x, -0.238, 0.138), (x, -0.238, 0.166), 0.034, 9)
+# Narrow freestanding channel. Neither leg pierces the two plastic weights.
+notice = O.at(0.761, -0.261, -1.073)
+plaque(notice, "stairs", 0, 0, 0.39, 0.226, 0.699, "Print", alu, 0.032, 0.009)
+box(notice, "Iron", slate, 0, 0.018, 0.0085, 0.259, 0.102, 0.018, 0.004)
+for u in (-0.104, 0.104):
+    bar(notice, "Iron", alu, (u, 0.022, 0.015), (u, 0.022, 0.049), 0.018)
 box(O, "Iron", 0xDFD9D0, 1.446, -0.019, 1.289, 0.144, 0.191, 2.769, 0.005)
 plaque(O, "menu", 1.442, -0.143, 1.475, 0.51, 0.292, "Print", steel, 0.044)
 sign(O, "subhour", 1.446, -0.152, 1.221, 0.429, 0.109)
@@ -188,13 +225,21 @@ window(O, 3.81, 4.757, 1, 0.376, 0.077, 2.631, slate)
 plaque(O, "baguette0", 4.18, 0.205, 1.723, 0.696, 0.949, "Print", pine, 0.053)
 for x in (3.937, 4.477):
     rod(O, "Iron", steel, (x, 0.237, 2.18), (x, 0.237, 2.603), 0.005, 6)
-box(O, "Twill", pine, 2.966, 0.393, 0.064, 1.418, 0.69, 0.016)
-sign(O, "sub", 2.966, 0.318, 0.074, 0.788, 0.183, "Print", pi / 2)
+# Two separate mats. The 0.385 m door centre and both tracks lie in
+# the bare strip. The woven mat sits on the 51 mm shop floor.
+box(O, "Twill", pine, 3.025, 0.804, 0.058, 1.418, 0.621, 0.016)
+# A perforated drain mat is flush with the apron, outside the door track.
+box(O, "Iron", 0x36383A, 3.025, -0.272, 0.005, 1.534, 0.532, 0.011)
+for i in range(29):
+    box(O, "Iron", 0x595B58, 2.297 + i * 0.052, -0.272, 0.011, 0.019, 0.508, 0.002)
+for i in range(8):
+    box(O, "Iron", 0x5D5A58, 3.025, -0.505 + 0.0665 * i, 0.0125, 1.511, 0.018, 0.002)
+sign(O, "sub", 3.025, 0.792, 0.068, 0.788, 0.183, "Print", pi / 2)
 for x in (3.84, 4.398):
     bar(O, "Iron", alu, (x, -0.411, 0.028), (x, -0.138, 1.167), 0.023)
-    bar(O, "Iron", alu, (x, 0.147, 0.032), (x, -0.138, 1.167), 0.023)
-    for y in (-0.41, 0.143):
-        box(O, "Iron", slate, x, y, 0.031, 0.064, 0.071, 0.062, 0.006)
+    bar(O, "Iron", alu, (x, 0.147, 0.081), (x, -0.138, 1.167), 0.023)
+    for y, z in ((-0.41, 0.03), (0.143, 0.081)):
+        box(O, "Iron", slate, x, y, z, 0.064, 0.071, 0.062, 0.006)
 box(O, "Iron", steel, 4.116, -0.262, 0.715, 0.642, 0.046, 0.92, pitch=-0.223)
 sign(O, "baguette1", 4.116, -0.291, 0.716, 0.597, 0.877, "Print", -0.223)
 

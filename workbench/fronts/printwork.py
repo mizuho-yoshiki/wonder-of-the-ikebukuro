@@ -398,6 +398,10 @@ def subs():
         ["事務所", "ご案内", "健康堂整骨院", "ハウスコム", "SUBWAY"],
         title="松長ビル",
     )
+    card("stairs", 74, 206, "#d98912")
+    for j, ch in enumerate("マッサージ"):
+        text(ch, 37, 18 + 27 * j, 21, white)
+    text("3 F", 37, 181, 24, white)
     card("sub", 336, 86, pine)
     text("SUB", 71, 43, 65, y, "b", 131)
     text("WAY", 227, 43, 65, "#f3f3da", "b", 175)

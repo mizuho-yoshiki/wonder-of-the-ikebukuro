@@ -33,6 +33,7 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
+| [v1.5.8](guides/v1.5.8.pdf) | 公園のカフェ、駅北の2店、串焼きの路地、コンビニの窓 | [画像比較](../design/views/1.5.8.html) ・ [試遊と検証](../design/reviews/v1.5.8.md) |
 | [v1.5.7](guides/v1.5.7.pdf) | 西口の街路23棟と店巡りの追加9か所 | [新旧比較](../design/views/1.5.7.html) ・ [街路の制作手順](../workbench/fronts/README.md) ・ [検査](../design/reviews/v1.5.7.md) |
 | [v1.5.6.2](guides/v1.5.6.2.pdf) | カフェ・マツキヨ・西口やの3段階比較。昼、夕、夜、雨とPC・スマホ幅 | [比較HTML](../design/views/1.5.6.2.html) ・ [ゲームで切替](https://wonder-of-the-ikebukuro.vercel.app/?retail=terrace&atelier=finish&sky=dusk&season=autumn&people=off) ・ [編集用モデル](../workbench/atelier/README.md) ・ [検査](../design/reviews/v1.5.6.2.md) |
 | [v1.5.6.1](guides/v1.5.6.1.pdf) | 店先から見えるもの。西口の飲食・食品店19店を同じ視点で比較 | [19店の比較スライダー](../design/views/1.5.6.1.html) ・ [すだれと丼](https://wonder-of-the-ikebukuro.vercel.app/?retail=plates&sky=dusk&at=17:34&season=autumn&people=off) ・ [照合と検査](../design/reviews/v1.5.6.1.md) |

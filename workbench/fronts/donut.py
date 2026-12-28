@@ -72,7 +72,15 @@ meter(left, 2.02, -0.02, 1.45, 1)
 for i in range(5):
     x = 4.49 + i * 0.506
     framed(left, x, -0.021, 1.42, 0.486, 2.43, 0x374246, 0x746E65)
-wall(O, 0, W, 0xCCCBC6, 2.85, 3.61, 0.002, 0.29)
+# Smoked backing over the shop. The separate office vestibule keeps
+# a pale panel behind its darker raised lettering (photographed return).
+wall(O, 0, 7.69, 0x89909A, 2.85, 3.61, 0.002, 0.29)
+wall(O, 7.69, W, 0xD0D0C8, 2.85, 3.61, 0.002, 0.29)
+# Narrow brushed rebates under the sign, returning into the double track.
+for i in range(8):
+    x = 0.484 + i * 0.95
+    box(O, "Iron", 0xB8B4B0, x, 0.008, 2.83, 0.942, 0.361, 0.047)
+    rod(O, "Glow", day, (x, -0.011, 2.803), (x, -0.011, 2.81), 0.033, 10)
 wall(O, 0, W, metal, 3.59, 3.66, -0.083, 0.22, "Iron")
 for j in (0, 0.2, 1.61, 3.23, 4.85, 6.43, 7.69, 8.86, W - 0.057):
     x = max(0.032, j)
@@ -110,7 +118,7 @@ for r, c, y, m in [
     (0.039, 0x70686B, -0.205, "Iron"),
 ]:
     rod(O, m, c, (1.09, y + 0.017, 3.25), (1.09, y, 3.25), r, 32)
-letters(O, "I.TOWER", 8.893, -0.162, 3.067, 1.299, 0.221, 0x625D5C, 0.048, "Iron")
+letters(O, "I.TOWER", 8.893, -0.162, 3.067, 1.299, 0.221, 0x3B3937, 0.048, "Iron")
 section("02  Travertine lobby · mats and floor directory")
 room(O, 7.678, W, 2.53, 2.85, 0.047, 0.48, 0xD1C6AF, 0xEADFCA, rake=-0.409)
 entry(O, 7.97, 9.855, 0.122, 2.83, 0xA0998F, False)
@@ -183,7 +191,14 @@ for j in range(7):
                 box(O, "Oak", 0xDEAC73, u + 0.317 * side, v + 0.157 * pos, 0.053, 0.042, 0.349, 0.002)
                 box(O, "Oak", 0xE3AA66, u + 0.155 * side, v + 0.317 * pos, 0.053, 0.282, 0.047, 0.002)
 # A suspended order display just inside the door.
-m = O.at(3.799, 3.957, -0.477)
+# Narrow fan housing in the transom and the ceiling bracket of the small monitor.
+box(O, "Iron", 0x756E63, 3.391, 0.548, 2.609, 1.511, 0.314, 0.343, 0.019)
+for x in (2.879, 3.903):
+    box(O, "Iron", steel, x, 0.548, 2.816, 0.077, 0.219, 0.089)
+    box(O, "Iron", graphite, x, 0.548, 2.838, 0.169, 0.252, 0.029)
+for i in range(6):
+    box(O, "Iron", 0x474544, 3.391, 0.384, 2.488 + i * 0.022, 1.455, 0.031, 0.01)
+m = O.at(3.799, 2.967, -0.197)
 for x in (-0.228, 0.228):
     rod(m, "Iron", graphite, (x, 0.034, 2.491), (x, 0.034, 2.85), 0.011)
 plaque(m, "morning", 0, 0, 2.306, 0.681, 0.367, "Lit", 0x302E31, 0.071, 0.019)
@@ -459,7 +474,8 @@ box(O, "Oak", 0xCF9567, W * 0.5, 0.492, 4.605, W - 0.762, 0.582, 0.093, 0.012)
 box(O, "Oak", 0x885944, W * 0.5, 0.265, 4.121, W - 0.396, 0.13, 0.906, 0.005)
 for j in range(11):
     x = 0.691 + j * 0.805
-    stool(O, x, 1.095, 3.69, "disc", graphite, 0xC9AA84, "Twill")
+    if j:
+        stool(O, x, 1.095, 3.69, "disc", graphite, 0xC9AA84, "Twill")
     if j % 2:
         continue
     rod(O, "Iron", steel, (x + 0.308, 0.53, 5.628), (x + 0.308, 0.53, 7.19), 0.007)
@@ -491,12 +507,24 @@ for j in range(13):
     light(O, 0.424 + j * 0.776, 0.393, 7.185, 22)
 for j in range(6):
     light(O, 0.539 + j * 1.259, 3.261, 7.185, 49)
-    box(O, "Oak", 0xC68A59, 0.527 + j * 1.301, 2.917, 7.031, 0.089, 5.814, 0.327)
+    box(O, "Wall", 0xC7BBAB, 0.527 + j * 1.301, 2.917, 7.167, 0.026, 5.814, 0.059)
+for x in (2.455, 6.318):
+    box(O, "Iron", 0x81796B, x, 1.57, 7.169, 0.919, 0.836, 0.053)
+    box(O, "Iron", 0xE1D7C3, x, 1.57, 7.115, 1.04, 0.904, 0.077, 0.016)
+    for i in range(11):
+        box(O, "Iron", 0x938D84, x, 1.268 + 0.06 * i, 7.069, 0.802, 0.031, 0.017)
+    box(O, "Wall", 0xD5C6AE, x, 1.576, 7.053, 0.589, 0.437, 0.036, 0.014)
 wall(O, 0, 7.794, 0x74564C, 4.067, 4.711, 4.076, 0.564, "Oak")
 for u in (1.23, 3.419, 5.6):
     plaque(O, "promo" + str(int(u / 2)), u, 5.593, 5.757, 0.868, 1.232, "Print", 0x957954, 0.069, 0.053)
 source(O, 5.1, 2.201, 7, (5.1, 2.201, 4), 327, 6.7)
-rod(O, "Iron", 0xBFC3C1, (0.6, 2.533, 3.688), (0.6, 2.533, 7.25), 0.357, 20)
+# Brushed column immediately behind the left pane. The counter clears
+# the sleeve and its fastening bands, so the first stool starts one bay in.
+rod(O, "Iron", 0xBFC3C1, (0.667, 1.285, 3.688), (0.667, 1.285, 7.188), 0.357, 32)
+for z in (3.72, 4.793, 5.913, 7.057):
+    rod(O, "Iron", 0x8E908F, (0.667, 1.285, z), (0.667, 1.285, z + 0.029), 0.369, 32)
+    for dx in (-0.15, 0.15):
+        rod(O, "Iron", 0x504F4B, (0.667 + dx, 0.945, z + 0.014), (0.667 + dx, 0.961, z + 0.014), 0.009, 6)
 views = {
     "front": ((3.92, -8.56, 1.664), (5, 0.1, 2.93), 48),
     "detail": ((2.750, -0.451, 1.589), (4.863, 2.55, 1.239), 51),

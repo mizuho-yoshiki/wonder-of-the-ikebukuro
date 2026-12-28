@@ -5,6 +5,82 @@ import { chromium } from 'playwright'
 import { allPoints, studyPose } from '../src/shops/studyViews.ts'
 import { shopPage } from '../tools/shop-page.mjs'
 
+// Project the actual quantised metal contours onto the opal texture.
+// Covers an offset, mirrored UV, covered counter or different typeface,
+// independently of the source glyphs and the player's camera.
+function cafeLetters() {
+  const scene = window.shop.studies.stores.get('cafe').gallery.scene
+  scene.updateMatrixWorld(true)
+  const face = scene.getObjectByName('study/cafe/Letter')
+  const bitmap = face.material.map.image
+  const { width, height } = bitmap
+  const layer = document.createElement('canvas')
+  layer.width = width
+  layer.height = height
+  const c = layer.getContext('2d', { willReadFrequently: true })
+  c.drawImage(bitmap, 0, 0)
+  const opal = c.getImageData(0, 0, width, height).data
+  c.clearRect(0, 0, width, height)
+  const { position, uv } = face.geometry.attributes
+  const corners = []
+  for (let i = 0; i < position.count; i++) {
+    const key = Math.round(uv.getX(i)) + 2 * Math.round(uv.getY(i))
+    corners[key] = face.position.clone().fromBufferAttribute(position, i).applyMatrix4(face.matrixWorld)
+  }
+  const [base, h, v] = corners
+  h.sub(base)
+  v.sub(base)
+  const normal = v.clone().cross(h).normalize()
+  h.multiplyScalar(width / h.lengthSq())
+  v.multiplyScalar(height / v.lengthSq())
+  const pt = base.clone(),
+    distances = []
+  c.beginPath()
+  scene.traverse((m) => {
+    if (!m.isMesh || m.isInstancedMesh || m.name !== 'study/cafe/Iron') return
+    const {
+      attributes: { position },
+      index,
+    } = m.geometry
+    const points = []
+    for (let j = 0; j < position.count; j++) {
+      pt.fromBufferAttribute(position, j).applyMatrix4(m.matrixWorld).sub(base)
+      const depth = -pt.dot(normal),
+        x = pt.dot(h),
+        y = pt.dot(v)
+      if (depth > 0.00025 && depth < 0.005 && x > 0 && x < width && y > 0 && y < height) {
+        points[j] = [x, y]
+        distances.push(depth)
+      }
+    }
+    for (let j = 0; j < index.count; j += 3) {
+      const a = points[index.getX(j)],
+        b = points[index.getX(j + 1)],
+        d = points[index.getX(j + 2)]
+      if (!a || !b || !d) continue
+      c.moveTo(...a)
+      c.lineTo(...b)
+      c.lineTo(...d)
+      c.closePath()
+    }
+  })
+  c.fill()
+  const metal = c.getImageData(0, 0, width, height).data
+  let overlap = 0,
+    total = 0
+  for (let j = 3; j < opal.length; j += 4) {
+    overlap += Math.min(opal[j], metal[j])
+    total += Math.max(opal[j], metal[j])
+  }
+  return {
+    width,
+    height,
+    coverage: overlap / total,
+    near: Math.min(...distances),
+    far: Math.max(...distances),
+  }
+}
+
 const b = await chromium.launch({
   executablePath: process.env.CHROME || '/usr/bin/chromium',
   args: ['--disable-dev-shm-usage', '--enable-unsafe-swiftshader'],
@@ -101,6 +177,9 @@ try {
       assert.equal(failed, 2)
       const next = await tick(true)
       assert.ok(next.names.includes('cafe'))
+      const edges = await p.evaluate(cafeLetters)
+      console.log('cafe sign mask / metal', edges)
+      assert.ok(edges.coverage > 0.88 && edges.near > 0.001 && edges.far < 0.004, JSON.stringify(edges))
       assert.deepEqual(next.pose, before.pose)
       // Exercise both shader branches in the same real GPU pass, including
       // the legacy ShaderMaterial clones. The next tick restores the pose.
@@ -214,9 +293,7 @@ try {
       assert.deepEqual(stores, ['drug'])
       // With the pharmacy's street in memory, check *all* its poses,
       // including the portrait variants and the rail next to the corner.
-      const available = allPoints
-        .filter((p) => p.name === 'drug')
-        .map((p) => studyPose(p.stop, phone))
+      const available = allPoints.filter((p) => p.name === 'drug').map((p) => studyPose(p.stop, phone))
       assert.deepEqual(
         await p.evaluate(
           (stops) => stops.filter(({ x, z }) => !window.shop.world.clear(x, z, 0.255)),
@@ -241,9 +318,7 @@ try {
       assert.deepEqual(walk.pose, legacy.pose)
       assert.ok(!new URL(p.url()).searchParams.has('atelier'))
       assert.deepEqual(errors, [])
-      console.log(
-        '503, retry, live LOD, rotation, pose, quality, place link, next, eviction and exit OK',
-      )
+      console.log('503, retry, live LOD, rotation, pose, quality, place link, next, eviction and exit OK')
     } finally {
       console.log(errors)
       await p.close()

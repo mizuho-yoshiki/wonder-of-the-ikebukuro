@@ -251,7 +251,11 @@ export function cellar(s: Store) {
   for (let k = 0; k < 4; k++) {
     const y = 0.586 + k * 0.457
     b.box(oak, 0, y - 0.036, -3.279, 5.794, 0.072, 0.41, wood)
-    g.box(0xe1a045, 0, y - 0.081, -3.104, 5.684, 0.018, 0.057, light)
+    // Five under-shelf lamps, one per four bottle spaces. A single 5.68 m
+    // strip produced grazing triangles thinner than a pixel across the
+    // street, leaking bright specks through nearer façades in SwiftShader.
+    for (let j = -2; j <= 2; j++)
+      g.box(0xe1a045, j * 1.138, y - 0.081, -3.104, 1.132, 0.018, 0.057, light)
     for (let i = 0; i < 20; i++) {
       const u = (i - 9.5) * 0.278
       if (i < 6 && k === 1) {

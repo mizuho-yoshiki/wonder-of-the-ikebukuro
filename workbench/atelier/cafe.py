@@ -145,7 +145,17 @@ mark = polar(-0.146 + site["terraceYaw"], 18.661)
 for x in (-1.01, -0.235, 0.645, 1.217):
     box(mark, "Iron", beam, x, 0.14, 2.826, 0.023, 0.039, 0.434)
 box(mark, "Iron", beam, 0, 0.09, 2.957, 2.976, 0.055, 0.024)
-letters(mark, "GLOBAL RING CAFÉ", 0.185, -0.016, 2.983, 2.473, 0.221, 0xFFEECA, 0.057)
+# Metal returns on the open rail. Only the opal front carries the lettering light.
+line, pad_x, pad_z = json.loads((output / "diffuser.json").read_text())
+letters(mark, line, 0.185, 0.017, 2.983, 2.473, 0.239, 0x735C45, 0.079, "Iron")
+grid(
+    "Letter",
+    0xFFE4B5,
+    1,
+    1,
+    lambda u, v: mark(0.185 + (u - 0.5) * 2.473 * pad_x, -0.025, 2.983 + (v - 0.5) * 0.239 * pad_z),
+    uvfn=lambda u, v: (u, v),
+)
 rod(mark, "Glow", 0xFFF5D0, (-1.337, -0.022, 2.979), (-1.337, 0.089, 2.979), 0.203, 32)
 for j in range(2):
     for i in range(24):
@@ -947,6 +957,7 @@ for i in range(49):
 turn(cone, "Glow", milk, 0, 0, 0.717, [(0.15, 0), (0.116, 0.159), (0.017, 0.438)], 20)
 publish(
     {
+        "letters": [mark(1.19, -2.58, 1.68), mark(0.18, 0, 2.75), 39],
         "front": [(-5.096, -13.71, 1.61), (0, 0.25, 2.238), 41],
         "room": [(3.891, 0.56, 1.82), (6.37, 1.172, 1.618), 71],
         "bar": [(-0.51, 0.676, 1.82), (0.226, 2.219, 1.724), 73],

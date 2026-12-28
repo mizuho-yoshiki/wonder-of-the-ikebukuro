@@ -243,7 +243,11 @@ def cafe():
     card("screen", 512, 288, "#192637")
     for j in range(29):
         d.arc(
-            (45 + 3 * j, 44 + 4 * j, 465 - 3 * j, 278), 151, 398, ["#559ab4", "#ebb472", "#427695"][j % 3], 3
+            (45 + 3 * j, 44 + 4 * j, 465 - 3 * j, 278),
+            151,
+            398,
+            ["#559ab4", "#ebb472", "#427695"][j % 3],
+            3,
         )
     text("池袋西口公園", 256, 88, 52, "#ffffff", "s")
     text("GLOBAL  RING", 256, 150, 33, paper)
@@ -620,18 +624,57 @@ class Outline(BasePen):
             pts.pop()
 
 
+cafe_sign = "GLOBAL RING CAFÉ"
+
+
+def channel_face(outlines):
+    """High resolution coverage of the same paths extruded in Blender.
+    The frame is padded on all sides for trilinear filtering at street scale.
+    """
+    from PIL import ImageChops
+
+    width, height, padding, ss = 1536, 144, 16, 4
+    size = ((width + 2 * padding) * ss, (height + 2 * padding) * ss)
+    mask = Image.new("1", size)
+    points = [y for k in cafe_sign for path in outlines[k][1] for x, y in path]
+    sx = width / sum(outlines[k][0] for k in cafe_sign)
+    sy = height / (max(points) - min(points))
+    left = padding
+    for k in cafe_sign:
+        advance, paths = outlines[k]
+        for path in paths:
+            polygon = Image.new("1", size)
+            coords = [
+                (round(ss * (left + x * sx)), round(ss * (padding + (max(points) - y) * sy)))
+                for x, y in path
+            ]
+            ImageDraw.Draw(polygon).polygon(coords, fill=1)
+            mask = ImageChops.logical_xor(mask, polygon)
+        left += advance * sx
+    size = tuple(i // ss for i in size)
+    face = Image.new("RGB", size, "white")
+    face.putalpha(mask.convert("L").resize(size, Image.Resampling.BOX))
+    face.save(out / "diffuser.png")
+    (out / "diffuser.json").write_text(json.dumps([cafe_sign, size[0] / width, size[1] / height]))
+
+
 def letters(lines=None):
     glyphData = {}
-    for style, line in lines or [("sb", "西口や"), ("b", "マツモトキヨシmatsukiyoGLOBAL RING CAFÉ")]:
+    for style, line in lines or [("sb", "西口や"), ("b", "マツモトキヨシmatsukiyo"), ("", cafe_sign)]:
         tt = TTFont(path(style), fontNumber=0)
         glyphs = tt.getGlyphSet()
         for k in sorted(set(line)):
+            # One weight per code point within a single exported font sheet.
+            if k in glyphData:
+                raise ValueError(f"Repeated glyph {k!r} would override a previous typeface")
             key = tt.getBestCmap()[ord(k)]
             pen = Outline(glyphs)
             glyphs[key].draw(pen)
             glyphData[k] = (tt["hmtx"][key][0], pen.paths)
         tt.close()
     (out / "type.json").write_text(json.dumps(glyphData, ensure_ascii=False))
+    if lines is None:
+        channel_face(glyphData)
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@ import { elevation } from '../pavement.ts'
 import type { World } from '../world.ts'
 import { coverageMask } from './opticianLevel.ts'
 import { frontLayout, type FrontSite } from './frontSites.ts'
+import { shopSight } from './shopSight.ts'
 import { streetHours } from './frontHours.ts'
 import type { loadFront } from './frontGallery.ts'
 
@@ -274,6 +275,8 @@ export function mountFronts(
     }
   }
 
+  const sight = shopSight(world.scene)
+  const family = rows.findIndex((r) => r.site.name === 'family')
   const direction = new T.Vector3()
   function update(_: number, dt: number) {
     const now = performance.now()
@@ -303,6 +306,8 @@ export function mountFronts(
       r.retry = Math.max(0, r.retry - dt)
       display(r, i)
     }
+    // Always restore on rain, fallback or the first frame of a fade.
+    sight(camera, family >= 0 && !wet && states[family].x === 1 ? rows[family].model?.scene : undefined)
     // Re-evaluate the nearest requests each frame, never drain an obsolete
     // queue after a jump between the station and the northern lanes.
     direction.set(0, 0, -1).applyQuaternion(camera.quaternion)

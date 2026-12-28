@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { elevation } from '../src/pavement.ts'
 import { prepareFront } from '../src/shops/frontGallery.ts'
 import { frontLayout, projection } from '../src/shops/frontSites.ts'
 export const { buildings } = JSON.parse(readFileSync('public/city.json'))
@@ -10,7 +11,7 @@ export const layout = frontLayout(buildings)
 export function fileFor(name) {
   return readFileSync('src/models/fronts/f_' + name + '.glb')
 }
-export async function unpack(site, missing = false) {
+export async function unpack(site, missing = false, inspect) {
   const data = fileFor(site.name)
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   loader.register(() => ({
@@ -21,6 +22,7 @@ export async function unpack(site, missing = false) {
     data.buffer.slice(data.byteOffset, data.byteOffset + data.length),
     '',
   )
+  inspect?.(scene)
   return prepareFront(scene, site, layout, {
     map: { value: new T.Texture() },
     loaded: { value: 1 },
@@ -53,19 +55,20 @@ export function streetClips(scene, street) {
         for (let m = 0; m < 3; m++) {
           at(a, j + m)
           at(b, j + ((m + 1) % 3))
-          if (a.y > b.y || a.y > 1.85 || b.y < 0.24) continue
+          if (Math.min(a.y, b.y) > 2.2 || Math.max(a.y, b.y) < 0) continue
           const length = a.distanceTo(b)
           const steps = Math.max(1, Math.ceil(length / 0.09))
           for (let i = 0; i <= steps; i++) {
             point.lerpVectors(a, b, i / steps)
             const { x, y, z } = point
-            if (y < 0.24 || y > 1.85) continue
+            const above = y - elevation(x, z)
+            if (above < 0.24 || above > 1.85) continue
             const cell = Math.round(30 * x) * 20000 + Math.round(30 * z)
             if (checked.has(cell)) continue
             checked.add(cell)
             if (street.clear(x, z, 0.255)) {
               point.applyMatrix4(inv)
-              clips.push({ material: o.material.name, u: point.x, d: -point.z, h: y })
+              clips.push({ material: [o.material].flat()[0].name, u: point.x, d: -point.z, h: above })
             }
           }
         }
@@ -108,17 +111,16 @@ export function measuredFixtures(scene, site) {
       transform.premultiply(o.matrixWorld)
       for (let j = 0; j < p.count; j++) {
         v.fromBufferAttribute(p, j).applyMatrix4(transform)
-        if (v.y < 0.016 || v.y > 1.85) continue
+        // Compare against the pavement, including the 19 cm rise north of the
+        // station. A flush mat must not become an obstacle across the door.
+        const above = v.y - elevation(v.x, v.z)
+        if (above < 0.016 || above > 1.85) continue
         for (const r of rows) {
           const x = v.x - r.x,
             z = v.z - r.z
           const along = x * r.cos + z * r.sin
           if (along < r.start || along > r.end) continue
-          if (
-            rows.some(
-              (t) => r.side === t.side && t.depth > r.depth && along >= t.start && along <= t.end,
-            )
-          )
+          if (rows.some((t) => r.side === t.side && t.depth > r.depth && along >= t.start && along <= t.end))
             continue
           r.actual = Math.max(r.actual, z * r.cos - x * r.sin)
         }

@@ -89,6 +89,7 @@ export function prepareStudy(
       if (label.endsWith('Glass')) mesh.renderOrder = 3
       if (label.endsWith('Case')) mesh.renderOrder = 2
       if (label === 'Shade') mesh.renderOrder = -1
+      if (ring && label === 'Letter') mesh.renderOrder = 4
     }
     const required = ['Wall', 'Iron', 'Glass', 'Glow', 'Object', 'Letter', 'Print', 'Tag', 'Shade']
     if (name !== 'drug') required.push('Left_Glass', 'Right_Glass')

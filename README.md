@@ -1,4 +1,4 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.5.7
+# Wonder of the Ikebukuro　池袋駅西口・西口公園　v1.5.8
 
 現代の池袋駅西口と西口公園を、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
@@ -6,7 +6,7 @@
 
 左下の地点名で撮影地点を選び、「実景と比較」で写真との境界を動かせます。散歩では店先まで近づいて、昼と夜、雨の日の違いを確かめられます。
 
-[遊び方・操作・再現範囲](docs/play.md) ・ [西口北の横丁から歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=donut&sky=dusk&season=autumn&at=17:34&people=off) ・ [比較ガイド](docs/guides/v1.5.7.pdf)
+[遊び方・操作・再現範囲](docs/play.md) ・ [カフェの看板を確かめる](https://wonder-of-the-ikebukuro.vercel.app/?retail=cafe-4&atelier=finish&sky=dusk&season=autumn&at=17:34&people=off) ・ [比較ガイド](docs/guides/v1.5.8.pdf)
 
 ## 3D 描画を開始できないとき
 
@@ -43,7 +43,7 @@ Node.js 24 で `npm ci` のあと `npm run dev` で起動します。`npm run de
 
 旧READMEの試遊リンクと詳しい変更内容は以下に保存しています。
 
-[v1.5.0〜v1.5.7](docs/history/v1.5.md) ・ [v1.4.0](docs/history/v1.4.md) ・ [v1.3.0〜v1.3.2](docs/history/v1.3.md) ・ [v1.2.13〜v1.2.24](docs/history/v1.2-late.md) ・ [v1.2.0〜v1.2.12](docs/history/v1.2-early.md) ・ [v1.1.0〜v1.1.1](docs/history/v1.1.md)
+[v1.5.0〜v1.5.8](docs/history/v1.5.md) ・ [v1.4.0](docs/history/v1.4.md) ・ [v1.3.0〜v1.3.2](docs/history/v1.3.md) ・ [v1.2.13〜v1.2.24](docs/history/v1.2-late.md) ・ [v1.2.0〜v1.2.12](docs/history/v1.2-early.md) ・ [v1.1.0〜v1.1.1](docs/history/v1.1.md)
 
 ## 本番の更新
 

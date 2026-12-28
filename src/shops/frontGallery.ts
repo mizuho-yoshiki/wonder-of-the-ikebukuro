@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { studioModel, studioResources, studioSurface } from './studioAsset.ts'
 import { studyUniforms, studyMaterial, lampGlow } from './studyMaterial.ts'
+import { batchFront } from './frontBatch.ts'
 import { tenantLights } from './frontHours.ts'
 import { storeIndex } from './frontLighting.ts'
 import { setShopLight } from './retailLight.ts'
@@ -94,25 +95,28 @@ export function prepareFront(scene: T.Group, site: FrontSite, layout: Street, te
     scene.updateMatrixWorld(true)
     const batches = new Map<string, ReturnType<typeof studyMaterial>>()
     const fixed: { mesh: T.Mesh; threshold: number }[] = []
-    let shell = false
+    const shell = meshes.some((mesh) => studioSurface(mesh, name).name === 'Wall')
+    if (!shell) throw new Error('Missing building envelope ' + name)
+    const palettes = batchFront(meshes)
     for (const mesh of meshes) {
       const m = studioSurface(mesh, name)
       const label = m.name
-      if (label === 'Wall') shell = true
+      const palette = palettes.get(mesh)
       if (label.startsWith('Shut_')) roller.attach(mesh)
       const tinted = !!mesh.geometry.getAttribute('color')
       const key = label + Number(tinted)
-      const batch = batches.get(key) ?? studyMaterial(label, m, u, tinted)
-      batches.set(key, batch)
+      const batch = palette
+        ? studyMaterial('Fixed', m, u, true, palette.finishes)
+        : (batches.get(key) ?? studyMaterial(label, m, u, tinted))
+      if (!palette) batches.set(key, batch)
       materials.add(batch.material)
-      mesh.material = batch.material
+      mesh.material = palette ? [batch.material] : batch.material
       mesh.name = scene.name + '/' + label
       if (label.endsWith('Glass')) mesh.renderOrder = 3
       if (label.endsWith('Case')) mesh.renderOrder = 2
       if (label === 'Shade') mesh.renderOrder = -1
       if (!label.startsWith('Shut_')) fixed.push({ mesh, threshold: batch.threshold })
     }
-    if (!shell) throw new Error('Missing building envelope ' + name)
     // Recover the actual head of the roller from the unposed GLB. Its
     // slats scale towards that point even when different shops have taller doors.
     const head = roller.children.length ? new T.Box3().setFromObject(roller, true).max.y : 0
@@ -129,7 +133,13 @@ export function prepareFront(scene: T.Group, site: FrontSite, layout: Street, te
       const shape = mesh instanceof T.InstancedMesh ? mesh : mesh.geometry
       if (!shape.boundingBox) shape.computeBoundingBox()
       if (threshold && !shape.boundingSphere) shape.computeBoundingSphere()
+      const ranges = palettes.get(mesh)?.ranges
+      if (ranges) {
+        matrix.multiplyMatrices(inv, mesh.matrixWorld)
+        for (const { box } of ranges.parts) box.applyMatrix4(matrix).expandByScalar(0.08)
+      }
       return {
+        ranges,
         mesh,
         threshold,
         sphere: threshold ? shape.boundingSphere!.clone().applyMatrix4(mesh.matrixWorld) : null,
@@ -175,10 +185,11 @@ export function prepareFront(scene: T.Group, site: FrontSite, layout: Street, te
         if (eye) main.setFromProjectionMatrix(matrix.multiplyMatrices(eye, scene.matrixWorld))
         if (reflection)
           wet.setFromProjectionMatrix(matrix.multiplyMatrices(reflection, scene.matrixWorld))
-        for (const { mesh, box, sphere, threshold } of bounds)
-          mesh.visible =
-            (!sphere || sphere.distanceToPoint(p) < scale / threshold) &&
-            (!eye || main.intersectsBox(box) || (!!reflection && wet.intersectsBox(box)))
+        for (const { mesh, box, sphere, threshold, ranges } of bounds)
+          mesh.visible = ranges
+            ? ranges.apply(mesh.geometry, eye ? main : undefined, reflection ? wet : undefined)
+            : (!sphere || sphere.distanceToPoint(p) < scale / threshold) &&
+              (!eye || main.intersectsBox(box) || (!!reflection && wet.intersectsBox(box)))
         // Top stays in the hood. Transform a wrapper, never the decoded
         // children which still carry meshopt's quantised transforms.
         roller.visible = closed > 0.001
