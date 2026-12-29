@@ -1,4 +1,5 @@
 import { outfitterLocal, outfitterCover, towerCanopy } from '../src/shops/junctionSites.ts'
+import { frontLayout } from '../src/shops/frontSites.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -146,7 +147,10 @@ test('要町通りの地下の飲食店と地上の薬店・石材店を表示�
 })
 test('セイムスの陳列は縦横とも店頭の一対の棚を向き、搬入箱を中心にしない', () => {
   const stop = retailStop('seims-case')
-  const { l, r, width } = JSON.parse(readFileSync('workbench/fronts/survey.json', 'utf8')).wics.faces[0]
+  // Use the same street geometry as the Blender export. Vercel omits workbench/.
+  const wics = frontLayout(city.buildings).sites.find((site) => site.name === 'wics')
+  assert.ok(wics)
+  const { l, r, width } = wics.faces[0]
   const [dx, dz] = r.map((p, i) => (p - l[i]) / width)
   for (const phone of [true, false]) {
     const { x, z, yaw, fov } = retailPose(stop, phone)

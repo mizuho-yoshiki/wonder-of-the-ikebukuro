@@ -26,6 +26,7 @@ Vercel の既存プロジェクトの Settings → Git で、上記リポジト�
 ## 変更を反映する
 
 1. `npm ci`、`npm run deploy:check` で、テスト、型検査、ビルド、配信許可リスト、版番号を確認します。ゲームの版を上げる場合は `npm version patch --no-git-tag-version` などで変更し、表示や資料の版番号も更新します。これだけでは配信されません。
+   - テストに新しい参照先を加えたら、`git ls-files -ci -X .vercelignore` でビルドから除く資料も確認します。座標は `public/city.json` とゲームの変換処理から取得します。Blender原型との照合は制作環境で実行し、`workbench/` がない配信環境でも座標・画角の検査は続けます。
    - 修正版の4桁表示は、npm の SemVer で末尾をビルド情報にします。例として `1.2.21+1` は [共通変換](../tools/version.mjs) を通して `version.json`、配信検証、照合図に `1.2.21.1` と出ます。通常の3桁の版はそのまま表示します。
 2. 地図を変更した場合は `npm run survey` を実行し、[照合マップ](../design/output/survey.html) と [比較表](../design/output/photo5.md) も確認します。歩行の検査は `npm run test:browser` です。
 3. 変更をコミットし、`main` に push するかプルリクエストをマージします。Git 連携後は Vercel が自動でビルドし、成功した成果物が本番に反映されます。バージョン番号を据え置いた変更も対象です。
