@@ -1,5 +1,6 @@
 # Wonder of the Ikebukuro　開発資料
 
+- [池袋に暮らす感覚をどう確かめるか](immersion/README.md) ・ [概要版 PDF](immersion/brief.pdf) ・ [現行版の測定表](immersion/data/current.csv)
 - [西口の店先を歩く](../design/output/retail.md) には各地点の地図、昼・雨夜のリンク、外観を確認できる範囲をまとめています。
 [開発ロードマップ](../ROADMAP.md) ・ [本番で歩く](https://wonder-of-the-ikebukuro.vercel.app/) ・ [プロジェクトに戻る](../README.md) ・ [配信手順](deployment.md)
 

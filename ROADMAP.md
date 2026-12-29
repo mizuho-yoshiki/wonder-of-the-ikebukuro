@@ -8,6 +8,8 @@
 
 駅前・西口公園から劇場通りと五差路の各角まで歩けます。店巡りは53か所・159視点。地上の範囲は外接矩形で東西約254m・南北268mです。建物内に入れる範囲は限られます。駅中央の地下と広場側の地下通路はまだつながっていません。季節は東京の暦に合わせ、[自動進行](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&cycle=1)では朝・昼・夕・夜・雨が約3分で一巡します。
 
+五差路の試遊後、次の拡張前に[西口公園で光・人の行動・音を比べる案](docs/immersion/README.md)を相談します。現時点は調査までです。
+
 ## 立体店舗の品質向上
 
 **店舗全体をBlenderで制作し、Three.jsで時間・天候・動き・通行・描画負荷を管理します。** v1.5.6.2の試遊を経て全域で採用しました。接近できる店舗は画質Lv.3以上、主要店はOWNDAYSと次の3店を基準にLv.4以上を目指します。[カフェ](https://wonder-of-the-ikebukuro.vercel.app/?retail=order&atelier=finish&sky=dusk&season=autumn&people=off)・[マツモトキヨシ](https://wonder-of-the-ikebukuro.vercel.app/?retail=medfront&atelier=finish&sky=dusk&season=autumn&people=off)・[西口や](https://wonder-of-the-ikebukuro.vercel.app/?retail=izakaya-1&atelier=finish&sky=dusk&season=autumn&people=off)の旧版、新形状、仕上げを比較できます。
