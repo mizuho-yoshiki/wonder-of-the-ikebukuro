@@ -50,3 +50,37 @@ WebKitを使える環境では `npm run test:trial-controls -- --webkit blind` �
 - 同じブラウザ内で新しいコンテキストの初回、同じページを訪れ直す再訪を分け、Aを各5回、B〜Dを各3回測定。ローカルの配信・キャッシュ挙動はVercelと区別する。`OUT` 未指定なら `.dev/visits/` 以下に結果を保存。全自動測定は長時間かかる。
 - [集計](../tools/dev/trial-cost.mjs)は[採否の目安](immersion/trial.md#先に決める採否の案)に沿って、差とばらつきが仮の上限をまたぐ組のみ各2回追加する。`within` は範囲内、`hold` は保留、`invalid` は比較条件の不一致、`incomplete` は試行不足。発熱、音切れ、満足度は別に判断する。
 - スマホ実機では [計測ありの4回](https://wonder-of-the-ikebukuro.vercel.app/?trial=blind&measure=1) か各記号のリンクに `&measure=1` を付けて開く。「各回の計測」または設定の「この回の計測」でコピーする。GPUタイマー未対応やヒープ欠測は `null`。計測を有効にした回と通常の試遊を混ぜない。自由記述を外部に渡す前に内容を確認する。
+
+<a id="cafe-pair"></a>
+
+## カフェの店内試作
+
+[比較の観点と判定](../design/reviews/v1.6.2.md) ・ [Blenderの再生成](../workbench/atelier/README.md#cafe-counter)。Node 24 と上記の本番ビルド、Chromium、Python の画像検査環境が必要。WebKit は Playwright の Linux 版または `WEBKIT_EXECUTABLE_PATH` で指定。PCの縦画面はスマホ実機の発熱や処理速度を保証しない。
+
+```sh
+node --test --test-isolation=none --test-name-pattern="café comparison" tests/study.test.mjs
+node tests/cafe-controls.mjs
+node tests/cafe-controls.mjs --webkit --phone
+OUTPUT=.dev/cafe-touch SKIES=day node tests/cafe-pair.mjs --phone --hud --people serve coldcase seats hatch coffee
+```
+
+- 形状検査では開口の幅方向5列×進行方向15点と、左右の固定枠の手前各9点の計93点で、改善版の圧縮済みの床と歩行面の差が14mm未満かを測る。入口中央から左右1.2m、半径18.20〜19.10mでは比較用の歩行面を縦横1cm刻みで走査し、隣との差が3mm未満であることを確認。引き戸は左右の移動域を一つの直方体で覆い、固定部材の三角形が入らないことを調べる。
+- 上の操作検査は取得失敗と再試行、歩いた位置・時刻とリンク、縦横切替、閉店時刻、駅を指定したURL、保存した自由視点からの起動、従来の3店比較との往復、通常の店巡りへの復帰を検査する。フレームの描画負荷は別に計測する。
+- 同じゲームの同じ位置で `current` と `counter` を切り替える。次は全13視点の検査。通常と軽量、PCとスマホ縦画面、四季、昼・夕・夜・雨で計832組。画像解析の前に対象GLBの描画、カメラと環境の一致、雨だけの反射パス、歩行可否を検査する。人物は停止させず、同条件を保つため撮影時のみ非表示。比較用に `BASE` で固定した本番ビルドのフォルダーも指定できる。
+
+```sh
+for season in spring summer autumn winter; do
+  for flags in "" "--lite" "--phone" "--phone --lite"; do
+    SEASON="$season" OUTPUT=.dev/cafe-pair node tests/cafe-pair.mjs $flags || exit 1
+  done
+done
+python3 workbench/atelier/counter_audit.py .dev/cafe-pair --out .dev/cafe-check
+```
+
+`summary.json` の要確認画像は `pairs.json` から元画像をたどる。画面の差の大小と改善の有無は分け、人が使える配置と写真との対応は目で再確認する。途中検査の `--partial`、`SKIES=day` や視点IDで絞った撮影を全件扱いしない。ガイドは ImageMagick の `convert` を使い、全件の秋・通常画質から単体HTMLを、別撮りの昼の画像からリンク付きPDFを作る。画質や撮影サイズを混ぜない。
+
+```sh
+OUTPUT=.dev/cafe-pair node workbench/atelier/counter_guide.mjs
+OUTPUT=.dev/cafe-print SKIES=day node tests/cafe-pair.mjs --print
+OUTPUT=.dev/cafe-print node workbench/atelier/counter_guide.mjs --pdf
+```

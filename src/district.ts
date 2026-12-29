@@ -64,7 +64,7 @@ export function covered(x: number, z: number) {
     parasolCover(x, z)
   )
 }
-export function floorHeight(x: number, z: number) {
+export function floorHeight(x: number, z: number, cafePair = false) {
   if (insideGame(x, z)) return arcadeFloor - elevation(x, z)
   if (x >= 109) return stationHeight(x, z)
   if (x > 55 && x < 65 && z < -64) return arcadeHeight(x, z)
@@ -90,9 +90,24 @@ export function floorHeight(x: number, z: number) {
   const a = Math.atan2(z, x),
     r = Math.hypot(x, z)
   if (a <= -0.251 || a >= 0.515 || r > 25.16) return 0
-  if (r >= 18.5) return 0.066 + 0.144 * Math.min(1, (r - 18.5) / 0.5)
-  if (r > 13 && Math.abs(a - 0.13) < 0.3) return 0.066 * Math.min(1, (r - 13) * 2)
-  return 0
+  // Keep the published deck and other walks intact. The two comparison
+  // modes share a camera path, even while only one asset has loaded.
+  if (!cafePair) {
+    if (r >= 18.5) return 0.066 + 0.144 * Math.min(1, (r - 18.5) / 0.5)
+    if (r > 13 && Math.abs(a - 0.13) < 0.3) return 0.066 * Math.min(1, (r - 13) * 2)
+    return 0
+  }
+  if (r >= cafeArc.radius) return 0.21
+  if (r <= 13) return 0
+  // The two sliding bays start at the end of the first fixed window.
+  // Flare the approach to that jamb. Taper at the exposed edges so a
+  // diagonal step cannot jump 66 mm at either corner of the deck.
+  const jamb = cafeArc.start + cafeArc.span / cafeArc.count
+  const flare = Math.max(0, Math.min(1, (r - 16.4) / 1.7))
+  const left = -0.17 + (jamb + 0.17) * flare
+  const margin = Math.min(a - left, 0.43 - a) * r
+  const terrace = 0.066 * Math.max(0, Math.min(1, (r - 13) * 2, 1 + margin / 0.36))
+  return terrace + (0.21 - terrace) * Math.max(0, 1 - (cafeArc.radius - r) / 0.5)
 }
 export function hallBounds(w: Bounds) {
   courtBounds(w, hall, angle)

@@ -4,11 +4,11 @@
 
 ## 現在地
 
-**フェーズ2　西口公園の比較散策** ・ [v1.6.1](design/reviews/v1.6.1.md) ・ [4回歩いて比べる](https://wonder-of-the-ikebukuro.vercel.app/?trial=blind) ・ [昼の交差点](https://wonder-of-the-ikebukuro.vercel.app/?spot=gosaro&sky=day&season=spring&at=12%3A20) ・ [雨の夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=it-tower&sky=rain&season=summer&at=19%3A25) ・ [比較ガイド](docs/guides/v1.6.1.pdf)
+**フェーズ2　グローバルリングカフェの店内比較** ・ [v1.6.2](design/reviews/v1.6.2.md) ・ [現行版](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=current&retail=serve&sky=day&season=autumn&at=12%3A04) ・ [改善版](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=counter&retail=serve&sky=day&season=autumn&at=12%3A04) ・ [比較ガイド](docs/guides/v1.6.2.pdf) ・ [西口五差路](https://wonder-of-the-ikebukuro.vercel.app/?spot=gosaro)
 
 駅前・西口公園から劇場通りと五差路の各角まで歩けます。店巡りは53か所・159視点。地上の範囲は外接矩形で東西約254m・南北268mです。建物内に入れる範囲は限られます。駅中央の地下と広場側の地下通路はまだつながっていません。季節は東京の暦に合わせ、[自動進行](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&cycle=1)では朝・昼・夕・夜・雨が約3分で一巡します。
 
-次の拡張前に[公園とカフェを結ぶ46.8 m](docs/immersion/play.md)で光・接客・音の効果を比べます。試遊の感想と実機負荷から、街全体に取り入れる表現を決めます。
+[西口公園の4条件](docs/immersion/play.md)では体感差が小さく、音に可能性が残りました。今回はカフェ1店で、歩くと見える小物の奥行きと使いやすい配置を比較します。試遊と実機の負荷を見て、通常版や他店への採用範囲を決めます。
 
 ## 立体店舗の品質向上
 
@@ -18,7 +18,7 @@
 
 | 予定版 | 作業 | 完了の目安 |
 | --- | --- | --- |
-| v1.6系 | 西口大通りと横丁への接続 | 比較散策と五差路の試遊結果を反映し、駅へ戻る道と路地の入口を昼と雨の夜に往復 |
+| v1.6系 | 西口大通りと横丁への接続 | カフェと五差路の試遊結果を反映し、駅へ戻る道と路地の入口を昼と雨の夜に往復 |
 | その次 | ロマンス通り・西一番街 | 角の目印、商店街の入口、裏道の明暗と見通しを実景で確認 |
 
 [西口の制作基準・資料待ち・地域別目標](docs/roadmap/west.md)

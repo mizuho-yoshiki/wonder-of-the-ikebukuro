@@ -7,6 +7,7 @@
 | 店舗 | 編集データ | 組み立て | 配信用 | 形状の手がかり |
 | --- | --- | --- | --- | --- |
 | グローバルリングカフェ | [cafe.blend](cafe.blend) | [cafe.py](cafe.py) | [cafeStudy.glb](../../src/models/cafeStudy.glb) | 円弧、三角の斜材、ひさし、動くガラス戸、書架、カウンター、客席、背面 |
+| カフェの店内試作 | [cafeCounter.blend](cafeCounter.blend) | [試作工程](#cafe-counter) | [cafeCounter.glb](../../src/models/cafeCounter.glb) | 量り売り、タップ、冷蔵ケース、窓際、観光案内と側窓 |
 | マツモトキヨシ | [drug.blend](drug.blend) | [drug.py](drug.py) | [drugStudy.glb](../../src/models/drugStudy.glb) | 折れた3面、上階外壁、開放口、移動棚、奥の階段と天井開口 |
 | 居酒屋 西口や | [izakaya.blend](izakaya.blend) | [izakaya.py](izakaya.py) | [izakayaStudy.glb](../../src/models/izakayaStudy.glb) | 創作した1階区画。木製格子、のれん、引き戸、配膳口、厨房、片付け前の一席 |
 
@@ -123,3 +124,23 @@ blender -b --factory-startup --disable-autoexec workbench/atelier/cafe.blend \
 - 1枚の1024×768に、高さ別の40断面、床、天板、作業台、ショーケースと棚付近の接触陰影を格納する。sRGB変換、上下反転、ミップマップ生成、画像最適化による色の変更は不可。[読み出しと補間](../../src/trial/light.ts)にも同じ座標と順序を使う。
 - 太陽、天気、営業時間、人、移動するカップを焼き込まない。ガラスや引戸は遮光する壁に含めず、身を乗り出した人や商品に残る光を本番画面で確認する。店舗のGLBとテクスチャは全条件共通。
 - 再生成したら[検査コマンド](../../docs/testing.md#西口公園の比較散策)でA/B、C/Dを比較する。照明が不要な条件への読込、昼の白飛び、窓際の黒潰れ、閉店時の残光、濡れた舗装、手とカップの接地に注意する。
+
+<a id="cafe-counter"></a>
+
+## カフェの店内試作　v1.6.2
+
+[現地写真の観察と推定](../../design/sources.md#sources162) ・ [13視点の検査](../../docs/testing.md#cafe-pair) ・ [新旧の画面](../../docs/guides/v1.6.2.pdf)
+
+[編集用の店舗](cafeCounter.blend)と[配信用GLB](../../src/models/cafeCounter.glb)を現行の2ファイルと分ける。上と同じ環境でリポジトリのルートから実行する。初回は上記の共通部品と店舗測量の確認も行う。
+
+```sh
+python3 workbench/atelier/counter_art.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
+  --python workbench/atelier/model.py -- cafe counter proof service measure drinks seating kitchen
+python3 workbench/pack.py workbench/atelier/output/counter/cafe.glb workbench/atelier/output/counter/cafeCounter.glb
+```
+
+1. [共通の外形、入口と甲板](cafe.py)は `counter` で分岐。写真で床の見え方が違っても、入口の高さ・ガラス・客の通行域をずらさない。[調理と会計](cafe_service.py)は主カウンター上端1.154 m、背面作業台1.140 mを起点にする。ボウルは台と戸棚に開口を取り、紙コップの底、冷蔵棚のレール、皿の縁は側面から点検する。
+2. [案内・窓際](cafe_room.py)は店の曲率と家具の占有範囲に合わせる。写真で確かめた機能と並びを優先し、座席数やメニューを現状と断定しない。[意匠](counter_art.py)の図案は専用のアトラスに収め、瓶や筒には曲面に沿うラベルを貼る。繰り返しは板、器、粒の層など単位を選び、見える輪郭に個体差を残す。
+3. [接触陰影](cafe_contact.py)はBlenderで床、舗装、カウンター、背面台の短距離の遮蔽を調べ、一枚の画像にまとめる。時刻で変わる照明・反射は[描画時](../../src/shops/studyMaterial.ts)に反映する。`quick` は確認用。配信用の焼き込みと分ける。
+4. 写真、Blenderの確認画、圧縮後のゲーム画面で、物に手が届き、実際に使えそうかを確かめる。仕上がりを確認して `output/counter/cafe.blend` を `workbench/atelier/cafeCounter.blend`、`output/counter/cafeCounter.glb` を `src/models/cafeCounter.glb` にコピーし、ビルドと試験をやり直す。入口は円弧に沿った斜面から、直線に動く戸のレールへつながる。隣の窓枠は移動域の外に収める。入口や冷蔵ケースを動かした場合は実形状への光線検査と干渉検査も対応させる。

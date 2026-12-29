@@ -95,7 +95,7 @@ def badge(x, y, r, c, t, bg=paper):
     text(t, x, y, int(r * 1.2), bg, "sb", int(1.45 * r))
 
 
-def sheet(name, width, *, lossless=False):
+def sheet(name, width, *, lossless=False, quality=94, chroma=0):
     # Shelf packing with replicated border pixels, never neighbouring price labels.
     xy = {}
     x = y = bottom = 0
@@ -114,7 +114,7 @@ def sheet(name, width, *, lossless=False):
         # Crisp flat artwork compresses better without JPEG ringing at the stroke edges.
         atlas.save(out / (name + ".png"), optimize=True)
     else:
-        atlas.save(out / (name + ".jpg"), quality=94, subsampling=0, optimize=True)
+        atlas.save(out / (name + ".jpg"), quality=quality, subsampling=chroma, optimize=True)
     (out / (name + ".json")).write_text(json.dumps(xy))
     print(name, atlas.size, len(xy))
     images.clear()
@@ -159,7 +159,7 @@ def surface():
 images = {}
 
 
-def cafe():
+def cafe(extra=None):
     spruce = "#153731"
     for i, (head, lines) in enumerate(
         [
@@ -272,7 +272,9 @@ def cafe():
     card("service", 156, 74, "#43443f")
     text("関係者専用", 78, 21, 20, paper)
     text("STAFF ONLY", 78, 54, 16, paper)
-    sheet("cafe", 1536)
+    if extra:
+        extra()
+    sheet("cafe", 2048 if extra else 1536, quality=82 if extra else 94, chroma=1 if extra else 0)
 
 
 def pub():
@@ -645,8 +647,7 @@ def channel_face(outlines):
         for path in paths:
             polygon = Image.new("1", size)
             coords = [
-                (round(ss * (left + x * sx)), round(ss * (padding + (max(points) - y) * sy)))
-                for x, y in path
+                (round(ss * (left + x * sx)), round(ss * (padding + (max(points) - y) * sy))) for x, y in path
             ]
             ImageDraw.Draw(polygon).polygon(coords, fill=1)
             mask = ImageChops.logical_xor(mask, polygon)

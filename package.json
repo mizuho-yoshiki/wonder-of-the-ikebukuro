@@ -1,7 +1,7 @@
 {
   "name": "wonder-of-the-ikebukuro",
   "private": true,
-  "version": "1.6.1",
+  "version": "1.6.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -18,6 +18,8 @@
     "test:clock": "node tests/clock-corner.mjs",
     "test:retail": "node tests/retail-tour.mjs",
     "test:atelier": "node tests/atelier.mjs",
+    "test:cafe-pair": "node tests/cafe-pair.mjs",
+    "test:cafe-controls": "node tests/cafe-controls.mjs",
     "test:fronts": "node tests/front-street.mjs",
     "test:junction": "node tests/junction-run.mjs",
     "test:immersion": "node tests/immersion-run.mjs",

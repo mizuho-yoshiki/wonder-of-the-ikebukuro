@@ -1,5 +1,5 @@
-import { versionOf, type mountStudies } from './study.ts'
-import { studyPoint, studyPoints } from './studyViews.ts'
+import { inCafeStudy, versionOf, type mountStudies } from './study.ts'
+import { cafePoints, studyPoint, studyPoints } from './studyViews.ts'
 import type { RetailView } from './retailViews.ts'
 
 type Control = ReturnType<typeof mountStudies>
@@ -20,14 +20,25 @@ export function studyPanel(
   const quality = panel.querySelector<HTMLButtonElement>('#atelierQuality')!
   let point: ReturnType<typeof studyPoint>
   let current = ''
-  for (const row of studyPoints) {
-    const group = document.createElement('optgroup')
-    group.label = row[0].stop.title
-    for (const { stop, label } of row) group.append(new Option(label, stop.id))
-    angles.append(group)
+  let pair: boolean | undefined
+  function populate() {
+    const compare = inCafeStudy(control.mode)
+    if (pair === compare) return
+    pair = compare
+    angles.replaceChildren()
+    panel.setAttribute('aria-label', pair ? 'カフェの店内比較' : '3店舗の新旧比較')
+    document.getElementById('cafePair')!.hidden = !pair
+    document.getElementById('shopTrio')!.hidden = pair
+    for (const row of pair ? [cafePoints] : studyPoints) {
+      const group = document.createElement('optgroup')
+      group.label = row[0].stop.title
+      for (const { stop, label } of row) group.append(new Option(label, stop.id))
+      angles.append(group)
+    }
   }
+  populate()
   angles.onchange = () => {
-    const p = studyPoint(angles.value)
+    const p = studyPoint(angles.value, control.mode)
     if (p) visit(p.stop)
     angles.blur()
   }
@@ -46,18 +57,24 @@ export function studyPanel(
     }
   function refresh() {
     if (!point || panel.hidden) return
-    const record = control.stores.get(point.name)
     const mode = control.mode
+    const base = control.stores.get(point.name)
+    const record = mode === 'counter' ? control.counter : base
+    const other = mode === 'counter' ? base : control.counter
+    const shown =
+      pair && other?.gallery?.scene.visible ? (mode === 'counter' ? '現行版' : '改善版') : '遠景'
     const state = mode === 'old' ? 'old' : record?.status
     const label =
       state === 'old'
         ? '旧版'
         : state === 'fallback'
-          ? '取得失敗・旧版を表示中'
+          ? '取得失敗・' + (pair ? shown : '旧版') + 'を表示中'
           : state === 'loading'
-            ? '読込中・旧版を表示中'
+            ? '読込中・' + (pair ? shown : '旧版') + 'を表示中'
             : state === 'outside' || !record?.gallery?.scene.visible
-              ? '遠景・旧版を表示中'
+              ? pair
+                ? '遠景を表示中'
+                : '遠景・旧版を表示中'
               : ''
     const key = mode + label
     if (current === key) return
@@ -70,7 +87,15 @@ export function studyPanel(
     refresh,
     get report() {
       if (!point) return ''
-      const model = control.mode === 'old' ? '旧版' : control.mode === 'form' ? '新形状' : '仕上げ'
+      const model = pair
+        ? control.mode === 'counter'
+          ? '改善版'
+          : '現行版'
+        : control.mode === 'old'
+          ? '旧版'
+          : control.mode === 'form'
+            ? '新形状'
+            : '仕上げ'
       return (
         point.stop.title +
         '　' +
@@ -84,7 +109,8 @@ export function studyPanel(
       return point
     },
     present(stop: RetailView | undefined, lite: boolean) {
-      point = studyPoint(stop?.id)
+      populate()
+      point = studyPoint(stop?.id, control.mode)
       panel.hidden = !point
       if (!point) return
       angles.value = point.stop.id
@@ -98,6 +124,8 @@ export function studyPanel(
     },
     move(step: number) {
       if (!point) return
+      if (pair)
+        return visit(cafePoints[(point.index + step + cafePoints.length) % cafePoints.length].stop)
       const row = studyPoints[(point.shop + step + studyPoints.length) % studyPoints.length]
       visit(row[point.index].stop)
     },

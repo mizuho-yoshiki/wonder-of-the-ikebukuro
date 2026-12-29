@@ -1,5 +1,6 @@
 # Wonder of the Ikebukuro　開発資料
 
+- カフェの店内を歩いて比較　[現行版](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=current&retail=serve&sky=day&season=autumn&at=12%3A04) ・ [改善版](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=counter&retail=serve&sky=day&season=autumn&at=12%3A04) ・ [比べ方と写真資料](../design/reviews/v1.6.2.md)
 - [西口公園で4回歩く](immersion/play.md) ・ [比較散策の検証](../design/reviews/v1.6.1.md)
 - [池袋に暮らす感覚をどう確かめるか](immersion/README.md) ・ [概要版 PDF](immersion/brief.pdf) ・ [v1.6.0の測定表](immersion/data/current.csv)
 - [西口の店先を歩く](../design/output/retail.md) には各地点の地図、昼・雨夜のリンク、外観を確認できる範囲をまとめています。
@@ -35,6 +36,7 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
+| [v1.6.2](guides/v1.6.2.pdf) | GLOBAL RING CAFÉ の注文台・客席・側窓。各画像から同じ場所を開く | [画像比較](../design/views/1.6.2.html) ・ [試遊と検証](../design/reviews/v1.6.2.md) |
 | [v1.6.1](guides/v1.6.1.pdf) | 西口公園の比較散策。4条件の試し方と光・接客の見比べ | [画像比較](../design/views/1.6.1.html) ・ [試遊と検証](../design/reviews/v1.6.1.md) |
 | [v1.6.0](guides/v1.6.0.pdf) | 西口公園前と五差路を結ぶ地図、各角と地上出口の比較 | [画像比較](../design/views/1.6.0.html) ・ [試遊と検証](../design/reviews/v1.6.0.md) |
 | [v1.5.8](guides/v1.5.8.pdf) | 公園のカフェ、駅北の2店、串焼きの路地、コンビニの窓 | [画像比較](../design/views/1.5.8.html) ・ [試遊と検証](../design/reviews/v1.5.8.md) |

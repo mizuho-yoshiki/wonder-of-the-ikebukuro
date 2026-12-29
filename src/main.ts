@@ -10,10 +10,10 @@ import {
   retailLabel,
   type RetailView,
 } from './shops/retailViews.ts'
-import { studyPoint, studyPoints, studyPose } from './shops/studyViews.ts'
+import { cafePoints, initialStudyStop, studyPoint, studyPoints, studyPose } from './shops/studyViews.ts'
 import { studyPanel } from './shops/studyPanel.ts'
 import { mountFronts } from './shops/frontStreet.ts'
-import { mountStudies, versionOf } from './shops/study.ts'
+import { inCafeStudy, mountStudies, versionOf, type ModelVersion } from './shops/study.ts'
 import { mountOptician, shopPose, type ShopView } from './shops/optician.ts'
 import { performanceView } from './performanceView'
 import { Following, dailyMenu, closeDay } from './follow'
@@ -336,7 +336,6 @@ async function run() {
   railings(w)
   approach(w)
   const lift = station(w, city.buildings)
-  const floorAt = (ax: number, az: number) => floorHeight(ax, az) + lift.floor(ax, az)
   const liftButton = $<HTMLButtonElement>('lift')
   const avatar = actor(w.scene, true, w.season)
   avatar.root.name = 'player'
@@ -349,6 +348,8 @@ async function run() {
   const initialModel = versionOf(args.get('atelier'))
   let studying = !!initialModel
   const studies = mountStudies(w, cam, initialModel ?? 'finish')
+  const floorAt = (ax: number, az: number) =>
+    floorHeight(ax, az, inCafeStudy(studies.mode)) + lift.floor(ax, az)
   const meter = performanceView(w, renderer, args.get('stats') === '1')
   const sheet = $<HTMLDialogElement>('sheet'),
     area = $('hud'),
@@ -420,7 +421,16 @@ async function run() {
       updateUrl()
     },
   )
+  // Remember the last model of each comparison only while comparing.
+  const lastModel: Record<'pair' | 'trio', ModelVersion> = { pair: 'counter', trio: 'finish' }
+  function resumeStudy(which: 'pair' | 'trio') {
+    if (studying) lastModel[inCafeStudy(studies.mode) ? 'pair' : 'trio'] = studies.mode
+    studying = true
+    studies.select(lastModel[which])
+  }
   function endStudy() {
+    lastModel.pair = 'counter'
+    lastModel.trio = 'finish'
     studying = false
     studies.select('finish')
     atelier.present(undefined, false)
@@ -645,18 +655,29 @@ async function run() {
       b.textContent = retail ? retailLabel(retail.store, k) : ranges[k]
       b.setAttribute('aria-pressed', String(retail?.range === k))
     }
-    if (point) {
+    const cafe = point && inCafeStudy(studies.mode)
+    if (cafe) {
+      $('refTotal').textContent = String(cafePoints.length).padStart(2, '0')
+      $('number').textContent = String(point.index + 1).padStart(2, '0')
+      $('name').textContent = point.label
+      $('english').textContent = 'GLOBAL RING CAFÉ'
+    } else if (point) {
       $('refTotal').textContent = '03'
       $('number').textContent = String(point.shop + 1).padStart(2, '0')
       $('english').textContent =
         point.label + '  /  ' + (point.index + 1) + '・' + studyPoints[point.shop].length
     }
-    $('next').title = retail ? '次の店' : '次の散策地点'
-    $('prev').title = retail ? '前の店' : '前の散策地点'
+    $('next').title = cafe ? '次の比較地点' : retail ? '次の店' : '次の散策地点'
+    $('prev').title = cafe ? '前の比較地点' : retail ? '前の店' : '前の散策地点'
     for (const id of ['prev', 'next']) $(id).setAttribute('aria-label', $(id).title)
   }
   function position(j: number, sky?: Weather, saved?: Pose, stop?: RetailView) {
-    if (studying && !studyPoint(stop?.id) && (retail || stop)) endStudy()
+    if (
+      studying &&
+      !studyPoint(stop?.id, studies.mode) &&
+      (retail || stop || inCafeStudy(studies.mode))
+    )
+      endStudy()
     if (studying && stop) {
       automatic = false
       meter.reset()
@@ -1185,6 +1206,11 @@ async function run() {
   <div class="clockSettings"><button id="gameDusk">夕方の店先</button><button id="gameRain">雨の夜</button></div>
  </section>
  <section class="climate">
+  <h3>グローバルリングカフェの店内比較</h3>
+  <p>公園のカフェで「現行版」と「改善版」を同じ立ち位置で切り替えられます。左右の矢印で次の場所へ。「戻す」で歩く前の視点に戻ります。店内は7時から22時まで。</p>
+  <div class="clockSettings"><button data-cafe="serve">注文台</button><button data-cafe="coldcase">ケース</button><button data-cafe="seats">窓際の席</button></div>
+ </section>
+ <section class="climate">
   <h3>3店舗の新旧比較</h3>
   <p>「旧版」は従来の店、「新形状」はBlender版を均一な照明で、「仕上げ」は素材と店内照明を加えた状態で表示します。下の左右ボタンで店を、上の一覧で撮影地点を選べます。画質ボタンは、その場で解像度を100%と68%に変更します。メニューの「街の描画を計測」で選択中の店と表示の数値を確認できます。西口やは架空の店です。</p>
   <div class="clockSettings"><button data-atelier="terrace">カフェ</button><button data-atelier="medfront">マツキヨ</button><button data-atelier="izakaya-1">西口や</button></div>
@@ -1237,7 +1263,11 @@ async function run() {
         }
       }
       for (const b of panel.querySelectorAll<HTMLButtonElement>('[data-retail]')) {
-        b.onclick = () => visitShop(retailStop(b.dataset.retail)!)
+        b.onclick = () => {
+          // A tour stop has its own framing even if two guides share the doorway.
+          if (inCafeStudy(studies.mode)) endStudy()
+          visitShop(retailStop(b.dataset.retail)!)
+        }
       }
       $('tourDusk').onclick = () => {
         automatic = false
@@ -1429,9 +1459,15 @@ async function run() {
       updateUrl()
     })
     $('quality').onclick = toggleQuality
+    for (const button of sheet.querySelectorAll<HTMLButtonElement>('[data-cafe]')) {
+      button.onclick = () => {
+        resumeStudy('pair')
+        visitShop(studyPoint(button.dataset.cafe, studies.mode)!.stop)
+      }
+    }
     for (const button of sheet.querySelectorAll<HTMLButtonElement>('[data-atelier]')) {
       button.onclick = () => {
-        studying = true
+        resumeStudy('trio')
         visitShop(studyPoint(button.dataset.atelier)!.stop)
       }
     }
@@ -1987,10 +2023,7 @@ async function run() {
       ? undefined
       : readPose(args.get('here'), (ax, az) => lift.clear(w, ax, az))
   const shop = args.get('shopview')
-  const startShop =
-    (studying ? studyPoint(args.get('retail'))?.stop : undefined) ??
-    retailStop(args.get('retail')) ??
-    (studying && !args.has('spot') && !saved ? studyPoints[0][0].stop : undefined)
+  const startShop = initialStudyStop(args, initialModel, !!saved)
   if (study && module) {
     trial = new module.Session(study, {
       world: w,

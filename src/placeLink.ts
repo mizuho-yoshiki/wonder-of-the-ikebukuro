@@ -54,7 +54,7 @@ export function placeLink(url: string, v: View) {
   const stop = v.spot === 'owndays' ? v.shopView : undefined
   if (stop) q.set('shopview', stop)
   const mode = versionOf(v.atelier ?? null)
-  const point = mode ? studyPoint(v.retail) : undefined
+  const point = mode ? studyPoint(v.retail, mode) : undefined
   const retail = point?.stop ?? retailStop(v.retail)
   const tour = !stop && retail?.spot === v.spot ? retail : undefined
   if (tour) q.set('retail', tour.id)

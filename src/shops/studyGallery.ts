@@ -22,17 +22,56 @@ export type StudyGallery = {
   dispose: () => void
 }
 
-export async function loadStudy(w: World, site: Site): Promise<StudyGallery> {
-  const scene = await studioModel(files[site.name])
-  const ring = site.name === 'cafe'
-  const atlas = ring ? await new T.TextureLoader().loadAsync(reflection).catch(() => null) : null
+// A comparison holds two independent interiors but needs only one image
+// of the square. Keep the texture until both users, including late arrivals,
+// are gone. A failed download still has the existing sky fallback.
+const plazaMaps = new WeakMap<World, { texture: Promise<T.Texture | null>; users: number }>()
+export async function cafeReflection(w: World) {
+  const shared = plazaMaps.get(w) ?? {
+    texture: new T.TextureLoader().loadAsync(reflection).catch(() => null),
+    users: 0,
+  }
+  plazaMaps.set(w, shared)
+  shared.users++
+  const atlas = await shared.texture
   if (atlas) atlas.colorSpace = T.SRGBColorSpace
-  return prepareStudy(w, site, scene, atlas)
+  let released = false
+  return {
+    atlas,
+    release() {
+      if (released) return
+      released = true
+      if (--shared.users === 0) {
+        atlas?.dispose()
+        plazaMaps.delete(w)
+      }
+    },
+  }
+}
+
+export async function loadStudy(w: World, site: Site, counter = false): Promise<StudyGallery> {
+  const prototype = counter && site.name === 'cafe'
+  const url = prototype
+    ? new URL('../models/cafeCounter.glb', import.meta.url).href
+    : files[site.name]
+  const scene = await studioModel(url)
+  const ring = site.name === 'cafe'
+  const probe = ring ? await cafeReflection(w) : undefined
+  const gallery = prepareStudy(w, site, scene, probe?.atlas ?? null, probe?.release, prototype)
+  if (prototype) gallery.scene.name = 'study/cafeCounter'
+  return gallery
 }
 
 // The map of the plaza is owned by the café. The two street views are
 // already used by adjacent stores and belong to their world cache.
-export function prepareStudy(w: World, site: Site, scene: T.Group, atlas: T.Texture | null): StudyGallery {
+export function prepareStudy(
+  w: World,
+  site: Site,
+  scene: T.Group,
+  atlas: T.Texture | null,
+  releaseProbe = () => atlas?.dispose(),
+  counter = false,
+): StudyGallery {
   const { name } = site
   const ring = name === 'cafe'
   const probe = ring
@@ -52,7 +91,7 @@ export function prepareStudy(w: World, site: Site, scene: T.Group, atlas: T.Text
     release()
     bulbs?.geometry.dispose()
     bulbs?.material.dispose()
-    atlas?.dispose()
+    releaseProbe()
   }
   try {
     if (ring && w.cafeTrial && !atlas) throw Error('Missing cafe reflection for comparison')
@@ -74,7 +113,15 @@ export function prepareStudy(w: World, site: Site, scene: T.Group, atlas: T.Text
       const key = label + '/' + Number(hasColor)
       const batch =
         finishByKey.get(key) ??
-        studyMaterial(label, m, u, hasColor, undefined, ring ? w.cafeTrial : undefined)
+        studyMaterial(
+          label,
+          m,
+          u,
+          hasColor,
+          undefined,
+          ring ? w.cafeTrial : undefined,
+          ring && counter,
+        )
       finishByKey.set(key, batch)
       materials.add(batch.material)
       mesh.material = batch.material
@@ -91,7 +138,8 @@ export function prepareStudy(w: World, site: Site, scene: T.Group, atlas: T.Text
     }
     const required = ['Wall', 'Iron', 'Glass', 'Glow', 'Object', 'Letter', 'Print', 'Tag', 'Shade']
     if (name !== 'drug') required.push('Left_Glass', 'Right_Glass')
-    if (name === 'izakaya') required.push('Clearing_Object', 'Clearing_Case', 'Noren_Print', 'Noren_Cotton')
+    if (name === 'izakaya')
+      required.push('Clearing_Object', 'Clearing_Case', 'Noren_Print', 'Noren_Cotton')
     if (required.some((k) => !labels.has(k))) throw Error('Incomplete store ' + name)
     if (bulbs) scene.add(bulbs)
     scene.position.copy(site.origin)

@@ -3,7 +3,9 @@ import { gameVersion } from './version.mjs'
 import { join } from 'node:path'
 import { readFile, readdir, copyFile, mkdir, writeFile } from 'node:fs/promises'
 export async function stageGame(root, staging) {
-  const version = gameVersion(JSON.parse(await readFile(join(root, 'package.json'), 'utf8')).version)
+  const version = gameVersion(
+    JSON.parse(await readFile(join(root, 'package.json'), 'utf8')).version,
+  )
   const output = join(staging, '.vercel', 'output'),
     site = join(output, 'static')
   await mkdir(join(site, 'assets'), { recursive: true })
@@ -22,6 +24,7 @@ export async function stageGame(root, staging) {
   // Optional at runtime, required in a release. Match each named, hashed
   // trial asset exactly once. Do not widen the allowlist to arbitrary PNGs.
   const trialFiles = new Set([
+    'cafeCounter.glb',
     'panel.js',
     'panel.css',
     'sound.js',
@@ -35,7 +38,8 @@ export async function stageGame(root, staging) {
     const name = src.slice(join(root, 'dist').length + 1).replaceAll('\\', '/')
     if (f.isDirectory()) continue
     const street = /^assets\/(f_[a-z]+)-[\w-]+\.glb$/.exec(name)?.[1]
-    const trial = /^assets\/(panel|sound|cafeLight|ringStreet|cafeMurmur)-[\w-]+(\.\w+)$/.exec(name)
+    const trial =
+      /^assets\/(cafeCounter|panel|sound|cafeLight|ringStreet|cafeMurmur)-[\w-]+(\.\w+)$/.exec(name)
     if (
       !f.isFile() ||
       (!required.includes(name) &&

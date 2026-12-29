@@ -180,7 +180,46 @@ diffuseColor=vec4(mix(tint,windowTone,look.y),mix(.17,alpha,look.y));
 `
 // Broad local light fields are tied to the fitted ceiling and worktops.
 // No lamp adds a shadow map, and the moon never lights a shuttered shelf.
-const solidShader = (street: boolean) => `
+// Only the new café has polished tapware, thick bottles and a stone counter.
+// Project the existing park probe onto the front glazing in café coordinates.
+// Keep the back wall dark and place the warm stripe at the actual menu rail,
+// so a turned handle and the shoulder of a bottle respond as you walk past.
+const cafeReflection = `
+if(look.y>.5){
+  vec3 r=localPoint(ray);
+  float path=max(.015,p.z+.026*p.x*p.x)/max(.035,-r.z);
+  vec2 hit=p.xy+path*r.xy;
+  float windowWeight=smoothstep(.01,.30,-r.z)*(1.-smoothstep(5.1,7.1,abs(hit.x)))
+    *smoothstep(.09,.35,hit.y)*(1.-smoothstep(3.68,4.27,hit.y));
+  float frame=smoothstep(.008,.056,abs(fract(hit.x/1.42+.5)-.5));
+  vec3 park=reflectStreet(ray,norm,p,night);
+  vec3 lightReturn=mix(park,sky,.35)*(.21+.67*frame);
+  float ceiling=1.-smoothstep(.011,.139,abs(p.z+r.z*(2.24-p.y)/max(.014,r.y)-1.63));
+  float under=smoothstep(-.62,.25,r.y);
+  vec3 room=vec3(.044,.025,.018)*(.24+.76*power)*(.43+.61*under);
+  room+=bounce*(.039+.16*under+.64*ceiling*smoothstep(.05,.17,r.y));
+  vec3 reflected=mix(room,lightReturn,windowWeight);
+  float rim=pow(1.-clamp(dot(n,v),.0,1.),4.);
+  if(finish.y>.6){
+    vec3 tint=mix(vec3(1.),surfaceTint/max(.09,max(surfaceTint.r,max(surfaceTint.b,surfaceTint.g))),.85);
+    lit=.258*lit+reflected*tint*(1.02+.64*rim)+.245*max(spec,vec3(0.));
+  }else{
+    float gloss=finish.x<.25?.164:.072;
+    lit=lit*.86+reflected*(gloss+rim*.41);
+  }
+}
+`
+// Warm light below the stone lip. Restrict spill to the actual fluted fascia
+// and its back panel. Groove returns and the toe stay dark at night.
+const edgeLight = `
+  if (abs(p.x+.048)<3.47 && abs(p.z-1.474)<.019 && h<1.062 && h>.235){
+    float reveal=smoothstep(.04,.93,-norm.z);
+    float strip=exp(-8.7*(1.062-h));
+    float ribs=1.-.51*smoothstep(1.463,1.478,p.z);
+    lit+=power*vec3(.91,.264,.036)*strip*reveal*ribs*(.22+1.71*colour.r);
+  }
+`
+const solidShader = (street: boolean, polish = false, bar = false) => `
 float h=p.y;
 float interior=0.;
 float floorLift=.51+.49*smoothstep(0.,.473,h);
@@ -232,6 +271,8 @@ if(look.y>.5){
 ${street ? frontFinish : ''}
 float lightFactor=finish.z;
 vec3 lit=surfaceTint*(ambient+lamps)*floorLift+clamp(spec,-.037,.716);
+${polish ? cafeReflection : ''}
+${bar ? edgeLight : ''}
 // Roll bright paper into the shoulder; retain colour in the white
 // packaging, task lights and price labels seen against the sundown sky.
 if(look.y>.5){
@@ -256,6 +297,8 @@ diffuseColor.rgb=max(lit,vec3(.0));
 `
 const solid = solidShader(false)
 const streetSolid = solidShader(true)
+const counterSolid = solidShader(false, true)
+const barWood = solidShader(false, false, true)
 const shade = `
 diffuseColor.a=(1.-diffuseColor.r)*.61;
 diffuseColor.rgb=vec3(.018,.013,.012);
@@ -288,6 +331,7 @@ export function studyMaterial(
   colors: boolean,
   palette?: T.MeshStandardMaterial[],
   trial?: import('../world.ts').World['cafeTrial'],
+  counter = false,
 ) {
   const role = name.split('_').at(-1)!
   const pane = role === 'Glass' || role === 'Case'
@@ -311,11 +355,38 @@ export function studyMaterial(
   m.name = name
   const raw = role === 'Oak' || role === 'Twill'
   const street = uniforms.modelType.value === 3
-  const body = ao ? shade : pane ? glass : street ? streetSolid : solid
+  // Opt in by asset, never by a material name shared by another building.
+  const pilot = counter && uniforms.modelType.value === 0
+  const bar = pilot && name === 'Oak'
+  const polish =
+    pilot && (name === 'Spun_Iron' || name === 'Bottle_Lacquer' || name === 'Stone_Lacquer')
+  const body = ao
+    ? shade
+    : pane
+      ? glass
+      : street
+        ? streetSolid
+        : polish
+          ? counterSolid
+          : bar
+            ? barWood
+            : solid
   m.customProgramCacheKey = () =>
     (trial ? 'trial-' : street ? 'front-' : 'study-') +
     (palette ? 'fixed-' + palette.length + '-' : '') +
-    (diffuser ? 'opal' : ao ? 'foot' : pane ? 'pane' : raw ? 'grain' : 'surface')
+    (diffuser
+      ? 'opal'
+      : ao
+        ? 'foot'
+        : pane
+          ? 'pane'
+          : bar
+            ? 'bar'
+            : raw
+              ? 'grain'
+              : polish
+                ? 'polish'
+                : 'surface')
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
     shader.uniforms.finish = { value: finish }
@@ -355,8 +426,17 @@ export function studyMaterial(
       (palette ? '#define STREET_PALETTE\n' : '') +
       declarations +
       (street ? 'uniform vec4 tenants;\n' : '') +
-      (pane ? (street ? oppositeStreet : panes) : street ? 'uniform vec3 returns[2];\n' : '') +
-      shader.fragmentShader.replace('#include <color_fragment>', begin + (street ? tenantPower : '') + body)
+      (pane || polish
+        ? street
+          ? oppositeStreet
+          : panes
+        : street
+          ? 'uniform vec3 returns[2];\n'
+          : '') +
+      shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        begin + (street ? tenantPower : '') + body,
+      )
     if (!pane && !ao) trial?.surface(shader)
   }
   return { material: m, threshold }
@@ -369,13 +449,18 @@ export function terraceLights(u: Uniforms) {
   const { offset, height } = deckBulb
   for (const x of parasols)
     for (const u of [-offset, offset])
-      for (const v of [-offset, offset]) coords.push(x + u, height - 0.023, cafeArc.radius - parasolX + v)
+      for (const v of [-offset, offset])
+        coords.push(x + u, height - 0.023, cafeArc.radius - parasolX + v)
   const lights = lampGlow(u, coords, true)
   lights.name = 'study/cafe/terraceLight'
   return lights
 }
 
-export function lampGlow({ look, shopPhase, viewScale }: Uniforms, coords: number[], terrace = false) {
+export function lampGlow(
+  { look, shopPhase, viewScale }: Uniforms,
+  coords: number[],
+  terrace = false,
+) {
   const geo = new T.BufferGeometry()
   geo.setAttribute('position', new T.Float32BufferAttribute(coords, 3))
   const material = new T.ShaderMaterial({

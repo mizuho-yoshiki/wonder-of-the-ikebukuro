@@ -6,16 +6,33 @@ import { surveyGame, surveyText } from '../design/atelier.mjs'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
-import { mountStudies, studies, siteOf, studyRange, versions, versionOf } from '../src/shops/study.ts'
+import {
+  mountStudies,
+  studies,
+  siteOf,
+  studyRange,
+  versions,
+  cafeVersions,
+  versionOf,
+} from '../src/shops/study.ts'
 import { elevation } from '../src/pavement.ts'
-import { prepareStudy } from '../src/shops/studyGallery.ts'
-import { allPoints, studyPoints, studyPoint, studyPose } from '../src/shops/studyViews.ts'
-import { cafeEntry, cafeDoorAngle, slidingTravel, pubDoor, leafTravel } from '../src/shops/openings.ts'
-import { polar } from '../src/cafeDeck.ts'
+import { studyUniforms, studyMaterial } from '../src/shops/studyMaterial.ts'
+import { prepareStudy, cafeReflection } from '../src/shops/studyGallery.ts'
+import {
+  allPoints,
+  cafePoints,
+  initialStudyStop,
+  studyPoints,
+  studyPoint,
+  studyPose,
+} from '../src/shops/studyViews.ts'
+import { cafeArc, cafeEntry, cafeDoorAngle, slidingTravel, pubDoor, leafTravel } from '../src/shops/openings.ts'
+import { cafePickup, polar, terraceAt, terraceYaw } from '../src/cafeDeck.ts'
+import { retailStop, retailViews, retailPose } from '../src/shops/retailViews.ts'
 import { BusinessDay } from '../src/daylight.ts'
 import { placeLink, studyQuality, resolutionScale } from '../src/placeLink.ts'
 import { Bounds } from '../src/bounds.ts'
-import { cafeBounds } from '../src/district.ts'
+import { cafeBounds, floorHeight } from '../src/district.ts'
 import { catalogue, surveyRetail } from '../design/retail.mjs'
 import {
   pharmacyStair,
@@ -115,8 +132,8 @@ test('21 stops keep their framing and finish when copied, including rotated scre
 
 // Keep the real GLB, quantization, GPU instances and embedded image metadata.
 // The browser suite decodes the JPEGs. Node substitutes just the image pixels.
-async function decode(k, missing = false) {
-  const bytes = await readFile('src/models/' + k + 'Study.glb')
+async function decode(k, missing = false, variant = 'Study') {
+  const bytes = await readFile('src/models/' + k + variant + '.glb')
   assert.ok(bytes.length < 2.4e6, k + ' check the compressed size')
   const json = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)))
   assert.ok(json.extensionsRequired.includes('EXT_meshopt_compression'))
@@ -133,8 +150,9 @@ async function decode(k, missing = false) {
     name: 'mock-embedded-images',
     loadTexture: () => Promise.resolve(missing ? null : new T.Texture()),
   }))
-  return (await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length), ''))
-    .scene
+  return (
+    await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length), '')
+  ).scene
 }
 function rays(scene, x, h, depth, across = false) {
   const local = new T.Vector3(x, h, -depth)
@@ -655,5 +673,543 @@ test('one and only one coverage mask survives each pixel along a fade', () => {
       }
     }
     assert.equal(last, 0)
+  }
+})
+
+test('café comparison · explicit locations win over implicit comparison bookmarks', () => {
+  for (const mode of cafeVersions) {
+    const start = (query, saved = false) => initialStudyStop(new URLSearchParams(query), mode, saved)
+    assert.equal(start(''), cafePoints[0].stop)
+    assert.equal(start('spot=station'), undefined)
+    assert.equal(start('spot=cafe'), retailStop('terrace'))
+    assert.equal(start('spot=counter'), cafePoints[0].stop)
+    assert.equal(start('here=valid', true), undefined)
+    assert.equal(start('retail=seats&spot=counter', true), studyPoint('seats', mode).stop)
+    assert.equal(start('retail=not-a-view'), undefined)
+    for (const id of ['bottles', 'takeout']) assert.equal(start('retail=' + id), retailStop(id))
+  }
+  assert.equal(initialStudyStop(new URLSearchParams(), 'form', false), studyPoints[0][0].stop)
+  assert.equal(initialStudyStop(new URLSearchParams(), undefined, false), undefined)
+})
+
+test('café comparison · polished surfaces belong only to the new café, even for a repeated material name', () => {
+  const base = new T.MeshStandardMaterial()
+  for (const name of ['cafe', 'drug', 'izakaya', 'street']) {
+    const u = studyUniforms(
+      { name, origin: new T.Vector3(), yaw: 0 },
+      { map: { value: null }, loaded: { value: 0 } },
+    )
+    for (const prototype of [false, true])
+      for (const label of ['Stone_Lacquer', 'Spun_Iron', 'Bottle_Lacquer', 'Oak']) {
+        const { material } = studyMaterial(label, base, u, false, undefined, undefined, prototype)
+        const key = material.customProgramCacheKey()
+        assert.equal(/(polish|bar)$/.test(key), prototype && name === 'cafe', name + ' ' + key)
+        material.dispose()
+      }
+  }
+  base.dispose()
+})
+
+test('café comparison · deck and interior match walking heights in both exported models', async () => {
+  for (const variant of ['Study', 'Counter']) {
+    const scene = await decode('cafe', false, variant)
+    scene.updateMatrixWorld(true)
+    for (const [x, depth] of [
+      [0.35, -3.25],
+      [-0.69, -1.39],
+      [-1.14, 0.71],
+      [1.21, 0.8],
+    ]) {
+      const ray = new T.Raycaster(new T.Vector3(x, 0.36, -depth), new T.Vector3(0, -1, 0), 0, 0.5)
+      const floor = ray
+        .intersectObject(scene, true)
+        .find((hit) => !hit.object.material.name.endsWith('Shade'))
+      const expected = floorHeight(...terraceAt(19 + depth, x))
+      assert(
+        floor && Math.abs(floor.point.y - expected) < 0.002,
+        variant + ' at ' + [x, depth] + ' floor ' + floor?.point.y + ' expected ' + expected,
+      )
+    }
+    scene.traverse((node) => {
+      if (node.isMesh) {
+        node.geometry.dispose()
+        node.material.dispose()
+      }
+    })
+  }
+})
+
+test('café comparison · floor height stays continuous across both ends of the threshold', () => {
+  const rise = (radius, offset) =>
+    floorHeight(...polar(radius, cafeDoorAngle + offset / cafeArc.radius), true)
+  const corner = polar(18.4, -0.185)
+  assert.equal(floorHeight(...corner), 0) // Original plaza, outside the plank edge.
+  assert.equal(floorHeight(...corner, true), 0.066)
+  for (let across = -120; across <= 120; across++) {
+    for (let step = 0; step <= 90; step++) {
+      const offset = across / 100
+      const radius = 18.2 + step / 100
+      const level = rise(radius, offset)
+      assert(Math.abs(level - rise(radius - 0.01, offset)) < 0.003)
+      assert(Math.abs(level - rise(radius, offset + 0.01)) < 0.003)
+    }
+  }
+})
+
+test('café comparison · open door ramp follows the walk up to both window jambs', async () => {
+  const scene = await decode('cafe', false, 'Counter')
+  scene.updateMatrixWorld(true)
+  // Opening the two sliding leaves vacates the threshold. Keep the static
+  // metal rails, the little anti-slip ribs and the floor panels in this test.
+  const floor = []
+  scene.traverse((m) => {
+    if (m.isMesh && /^(?:Iron|Wall|Rib|Floor_Wall|Paving_Wall)$/.test(m.material.name)) floor.push(m)
+  })
+  const ray = new T.Raycaster(new T.Vector3(), new T.Vector3(0, -1, 0), 0, 0.37)
+  try {
+    // The outer two lines approach the fixed metal jambs. They check
+    // the surface up to the door, not passage through solid frames.
+    for (const tangent of [-1.17, -0.86, -0.42, 0, 0.42, 0.86, 1.17]) {
+      const jamb = Math.abs(tangent) > 1
+      const a = cafeDoorAngle + tangent / cafeArc.radius
+      for (let step = 0; step <= (jamb ? 8 : 14); step++) {
+        const radius = 18.4 + step * 0.05
+        const theta = a + terraceYaw
+        ray.ray.origin.set(radius * Math.sin(theta), 0.36, cafeArc.radius - radius * Math.cos(theta))
+        const [x, z] = polar(radius, a)
+        const surface = ray.intersectObjects(floor, false)[0]?.point.y
+        if (!jamb) assert(street.clear(x, z, 0.255), 'blocked at ' + [tangent, radius])
+        assert(
+          Math.abs(surface - floorHeight(x, z, true)) < 0.014,
+          'sill ' + [tangent, radius] + ' at ' + surface + ' vs ' + floorHeight(x, z, true),
+        )
+      }
+    }
+    for (const side of [-1, 1]) {
+      const jamb = cafeDoorAngle + (side * cafeEntry.span) / (2 * cafeArc.radius)
+      assert(!street.clear(...polar(cafeArc.radius, jamb), 0.255), 'walk through the fixed glass')
+    }
+  } finally {
+    scene.traverse((node) => {
+      if (node.isMesh) {
+        node.geometry.dispose()
+        node.material.dispose()
+      }
+    })
+  }
+})
+
+// The panels slide along a chord, in front of two curved window bays.
+// Check the actual compressed geometry against the entire travel, not
+// just the centre of the pane at one position.
+test('café comparison · both sliding leaves clear the adjacent windows and the header', async () => {
+  const scene = await decode('cafe', false, 'Counter')
+  scene.updateMatrixWorld(true)
+  const a = cafeDoorAngle + terraceYaw
+  const c = Math.cos(a),
+    s = Math.sin(a)
+  const r = cafeArc.radius
+  // prettier-ignore
+  const door = new T.Matrix4().set(
+    c, 0, s, -r * s,
+    0, 1, 0, 0,
+    s, 0, -c, r * c - cafeEntry.radius,
+    0, 0, 0, 1,
+  )
+  const track = new T.Box3()
+  const tri = new T.Triangle()
+  const matrix = new T.Matrix4()
+  function read(mesh, fn) {
+    const { index, attributes } = mesh.geometry
+    const count = mesh.isInstancedMesh ? mesh.count : 1
+    const v = (i, out) =>
+      out.fromBufferAttribute(attributes.position, index ? index.getX(i) : i).applyMatrix4(matrix)
+    for (let k = 0; k < count; k++) {
+      if (mesh.isInstancedMesh) mesh.getMatrixAt(k, matrix)
+      else matrix.identity()
+      matrix.premultiply(mesh.matrixWorld).premultiply(door)
+      for (let j = 0; j < (index?.count ?? attributes.position.count); j += 3) {
+        v(j, tri.a)
+        v(j + 1, tri.b)
+        v(j + 2, tri.c)
+        fn(tri)
+      }
+    }
+  }
+  const moving = (mesh) => /^(Left|Right)_/.test(mesh.material.name)
+  try {
+    scene.traverse((m) => {
+      if (m.isMesh && moving(m))
+        read(m, ({ a, b, c }) => track.expandByPoint(a).expandByPoint(b).expandByPoint(c))
+    })
+    assert(!track.isEmpty() && track.max.x > 1.16 && track.min.x < -1.16)
+    track.expandByVector(new T.Vector3(slidingTravel, 0, 0))
+    const hits = new Map()
+    scene.traverse((m) => {
+      if (m.isMesh && !moving(m))
+        read(m, (t) => {
+          if (track.intersectsTriangle(t)) {
+            const name = m.material.name
+            const occupied = hits.get(name) ?? new T.Box3()
+            occupied.expandByPoint(t.a).expandByPoint(t.b).expandByPoint(t.c)
+            hits.set(name, occupied)
+          }
+        })
+    })
+    assert.equal(hits.size, 0, 'sliding track ' + JSON.stringify([track, ...hits.entries()]))
+  } finally {
+    scene.traverse((m) => {
+      if (m.isMesh) {
+        m.geometry.dispose()
+        m.material.dispose()
+      }
+    })
+  }
+})
+
+test('café comparison · no aliasing of existing shop ids or portrait cameras', () => {
+  for (const { stop } of cafePoints) {
+    const tour = retailStop(stop.id)
+    if (tour) assert.equal(stop, tour, 'stop id already in the shop tour: ' + stop.id)
+    const legacy = studyPoint(stop.id)
+    if (legacy) assert.equal(legacy.stop, stop)
+  }
+  for (const id of ['bottles', 'takeout']) {
+    const shop = retailStop(id)
+    assert(shop && retailViews.includes(shop))
+    assert.equal(studyPoint(id, 'counter'), undefined)
+    for (const portrait of [false, true])
+      assert.deepEqual(studyPose(shop, portrait), retailPose(shop, portrait))
+  }
+})
+
+test('café comparison · thirteen shared views, profile and pose after walking', () => {
+  assert.equal(new Set(cafePoints.map((p) => p.stop.id)).size, 13)
+  assert.equal(studyPoint('nuts', 'finish'), undefined)
+  assert.equal(studyPoint('cosme', 'counter'), undefined)
+  for (const { stop, index } of cafePoints)
+    for (const mode of cafeVersions)
+      for (const portrait of [true, false]) {
+        const pose = studyPose(stop, portrait)
+        assert.ok(street.clear(pose.x, pose.z, 0.255), stop.id)
+        const options = {
+          spot: stop.spot,
+          retail: stop.id,
+          atelier: mode,
+          pose,
+          people: false,
+          third: false,
+          sky: 'rain',
+          minute: 1275,
+          season: 'spring',
+          lite: portrait,
+        }
+        const q = new URL(placeLink('https://game.invalid/?leak=1', options)).searchParams
+        assert.equal(q.get('atelier'), mode)
+        assert.equal(studyPoint(q.get('retail'), mode), cafePoints[index])
+        assert.equal(q.has('here') || q.has('leak'), false)
+        const turned = new URL(
+          placeLink('https://game.invalid/', {
+            ...options,
+            pose: { ...pose, yaw: pose.yaw + 0.3 },
+          }),
+        )
+        assert.equal(turned.searchParams.has('here'), true)
+        assert.equal(turned.searchParams.get('at'), '21:15')
+        assert.equal(turned.searchParams.get('atelier'), mode)
+      }
+})
+
+test('café comparison · continuous customer route through the open door past the displays', () => {
+  const point = (id) => {
+    const { x, z } = studyPoint(id, 'counter').stop.pose
+    return [x, z]
+  }
+  const route = [
+    point('cafe-4'),
+    polar(cafeEntry.radius, cafeDoorAngle),
+    polar(19.86, cafeDoorAngle),
+    ...['nuts', 'coffee', 'serve', 'cash', 'coldcase', 'pass', 'seats', 'books'].map(point),
+  ]
+  for (let i = 1; i < route.length; i++) {
+    const [x, z] = route[i - 1],
+      [a, b] = route[i]
+    const steps = Math.ceil(Math.hypot(x - a, z - b) / 0.02)
+    for (let j = 0; j <= steps; j++) {
+      const s = j / steps
+      assert(
+        street.clear(x * (1 - s) + a * s, z * (1 - s) + b * s, 0.255),
+        'blocked on segment ' + i + ' at ' + s,
+      )
+    }
+  }
+})
+
+test('café comparison · park reflection shared until the last shop is evicted', async (t) => {
+  let freed = 0,
+    fetched = 0
+  t.mock.method(T.TextureLoader.prototype, 'loadAsync', async () => {
+    fetched++
+    const map = new T.Texture()
+    map.addEventListener('dispose', () => freed++)
+    return map
+  })
+  const w = environment('cafe')
+  const [a, b] = await Promise.all([cafeReflection(w), cafeReflection(w)])
+  assert.equal(a.atlas, b.atlas)
+  assert.equal(fetched, 1)
+  a.release()
+  a.release()
+  assert.equal(freed, 0)
+  b.release()
+  assert.equal(freed, 1)
+  const next = await cafeReflection(w)
+  assert.notEqual(a.atlas, next.atlas)
+  next.release()
+  assert.equal(freed, 2)
+})
+
+test('café comparison · compressed prototype, service aisle, door leaves and walkable space', async () => {
+  const w = environment('cafe')
+  const site = siteOf(w, 'cafe')
+  const scene = await decode('cafe', false, 'Counter')
+  const cam = new T.PerspectiveCamera(60, 1, 0.055, 490)
+  cam.position.copy(site.origin)
+  let triangles = 0,
+    draws = 0
+  scene.traverse((m) => {
+    if (!m.isMesh) return
+    draws++
+    triangles +=
+      ((m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3) *
+      (m.isInstancedMesh ? m.count : 1)
+  })
+  assert(draws <= 52, 'draws ' + draws)
+  assert(triangles < 220000, 'triangles ' + triangles)
+  const g = prepareStudy(w, site, scene, new T.Texture(), undefined, true)
+  w.scene.add(scene)
+  try {
+    for (const opening of [0, 0.42, 1]) {
+      site.opening.userData.aperture = opening
+      g.update(cam, 810, 1, true)
+      scene.updateMatrixWorld(true)
+      checkLeaves(scene, 'cafe', opening)
+    }
+    const counter = scene.getObjectByName('study/cafe/Stone_Lacquer')
+    assert.ok(counter.material.map)
+    assert.match(scene.getObjectByName('study/cafe/Oak').material.customProgramCacheKey(), /bar$/)
+    for (const k of ['Spun_Iron', 'Bottle_Lacquer']) {
+      const material = scene.getObjectByName('study/cafe/' + k).material
+      assert.notEqual(
+        material.customProgramCacheKey(),
+        scene.getObjectByName('study/cafe/Iron').material.customProgramCacheKey(),
+      )
+      const shader = {
+        uniforms: {},
+        vertexShader: '#include <begin_vertex>',
+        fragmentShader: '#include <color_fragment>',
+      }
+      material.onBeforeCompile(shader)
+      assert.match(shader.fragmentShader, /vec3 reflectStreet\(/)
+    }
+    // The spill band of the bar light must land on the actual rear veneer
+    // and projecting battens, and stay off the customer floor.
+    for (let i = 0; i < 8; i++) {
+      const x = -0.048 + (i - 3.5) * 0.866
+      const fascia = rays(scene, x, 0.81, 1).find((hit) => hit.object.name.endsWith('/Oak'))
+      assert(fascia && Math.abs(1 + fascia.distance - 1.474) < 0.019, 'front panel ' + i)
+    }
+    // Probe the actual service route: behind the stone, across to the
+    // service exit. No counter, taps or wall cabinet across this strip.
+    for (const h of [0.35, 0.85, 1.15, 1.47, 1.88])
+      for (const depth of [2.78, 3.04, 3.3]) {
+        const first = rays(scene, -4.47, h, depth, true)[0]
+        assert(
+          !first || first.distance > 7.8,
+          `staff at ${depth}m, obstruction at x=${first?.distance - 4.47} h=${h} ${first?.object.name}`,
+        )
+      }
+    // Measure stocking space on the staff side of the glass. Allow the
+    // sliding panels, never a permanent baffle. 258 mm for a tall bottle.
+    for (const dx of [-0.507, -0.26, -0.064, 0.064, 0.26, 0.507])
+      for (const h of [0.063, 0.12, 0.19, 0.26, 0.322]) {
+        const behind = rays(scene, 2.046 + dx, 1.154 + h, 1.909).filter(
+          (hit) => !hit.object.name.endsWith('/Case') && hit.distance < 0.225,
+        )
+        assert(!behind.length, `back of cooler blocked at ${dx},${h} by ${behind[0]?.object.name}`)
+      }
+    // Probe the lips of the front dishes and the rear side plates. The
+    // usable pitch follows the two profiles at contact, not the dish height.
+    for (const [x, z, start, base, height, pitch, count] of [
+      [2.046 - 0.4 + 0.118, 1.82, 1.77, 1.5275, 0.031, 0.017683, 9],
+      [2.046 - 0.111 + 0.118, 1.82, 1.77, 1.5275, 0.031, 0.017683, 7],
+      [2.046 - 0.017 + 0.1, 1.823, 2.14, 1.833, 0.043, 0.019118, 7],
+      [-3.309 + 0.099, 4.399, 1.42, 1.14, 0.021, 0.008567, 6],
+    ]) {
+      const from = scene.localToWorld(new T.Vector3(x, start, -z))
+      const down = new T.Vector3(0, -1, 0).transformDirection(scene.matrixWorld)
+      const [hit] = new T.Raycaster(from, down, 0, 0.3).intersectObject(scene, true)
+      const top = start - hit?.distance
+      assert(
+        Math.abs(top - (base + height + (count - 1) * pitch)) < 0.001,
+        'nested plates at ' + [x, z, top, hit?.object.name],
+      )
+    }
+    // The bowl is pressed into the steel worktop. A dark sticker, a shadow
+    // card or an uncut cabinet hidden inside it would fail at the first hit.
+    const basin = (x, depth) => {
+      const start = scene.localToWorld(new T.Vector3(x, 1.35, -depth))
+      const down = new T.Vector3(0, -1, 0).transformDirection(scene.matrixWorld)
+      const [hit] = new T.Raycaster(start, down, 0, 0.6).intersectObject(scene, true)
+      assert(hit, 'missing drain or rim')
+      return 1.35 - hit.distance
+    }
+    for (const x of [2.81, 2.985, 3.16]) {
+      const rim = basin(x, 4.052)
+      assert(rim > 1.178 && rim < 1.19, 'sink apron ' + rim)
+      for (const y of [4.245, 4.31, 4.421]) {
+        const base = basin(x, y)
+        assert(base > 0.939 && base < 0.99 && rim - base > 0.19, 'shallow basin at ' + [x, y, base])
+      }
+    }
+    // Four stacks beside the appliance, clear of the steel grid even at
+    // their widest. Never shorten the cups to hide a clash under the worktop.
+    for (let k = 0; k < 4; k++) {
+      const x = -2.274 + k * 0.13
+      for (const h of [1.166, 1.187, 1.213]) {
+        const cross = rays(scene, x, h, 3.94).filter((hit) => hit.distance < 0.22)
+        assert(
+          cross.some((hit) => hit.object.name.endsWith('/Object')),
+          'missing stack ' + k,
+        )
+        assert(!cross.some((hit) => hit.object.name.endsWith('_Iron')), 'stack meets machine ' + k)
+      }
+    }
+    // Reserve the same handover position as in the other experiment. Both
+    // scenes can keep this common anchor even when used independently.
+    const hand = scene.worldToLocal(
+      new T.Vector3(
+        terraceAt(cafePickup.x, cafePickup.z)[0],
+        cafePickup.y,
+        terraceAt(cafePickup.x, cafePickup.z)[1],
+      ),
+    )
+    for (const dx of [-0.058, 0, 0.058])
+      for (const dy of [0.023, 0.07, 0.12, 0.169]) {
+        const hits = rays(scene, hand.x + dx, hand.y + dy, -hand.z - 0.088)
+        assert(!hits.length || hits[0].distance > 0.69, 'service cup meets ' + hits[0]?.object.name)
+      }
+    checkWalkableSpace(scene)
+  } finally {
+    g.dispose()
+  }
+})
+
+test('café comparison · native walk never loads the pilot, delayed and failed swaps leave exactly one café', async (t) => {
+  t.mock.method(console, 'warn', () => {})
+  for (const phone of [false, true]) {
+    const w = environment('cafe', phone)
+    const cam = new T.PerspectiveCamera()
+    const pending = [],
+      live = new Set()
+    const c = mountStudies(
+      w,
+      cam,
+      'finish',
+      (_, site, counter) =>
+        new Promise((resolve, reject) => {
+          pending.push({
+            counter,
+            reject,
+            load() {
+              const scene = new T.Group()
+              live.add(scene)
+              resolve({
+                scene,
+                update() {},
+                dispose() {
+                  assert(live.delete(scene))
+                  scene.removeFromParent()
+                },
+              })
+            },
+          })
+        }),
+    )
+    const base = c.stores.get('cafe'),
+      root = base.site.original
+    const instant = () => new Promise((resolve) => setImmediate(resolve))
+    const shown = (want) => {
+      const visible = [root, ...live].filter((s) => s.visible)
+      assert.equal(visible.length, 1)
+      assert.equal(visible[0], want)
+    }
+    cam.position.copy(base.site.origin)
+    w.frame(0, 0.016)
+    assert.deepEqual(
+      pending.map((x) => x.counter),
+      [false],
+    )
+    pending.shift().load()
+    await instant()
+    const current = base.gallery.scene
+    shown(current)
+    assert(c.shadowsChanged())
+    assert(!c.shadowsChanged())
+    c.select('counter')
+    c.select('current')
+    assert.deepEqual(
+      pending.map((x) => x.counter),
+      [true],
+    )
+    pending.shift().reject(Error('pilot offline'))
+    await instant()
+    shown(current)
+    assert.equal(c.counter.status, 'fallback')
+    c.select('counter')
+    shown(current)
+    pending.shift().load()
+    await instant()
+    const pilot = c.counter.gallery.scene
+    shown(pilot)
+    assert(c.shadowsChanged())
+    for (let j = 0; j < 6; j++) {
+      c.select('current')
+      shown(current)
+      c.select('counter')
+      shown(pilot)
+      assert.equal(pending.length, 0)
+    }
+    c.select('finish')
+    shown(current)
+    assert(!live.has(pilot))
+    c.select('counter')
+    const late = pending.shift()
+    cam.position.x += 71
+    w.frame(0, 0.1)
+    late.load()
+    await instant()
+    assert.equal(live.size, 0)
+    shown(root)
+    cam.position.copy(base.site.origin)
+    w.frame(0, 0.016)
+    assert.deepEqual(
+      pending.map((x) => x.counter),
+      [false, true],
+    )
+    pending.pop().load()
+    await instant()
+    shown(c.counter.gallery.scene)
+    pending.pop().reject(Error('baseline offline'))
+    await instant()
+    c.select('current')
+    shown(c.counter.gallery.scene)
+    assert.equal(pending.length, 1)
+    c.select('old')
+    pending.pop().load()
+    await instant()
+    shown(root)
+    c.select('finish')
+    assert.equal(c.counter.gallery, undefined)
   }
 })

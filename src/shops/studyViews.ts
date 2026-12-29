@@ -1,9 +1,11 @@
 import { retailPose, retailStop, type RetailView } from './retailViews.ts'
-import type { Study } from './study.ts'
+import { inCafeStudy, type ModelVersion, type Study } from './study.ts'
+import { terraceAt, takeout, menuBoard } from '../cafeDeck.ts'
+import { cafeArc } from './openings.ts'
 
 // Keep the same seven subjects in the same order for the previous / next
 // shop buttons. Existing public stops are referenced by ID. The other
-// cameras belong to this comparison and never change the 90-stop tour.
+// cameras belong to this comparison and never change the regular shop tour.
 type Camera = readonly [id: string, x: number, z: number, yaw: number, pitch: number, fov: number]
 type Row = readonly [
   name: Study,
@@ -71,8 +73,79 @@ export const studyPoints = rows.map(([name, base, labels, stops], shop) => {
 })
 export const allPoints = studyPoints.flat()
 const byId = new Map(allPoints.map((p) => [p.stop.id, p]))
-export function studyPoint(id?: string | null) {
-  return id ? byId.get(id) : undefined
+// Eye-level positions in the common customer aisle. X is measured along
+// the Blender counter, and Y from the tangent of the windows into the shop.
+// No camera is placed inside a cabinet or behind the counter.
+const counterAngles: [string, string, number, number, number, number, number, number, number][] = [
+  // id, label, eye x/y, aim x/y, pitch, horizontal-screen and portrait FOV
+  ['serve', '注文台から', -1.36, 0.57, 1.42, 2.54, -0.123, 58, 89],
+  ['nuts', '量り売り', -3.66, 0.62, -2.86, 1.78, -0.193, 55, 92],
+  ['coffee', 'コーヒー', -1.86, 0.81, -1.45, 3.9, -0.095, 47, 68],
+  ['cash', '会計とタップ', 0.94, 0.67, 0.02, 1.96, -0.196, 55, 79],
+  ['coldcase', 'ショーケース', 1.27, 0.78, 2.12, 1.71, -0.142, 61, 82],
+  ['pass', '受け取り口', 3.78, 0.59, 2.42, 1.65, -0.115, 64, 79],
+  // From the door, the metal rail runs between the upper shelf and menu.
+  ['shelves', '上段の飾り棚', -3.96, -0.19, -1.48, 2.76, 0.378, 44, 74],
+  ['seats', '窓際の客席', 3.61, 0.49, 6.24, 0.46, -0.242, 69, 86],
+  ['books', '観光案内', 4.21, 0.63, 6.18, 2.02, 0.055, 63, 81],
+]
+const counterFront = retailStop('order')!
+const cafeViews = counterAngles.map(([id, label, u, v, a, b, pitch, fov]) => {
+  const [x, z] = terraceAt(cafeArc.radius + v, u)
+  const [aimX, aimZ] = terraceAt(cafeArc.radius + b, a)
+  const pose = { x, z, yaw: Math.atan2(aimX - x, z - aimZ), pitch, fov }
+  return { label, stop: { ...counterFront, id, pose } }
+})
+// A short step out onto the square for the side hatch and lunch sign.
+// Anchor these to the same survey as the collision map, never to a GLB.
+const [bx, bz] = menuBoard
+const { start } = cafeArc
+const radial = takeout.radius - 0.49
+const hatch = [Math.cos(start) * radial, Math.sin(start) * radial]
+const outsideAngles: [string, string, number, number, number, number, number, number, number][] = [
+  [
+    'hatch',
+    'テイクアウト',
+    hatch[0] + Math.cos(start) * 0.96 + Math.sin(start) * 4.32,
+    hatch[1] + Math.sin(start) * 0.96 - Math.cos(start) * 4.32,
+    hatch[0],
+    hatch[1],
+    -0.02,
+    48,
+    95,
+  ],
+  ['lunch', '店頭メニュー', bx - 1.35, bz - 1.04, bx, bz, -0.433, 51, 85],
+]
+const features = outsideAngles.map(([id, label, x, z, aimX, aimZ, pitch, fov]) => ({
+  label,
+  stop: {
+    ...studyPoints[0][4].stop,
+    id,
+    pose: { x, z, yaw: Math.atan2(aimX - x, z - aimZ), pitch, fov },
+  },
+}))
+export const cafePoints = [...cafeViews, ...features, studyPoints[0][4], studyPoints[0][0]].map(
+  ({ label, stop }, index) => ({ label, stop, name: 'cafe' as const, index, shop: 0 }),
+)
+const byCafeId = new Map(cafePoints.map((p) => [p.stop.id, p]))
+export function studyPoint(id?: string | null, mode?: ModelVersion) {
+  return id ? (inCafeStudy(mode) ? byCafeId : byId).get(id) : undefined
+}
+
+// A shared camera or explicit destination takes precedence over a tour's
+// default start. Keep ordinary shop links usable with a stale atelier flag.
+export function initialStudyStop(
+  args: URLSearchParams,
+  mode: ModelVersion | undefined,
+  hasSavedCamera: boolean,
+) {
+  const id = args.get('retail')
+  if (id) return (mode && studyPoint(id, mode)?.stop) ?? retailStop(id)
+  const spot = args.get('spot')
+  if (inCafeStudy(mode) && spot === 'counter') return cafePoints[0].stop
+  if (inCafeStudy(mode) && spot === 'cafe') return byCafeId.get('terrace')!.stop
+  if (!mode || spot || hasSavedCamera) return
+  return inCafeStudy(mode) ? cafePoints[0].stop : studyPoints[0][0].stop
 }
 
 // A tall screen sometimes needs another step back on the plaza or the
@@ -85,9 +158,19 @@ const upright: Camera[] = [
   ['izakaya-1', 29.4, -28.62, 1.098, 0.045, 62],
   ['izakaya', 37.706, -35.16, 1.476, 0.092, 98],
 ]
-const portraits = new Map(
-  upright.map(([id, x, z, yaw, pitch, fov]) => [id, { x, z, yaw, pitch, fov }]),
-)
+const portraits = new Map(upright.map(([id, x, z, yaw, pitch, fov]) => [id, { x, z, yaw, pitch, fov }]))
+// Re-aim at the register, the glass front and the suspended sign on a
+// narrow display. Neither the viewpoint nor the framing depends on version.
+const portraitTurn: Record<string, number> = {
+  nuts: 0.02,
+  cash: -0.35,
+  coldcase: -0.127,
+  pass: 0.26,
+}
+for (const [id, , , , , , , , fov] of [...counterAngles, ...outsideAngles]) {
+  const pose = byCafeId.get(id)!.stop.pose
+  portraits.set(id, { ...pose, yaw: pose.yaw + (portraitTurn[id] ?? 0), fov })
+}
 export function studyPose(view: RetailView, portrait: boolean) {
   return (portrait ? portraits.get(view.id) : undefined) ?? retailPose(view, portrait)
 }

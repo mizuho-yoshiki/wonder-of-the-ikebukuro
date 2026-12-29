@@ -42,6 +42,23 @@
 
 撮影できる公共の場所からの外観のみで十分。顔や車両番号、個人情報は不要。
 
+<a id="sources162"></a>
+
+## カフェの注文台と客席　v1.6.2
+
+[13視点の比較](reviews/v1.6.2.md) ・ [配信用モデルの作り方](../workbench/atelier/README.md#cafe-counter) ・ [現行版の資料](#sources1562)
+
+2026年12月29日に再照合。写真は形状、並び、利用の仕方を読むために使った。外部の写真や記事の図版はモデルや比較資料に収録せず、メニュー、ラベル、案内冊子の絵と文字は描き起こした。価格や商品は現時点の店舗案内には使えない。
+
+| 写真・図面 | 比べた箇所 | どこまで再現したか |
+| --- | --- | --- |
+| [公園の施設図](https://globalring-theatre.com/news/wp-content/uploads/2025/02/zumen_250207.pdf)と[公園公式の夕景](https://globalring-theatre.com/images/top/top_slide3.jpg) | 広場から見た弧、外周ガラス、木の斜材、パラソル、入口 | [建物とテラスの基準線](../src/cafeDeck.ts)を新旧で固定。外構の広さや出入口を写真に合わせて動かさない。 |
+| [としまらいふの店舗取材](https://toshima-life.com/global-ring-cafe/)の店内写真20〜23 | 客が注文台を右へたどると、黒いコーヒー機器、銅色の二口タップ、紙類の木箱、瓶のケース、青い皿、受け取り口の順。上には黒いメニューと木の格子棚。量り売りの別カットでは4筒、金属の漏斗と十字ハンドル、紙コップ | [量り売り](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=counter&retail=nuts&sky=day&season=autumn&at=12%3A04&people=off)と[瓶のケース](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=counter&retail=coldcase&sky=day&season=autumn&at=12%3A04&people=off)を比較。筒の位置は別カットからの推定。スタッフ側の開閉、奥の水場、作業機器の寸法・型番・品数も推定。 |
+| 同取材の25〜30、[ウッドデザイン賞の作品資料](https://www.wooddesign.jp/db/production/1293/) | 木の長椅子、青の格子、木椅子、細い十字脚、壁の画面と観光案内、窓際のランプ | [客席](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=counter&retail=seats&sky=day&season=autumn&at=12%3A04&people=off)と[案内棚](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=counter&retail=books&sky=day&season=autumn&at=12%3A04&people=off)を確認。通路の位置と既存の着席範囲を優先し、ベンチ沿いは小卓3台に収めた。席数や机の間隔は実測していない。 |
+| 同取材の5・6・35 | テラスの明るい角張った床、受け台、丸い案内マーク、ソフトクリームの表示、白い額の軽食スタンド | [側面窓口](https://wonder-of-the-ikebukuro.vercel.app/?spot=cafe&atelier=counter&retail=hatch&sky=day&season=autumn&at=12%3A04&people=off)と[入口脇](https://wonder-of-the-ikebukuro.vercel.app/?spot=cafe&atelier=counter&retail=lunch&sky=day&season=autumn&at=12%3A04&people=off)で見る。外側から見える奥行きを付け、案内板は通行を塞がない既存の位置に置いた。サッシの納まり、商品の意匠、足元の材質は推定。 |
+
+取材記事は2019年12月公開、2024年4月更新。番号は記事中の画像ファイルの末尾。画像の保存パスには2020年6月を含むが、撮影日・現在の配置を保証しない。最近の営業時に入口からカウンター全体、窓際の席からレジ方向が写る写真があれば、量り売りと客席の相対位置をさらに確かめられる。撮影が許可され、人の顔や伝票が写っていないものに限る。
+
 <a id="sources1562"></a>
 
 ## 3店舗の専用モデル　v1.5.6.2

@@ -10,9 +10,13 @@ import type { ShopPass } from './optician.ts'
 export const studies = ['cafe', 'drug', 'izakaya'] as const
 export type Study = (typeof studies)[number]
 export const versions = ['old', 'form', 'finish'] as const
-export type ModelVersion = (typeof versions)[number]
+export const cafeVersions = ['current', 'counter'] as const
+export type ModelVersion = (typeof versions)[number] | (typeof cafeVersions)[number]
+export function inCafeStudy(mode?: ModelVersion) {
+  return mode === 'current' || mode === 'counter'
+}
 export function versionOf(value: string | null) {
-  return versions.find((v) => v === value)
+  return [...versions, ...cafeVersions].find((v) => v === value)
 }
 export type Site = {
   name: Study
@@ -104,9 +108,9 @@ function legacyFade(root: T.Object3D) {
   }
 }
 
-async function requestStudy(world: World, site: Site) {
+async function requestStudy(world: World, site: Site, counter = false) {
   const { loadStudy } = await import('./studyGallery.ts')
-  return loadStudy(world, site)
+  return loadStudy(world, site, counter)
 }
 type RecordAtShop = {
   site: Site
@@ -146,18 +150,35 @@ export function mountStudies(
         failures: 0,
       })
   }
+  // Two GLBs are resident only while comparing near this cafe. Both share
+  // the exact same doorway, business hours, collision and fallback model.
+  const cafe = stores.get('cafe')
+  const counter = cafe && { ...cafe }
   let mode = initial
   let height = 720
   let elapsed = 0
   const mobile = world.mobile
   const load = mobile ? 43 : 53
   const unload = mobile ? 55 : 65
-  function show(r: RecordAtShop) {
+  function selected(r: RecordAtShop) {
+    if (r !== cafe || !counter || !inCafeStudy(mode)) return r
+    // Leave a complete shop on screen until the requested one is ready.
+    const preferred = mode === 'counter' ? counter : r
+    return preferred.gallery ? preferred : preferred === r ? counter : r
+  }
+  function show(base: RecordAtShop) {
+    const r = selected(base)
     const g = r.gallery
-    const share = r.original(g && mode !== 'old' ? r.entered * studyRange(r.distance, mobile) : 0)
+    const share = base.original(
+      g && mode !== 'old' ? r.entered * studyRange(r.distance, mobile) : 0,
+    )
+    if (base === cafe && counter) {
+      const other = r === counter ? cafe : counter
+      if (other.gallery) other.gallery.scene.visible = false
+    }
     if (!g) return
     g.scene.visible = share > 0
-    if (share > 0) g.update(camera, height, share, mode === 'finish')
+    if (share > 0) g.update(camera, height, share, mode !== 'form')
   }
   async function fetchStore(r: RecordAtShop, manual: boolean) {
     r.status = 'loading'
@@ -167,9 +188,9 @@ export function mountStudies(
     if (manual && r.failures > 0) r.manualAfter = start + 1000
     const requestedAt = elapsed
     try {
-      const next = await request(world, r.site)
+      const next = await request(world, r.site, r === counter)
       r.loadMs = performance.now() - start
-      if (r.distance > unload || mode === 'old') {
+      if (r.distance > unload || mode === 'old' || (r === counter && !inCafeStudy(mode))) {
         next.dispose()
         r.status = 'outside'
         return
@@ -178,39 +199,55 @@ export function mountStudies(
       next.scene.visible = false
       world.scene.add(next.scene)
       // Fade late arrivals in game time. A slow first boot has no earlier frame.
-      r.entered = manual || elapsed - requestedAt < 0.28 ? 1 : 0
+      r.entered =
+        manual ||
+        (inCafeStudy(mode) && (r === cafe || r === counter)) ||
+        elapsed - requestedAt < 0.28
+          ? 1
+          : 0
       r.status = 'ready'
       r.failures = 0
+      r.retry = 0
       r.manualAfter = 0
-      show(r)
+      show(r === counter ? cafe! : r)
     } catch (e) {
       r.gallery?.dispose()
       r.gallery = undefined
-      r.original(0)
+      show(r === counter ? cafe! : r)
       r.status = 'fallback'
       r.retry = Math.min(90, 5 * 2 ** Math.min(5, r.failures++))
       console.warn('店舗の旧版を表示中', r.site.name, e)
     }
   }
-  function update(dt: number, manual = false) {
-    elapsed += dt
-    for (const r of stores.values()) {
-      const p = r.site.origin
-      r.distance = Math.hypot(camera.position.x - p.x, camera.position.z - p.z)
-      if (r.distance > unload && r.gallery) {
-        r.original(0, true)
+  function advance(r: RecordAtShop, dt: number, manual: boolean, active = true) {
+    const p = r.site.origin
+    r.distance = Math.hypot(camera.position.x - p.x, camera.position.z - p.z)
+    if (!active || r.distance > unload) {
+      if (r.gallery) {
+        // The current GLB can still be offline when the user exits the
+        // comparison. Reveal the street shell if its last replacement leaves.
+        if (r !== counter || !cafe?.gallery) r.original(0, true)
         r.gallery.dispose()
         r.gallery = undefined
         r.status = 'outside'
       }
-      if (r.gallery) {
-        r.entered = manual ? 1 : Math.min(1, r.entered + dt * 2.25)
-        show(r)
-      } else if (r.status !== 'loading' && mode !== 'old') {
-        r.retry -= dt
-        if (r.distance < load && (r.retry <= 0 || (manual && performance.now() >= r.manualAfter)))
-          void fetchStore(r, manual)
-      }
+      return
+    }
+    if (r.gallery) {
+      r.entered = manual ? 1 : Math.min(1, r.entered + dt * 2.25)
+    } else if (r.status !== 'loading' && mode !== 'old') {
+      r.retry -= dt
+      if (r.distance < load && (r.retry <= 0 || (manual && performance.now() >= r.manualAfter)))
+        void fetchStore(r, manual)
+    }
+  }
+  function update(dt: number, manual = false) {
+    elapsed += dt
+    for (const r of stores.values()) {
+      advance(r, dt, manual)
+      if (r === cafe && counter && (inCafeStudy(mode) || counter.gallery))
+        advance(counter, dt, manual, inCafeStudy(mode))
+      if (r.gallery || (r === cafe && counter?.gallery)) show(r)
     }
   }
   // Shadow maps are normally reused. Invalidate on changes to the actual
@@ -227,8 +264,9 @@ export function mountStudies(
       update(0, true)
     },
     stores,
+    counter,
     shadowsChanged() {
-      let layout = 0
+      let layout = counter?.gallery?.scene.visible ? 1 : 0
       for (const r of stores.values()) {
         layout =
           (layout << 2) | (r.site.original.visible ? 1 : 0) | (r.gallery?.scene.visible ? 2 : 0)

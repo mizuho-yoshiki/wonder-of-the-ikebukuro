@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>カフェのカウンターを歩いて比べる | Wonder of the Ikebukuro</title>
+<style>
+:root{--paper:#f7f5ec;--ink:#173c35;--mute:#50665d;--brass:#ffd196;--line:#c6cec5;--cream:#fffef8;--cta:#105345;font-family:"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Noto Sans JP",sans-serif;color:var(--ink);background:var(--paper);font-feature-settings:"palt"}
+*{box-sizing:border-box}
+body,h1,p,figure{margin:0}
+a{color:var(--cta);text-underline-offset:.24em}
+a,button,select,input{touch-action:manipulation}
+button,a,select{-webkit-tap-highlight-color:transparent}
+button,select{color:inherit;font:inherit;background:transparent;cursor:pointer}
+button{border:0}
+button:focus-visible,a:focus-visible,select:focus-visible,#split:focus-visible{outline:3px solid #d7841f;outline-offset:2px}
+.wrap{max-width:1336px;width:94%;margin:auto}
+header{background:var(--ink);color:var(--cream)}
+header .wrap,.intro,.controls,.step,.frame-buttons,.links,.group,footer{display:flex;align-items:center;justify-content:space-between}
+header .wrap{gap:6px;min-height:52px;letter-spacing:.13em;font-size:.75rem;font-weight:600}
+header .place{color:var(--brass);white-space:nowrap}
+header em{font-size:.73rem;font-style:normal;letter-spacing:.06em;color:#d4e5dc;margin-left:1.5em}
+.intro{margin:24px 0 18px;gap:18px}
+h1{font-size:clamp(24px,2.4vw,36px);letter-spacing:.05em;line-height:1.35}
+.sub{font-size:.83rem;color:var(--mute);line-height:1.65}
+.group{gap:3px;background:#e4e8df;border-radius:9px;padding:3px}
+.group button{white-space:nowrap;font-size:.91rem;min-height:38px;border-radius:7px;padding:.38em 1.1em;font-weight:600}
+.group [aria-pressed=true]{background:var(--ink);color:var(--cream)}
+.group button:hover:not([aria-pressed=true]),.step button:hover{background:#fdfcf7}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(292px,28%,360px);gap:26px}
+figure{min-width:0}
+#stage{--split:50%;background:#14302b;position:relative;isolation:isolate;border-radius:10px;display:grid;place-items:center;overflow:hidden;padding:0}
+#stage.tall{padding:12px 0;background:radial-gradient(ellipse at 50% 90%,#476358,#122f2a)}
+#view{isolation:isolate;position:relative;width:100%;background:#182b26;aspect-ratio:920/560}
+.tall #view{width:min(100%,calc(75vh * 390 / 844),390px);aspect-ratio:390 / 844}
+#view img{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-drag:none}
+#current{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.tag{position:absolute;top:14px;left:14px;border-radius:5px;padding:5px 10px;color:white;background:#1a2c2ce8;font-size:13px;font-weight:600;letter-spacing:.06em}
+.tag.right{left:auto;right:14px;background:#0d5044ee}
+.edge{position:absolute;pointer-events:none;left:var(--split);top:0;bottom:0;transform:translateX(-50%);width:2px;background:#fffffff2;box-shadow:0 0 6px #101d1a77}
+.edge::after{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);content:"‹　›";display:grid;place-items:center;width:40px;height:40px;white-space:nowrap;border-radius:50%;background:#fffdf2ec;border:1px solid #fffdf2;box-shadow:0 2px 7px #19372a88;color:#124035;font:600 20px/1 Arial}
+#split{width:100%;height:100%;position:absolute;inset:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:ew-resize;z-index:1;border:0;margin:0;padding:0;touch-action:pan-y}
+#split::-webkit-slider-thumb{-webkit-appearance:none;width:1px;height:48px;background:transparent;border:0}
+#split::-moz-range-thumb{appearance:none;width:1px;height:48px;background:transparent;border:0}
+#split::-moz-range-track{background:transparent}
+#split:focus-visible{outline-offset:-4px}
+.frame-buttons{margin:12px 0;gap:10px}
+.frame-buttons .sub{font-size:.78rem;letter-spacing:.02em}
+.controls,.step,.links{gap:9px}
+.controls{flex-wrap:wrap;font-size:.87rem}
+.step{padding-bottom:17px;border-bottom:1px solid var(--line)}
+select,.step button{background:#fffdf7;border-radius:7px;border:1px solid var(--line);height:46px;font-size:1rem;font-weight:600}
+.step button{font-size:24px;line-height:1;width:46px;flex:none}
+select{min-width:0;width:100%;padding-left:9px}
+#position{font-size:12px;letter-spacing:.14em;font-weight:600;color:#326657;margin:20px 0 12px}
+#note{font-size:16px;line-height:1.88;font-weight:500;min-height:7.52em}
+.links{margin:20px 0 12px}
+.links a{flex:1;display:flex;align-items:center;justify-content:center;gap:.5em;text-decoration:none;font-size:.91rem;white-space:nowrap;font-weight:700;border-radius:7px;border:1px solid var(--cta);padding:14px 5px;background:var(--cream)}
+.links a:last-child{background:var(--cta);color:white}
+.links a:hover{box-shadow:0 0 0 2px #bd8c4e}
+ul{display:grid;margin:22px 0 0;list-style:none;padding:0;grid-template-columns:1fr 1fr;gap:4px 8px}
+li button{text-align:left;border-radius:4px;font-weight:600;font-size:.86rem;padding:8px 4px;line-height:1.28;width:100%}
+li button[aria-pressed=true]{background:#d9e8dc;color:#114f41}
+li button:hover{background:#dde5d9}
+li i{font:500 .76rem monospace;color:#53665c;margin-right:6px}
+footer{border-top:1px solid var(--line);padding:16px 0 28px;gap:12px;margin-top:18px}
+footer .sub{font-size:12px}
+footer a{white-space:nowrap}
+@media(max-width:1050px){.layout{gap:18px}.group button{padding:.3em .88em}.frame-buttons .sub{max-width:42%}ul{display:none}.intro .sub{display:none}}
+@media(max-width:850px){
+header .wrap{min-height:42px;font-size:.67rem;letter-spacing:.06em}
+header em{display:none}
+.intro{margin:15px 0 11px;flex-direction:column;align-items:stretch;gap:10px}
+h1{font-size:clamp(19px,4.8vw,25px)}
+.layout{grid-template-columns:1fr;gap:0}
+.frame-buttons{gap:5px;align-items:stretch;flex-direction:column;margin:8px 0 12px}
+.frame-buttons .sub{text-align:center;max-width:none}
+.group button{flex:1}
+#stage.tall{padding:0}
+.tall #view{width:min(100%,calc(61vh * 390 / 844),390px)}
+.step{padding-bottom:0;border:0}
+#note{min-height:0;font-size:15px;line-height:1.63}
+#position{margin:14px 0 8px}
+.links{margin:14px 0 8px}
+footer{flex-direction:column;align-items:start}
+}
+@media(max-width:520px){
+header .place{font-size:.64rem}.tag{top:8px;left:8px;padding:4px 8px;font-size:12px}.tag.right{right:8px}
+.controls{gap:5px;flex-wrap:nowrap}
+.group button{min-height:36px;font-size:.82rem;padding:.32em .78em}
+#screen button{padding:.32em .66em}
+}
+@media(max-width:365px){.controls .group button{padding:.24em .49em}header .place{font-size:0}header .place::after{content:'西口公園';font-size:.65rem}}
+</style>
+<body>
+<header><div class="wrap"><span>WONDER OF THE IKEBUKURO <em id="ed"></em></span><span class="place">GLOBAL RING CAFÉ</span></div></header>
+<main class="wrap">
+ <div class="intro">
+  <div><h1>カフェのカウンターを歩いて比べる</h1><p class="sub">池袋西口公園　／　同じ場所・同じ画角で撮影したゲーム画面</p></div>
+  <div class="controls">
+   <div class="group" role="group" aria-label="撮影端末" id="screen"><button data-value="pc">PC</button><button data-value="phone">スマホ</button></div>
+   <div class="group" role="group" aria-label="撮影条件" id="sky"></div>
+  </div>
+ </div>
+ <div class="layout">
+  <figure>
+   <div id="stage">
+    <div id="view">
+     <img id="counter" alt=""><img id="current" alt="">
+     <span class="tag">現行版</span><span class="tag right">改善版</span>
+     <div class="edge" aria-hidden="true"></div>
+     <input type="range" id="split" aria-label="現行版の表示幅" min="0" max="100" step="1" value="50">
+    </div>
+   </div>
+   <figcaption class="frame-buttons">
+    <div class="group" role="group" aria-label="画像の分け方" id="modes">
+     <button data-value="100">現行版だけ</button><button data-value="50">左右比較</button><button data-value="0">改善版だけ</button>
+    </div>
+    <span class="sub">境目を左右にドラッグして見比べられます。</span>
+   </figcaption>
+  </figure>
+  <aside>
+   <div class="step">
+    <button aria-label="前の視点" id="prev">‹</button>
+    <select aria-label="視点を選択" id="point"></select>
+    <button aria-label="次の視点" id="next">›</button>
+   </div>
+   <div aria-live="polite" aria-atomic="true"><div id="position"></div><p id="note"></p></div>
+   <div class="links"><a id="left" target="_blank" rel="noopener">現行版で歩く <span>↗</span></a><a id="right" target="_blank" rel="noopener">改善版で歩く <span>↗</span></a></div>
+   <p class="sub">ゲームを開くと、歩いた先でも左上のボタンで切り替えられます。「戻す」で基準の視点に戻ります。</p>
+   <ul id="index"></ul>
+  </aside>
+ </div>
+ <footer><p class="sub">秋・通常画質・人物なし。撮影にはPCとスマホ縦画面のブラウザ設定を使用しました。棚の奥や店舗の寸法など、一部に推定を含みます。</p>
+  <a id="source" class="sub" target="_blank" rel="noopener noreferrer">としまらいふの実景写真を見る ↗</a></footer>
+</main>
+<script>
+'use strict'
+const {points,pictures,times,edition,source}=/*DATA*/
+const $=sel=>document.querySelector(sel)
+let index=0,device='pc',sky='day'
+$('#source').href=source
+$('#ed').textContent='v'+edition
+function choice(parent,value,caption){
+ const b=document.createElement('button')
+ b.dataset.value=value
+ b.textContent=caption
+ parent.append(b)
+ return b
+}
+for(const [key,caption] of times)choice($('#sky'),key,caption)
+points.forEach(({id,n,label},i)=>{
+ $('#point').add(new Option(n+'　'+label,id))
+ const li=document.createElement('li')
+ const b=choice(li,i,label)
+ const num=document.createElement('i')
+ num.textContent=n
+ b.prepend(num)
+ $('#index').append(li)
+})
+function mark(group,value){
+ document.querySelectorAll(group+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.value===String(value))))
+}
+function compare(percent){
+ const s=Number(percent)
+ $('#split').value=s
+ $('#split').setAttribute('aria-valuetext','現行版 '+s+'%、改善版 '+(100-s)+'%')
+ $('#stage').style.setProperty('--split',s+'%')
+ $('.tag').hidden=s<24
+ $('.tag.right').hidden=s>76
+ $('.edge').hidden=s===0||s===100
+ mark('#modes',s)
+}
+function update(){
+ const p=points[index]
+ const [,label,time]=times.find(row=>row[0]===sky)
+ $('#stage').classList.toggle('tall',device==='phone')
+ $('#point').value=p.id
+ $('#position').textContent=p.n+' / '+points.length+'　　秋・'+label+' '+time
+ $('#note').textContent=p.note
+ const [a,b]=pictures[[device,sky,p.id].join('/')]
+ $('#current').src=a
+ $('#counter').src=b
+ $('#current').alt='現行版　'+p.label+'・'+label
+ $('#counter').alt='改善版　'+p.label+'・'+label
+ $('#left').href=p.links[sky][0]
+ $('#right').href=p.links[sky][1]
+ mark('#screen',device)
+ mark('#sky',sky)
+ mark('#index',index)
+}
+function step(direction){index=(index+direction+points.length)%points.length;update()}
+function listen(sel,callback){
+ $(sel).onclick=event=>{
+  const b=event.target.closest('button')
+  if(b)callback(b.dataset.value)
+ }
+}
+listen('#sky',v=>{sky=v;update()})
+listen('#screen',v=>{device=v;update()})
+listen('#index',v=>{index=Number(v);update()})
+listen('#modes',compare)
+$('#prev').onclick=()=>step(-1)
+$('#next').onclick=()=>step(1)
+$('#point').onchange=e=>{index=e.target.selectedIndex;update()}
+$('#split').oninput=e=>compare(e.target.value)
+update()
+compare(50)
+</script>
+</body></html>

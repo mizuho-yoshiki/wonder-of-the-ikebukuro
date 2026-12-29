@@ -25,6 +25,10 @@ if "fronts" in args:
     root = root.parent / "fronts"
 output = root / "output"
 key = args[0]
+# Keep the published masters and their texture atlases completely separate.
+counter_edition = key == "cafe" and "counter" in args[1:]
+if counter_edition:
+    output = output / "counter"
 site = json.loads((root / "survey.json").read_text())[key]
 labels = json.loads((output / (key + ".json")).read_text())
 outlines = json.loads((output / "type.json").read_text())
@@ -106,6 +110,8 @@ def surface(role):
 
 
 def texture(role):
+    if counter_edition and role in cafe_contact.planes:
+        return "contacts"
     if key == "cafe" and role == "Letter":
         return "diffuser"
     kind = surface(role)
@@ -605,6 +611,8 @@ def camera(name, p, t, fov):
 def publish(views, *, stairwell=None):
     if "quick" not in args[1:]:
         contact()
+    if counter_edition:
+        cafe_contact.bake("quick" in args[1:])
     for data_key, data in items.items():
         make_mesh(*data_key, data)
     scene["footprint"] = json.dumps(site, ensure_ascii=False)
