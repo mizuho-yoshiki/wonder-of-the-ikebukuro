@@ -10,12 +10,12 @@ import { metal, print, reeded } from '../src/shops/mesh.ts'
 const ranges = [
   [0, 0.006, ['noodles']],
   [0.02, 0.065, ['tsukemen']],
-  [0.095, 0.18, ['tantan', 'skewers']],
+  [0.095, 0.18, ['skewers']],
   [0.195, 0.25, ['restaurant']],
   [0.255, 0.32, ['soba', 'ramen']],
   [0.325, 0.45, ['izakaya', 'curry', 'records']],
   [0.455, 0.6, ['charcoal', 'gyoza', 'wok', 'parlor']],
-  [0.63, 0.78, ['rice', 'bottles', 'taiyaki']],
+  [0.63, 0.78, ['rice', 'bottles']],
   [0.82, 0.96, ['bakery', 'patisserie']],
 ]
 const names = ranges.flatMap(([, , group]) => group)
@@ -102,7 +102,7 @@ function watchLeaf(shop, key, centre) {
 }
 
 for (const mobile of [false, true]) {
-  test(`${mobile ? '軽量' : '通常'}　飲食・食品店19店の正面と斜めの開口、戸と店員の通過幅`, () => {
+  test(`${mobile ? '軽量' : '通常'}　飲食・食品店17店の正面と斜めの開口、戸と店員の通過幅`, () => {
     const { w, shift } = surveyRetail(mobile)
     const shop = (key) => w.scene.getObjectByName('shop/' + key)
     shift(1)
@@ -116,11 +116,11 @@ for (const mobile of [false, true]) {
         checkShutter(group, w.scene.getObjectByName('shutter/' + key))
       }
     }
-    assert.equal(before.size, 19)
+    assert.equal(before.size, 17)
     for (const yaw of [-Math.PI / 6, Math.PI / 6]) {
       const read = (key) => viewThrough(shop(key), 1.05, 2.15, 55, yaw)
       assert.ok(read('noodles') < 0.01 && read('tsukemen') < 0.07)
-      for (const key of ['skewers', 'tantan', 'restaurant']) assert.ok(read(key) < 0.24, key)
+      for (const key of ['skewers', 'restaurant']) assert.ok(read(key) < 0.24, key)
       for (const key of ['bakery', 'patisserie']) assert.ok(read(key) > 0.73, key)
     }
     // Glance back along the pavement. Looking between the moving leaf
@@ -132,11 +132,11 @@ for (const mobile of [false, true]) {
     }
     // Check the closed lower halves separately; a row of high windows
     // should not reveal the seats underneath.
-    for (const key of ['noodles', 'tantan', 'tsukemen', 'skewers', 'restaurant', 'soba'])
+    for (const key of ['noodles', 'tsukemen', 'skewers', 'restaurant', 'soba'])
       assert.ok(viewThrough(shop(key), 0.85, 1.08, 23) < 0.115, key)
 
     const passages = workers.filter(([key]) => names.includes(key))
-    assert.equal(passages.length, 18)
+    assert.equal(passages.length, 16)
     const leaves = []
     const doors = passages.map(([key, x, z]) => {
       const group = shop(key)

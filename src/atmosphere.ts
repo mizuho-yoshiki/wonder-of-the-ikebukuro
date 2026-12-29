@@ -1,3 +1,14 @@
+import { entranceShade } from './junctionAccess.ts'
+import {
+  outfitterShade,
+  atOutfitter,
+  dryCivic,
+  towerCoord,
+  belowTower,
+  towerSoffit,
+  atTower,
+} from './shops/junctionSites.ts'
+import { elevation } from './pavement'
 import { canopyRain } from './theatreCourt'
 import { angle } from './district'
 import { cafeRoof, parasolGLSL } from './cafeDeck.ts'
@@ -130,6 +141,13 @@ export function atmosphere(w: World, renderer: T.WebGLRenderer, camera: T.Perspe
    ${canopyRain}||
    ${parasolGLSL}||
    ${extraRoofGLSL};
+ if(!dry && world.x < -24. && world.z < -109. && world.y < ${towerSoffit + elevation(...atTower(0, 0))}){
+    vec2 apr=${towerCoord('world.xz')};
+    dry = ${belowTower};
+ }
+ ${entranceShade(elevation)}
+ ${outfitterShade(elevation(...atOutfitter(0, 0)))}
+ if(!dry && world.y<3.133 && world.z< -81. && world.z> -93. && world.x< -65. && world.x> -75.) ${dryCivic}
  vec4 pos=modelViewMatrix*vec4(p,1.);
  fade=dry?0.:strength*.28*smoothstep(.0,.5,p.y)*smoothstep(.35,3.,-pos.z)*(1.-smoothstep(4.,17.,-pos.z));gl_Position=projectionMatrix*pos;}`,
       fragmentShader: `varying float fade;void main(){gl_FragColor=vec4(.72,.84,1.,fade);}`,

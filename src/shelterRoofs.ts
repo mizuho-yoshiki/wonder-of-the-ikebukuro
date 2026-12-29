@@ -1,5 +1,12 @@
 import { front } from './nishiike.ts'
-import { cellarAwning, deckHeight, soyDeck, extension, laneAwningDepth } from './shopRoofs.ts'
+import {
+  cellarAwning,
+  deckHeight,
+  soyDeck,
+  extension,
+  laneAwningDepth,
+  laneFront,
+} from './shopRoofs.ts'
 import type { Point } from './bounds.ts'
 
 // Metres in the park frame. A and B are the centres of the short ends.
@@ -45,7 +52,7 @@ const shops = [
   awning([43.59, -3.93], [43.73, 0.31], 1.18, 2.73),
   awning([42.56, 8.37], [40.61, 15.44], 1.18, 2.73),
   // Only the first three bays on Nishiike's back lane carry cloth awnings.
-  awning([56.46, -17.96], [75.1875, -18.9275], laneAwningDepth, 2.7),
+  awning(...laneFront, laneAwningDepth, 2.7),
 ]
 
 // In shops/neighbours the overhangs rotate about their own centres. Use
@@ -160,7 +167,8 @@ export function extraRoof(x: number, z: number): boolean {
   for (const r of list) {
     const dx = x - r.x,
       dz = z - r.z
-    if (Math.abs(dx * r.c + dz * r.s) <= r.radius && Math.abs(dz * r.c - dx * r.s) <= r.half) return true
+    if (Math.abs(dx * r.c + dz * r.s) <= r.radius && Math.abs(dz * r.c - dx * r.s) <= r.half)
+      return true
   }
   return false
 }

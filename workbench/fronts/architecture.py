@@ -56,6 +56,7 @@ def room(
     start=0,
     *,
     rake=0,
+    left_rake=0,
     well=None
 ):
     # 'rake' follows the actual party wall. 'well' lifts the soffit behind
@@ -63,12 +64,15 @@ def room(
     d = depth - start
     low = -0.20 if base < 0.3 else base - 0.15
 
+    def left(y):
+        return a + (y - start) * left_rake
+
     def right(y):
         return b + (y - start) * rake
 
     def slab(y, t, z, h, c, side=0):
         def corners(v):
-            l, r = a, right(v)
+            l, r = left(v), right(v)
             if side < 0:
                 r = l - side
             if side > 0:
@@ -99,11 +103,23 @@ def room(
         for i in range(1, round((b - a) / tiles)):
             x = a + i * tiles
             end = depth if rake >= 0 else min(depth, start + (b - x - 0.005) / -rake)
+            if left_rake > 0:
+                end = min(end, start + (x - a - 0.005) / left_rake)
             if end > start:
                 box(f, "Wall", grout, x, (end + start) / 2, base + 0.0007, 0.005, end - start, 0.001)
         for i in range(1, round(d / tiles)):
             y = start + i * tiles
-            box(f, "Wall", grout, (right(y) + a) / 2, y, base + 0.001, right(y) - a, 0.004, 0.001)
+            box(
+                f,
+                "Wall",
+                grout,
+                (right(y) + left(y)) / 2,
+                y,
+                base + 0.001,
+                right(y) - left(y),
+                0.004,
+                0.001,
+            )
     slab(depth - 0.112, depth - 0.079, base, base + 0.112, 0x5B5650)
 
 
@@ -111,7 +127,9 @@ def light(f, x, y, z=2.85, watts=36, c=warm, r=0.068):
     turn(f, "Iron", 0x79756C, x, y, z, [(r, -0.012), (r * 1.17, 0)], 12)
     rod(f, "Glow", c, (x, y, z - 0.017), (x, y, z - 0.010), r * 0.86, 12)
     if watts:
-        source(f, x, y, z - 0.035, (x, y, 0.47), watts, 0.5, (1, 0.89, 0.76) if c == day else (1, 0.72, 0.44))
+        source(
+            f, x, y, z - 0.035, (x, y, 0.47), watts, 0.5, (1, 0.89, 0.76) if c == day else (1, 0.72, 0.44)
+        )
 
 
 def plaque(f, name, x, y, z, w, h, m="Print", c=0x433E3D, d=0.045, border=0.016):
@@ -148,7 +166,7 @@ def window(f, a, b, n, y=0.14, lo=0.105, hi=2.80, c=0x665D51, frost=0, rail=0, g
         box(f, "Iron", c, x, y - 0.024, rail, w, 0.105, 0.045)
 
 
-def entry(f, a, b, y=0.20, h=2.85, c=0x756E66, auto=True, lit=False):
+def entry(f, a, b, y=0.20, h=2.85, c=0x756E66, auto=True, lit=False, *, film=False):
     # Two tracks and a visible line of safety markings at hand height.
     x = (a + b) * 0.5
     w = b - a
@@ -163,9 +181,19 @@ def entry(f, a, b, y=0.20, h=2.85, c=0x756E66, auto=True, lit=False):
         box(f, "Iron", c, u, y - 0.014, 0.119, w / 2, 0.083, 0.091, 0.004)
         box(f, "Iron", c, u, y - 0.014, 2.245, w / 2, 0.083, 0.068)
         if auto:
-            sign(f, "handle", u, y - 0.021, 1.237, 0.17, 0.086)
-            for j in (-3, -2, 2, 3):
-                pane(f, "Wall", 0xEAE8E2, u + j * w * 0.054, y - 0.019, 1.237, 0.023, 0.023)
+            if film:
+                # A fine continuous safety stripe sits on the same
+                # glass as the adhesive automatic-door label.
+                for j in (-1, 1):
+                    length = w / 4 - 0.115
+                    cx = u + j * (length / 2 + 0.076)
+                    pane(f, "Wall", 0xE6E6DB, cx, y - 0.016, 1.240, length, 0.014)
+                    pane(f, "Wall", 0xE6E6DB, cx, y - 0.016, 1.221, length, 0.006)
+                sign(f, "handle", u, y - 0.016, 1.237, 0.152, 0.076)
+            else:
+                sign(f, "handle", u, y - 0.021, 1.237, 0.17, 0.086)
+                for j in (-3, -2, 2, 3):
+                    pane(f, "Wall", 0xEAE8E2, u + j * w * 0.054, y - 0.019, 1.237, 0.023, 0.023)
         else:
             k = x + i * 0.12
             rod(f, "Iron", alu, (k, y - 0.105, 0.73), (k, y - 0.105, 1.46), 0.017, 12)

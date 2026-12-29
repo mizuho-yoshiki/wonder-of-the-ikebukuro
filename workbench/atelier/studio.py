@@ -51,10 +51,15 @@ def render_lod(scene, camera, frame, faces, height, output, key, samples=64):
     scene.render.resolution_percentage = 100
     for i, fac in enumerate(faces):
         f, w = frame(i)
-        z = (height - 0.20) * 0.5
-        cam = camera("Street plane", f(w * 0.5, -56, z), f(w * 0.5, 0, z), 50)
+        tier = fac.get("tier", {})
+        base, top = tier.get("sill", -0.20), tier.get("top", height)
+        z = (base + top) * 0.5
+        crop = fac.get("plate", {"start": 0, "span": w})
+        mid = crop["start"] + crop["span"] * 0.5
+        cam = camera("Street plane", f(mid, -56, z), f(mid, 0, z), 50)
         cam.data.type = "ORTHO"
-        cam.data.ortho_scale = height + 0.20
+        # The comparison camera uses vertical sensor fit.
+        cam.data.ortho_scale = top - base
         scene.camera = cam
         scene.render.resolution_x = fac["w"]
         scene.render.resolution_y = fac["h"]

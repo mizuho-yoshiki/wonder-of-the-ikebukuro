@@ -21,6 +21,8 @@ import {
   west,
   localWest,
 } from './west.ts'
+import { c9, hoods, parkStair } from './junctionAccess.ts'
+import { junctionRibs, junctionCrossings } from './junctionPlan.ts'
 import type { Point } from './bounds'
 
 // Sidewalk centre lines shared by the diffuse map, relief and route checks.
@@ -108,8 +110,20 @@ export const tactile: Point[][] = [
   // Shop-side T junction and the return on the south side of the stairs.
   // Both walks share the last fork and the strip to the station crossing.
   [...southWalk].reverse().concat(metroWalk.slice(3, -2)),
+  ...junctionRibs,
 ]
+// Both lanes of the wide entrances or the full width of the 2a flight.
+// Keep the half modules within the cheeks. The same grid drives the
+// wear, leaf exclusion and visible studs.
+export const gateRows = hoods.map((head) => {
+  const radius = head === parkStair ? 2 : 3
+  const tiles = Array.from({ length: radius * 2 + 1 }, (_, i) =>
+    i === radius ? head.outside : head.at((i - radius) * 0.55, -0.73),
+  )
+  return { head, tiles }
+})
 export const warning: Point[] = [
+  ...gateRows.flatMap((row) => row.tiles),
   annexBend,
   glassDoor,
   south,
@@ -141,7 +155,10 @@ const stationYaw = Math.atan2(
   stationCrossing[1][0] - stationCrossing[0][0],
 )
 export function landingYaw(p: Point) {
-  for (const [a, b] of clockCrossings) if (p === a || p === b) return Math.atan2(a[1] - b[1], b[0] - a[0])
+  if (p === c9.outside) return c9.yaw - Math.PI / 2
+  for (const { head, tiles } of gateRows) if (tiles.includes(p)) return head.yaw
+  for (const [a, b] of [...clockCrossings, ...junctionCrossings])
+    if (p === a || p === b) return Math.atan2(a[1] - b[1], b[0] - a[0])
   if (p === rotaryCrossing[1] || p === rotaryElbow) {
     const [a, b] = rotaryCrossing
     return Math.atan2(a[1] - b[1], b[0] - a[0])

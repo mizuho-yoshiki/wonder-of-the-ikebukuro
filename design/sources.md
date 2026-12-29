@@ -2,6 +2,46 @@
 
 2026年12月21日調査、12月22日に提供資料を追記。対象は池袋駅西口（中央）、ロータリーと池袋西口公園一帯。地物の座標基準は [地理データの記録](data.md) に従う。駅前の資料を増やす目的は、位置・形状・用途・撮影時期を別々に確かめること。写真の公開日を撮影日と見なさない。
 
+<a id="sources160"></a>
+
+## v1.6.0　池袋西口五差路の五つの角
+
+2026年12月28日に照合。観察に用いた第三者の写真は配布物・テクスチャには含めていない。地上からの見え方を優先し、好天と雨天を同じ座標から確認する。[実装した地点の一覧](output/retail.md)には資料の確度、入店範囲、描き込みを別に記す。
+
+### 地形と地下出口
+
+- 国土交通省「3D都市モデル（Project PLATEAU）豊島区」2025年度の建物・道路を加工。[変換手順と配布元、固定したハッシュ](../tools/plateau.cjs)に建物29と道路15・16・18を追加した。追加地点も公園基点の同一座標系。旧マルイ跡は既存データと竣工形状に年代差があるため、元タイルを改変せずゲーム側で差し替えた。
+- [国土地理院・地理院地図の全国最新写真（シームレス）](https://maps.gsi.go.jp/#18/35.73185/139.70826/&base=seamlessphoto&ls=seamlessphoto&disp=1)と道路縁、[西口の街並み](https://townphoto.net/tokyo/ikebukuro.html)、[みずき通り](https://xaymaca.hatenablog.com/entry/2020/10/21/ikebukuro_street/)、[要町通りから東向き](https://ameblo.jp/minshushugi-shimin/entry-12790536109.html)を照合。5本の横断方向と停止線、交差点先の黄色線、三灯と二段灯、鎖から横桟に変わる柵を確認。誘導ブロックの中間経路、灯柱間隔、車線幅の一部、信号の秒数と交通量は推定。写真に見えない斜め横断帯は設けていない。
+- [東京メトロ構内図](https://www.tokyometro.jp/station/ikebukuro/yardmap/index_print.html)・[移動設備](https://www.tokyometro.jp/station/ikebukuro/accessibility/index.html)・[エチカ池袋フロアマップ](https://www.metropro-sc.jp/echika-ikebukuro/shop/floor.jsp)を優先。[C6の外観](https://otoku-info100.com/ikebukuro-c6-exit/)、[C7を含む竣工後の道路側](https://ittower-tokyo.com/access.html)、[C8側の建物](https://tabelog.com/tokyo/A1305/A130501/13255480/dtlphotolst/4/smp2/)、[出入口のガラス屋根と縁取り](http://xn--edkc9m025ufp3a.com/archives/2070.html)、[C9の扉・誘導路](http://xn--edkc9m025ufp3a.com/archives/2414.html)を参照。C6とC7の上り下り、C8の階段と上り側、C9のエレベーターを区別。再現は地上と開口部まで。地下階の接続、見えない壁材、勾配の実測値は未確定。
+
+- [東京芸術劇場の地上案内図](https://www.geigeki.jp/access/)・[2a正面・階段](http://xn--edkc9m025ufp3a.com/archives/2436.html)・[西口公園前交差点を挟んだ庁舎側・2a背面](https://ameblo.jp/hituzou/entry-12969795488.html)を比較。2aは単独の階段。1bは道路を渡ったウエストパークビルのひさしの下にある。公園前は航空写真の4本の横断帯を道路面で切り、劇場通りを走る車はこの交差点と五差路で別々に進入判断する。2aは木の裏に隠れるため、ガラス屋根の長さや向き、植栽の間隔は推定。背面の IKE・Biz と池袋警察署の案内は茶色の地色と赤い帯、行先を読み取り、下段の細字と矢印の割り付けは近似。案内図と写真で追えない点字タイルは歩道の幅に合わせて仮接続。
+
+### 各角の建物と地上階
+
+| 角・地物IDの先頭 | 参照先と分かること | ゲームに反映した範囲と推定 |
+| --- | --- | --- |
+| C7・IT tower TOKYO | [開業案内](https://prtimes.jp/main/html/rd/p/000000002.000174828.html)・[施工者の竣工写真](https://www.shimz.co.jp/works/jp_off_202601_ittowertokyo.html)・[オフィス外観](https://ittower-tokyo.com/workstyle.html)・[2026年3月の開業直後](https://view.tokyo/?p=77295)。2026年3月14日開業。低層部は縦割りの外装、上層部は長辺の向きが異なるガラスの執務棟。 | 外形は竣工写真と街路の取り合いから推定。地図上の建築境界や構造図の実測値ではない。地上の軒下、柱、サッシ、緑、テラス、パネル上端の夜間照明。ミスタードーナツのあるI.TOWERとは別の建物。 |
+| C7・軒下 | [THE CITY BAKERY](https://thecitybakery.jp/shop/ikebukuro)と[成城石井](https://shop.seijoishii.com/seijoishii/spot/detail?code=0309)・[同店の開店発表](https://corporate.seijoishii.com/blogs/press/20260309_1)。大きな開口の両側でスツールやカウンター、パンの売り場と食品棚を見分ける。 | 手前の席、窓際の棚、パン、冷蔵ケース、瓶を個別制作。スーパーは発表の売場面積65坪と取扱品目に酒・惣菜などがあることを参照。ワインの二段台・奥の棚・商品や店内表示の配置、在庫、見えない厨房の位置は推定。店舗照明の基準は8〜21時と8〜22時。 |
+| C6・`d82c30d8` | [カフェの位置と営業時間](https://shop.doutor.co.jp/doutor/spot/detail?code=5000024)・[青い庇](https://tabelog.com/tokyo/A1305/A130501/13085175/dtlphotolst/4/smp2/)・[窓際の席](https://tabelog.com/tokyo/A1305/A130501/13085175/dtlphotolst/3/smp2/)、上階は[ミラネーゼ](https://www.giraud.co.jp/milanese)・[美容室](https://bangs.jp/salons/salon.php?id=680)。[新時代](https://shinjidai-ikebukuronishiguchi.owst.jp/)の[伝串看板](https://tabelog.com/tokyo/A1305/A130501/13272107/dtlphotolst/4/smp2/)と[客席](https://tabelog.com/tokyo/A1305/A130501/13272107/dtlphotolst/3/smp2/)、角を曲がった[センタービーフ](https://tabelog.com/tokyo/A1305/A130501/13297753/)の[正面](https://tabelog.com/tokyo/A1305/A130501/13297753/dtlphotolst/4/smp2/)と[店内](https://tabelog.com/tokyo/A1305/A130501/13297753/dtlphotolst/3/smp2/)。 | 一つの地物に複数の住所を対応付け、庇・窓列・間口・見通しを別々にした。牛肉店ではレンガ積みの壁と厨房のタイル、網棚、手元のトレーと調味料を照合。境界、商品や器具の正確な配置、上階の間取りは推定。カフェ6時45分〜22時、新時代16時〜翌5時、牛肉店11〜22時を灯りの基準にした。 |
+| C6の西隣・`ae9441cf` | [ウィックスビルの角と脇道](https://www.office-navi.jp/building/02036811/)・[別角度](https://tokyo.kashi-jimusho.com/detail/26568/)・[建物への道順](https://www.eiken.or.jp/s-cbt/map/JT2518.html)・[セイムスの店舗情報](https://fujiyakuhin-recruit.net/jobfind-pc/job/All/45957)・[2階の調剤受付](https://melmo-app.com/pharmacy/45b26b78-5a10-4550-b8f2-8a9b1b14aae9)・[薬局の平日の受付時間](https://www.kusurinomadoguchi.com/tokyo/s1000117339)・[車路と7階への入口](https://www.superoffice.jp/testcenter/ikebukuro.php)・[地下のてけてけ](https://www.hotpepper.jp/strJ001202146/)。 | 曲面の帯窓、薬局の開口・商品・台車、事務所、搬入路と赤い敷き分け。居酒屋は入口の白い立て看板、両脇の表示と下り手すりを分離。路上から見えない段数・蹴上げ（表現は最初の10段）、通り側の棚と奥の配置、目地の切り替えは推定。1階の物販は24時間。2階の調剤は平日の10〜21時、地下の店は17時〜23時半を基準にした。日建学院は屋上写真の看板を再現。上階の窓広告は撮影時の配色を優先し、現テナントや設備・車両リフトの方式は未確認。 |
+| 要町通り西側・`74fcc1e2`、`18bed23d` | [須藤石材の営業所と店内](https://www.sudo-sekizai.co.jp/branch/ikebukuro.html)・[営業所の位置](https://zenseki.or.jp/member/00270.shtml)、[ホテルの角](https://www.hotels.com/ho341535/hotel-strix-tokyo-tokyo-japan/)・[曲面入口](https://www.expedia.com/Tokyo-Hotels-Hotel-Strix-Tokyo.h3755.Hotel-Information)・[1階付近](https://tabelog.com/tokyo/A1305/A130501/13238150/)。 | 同じ住所の二棟を分けた。石材店は上部の青い塔と黄帯、低い見本、相談席、照明。9時〜17時半。ホテルは過去の外観を使用。現況・営業の有無は未確認。建物裏側やサービス扉は推定。 |
+| 北東・`4c87d14d` | [住友不動産池袋西口ビル](https://office.sumitomo-rd.co.jp/building/detail/toshima/ikebukuronishiguchi)・[三井住友銀行の案内](https://www.smbc.co.jp/kojin/tenpo/jouhou/resources/pdf/index_iten01.pdf?version=261207)・[角と共用玄関](https://www.chintai-jimusho.com/building/57975/253013/)。 | 角の丸み、銀色の横帯、奥まった入口と路地側を区別。銀行の窓口やATMはガラス越しの概形。館内の照明時間は推定で、窓口の営業時間を示さない。 |
+| C9・`cd3d456d` | [藤久ビル西1号館](https://www.office-navi.jp/building/02038518/)・[別館側](https://www.office-navi.jp/building/02036812/)・[側面の記録](https://tokyo.kashi-jimusho.com/detail/51996/)・[駅からの案内](https://advanced-net.co.jp/service/ikebukuro-westexit-testcenter/)、[auの所在地](https://www.uqwimax.jp/mobile/shoplist/E185PUM/)と[施工例](https://www.t-space.jp/media/case/a127)、[丸三証券の所在地](https://www.marusan-sec.co.jp/branch/tokyo/ikebukuro.html)。 | 西1号館（西池袋1-18-2）と別館（同1-18-6）を区別し、別館のアゼリア通り側のauとみずき通り側の入口、角の事務所を別々に制作。店の灯りは11〜20時。裏側や間口途中の切れ目、屋内寸法は推定。 |
+| C8・`c8b7bd1b` | [センタービルの外観](https://www.oasis-estate.jp/building/40133/158010)、[しゃぶ葉](https://tabelog.com/tokyo/A1305/A130501/13255480/dtlmap/)・[入口の記録](https://quanblog002.com/syabuyo-3965)、[REGAL SHOES](https://www.regal.co.jp/shoplist/detail/regal-shoes/shop00283)、[こやし屋の店舗](https://coyashiya.jp/store/ikebukuro-west/)・[2026年9月8日の開店記録](https://www.i-tenpo.com/news/open/14107)。上階は[大戸屋](https://store.ootoya.com/detail/27188/)、[快活CLUB](https://www.kaikatsu.jp/shop/detail/20325.html)、[まねきねこ](https://www.karaokemanekineko.jp/locations/tokyo/toshima/ikebukuro-nishiguchi-store/)。 | 従来のたい焼き・カプセル店の表示を外した。しゃぶ葉の地下入口、赤い靴店、専用喫煙所、買取店の順に配置。古いRED SOLEの写真と開業後を混在させない。C8真裏の扉と閉じた区画の幅、喫煙所奥の形は推定。 |
+| 公園から劇場通り沿い・`51ffeb23` | [東京都主税局の所在地・案内図](https://www.tax.metro.tokyo.lg.jp/jimusho/t_toshima)、[劇場通り側の入口と両側の立面](https://bunganet.tokyo/iwgp/)、[青い窓と銀色の曲面](https://ameblo.jp/hituzou/entry-12969795488.html)、[左右の塔の屋根](https://bru-archi.com/toshima-tozei-jimusho/)、[別の時期の西側庇](https://mirai-wood-archi.seesaa.net/article/201007article_1.html)、[東・正面・西から](https://kenchiku-pers.com/photo/toshima-national-government-building/)。 | 西池袋1-17-1、東京都豊島合同庁舎。旧版で架空の自転車店と担々麺店を置いていた場所。PLATEAU 412の屋根で双塔、縦リブと庇、約36mの本体、東の張り出しを分けた。小さな円孔が並ぶ外壁と反射ガラス、劇場通りに面する豊島都税事務所の円弧状のガラス戸、門扉のたたみ代を再現。張り紙・執務室・設備と夜間の明るさは推定。窓口へは入れない。 |
+| 西口公園前・`69973567` | [池袋ウエストパークビルの入口と裏面](https://www.office-navi.jp/building/02001971/)・[別方向](https://officil.com/est/bl/0034781)・[好日山荘池袋西口店](https://www.kojitusanso.jp/shop/kanto/ikebukuronishiguchi/)・[施工会社の店内写真](https://earth-line.co.jp/works/kouzitusansouikebukuronisiguchitenn/) | PLATEAUの低層棟と高層部の折れ、木の軒、植栽の菱形、石柱、右手の1b、赤い不動産販売の帯。木張りの現況を優先。販売棚・靴とザックは以前の店内の施工写真から。売場の細かな並び・什器の寸法や1b案内の細字は推定。11時〜20時。 |
+| 道路向かい・`eea67645` | [藤久ビル西2号館](https://tokyo.kashi-jimusho.com/detail/40421/)・[公園側からの街路](https://view.tokyo/?p=77295)・[キンコーズ池袋西口店](https://www.kinkos.co.jp/store/tokyo/t018/) | 角を向く窓と営業時間を再照合。既存の専用モデルを使い、事務所玄関と印刷店を分ける。平日の9時〜22時。 |
+
+各時刻はシミュレーション用の目安。曜日・特別営業を保証しない。店内を写せる角度であっても、この版で開放したのは地上の散策路と軒下。看板の図柄・価格・ポスターはゲーム用の近似表現。
+
+### 追加で照合したい写真
+
+1. C8を含む池袋西口センタービルの1階全体。向かいの歩道から、上屋の左右と地下飲食店入口、靴店の端が同じ写真に入る角度。奥の壁や柱の位置を確認できる。
+2. 2026年3月開業後のIT tower TOKYO前。C7出口の正面から少し斜めに、誘導タイル、車止めとタワーの柱脚まで写る角度。庇の下と歩道の境の検証に使える。
+3. 須藤石材に隣接するホテルストリックス東京の現在の路面。正面の入口から窓際と隣棟まで。現在の外観と掲示を確認したい。
+
+撮影できる公共の場所からの外観のみで十分。顔や車両番号、個人情報は不要。
+
 <a id="sources1562"></a>
 
 ## 3店舗の専用モデル　v1.5.6.2

@@ -17,15 +17,7 @@ export function readMinute(value: string | null) {
   return Number(value.slice(0, 2)) * 60 + Number(value.slice(-2))
 }
 export function skyAt(m: number, rain = false): Weather {
-  return m < 300 || m >= 1140
-    ? rain
-      ? 'rain'
-      : 'night'
-    : m < 570
-      ? 'morning'
-      : m < 1020
-        ? 'day'
-        : 'dusk'
+  return m < 300 || m >= 1140 ? (rain ? 'rain' : 'night') : m < 570 ? 'morning' : m < 1020 ? 'day' : 'dusk'
 }
 export function clockAt(origin: Weather, elapsed: number) {
   const { from, to, blend } = cycleAt(origin, elapsed)
@@ -56,11 +48,7 @@ export function fountainLabel(date: number, m: number) {
 }
 // Fictional tenant hours. A closing time before opening means next day.
 export const hours: Record<string, [number, number]> = {
-  cycles: [9, 20],
-  taiyaki: [10, 20],
   film: [10, 19],
-  tantan: [11, 1],
-  capsule: [10, 22],
   barber: [10, 20],
   parlor: [9, 21],
   bouquet: [10, 20],

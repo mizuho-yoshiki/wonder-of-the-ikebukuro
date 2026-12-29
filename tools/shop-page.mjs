@@ -33,6 +33,7 @@ export async function shopPage(
     deviceScaleFactor = 1,
     seed,
     fail = false,
+    traffic = false,
   } = {},
 ) {
   const p = await b.newPage({
@@ -77,7 +78,19 @@ export async function shopPage(
       const mirror = source.match(
         /\.info\.reset\(\),([\w$]+)\([\w$]+,[\w$]+,[\w$]+\),[\w$]+\.render\(/,
       )?.[1]
-      body = source.replace(
+      if (traffic) {
+        // Instrument only this intercepted copy of the production bundle.
+        // Use the live network attached to the actual lights and vehicles.
+        const life = source.match(/([\w$]+)\.blocks\([\w$]+,[\w$]+,[\w$]+,[\w$]+\)/)?.[1]
+        if (!life || !source.includes('signals:')) throw Error('Missing traffic probe')
+        body = source
+          .replace(
+            /signals:([\w$]+)\.signals,blocks:\1\.blocks/,
+            'signals:(window.roadTest=$1).signals,blocks:$1.blocks',
+          )
+          .replace(/([\w$]+)\.frame\([\w$]+,[\w$]+\),/, '$&window.activeLife=' + life + ',')
+      }
+      body = (traffic ? body : source).replace(
         /([\w$]+)\.frame\([\w$]+,[\w$]+\),/,
         '$&window.shop={world:$1,studies:' +
           (studies ?? 'undefined') +
@@ -120,11 +133,7 @@ export async function shopPage(
     start.observe(document, { subtree: true, attributes: true, attributeFilter: ['hidden'] })
     const raf = requestAnimationFrame
     window.requestAnimationFrame = (f) => {
-      if (
-        !window.loop &&
-        document.querySelector('#load')?.value === 9 &&
-        f.toString().includes('.render(')
-      )
+      if (!window.loop && document.querySelector('#load')?.value === 9 && f.toString().includes('.render('))
         window.loop = f
       return window.loop === f ? 1 : raf(f)
     }

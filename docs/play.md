@@ -14,11 +14,19 @@ PC は WASD または矢印で移動、Shift で走り、ドラッグで視点�
 
 URL の spot は 1〜6 または cafe / meet / izakaya / mart / ramen / gyoza / rice / flowers / atrium / gallery / counter / window / alley / bus / charcoal / records / noodles / books / crossing / sushi / produce / soba / service / station / lights / porch / rotary / avenue / towest / skewers / wok / patisserie / pottery / pharmacy / curry / forecourt / steps / concourse / landing / roastery / coffeebar / takeout / westexit、sky は morning / day / dusk / night / rain、view=third は三人称、compare=1 は比較開始です。cycle=1 で自動進行、season=spring / summer / autumn / winter で季節指定、people=off で通行人・店員非表示です。比較時は写真の光の条件を使います。URL は地点単位で、散歩中の座標は保存しません。
 
-## 西口の店を巡る（39か所）
+## 西口公園から五差路へ
+
+1. [西口公園前](https://wonder-of-the-ikebukuro.vercel.app/?spot=westpark&sky=day&season=autumn&at=14%3A20)に移動します。木の天井の左に菱形の植栽、右に池袋駅1b出口があります。道路を挟んだ劇場側の2aにはガラス屋根がかかっています。
+2. 劇場通りを北へ歩きます。合同庁舎の丸い玄関から[センタービル](https://wonder-of-the-ikebukuro.vercel.app/?retail=iron&sky=day&season=summer&at=12%3A20)に向かうと、C8の上屋と赤い靴店が見えます。駅から来る場合は[五差路](https://wonder-of-the-ikebukuro.vercel.app/?spot=gosaro&sky=day&season=spring&at=12%3A20)の東側でC9のエレベーターを探してみてください。
+3. 横断歩道に沿って一周します。C6はカフェの前、C7は[IT tower TOKYOの前](https://wonder-of-the-ikebukuro.vercel.app/?retail=it-patio&sky=dusk&season=autumn&at=17%3A34)。パン屋のガラス面と大きな軒の下の照り返しを[雨の夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=it-tower&sky=rain&season=summer&at=19%3A25)にも見比べられます。
+
+[新旧画像と経路図](guides/v1.6.0.pdf) ・ [8コースを含む散策路](../design/output/walks.md)。地下出口は地上部分のみです。信号の周期と通行人の動きはゲーム内の設定です。
+
+## 西口の店を巡る（53か所）
 
 [コンビニのレジ](https://wonder-of-the-ikebukuro.vercel.app/?retail=seven&sky=dusk&at=17:34&season=autumn&people=off) ・ [酒場の窓際](https://wonder-of-the-ikebukuro.vercel.app/?retail=table&sky=dusk&at=17:34&season=autumn&people=off) ・ [ゲームセンターの入口](https://wonder-of-the-ikebukuro.vercel.app/?retail=arcade&sky=dusk&at=17:34&season=autumn&people=off) ・ [マツキヨの売り場](https://wonder-of-the-ikebukuro.vercel.app/?retail=medfront&sky=dusk&at=17:34&season=autumn&people=off) ・ [新旧比較 PDF](../docs/guides/v1.5.4.1.pdf) ・ [実景照合と検証](../design/reviews/v1.5.4.1.md)
 
-「操作方法と設定」から「西口の店を巡る（39か所）」を開きます。上の「全景」「店先」「陳列」で距離を選び、下の矢印で店を切り替えます。夕方の17時34分から巡ると、カフェの窓辺や路地の看板に灯りがともります。「終了」でその場から歩き出せます。
+「操作方法と設定」から「西口の店を巡る（53か所）」を開きます。上の「全景」「店先」「陳列」で距離を選び、下の矢印で店を切り替えます。夕方の17時34分から巡ると、カフェの窓辺や路地の看板に灯りがともります。「終了」でその場から歩き出せます。
 
 [![タイトーステーションの1階。赤い矢印ボタンと決済端末、ガラスの中のぬいぐるみと箱の景品](../design/views/1.5.4.1.jpg)](https://wonder-of-the-ikebukuro.vercel.app/?retail=claw&sky=dusk&at=17:34&season=autumn&people=off)
 
@@ -45,12 +53,12 @@ URL の spot は 1〜6 または cafe / meet / izakaya / mart / ramen / gyoza / 
 - [噴水で待ち合わせ](https://wonder-of-the-ikebukuro.vercel.app/?spot=meet&sky=morning&cycle=1) から始めると、先に着いた一人が相手を待ち、二人で劇場方面へ向かいます。左下の散策地点から「噴水で待ち合わせ」を選ぶと、二人の待ち合わせをもう一度見られます。
 - 「≡」の「時間と天気を動かす」で、朝、昼、夕暮れ、夜、雨の夜を約3分で一周します。上部の天気ボタンと設定内の「朝の光」は固定表示です。散策地点や設定を開いたときと写真比較中は自動進行が止まります。比較中は人物が非表示になり、資料に合わせた天気になります。
 - 季節の標準設定は東京の暦です。設定から四季を指定して、木陰のベンチ付近の葉の量や色を比較できます。通行人と店員の表示も切り替えられます。
-- カフェを含めて計17店に立体の内装があります。路面の16店は歩道から眺める形式です。コンビニの傘は雨の夜に少なくなります。建物の位置と向きは PLATEAU に基づき、路面店の業種、屋号、内装は創作です。買い物や注文はできません。
+- 店の外から売り場を見る場所と、店内まで歩ける場所があります。[店先の一覧](../design/output/retail.md)で入れる範囲、実景を参照した場所と創作店を確認できます。買い物や注文はできません。コンビニの傘は雨の夜に少なくなります。
 - 写真04「東京芸術劇場」で、手前の黒いオブジェの輪郭、背景のひさし、ガラス屋根の位置を比較できます。写真05「木陰のベンチ」で同じオブジェを別方向から確認できます。
 - 一人称・三人称のどちらでも、スワイプ・ドラッグした方向にカメラが向きます。
 
 ## 再現範囲
 
-水盤を基準に東西228m・南北210mの地上区画に加え、西口の階段から地下1階の一部まで歩けます。劇場1階とカフェの一部にも入れます。区画寸法は地上の外接矩形です。出典と推定範囲は [ゲーム内資料](../public/credits.html)、地理データの処理方法と配置図の照合値は [地理データ](../design/data.md) に記載しました。写真と3Dではレンズ、撮影位置、舗装や外装、照明が異なります。記録写真に写る通行人、催事、雨の日の実測記録は含んでいません。
+水盤を基準に東西約254m・南北268mの範囲にある地上の道に加え、西口の階段から地下1階の一部まで歩けます。劇場1階とカフェの一部にも入れます。区画寸法は地上の外接矩形です。出典と推定範囲は [ゲーム内資料](../public/credits.html)、地理データの処理方法と配置図の照合値は [地理データ](../design/data.md) に記載しました。写真と3Dではレンズ、撮影位置、舗装や外装、照明が異なります。記録写真に写る通行人、催事、雨の日の実測記録は含んでいません。
 
 人物には新たに生成した架空の成人16人の顔素材を使用し、既存の歩行用骨格に輪郭や鼻筋、髪色、眼鏡を組み合わせています。春のシャツ、夏の半袖、秋の重ね着、冬の防寒着を季節に合わせて変更します。横断歩道を渡る人を含めて通行人は最大PC46人、スマホ30人です。うち16人には朝、昼、夕方、夜で変わる行き先を設定しました。店舗・案内所の人が18人、ベンチで冊子を読む人が2人います。同時に見える人数は場所や距離で変化します。個々の住人の丸一日の生活、全域の地上と主要な地下道、他の施設の屋内、昭和と未来、物語は今後の開発範囲です。

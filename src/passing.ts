@@ -46,6 +46,10 @@ export class PersonalSpace {
     b.seen = this.frame
     this.nearby.push(b)
   }
+  playerBrowsing() {
+    const b = this.recent.get('player')
+    return b?.seen === this.frame && Math.abs(b.y) < 1.1 && Math.hypot(b.vx, b.vz) < 0.35
+  }
   // Project neighbours onto the walker's forward and right axes. A late
   // arrival at a crossing yields, a queue slows down, a head-on pair parts.
   // A free walker can take a different line past a shop, unlike someone
@@ -79,8 +83,7 @@ export class PersonalSpace {
       const ahead = dx * ux + dz * uz
       if (ahead < -0.24 || ahead > 3.9) continue
       const across = dz * ux - dx * uz
-      const gap =
-        0.82 + (open ? 0.22 : 0) + (b.umbrella ? 0.22 : 0) + (b.id === 'player' ? 0.12 : 0)
+      const gap = 0.82 + (open ? 0.22 : 0) + (b.umbrella ? 0.22 : 0) + (b.id === 'player' ? 0.12 : 0)
       const normal = b.vz * ux - b.vx * uz
       const along = b.vx * ux + b.vz * uz
       const closing = speed - along
@@ -131,8 +134,7 @@ export class PersonalSpace {
       const check = (distance: number, offset: number) =>
         world.clear(x + ux * distance - uz * offset, z + uz * distance + ux * offset, 0.294)
       const forward = clamp(approach * 0.62, 0.12, 0.8)
-      const room = (s: number) =>
-        check(forward, shift * s) && check(forward * 0.36, shift * s * 0.6)
+      const room = (s: number) => check(forward, shift * s) && check(forward * 0.36, shift * s * 0.6)
       const sign = Math.sign(side)
       const fixed = post.id === 'player' || Math.hypot(post.vx, post.vz) < 0.24
       if (!room(sign)) {

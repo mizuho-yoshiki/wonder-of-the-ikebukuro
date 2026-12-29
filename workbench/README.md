@@ -1,6 +1,6 @@
 # 店舗のBlender制作ライブラリ
 
-[配置・実景・独立レビューの順序](../design/workflow.md) ・ [街路23棟](fronts/README.md) ・ [比較3店](atelier/README.md) ・ [OWNDAYS](owndays/README.md) ・ [既存の35部品](shopkit/README.md)
+[配置・実景・独立レビューの順序](../design/workflow.md) ・ [街路32棟](fronts/README.md) ・ [比較3店](atelier/README.md) ・ [OWNDAYS](owndays/README.md) ・ [既存の35部品](shopkit/README.md)
 
 実測した間口の左端を基準に、右が x、店内が y、上が z。単位はメートル。地図の辺や台帳の採寸値を先に固定する。以下は街路の `build.py` から呼び出す処理の索引。角地は `frame(i)` で別々の面を使う。壁、搬入口、空き区画は用途のまま作る。
 
@@ -43,15 +43,17 @@ stool(f, 1.2, 2.4, 0.05, "disc", 0x504C46, 0xCAAD8D, "Twill")
 
 ## 配布モデルの再現性
 
-印刷素材と文字の輪郭を[街路](fronts/README.md)・[比較3店](atelier/README.md)の手順で先に用意する。リポジトリ直下で次を実行する。
+印刷素材と文字の輪郭を[街路](fronts/README.md)・[比較3店](atelier/README.md)の手順で先に用意する。新しい作業環境では最初の2行で両方の印刷素材を生成する。街路の `tower` はセリフ体を `type-tower.json` に出力する。共通の `type.json` も必要なため、両ファイルを残す。
 
 ```sh
+python3 workbench/atelier/artwork.py
+python3 workbench/fronts/printwork.py
 python3 tools/dev run cabinets -- blender -b --factory-startup --disable-autoexec -t 2 --python-exit-code 1 --python workbench/atelier/check_finish.py -- family fronts packed
 python3 tools/dev run rebuild -- python3 workbench/verify.py
 ```
 
 `cabinets` では家具の空棚・段間隔を調べ、木材の摩耗・接触影・面取りと金属度の上書きも試す。`packed` を付けると、[Three.jsで圧縮前後を読み戻し](atelier/verify-finish.mjs)、頂点順の循環とUV変換を考慮して全三角形を1対1で照合する。面の欠落や表裏の反転も検出する。許容する距離は位置0.1mm、UV 0.0001、RGB 1/255。個別の全店舗には下記の配布物一致検査を使う。
 
-[再生成検査](verify.py)は各棟の入力を一時ディレクトリに複製し、接触影を含む通常書き出しと圧縮を行う。編集原本、制作中の出力、配信ファイルに上書きしない。既定は街路23棟と比較3店。対象を指定する場合は末尾に `family cafe` などのキーを並べる。別の基準フォルダには `--models` を使う。OWNDAYSは[専用手順](owndays/README.md)を継続する。
+[再生成検査](verify.py)は各棟の入力を一時ディレクトリに複製し、接触影を含む通常書き出しと圧縮を行う。編集原本、制作中の出力、配信ファイルに上書きしない。既定は街路32棟と比較3店。対象を指定する場合は末尾に `family cafe` などのキーを並べる。別の基準フォルダには `--models` を使う。OWNDAYSは[専用手順](owndays/README.md)を継続する。
 
 同一環境で圧縮後のバイトが違えば確認対象。形状変更が目的のときも自動で基準を更新しない。意図した差かを実景・旧版・現在の画面で調べ、再生成後の配布モデルとも照合する。Blenderが未使用のDracoライブラリについてエラーを出す場合、配布GLBと全件一致したときか、試験片でMeshopt圧縮後のPBR・頂点色・UVと什器の検査に合格したときだけ `run` はこの行を警告に分類する。

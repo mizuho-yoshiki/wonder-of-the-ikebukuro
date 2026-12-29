@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { retailViews, retailStop } from '../src/shops/retailViews.ts'
 import { frontLayout } from '../src/shops/frontSites.ts'
-import { Bounds, area } from '../src/bounds.ts'
+import { atOutfitter, itPodium, superseded } from '../src/shops/junctionSites.ts'
+import { Bounds, area, junctionArea, forecourtArea, porchArea, edgeDistance } from '../src/bounds.ts'
 import { hall } from '../src/district.ts'
 import { BusinessDay } from '../src/daylight.ts'
 import { streetRecord } from './addresses.mjs'
@@ -165,20 +166,58 @@ const publicUrl = 'https://wonder-of-the-ikebukuro.vercel.app/'
 // along the registered edge, while preserving the bay key and survey width.
 const frontSites = frontLayout(city.buildings).sites
 const focus = {
-  'cd3d456d-1': (3.421 + 10.023) / 2,
+  '69973567-0': 4.2,
+  '69973567-1': 10.567,
+  'c8b7bd1b-0': 3.142,
+  'c8b7bd1b-1': 12.124,
+  'c8b7bd1b-2': 18.837,
+  'ae9441cf-0': 3.451,
+  '74fcc1e2-0': 4.21,
+  'ae9441cf-2': 10.154,
+  'd82c30d8-0': 4.792,
+  'd82c30d8-1': 13.729,
+  'd82c30d8-2': 5.369,
+  'it-tokyo-0': 4.914,
+  'it-tokyo-2': 23.541,
+  'cd3d456d-1': (4.59 + 12.75) / 2,
   'cd3d456d-2': (14.013 + 18.226) / 2,
+  '51ffeb23-1': 5.34,
   'eea67645-0': 0,
   'eea67645-1': (10.822 + 13.832) / 2,
 }
 function marker({ key, building, l, r }) {
   if (!(key in focus)) return centre(l, r)
+  const { faces } = frontSites.find((s) => s.name === building)
   const {
-    origin: [x, z],
-    yaw,
-  } = frontSites.find((s) => s.name === building)
-  return [x + focus[key] * Math.cos(yaw), z - focus[key] * Math.sin(yaw)]
+    l: [x, z],
+    r: [u, v],
+    width,
+  } = faces[key === 'd82c30d8-2' || key === '51ffeb23-1' ? 1 : 0]
+  const d = key === '69973567-1' ? 2.506 : building === 'tower' ? 4.864 : building === 'civic' ? -2.67 : 0
+  const t = focus[key] / width
+  return [x + (u - x) * t + ((v - z) * d) / width, z + (v - z) * t - ((u - x) * d) / width]
 }
 function viewpoint(w, l, r, [x, z], key) {
+  const stop = {
+    '69973567-0': 'outdoor',
+    '69973567-1': 'exit1b',
+    'd82c30d8-0': 'espresso',
+    'd82c30d8-1': 'den',
+    'd82c30d8-2': 'steak',
+    'it-tokyo-0': 'it-patio',
+    'it-tokyo-2': 'grocer',
+    'c8b7bd1b-0': 'iron',
+    'c8b7bd1b-1': 'shoes',
+    'c8b7bd1b-2': 'koyashi',
+    'ae9441cf-0': 'teke',
+    '51ffeb23-1': 'pepper',
+    '74fcc1e2-0': 'memorial',
+    '18bed23d-0': 'hotel',
+    'ae9441cf-2': 'seims',
+    '4c87d14d-1': 'bankdoor',
+    'cd3d456d-1': 'au',
+  }[key]
+  if (stop) return Object.values(retailStop(stop).pose)
   if (key === 'eea67645-0') return Object.values(retailStop('printshop').pose)
   const a = Math.atan2(r[1] - l[1], r[0] - l[0]),
     sn = Math.sin(a),
@@ -237,7 +276,7 @@ export function catalogue(mobile = false) {
   return entries
     .map((e) => {
       const [x, z] = e.point
-      const inside = x >= area.west && x <= area.east && z >= area.north && z <= area.south
+      const inside = edgeDistance(x, z) >= 0
       const group = e.building ? '街路' : e.key === 'owndays' || e.l ? '路面' : '専用'
       // Seed unevaluated entries from how the facade was built, never from access.
       const graphics = e.graphics ??
@@ -260,9 +299,7 @@ export function shopLink(row, sky = 'day') {
 export function retailReport(rows, version) {
   const list = rows.map((r, i) => {
     const address = shopLink(r)
-    const label = address
-      ? '[昼](' + address + ') ・ [雨夜](' + shopLink(r, 'rain') + ')'
-      : '遠景のみ'
+    const label = address ? '[昼](' + address + ') ・ [雨夜](' + shopLink(r, 'rain') + ')' : '遠景のみ'
     return (
       '| ' +
       [
@@ -316,11 +353,10 @@ export function retailReport(rows, version) {
 }
 
 export function retailMap(rows, version) {
-  const scale = 7.5
-  const X = (x) => +(850 + x * scale).toFixed(1),
-    Y = (z) => +(1300 + z * scale).toFixed(1)
-  const draw = ({ p }) =>
-    '<polygon points="' + p.map(([x, z]) => X(x) + ',' + Y(z)).join(' ') + '"/>'
+  const scale = 7.1
+  const X = (x) => +(910 + x * scale).toFixed(1),
+    Y = (z) => +(1610 + z * scale).toFixed(1)
+  const draw = ({ p }) => '<polygon points="' + p.map(([x, z]) => X(x) + ',' + Y(z)).join(' ') + '"/>'
   const used = []
   const pins = rows.map((r, i) => {
     const x = X(r.point[0]),
@@ -366,27 +402,45 @@ export function retailMap(rows, version) {
       '</text>'
     return url ? '<a href="' + url + '">' + icon + '</a>' : '<g>' + icon + '</g>'
   })
+  // Trace the same street-level limits as the walker, including the
+  // covered corner that protrudes past the west pavement at West Park.
+  const porchCut = (u) => {
+    const [x, z] = atOutfitter(u, 0)
+    const [a, b] = atOutfitter(u, 1)
+    return [forecourtArea.west, z + ((b - z) * (forecourtArea.west - x)) / (a - x)]
+  }
   return [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 2240" font-family="sans-serif">',
     '<rect width="100%" height="100%" fill="#f7f5ef"/>',
     '<g fill="#dae1e0">',
     ...city.roads.map(draw),
     '</g><g fill="#e7e3d8" stroke="#c4c1ba">',
-    ...city.buildings.map(draw),
+    ...[...city.buildings.filter((b) => !superseded.has(b.id.slice(5, 13))), itPodium].map(draw),
     '</g>',
     '<rect x="0" y="0" width="1920" height="80" fill="#132e3b"/><text x="55" y="52" font-size="32" fill="white">池袋西口　店舗配置図　v' +
       version +
       '　　 ↑ 北　　 破線内が散策範囲</text>',
-    '<rect x="' +
-      X(area.west) +
-      '" y="' +
-      Y(area.north) +
-      '" width="' +
-      (area.east - area.west) * scale +
-      '" height="' +
-      (area.south - area.north) * scale +
+    '<polygon points="' +
+      [
+        [junctionArea.west, junctionArea.north],
+        [junctionArea.east, junctionArea.north],
+        [junctionArea.east, area.north],
+        [area.east, area.north],
+        [area.east, area.south],
+        [area.west, area.south],
+        [area.west, forecourtArea.south],
+        [forecourtArea.west, forecourtArea.south],
+        porchCut(porchArea.left),
+        atOutfitter(porchArea.left, porchArea.back),
+        atOutfitter(porchArea.right, porchArea.back),
+        porchCut(porchArea.right),
+        [forecourtArea.west, junctionArea.south],
+        [junctionArea.west, junctionArea.south],
+      ]
+        .map(([x, z]) => X(x) + ',' + Y(z))
+        .join(' ') +
       '" fill="none" stroke="#5b635f" stroke-width="3" stroke-dasharray="12 9"/>',
-    '<g font-size="25" fill="#344854"><text x="725" y="1100">西口公園</text><text x="390" y="1115">東京芸術劇場</text><text x="1510" y="559">駅前広場</text></g>',
+    '<g font-size="25" fill="#344854"><text x="800" y="1430">西口公園</text><text x="475" y="1440">東京芸術劇場</text><text x="1540" y="910">駅前広場</text><text x="365" y="475">西口五差路</text></g>',
     ...pins,
     '<rect y="2160" width="1920" height="80" fill="#fff"/><g font-size="26"><text x="50" y="2210" fill="#9d6645">● 平面</text><text x="250" y="2210" fill="#65598f">● 外観</text><text x="500" y="2210" fill="#126668">● 外から見る</text><text x="820" y="2210" fill="#225697">● 一部入店可</text><text x="1220" y="2210">地物原典　国土交通省 PLATEAU 豊島区 2025</text></g></svg>',
     '',

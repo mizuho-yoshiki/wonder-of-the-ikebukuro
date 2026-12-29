@@ -1,6 +1,9 @@
+import { towerCoord, belowTower } from './shops/junctionSites.ts'
 import { terrain } from './terrain.ts'
 import { reflectedView, pavingMask, ReflectionCadence, waterUV } from './pavementWater.ts'
 import { beds as parkBeds, boards as parkBoards } from './parkBoundary.ts'
+import { galleryLight, junctionHours, junctionPools, paintJunction, poolFragment } from './junctionPaint.ts'
+import { junctionCut, hoods } from './junctionAccess.ts'
 import { arcadeCut } from './arcadeSteps.ts'
 import { booth } from './square.ts'
 import { parkZ, plazaOutline, plazaBands } from './pavingPlan'
@@ -23,6 +26,8 @@ import {
 import { drainD, taxiKerb } from './taxiSurface.ts'
 import { crossings } from './traffic/network'
 import { crosswalks } from './crosswalks.ts'
+import { stripeFragment } from './junctionStripes.ts'
+import { linkedArm } from './junctionPlan.ts'
 import { accessCovers, plazaTile, refugeTiles, tactile } from './tactile.ts'
 import { lobby } from './atriumLayout.ts'
 import { angle, hall, well } from './district'
@@ -37,18 +42,18 @@ function surface(
   local = false,
 ) {
   const c = document.createElement('canvas')
-  c.width = c.height = 2048
+  c.width = local ? 2048 : 2176
+  c.height = local ? 1024 : 2560
   const p = c.getContext('2d')!
   if (local) {
     // A second, tightly cropped map resolves the painted characters and kerbs
     // without quadrupling the resolution of the entire district.
-    c.height = 1024
     p.scale(25.6, 25.6)
     p.translate(28, -12)
     p.rotate(gateYaw)
     p.translate(-115.08, 107.31)
   } else {
-    p.translate(896, 1280)
+    p.translate(1024, 1792)
     p.scale(7.5, 7.5)
   }
   const path = (pts: number[][]) => {
@@ -62,7 +67,7 @@ function surface(
     p.stroke()
   }
   p.fillStyle = '#a19f9b'
-  p.fillRect(-124, -175, 284, 284)
+  p.fillRect(-148, -257, 318, 370)
   const arc = (r: number, w: number, color: string) => {
     p.beginPath()
     p.arc(0, 0, r, 0, Math.PI * 2)
@@ -86,18 +91,21 @@ function surface(
     )
   }
   arc(8.45, 0.17, '#777676')
-  for (const a of roads) {
-    path(a.p)
-    p.closePath()
-    const veh = a.type.startsWith('車')
-    p.fillStyle = veh ? '#4b4d51' : '#888788'
-    p.fill()
-    if (!veh) {
-      p.lineWidth = 0.29
-      p.strokeStyle = '#bab7ad'
-      p.stroke()
+  function roadBed() {
+    for (const a of roads) {
+      path(a.p)
+      p.closePath()
+      const veh = a.type.startsWith('車')
+      p.fillStyle = veh ? '#4b4d51' : '#888788'
+      p.fill()
+      if (!veh) {
+        p.lineWidth = 0.29
+        p.strokeStyle = '#bab7ad'
+        p.stroke()
+      }
     }
   }
+  roadBed()
   // Brick bands finish at the rounded eastern corner of the north walk.
   if (!local) {
     p.save()
@@ -349,10 +357,10 @@ function surface(
   stroke(
     [
       [66.24, -99.92],
-      [67, -101],
-      [75, -120],
-      [84, -142],
-      [91.7, -161],
+      [68.42, -101],
+      [76.62, -120],
+      [86.11, -142],
+      [93.15, -161],
     ],
     0.155,
     white,
@@ -361,10 +369,10 @@ function surface(
   for (const sign of [-1, 1])
     stroke(
       [
-        [67 + sign * 3.48, -101],
-        [75 + sign * 3.48, -120],
-        [84 + sign * 3.48, -142],
-        [91.7 + sign * 3.48, -161],
+        [68.42 + sign * 3.48, -101],
+        [76.62 + sign * 3.48, -120],
+        [86.11 + sign * 3.48, -142],
+        [93.15 + sign * 3.48, -161],
       ],
       0.13,
       white,
@@ -415,9 +423,11 @@ function surface(
     }
     p.restore()
   }
+  if (!local) paintJunction(p, roads)
   paintRotary(p)
   paintParkCrossing(p)
-  for (const { x, z, angle, width, depth } of marks) {
+  for (const { i, x, z, angle, width, depth } of marks) {
+    if (linkedArm(i)) continue
     p.save()
     p.translate(x, z)
     p.rotate(angle)
@@ -477,17 +487,42 @@ function surface(
   // Paint and stop lines have the same asphalt substrate as the road.
   // Preserve their RGB and mask slab joints on the carriageway.
   if (!local) {
-    p.save()
-    p.globalCompositeOperation = 'destination-out'
-    p.globalAlpha = 0.73
-    p.fillStyle = '#000'
-    for (const a of roads)
-      if (a.type.startsWith('車')) {
-        path(a.p)
-        p.closePath()
-        p.fill()
-      }
-    p.restore()
+    function asphalt() {
+      p.save()
+      p.globalCompositeOperation = 'destination-out'
+      p.globalAlpha = 0.73
+      p.fillStyle = '#000'
+      for (const a of roads)
+        if (a.type.startsWith('車')) {
+          path(a.p)
+          p.closePath()
+          p.fill()
+        }
+      p.restore()
+    }
+    asphalt()
+    // The playable streets retain their full pitch. Reuse the outer
+    // margins for the two long sight lines beyond the walking boundary.
+    // Piecewise linear remaps meet at exact pixel boundaries (76,172).
+    for (const [west, north] of [
+      [true, false],
+      [false, true],
+      [true, true],
+    ]) {
+      p.save()
+      p.beginPath()
+      p.rect(west ? -148 : -126.4, north ? -257 : -216, west ? 21.6 : 300, north ? 41 : 326)
+      p.clip()
+      p.translate(-126.4, -216)
+      p.scale(west ? 0.064 : 1, north ? 0.34 : 1)
+      p.translate(126.4, 216)
+      p.fillStyle = '#a19f9b'
+      p.fillRect(-320, -300, 510, 410)
+      roadBed()
+      paintJunction(p, roads)
+      asphalt()
+      p.restore()
+    }
   } else {
     // Encode the surveyed outline in the unused alpha of the detail map.
     // The red taxi lane has similar RGB to brick, but is painted asphalt.
@@ -532,6 +567,9 @@ export function ground(w: World, city: any) {
     flow: { value: 0 },
     laneLights: { value: new T.Vector3() },
     parkLights: { value: new T.Vector3() },
+    gosaro: { value: junctionPools() },
+    junctionHours: { value: new T.Vector4() },
+    galleryHour: { value: 0 },
     eastLights: { value: new T.Vector3() },
     lanes: { value: surface(city.roads, marks, true) },
     slab: { value: surface(city.roads, marks) },
@@ -555,13 +593,14 @@ export function ground(w: World, city: any) {
         '#include <project_vertex>\nplaza=(modelMatrix*vec4(transformed,1.)).xyz;',
       )
     s.fragmentShader =
-      `varying vec3 plaza; uniform sampler2D slab,lanes,grain,refMap,shelter; uniform mat4 proj;uniform float t,night,rain,flow,fall,level;uniform vec3 shops,laneLights,parkLights,eastLights;\n` +
+      `varying vec3 plaza; uniform sampler2D slab,lanes,grain,refMap,shelter,gosaro; uniform vec4 junctionHours; uniform float galleryHour; uniform mat4 proj;uniform float t,night,rain,flow,fall,level;uniform vec3 shops,laneLights,parkLights,eastLights;\n` +
       s.fragmentShader
         .replace(
           '#include <map_fragment>',
           `
    vec2 pt=plaza.xz;
    ${arcadeCut}
+   ${junctionCut}
    if(pt.x>74. && pt.y< -44.) {
       vec2 sf=pt-vec2(115.08,-107.31);
       vec2 axis=vec2(${Math.cos(gateYaw)},${-Math.sin(gateYaw)});
@@ -573,7 +612,8 @@ export function ground(w: World, city: any) {
       ${exits.map(([u, d]) => 'if(abs(u - (' + u.toFixed(2) + '))<3.78 && abs(d-' + d.toFixed(2) + ')<1.432) discard;').join('\n')}
    }
    if(distance(pt,vec2(${well[0]},${well[1]}))<${(lobby.radius + 0.03).toFixed(3)}) discard;
-   vec4 mapped=texture2D(slab,pt*(7.5/2048.)+vec2(.4375,.625));
+   vec2 roadUV=pt+max(vec2(-126.4,-216.)-pt,vec2(0.))*vec2(.936,.66);
+   vec4 mapped=texture2D(slab,(roadUV*7.5+vec2(1024.,1792.))/vec2(2176.,2560.));
    vec3 paving=mapped.rgb;
    vec2 grid=mat2(.794,-.608,.608,.794)*pt*vec2(4.,3.8);
    // Plaza details from the JSCE overhead view and the ward's 019 / 027.
@@ -645,6 +685,78 @@ export function ground(w: World, city: any) {
        paving=mix(paving,vec3(.88,.861,.79),paint);
      }
    }
+   // C7 and the north corners use small, mottled interlocking stones.
+   // Preserve tactile paint, roads and the large flagstones at the lips.
+   float setts=0.;
+   if(pt.x< -12. && pt.y< -106. && mapped.a>.84 && paving.r-paving.b<.073){
+     setts=1.-smoothstep(-137.,-107.,pt.y);
+     vec2 blocks=pt.y< -172.?mat2(.96,.28,-.28,.96)*pt:mat2(.96,-.28,.28,.96)*pt;
+     vec2 base=blocks*vec2(6.61,6.99);
+     vec2 notch=sin(6.2831853*base.yx)*.105;
+     grid=base+notch;
+     paving=mix(paving,vec3(.362,.321,.271),setts*.75);
+     if(pt.x< -80. && pt.x> -101.4 && pt.y< -173.) paving=mix(paving,vec3(.342,.369,.369),.92);
+     if(pt.x< -106. && pt.y< -176.){
+       // Small ashlar courses run parallel to the hotel entrance. The
+       // pale inlay turns perpendicular to the chamfered salon window.
+       vec2 salonOrigin=pt-vec2(-123.58,-186.78);
+       vec2 salon=vec2(dot(salonOrigin,vec2(.5095,.8604)), dot(salonOrigin,vec2(-.8604,.5095)));
+       if(salon.y>0.&&salon.y<6.6&&abs(salon.x)<2.083){
+          float border=1.-smoothstep(.29,.303+aa,abs(salon.x));
+          paving=mix(vec3(.298,.288,.284),vec3(.50,.394,.331),border);
+          grid=salon*vec2(6.72,3.34);
+       }else{
+          grid=mat2(.962,-.273,.273,.962)*salonOrigin*vec2(4.37,6.15);
+          paving=mix(paving,vec3(.286,.289,.294),.78);
+       }
+     }
+   }
+   if(pt.x< -12. && pt.y< -50. && mapped.a>.84 && paving.r-paving.b<.073){
+     ${hoods
+       .map(
+         ({ x, z, c, s, width }) => `{
+       vec2 n=vec2(${s.toFixed(6)},${c.toFixed(6)}),d=pt-vec2(${x.toFixed(4)},${z.toFixed(4)});
+       vec2 lip=vec2(dot(d,vec2(n.y,-n.x)),dot(n,d));
+       if(abs(lip.x)<${(width * 0.5).toFixed(3)} && lip.y>0. && lip.y<1.52){
+          setts=0.; grid=(lip+vec2(0.,.007))*vec2(2.24,2.);
+          paving=mix(paving,vec3(.346,.368,.359),.65);
+       }
+     }`,
+       )
+       .join('\n')}
+   }
+   // The apron is a raised continuation of the pavement across the
+   // driveway. Keep the car mask intact for traffic and guide markers.
+   float alleyApron=0.;
+   if(pt.x< -75.44 && pt.x> -80.52 && pt.y< -182.98 && pt.y> -189.26){
+     vec2 q=pt-vec2(-79.59,-188.05);
+     float inset=q.x+.108*q.y;
+     float width=4.09+.108*q.y-.013*(q.y+1.14);
+     vec2 lip=vec2(inset,q.y+.278729*q.x);
+     if(lip.x>0. && lip.x<width && lip.y>=0. && lip.y<4.86){
+       // A two-cell stretcher alternates orientation every other
+       // diagonal. Both halves share the same joint and stone colour.
+       vec2 cell=mat2(.707107,.707107,-.707107,.707107)*q/.103;
+       vec2 block=floor(cell);
+       float course=mod(block.x+block.y,4.);
+       vec2 run=course<2.?vec2(1.,0.):vec2(0.,1.);
+       vec2 shift=run*mod(course,2.);
+       grid=block-shift+(fract(cell)+shift)/(1.+run);
+       setts=1.;
+       alleyApron=1.;
+       vec2 field=abs(lip-vec2(width*.5,2.37));
+       float grey=1.-smoothstep(-aa,aa,max(field.x-1.22,field.y-1.34));
+       paving=mix(vec3(.348,.189,.161),vec3(.213,.218,.229),grey);
+     }
+   }
+   if(pt.x< -84. && pt.y< -109. && pt.y> -164.){
+     vec2 apr=${towerCoord('pt')};
+     if(${belowTower}){
+        setts=0.;
+        grid=(apr-vec2(14.416,0.))*vec2(1.045,1.644737);
+        paving=vec3(.493,.471,.44);
+     }
+   }
    float detail=1.-smoothstep(.095,.66,aa*mix(4.,6.4,step(17.42,radial)*step(radial,31.)));
    vec2 edge=abs(fract(grid)-.5);
    float joint=(1.-smoothstep(.465,.5,max(edge.x,edge.y)));
@@ -654,8 +766,8 @@ export function ground(w: World, city: any) {
    vec4 stone=texture2D(grain,(floor(grid)+.5)/256.);
    float gravel=.54+.42*fine.r+.28*med.g+.22*large.r;
    float road=smoothstep(.073,.12,paving.r)*smoothstep(.30,.475,mapped.a);
-   road*=1.-smoothstep(.27,.38,paving.r-paving.b);
-   float shade=1.+detail*road*((stone.r-.5)*.248-.52*(1.-joint));
+   road=max(road,alleyApron)*(1.-smoothstep(.27,.38,paving.r-paving.b));
+   float shade=1.+detail*road*((stone.r-.5)*(.248+.412*setts)-.52*(1.-joint));
    if(radial<32. && mapped.a>.86){
       shade*=.99+.115*(fine.b-.5)+.052*(med.g-.5);
       if(radial>18. && radial<22.8 && pt.y>10. && pt.x>0.) shade*=.96;
@@ -748,7 +860,8 @@ export function ground(w: World, city: any) {
    // Surveyed carriageway alpha separates off-white thermoplastic paint
    // from the light stone paving and the buff tactile tiles.
    float carriage=mix(1.-smoothstep(.37,.79,mapped.a),smoothstep(.64,.91,laneMap.a),crop);
-   float paint=carriage*smoothstep(.24,.57,min(paving.g,paving.b))*(1.-smoothstep(.05,.20,abs(paving.r-paving.b)));
+   ${stripeFragment(marks)}
+   float paint=(1.-alleyApron)*carriage*smoothstep(.24,.57,min(paving.g,paving.b))*(1.-smoothstep(.05,.20,abs(paving.r-paving.b)));
    // Stable hollows in world space. Aggregate dries first, joints and the
    // gutter at the taxi stop stay wet. No noise threshold that jumps in time.
    float poolNoise=large.b*.55+med.b*.11+large.r*.21+med.r*.13;
@@ -844,6 +957,7 @@ export function ground(w: World, city: any) {
      vec3 light=vec3(1.,.58,.205)*(.037+.963*shops.x)*store+vec3(.94,.3,.23)*shops.y*doors;
      outgoingLight+=light*night*(.15+.77*paving)*shade*gravel*(1.-.43*wet);
    }
+   ${poolFragment}
    // Light the approaches without concealing ribs or the warning studs.
    outgoingLight+=guide*night*vec3(.042,.029,.009)*gravel;
    outgoingLight+=paint*night*vec3(.144,.142,.132)*gravel;
@@ -886,6 +1000,8 @@ export function ground(w: World, city: any) {
   floor.receiveShadow = true
   w.scene.add(floor)
   w.tick((t) => {
+    junctionHours(w.minute, uni.junctionHours.value)
+    uni.galleryHour.value = galleryLight(w.minute)
     uni.flow.value = w.flow
     const on = (key: string) => w.business.light(key)
     uni.parkLights.value.set(on('izakaya'), on('ramen'), on('cafe'))

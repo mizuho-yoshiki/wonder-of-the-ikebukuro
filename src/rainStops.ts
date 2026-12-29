@@ -28,7 +28,15 @@ export const rainStops: Record<
     range: 13,
   },
   10: { places: [hall(14, 1.4)], seconds: 12.5, gaze: 1.27, range: 29 },
-  52: { places: [[66.28, -17.65]], seconds: 8.6, gaze: -2.87, range: 16 },
+  52: {
+    places: [
+      [66.28, -17.65],
+      [70.85, -17.86],
+    ],
+    seconds: 8.6,
+    gaze: -2.87,
+    range: 16,
+  },
   54: {
     places: [
       [42.45, -20.81],
@@ -56,6 +64,10 @@ export const rainViews: Record<RainScene, [number, Point, number][]> = {
     [31, [69.28, -16.05], 4],
     [52, [63.56, -16.82], 3],
     [53, [73.1, -16.66], 1],
+    // Include the two PC-only shoppers so that revisiting the scene
+    // cannot place anyone on top of someone already reading a menu.
+    [56, [55.76, -15.98], 0],
+    [58, [76.59, -16.91], 1],
   ],
   busroof: [[27, [-8.45, -35.25], 1]],
 }

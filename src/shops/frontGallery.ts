@@ -1,3 +1,4 @@
+import type { Progress } from './transfer.ts'
 import * as T from 'three'
 import { studioModel, studioResources, studioSurface } from './studioAsset.ts'
 import { studyUniforms, studyMaterial, lampGlow } from './studyMaterial.ts'
@@ -5,15 +6,67 @@ import { batchFront } from './frontBatch.ts'
 import { tenantLights } from './frontHours.ts'
 import { storeIndex } from './frontLighting.ts'
 import { setShopLight } from './retailLight.ts'
-import type { FrontSite, frontLayout } from './frontSites.ts'
+import { junction, type FrontSite, type frontLayout } from './frontSites.ts'
 import type { World } from '../world.ts'
 
 type Street = ReturnType<typeof frontLayout>
 type Texture = { map: { value: T.Texture | null }; loaded: { value: number } }
 
+// At a broad crossing the nearest return is often on the same pavement.
+// Rank the walls actually visible from each display bay by angular coverage.
+// This is a two-plane approximation. Never fetch the neighbours' meshes.
+function openStreet(site: FrontSite, layout: Street) {
+  type Face = FrontSite['faces'][number]
+  const candidates: { face: Face; level: number; score: number }[] = []
+  for (const other of layout.sites) {
+    if (site === other) continue
+    for (const face of other.faces)
+      if (!face.tier && face.width > 2.5) candidates.push({ face, level: other.level, score: 0 })
+  }
+  const faces = site.faces.filter((f) => !f.tier)
+  const returns =
+    site.name === 'sugiyama' || site.name === 'tower' || site.name === 'azalea' || site.name === 'strix'
+  const bays = returns ? [faces[0], faces[site.name === 'azalea' ? 3 : 1]] : [faces[0]]
+  for (const [i, bay] of bays.entries()) {
+    const ax = (bay.r[0] - bay.l[0]) / bay.width,
+      az = (bay.r[1] - bay.l[1]) / bay.width
+    for (const f of [0.23, 0.5, 0.77]) {
+      const x = bay.l[0] + f * bay.width * ax,
+        z = bay.l[1] + f * bay.width * az
+      for (let j = -12; j <= 12; j++) {
+        const c = Math.cos(j * 0.103),
+          s = Math.sin(j * 0.103)
+        const dx = s * ax - c * az,
+          dz = c * ax + s * az
+        let nearest = 63,
+          hit
+        for (const item of candidates) {
+          const { l, r, width } = item.face
+          const u = (r[0] - l[0]) / width,
+            v = (r[1] - l[1]) / width
+          const denominator = dx * v - dz * u
+          if (denominator <= 0.01) continue
+          const t = ((z - l[1]) * u - (x - l[0]) * v) / denominator
+          if (t < 0.1 || t >= nearest) continue
+          const along = (x + dx * t - l[0]) * u + (z + dz * t - l[1]) * v
+          if (along < 0.0 || along > width) continue
+          nearest = t
+          hit = item
+        }
+        if (hit) hit.score += c * (i ? 0.59 : 1)
+      }
+    }
+  }
+  return candidates
+    .filter((a) => a.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 2)
+}
+
 // For the moving highlight, select two actual walls facing this lot across
 // the lane. Use their original planes and the small shared distance map.
-function reflected(site: FrontSite, layout: Street) {
+export function reflected(site: FrontSite, layout: Street) {
+  if (junction.has(site.name)) return openStreet(site, layout)
   const first = site.faces[0]
   const x = (first.l[0] + first.r[0]) * 0.5,
     z = (first.l[1] + first.r[1]) * 0.5
@@ -21,6 +74,7 @@ function reflected(site: FrontSite, layout: Street) {
   for (const other of layout.sites) {
     if (site === other) continue
     for (const face of other.faces) {
+      if (face.tier || face.width < 2.5) continue
       const { l, r, width } = face
       const u = (r[0] - l[0]) / width,
         v = (r[1] - l[1]) / width
@@ -28,7 +82,7 @@ function reflected(site: FrontSite, layout: Street) {
       const projection = (x - l[0]) * u + (z - l[1]) * v
       const side = Math.max(0, -projection, projection - width)
       const distance = Math.hypot(side, depth)
-      if (depth > 0 && distance < 60) candidates.push({ face, distance })
+      if (depth > 0 && distance < 60) candidates.push({ face, distance, level: other.level })
     }
   }
   return candidates.sort((a, b) => a.distance - b.distance).slice(0, 2)
@@ -38,15 +92,20 @@ function reflected(site: FrontSite, layout: Street) {
 // the third axis points out into the road. Only these lights get a halo.
 function lightPoints(name: string) {
   const coords: number[] = []
-  if (name === 'grill')
-    for (const x of [2.913, 3.817, 4.666, 5.477, 6.218]) coords.push(x, 2.661, 0.341)
-  if (name === 'sandwich')
-    for (const x of [1.821, 2.305, 2.963, 4.002]) coords.push(x, 2.339, -0.123)
+  if (name === 'grill') for (const x of [2.913, 3.817, 4.666, 5.477, 6.218]) coords.push(x, 2.661, 0.341)
+  if (name === 'sandwich') for (const x of [1.821, 2.305, 2.963, 4.002]) coords.push(x, 2.339, -0.123)
   if (name === 'donut') {
     for (let j = 0; j < 6; j++) coords.push(0.999 + j * 1.61, 5.557, -0.424)
-    for (const x of [2.67, 3.87, 6.54])
-      for (const y of [0.781, 2.243, 3.53]) coords.push(x, 2.828, -y)
+    for (const x of [2.67, 3.87, 6.54]) for (const y of [0.781, 2.243, 3.53]) coords.push(x, 2.828, -y)
   }
+  if (name === 'sugiyama') {
+    for (const [l, r] of [
+      [0.255, 3.661],
+      [5.465, 8.593],
+    ])
+      for (let i = 0; i < 3; i++) coords.push(l + ((r - l) * (i + 0.5)) / 3, 2.142, -0.788)
+  }
+  if (name === 'tower') for (const x of [1.172, 4.433, 7.909]) coords.push(x, 2.486, -6.327)
   return coords
 }
 
@@ -55,9 +114,10 @@ export async function loadFront(
   layout: Street,
   texture: Texture,
   signal: AbortSignal,
+  progress?: Progress,
 ) {
   const url = new URL(`../models/fronts/f_${site.name}.glb`, import.meta.url).href
-  const scene = await studioModel(url, signal)
+  const scene = await studioModel(url, signal, progress)
   return prepareFront(scene, site, layout, texture)
 }
 
@@ -74,7 +134,7 @@ export function prepareFront(scene: T.Group, site: FrontSite, layout: Street, te
     const u = studyUniforms({ origin: at, yaw, name: 'street' }, texture)
     u.sheetPixels.value.set(layout.width, layout.height)
     // Signed distance from the two optional side walls at each pixel.
-    for (let j = 1; j < site.faces.length; j++) {
+    for (let j = 1; j < Math.min(3, site.edges.length); j++) {
       const {
         angle,
         at: [a, b],
@@ -84,9 +144,15 @@ export function prepareFront(scene: T.Group, site: FrontSite, layout: Street, te
       u.returns.value[j - 1].set(-s, c, s * a - c * b)
     }
     for (const q of u.probes.value) q.set(0, 0, 0, 0)
-    reflected(site, layout).forEach(({ face: { l, r, width, u: ox, v: oy, w, h } }, i) => {
-      u.probes.value[2 * i].set(...l, (r[0] - l[0]) / width, (r[1] - l[1]) / width)
+    reflected(site, layout).forEach(({ level, face: { l, r, width, u: ox, v: oy, w, h, plate } }, i) => {
+      const x = (r[0] - l[0]) / width,
+        z = (r[1] - l[1]) / width
+      // The same plate origin as the distant shell, including IT tower's
+      // wider glazed base. Vertical zero is 20 cm below the local pavement.
+      const start = plate?.start ?? 0
+      u.probes.value[2 * i].set(l[0] + x * start, l[1] + z * start, x, z)
       u.probes.value[2 * i + 1].set(ox, layout.height - oy - h, w, h)
+      u.wallLevels.value.setComponent(i, level - 0.2)
     })
     scene.name = 'street/' + name
     const roller = new T.Group()
@@ -179,12 +245,14 @@ export function prepareFront(scene: T.Group, site: FrontSite, layout: Street, te
         setShopLight(u.shopPhase.value, world, power)
         tenantLights(u.tenants.value, site.name, world.minute)
         u.look.value.x = share
-        if (glow) glow.visible = power > 0
+        if (glow) {
+          const energy = name === 'tower' ? u.tenants.value.y : power
+          glow.visible = energy > 0
+        }
         const scale = height * 0.5 * camera.projectionMatrix.elements[5]
         u.viewScale.value.set(p.x, p.y, p.z, scale)
         if (eye) main.setFromProjectionMatrix(matrix.multiplyMatrices(eye, scene.matrixWorld))
-        if (reflection)
-          wet.setFromProjectionMatrix(matrix.multiplyMatrices(reflection, scene.matrixWorld))
+        if (reflection) wet.setFromProjectionMatrix(matrix.multiplyMatrices(reflection, scene.matrixWorld))
         for (const { mesh, box, sphere, threshold, ranges } of bounds)
           mesh.visible = ranges
             ? ranges.apply(mesh.geometry, eye ? main : undefined, reflection ? wet : undefined)

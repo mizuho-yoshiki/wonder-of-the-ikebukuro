@@ -4,13 +4,10 @@ import { readFileSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
 
 const city = JSON.parse(readFileSync(new URL('../public/city.json', import.meta.url), 'utf8'))
-assert.equal(city.buildings.length, 571)
+assert.equal(city.buildings.length, 765)
 assert.equal(city.buildings.filter((b) => b.lod === 2).length, 126)
-assert.equal(city.roads.length, 201)
-assert.deepEqual(
-  new Set(city.roads.map((r) => r.type)),
-  new Set(['車道部', '歩道部', '車道交差部', '島']),
-)
+assert.equal(city.roads.length, 349)
+assert.deepEqual(new Set(city.roads.map((r) => r.type)), new Set(['車道部', '歩道部', '車道交差部', '島']))
 for (const item of [...city.roads, ...city.buildings]) {
   assert.ok(item.p.length >= 3 && item.p.every((p) => p.length === 2 && p.every(Number.isFinite)))
   if ('h' in item) assert.ok(item.h > 0)

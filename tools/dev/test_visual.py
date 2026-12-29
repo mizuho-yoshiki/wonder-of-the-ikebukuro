@@ -145,6 +145,21 @@ class Checkpoint(unittest.TestCase):
         with self.assertRaises(ValueError):
             matrix.collect(self.folder, self.config, self.group)
 
+    def test_new_footway(self):
+        self.view["beforeAccess"] = "outside"
+        self.assertIn("before: expected previous block", self.inspect()[0]["issues"])
+        for side in ("before", "after"):
+            path = self.folder / (side + ".json")
+            obj = common.load(path)
+            obj["rows"][0].update(clear=False, issues=["blocked", "reflection"])
+            common.save(path, obj)
+        row = self.inspect()[0]
+        self.assertEqual(row["beforeAccess"], "outside")
+        self.assertFalse(row["draw"][0]["clear"])
+        self.assertEqual(row["issues"], ["before: reflection", "after: blocked", "after: reflection"])
+        del self.view["beforeAccess"]
+        self.assertIn("before: blocked", self.inspect()[0]["issues"])
+
     def test_metadata(self):
         self.inspect()
         (self.target / "data.json").write_text("{}")

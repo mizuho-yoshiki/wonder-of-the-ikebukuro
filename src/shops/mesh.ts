@@ -24,7 +24,7 @@ function cylinder(ratio: number, sides: number) {
 // Both the deferred and immediate paths use this count. In particular, thin
 // cylinders omit caps. Sold stock must always start on the same triangle.
 function elementCount(shape: T.BufferGeometry, radius: number, kind: number) {
-  if (shape instanceof T.CylinderGeometry && radius < 0.12 && kind !== light)
+  if (shape instanceof T.CylinderGeometry && radius < 0.12 && kind !== light && kind !== streetLens)
     return shape.groups[0].count + (radius < 0.02 ? 0 : (shape.groups[1]?.count ?? 0))
   return shape.index?.count ?? shape.attributes.position.count
 }
@@ -53,6 +53,7 @@ export const wood = 1,
   polished = 21,
   reeded = 22,
   bamboo = 23,
+  streetLens = 24,
   wrapper = 32,
   film = 33,
   contact = 64,
@@ -66,15 +67,11 @@ function buffers(vertices: number, indices: number, byteIds: boolean, tier: numb
     next: 0,
     cursor: 0,
     index:
-      vertices > 65535
-        ? new T.Uint32BufferAttribute(indices, 1)
-        : new T.Uint16BufferAttribute(indices, 1),
+      vertices > 65535 ? new T.Uint32BufferAttribute(indices, 1) : new T.Uint16BufferAttribute(indices, 1),
     position: new T.Float32BufferAttribute(3 * vertices, 3),
     uv: new T.Float32BufferAttribute(2 * vertices, 2),
     color: new T.Float16BufferAttribute(3 * vertices, 3),
-    surface: byteIds
-      ? new T.Uint8BufferAttribute(vertices, 1)
-      : new T.Float32BufferAttribute(vertices, 1),
+    surface: byteIds ? new T.Uint8BufferAttribute(vertices, 1) : new T.Float32BufferAttribute(vertices, 1),
     normal: lit ? new T.Int8BufferAttribute(3 * vertices, 3, true) : undefined,
     pivot: tier && !lit ? new T.Float32BufferAttribute(3 * vertices, 3) : undefined,
   }
@@ -153,8 +150,7 @@ export class Batch {
       const id = kind === tile && Math.abs(n.x) > 0.9 ? sideTile : kind
       let b = 0.74 + 0.26 * n.y + 0.1 * n.z - 0.17 * n.x
       if (!this.lit && kind === metal)
-        b *=
-          0.72 + 0.25 * Math.sin(n.x * 12) + 0.68 * Math.abs(n.y * 0.68 - n.x * 0.52 + n.z * 0.45) ** 12
+        b *= 0.72 + 0.25 * Math.sin(n.x * 12) + 0.68 * Math.abs(n.y * 0.68 - n.x * 0.52 + n.z * 0.45) ** 12
       if (kind === print) b = 1.06
       if (kind === light) b = 1.66
       if (this.lit) b = 1

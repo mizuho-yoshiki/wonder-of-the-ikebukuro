@@ -159,6 +159,18 @@ v1.5.6.1 で創作店19店の店構えを改修。全景は同じ場所から撮
 - 同じ建物を複数の店舗で共有するときは営業時刻と点灯範囲を分ける。材質をまとめても、色、光沢、金属度、照明、視野判定は元の部材ごとに残す。
 - 見えないと判断した物が本当に隠れているかを実描画で確かめる。雨の鏡像、遠近の移行、取得失敗中は判定を解除する。
 
+<a id="tour160"></a>
+
+## v1.6.0　西口公園前と五差路
+
+[建物別の出典](sources.md#sources160) ・ [編集用9棟](../workbench/fronts/README.md#gosaro) ・ [散策路と比較画像](../docs/guides/v1.6.0.pdf) ・ [読み込みと描画の検証](reviews/v1.6.0.md)
+
+店巡りは53か所・159視点。各店の広がりに合わせて全景・入口・細部を選ぶ。竣工年の異なる外観と資料上の地物を区別し、既存の創作店は実景に置き換えた。以前の位置リンクは現在の地表を開くため、旧ビルの記録を確認するときは比較資料を使う。
+
+- [好日山荘](https://wonder-of-the-ikebukuro.vercel.app/?retail=outdoor&sky=day&season=autumn&at=14%3A20)の入口前は石柱の両側を歩ける。柱の奥の壁面・1b階段・ガラス扉を別々に扱う。小物の密度を変え、登山靴・ザック・ポールの間に売場の通路を取った。
+- [センタービル](https://wonder-of-the-ikebukuro.vercel.app/?retail=iron&sky=day&season=summer&at=12%3A20)と[五差路](https://wonder-of-the-ikebukuro.vercel.app/?spot=gosaro&sky=day&season=spring&at=12%3A20)は地下の飲食店入口・売り場・路地の順序を確認する。調剤と物販、カフェと上階のレストランで点灯時刻を共用しない。ホテルは旧外観のため営業案内をしない。
+- [IT tower TOKYO](https://wonder-of-the-ikebukuro.vercel.app/?retail=it-patio&sky=dusk&season=autumn&at=17%3A34)は上階・1階の後退・北側の返りを別々に測る。代替形状を出している間も同じ柱脚と机の手前で止まり、雨の反射には画面外の景色も残す。軒裏の文字の反射は乾いた昼にも見える。
+
 ## 数え方と再検査
 
 - `npm run survey` で [台帳](output/retail.md) と [配置図](output/retail.svg) を再生成。路面と街路は描画用の間口と地物の辺を参照。角の眼鏡店と専用の5地点は代表点を記録する。地物IDは建物IDの先頭8桁。専用箇所の未計測の幅は「—」。

@@ -1,8 +1,25 @@
+import { outfitterLocal } from './shops/junctionSites.ts'
 import { belowStation } from './west.ts'
 export type Point = [number, number]
 export const area = { west: -99, east: 129, north: -146, south: 64 }
+// Join the surveyed streets without unlocking the unmodelled quarters on
+// either side. The park crossing opens both pavements along Theatre-dori.
+export const junctionArea = { west: -125.3, east: -10.5, north: -204, south: -112 }
+export const forecourtArea = { west: -110.5, east: -86, north: -114, south: -57 }
+export const porchArea = { left: -0.21, right: 11.07, front: -3.72, back: 4.471 }
+export const overview = { ...area, west: junctionArea.west, north: junctionArea.north }
+function inset(x: number, z: number, a: typeof area) {
+  return Math.min(x - a.west, a.east - x, z - a.north, a.south - z)
+}
 export function edgeDistance(x: number, z: number) {
-  const d = Math.min(x - area.west, area.east - x, z - area.north, area.south - z)
+  const d = Math.max(inset(x, z, area), inset(x, z, junctionArea), inset(x, z, forecourtArea))
+  if (x < -106 && x > -118 && z > -83 && z < -60) {
+    const [u, v] = outfitterLocal(x, z)
+    return Math.max(
+      d,
+      Math.min(u - porchArea.left, porchArea.right - u, v - porchArea.front, porchArea.back - v),
+    )
+  }
   return x > 124 && z < -50 ? Math.max(d, belowStation(x, z)) : d
 }
 type Footprint = { p: Point[]; x0: number; x1: number; z0: number; z1: number }
@@ -40,7 +57,7 @@ export class Bounds {
       x1 = Math.max(...xx),
       z0 = Math.min(...zz),
       z1 = Math.max(...zz)
-    if (x0 < area.east + 26 && x1 > area.west - 1 && z0 < area.south + 1 && z1 > area.north - 1)
+    if (x0 < area.east + 26 && x1 > overview.west - 1 && z0 < area.south + 1 && z1 > overview.north - 1)
       this.lots.push({ p, x0, x1, z0, z1 })
   }
   clear(x: number, z: number, r = 0.255) {

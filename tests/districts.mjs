@@ -2,6 +2,7 @@
 // public routes. Here we deliberately traverse the same boundaries repeatedly.
 import assert from 'node:assert/strict'
 import { spots, spotKey } from '../src/shots.ts'
+import { addresses } from '../src/shops/frontSites.ts'
 
 const circuit = ['parkfold', 'geigeki', 'narrow', 'mart', 'gatefront', 'crossreturn', 'annex']
 const places = circuit.map((key) => {
@@ -12,7 +13,7 @@ const places = circuit.map((key) => {
 
 export async function checkDistricts(page, phone) {
   const profile = phone ? 'compact' : 'desktop'
-  const walk = await page.evaluate(() => {
+  const walk = await page.evaluate((buildingCount) => {
     const { cityWorld: w, gpu, camera } = window
     const find = (name) => w.scene.getObjectByName(name)
     const check = (ok, msg) => {
@@ -36,8 +37,22 @@ export async function checkDistricts(page, phone) {
     const coach = find('traffic/bus')
     const crowd = find('residents'),
       road = find('traffic')
-    check(shops.length >= 30 && walkers.length && coach, 'missing residents or shops ' + shops.length)
-    const permanent = [...shells, ...shops.map((o) => o.children[0])]
+    check(walkers.length && coach, 'missing residents or bus')
+    // The West Center Building and the joint government offices replace
+    // four fictional shop groups. The permanent proxy holds one front
+    // index per building, even before any close-up GLB has loaded.
+    const tenants = new Set(shops.map((o) => o.name.slice(5)))
+    check(shops.length === 29 && tenants.size === 29, 'shop groups ' + [...tenants].join(','))
+    for (const key of ['taiyaki', 'capsule', 'cycles', 'tantan'])
+      check(!tenants.has(key), 'retired shop ' + key)
+    const street = find('street/distant')
+    const fronts = street?.geometry?.getAttribute('front')
+    check(fronts && fronts.count === street.geometry.attributes.position.count, 'missing street faces')
+    const ids = new Set()
+    for (let i = 0; i < fronts.count; i++) ids.add(fronts.getX(i))
+    for (let i = 0; i < buildingCount; i++) check(ids.has(i), 'missing street building ' + i)
+    check(ids.size === buildingCount && street.castShadow, 'invalid street shell')
+    const permanent = [...shells, street, ...shops.map((o) => o.children[0])]
     const saved = permanent.map((m) => m.geometry)
     const masks = [w.discs.length, w.lots.length]
     const position = coach.position.clone()
@@ -209,6 +224,8 @@ export async function checkDistricts(page, phone) {
       frames,
       crossed,
       prepared,
+      shops: shops.length,
+      buildings: ids.size,
       metres: Math.round(walking),
       bus: Math.round(bus),
       actors,
@@ -217,7 +234,7 @@ export async function checkDistricts(page, phone) {
       earlier,
       lights: Math.abs(w.illumination - startLight) > 0.3,
     }
-  })
+  }, addresses.length)
   console.log(profile, 'walk', JSON.stringify(walk))
   assert.equal(walk.crossed, 6)
   assert.ok(walk.prepared > 0)

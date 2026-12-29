@@ -3,16 +3,16 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { surveyRetail } from '../design/retail.mjs'
 import { shiftRoute, workers } from '../src/shops/staff.ts'
-import { foodKeys, foodProbes, probeFor, westProbes, shopProbes } from '../src/shops/shopProbes.ts'
 import {
-  curtainKeys,
-  dish,
-  drape,
-  jacket,
-  slip,
-  specials,
-  wallMenu,
-} from '../src/shops/diningArt.ts'
+  foodKeys,
+  foodFrames,
+  foodSlots,
+  foodProbes,
+  probeFor,
+  westProbes,
+  shopProbes,
+} from '../src/shops/shopProbes.ts'
+import { curtainKeys, dish, drape, jacket, slip, specials, wallMenu } from '../src/shops/diningArt.ts'
 import { menuInk, menuLamp } from '../src/shops/mesh.ts'
 import * as art from '../src/shops/parkArt.ts'
 import { retailStop, sections, retailMenu } from '../src/shops/retailViews.ts'
@@ -23,15 +23,9 @@ import { Bounds } from '../src/bounds.ts'
 
 function sheets(labels) {
   for (const [i, [x, y, w, h]] of labels.entries()) {
-    assert.ok(
-      x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= 2048 && y + h <= 1024,
-      [x, y, w, h].join(','),
-    )
+    assert.ok(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= 2048 && y + h <= 1024, [x, y, w, h].join(','))
     for (const [a, b, u, v] of labels.slice(0, i)) {
-      assert.ok(
-        x + w <= a || a + u <= x || y + h <= b || b + v <= y,
-        [x, y, w, h] + ' vs ' + [a, b, u, v],
-      )
+      assert.ok(x + w <= a || a + u <= x || y + h <= b || b + v <= y, [x, y, w, h] + ' vs ' + [a, b, u, v])
     }
   }
 }
@@ -60,7 +54,7 @@ test('カフェの案内・劇場の印刷面と無地の参照領域を分け�
 test('創作店の品書きと札・のれん・レコードジャケットが重ならない', () => {
   const labels = [...cells(5, jacket), ...curtainKeys.flatMap(drape)]
   const menus = [...curtainKeys, 'curry', 'patisserie', 'bakery', 'parlor', 'records']
-  assert.equal(menus.length, 16)
+  assert.equal(menus.length, 14)
   for (const key of menus) {
     const list = specials(key)
     assert.equal(list.length, 4)
@@ -89,8 +83,30 @@ test('店巡りの地区ボタンは全景に合わせ、営業前・閉店後�
   })
   assert.deepEqual(
     sections.map(([id]) => id),
-    ['corner', 'tobuwest', 'terrace', 'mimosa', 'wok', 'parlor', 'donut', 'stretch'],
+    [
+      'corner',
+      'tobuwest',
+      'terrace',
+      'mimosa',
+      'wok',
+      'parlor',
+      'donut',
+      'stretch',
+      'outdoor',
+      'tower',
+      'seims',
+      'stone',
+    ],
   )
+  for (const description of [
+    '好日山荘の1b入口',
+    '東京都豊島合同庁舎の双塔',
+    '東京都豊島合同庁舎の玄関',
+    'IT tower TOKYOのロビー',
+    '新時代の厨房',
+  ])
+    assert.ok(menu.includes(description), description)
+  assert.ok(!menu.includes('紅蓮') && !menu.includes('西池サイクル'))
   assert.equal(starts[0], 0)
   assert.ok(starts.slice(1).every((n, i) => n > starts[i]))
   for (const [id, closed] of [
@@ -136,8 +152,7 @@ function checkAisle(shop, points, key) {
       const near = Math.min(xyz[a + 2], xyz[b + 2], xyz[c + 2]),
         far = Math.max(xyz[a + 2], xyz[b + 2], xyz[c + 2])
       for (const [u, v] of samples) {
-        if (l > u + clearance || r < u - clearance || near > v + clearance || far < v - clearance)
-          continue
+        if (l > u + clearance || r < u - clearance || near > v + clearance || far < v - clearance) continue
         const d = Math.hypot(Math.max(l - u, u - r, 0), Math.max(near - v, v - far, 0))
         assert.ok(d >= clearance, key + ' at ' + [u, v] + ' gap ' + d + ' m')
       }
@@ -145,7 +160,7 @@ function checkAisle(shop, points, key) {
   }
 }
 for (const mobile of [false, true])
-  test((mobile ? '軽量' : '通常') + '　飲食店18人分の出退勤と18面のガラスの街路方向を検査', () => {
+  test((mobile ? '軽量' : '通常') + '　飲食店16人分の出退勤と16面のガラスの街路方向を検査', () => {
     const { w, shift } = surveyRetail(mobile)
     checkMenuLayers(w)
     // Match takeCover's clearance test with the full frontage loaded,
@@ -162,17 +177,16 @@ for (const mobile of [false, true])
       assert.ok(w.scene.getObjectByName('shop/patisserie').visible)
     }
     const staff = workers.filter(
-      ([key]) =>
-        ['izakaya', 'ramen'].includes(key) || (key !== 'restaurant' && foodKeys.includes(key)),
+      ([key]) => ['izakaya', 'ramen'].includes(key) || (key !== 'restaurant' && foodKeys.includes(key)),
     )
-    assert.equal(staff.length, 18)
+    assert.equal(staff.length, 16)
     for (const [key, x, z] of staff) {
       const shop = w.scene.getObjectByName('shop/' + key)
       assert.ok(shop, key)
       checkAisle(shop, shiftRoute(key, shop, x, z).points, key)
     }
     // Include the sloped lot north of the park, where the front model
-    // has no walking clerk. Use the actual origins of the 19 shutters.
+    // has no walking clerk. Use the actual origins of the 17 shutters.
     const tenants = [...staff.map(([id]) => id), 'restaurant']
     shift(0)
     for (const id of tenants) {
@@ -206,8 +220,13 @@ for (const mobile of [false, true])
         )
       }
     }
-    assert.equal(foodKeys.length, 18)
+    assert.equal(foodKeys.length, 16)
+    assert.equal(foodFrames.length, 18)
+    assert.equal(foodFrames[15], null)
+    assert.equal(foodFrames[16], null)
+    assert.equal(foodSlots[17], 'belgaube')
     for (const [i, key] of foodKeys.entries()) {
+      assert.equal(foodFrames[foodSlots.indexOf(key)], foodProbes[i])
       const [px, pz, t] = foodProbes[i]
       const [bx, bz] = hall(3.16, 37.15)
       const shop =
@@ -220,10 +239,7 @@ for (const mobile of [false, true])
       } = shop
       assert.equal(probeFor(key, shop.position), shopProbes.length + westProbes.length + i)
       assert.equal(probeFor(key, { x: x + 10, z }), -1)
-      assert.ok(
-        Math.hypot(x + 0.7 * Math.sin(y) - px, z + 0.7 * Math.cos(y) - pz) < 0.001,
-        key + ' origin',
-      )
+      assert.ok(Math.hypot(x + 0.7 * Math.sin(y) - px, z + 0.7 * Math.cos(y) - pz) < 0.001, key + ' origin')
       assert.ok(Math.cos(t + y - Math.PI) > 0.999999, key + ' outward')
     }
     const file = readFileSync('src/models/foodStreet.webp')

@@ -1,0 +1,389 @@
+{
+  "site": "west-crossing",
+  "spot": "gosaro",
+  "target": "study/cafe",
+  "views": [
+    {
+      "id": "till",
+      "zone": "inside",
+      "angle": "front",
+      "pose": [
+        19.532,
+        2.034,
+        1.572,
+        -0.135,
+        64
+      ]
+    },
+    {
+      "id": "bar",
+      "zone": "inside",
+      "angle": "oblique",
+      "stop": "order"
+    },
+    {
+      "id": "books",
+      "zone": "inside",
+      "angle": "near",
+      "stop": "library"
+    },
+    {
+      "id": "salon",
+      "zone": "inside",
+      "angle": "far",
+      "pose": [
+        19.79,
+        -1.94,
+        3.03,
+        0.0,
+        68
+      ]
+    },
+    {
+      "id": "medfront",
+      "stop": "medfront",
+      "angle": "near",
+      "zone": "outside",
+      "target": "study/drug"
+    },
+    {
+      "id": "inn",
+      "stop": "inn",
+      "angle": "near",
+      "zone": "outside",
+      "target": "study/izakaya"
+    },
+    {
+      "id": "close",
+      "stop": "close",
+      "angle": "near",
+      "zone": "outside",
+      "target": "bel/model"
+    },
+    {
+      "id": "gosaro",
+      "angle": "far",
+      "zone": "outside",
+      "target": "street/distant",
+      "beforeTarget": "西池袋・遠景",
+      "beforeAccess": "outside",
+      "pose": [
+        -38.3,
+        -151.79,
+        -1.46181,
+        0.1353,
+        56.72532
+      ],
+      "portrait": [
+        -38.3,
+        -151.79,
+        -1.46181,
+        0.1353,
+        89
+      ]
+    },
+    {
+      "id": "it-tower",
+      "angle": "far",
+      "zone": "outside",
+      "target": "street/distant",
+      "beforeTarget": "西池袋・遠景",
+      "beforeAccess": "outside",
+      "pose": [
+        -41.72,
+        -158.62,
+        -1.75042,
+        0.5608,
+        80.94788
+      ],
+      "portrait": [
+        -41.72,
+        -158.62,
+        -1.75042,
+        0.5608,
+        89
+      ]
+    },
+    {
+      "id": "c9b",
+      "angle": "oblique",
+      "zone": "outside",
+      "target": "Echika/C9",
+      "beforeTarget": "西池袋・遠景",
+      "beforeAccess": "outside",
+      "pose": [
+        -34.32,
+        -154.697,
+        2.07272,
+        0.01709,
+        69
+      ],
+      "portrait": [
+        -34.32,
+        -154.697,
+        2.07272,
+        0.01709,
+        81
+      ]
+    },
+    {
+      "id": "au",
+      "angle": "oblique",
+      "zone": "outside",
+      "target": "street/azalea",
+      "beforeTarget": "西池袋・遠景",
+      "stop": "au"
+    },
+    {
+      "id": "annex-door",
+      "angle": "near",
+      "zone": "outside",
+      "target": "street/azalea",
+      "beforeTarget": "西池袋・遠景",
+      "beforeAccess": "outside",
+      "stop": "annex-door"
+    },
+    {
+      "id": "smbc",
+      "angle": "front",
+      "zone": "outside",
+      "target": "street/sumitomo",
+      "beforeTarget": "西池袋・遠景",
+      "beforeAccess": "outside",
+      "stop": "smbc"
+    },
+    {
+      "id": "c6b",
+      "angle": "oblique",
+      "zone": "outside",
+      "target": "Echika/C6",
+      "beforeTarget": "西池袋・遠景",
+      "beforeAccess": "outside",
+      "pose": [
+        -58.04,
+        -183.13,
+        -1.32887,
+        0.01709,
+        69
+      ],
+      "portrait": [
+        -58.04,
+        -183.13,
+        -1.32887,
+        0.01709,
+        81
+      ]
+    },
+    {
+      "id": "steak",
+      "angle": "near",
+      "zone": "outside",
+      "target": "street/sugiyama",
+      "beforeTarget": "西池袋・遠景",
+      "beforeAccess": "outside",
+      "stop": "steak"
+    },
+    {
+      "id": "galley",
+      "angle": "near",
+      "zone": "outside",
+      "target": "street/sugiyama",
+      "beforeTarget": "西池袋・遠景",
+      "beforeAccess": "outside",
+      "pose": [
+        -61.06376,
+        -192.48747,
+        -0.00963,
+        -0.00841,
+        50
+      ],
+      "portrait": [
+        -61.06376,
+        -192.48747,
+        -0.00963,
+        -0.00841,
+        62
+      ]
+    },
+    {
+      "id": "espresso",
+      "angle": "oblique",
+      "zone": "outside",
+      "target": "street/sugiyama",
+      "beforeTarget": "西池袋・遠景",
+      "beforeAccess": "outside",
+      "stop": "espresso"
+    },
+    {
+      "id": "seims",
+      "angle": "front",
+      "zone": "outside",
+      "target": "street/wics",
+      "beforeTarget": "西池袋・遠景",
+      "beforeAccess": "outside",
+      "stop": "seims"
+    },
+    {
+      "id": "hotelcorner",
+      "angle": "oblique",
+      "zone": "outside",
+      "target": "street/strix",
+      "beforeTarget": "西池袋・遠景",
+      "beforeAccess": "outside",
+      "stop": "hotelcorner"
+    },
+    {
+      "id": "memorial",
+      "angle": "oblique",
+      "zone": "outside",
+      "target": "street/stone",
+      "beforeTarget": "西池袋・遠景",
+      "beforeAccess": "outside",
+      "stop": "memorial"
+    },
+    {
+      "id": "c7",
+      "angle": "front",
+      "zone": "outside",
+      "target": "Echika/C7",
+      "beforeTarget": "西池袋・遠景",
+      "beforeAccess": "outside",
+      "pose": [
+        -88.21587,
+        -151.90089,
+        2.63064,
+        0.01725,
+        65
+      ],
+      "portrait": [
+        -88.21587,
+        -151.90089,
+        2.63064,
+        0.01725,
+        81
+      ]
+    },
+    {
+      "id": "wine",
+      "angle": "near",
+      "zone": "outside",
+      "target": "street/tower",
+      "beforeTarget": "西池袋・遠景",
+      "beforeAccess": "outside",
+      "pose": [
+        -107.33069,
+        -147.04156,
+        -1.32448,
+        -0.01472,
+        46
+      ],
+      "portrait": [
+        -107.33069,
+        -147.04156,
+        -1.32448,
+        -0.01472,
+        62
+      ]
+    },
+    {
+      "id": "it-patio",
+      "angle": "oblique",
+      "zone": "outside",
+      "target": "street/tower",
+      "beforeTarget": "西池袋・遠景",
+      "stop": "it-patio"
+    },
+    {
+      "id": "c8",
+      "angle": "front",
+      "zone": "outside",
+      "target": "Echika/C8",
+      "beforeTarget": "西池袋・遠景",
+      "pose": [
+        -41.77006,
+        -131.11554,
+        -1.94474,
+        0.01725,
+        65
+      ],
+      "portrait": [
+        -41.77006,
+        -131.11554,
+        -1.94474,
+        0.01725,
+        81
+      ]
+    },
+    {
+      "id": "koyashi",
+      "angle": "near",
+      "zone": "outside",
+      "target": "street/center",
+      "beforeTarget": "西池袋・遠景",
+      "stop": "koyashi"
+    },
+    {
+      "id": "iron",
+      "angle": "oblique",
+      "zone": "outside",
+      "target": "street/center",
+      "beforeTarget": "西池袋・遠景",
+      "stop": "iron"
+    },
+    {
+      "id": "bream",
+      "angle": "near",
+      "zone": "outside",
+      "target": "street/center",
+      "beforeTarget": "西池袋・遠景",
+      "stop": "bream"
+    },
+    {
+      "id": "civic",
+      "zone": "outside",
+      "angle": "far",
+      "stop": "tantan",
+      "target": "street/civic",
+      "beforeTarget": "shop/tantan"
+    },
+    {
+      "id": "pepper",
+      "zone": "outside",
+      "angle": "front",
+      "stop": "pepper",
+      "target": "street/civic",
+      "beforeTarget": "西池袋・公園の周囲"
+    },
+    {
+      "id": "gate2a",
+      "pose": [
+        -75.69,
+        -49.72,
+        -0.5161,
+        0.04586,
+        61
+      ],
+      "portrait": [
+        -75.693,
+        -49.72,
+        -0.39292,
+        0.04152,
+        78
+      ],
+      "height": 1.61,
+      "target": "Echika/2a",
+      "zone": "outside",
+      "angle": "oblique",
+      "beforeTarget": "西池袋・遠景"
+    },
+    {
+      "id": "outdoor",
+      "angle": "front",
+      "zone": "outside",
+      "target": "street/westpark",
+      "beforeTarget": "西池袋・遠景",
+      "beforeAccess": "outside",
+      "stop": "outdoor"
+    }
+  ]
+}

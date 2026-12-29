@@ -1,3 +1,4 @@
+import { firstArm, zebraWidths } from './junctionPlan.ts'
 import { clockCrossings } from './clockWalk.ts'
 import type { Point } from './bounds.ts'
 import { plazaOutline } from './pavingPlan.ts'
@@ -114,6 +115,17 @@ const stops: Record<number, [number, number, number][]> = {
     [0.58, 2.83, 3.45],
     [3.51, 6.2, -3.4],
   ],
+  // Five distinct stop lines. Traffic keeps left on each incoming arm.
+  6: [[2.02, 11.45, 4.08]],
+  7: [[9.22, 16.37, -4.08]],
+  8: [[6.27, 10.16, -4.08]],
+  9: [[10.21, 17.64, -4.08]],
+  10: [[9.88, 16.9, -4.08]],
+  // Four approaches at the south end of this stretch of Theatre-dori.
+  11: [[1.75, 6.21, 4.08]],
+  12: [[9.28, 15.89, -4.08]],
+  13: [[9.81, 16.94, -4.08]],
+  14: [[5.36, 8.861, -4.08]],
 }
 
 // Intersect the zebra with the PLATEAU carriageways, excluding the rebuilt
@@ -131,7 +143,10 @@ export function crosswalks(roads: Road[], crossings: Crossing[]) {
       dz = (v - z) / length
     const angle = Math.atan2(dz, dx)
     let spans: Span[] = [[0, length]]
-    for (const h of [-1.9, -0.95, 0, 0.95, 1.9]) {
+    const depth = zebraWidths[i - firstArm] ?? 3.8
+    const steps = i >= firstArm ? 24 : 4
+    for (let sample = 0; sample <= steps; sample++) {
+      const h = (sample / steps - 0.5) * depth
       const events: [number, boolean][] = []
       for (const poly of polygons) {
         let previous = poly[poly.length - 1]
@@ -164,9 +179,7 @@ export function crosswalks(roads: Road[], crossings: Crossing[]) {
         start = d
       }
       spans = spans.flatMap(([a, b]) =>
-        clear
-          .map(([l, r]): Span => [Math.max(a, l), Math.min(b, r)])
-          .filter(([l, r]) => r - l > 0.6),
+        clear.map(([l, r]): Span => [Math.max(a, l), Math.min(b, r)]).filter(([l, r]) => r - l > 0.6),
       )
     }
     const mark = (d: number, h: number, width: number, depth: number) => {
@@ -175,8 +188,7 @@ export function crosswalks(roads: Road[], crossings: Crossing[]) {
     for (const [a, b] of spans) {
       const count = Math.max(1, Math.round((b - a) / 0.94))
       const pitch = (b - a) / count
-      for (let k = 0; k < count; k++)
-        mark(a + pitch * (k + 0.5), 0, Math.min(0.445, pitch * 0.49), 3.8)
+      for (let k = 0; k < count; k++) mark(a + pitch * (k + 0.5), 0, Math.min(0.445, pitch * 0.49), depth)
     }
     for (const [a, b, h] of stops[i] ?? []) mark((a + b) / 2, h, b - a, 0.3)
   }

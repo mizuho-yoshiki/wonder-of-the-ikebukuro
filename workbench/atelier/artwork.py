@@ -658,7 +658,7 @@ def channel_face(outlines):
     (out / "diffuser.json").write_text(json.dumps([cafe_sign, size[0] / width, size[1] / height]))
 
 
-def letters(lines=None):
+def letters(lines=None, *, filename="type.json"):
     glyphData = {}
     for style, line in lines or [("sb", "西口や"), ("b", "マツモトキヨシmatsukiyo"), ("", cafe_sign)]:
         tt = TTFont(path(style), fontNumber=0)
@@ -672,7 +672,7 @@ def letters(lines=None):
             glyphs[key].draw(pen)
             glyphData[k] = (tt["hmtx"][key][0], pen.paths)
         tt.close()
-    (out / "type.json").write_text(json.dumps(glyphData, ensure_ascii=False))
+    (out / filename).write_text(json.dumps(glyphData, ensure_ascii=False))
     if lines is None:
         channel_face(glyphData)
 

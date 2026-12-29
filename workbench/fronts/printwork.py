@@ -641,6 +641,9 @@ def records():
 
 def signage(name):
     common()
+    if name in ("westpark","civic","sumitomo","wics","stone","strix","sugiyama","center","tower"):
+        from junction_print import draw
+        draw(name, label, stack, panel, poster)
     if name == "donut":
         donuts()
     if name == "family":
@@ -760,7 +763,19 @@ def signage(name):
             title="館 内 ご 案 内",
         )
         stack("name", "藤久ビル西１号館", "#732d31", "#dfcbb0", 101, 749, "sb")
-        label("rent", "貸　室", red, white, 306, 122)
+        label("securities", "丸 三 証 券", red, white, 325, 107)
+        label("annex", "藤久ビル別館", "#766f65", white, 265, 66, "sb")
+        label("carrier", "au", "#f76314", white, 334, 149, "sb", .76)
+        label("desk", "au    池袋西口駅前", "#e5510c", white, 296, 52)
+        label("side", "au     |    UQ mobile", "#fbfaf7", "#d64313", 444, 72)
+        label("cases", "au +1 collection", paper, ink, 384, 56, "sb")
+        stack("icbc", "中国工商銀行", white, "#333239", 84, 508)
+        panel("annex_list", ["サービス窓口", "事務室", "事務室", "貸事務所", "中国工商銀行", "オフィス", "auショップ"], slate, "藤久ビル別館", 226)
+        poster("try", "のりかえ", "お見積り受付中", "#e45118", paper, "MOBILE", "ring")
+        poster("family", "家族割", "いつものスマホ", "#14629c", white, "DATA PLAN", "map")
+        label("parking", "車高制限  2.1 m", ink, white, 202, 40)
+        label("gallery", "スマートフォン     料金プラン    サポート", white, "#e45118", 483, 49)
+        label("glass", "au", "#f1611e", white, 308, 92, "sb")
         poster("sign", "テスト会場", "８階へ ↑", slate, white, "INFORMATION")
     if name == "bank":
         label("sbi", "SBI　 新生銀行", "#0c315e", white, 591, 116)
@@ -975,21 +990,25 @@ def signage(name):
         label("store", dict(arcade="エントランス", delivery="荷捌き口", offices="OFFICE")[name], slate, white)
     art.sheet(
         name,
-        1024 if name in ("family", "donut", "azalea", "sandwich", "stretch", "print", "bank") else 768,
+        1024 if name in ("westpark","civic","sumitomo","wics","stone","strix","sugiyama","center","tower","family", "donut", "azalea", "sandwich", "stretch", "print", "bank") else 768,
         lossless=True,
     )
 
 
 if __name__ == "__main__":
     art.surface()
-    art.letters(
-        [
-            (
-                "b",
-                "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz 0123456789.・’/藤久ビル西号館大衆焼肉コグマヤ串焼き炭火中古新生銀行",
-            ),
-            ("sb", "池袋"),
-        ]
-    )
-    for name in sys.argv[1:] or sites:
+    common_letters = [
+        (
+            "b",
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz 0123456789.・’/藤久ビル西号館大衆焼肉コグマヤ串焼き炭火中古新生銀行住友不動産西口三井支店取貸査宝品時財石切貴金貨セイムス薬Éこやし屋葉しゃぶ靴新時代成城石井-＆イタリア食堂ミラネーゼ須藤材株式会社",
+        ),
+        ("sb", "池袋"),
+    ]
+    shops = sys.argv[1:] or sites
+    # Override just the lettering used by the tower. Preserve the common
+    # shop alphabet on disk throughout the export of the serif version.
+    if "tower" in shops:
+        art.letters([("sb", "ITtower")], filename="type-tower.json")
+    art.letters(common_letters)
+    for name in shops:
         signage(name)

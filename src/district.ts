@@ -1,3 +1,5 @@
+import { civicCanopy, towerCanopy, outfitterCover, nearOutfitter } from './shops/junctionSites.ts'
+import { shelteredEntrance } from './junctionAccess.ts'
 import { cafeArc } from './shops/openings.ts'
 import { atPharmacy } from './shops/drugPlan.ts'
 import { lobby, directories, bridgePiers } from './atriumLayout.ts'
@@ -19,10 +21,7 @@ import { elevation } from './pavement.ts'
 export const angle = Math.atan2(303, 122)
 const c = Math.cos(angle),
   s = Math.sin(angle)
-export const hall = (u: number, v: number): Point => [
-  -41.88 - c * u - s * v,
-  -11.97 + s * u - c * v,
-]
+export const hall = (u: number, v: number): Point => [-41.88 - c * u - s * v, -11.97 + s * u - c * v]
 export const foyer = (x: number, z: number): Point => [
   -(x + 41.88) * c + (z + 11.97) * s,
   -(x + 41.88) * s - (z + 11.97) * c,
@@ -48,6 +47,9 @@ export function inCafe(x: number, z: number) {
   return r >= 18.88 ** 2 && r < 25.16 ** 2 && a > -0.251 && a < 0.515
 }
 export function covered(x: number, z: number) {
+  if (nearOutfitter(x, z) && outfitterCover(x, z)) return true
+  if (x < -65 && x > -75 && z < -81 && z > -93 && civicCanopy(x, z)) return true
+  if (x < -24 && z < -49 && (shelteredEntrance(x, z) || (z < -119 && towerCanopy(x, z)))) return true
   return (
     inPorch(x, z) ||
     underShelter(x, z) ||

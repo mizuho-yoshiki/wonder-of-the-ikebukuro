@@ -79,22 +79,20 @@ export function install(w: World, g: Gate) {
     const beam = Math.min(g.length * 0.34, 4.18)
     b.pot(steel, 0, 2.645, 0, 0.094, 5.29, 1, metal)
     b.pot(back, 0, 0.268, 0, 0.132, 0.536)
-    if (g.i === 3 || g.i === 4) {
+    if (g.i === 3 || g.i === 4 || g.i >= 6) {
       for (const y of [0.52, 1.39, 1.65, 2.48, 3.09, 3.95, 5.078])
         b.pot(0x99958e, 0, y, 0, 0.107, 0.035, 1, metal)
       b.rod(steel, [0, 3.81, 0], [beam * 0.59, 5.05, 0], 0.033, metal)
       b.rod(back, [0, 2.95, 0], [0.238, 2.95, 0.185], 0.045)
       b.pot(back, 0, 0.048, 0, 0.184, 0.096, 0.818, metal)
       for (const d of [-1, 1])
-        for (const s of [-1, 1])
-          b.pot(0xa89f94, d * 0.102, 0.091, s * 0.102, 0.022, 0.05, 1, metal, 6)
+        for (const s of [-1, 1]) b.pot(0xa89f94, d * 0.102, 0.091, s * 0.102, 0.022, 0.05, 1, metal, 6)
     }
     b.box(0x9a9c97, -0.13, 1.52, 0, 0.21, 0.432, 0.286)
     if (g.i === 0 && i === 0) buttonBox(b)
     for (const y of [4.8, 5.068]) {
       b.rod(steel, [0, y, 0], [beam + 0.38, y, 0], 0.048, metal)
-      for (const u of [-0.35, 0.35])
-        b.rod(steel, [beam + u, y, 0], [beam + u, y - 0.29, 0.068], 0.032)
+      for (const u of [-0.35, 0.35]) b.rod(steel, [beam + u, y, 0], [beam + u, y - 0.29, 0.068], 0.032)
     }
     b.box(steel, beam, 4.576, 0.127, 1.255, 0.46, 0.223)
     b.box(back, beam, 4.576, 0.245, 1.169, 0.388, 0.05)

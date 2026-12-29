@@ -1,16 +1,18 @@
+import { fiveWay, fourWay, azaleaToStation, theatreRoute } from './junction.ts'
+import {
+  junctionMasts,
+  junctionCrossings,
+  firstArm,
+  fiveArms,
+  linkedArm,
+  parkArms,
+} from '../junctionPlan.ts'
 import { stationCommuter } from './commuters.ts'
 import { berth, dwellSeconds } from './busExchange.ts'
 import { taxiLine, stopTime } from './taxiLine.ts'
 import { cornerWalker } from './cornerQueue.ts'
 import { parkCrossing } from '../pavingPlan.ts'
-import {
-  west,
-  rank,
-  cornerCrossing,
-  stationCrossing,
-  rotaryCrossing,
-  theatreCrossing,
-} from '../west.ts'
+import { west, rank, cornerCrossing, stationCrossing, rotaryCrossing, theatreCrossing } from '../west.ts'
 import { CatmullRomCurve3, Vector3 } from 'three'
 import type { Point } from '../bounds.ts'
 
@@ -24,6 +26,7 @@ export const crossings: [Point, Point][] = [
   cornerCrossing,
   stationCrossing,
   rotaryCrossing,
+  ...junctionCrossings,
 ]
 export function signal(i: number) {
   const [[x, z], [u, v]] = crossings[i],
@@ -39,7 +42,7 @@ export function signal(i: number) {
     length,
     walkDuration: length / 1.48 + 2.4,
     stage: 0,
-    elapsed: [8, 0, 10, 4, 10, 5][i],
+    elapsed: [8, 0, 10, 4, 10, 5][i] ?? 0,
     get lamp() {
       return Math.min(2, this.stage)
     },
@@ -47,7 +50,7 @@ export function signal(i: number) {
       return this.stage === 3
     },
     get flashing() {
-      return this.walk && this.elapsed > length / 1.48 - 0.6
+      return this.walk && this.elapsed > this.walkDuration - 3
     },
     get greenMan() {
       return this.walk && (!this.flashing || this.elapsed % 0.6 < 0.32)
@@ -55,11 +58,7 @@ export function signal(i: number) {
     step(dt: number, vehicles: boolean, pedestrians: boolean) {
       this.elapsed += dt
       const duration = [14, 2.5, 1.4, this.walkDuration, 1.8][this.stage]
-      if (
-        this.elapsed < duration ||
-        (this.stage === 2 && vehicles) ||
-        (this.stage === 4 && pedestrians)
-      )
+      if (this.elapsed < duration || (this.stage === 2 && vehicles) || (this.stage === 4 && pedestrians))
         return
       this.stage = (this.stage + 1) % 5
       this.elapsed = 0
@@ -70,6 +69,7 @@ type Signal = ReturnType<typeof signal>
 export function signalPost(g: Signal, end: number): Point {
   // The road bends at both station approaches. A post perpendicular to
   // the straight pedestrian route would stand in a lane or on a guardrail.
+  if (linkedArm(g.i)) return junctionMasts[g.i - firstArm][end]
   const h = end ? 2.6 : -2.6
   let s = end * g.length
   if (g.i === 1) s = end ? 7.7 : 1.05
@@ -80,10 +80,10 @@ export function signalPost(g: Signal, end: number): Point {
 }
 export type Kind = 'car' | 'cab' | 'bus' | 'bike'
 const road: Point[] = [
-  [91.7, -161],
-  [84, -142],
-  [75, -120],
-  [67, -101],
+  [93.15, -161],
+  [86.11, -142],
+  [76.62, -120],
+  [68.42, -101],
   [60, -91],
   [49, -83],
   [42, -75],
@@ -154,7 +154,16 @@ function lane(points: Point[], ring: boolean, signals: Signal[]) {
     }
     prev = [pos.x, pos.z]
   }
-  return { spline, length, stops, ring }
+  // A through lane can cross two junctions in either order. Bind each
+  // entry to its own exit once, in the lane's direction of travel.
+  const paired = new Map<(typeof stops)[number], (typeof stops)[number]>()
+  for (const match of [fiveArms, parkArms]) {
+    const pair = stops.filter(({ g }) => match(g.i))
+    if (!pair.length) continue
+    if (pair.length !== 2) throw new Error('Incomplete junction in traffic lane')
+    paired.set(pair[0], pair[1])
+  }
+  return { spline, length, stops, ring, paired }
 }
 function vehicle(track: ReturnType<typeof lane>, kind: Kind, part: number) {
   const [l, width, max] = size[kind],
@@ -179,6 +188,8 @@ function vehicle(track: ReturnType<typeof lane>, kind: Kind, part: number) {
       track.spline.getPointAt(this.s / track.length, p)
       track.spline.getTangentAt(this.s / track.length, dir)
     },
+    // Reserve spacing across the respawn point on an open road too.
+    // Otherwise a second car can reappear inside a queue at its start.
     distance(s: number) {
       return (s - this.s + track.length) % track.length
     },
@@ -186,10 +197,7 @@ function vehicle(track: ReturnType<typeof lane>, kind: Kind, part: number) {
     clearance(x: number, z: number) {
       const u = x - p.x,
         v = z - p.z
-      return Math.max(
-        Math.abs(dir.x * u + dir.z * v) - l / 2,
-        Math.abs(dir.z * u - dir.x * v) - width / 2,
-      )
+      return Math.max(Math.abs(dir.x * u + dir.z * v) - l / 2, Math.abs(dir.z * u - dir.x * v) - width / 2)
     },
   }
   c.locate()
@@ -205,8 +213,9 @@ function pedestrian(g: Signal, i: number) {
   // Continue along the pavement after crossing. Stay behind the ends of
   // the zebra and pass behind the signal mast before turning along the kerb.
   const side = Math.sign(offset),
-    run = g.i === 5 ? 1.36 : i < 2 ? 3.53 : 5.18,
-    depth = g.i === 0 ? 0.86 : i < 2 ? 0.78 : 1.11
+    // Less space to turn between West Park Building and the west mast.
+    run = g.i === 14 ? 0.694 : linkedArm(g.i) ? 1.22 : g.i === 5 ? 1.36 : i < 2 ? 3.53 : 5.18,
+    depth = linkedArm(g.i) ? 0.67 : g.i === 0 ? 0.86 : i < 2 ? 0.78 : 1.11
   let away = 0,
     along = 0,
     rest = 0,
@@ -231,19 +240,10 @@ function pedestrian(g: Signal, i: number) {
       return g.z + (this.s - away * this.dir) * g.dz + g.dx * (offset + along * side)
     },
     step(dt: number, wet = false) {
-      if (!this.active && !leg)
-        this.delay = 0.12 + 0.23 * i + 0.106 * ((i + g.i + this.laps * 3) % 4)
-      if (
-        !this.active &&
-        !leg &&
-        g.walk &&
-        !g.flashing &&
-        g.elapsed >= this.delay &&
-        g.elapsed < 1.9
-      )
+      if (!this.active && !leg) this.delay = 0.12 + 0.23 * i + 0.106 * ((i + g.i + this.laps * 3) % 4)
+      if (!this.active && !leg && g.walk && !g.flashing && g.elapsed >= this.delay && g.elapsed < 1.9)
         this.active = true
-      this.power +=
-        (Number(this.active || (leg > 0 && leg !== 3)) - this.power) * (1 - Math.exp(-dt * 9))
+      this.power += (Number(this.active || (leg > 0 && leg !== 3)) - this.power) * (1 - Math.exp(-dt * 9))
       let target = Math.atan2(-this.dir * g.dx, -this.dir * g.dz)
       const idle = !this.active && !leg && g.stage === 0 && g.elapsed < 11
       this.gesture = idle && !wet && (this.laps + i + g.i) % 3 === 0 ? 2 : 0
@@ -293,8 +293,7 @@ function pedestrian(g: Signal, i: number) {
         }
       }
       this.yaw +=
-        Math.atan2(Math.sin(target - this.yaw), Math.cos(target - this.yaw)) *
-        (1 - Math.exp(-dt * 3))
+        Math.atan2(Math.sin(target - this.yaw), Math.cos(target - this.yaw)) * (1 - Math.exp(-dt * 3))
     },
   }
 }
@@ -373,6 +372,33 @@ export function network(mobile = false) {
     stand.reset()
   }
   restartTaxi()
+  const through = signals.slice(firstArm)
+  const lanes = [azaleaToStation, theatreRoute(1), theatreRoute(-1)].map((points) =>
+    lane(points, false, [...through, signals[5]]),
+  )
+  // Use a single commitment plane. A bumper before the plane may
+  // stop. Once over it, that lane keeps all other movements red.
+  const singleCommitment = 3.6
+  const commitment = 4.44
+  const stopDistance = 4.51
+  const throughCars = lanes.flatMap((road, i) => [
+    vehicle(road, i === 1 ? 'cab' : 'car', 0.082 + i * 0.039),
+    ...(mobile ? [] : [vehicle(road, i === 2 ? 'car' : 'cab', 0.804 + i * 0.019)]),
+  ])
+  const clocks = ([fiveArms, parkArms] as const).map((match, i) => {
+    const advance = i === 0 ? fiveWay(signals) : fourWay(signals)
+    const spans = throughCars.flatMap((car) =>
+      Array.from(car.track.paired)
+        .filter(([entry]) => match(entry.g.i))
+        .map(([entry, exit]) => ({
+          car,
+          start: entry.s - car.l / 2 - commitment,
+          end: exit.s + car.l / 2 + 3.6,
+        })),
+    )
+    return { advance, match, spans }
+  })
+  cars.push(...throughCars)
   const walkers = signals.flatMap((g) =>
     Array.from(
       { length: g.i === 3 ? (mobile ? 6 : 8) : mobile ? 2 : g.i < 2 ? 4 : g.i === 2 ? 3 : 2 },
@@ -383,18 +409,18 @@ export function network(mobile = false) {
   // the kerb. Both sets must clear the road before cars see green.
   const queue = Array.from({ length: mobile ? 2 : 4 }, (_, i) => cornerWalker(signals[4], i))
   const pedestrians = [...walkers, ...queue]
-  function step(
-    dt: number,
-    x = Infinity,
-    z = Infinity,
-    wet = false,
-    minute = 720,
-    extraCrossing = -1,
-  ) {
+  function step(dt: number, x = Infinity, z = Infinity, wet = false, minute = 720, extraCrossing = -1) {
     if (dt <= 0) return
+    // Hold every conflicting approach red until the last car clears the
+    // far zebra. This includes delays caused by a player in the roadway.
+    for (const { advance, match, spans } of clocks) {
+      const occupied = spans.some(({ car, start, end }) => car.s > start && car.s < end)
+      advance(dt, occupied, match(extraCrossing) || pedestrians.some((a) => a.active && match(a.g.i)))
+    }
     for (const g of signals) {
+      if (linkedArm(g.i)) continue
       const busy = cars.some((c) =>
-        c.track.stops.some((stop) => stop.g === g && Math.abs(stop.s - c.s) < c.l / 2 + 2.54),
+        c.track.stops.some((stop) => stop.g === g && Math.abs(stop.s - c.s) < c.l / 2 + singleCommitment),
       )
       g.step(dt, busy, extraCrossing === g.i || pedestrians.some((a) => a.g === g && a.active))
     }
@@ -405,10 +431,22 @@ export function network(mobile = false) {
       for (const other of cars)
         if (other !== c && other.track === track)
           gap = Math.min(gap, c.distance(other.s) - (l + other.l) / 2 - 1.85)
-      for (const { s, g } of track.stops) {
+      for (const stop of track.stops) {
+        const { s, g } = stop
+        if (linkedArm(g.i)) {
+          // Only the entry stop bar governs a through vehicle. Once
+          // committed, it must keep going even if the signal changes.
+          const exit = track.paired.get(stop)
+          if (!exit) continue
+          const front = c.distance(s) - l / 2
+          if (front >= commitment && (g.lamp !== 0 || gap < front + exit.s - s + l + 4))
+            gap = Math.min(gap, front - stopDistance)
+          continue
+        }
         const front = c.distance(s) - l / 2
         // Beyond the line, finish clearing the junction. Never queue on the zebra.
-        if (front >= 3.6 && (g.lamp !== 0 || gap < front + l + 3)) gap = Math.min(gap, front - 3.67)
+        if (front >= singleCommitment && (g.lamp !== 0 || gap < front + l + 3))
+          gap = Math.min(gap, front - 3.67)
       }
       const u = x - p.x,
         v = z - p.z,

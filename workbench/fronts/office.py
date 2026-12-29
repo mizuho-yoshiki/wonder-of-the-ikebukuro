@@ -69,7 +69,7 @@ def tower():
     section("01  Rounded openings · two wings on the same lot")
     dark = 0x793333
     divider = 13.366
-    for x, width in ((0.42, 0.825), (divider, 1.238), (W - 0.717, 1.434)):
+    for x, width in ((divider, 1.238), (W - 0.717, 1.434)):
         wall(O, x - width / 2, x + width / 2, dark, -0.20, H, -0.174, 0.426, "Wall", 0.011)
         plinth(O, x - width / 2, x + width / 2, 0x746965, -0.197, 0.4)
         for j in range(10):
@@ -77,7 +77,7 @@ def tower():
     for i, v in enumerate("藤久ビル西1号館"):
         letters(O, v, divider, -0.239, H - 1.371 - i * 1.125, 0.655, 0.608, 0xB69D86, 0.074, "Iron")
     plaque(O, "name", W - 0.731, -0.217, 9.153, 0.879, 6.548, "Print", 0x55353A, 0.069, 0.013)
-    for wing, a, b, n in [(0, 0.831, divider - 0.614, 4), (1, divider + 0.614, W - 1.43, 8)]:
+    for wing, a, b, n in [(0, 4.59, divider - 0.614, 3), (1, divider + 0.614, W - 1.43, 8)]:
         pitch = (b - a) / n
         rise = (H - 7.221) / 7
         wall(O, a, b, 0xC8C6BD, 3.41, H, 0.0, 0.41)
@@ -115,26 +115,12 @@ def tower():
         for i in range(n + 1):
             box(O, "Iron", steel, a + pitch * i, -0.114, 5.231, 0.055, 0.076, 3.544)
         wall(O, a, b, 0xA5A296, 6.66, 7.127, -0.134, 0.271, "Iron")
-    plaque(O, "rent", 28.319, -0.196, 5.402, 4.641, 1.685, "Print", steel, 0.084, 0.018)
-    section("02  Service tunnel · roller gate · standpipe")
-    wall(O, 0.829, 3.421, 0xBDBAAE, -0.2, 3.426)
-    staff(O, 1.564, 2.702, -0.08, 0x7F7A72, 2.388, vents=True)
-    wall(O, 10.023, 12.786, 0xB8B7B4, -0.2, 3.426)
-    vent(O, 11.363, -0.01, 1.358, 1.813, 1.957, 24)
-    meter(O, 10.134, -0.04, 1.42, 1)
-    drainage(O, 12.473)
-    room(O, 3.421, 10.023, 7.962, 3.332, 0.03, 0, 0x69665F, 0x9D9D95, 0x4B4A48, 0x61605B)
-    shutter(O.at(0, 7.649), 0.0 + 3.54, 9.914, 0.01, 3.068, 0x65655E)
-    for x in (4.142, 9.282):
-        box(O, "Wall", 0xF7EFCA, x, 3.902, 0.031, 0.099, 7.781, 0.002)
-        for y in (0.45, 3.434):
-            turn(O, "Object", 0x982019, x, y, 0.031, [(0.11, 0), (0.1, 0.029), (0.019, 0.575)], 10)
-            turn(O, "Wall", 0xF9E4C5, x, y, 0.031, [(0.072, 0.203), (0.061, 0.265)], 10)
-        light(O, x, 1.948, 3.322, 38)
-    wall(O, 3.426, 10.02, 0x797470, 3.04, 3.413, -0.066, 0.296, "Iron")
-    rod(O, "Iron", 0xC19B48, (4.27, -0.072, 2.925), (9.167, -0.072, 2.925), 0.049)
-    for x in (4.648, 8.832):
-        rod(O, "Iron", steel, (x, -0.073, 2.931), (x, -0.073, 3.129), 0.008)
+    plaque(O, "securities", 28.319, -0.196, 5.402, 4.641, 1.685, "Print", steel, 0.084, 0.018)
+    # A single PLATEAU outline contains two buildings. The truck opening
+    # is on the opposite street, left of the red pier seen from the north.
+    from annex import returns
+
+    returns(rounded)
     section("03  Rolled blinds · glass lease frontage")
     wall(O, 13.972, 18.337, 0xB0A999, -0.2, 3.457, 0.328, 0.185)
     shutter(O, 14.013, 18.226, -0.005, 3.248, 0xD1CDC2)
@@ -155,7 +141,18 @@ def tower():
         box(O, "Wall", 0x66635C, x, 0.39, 1.654, 0.091, 1.029, 3.366)
     section("04  Through lobby · tiled returns · two lift doors")
     room(
-        O, 39.225, W - 1.423, 4.572, 3.363, 0.049, 0.593, 0xC3AFA0, 0xBA9D71, 0xDBD8CD, 0xEBE5DB, rake=-0.271
+        O,
+        39.225,
+        W - 1.423,
+        4.572,
+        3.363,
+        0.049,
+        0.593,
+        0xC3AFA0,
+        0xBA9D71,
+        0xDBD8CD,
+        0xEBE5DB,
+        rake=-0.271,
     )
     seal(O.at(39.33, 0, pi / 2), 0, 4.45, 0.148, 3.316, 0, 0x765B43, 0.128, 0.249)
     seal(O.at(W - 1.531, 0, -pi / 2 + atan2(0.271, 1)), -4.591, 0, 0.148, 3.316, 0, 0x765B43, 0.128, 0.249)
@@ -175,7 +172,8 @@ def tower():
     box(O, "Iron", graphite, 42.741, -0.034, 0.041, 0.554, 0.272, 0.051)
     return {
         "front": ((19.672, -36.181, 2.948), (21.551, 0, 10.024), 46),
-        "detail": ((36.511, -5.035, 1.62), (40.511, 0, 1.793), 49),
+        "detail": ((6.184, -6.521, 1.665), (8.813, 0, 1.874), 47),
+        "north": ((-2.215, 35.519, 2.995), (10.409, 17, 6.467), 57),
     }
 
 

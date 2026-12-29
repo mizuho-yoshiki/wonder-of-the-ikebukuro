@@ -4,9 +4,107 @@ Use Blender in background mode. This check never writes to a project file.
 
 import json
 from collections import Counter
+from math import cos, sin
 from pathlib import Path
 
 import bpy
+
+
+def check_details(scene, key, site):
+    """Check the saved, assembled geometry, including studio-only occluders."""
+    if key not in ("wics", "westpark", "tower", "sugiyama"):
+        return
+    deps = bpy.context.evaluated_depsgraph_get()
+
+    def hit(p, direction=(0, 0, -1), limit=4.0):
+        ok, point, _, face, obj, _ = scene.ray_cast(deps, p, direction, distance=limit)
+        assert ok, (key, "miss", p, direction)
+        material = obj.data.materials[obj.data.polygons[face].material_index]
+        return point, material.name
+
+    if key == "sugiyama":
+        # Probe the four braces slightly in front of the wall storage,
+        # at the same lateral position as the two upright supports.
+        f = site["faces"][1]
+        c, s = cos(f["angle"]), sin(f["angle"])
+        for x in (3.972, 5.666):
+            for shelf in (1.409, 1.794):
+                for y in (4.046, 4.111):
+                    h = shelf - 0.018 - 0.184 * (y - 3.812) / 0.299
+                    p = (f["at"][0] + x * c - y * s, f["at"][1] + x * s + y * c, h + 0.041)
+                    point, role = hit(p, limit=0.066) if y < 4.1 else hit(
+                        (p[0] - 0.04 * c, p[1] - 0.04 * s, h), (c, s, 0), 0.038
+                    )
+                    assert role == "Iron", (p, point, role)
+        return
+
+    if key in ("wics", "westpark"):
+        # The real street surface is not exported. In the master, however,
+        # Studio Ground must not hide the descending treads in proof views.
+        start, fall, count = (0.05, 0.154, 10) if key == "wics" else (0.0425, 0.161, 19)
+        for i in range(count):
+            for offset in (-0.57, 0, 0.57):
+                if key == "wics":
+                    p = (3.63 + offset, 1.091 + 0.258 * i, 0.09)
+                    height = start - (i + 1) * fall
+                else:
+                    p = (10.269 + 0.292 * i, 2.55 + offset, 0.09)
+                    height = start - i * fall
+                point, role = hit(p)
+                assert role == "Wall" and abs(point.z - height) < 0.002, (key, i, p, point, role)
+                if i < count - 1:
+                    lip = (p[0], p[1] + 0.093, p[2]) if key == "wics" else (p[0] + 0.113, p[1], p[2])
+                    strip, material = hit(lip)
+                    assert material == "Iron" and 0 < strip.z - point.z < 0.015, (key, i, strip)
+        if key == "westpark":
+            # Probe ahead of the wall lights, then underneath their housings.
+            foot, role = hit((15.871, 2.55, 0.09))
+            assert role == "Wall" and abs(foot.z - height) < 0.002, (foot, role)
+            foot, role = hit((15.991, 2.55, -2.78))
+            assert role == "Wall" and abs(foot.z - height) < 0.002, (foot, role)
+        return
+
+    # The upper wine deck has to rest on the carcass. Check its rear riser
+    # below each end, and the backing of every shelf ticket from the window.
+    for centre in (30.315, 31.578):
+        for dx in (-0.45, 0.45):
+            assert hit((centre + dx, 6.68, 1.241), (0, -1, 0), 0.045)[1] == "Oak"
+        for dx in (-0.358, 0, 0.358):
+            assert hit((centre + dx, 5.793, 1.036), (0, 1, 0), 0.015)[1] == "Iron"
+            assert hit((centre + dx, 5.889, 1.036), (0, -1, 0), 0.055)[1] == "Oak"
+
+    # The printed labels follow each profile. Match the actual instances
+    # (including rotated rows), then probe the centre of each paper facet.
+    bottles = {}
+    for obj in scene.objects:
+        if obj.name.startswith("Glass bottles "):
+            bottles.setdefault(tuple(obj.location), {})[obj.data.materials[0].name] = obj
+    assert len(bottles) == 54, len(bottles)
+    for parts in bottles.values():
+        glass, label = parts["Lacquer"], parts["Tag"]
+        # Compare in bottle space. The small clearance is intentional for
+        # the compressed model at long range. A twisted label cuts the glass.
+        into_glass = glass.matrix_world.inverted() @ label.matrix_world
+        assert len(label.data.polygons) == 4
+        for face in label.data.polygons:
+            p = into_glass @ face.center
+            dr = (-p.x, -p.y, 0)
+            ok, q, _, _ = glass.ray_cast(p, dr, distance=0.005)
+            assert ok and 0.003 < (p - q).length < 0.0045, (glass.name, p, q)
+
+    # Test the two ends of the light box from the north window. Rods clear
+    # of both the sign and its hangers used to show up as bright slivers.
+    side = site["faces"][1]
+    c, s = cos(side["angle"]), sin(side["angle"])
+    mid = ((4.864 - 0.68 * c) / s + 2 * side["width"] / 7 - 0.117) / 2
+    for u in (mid - 1.318, mid + 1.318):
+        x = side["at"][0] + u * c - 1.361 * s
+        y = side["at"][1] + u * s + 1.361 * c
+        for z in (3.478, 6.033):
+            assert hit((x - 0.05, y, z), (1, 0, 0), 0.06)[1] == "Iron"
+        mount, mat = hit((x + 0.025 * c, y + 0.025 * s, 3.50), limit=0.06)
+        assert mat == "Iron" and abs(mount.z - 3.4655) < 0.006, (mount, mat)
+
 
 
 def check():
@@ -33,6 +131,7 @@ def check():
         for image in bpy.data.images:
             if image.packed_file:
                 assert min(image.size) > 0 and image.has_data, (key, image.name)
+        check_details(scene, key, sites[key])
         print("source", key, dict(counts))
         total.update(counts)
     print("verified", len(sites), "projects", dict(total))

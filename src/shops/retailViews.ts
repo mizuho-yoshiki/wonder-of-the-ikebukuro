@@ -299,26 +299,6 @@ export const retailFronts = [
     ],
   },
   {
-    title: '鯛焼き こがね',
-    caption: '創作店　／　焼き型と持ち帰り窓口',
-    portrait: 96,
-    views: [
-      ['taiyaki', 'taiyaki', -45.01, -128.78, 2.84761, 0.01756, 61.95021],
-      ['iron', 'taiyaki', -46.98621, -124.65152, 2.09203, 0.00227, 57],
-      ['bream', 'taiyaki', -45.12625, -123.88861, 2.95102, -0.1898, 41],
-    ],
-  },
-  {
-    title: '担々麺 紅蓮',
-    caption: '創作店　／　紅のれんと香辛料の壺',
-    portrait: 98,
-    views: [
-      ['tantan', 'tantan', -62.12, -71.78, 0.49898, 0.06726, 73.03311],
-      ['pepper', 'tantan', -63.98605, -75.07878, 1.3216, -0.00305, 54],
-      ['sesame', 'tantan', -61.81025, -75.00354, 0.57992, -0.09531, 43],
-    ],
-  },
-  {
     title: 'ミスタードーナツ',
     caption: '池袋西口ショップ　／　I.TOWER',
     portrait: 98,
@@ -408,6 +388,169 @@ export const retailFronts = [
       ['fm-chilled', 'service', 83.25995, 20.28692, -0.40587, -0.11567, 44],
     ],
   },
+  {
+    title: '好日山荘',
+    caption: '池袋西口店　／　池袋ウエストパークビルの木の軒・地下階段',
+    portrait: 88,
+    views: [
+      ['outdoor', 'westpark', -103.371, -73.183, -1.53114, 0.202, 76],
+      ['hiking', 'westpark', -111.04967, -73.45068, -1.55758, -0.03153, 63],
+      ['exit1b', 'westpark', -109.99693, -74.39635, 0.11957, -0.072, 73],
+    ],
+  },
+  // Old saved links now visit the government office occupying the parcel.
+  {
+    title: '東京都豊島合同庁舎',
+    caption: '西池袋一丁目　／　公園側の双塔・都税事務所の玄関',
+    portrait: 88,
+    views: [
+      ['tantan', 'tantan', -72.08, -44.12, 0.44192, 0.40562, 65],
+      ['pepper', 'cycles', -74.7, -89.031, 2.11468, 0.08113, 65],
+      ['sesame', 'cycles', -74.58, -86.919, 1.639, 0.0164, 42],
+    ],
+  },
+  // Keep taiyaki / iron / bream for previously shared test links. All
+  // three now follow the surveyed Shabu-yo frontage beside C8.
+  {
+    title: 'しゃぶ葉とC8出口',
+    caption: '西口センタービル　／　大戸屋と地下への入口',
+    portrait: 95,
+    views: [
+      ['taiyaki', 'taiyaki', -43.82713, -128.83637, -2.9574, 0.25131, 67],
+      ['iron', 'taiyaki', -45.25597, -126.67716, 2.42765, 0.07075, 59],
+      ['bream', 'taiyaki', -42.45442, -125.39736, 3.10831, -0.04749, 43],
+    ],
+  },
+  {
+    title: 'REGALとこやし屋',
+    caption: '革靴の窓と紺色ののれん',
+    portrait: 95,
+    views: [
+      ['regal', 'capsule', -52.64706, -124.71068, -2.79458, 0.19378, 56],
+      ['koyashi', 'capsule', -56.25027, -122.71595, -2.74895, 0.05216, 61],
+      ['shoes', 'capsule', -51.2188, -122.32193, -2.71317, -0.113, 53],
+    ],
+  },
+  {
+    title: 'IT tower TOKYO',
+    caption: '正面の庇　／　SHOP ＆ CAFE',
+    portrait: 95,
+    views: [
+      ['tower', 'it-tower', -89.44355, -140.59284, -2.04158, 0.4277, 71],
+      ['it-entrance', 'it-tower', -95.7793, -133.2778, -1.50203, 0.21595, 61],
+      ['it-lobby', 'it-tower', -100.52785, -133.85498, -1.74028, 0.03647, 54],
+    ],
+  },
+  {
+    title: 'THE CITY BAKERY',
+    caption: '窓辺の席と緑のタイル',
+    portrait: 95,
+    views: [
+      ['citybakery', 'it-tower', -87.53837, -125.51864, -1.38637, 0.05348, 61],
+      ['it-patio', 'it-tower', -93.4588, -129.08853, -2.19353, 0.00075, 58],
+      ['croissant', 'it-tower', -98.91078, -128.53218, -2.4161, 0.00842, 39],
+    ],
+  },
+  {
+    title: '成城石井',
+    caption: '池袋 IT towerTOKYO店　／　ガラス越しの売場',
+    portrait: 95,
+    views: [
+      ['seijo', 'it-tower', -97.49119, -147.615, -2.12893, 0.07872, 57],
+      ['grocer', 'it-tower', -99.922, -139.57589, -1.22007, 0.08518, 56],
+      ['wine', 'it-tower', -107.17708, -147.65254, -1.29248, -0.045, 51],
+    ],
+  },
+  {
+    title: 'セイムスとてけてけ',
+    caption: 'ウィックスビル　／　24時間の売場と地下の店',
+    portrait: 95,
+    views: [
+      ['seims', 'seims', -89.8008, -176.56755, 0.07161, 0.22539, 72],
+      ['teke', 'seims', -95.43982, -180.83393, -0.54193, 0.01466, 53],
+      ['seims-case', 'seims', -91.63958, -183.78143, 0.239, -0.14, 62],
+    ],
+  },
+  {
+    title: 'エクセルシオール カフェ',
+    caption: '池袋二丁目店　／　青い庇と窓の球形灯',
+    portrait: 95,
+    views: [
+      ['excelsior', 'excelsior', -71.38568, -186.23932, 0.39373, 0.12766, 59],
+      ['espresso', 'excelsior', -67.1026, -187.58226, -0.63561, 0.06789, 64],
+      ['latte', 'excelsior', -72.15595, -189.05121, 0.35976, -0.05, 52],
+    ],
+  },
+  {
+    title: '新時代',
+    caption: '池袋西口店　／　伝串の看板と長テーブル',
+    portrait: 95,
+    views: [
+      ['shinjidai', 'excelsior', -55.30896, -188.00199, -0.77621, 0.21722, 62],
+      ['den', 'excelsior', -60.7391, -189.8634, -0.04644, 0.07497, 61],
+      ['galley', 'excelsior', -60.54378, -192.49248, 0.12437, -0.03, 56],
+    ],
+  },
+  {
+    title: 'センタービーフ',
+    caption: '池袋店　／　角を曲がったカウンター',
+    portrait: 95,
+    views: [
+      ['beef', 'excelsior', -53.7424, -193.83885, -0.20229, 0.16269, 64],
+      ['steak', 'excelsior', -51.5362, -199.04306, -1.42672, 0.06858, 62],
+      ['green', 'excelsior', -53.5173, -198.58028, -0.92667, -0.097, 46],
+    ],
+  },
+  {
+    title: '三井住友銀行',
+    caption: '横長の窓が続く曲面の角',
+    portrait: 95,
+    views: [
+      ['smbc', 'mizuki', -36.63582, -173.66332, 0.83158, 0.32308, 62],
+      ['bankdoor', 'mizuki', -30.43987, -174.52424, 0.66616, 0.10965, 67],
+      ['bankglass', 'mizuki', -24.73216, -176.47386, -0.27576, -0.01367, 49],
+    ],
+  },
+  {
+    title: 'auショップ',
+    caption: '藤久ビル別館　／　円形の展示台',
+    portrait: 95,
+    views: [
+      ['fujikyu', 'gosaro', -21.45824, -142.79377, 1.23576, 0.14098, 57],
+      ['au', 'gosaro', -17.3741, -142.82499, 1.12438, 0.01222, 56],
+      ['handset', 'gosaro', -13.38722, -143.28905, 0.3511, -0.086, 56],
+    ],
+  },
+  {
+    title: '藤久ビル別館',
+    caption: '石張りの壁と西側の玄関',
+    portrait: 95,
+    views: [
+      ['annex', 'mizuki', -24.69755, -154.06289, 1.5138, 0.32843, 69],
+      ['annex-door', 'mizuki', -23.61377, -156.33719, 1.85372, 0.10937, 51],
+      ['annex-list', 'mizuki', -22.36247, -154.5802, 2.24162, -0.03386, 53],
+    ],
+  },
+  {
+    title: '須藤石材',
+    caption: '池袋営業所　／　石の見本と相談席',
+    portrait: 95,
+    views: [
+      ['stone', 'seims', -107.82, -179.45, -0.70788, 0.22494, 69],
+      ['memorial', 'seims', -110.08, -180.48, -0.20313, -0.07701, 62],
+      ['showstone', 'seims', -111.72, -181.13, -0.45473, -0.19342, 51],
+    ],
+  },
+  {
+    title: 'ホテルストリックス東京',
+    caption: '要町通り　／　角の窓とレンガの外壁',
+    portrait: 95,
+    views: [
+      ['hotel', 'seims', -116.88, -180.876, -0.04447, 0.45876, 88],
+      ['hotelcorner', 'seims', -124.41, -183.562, 0.28105, 0.24037, 76],
+      ['baywindow', 'seims', -115.05, -181.34, -0.67355, 0.23665, 53],
+    ],
+  },
 ] as const satisfies readonly Front[]
 export const retailTitle = `西口の店を巡る（${retailFronts.length}か所）`
 export const retailViews = retailFronts.flatMap(({ title, caption, views }, store) =>
@@ -437,6 +580,18 @@ export function retailPose(view: RetailView, portrait: boolean) {
   if (view.id === 'brasserie') return { ...pose, fov: 98 }
   if (view.id === 'basket') return { ...pose, fov: 82 }
   if (view.id === 'pils') return { ...pose, fov: 84 }
+  // Frame the pavement racks below the hanging sign, clear of the delivery boxes.
+  if (view.id === 'seims-case') return { ...pose, fov: 80 }
+  // Leave the entrance sign clear of the arch. For the two counter views,
+  // look between mullions at the service area across the stools.
+  if (view.id === 'teke')
+    return { ...pose, x: -95.05982, z: -180.06393, yaw: -0.405, pitch: 0.068, fov: 88 }
+  if (view.id === 'wine') return { ...pose, yaw: -1.44, pitch: -0.053, fov: 62 }
+  if (view.id === 'green') return { ...pose, yaw: -1.02, pitch: -0.055, fov: 55 }
+  // The recessed door lines up with the column on a narrow screen.
+  if (view.id === 'outdoor')
+    return { ...pose, x: -104.98107, z: -69.07224, yaw: -1.36645, pitch: 0.311, fov: 98 }
+  if (view.id === 'exit1b') return { ...pose, pitch: -0.276, fov: 88 }
   const angle = view.range === 0 ? retailFronts[view.store].portrait : view.range === 1 ? 78 : 62
   return { ...pose, fov: Math.max(angle, pose.fov) }
 }
@@ -456,7 +611,34 @@ export const sections = [
   ['parlor', '北・南の通り'],
   ['donut', '西口北の横丁'],
   ['stretch', '大通り・駅南側'],
+  ['outdoor', '劇場通り・C8'],
+  ['tower', '五差路・IT tower'],
+  ['seims', '五差路・C6とC9'],
+  ['stone', '要町通りの西側'],
 ] as const
+// A third view is often a door or an architectural detail. The public
+// controls and the district list always use the same short label.
+const localLabels: Record<string, readonly string[]> = {
+  outdoor: ['全景', '売場', '1b入口'],
+  tantan: ['双塔', '玄関', '扉'],
+  taiyaki: ['全景', '入口', '案内'],
+  regal: ['全景', '店先', '窓際'],
+  tower: ['全景', '入口', 'ロビー'],
+  citybakery: ['全景', 'テラス', '陳列'],
+  seims: ['全景', '地下口', '陳列'],
+  excelsior: ['全景', '入口', '窓際'],
+  shinjidai: ['全景', '客席', '厨房'],
+  beef: ['全景', '店先', '客席'],
+  smbc: ['全景', '入口', '窓際'],
+  annex: ['全景', '入口', '案内'],
+  fujikyu: ['全景', '店先', '陳列'],
+  stone: ['全景', '玄関', '見本'],
+  hotel: ['全景', '角', '窓際'],
+}
+export function retailLabel(store: number, k: number) {
+  const id = retailFronts[store].views[0][0]
+  return (localLabels[id] ?? ranges)[k]
+}
 // Menu labels and IDs are all authored literals. Never interpolate URL values.
 export function retailMenu(
   current?: RetailView,
@@ -465,7 +647,7 @@ export function retailMenu(
   hallClosed = false,
 ) {
   return (
-    '<p>左右の矢印で店を移ると、距離・時刻・天気を引き継ぎます。</p>' +
+    '<p>左右の矢印で店を移ると、視点の順番・時刻・天気を引き継ぎます。</p>' +
     '<p>実景を参考にしたゲームです。営業時間・席数・内装は実際と異なります。「創作店」は架空の店舗です。</p>' +
     '<button class="line" id="tourDusk">夕方の17時34分から巡る　→</button>' +
     '<nav class="shopIndex" aria-label="地区へ移動">' +
@@ -484,9 +666,7 @@ export function retailMenu(
           title +
           '</h3><p>' +
           caption +
-          (gameClosed && views[2][0] === 'claw'
-            ? '<br>閉店中のため「陳列」は店先に移動します。'
-            : '') +
+          (gameClosed && views[2][0] === 'claw' ? '<br>閉店中のため「陳列」は店先に移動します。' : '') +
           '</p>' +
           ((cafeClosed && views[0][0] === 'terrace') || (hallClosed && views[0][0] === 'brewery')
             ? '<br>営業時間外です。屋内の視点は「全景」に移動します。'
@@ -498,19 +678,19 @@ export function retailMenu(
                 '<button aria-label="' +
                 title +
                 'の' +
-                ranges[k] +
+                retailLabel(i, k) +
                 '" data-retail="' +
                 id +
                 '" aria-pressed="' +
                 (current?.id === id) +
                 '">' +
-                ranges[k] +
+                retailLabel(i, k) +
                 '</button>',
             )
             .join('') +
           '</div></section>',
       )
       .join('') +
-    '<p>タイトーの1階は10時から24時まで入れます。マツモトキヨシは入口を開放していますが、歩けるのは店先までです。公園のカフェは客側の通路、劇場のベル・オーブはロビーからも見られます。路地の店はガラスやのれん越しにお楽しみください。創作店の名前や品物は架空です。</p>'
+    '<p>タイトーの1階は10時から24時まで入れます。マツモトキヨシは入口を開放していますが、歩けるのは店先までです。公園のカフェは客側の通路、劇場のベル・オーブはロビーからも見られます。路地の店はガラスやのれん越しにお楽しみください。五差路の建物は店先や軒下から見学できます。地下出口の先はこれから整備します。創作店の名前や品物は架空です。</p>'
   )
 }

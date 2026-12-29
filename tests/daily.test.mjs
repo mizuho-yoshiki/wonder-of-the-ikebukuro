@@ -15,7 +15,7 @@ import {
 } from '../src/timetable.ts'
 import { times } from '../src/calendar.ts'
 import { frontage } from '../src/frontage.ts'
-import { ribs, warning, accessCovers } from '../src/tactile.ts'
+import { ribs, warning, accessCovers, gateRows } from '../src/tactile.ts'
 import { readFileSync } from 'node:fs'
 
 test('噴水は8時から毎時3回、各11分間。19時40分が最終回', () => {
@@ -110,8 +110,23 @@ test('間口だけで判断せず、道幅のない側面と中庭に店を出�
 })
 test('警告ブロックは全て誘導路に接続し、マンホールを避ける', () => {
   const lines = [...ribs()]
-  for (const [a, b] of warning)
+  for (const tile of warning) {
+    // A single landing now spans both escalator lanes. Every tile must
+    // be reachable from a rib endpoint over contiguous studded modules.
+    const row = gateRows.find((r) => r.tiles.includes(tile))
+    const [a, b] = row ? row.head.outside : tile
+    if (row) {
+      assert.equal(row.tiles[Math.floor(row.tiles.length / 2)], row.head.outside)
+      for (let i = 1; i < row.tiles.length; i++) {
+        const [x, z] = row.tiles[i - 1],
+          [u, v] = row.tiles[i]
+        assert.ok(warning.includes(row.tiles[i - 1]) && warning.includes(row.tiles[i]))
+        assert.ok(Math.abs(Math.hypot(x - u, z - v) - 0.55) < 1e-6)
+      }
+      for (const [x, z] of accessCovers) assert.ok(Math.hypot(x - tile[0], z - tile[1]) > 0.65)
+    }
     assert.ok(lines.some(([x, z, u, v]) => (x === a && z === b) || (u === a && v === b)))
+  }
   for (const [x, z, u, v] of lines) {
     const n = Math.ceil(Math.hypot(u - x, v - z) * 10)
     for (let i = 0; i <= n; i++)

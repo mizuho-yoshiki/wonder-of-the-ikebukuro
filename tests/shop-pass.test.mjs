@@ -185,7 +185,9 @@ function verifyRuns(originals, mesh, finishes) {
     assert.equal(matches.length, 1)
     const [{ geometry: g, material: m }] = matches
     assert.ok(sameVectors(g.attributes.normal, joined.normal, head))
-    assert.ok(g.attributes.color.array.every((v, j) => (j % 4 === 3 ? v === 255 : v === bins[head * 4 + j])))
+    assert.ok(
+      g.attributes.color.array.every((v, j) => (j % 4 === 3 ? v === 255 : v === bins[head * 4 + j])),
+    )
     assert.ok(g.index.array.every((v, j) => v + head === index.array[firstIndex + j]))
     const strength = { Upper_Wall: -1, Letter: 1, Glow: 1.7 }[m.name] ?? 0
     assert.deepEqual(finishes[slot].toArray(), [m.roughness, m.metalness, strength, 0], m.name)
@@ -222,6 +224,7 @@ test('棟ごとに開閉の6分間と遠近の往復を計測。消灯中も壁�
     try {
       const fixed = []
       model.scene.traverse((o) => {
+        if (o.isMesh) assert.equal(o.castShadow, false, s.name)
         if (o.isMesh && Array.isArray(o.material)) fixed.push(o)
       })
       if (['family', 'donut', 'sandwich'].includes(s.name)) assert.ok(fixed.length, s.name)

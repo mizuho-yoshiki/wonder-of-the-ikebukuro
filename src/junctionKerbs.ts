@@ -1,0 +1,219 @@
+import type { Bounds, Point } from './bounds.ts'
+import { junctionMasts, junctionCrossings, zebraWidths } from './junctionPlan.ts'
+
+// Surveyed PLATEAU footway edges, in walking order, with intermediate
+// vertices within 24 mm of a straight run suppressed. Offset all stones,
+// chains, inlets and lamp bases along their local inward normals.
+// 59c76507, 2b5a86c1, cd21e766, 06ea6ff2, 8e9a7ef9, 13f12e6c,
+// 921efde6, 133f451f, 11b6c12d and 797a7fd0.
+
+const kerbLines: Record<string, Point[]> = {
+  c6: [
+    [-75.27, -172.41],
+    [-71.62, -172.3],
+    [-68.48, -172.88],
+    [-64.65, -174.79],
+    [-61.39, -176.94],
+    [-59.14, -178.85],
+    [-57.79, -180.99],
+    [-52.91, -193.21],
+    [-43.66, -215.67],
+  ],
+  east: [
+    [-30.95, -204.75],
+    [-31.36, -204.06],
+    [-31.67, -203.36],
+    [-35.4, -193.59],
+    [-40.21, -181.92],
+    [-40.51, -180.9],
+    [-40.64, -180.23],
+    [-40.7, -179.06],
+    [-40.5, -177.92],
+    [-40.2, -176.94],
+    [-39.82, -176.08],
+    [-39.3, -175.32],
+    [-38.79, -174.71],
+    [-38.06, -174.14],
+    [-36.52, -173.35],
+    [-35.71, -173.2],
+    [-17.55, -172.3],
+  ],
+  c9: [
+    [-18.09, -166.09],
+    [-19.18, -166.14],
+    [-20.14, -166.08],
+    [-39.74, -162.19],
+    [-43.12, -161.39],
+    [-43.75, -161.17],
+    [-44.96, -160.57],
+    [-45.55, -160.1],
+    [-45.88, -159.75],
+    [-46.31, -159.16],
+    [-46.6, -158.61],
+    [-46.8, -157.93],
+    [-46.84, -157.02],
+    [-46.75, -156.43],
+    [-46.27, -155.55],
+    [-45.87, -155.15],
+    [-44.5, -153.99],
+    [-43.11, -153.06],
+    [-27.94, -144.3],
+    [-22.97, -142.47],
+    [-6.39, -132.54],
+    [14.83, -119.96],
+    [24.54, -114.13],
+    [25.7, -113.48],
+  ],
+  c8: [
+    [-4.76, -110.43],
+    [-43.08, -133.04],
+    [-47.71, -135.59],
+    [-49.21, -136.21],
+    [-50.21, -136.5],
+    [-51.09, -136.66],
+    [-52.04, -136.71],
+    [-52.9, -136.68],
+    [-54.47, -136.45],
+    [-55.42, -136.16],
+    [-56.72, -135.62],
+    [-57.58, -135.05],
+    [-58.71, -134.15],
+    [-59.49, -133.35],
+    [-59.99, -132.74],
+    [-60.55, -131.92],
+    [-60.92, -131.24],
+    [-65.68, -120.37],
+    [-67.38, -116.14],
+    [-70.72, -108.22],
+    [-77.66, -91.22],
+    [-79.67, -86.79],
+  ],
+  c7: [
+    [-93.78, -94.09],
+    [-76.65, -135.63],
+    [-75.24, -138.93],
+    [-74.86, -140.71],
+    [-74.83, -141.75],
+    [-74.87, -142.64],
+    [-75.06, -143.65],
+    [-75.4, -144.78],
+    [-76.43, -146.95],
+    [-76.92, -147.94],
+    [-77.52, -148.81],
+    [-78.43, -149.82],
+    [-79.4, -150.6],
+    [-80.54, -151.28],
+    [-81.61, -151.68],
+    [-104.39, -157.79],
+    [-127.29, -164.05],
+  ],
+  strix: [
+    [-127.93, -182.74],
+    [-124.01, -181.64],
+    [-112.36, -178.35],
+    [-110.14, -177.74],
+    [-108.46, -177.78],
+    [-107.81, -177.97],
+    [-107.1, -178.82],
+    [-106.33, -180.37],
+  ],
+  wics: [
+    [-102.06, -179.94],
+    [-101.97, -178.86],
+    [-101.16, -176.97],
+    [-100.8, -176.53],
+    [-99.71, -175.7],
+    [-98.6, -175.06],
+    [-96.59, -174.75],
+    [-83.93, -172.99],
+    [-82.66, -173.53],
+    [-81.52, -175.05],
+    [-80.88, -177.41],
+    [-80.41, -180.39],
+    [-80.27, -181.75],
+  ],
+}
+
+export function setback(x: number, z: number) {
+  return junctionCrossings.some((pair, i) =>
+    pair.some(([u, v]) => Math.hypot(x - u, z - v) < zebraWidths[i] / 2 + 0.79),
+  )
+}
+function distance(p: Point, q: Point) {
+  return Math.hypot(q[0] - p[0], q[1] - p[1])
+}
+function course(p: Point[]) {
+  const stations = [0]
+  for (let i = 1; i < p.length; i++) stations.push(stations[i - 1] + distance(p[i - 1], p[i]))
+  function at(t: number, inset: number): Point {
+    let i = 1
+    while (i < p.length - 1 && t > stations[i]) i++
+    const [x, z] = p[i - 1],
+      [u, v] = p[i]
+    const len = stations[i] - stations[i - 1]
+    const dx = (u - x) / len,
+      dz = (v - z) / len,
+      slide = t - stations[i - 1]
+    return [x + slide * dx + dz * inset, z + slide * dz - dx * inset]
+  }
+  return { at, length: stations.at(-1)! }
+}
+export const corners = Object.entries(kerbLines).map(([id, line]) => {
+  const { at, length } = course(line)
+  const low = (p: Point) => setback(...p)
+  const stones = Array.from({ length: Math.round(length) }, (_, i) => {
+    const t = length / Math.round(length)
+    const start = at(i * t, 0.109),
+      end = at((i + 1) * t, 0.109)
+    return { start, end, low: low(start) || low(end) }
+  })
+  const fence: { start: Point; end: Point; first: boolean }[] = []
+  const lamps: { at: Point; yaw: number }[] = []
+  const inlets: { at: Point; yaw: number }[] = []
+  let prev: Point | undefined
+  let lastLight = -7
+  const step = length / Math.round(length / 1.85)
+  // Do not close off the side lane by the end of the showroom.
+  const clear = (p: Point) =>
+    (id !== 'strix' || p[0] < -108.6) &&
+    !low(p) &&
+    junctionMasts.every((pair) => pair.every((q) => distance(q, p) > 1.03))
+  for (let t = 0.89; t < length - 0.32; t += step) {
+    const base = at(t, 0.39),
+      [x, z] = at(t + 0.07, 0.39)
+    const yaw = Math.atan2(base[1] - z, x - base[0])
+    if (!clear(base)) {
+      prev = undefined
+      continue
+    }
+    if (t - lastLight > 19.4) {
+      lamps.push({ at: at(t, 0.661), yaw })
+      lastLight = t
+    } else if (!prev || fence.length % 5 === 2) {
+      inlets.push({ at: at(t, -0.237), yaw })
+    }
+    if (prev && distance(prev, base) < 2.11 && clear(at(t - step / 2, 0.39))) {
+      fence.push({ start: prev, end: base, first: fence.at(-1)?.end !== prev })
+    }
+    prev = base
+  }
+  return { id, stones, fence, lamps, inlets }
+})
+export function junctionRails(w: Bounds) {
+  for (const { fence, lamps } of corners) {
+    for (const {
+      start: [x, z],
+      end: [u, v],
+    } of fence) {
+      w.box((x + u) / 2, (z + v) / 2, Math.hypot(u - x, v - z) + 0.15, 0.146, Math.atan2(z - v, u - x))
+    }
+    for (const { at } of lamps) w.disc(...at, 0.162)
+  }
+}
+
+export type Lamp = 'pair' | 'tall' | 'lantern' | 'triple'
+export function lampType(id: string, x: number, z: number): Lamp {
+  if ((id === 'c9' || id === 'east') && z < -158 && z > -180) return 'lantern'
+  if (id === 'strix' || id === 'wics' || (id === 'c7' && z < -149)) return 'triple'
+  return id === 'c9' || id === 'c8' ? 'pair' : 'tall'
+}

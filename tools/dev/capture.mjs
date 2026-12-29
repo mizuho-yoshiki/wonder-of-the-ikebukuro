@@ -54,12 +54,7 @@ async function capture(browser, label, build) {
       await document.fonts.ready
       const { studies, world, optician, fronts, mirror } = window.shop
       // A bundler change must not turn the asset checks into loops over empty arrays.
-      if (
-        !studies?.stores?.size ||
-        !fronts?.rows?.length ||
-        !optician ||
-        typeof mirror !== 'function'
-      )
+      if (!studies?.stores?.size || !fronts?.rows?.length || !optician || typeof mirror !== 'function')
         throw Error('Missing shop inspection hooks. Check the build and shop-page.mjs')
       if (mode && mode !== 'eyewear-old') {
         studies.select(mode)
@@ -103,7 +98,8 @@ async function capture(browser, label, build) {
         null,
         { polling: 80, timeout: 60000 },
       )
-      const target = build.target ?? view.target ?? plan.target
+      const target =
+        build.target ?? (label === 'before' ? view.beforeTarget : undefined) ?? view.target ?? plan.target
       const { image, ...row } = await p.evaluate(
         ({ index, target }) => {
           const { world: w, scene, cam, gpu, mirror, studies, fronts, optician } = window.shop
@@ -118,16 +114,19 @@ async function capture(browser, label, build) {
           // Count submissions to this camera only, excluding reflections and shadow maps.
           const original = new Map()
           let targetDraws = 0
-          const root = scene.getObjectByName(target)
-          root?.traverseVisible((o) => {
-            if (!o.isMesh) return
-            const prev = o.onBeforeRender
-            original.set(o, prev)
-            o.onBeforeRender = function (...args) {
-              if (args[2] === cam) targetDraws++
-              return prev.apply(this, args)
-            }
-          })
+          // Legacy buildings are split into spatial tiles with the same
+          // layer name. The first tile may be outside a portrait frustum.
+          const roots = scene.getObjectsByProperty('name', target)
+          for (const root of roots)
+            root.traverseVisible((o) => {
+              if (!o.isMesh || original.has(o)) return
+              const prev = o.onBeforeRender
+              original.set(o, prev)
+              o.onBeforeRender = function (...args) {
+                if (args[2] === cam) targetDraws++
+                return prev.apply(this, args)
+              }
+            })
           try {
             gpu.render(scene, cam)
           } finally {
@@ -166,8 +165,7 @@ async function capture(browser, label, build) {
       )
       const issues = []
       if (!row.targetDraws) issues.push('missing ' + target)
-      if (plan.asset && !assets.some((a) => a.path.includes(plan.asset)))
-        issues.push('asset ' + plan.asset)
+      if (plan.asset && !assets.some((a) => a.path.includes(plan.asset))) issues.push('asset ' + plan.asset)
       if (
         Math.abs(row.minute - (60 * hour + minute)) > 0.01 ||
         row.season !== season ||

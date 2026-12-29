@@ -1,4 +1,5 @@
 import { dayPaths } from '../src/errand.ts'
+import { workers } from '../src/shops/staff.ts'
 import { finish, outerGlass } from '../src/westFinish.ts'
 import { walks, directionLink } from '../design/walks.mjs'
 import { booth } from '../src/square.ts'
@@ -244,6 +245,7 @@ async function check(mobile) {
       return {
         count: walkers.length,
         staff: staff.length,
+        counters: staff.map((a) => a.name.slice(6)).sort(),
         models: world.scene.userData.frontage.models,
         axles: [0, 1].every((i) => !!world.scene.getObjectByName('bus/axle/' + i)),
         bays: world.scene.userData.services,
@@ -262,8 +264,13 @@ async function check(mobile) {
     })
   const initial = await residents()
   assert.equal(initial.count, mobile ? 23 : 33)
-  assert.equal(initial.staff, 34)
-  assert.equal(initial.models, 34)
+  // Four simulated counters were replaced by the joint government
+  // offices and West Center Building. Do not leave orphan staff behind.
+  const counters = [...workers.map(([name]) => name), 'cafe', 'desk'].sort()
+  assert.deepEqual(initial.counters, counters)
+  for (const name of ['cycles', 'tantan', 'taiyaki', 'capsule']) assert.ok(!initial.counters.includes(name))
+  assert.equal(initial.staff, 30)
+  assert.equal(initial.models, 30)
   assert.ok(initial.axles)
   for (const type of ['wall', 'plant', 'drinks', 'bins']) assert.ok(initial.bays[type] > 0, type)
   assert.ok(initial.valid)
@@ -488,9 +495,51 @@ async function check(mobile) {
   assert.equal(new URL(page.url()).searchParams.get('season'), 'autumn')
   console.log(mode, 'people', initial.count, 'staff', initial.staff, 'shops', distance.toFixed(2), 'm')
   await click('#gallery')
-  assert.equal(await page.locator('.plan [data-pin]').count(), 9)
+  assert.equal(await page.locator('.plan [data-pin]').count(), 10)
   assert.ok((await page.locator('.locator').textContent()).includes('現在地'))
+  const mapFits = async () => {
+    const result = await page.evaluate(() => {
+      const map = document.querySelector('.plan svg')
+      const frame = map.getBoundingClientRect(),
+        dots = Array.from(map.querySelectorAll('path[stroke="#ffdea5"]'))
+      const pins = Array.from(document.querySelectorAll('.plan button')).map((b) =>
+        b.getBoundingClientRect(),
+      )
+      const errors = []
+      const arrow = map.querySelector('g[transform] circle[fill="#172832"]').getBoundingClientRect()
+      const outside = (b) =>
+        b.left < frame.left || b.top < frame.top || b.right > frame.right || b.bottom > frame.bottom
+      if (outside(arrow)) errors.push('arrow')
+      pins.forEach((box, i) => {
+        const p = dots[i].getPointAtLength(0).matrixTransform(map.getScreenCTM())
+        if (
+          outside(box) ||
+          Math.abs(p.x - box.x - box.width * 0.5) > 1 ||
+          Math.abs(p.y - box.y - box.height * 0.5) > 1
+        )
+          errors.push('line' + i)
+        for (const other of [...pins.slice(0, i), arrow])
+          if (
+            box.right > other.left &&
+            box.left < other.right &&
+            box.top < other.bottom &&
+            box.bottom > other.top
+          )
+            errors.push('overlap' + i)
+      })
+      return errors
+    })
+    assert.deepEqual(result, [])
+  }
+  await mapFits()
   await snap('map')
+  await click('[data-pin="' + spots.findIndex((_, i) => spotKey(i) === 'gosaro') + '"]')
+  await step()
+  assert.equal(new URL(page.url()).searchParams.get('spot'), 'gosaro')
+  await click('#gallery')
+  await mapFits()
+  assert.match(await page.locator('.locator').textContent(), /池袋西口五差路/)
+  await snap('gosaro-map')
   await click('[data-pin="14"]')
   await step()
   assert.equal(new URL(page.url()).searchParams.get('spot'), 'atrium')
@@ -679,6 +728,7 @@ async function check(mobile) {
     'guitar',
     'taxiline',
     'ringwalk',
+    'westpark',
     'cycles',
     'taiyaki',
     'film',
@@ -762,6 +812,11 @@ async function check(mobile) {
     'taxiend',
     'taxinorth',
     'passagefront',
+    'gosaro',
+    'it-tower',
+    'seims',
+    'excelsior',
+    'mizuki',
   ]) {
     await step(2)
     assert.equal(new URL(page.url()).searchParams.get('spot'), label)

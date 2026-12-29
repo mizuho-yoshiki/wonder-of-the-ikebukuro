@@ -87,7 +87,7 @@ test('公園から駅までの歩行案内と全ての駅前の散策地点が�
   }
   assert.ok(len > 196 && len < 197)
   assert.ok(inPorch(...stationWalk.at(-1)))
-  assert.equal(spots.length, 175)
+  assert.equal(spots.length, 181)
   assert.equal(references.length, 12)
   for (const [id, ref] of Object.entries({
     station: '042',
@@ -162,11 +162,11 @@ test('冬のイルミネーションの点灯と消灯', () => {
   for (const s of ['spring', 'summer', 'autumn']) assert.ok(!winterLights(s, 1200))
 })
 test('両画質で駅前までの信号と車、横断者を用意する', () => {
-  assert.equal(crossings.length, 6)
+  assert.equal(crossings.length, 15)
   for (const mobile of [false, true]) {
     const n = network(mobile)
-    assert.equal(n.cars.length, mobile ? 18 : 21)
-    assert.equal(n.walkers.length, mobile ? 16 : 23)
+    assert.equal(n.cars.length, mobile ? 21 : 27)
+    assert.equal(n.walkers.length, mobile ? 34 : 41)
   }
 })
 
@@ -196,9 +196,7 @@ test('西口の階段は駅に向かって下り、踊り場と地下では水�
   assert.equal(stairHeight(mid - 0.5), lower / 2)
   assert.equal(stairHeight(foot - 0.02), lower)
   assert.equal(stationHeight(...stationAt(12, -13)), 0)
-  assert.ok(
-    journeys.filter(({ pts }) => pts.some((p) => stationHeight(...p) === lower)).length >= 4,
-  )
+  assert.ok(journeys.filter(({ pts }) => pts.some((p) => stationHeight(...p) === lower)).length >= 4)
 })
 
 test('階段は東武側に開き、上り切って右にカフェと広場がある', () => {
@@ -242,8 +240,7 @@ test('乗車口の先頭は順に発車し、駐車場の壁と分離帯の外�
     if (i === 60) {
       assert.equal(cabs[0].travel, 0)
       // Trailing cabs close the initial 17 cm of spare room per car.
-      for (let j = 1; j < 4; j++)
-        assert.ok(cabs[j].v < 0.01 && Math.abs(cabs[j].travel - 0.17 * j) < 0.005)
+      for (let j = 1; j < 4; j++) assert.ok(cabs[j].v < 0.01 && Math.abs(cabs[j].travel - 0.17 * j) < 0.005)
     }
   }
   assert.deepEqual([...visits], [0, 1, 2, 3, 4])

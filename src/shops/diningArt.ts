@@ -23,8 +23,6 @@ const menu = {
   ],
   bakery: ['小麦と月', 'バゲット カンパーニュ 塩バターパン あんぱん', '330 460 210 200', '#614131'],
   patisserie: ['Mimosa', '季節のタルト レアチーズ オペラ シュークリーム', '580 520 560 320', '#1f5350'],
-  tantan: ['担々麺 紅蓮', '白胡麻担々麺 黒胡麻担々麺 麻辣そば 小ライス', '920 980 960 120', '#7d2015'],
-  taiyaki: ['鯛焼き こがね', 'つぶあん 白あん カスタード 季節のあん', '200 220 230 240', '#83442a'],
 }
 export type Menu = keyof typeof menu
 export function specials(key: Menu) {
@@ -44,8 +42,6 @@ const lengths = {
   skewers: '炭焼梢',
   tsukemen: 'つけ麺小町',
   yakitori: '炭火やきとり',
-  tantan: '担々麺紅蓮',
-  taiyaki: '鯛焼',
 }
 export type Curtain = keyof typeof lengths
 const shops = Object.keys(menu) as Menu[]
@@ -101,7 +97,7 @@ function plate(c: Pen, key: Menu) {
   const grill = ['charcoal', 'skewers', 'yakitori'].includes(key)
   const dumpling = key === 'gyoza' || key === 'wok'
   const coffee = key === 'records' || key === 'parlor'
-  const noodles = ['noodles', 'soba', 'tsukemen', 'tantan'].includes(key)
+  const noodles = ['noodles', 'soba', 'tsukemen'].includes(key)
   dot(c, '#1c140e88', 129, 121, 77, 11)
   dot(c, '#dfc697', 128, 113, 82, 16)
   dot(c, paper, 128, 108, 83, 14)
@@ -134,7 +130,7 @@ function plate(c: Pen, key: Menu) {
     dot(c, '#f6e6c7', 128, 86, 69, 34)
     rect(c, '#faf2df', 107, 114, 42, 9)
     dot(c, '#fffaf1', 128, 79, 72, 21)
-    dot(c, key === 'tantan' ? '#be391a' : '#995023', 128, 79, 66, 17)
+    dot(c, '#995023', 128, 79, 66, 17)
     for (let j = 0; j < 6; j++) {
       c.strokeStyle = gold
       c.lineWidth = 3
@@ -186,12 +182,6 @@ function plate(c: Pen, key: Menu) {
     rect(c, '#df945a', 84, 86, 92, 6)
     rect(c, red, 84, 99, 92, 3)
     for (let i = 0; i < 6; i++) dot(c, i % 2 ? '#bc3630' : '#e5b03e', 92 + 14 * i, 69, 8, 11, 0.2)
-  } else if (key === 'taiyaki') {
-    dot(c, gold, 121, 87, 55, 29)
-    for (const a of [-0.58, 0.58]) dot(c, gold, 179, 88, 17, 8, a)
-    dot(c, black, 93, 83, 4, 4)
-    for (let j = 0; j < 3; j++)
-      for (let i = 0; i < 4; i++) dot(c, '#a25422', 119 + i * 10, 77 + j * 10, 4, 3, j)
   } else {
     for (const x of [99, 129, 159]) {
       dot(c, '#9a5221', x, 90, 22, 38, 0.52)
@@ -228,15 +218,7 @@ function printMenu(c: Pen, key: Menu) {
     rect(c, aged ? (i % 3 ? '#e2c997' : '#dbbb79') : i % 3 ? paper : '#ffe9a7', x, y, w, h)
     const count = dishes[i].length
     Array.from(dishes[i]).forEach((ch, j) =>
-      ink(
-        c,
-        ch,
-        x + 16,
-        y + 15 + j * Math.min(22, 83 / (count - 1)),
-        Math.min(21, 96 / count),
-        black,
-        23,
-      ),
+      ink(c, ch, x + 16, y + 15 + j * Math.min(22, 83 / (count - 1)), Math.min(21, 96 / count), black, 23),
     )
     ink(c, prices[i], x + 16, y + 118, aged ? 18 : 15, tint, aged ? 28 : 25)
   }
@@ -287,7 +269,7 @@ export function diningArt(mobile: boolean) {
     ink(c, char, x + w / 2, y + 63, 56, fg, 55)
     rect(c, fg, x + 1, y + 111, w - 2, 1.4)
     rect(c, fg, x + 1, y + 116, w - 2, 1)
-    if (id === 'tantan' || id === 'gyoza') rect(c, gold, x + 2, y + 9, 68, 3)
+    if (id === 'gyoza') rect(c, gold, x + 2, y + 9, 68, 3)
   }
   sleeves(c)
   const tex = new T.CanvasTexture(canvas)

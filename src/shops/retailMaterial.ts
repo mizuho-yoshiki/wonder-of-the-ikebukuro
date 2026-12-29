@@ -2,7 +2,15 @@ import * as T from 'three'
 import type { World } from '../world.ts'
 import { coverageMask } from './opticianLevel.ts'
 import { retailLight, setShopLight } from './retailLight.ts'
-import { probeFor, shopProbes, westProbes, foodProbes, foodKeys } from './shopProbes.ts'
+import {
+  probeFor,
+  shopProbes,
+  westProbes,
+  foodProbes,
+  foodKeys,
+  foodFrames,
+  foodSlots,
+} from './shopProbes.ts'
 import { diningArt } from './diningArt.ts'
 import { productAtlas } from './packaging.ts'
 
@@ -26,8 +34,6 @@ const rooms: Record<string, number> = {
   izakaya: 4.245,
   ramen: 4.245,
   restaurant: 3.7,
-  taiyaki: 3.203,
-  tantan: 3.34,
   parlor: 3.3,
   tsukemen: 3.31,
 }
@@ -61,12 +67,7 @@ export function shopLighting(key: string, origin?: { x: number; z: number }, wid
   const ledge = key === 'matsukiyo' ? 0.78 : counter || key === 'mart' ? 1.08 : 0.42
   return {
     phase: new T.Vector4(0, 1, 0, 0),
-    aisle: new T.Vector4(
-      Number(key === 'matsukiyo'),
-      Number(key === 'game'),
-      width / 2,
-      rooms[key] ?? 0,
-    ),
+    aisle: new T.Vector4(Number(key === 'matsukiyo'), Number(key === 'game'), width / 2, rooms[key] ?? 0),
     // Colour temperature, spacing of spots, awning reach, underside
     fittings: new T.Vector4(
       cool ? 1 : counter ? 0 : key === 'cafe' ? 0.18 : 0.44,
@@ -502,20 +503,18 @@ export function retailGlass(w: World, lighting: ShopLighting) {
   const index = lighting.probe
   const food = index >= shopProbes.length + westProbes.length
   const west = index >= shopProbes.length && !food
-  const id = food
-    ? index - shopProbes.length - westProbes.length
-    : west
-      ? index - shopProbes.length
-      : index
+  const id = food ? index - shopProbes.length - westProbes.length : west ? index - shopProbes.length : index
   const cameras = food ? foodProbes : west ? westProbes : shopProbes
   const [x, z, yaw] = cameras[id] ?? [0, 0, 0]
+  const slot = food && cameras[id] ? foodSlots.indexOf(foodKeys[id]) : id
+  const count = food ? foodFrames.length : cameras.length
   const uniforms = {
     phase: { value: lighting.phase },
     arcade: { value: lighting.aisle.y },
     capture: {
-      value: new T.Vector4(x, z, 2 * (id % 2), cameras.length / 2 - 1 - Math.floor(id / 2)),
+      value: new T.Vector4(x, z, 2 * (slot % 2), count / 2 - 1 - Math.floor(slot / 2)),
     },
-    rowSize: { value: 1 / cameras.length },
+    rowSize: { value: 1 / count },
     // Avoid reflecting a far building in the 5.8 m lane. The outside
     // windows of the shops on both sides face each other almost directly.
     opposite: {

@@ -1,15 +1,16 @@
+import { AssetError, tracked, type Progress } from './transfer.ts'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 
-export async function studioModel(url: string, signal?: AbortSignal) {
+export async function studioModel(url: string, signal?: AbortSignal, progress?: Progress) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   if (!signal) return (await loader.loadAsync(url)).scene
   // Street GLBs embed every image and buffer. Give each flight its own
   // fetch so cancelling one never terminates another loader's shared URL.
   const response = await fetch(url, { signal })
-  if (!response.ok) throw Error('Shop asset HTTP ' + response.status)
-  const bytes = await response.arrayBuffer()
+  if (!response.ok) throw new AssetError('Shop asset', response.status)
+  const bytes = await tracked(response, progress).arrayBuffer()
   if (signal.aborted) throw signal.reason
   return (await loader.parseAsync(bytes, '')).scene
 }
@@ -51,10 +52,7 @@ export function studioResources(scene: T.Group) {
 export function studioSurface(mesh: T.Mesh, name: string) {
   const m = mesh.material
   if (!(m instanceof T.MeshStandardMaterial)) throw Error('Expected one PBR material per primitive')
-  if (
-    (/(^|_)(Print|Tag|Lit|Oak|Twill)$/.test(m.name) || (name === 'cafe' && m.name === 'Letter')) &&
-    !m.map
-  )
+  if ((/(^|_)(Print|Tag|Lit|Oak|Twill)$/.test(m.name) || (name === 'cafe' && m.name === 'Letter')) && !m.map)
     throw Error('Missing shop texture ' + name + '/' + m.name)
   return m
 }

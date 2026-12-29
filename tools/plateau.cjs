@@ -26,6 +26,11 @@ const tiles = [
     'd2792dd9f01190df860ec0ae47e2ef9cb37c93448fb3b007fd0a008beffa7ff7',
   ],
   [
+    'bldg-lod1-texture-data29.b3dm',
+    'https://assets.cms.plateau.reearth.io/assets/0a/f58fff-4c1a-429e-a626-efb32d7423ed/13116_toshima-ku_pref_2025_citygml_1_op_bldg_3dtiles_13116_toshima-ku_lod1/data/data29.b3dm',
+    'c15a4d651ce42c45c9f4866d509befb1e4aff2b528a5797a5c5ab066d95a8b42',
+  ],
+  [
     'bldg-lod2-texture-data412.b3dm',
     'https://assets.cms.plateau.reearth.io/assets/a6/85dfbe-994a-4da4-90fc-ec7f4661d469/13116_toshima-ku_pref_2025_citygml_1_op_bldg_3dtiles_13116_toshima-ku_lod2/data/data412.b3dm',
     '3ffc7475b6fba508f94226e6f9ee80438751c33c876535e33c460b7cba055364',
@@ -49,6 +54,21 @@ const tiles = [
     'tran-lod3-data44.b3dm',
     'https://assets.cms.plateau.reearth.io/assets/38/08ee01-30ae-44a2-a31e-b56b47527b02/13116_toshima-ku_pref_2025_citygml_1_op_tran_3dtiles_lod3/data/data44.b3dm',
     '1919df31b4fa55ddd29bdb4824e9f840e7fd32406bd56d86a49be895193baac5',
+  ],
+  [
+    'tran-lod3-data16.b3dm',
+    'https://assets.cms.plateau.reearth.io/assets/38/08ee01-30ae-44a2-a31e-b56b47527b02/13116_toshima-ku_pref_2025_citygml_1_op_tran_3dtiles_lod3/data/data16.b3dm',
+    '2b8ed332ed414a219a6fa30286ecdbc015fed2a04c45540cd8d9feb7f5972daf',
+  ],
+  [
+    'tran-lod3-data15.b3dm',
+    'https://assets.cms.plateau.reearth.io/assets/38/08ee01-30ae-44a2-a31e-b56b47527b02/13116_toshima-ku_pref_2025_citygml_1_op_tran_3dtiles_lod3/data/data15.b3dm',
+    'b4bf08dd52ee2786de00aeb8206d4a98dfe3a7f1d3371111b524ffccb8a07a15',
+  ],
+  [
+    'tran-lod3-data18.b3dm',
+    'https://assets.cms.plateau.reearth.io/assets/38/08ee01-30ae-44a2-a31e-b56b47527b02/13116_toshima-ku_pref_2025_citygml_1_op_tran_3dtiles_lod3/data/data18.b3dm',
+    '66c7a1bcd749bfd2ca6018e67fce9ea73142dde9a6fe55a1021dae9d1428896f',
   ],
 ]
 const fs = require('fs')
@@ -136,10 +156,22 @@ function decode(file, d) {
   }
   return groups
 }
-function boundary(tris) {
+// The five arms are one PLATEAU feature. Three duplicate seam pairs in
+// its triangle soup round to different centimetres. Weld only their tips,
+// preserving the actual kerbs and every other parcel in the source.
+const westSeams = new Map([
+  ['-75.27,-172.41', '-75.28,-172.41'],
+  ['-41.06,-131.84', '-41.05,-131.84'],
+  ['-40.89,-131.75', '-40.91,-131.76'],
+])
+function boundary(tris, id) {
+  const weld = id === 'traf_6422d7b7-e28f-420d-ac8d-6a0327d60b64'
   const edges = new Map()
   for (const tri of tris) {
-    const key = tri.map((p) => p[0] + ',' + p[1])
+    const key = tri.map((p) => {
+      const at = p[0] + ',' + p[1]
+      return weld ? (westSeams.get(at) ?? at) : at
+    })
     for (let i = 0; i < 3; i++) {
       const a = key[i],
         b = key[(i + 1) % 3]
@@ -200,15 +232,24 @@ mod
         if (
           !points.some(([x, z]) =>
             g.type
-              ? hypot(x, z) < 125 || (x > -135 && x < 175 && z > -185 && z < 95)
-              : hypot(x, z) < 296,
+              ? hypot(x, z) < 125 || (x > -135 && x < 175 && z > -185 && z < 95) || (x > -170 && x < 135 && z > -260 && z < -134) ||
+                // Keep the asphalt under the two retreating views from Kaname-dori
+                // and Gekijo-dori to the far edge of the terrain.
+                (z < -230 && z > -302 && Math.abs(x + 52 + (z + 167) * .446) < 38) ||
+                (x < -166 && x > -305 && Math.abs(z + 163 - (x + 78) * .244) < 40)
+              : hypot(x, z) < 296 ||
+                // Continue the three open views from the crossing to the
+                // distant fog. Use the source footprints, not a repeated block.
+                (z < -230 && z > -496 && Math.abs(x + 52 + (z + 167) * .446) < 64) ||
+                (x < -166 && x > -424 && Math.abs(z + 163 - (x + 78) * .244) < 62) ||
+                (x > 171 && x < 321 && Math.abs(z + 166) < 39),
           )
         )
           continue
         const [lo, hi] = height(points)
         // LOD1 roofs supply closed outlines, LOD2 supplies peak heights in the foreground.
         const tri = g.type ? g.tris : g.tris.filter((tri) => tri.every((p) => hi - p[2] < 0.2))
-        const loops = boundary(tri)
+        const loops = boundary(tri, g.id)
           .filter((p) => Math.abs(area(p)) > 0.01)
           .sort((a, b) => Math.abs(area(b)) - Math.abs(area(a)))
         if (!loops.length) continue

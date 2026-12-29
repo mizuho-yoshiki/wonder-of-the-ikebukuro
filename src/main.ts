@@ -7,6 +7,7 @@ import {
   retailViews,
   retailPose,
   ranges,
+  retailLabel,
   type RetailView,
 } from './shops/retailViews.ts'
 import { studyPoint, studyPoints, studyPose } from './shops/studyViews.ts'
@@ -19,6 +20,7 @@ import { Following, dailyMenu, closeDay } from './follow'
 import { chapter, type Chapter } from './errand'
 import { gameContext, bootProblem, type BootStage } from './startup.ts'
 import { northStreet } from './northStreet.ts'
+import { junctionStreet } from './junctionStreet.ts'
 import { streetClock } from './streetClock.ts'
 import { approach } from './approach'
 import { placeLink, readPose, resolutionScale, studyQuality, type Pose } from './placeLink.ts'
@@ -61,14 +63,7 @@ import { streetlife } from './streetlife'
 import { inCafe, inHall, hall, bar, door, floorHeight } from './district'
 import { edgeDistance } from './bounds'
 import './style.css'
-import {
-  cycleWater,
-  damp,
-  dryingSeconds,
-  parseDamp,
-  surfaceQuery,
-  waterLeft,
-} from './streetWeather.ts'
+import { cycleWater, damp, dryingSeconds, parseDamp, surfaceQuery, waterLeft } from './streetWeather.ts'
 import { seasonChoice, tokyoSeason, japanese, seasons } from './calendar'
 import { streets } from './life'
 import * as T from 'three'
@@ -262,8 +257,7 @@ async function run() {
   const data = await response.text()
   bootStage = 'data'
   const city = JSON.parse(data)
-  if (!Array.isArray(city?.buildings) || !Array.isArray(city?.roads))
-    throw Error('Invalid city.json')
+  if (!Array.isArray(city?.buildings) || !Array.isArray(city?.roads)) throw Error('Invalid city.json')
   bootStage = 'scene'
   const w = new World(mobile || reduced),
     cam = new T.PerspectiveCamera(60, 1, 0.055, 515)
@@ -304,6 +298,7 @@ async function run() {
   }
   changeSeason()
   pavement(w)
+  junctionStreet(w)
   streetClock(w)
   northStreet(w)
   railings(w)
@@ -414,11 +409,8 @@ async function run() {
       frame.style.height = H + 'px'
     }
     const dpr =
-      Math.min(
-        devicePixelRatio,
-        Math.sqrt((mobile ? 880000 : 2230000) / (W * H)),
-        mobile ? 1.75 : 1.5,
-      ) * quality
+      Math.min(devicePixelRatio, Math.sqrt((mobile ? 880000 : 2230000) / (W * H)), mobile ? 1.75 : 1.5) *
+      quality
     renderer.setPixelRatio(dpr)
     renderer.setSize(W, H, false)
     optician.setBufferHeight(renderer.domElement.height)
@@ -428,20 +420,13 @@ async function run() {
     canvas.style.height = H + 'px'
     canvas.style.margin = 'auto'
     const portrait = W < H
-    if (
-      studying &&
-      retail &&
-      !walking &&
-      !third &&
-      !split &&
-      !zoom &&
-      portrait !== cam.aspect < 1
-    ) {
-      const prev = studyPose(retail, !portrait)
+    if (retail && !walking && !third && !split && !zoom && portrait !== cam.aspect < 1) {
+      const frame = studying ? studyPose : retailPose
+      const prev = frame(retail, !portrait)
       // Reframe an untouched preset. Never teleport somebody who has walked
       // or turned the phone to inspect a particular detail.
       if (Math.hypot(x - prev.x, z - prev.z, yaw - prev.yaw, pitch - prev.pitch) < 0.00001) {
-        const next = studyPose(retail, portrait)
+        const next = frame(retail, portrait)
         x = next.x
         z = next.z
         yaw = face = next.yaw
@@ -491,13 +476,14 @@ async function run() {
                     'film',
                     'tantan',
                     'capsule',
+                    'it-tower',
+                    'seims',
+                    'excelsior',
                   ].includes(spotKey(i))) &&
                   cam.aspect < 0.65
                   ? 94
                   : 88,
-                (2 *
-                  Math.atan((Math.tan((f * Math.PI) / 360) * 1.5) / Math.min(1.58, cam.aspect)) *
-                  180) /
+                (2 * Math.atan((Math.tan((f * Math.PI) / 360) * 1.5) / Math.min(1.58, cam.aspect)) * 180) /
                   Math.PI,
               )) + zoom,
           16,
@@ -593,10 +579,7 @@ async function run() {
     document
       .querySelectorAll<HTMLElement>('[data-time]')
       .forEach((b) =>
-        b.setAttribute(
-          'aria-pressed',
-          String(b.dataset.time === (remaining > 0.002 ? 'after' : weather)),
-        ),
+        b.setAttribute('aria-pressed', String(b.dataset.time === (remaining > 0.002 ? 'after' : weather))),
       )
   }
   function view() {
@@ -619,8 +602,11 @@ async function run() {
     $('number').textContent = String((retail?.store ?? references.indexOf(s)) + 1).padStart(2, '0')
     $('name').textContent = retail?.title ?? s.name
     $('english').textContent = retail?.caption ?? s.caption
-    for (const b of distances)
-      b.setAttribute('aria-pressed', String(retail?.range === Number(b.dataset.retailRange)))
+    for (const b of distances) {
+      const k = Number(b.dataset.retailRange)
+      b.textContent = retail ? retailLabel(retail.store, k) : ranges[k]
+      b.setAttribute('aria-pressed', String(retail?.range === k))
+    }
     if (point) {
       $('refTotal').textContent = '03'
       $('number').textContent = String(point.shop + 1).padStart(2, '0')
@@ -725,11 +711,7 @@ async function run() {
     shopTitle()
     if (!automatic || split) {
       const timer = drying
-      setWeather(
-        sky ?? s.weather,
-        sky === weather ? w.minute : undefined,
-        sky === weather ? remaining : 0,
-      )
+      setWeather(sky ?? s.weather, sky === weather ? w.minute : undefined, sky === weather ? remaining : 0)
       if (remaining > 0) drying = timer
     } else advanceTime(0)
     w.business.compare(split ? w.minute : null)
@@ -836,13 +818,7 @@ async function run() {
         zoom: number
       }
   function refreshShopControls() {
-    if (
-      !storefront ||
-      split ||
-      following ||
-      meter.enabled ||
-      Math.hypot(x - 48.33, z + 61.65) > 23
-    ) {
+    if (!storefront || split || following || meter.enabled || Math.hypot(x - 48.33, z + 61.65) > 23) {
       if (!shopCompare.hidden) shopCompare.hidden = true
       return
     }
@@ -851,8 +827,7 @@ async function run() {
     if (shopCompare.dataset.mode === current) return
     shopCompare.dataset.mode = current
     shopNew.disabled = current === 'loading'
-    shopNew.textContent =
-      current === 'fallback' ? '再読込' : current === 'loading' ? '読込中' : '試作'
+    shopNew.textContent = current === 'fallback' ? '再読込' : current === 'loading' ? '読込中' : '試作'
     shopNew.setAttribute('aria-pressed', String(current === 'ready'))
     shopOld.setAttribute('aria-pressed', String(current !== 'ready'))
   }
@@ -893,8 +868,7 @@ async function run() {
   }
   for (const b of distances)
     b.onclick = () => {
-      if (retail)
-        visitShop(retailViews[retail.store * ranges.length + Number(b.dataset.retailRange)])
+      if (retail) visitShop(retailViews[retail.store * ranges.length + Number(b.dataset.retailRange)])
     }
   function resetView() {
     if (retail) visitShop(retail)
@@ -1084,8 +1058,7 @@ async function run() {
     const [, start] = chapter(part)!
     const minute =
       part === 'bus' &&
-      (following?.chapter === 'late' ||
-        (!following && args.get('journey') === 'bus' && w.minute === 1320))
+      (following?.chapter === 'late' || (!following && args.get('journey') === 'bus' && w.minute === 1320))
         ? 1320
         : start
     resume ??= { minute: w.minute, weather, remaining, drying, automatic, populated, closingIn }
@@ -1310,8 +1283,7 @@ async function run() {
     }
     clock.oninput = () => {
       const m = readMinute(clock.value)
-      $('schedule').textContent =
-        m === null ? '時刻を指定してください' : '噴水　' + fountainLabel(date, m)
+      $('schedule').textContent = m === null ? '時刻を指定してください' : '噴水　' + fountainLabel(date, m)
     }
     $('applyTime').onclick = () => {
       const m = readMinute(clock.value)
@@ -1450,9 +1422,7 @@ async function run() {
     if (retail && !split) return visitShop(otherShop(afterClosedDoor ?? retail, direction))
     if (split) {
       const ref =
-        references[
-          (references.indexOf(spots[i]) + direction + references.length) % references.length
-        ]
+        references[(references.indexOf(spots[i]) + direction + references.length) % references.length]
       position(spots.indexOf(ref))
       return
     }
@@ -1568,8 +1538,7 @@ async function run() {
     projection()
   }
   window.onkeydown = (e) => {
-    if (e.target instanceof HTMLSelectElement || sheet.open || e.altKey || e.ctrlKey || e.metaKey)
-      return
+    if (e.target instanceof HTMLSelectElement || sheet.open || e.altKey || e.ctrlKey || e.metaKey) return
     if (following) {
       if (e.key === 'Escape') closeDay.click()
       return
@@ -1638,14 +1607,11 @@ async function run() {
     if (lift.transport) return
     if (!waiting && lift.moving) show('エレベーターを呼びました')
     if (insideLift)
-      show(
-        lift.basement ? '地下1階です。扉の先は広場への階段です' : '地上です。扉の先は西口広場です',
-      )
+      show(lift.basement ? '地下1階です。扉の先は広場への階段です' : '地上です。扉の先は西口広場です')
     const ready = lift.canRide(x, z)
     if (liftButton.hidden === ready) {
       liftButton.hidden = !ready
-      if (ready)
-        liftButton.textContent = (lift.basement ? '地上へ' : '地下1階へ') + (mobile ? '' : '　E')
+      if (ready) liftButton.textContent = (lift.basement ? '地上へ' : '地下1階へ') + (mobile ? '' : '　E')
     }
     const input = (p: string, q: string) => Number(keys.has(p) || keys.has(q))
     const forward = sz + input('KeyW', 'ArrowUp') - input('KeyS', 'ArrowDown')
@@ -1678,8 +1644,7 @@ async function run() {
     // having to press forward. Holding back cannot drive it down.
     const along = dx * Math.sin(gateYaw) + dz * Math.cos(gateYaw)
     const climb = Math.max(belt.speed * dt, along)
-    const stop =
-      inLane && !riding && d > stair.lip - 0.1 ? Math.min(0, d + along - stair.lip - 0.08) : 0
+    const stop = inLane && !riding && d > stair.lip - 0.1 ? Math.min(0, d + along - stair.lip - 0.08) : 0
     const [nx, nz] = riding
       ? w.move(x, z, Math.sin(gateYaw) * climb, Math.cos(gateYaw) * climb)
       : lift.move(w, x, z, dx - stop * Math.sin(gateYaw), dz - stop * Math.cos(gateYaw))
@@ -1794,8 +1759,7 @@ async function run() {
       x - Math.sin(yaw) * reach * (1 - high) + high * shift[0],
       floor +
         high * (spots[i].overlook ?? 0) +
-        (1 - high) *
-          Math.max(0.45, (split ? 1.56 : 1.61) + reach * (0.143 - 0.29 * Math.sin(pitch))),
+        (1 - high) * Math.max(0.45, (split ? 1.56 : 1.61) + reach * (0.143 - 0.29 * Math.sin(pitch))),
       z + Math.cos(yaw) * reach * (1 - high) + high * shift[1],
     )
     // A level gaze follows the slope as the stairs enter view. Deliberate
@@ -1805,8 +1769,7 @@ async function run() {
       const [u, d] = localEntry(x, z)
       const path = clamp((u + 2) * 1.4, 0, 1) * clamp((7.2 - u) * 1.4, 0, 1)
       const slope = clamp((stair.lip + 3 - d) / 3, 0, 1) * clamp((d - foot + 2) / 3, 0, 1)
-      tilt =
-        -0.38 * path * slope * Math.cos(gateYaw + yaw) * clamp((0.36 - Math.abs(pitch)) / 0.2, 0, 1)
+      tilt = -0.38 * path * slope * Math.cos(gateYaw + yaw) * clamp((0.36 - Math.abs(pitch)) / 0.2, 0, 1)
     }
     if (walking && !split && flight) {
       const t = clamp((flight.along + 0.48) / 1.7, 0, 1) * clamp((7.5 - flight.along) / 1.5, 0, 1)
@@ -1819,13 +1782,11 @@ async function run() {
     }
     if (walking && !split && arcade !== undefined) {
       const slope = clamp((arcade + 0.54) / 1.6, 0, 1) * clamp((arcadeRun + 1 - arcade) / 1.2, 0, 1)
-      tilt =
-        -0.41 * Math.sin(arcadeYaw + yaw) * slope * clamp((0.48 - Math.abs(pitch)) / 0.26, 0, 1)
+      tilt = -0.41 * Math.sin(arcadeYaw + yaw) * slope * clamp((0.48 - Math.abs(pitch)) / 0.26, 0, 1)
     }
     cam.rotation.set(pitch + tilt - (0.285 * reach * (1 - high)) / 3.8, -yaw, 0, 'YXZ')
     if ((walking || (third && !aerial)) && !split)
-      cam.fov +=
-        (clamp((cam.aspect < 0.85 ? 77 : 64) + zoom, 16, 98) - cam.fov) * (1 - Math.exp(-dt * 8))
+      cam.fov += (clamp((cam.aspect < 0.85 ? 77 : 64) + zoom, 16, 98) - cam.fov) * (1 - Math.exp(-dt * 8))
     cam.updateProjectionMatrix()
     cam.updateMatrixWorld()
   }
@@ -1927,8 +1888,7 @@ async function run() {
     (studying ? studyPoint(args.get('retail'))?.stop : undefined) ??
     retailStop(args.get('retail')) ??
     (studying && !args.has('spot') && !saved ? studyPoints[0][0].stop : undefined)
-  if (!initialSplit && startShop && !args.has('demo') && !args.has('journey'))
-    visitShop(startShop, saved)
+  if (!initialSplit && startShop && !args.has('demo') && !args.has('journey')) visitShop(startShop, saved)
   else if (
     !initialSplit &&
     spotKey(i) === 'owndays' &&
@@ -1937,10 +1897,8 @@ async function run() {
     visitOptician(shop, saved)
   else position(i, weather, saved)
   const demo = args.get('demo')
-  if (spotKey(i) === 'records' && (demo === 'open' || demo === 'close'))
-    replayStore(demo === 'open')
-  if (demo === 'exit' && ['counter', 'atrium'].includes(spotKey(i)))
-    replayClosing(spotKey(i) === 'counter')
+  if (spotKey(i) === 'records' && (demo === 'open' || demo === 'close')) replayStore(demo === 'open')
+  if (demo === 'exit' && ['counter', 'atrium'].includes(spotKey(i))) replayClosing(spotKey(i) === 'counter')
   if (initialSplit) toggleComparison()
   else {
     const part = chapter(args.get('journey'))

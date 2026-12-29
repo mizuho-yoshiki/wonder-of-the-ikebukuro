@@ -7,8 +7,13 @@ import { extension } from '../src/shopRoofs.ts'
 import { retailStop } from '../src/shops/retailViews.ts'
 import { front as gameFront, nishiike, walkway, span as gameWidth } from '../src/nishiike.ts'
 import {
-  stationAt, localWest,
-  crossingFork, plazaLanding, rotaryCrossing, rotaryElbow, plazaWalk,
+  stationAt,
+  localWest,
+  crossingFork,
+  plazaLanding,
+  rotaryCrossing,
+  rotaryElbow,
+  plazaWalk,
   stationOffset,
   exits,
   median,
@@ -37,7 +42,10 @@ import { curve, wayfinder } from '../src/parkCorner.ts'
 import { comparison, average } from './photo5.mjs'
 const city = JSON.parse(readFileSync(new URL('../public/city.json', import.meta.url)))
 export const sources = {
-  lobby: ['劇場内部の写真｜Morio 2015年7月', 'https://commons.wikimedia.org/wiki/File:Tokyo_Metropolitan_Theatre_interior_2015_July_1.jpg'],
+  lobby: [
+    '劇場内部の写真｜Morio 2015年7月',
+    'https://commons.wikimedia.org/wiki/File:Tokyo_Metropolitan_Theatre_interior_2015_July_1.jpg',
+  ],
   lobbyPlan: ['劇場の沿革｜改修後の写真', 'https://www.geigeki.jp/about/development_history/'],
   theatreShops: ['東京芸術劇場｜ショップ・レストラン', 'https://www.geigeki.jp/facilities/shop/'],
   theatreBeer: [
@@ -50,10 +58,7 @@ export const sources = {
   ],
   theatreFront: ['東京芸術劇場｜正面全景', 'https://www.geigeki.jp/about/'],
   theatreDiagram: ['東京芸術劇場｜1階案内図', 'https://www.geigeki.jp/facilities/floor_map/'],
-  theatreWest: [
-    '東武ビルマネジメント｜劇場通りと駐車場',
-    'https://tobu-p.com/tokyo-geijutsu/access.html',
-  ],
+  theatreWest: ['東武ビルマネジメント｜劇場通りと駐車場', 'https://tobu-p.com/tokyo-geijutsu/access.html'],
   theatreEast: [
     'Wikimedia Commons｜Wei-Te Wong 2014年',
     'https://commons.wikimedia.org/wiki/File:Wongwt_%E6%9D%B1%E4%BA%AC%E8%97%9D%E8%A1%93%E5%8A%87%E5%A0%B4_(17076815207).jpg',
@@ -71,10 +76,7 @@ export const sources = {
     '街並み写真｜池袋134・135・138（2011年10月）',
     'https://townphoto.net/tokyo/ikebukuro.html#no2',
   ],
-  northBic: [
-    'ビックカメラ｜池袋西口店',
-    'https://www.biccamera.com/bc/i/shop/shoplist/shop017.jsp',
-  ],
+  northBic: ['ビックカメラ｜池袋西口店', 'https://www.biccamera.com/bc/i/shop/shoplist/shop017.jsp'],
   northFirst: ['東京ベストオフィス｜新東第一ビル', 'https://best-tokyo.com/office/items/15833'],
   northRental: [
     'ハウスメイトショップ｜本店',
@@ -98,7 +100,10 @@ export const sources = {
   eastClinic: ['イースト駅前クリニック｜三仲ビルの入口', 'https://www.eastcl.com/ikebukuro/'],
   dipunto: ['Di PUNTO｜外観写真', 'https://tabelog.com/tokyo/A1305/A130501/13227782/dtlphotolst/4/smp2/'],
   beardsley: ['BEARDSLEY｜店内の写真', 'https://www.metropro-sc.jp/photo/281-480.jpg'],
-  meetFresh: ['鮮芋仙｜エソラ池袋店', 'https://www.metropro-sc.jp/esola-ikebukuro/shop/index.jsp?bf=1&fmt=6&shopid=1038'],
+  meetFresh: [
+    '鮮芋仙｜エソラ池袋店',
+    'https://www.metropro-sc.jp/esola-ikebukuro/shop/index.jsp?bf=1&fmt=6&shopid=1038',
+  ],
   soy: ['豆乳専科｜Esola池袋店', 'https://tounyu-senka.jp/esola-ikebukuro/'],
   entrance: ['池袋駅3番出入口と店頭', 'https://taiwan-life852.com/ikebukuro-tonyusenka/'],
   salon: ['エステプロ・ラボ｜池袋', 'https://innerbeautysalon.jp/locations/ikebukuro/'],
@@ -123,10 +128,7 @@ export const sources = {
     '庄やグループ｜神田の肉バル RUMP CAP',
     'https://www.daisyo.co.jp/whatsnew/new_img/smp/tenpo.php?code=1958',
   ],
-  statue: [
-    '豊島区｜平和の像と非核都市宣言の碑',
-    'https://www.city.toshima.lg.jp/026/2008171617.html',
-  ],
+  statue: ['豊島区｜平和の像と非核都市宣言の碑', 'https://www.city.toshima.lg.jp/026/2008171617.html'],
   art: [
     '豊島区｜池袋西口公園に「平和の像」を設置',
     'https://adeac.jp/toshima-history/catalog/gp1990081502',
@@ -141,8 +143,11 @@ export const sources = {
   ],
   photo: ['提供写真5と比較画像｜撮影日未確定'],
   front: ['提供写真1〜4｜駅正面・広場'],
-  gateApproach:['地下駐車場｜駅側の分離帯','https://www.tobu-p.com/images/03_entrance.png'],
-  hopeCanopy:['Wikimedia Commons｜ホープセンター入口 2009年','https://commons.wikimedia.org/wiki/File:Tobu_hope_center_entrance_ikebukuro_toshima_tokyo_2009.JPG'],
+  gateApproach: ['地下駐車場｜駅側の分離帯', 'https://www.tobu-p.com/images/03_entrance.png'],
+  hopeCanopy: [
+    'Wikimedia Commons｜ホープセンター入口 2009年',
+    'https://commons.wikimedia.org/wiki/File:Tobu_hope_center_entrance_ikebukuro_toshima_tokyo_2009.JPG',
+  ],
   rotary24: ['提供写真｜写真5と2024年4月の俯瞰、昇降機から二つの横断口'],
   taxi24: ['提供写真｜2019年7月、車道越しに公園側から見た優良タクシーのりば'],
   taxi26: [
@@ -161,7 +166,10 @@ export const sources = {
   exit: ['公共地下駐車場｜ゲート正面', 'https://tobu-p.com/images/mainimg6.png'],
   b1: ['東武ホープセンター｜地下街の案内図', 'https://tobuhopecenter.jp/floorguide/'],
   bike: ['公共地下駐車場｜二輪の利用条件', 'https://tobu-p.com/price.html'],
-  stationDusk: ['豊島区｜西池袋042・駅前の夕景', 'https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090042'],
+  stationDusk: [
+    '豊島区｜西池袋042・駅前の夕景',
+    'https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090042',
+  ],
   town: [
     '豊島区｜西池袋の記録写真',
     'https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html',
@@ -170,20 +178,14 @@ export const sources = {
   eyeglasses: ['OWNDAYS｜池袋西口店・営業時間', 'https://www.owndays.com/jp/ja/shops/61'],
   cornerView: ['提供写真｜公園側から見た角の眼鏡店'],
   descent: ['提供資料｜2025年11月の街路画像・下り方向の矢印'],
-  metro: [
-    '東京メトロ｜池袋駅構内図',
-    'https://www.tokyometro.jp/station/ikebukuro/yardmap/index.html',
-  ],
+  metro: ['東京メトロ｜池袋駅構内図', 'https://www.tokyometro.jp/station/ikebukuro/yardmap/index.html'],
   nishiike: ['提供写真｜第一西池ビル正面、撮影年月未確認'],
   taito: ['タイトー｜池袋西口店の所在地・営業時間・外観', 'https://www.taito.co.jp/store/00002136'],
   grove: [
     '豊島区｜西池袋 019・020 冬の広場',
     'https://adeac.jp/toshima-history/top/topg/07graphics/photo/09nishiikebukuro.html#ma090019',
   ],
-  parkPrize: [
-    '土木学会デザイン賞｜池袋西口公園',
-    'https://design-prize.sakura.ne.jp/archives/result/2608',
-  ],
+  parkPrize: ['土木学会デザイン賞｜池袋西口公園', 'https://design-prize.sakura.ne.jp/archives/result/2608'],
   global: ['GLOBAL RING｜施設とテラスの写真', 'https://globalring-theatre.com/'],
   wood: ['ウッドデザイン賞｜池袋西口公園', 'https://www.wooddesign.jp/db/production/1293/'],
   plan: ['グローバルリング｜施設図面', 'https://globalring-theatre.com/information/dl.php'],
@@ -215,7 +217,19 @@ const views = {
 const rows = []
 function add(id, title, rank, spot, area, refs, known, gap, property, kind = 'area') {
   const shape = area.map((p) => p.map((x) => +x.toFixed(2)))
-  rows.push({ id, title, rank, spot, pose: views[id], shape, kind, refs: refs.split(' '), known, gap, property })
+  rows.push({
+    id,
+    title,
+    rank,
+    spot,
+    pose: views[id],
+    shape,
+    kind,
+    refs: refs.split(' '),
+    known,
+    gap,
+    property,
+  })
 }
 function block(x, z, width, depth) {
   return [
@@ -293,14 +307,17 @@ for (const [i, [u, z]] of exits.entries()) {
   add(
     roadside ? 'cycle' + i : 'hope' + i,
     roadside
-      ? north ? '北側の階段｜池袋西口 地下駐車場' : '南側の階段｜池袋駅 地下通路'
+      ? north
+        ? '北側の階段｜池袋西口 地下駐車場'
+        : '南側の階段｜池袋駅 地下通路'
       : ['JR前', '公園側', '北側'][i] + 'の地下街入口',
     roadside ? 'A' : 'B',
     ['jrfront', 'hope', 'panorama', 'cycle-north', 'cycle-south'][i],
     block(u + stationOffset, z, 8.48, 3.66),
     roadside ? 'rotary24 plate ' + (north ? 'north24 taxi24' : 'south24') : 'photo front plate hope',
     roadside
-      ? north ? '南向き。赤いPと地下駐車場の表記、奥に橙のTOBU HOPE CENTER。'
+      ? north
+        ? '南向き。赤いPと地下駐車場の表記、奥に橙のTOBU HOPE CENTER。'
         : '北向き。黒い鉄道ピクトと池袋駅の和英表示。車道側には三角花壇と黒い柵。'
       : '駅前の平屋根と階段の手前の植栽を確認。',
     roadside
@@ -328,7 +345,9 @@ for (const [i, [x, z, l, w]] of beds.entries()) {
     i === 2 ? 'plantwalk' : i ? 'beds' : 'owls',
     block(x + stationOffset, z, l, w),
     i ? 'front photo taxi24' : 'town photo',
-    i ? '低い縁取りと円錐の刈り込み、手前の花、奥の腰掛けを照合。' : '豊島区040でフクロウ親子の輪郭と株元の花を照合。',
+    i
+      ? '低い縁取りと円錐の刈り込み、手前の花、奥の腰掛けを照合。'
+      : '豊島区040でフクロウ親子の輪郭と株元の花を照合。',
     '花壇の奥行き、樹高、腰掛けの位置と春冬の植え替えを確認。',
   )
 }
@@ -411,7 +430,7 @@ add(
   '中央出口からの点字ブロック',
   'B',
   'liftfork',
-  plazaWalk.slice(0,4).map(p => localWest(...p)),
+  plazaWalk.slice(0, 4).map((p) => localWest(...p)),
   'photo front stair rotary24',
   '出口正面の直線と、昇降機前の分岐を確認。',
   '人や車に隠れた分岐・警告ブロックを追加照合。',
@@ -475,7 +494,9 @@ for (const i of [3, 4]) {
     block(exits[i][0] + stationOffset + (north ? -5.18 : 5.18), exits[i][1], 2.4, 2.8),
     north ? 'north24 b1 car' : 'south24 b1',
     '階段から見える踊り場までを仮置き。地下の接続は実装していない。',
-    north ? '地下駐車場から地下街に通じるか、階段を下りた先の案内を照合。' : '地下通路の合流位置と出口番号を下から照合。',
+    north
+      ? '地下駐車場から地下街に通じるか、階段を下りた先の案内を照合。'
+      : '地下通路の合流位置と出口番号を下から照合。',
   )
 }
 add(
@@ -943,12 +964,7 @@ for (const [part, title, sites, tenants] of [
     northSites,
     ['理容マツバ', '喫茶 銀の椅子', '花と枝 風', 'つけ麺 小町', '弦楽器工房 奏'],
   ],
-  [
-    'south',
-    '北西の店先・',
-    southSites,
-    ['西池サイクル', '鯛焼き こがね', '光映カメラ', '担々麺 紅蓮', 'カプセル横丁'],
-  ],
+  ['south', '南の店先・', southSites, ['光映カメラ']],
 ]) {
   for (const [
     i,
@@ -1037,8 +1053,7 @@ add(
 )
 // The theatre uses a rotated grid. Convert features into the station
 // frame only when exporting to the district atlas.
-const stage = (u0, u1, v0, v1) =>
-  [hall(u0, v0), hall(u1, v0), hall(u1, v1), hall(u0, v1)].map(toLocal)
+const stage = (u0, u1, v0, v1) => [hall(u0, v0), hall(u1, v0), hall(u1, v1), hall(u0, v1)].map(toLocal)
 add(
   'glass-roof',
   '東京芸術劇場の大屋根',
@@ -1179,7 +1194,11 @@ add(
   'JR前の階段口と点字の分岐',
   'C',
   'plantwalk',
-  [[17.85, exits[1][1]], [20.16, exits[1][1]], [20.16, 13]],
+  [
+    [17.85, exits[1][1]],
+    [20.16, exits[1][1]],
+    [20.16, 13],
+  ],
   'front photo hopeCanopy',
   '二つの屋根が向き合う空間と低い壁。2009年の入口写真は看板と縁の形の参考に限る。',
   '分岐から階段上までの点字の取り回し、出口番号を確認。',
@@ -1191,7 +1210,7 @@ add(
   '駅とロータリーの横断口',
   'B',
   'crossreturn',
-  [plazaLanding, crossingFork, rotaryElbow, rotaryCrossing[1]].map(p => localWest(...p)),
+  [plazaLanding, crossingFork, rotaryElbow, rotaryCrossing[1]].map((p) => localWest(...p)),
   'photo gateApproach plate rotary24',
   '白線の向きと点字の終端をそろえ、縁石の切れ目に接続。',
   '横断口までの分岐と警告板の向きを足元の写真で再照合。',
@@ -1246,66 +1265,97 @@ add(
 // Keep the façade visible over the parcel polygon. A line means the
 // photographed frontage, never a claim about the interior floor plan.
 function shopEdge(id, title, camera, ends, refs, known, gap, property) {
-  const { spot, pose: { x, z, yaw, pitch, fov } } = camera
+  const {
+    spot,
+    pose: { x, z, yaw, pitch, fov },
+  } = camera
   views[id] = [x, z, yaw, pitch, fov]
   add(id, title, 'B', spot, ends.map(toLocal), refs, known, gap, property, 'line')
 }
 shopEdge(
-  'tobu-glass', '東武・広場北寄りの扉', retailStop('tobugate'),
-  [-18.7, -12.04].map((u) => stationAt(u, -1.629)), 'plate photo taxi26 tobuPhoto tobuFloor',
+  'tobu-glass',
+  '東武・広場北寄りの扉',
+  retailStop('tobugate'),
+  [-18.7, -12.04].map((u) => stationAt(u, -1.629)),
+  'plate photo taxi26 tobuPhoto tobuFloor',
   '写真5と乗り場からの斜め写真で暗い欄間、金色の館名とガラス扉を照合。',
-  '扉の後ろの風除室、1階案内と花の位置は推定。', 'fb241b42',
+  '扉の後ろの風除室、1階案内と花の位置は推定。',
+  'fb241b42',
 )
 shopEdge(
-  'tobu-windows', '東武・連絡橋へ続く窓',
+  'tobu-windows',
+  '東武・連絡橋へ続く窓',
   { spot: 'station', pose: { x: 92.92, z: -61.07, yaw: 2.58, pitch: 0, fov: 62 } },
-  [-0.5, 3.5].map((i) => extension.at(i * extension.span, 0.773)), 'plate tobuPhoto tobuFloor firstStairs',
+  [-0.5, 3.5].map((i) => extension.at(i * extension.span, 0.773)),
+  'plate tobuPhoto tobuFloor firstStairs',
   '角から扉と飾り窓が続く。ストール、バッグ、アクセサリーは1階の取扱品目を参考にした。',
-  '展示順と幅は推定。駅前から見た最初の扉と窓の並びを確認したい。', 'fb241b42',
+  '展示順と幅は推定。駅前から見た最初の扉と窓の並びを確認したい。',
+  'fb241b42',
 )
 shopEdge(
-  'first-stairs', '第一西池ビル・みずほ側の階段',
+  'first-stairs',
+  '第一西池ビル・みずほ側の階段',
   { spot: 'taito', pose: { x: 74.85468, z: -57.82357, yaw: -2.76553, pitch: 0, fov: 56 } },
-  [-gameWidth / 2, -5.4].map((u) => gameFront(u, 0)), 'plate nishiike firstDoor firstStairs',
+  [-gameWidth / 2, -5.4].map((u) => gameFront(u, 0)),
+  'plate nishiike firstDoor firstStairs',
   '正面左手のみずほ、縦の掲示、階段と昇降機。ゲーム店の扉から分離。',
-  '足元の金物、手すりや掲示の出幅、段数を確認したい。', nishiike,
+  '足元の金物、手すりや掲示の出幅、段数を確認したい。',
+  nishiike,
 )
 shopEdge(
-  'sannaka', '三仲ビル・共同入口と地下の飲食店',
+  'sannaka',
+  '三仲ビル・共同入口と地下の飲食店',
   { spot: 'taito', pose: { ...retailStop('sannaka').pose, fov: 72 } },
-  [2.9, gameWidth / 2].map((u) => gameFront(u, 0)), 'plate descent cornerView eastClinic dipunto',
+  [2.9, gameWidth / 2].map((u) => gameFront(u, 0)),
+  'plate descent cornerView eastClinic dipunto',
   'ゲーム店と眼鏡店の間。ガラス戸、縦の掲示、電球のある庇と地下へ下る手すり。',
-  '段差、入口の幅と看板の出幅は推定。地下の店内は対象外。', nishiike,
+  '段差、入口の幅と看板の出幅は推定。地下の店内は対象外。',
+  nishiike,
 )
 const buildingEdge = (id) => city.buildings.find((b) => b.id.startsWith('bldg_' + id)).p
 const cafeWing = buildingEdge('33ee260d')
 shopEdge(
-  'esola-fresh', 'エソラ・角を回った鮮芋仙', retailStop('meetfresh'),
-  [cafeWing[6], cafeWing[0]], 'plate esola meetFresh soy',
+  'esola-fresh',
+  'エソラ・角を回った鮮芋仙',
+  retailStop('meetfresh'),
+  [cafeWing[6], cafeWing[0]],
+  'plate esola meetFresh soy',
   '1階図と店の写真を照合。豆乳専科から角を回り、赤い丸と吊り文字、カウンターを見る。',
-  '奥の木棚、厨房の配置、植栽の高さは推定。', '33ee260d',
+  '奥の木棚、厨房の配置、植栽の高さは推定。',
+  '33ee260d',
 )
 const [, , streetStart, streetEnd] = buildingEdge('24c06550')
 const streetLength = Math.hypot(streetEnd[0] - streetStart[0], streetEnd[1] - streetStart[1])
-const southEdge = (u) => streetStart.map((x, i) => x + (streetEnd[i] - x) * u / streetLength)
+const southEdge = (u) => streetStart.map((x, i) => x + ((streetEnd[i] - x) * u) / streetLength)
 shopEdge(
-  'esola-salon', 'エソラ・エステプロ・ラボ', retailStop('prolabo'),
-  [9.24, 14.22].map(southEdge), 'plate esola salon',
+  'esola-salon',
+  'エソラ・エステプロ・ラボ',
+  retailStop('prolabo'),
+  [9.24, 14.22].map(southEdge),
+  'plate esola salon',
   '館入口の公園側。白い三段の店名と黒地の金縁、向かって右の青い掲示と小瓶。',
-  '庇からの奥行き、ボトルや商品の数と内装の奥は推定。', '24c06550',
+  '庇からの奥行き、ボトルや商品の数と内装の奥は推定。',
+  '24c06550',
 )
 shopEdge(
-  'esola-entrance', 'エソラ・南面の館入口',
+  'esola-entrance',
+  'エソラ・南面の館入口',
   { spot: 'esola', pose: { x: 65.11842, z: 52.72619, yaw: -0.11755, pitch: 0, fov: 56 } },
-  [14.22, 19.45].map(southEdge), 'plate esola plantec',
+  [14.22, 19.45].map(southEdge),
+  'plate esola plantec',
   'サロンと服飾店の間。フロア図に沿ってエスカレーターを間口と平行に置いた。',
-  '館名の大きさ、ガラス扉の枚数と吹き抜けの形は推定。', '24c06550',
+  '館名の大きさ、ガラス扉の枚数と吹き抜けの形は推定。',
+  '24c06550',
 )
 shopEdge(
-  'esola-beardsley', 'エソラ・BEARDSLEY', retailStop('boutique'),
-  [19.45, streetLength - 0.53].map(southEdge), 'plate esola beardsley',
+  'esola-beardsley',
+  'エソラ・BEARDSLEY',
+  retailStop('boutique'),
+  [19.45, streetLength - 0.53].map(southEdge),
+  'plate esola beardsley',
   '駅側の角。植物の額、トルソー、鉄脚テーブル、敷物と吊り照明を室内写真と照合。',
-  '角のガラスの割付、歩道からの見え方と奥のラックの位置は未確認。', '24c06550',
+  '角のガラスの割付、歩道からの見え方と奥のラックの位置は未確認。',
+  '24c06550',
 )
 export const records = rows
 export function mapData() {

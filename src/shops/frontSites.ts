@@ -1,3 +1,4 @@
+import { civicProps, facadeOutline, itPodium, skyline, towerProjection } from './junctionSites.ts'
 import { elevation } from '../pavement.ts'
 import type { Bounds, Point } from '../bounds.ts'
 
@@ -28,7 +29,18 @@ function address(
   distant = false,
 ): Address {
   // Weekday references with identifiable published times are listed in design/sources.md.
-  const hoursSource = ['donut', 'stretch', 'sandwich', 'print'].includes(name)
+  const hoursSource = [
+    'donut',
+    'stretch',
+    'sandwich',
+    'print',
+    'sugiyama',
+    'center',
+    'wics',
+    'tower',
+    'stone',
+    'westpark',
+  ].includes(name)
     ? 'official'
     : from === to && name !== 'family'
       ? 'always-lit'
@@ -45,7 +57,7 @@ export const addresses = [
   address('lanes', '4896be16', [0], [0, 1], 18.4, 0.38, 1020, 60, true),
   address('phone', 'ba7786af', [0], [0], 16.7, 0.89, 600, 1200, true),
   address('donut', 'db74685c', [4, 3], [0], 37.9, 0.48, 480, 1320),
-  address('azalea', 'cd3d456d', [0], [1, 2, 4, 5], 29.2, 0.7, 450, 1320),
+  address('azalea', 'cd3d456d', [0, 8, 7, 6], [1, 2, 4, 5], 29.2, 0.7, 450, 1320),
   address('grill', '4d4b4fb9', [4], [0], 12.6, 0.08, 900, 1380),
   address('sandwich', 'e6d94105', [1, 2], [0], 24.7, 0.62, 510, 1260),
   address('supper', '0ab57270', [4], [0], 11.8, 0.14, 990, 30),
@@ -62,7 +74,32 @@ export const addresses = [
   address('lodge', '77eed759', [8], [0], 23.5, 0.34, 0, 0, true),
   address('offices', '05d98647', [5], [0], 17.3, 0.77, 510, 1155, true),
   address('delivery', 'efecebd0', [6], [0], 27.3, 0.67, 390, 1080, true),
+  // The five radiating streets. Bay IDs denote distinct functions, not
+  // extra equal-width stores. A shared survey shell can contain two addresses.
+  address('center', 'c8b7bd1b', [4, 3, 5, 6], [0, 1, 2], 29.88, 0.54, 660, 1200),
+  address('wics', 'ae9441cf', [3, 4, 2], [0, 2], 35.33, 0.87),
+  address('sugiyama', 'd82c30d8', [5, 6, 4], [0, 1, 2], 16.95, 0.4, 405, 1320),
+  address('sumitomo', '4c87d14d', [11, 1, 6, 2, 3, 4, 5, 7, 8, 9, 10], [1], 39.82, 0.72, 450, 1215),
+  address('tower', 'it-tokyo', [0, 1, 4, 3, 2], [0, 2], itPodium.h, 0.49, 480, 1320),
+  address('stone', '74fcc1e2', [3, 0, 2], [0], 32.96, 0.53, 540, 1050),
+  address('strix', '18bed23d', [7, 0, 2, 5, 6], [0], 36.06, 0.25),
+  // Service counter on the park approach, Nishi-Ikebukuro 1-17-1. The
+  // two tall piers, not the drum window to their east, set the primary face.
+  address('civic', '51ffeb23', [1, 0, 2, 3, 4, 5, 6, 7, 8, 9, 11, 10], [1], 35.89, 0.57, 540, 1020),
+  address('westpark', '69973567', [14, 15, 16, 0, 1, 13, 12, 11, 10], [0, 1], 12.78, 0.72, 660, 1200),
 ]
+export const junction = new Set([
+  'tower',
+  'sumitomo',
+  'center',
+  'sugiyama',
+  'wics',
+  'azalea',
+  'stone',
+  'strix',
+  'civic',
+  'westpark',
+])
 export const byLot = new Map(addresses.map((a) => [a.lot, a]))
 export const plateWidth = 2048
 export const plateGap = 6
@@ -75,8 +112,7 @@ export function clockwise(p: Point[]): Point[] {
   return twiceArea < 0 ? p : p.slice().reverse()
 }
 export function frontLayout(buildings: { id: string; p: Point[] }[]) {
-  const pixels = 12
-  const lots = new Map(buildings.map((b) => [b.id.slice(5, 13), b.p]))
+  const lots = new Map([...buildings, itPodium].map((b) => [b.id.slice(5, 13), b.p]))
   let x = 0,
     y = 0,
     bottom = 0
@@ -86,37 +122,37 @@ export function frontLayout(buildings: { id: string; p: Point[] }[]) {
     if (
       !raw ||
       !edges.length ||
-      edges.length > 3 ||
+      new Set(edges).size !== edges.length ||
       edges.some((i) => !raw[i]) ||
       (address.name === 'family' && raw.length !== 5)
     )
       throw new Error('Street model and parcel disagree: ' + lot)
-    const polygon = clockwise(raw)
+    const polygon = facadeOutline(lot, clockwise(raw))
     const a = polygon[edges[0]],
       b = polygon[(edges[0] + 1) % polygon.length]
     const angle = Math.atan2(b[1] - a[1], b[0] - a[0])
     const c = Math.cos(angle),
       s = Math.sin(angle)
     const level = Math.max(
-      ...edges
-        .flatMap((i) => [polygon[i], polygon[(i + 1) % polygon.length]])
-        .map((p) => elevation(...p)),
+      ...edges.flatMap((i) => [polygon[i], polygon[(i + 1) % polygon.length]]).map((p) => elevation(...p)),
     )
     const height = roof - level
     const local = ([u, v]: Point): Point => [
       (u - a[0]) * c + (v - a[1]) * s,
       (u - a[0]) * s - (v - a[1]) * c,
     ]
-    const faces = edges.map((edge) => {
-      const l = polygon[edge],
-        r = polygon[(edge + 1) % polygon.length],
-        p = local(l),
+    function project(edge: number, l: Point, r: Point, sill = level - 0.2, top = roof) {
+      const p = local(l),
         q = local(r)
       const width = Math.hypot(q[0] - p[0], q[1] - p[1])
       // Fit the very same metres onto the distant image. Six replicated
       // pixels on every edge keep the first mip levels inside the panel.
-      const w = Math.round(width * pixels),
-        h = Math.round((height + 0.2) * pixels)
+      // Fewer texels high above the observer. No change in the density
+      // of street-level previews. The far projection never samples a photo.
+      const pixels = top > 80 ? 5 : 12
+      const plate = lot === 'it-tokyo' && edge === 0 ? towerProjection : undefined
+      const w = Math.round((plate?.span ?? width) * pixels),
+        h = Math.round((top - sill) * pixels)
       if (x + w + 2 * plateGap > plateWidth) {
         x = 0
         y = bottom
@@ -125,8 +161,26 @@ export function frontLayout(buildings: { id: string; p: Point[] }[]) {
         v = y + plateGap
       x += w + 2 * plateGap
       bottom = Math.max(bottom, y + h + 2 * plateGap)
-      return { edge, l, r, at: p, angle: Math.atan2(q[1] - p[1], q[0] - p[0]), width, u, v, w, h }
-    })
+      const tier = edge < 0 ? { sill: sill - level, top: top - level } : undefined
+      return {
+        edge,
+        l,
+        r,
+        at: p,
+        angle: Math.atan2(q[1] - p[1], q[0] - p[0]),
+        width,
+        u,
+        v,
+        w,
+        h,
+        tier,
+        plate,
+      }
+    }
+    const faces = edges.map((edge) => project(edge, polygon[edge], polygon[(edge + 1) % polygon.length]))
+    for (const { sill, top, p, loop } of skyline(lot, polygon, roof))
+      for (let i = 0; i < (loop ? p.length : p.length - 1); i++)
+        faces.push(project(-i - 1, p[i], p[(i + 1) % p.length], sill, top))
     return { ...address, origin: a, yaw: -angle, level, height, faces, outline: polygon.map(local) }
   })
   return { sites, width: plateWidth, height: bottom, gap: plateGap }
@@ -136,6 +190,8 @@ export type FrontSite = ReturnType<typeof frontLayout>['sites'][number]
 // West end of Tagreet. A 1.79 m setback above the second-floor
 // parapet must also be cut out of the city's otherwise flat roof.
 export function streetCap(site: Address | undefined, p: Point[]) {
+  // The silver cylinder only projects below the seventh storey.
+  if (site?.name === 'civic') return p.filter((_, i) => i !== 5 && i !== 6)
   if (site?.name !== 'family') return p
   const [a, b, c, d, e] = p
   const len = Math.hypot(a[0] - e[0], a[1] - e[1])
@@ -150,10 +206,9 @@ export function streetCap(site: Address | undefined, p: Point[]) {
 // Measurements from the outward faces of the Blender masters, in metres.
 // Kept in the permanent collision layer: doors, queues and NPCs see them
 // even while the nearest file is loading or is no longer resident.
-export const projection: Record<
-  string,
-  [side: number, start: number, end: number, depth: number][]
-> = {
+export const projection: Record<string, [side: number, start: number, end: number, depth: number][]> = {
+  westpark: [[0, -0.176, 0.711, 0.47]],
+  sugiyama: [[0, 6.203, 7.428, 0.722]],
   grill: [
     [0, 6.266, 6.785, 0.541],
     [0, 6.427, 7.232, 0.456],
@@ -174,6 +229,17 @@ export const projection: Record<
   ],
 }
 export function frontFixtures(bounds: Bounds, site: Address, p: Point[]) {
+  if (site.name === 'civic') {
+    const props = civicProps((side) => {
+      const i = site.edges[side]
+      return { l: p[i], r: p[(i + 1) % p.length] }
+    })
+    for (const { center, yaw, w, d, base, round } of props) {
+      if (base > 1.85) continue
+      if (round) bounds.disc(...center, w / 2)
+      else bounds.box(...center, w, d, yaw)
+    }
+  }
   for (const [side, start, stop, d] of projection[site.name] ?? []) {
     const edge = site.edges[side]
     const [x, z] = p[edge],

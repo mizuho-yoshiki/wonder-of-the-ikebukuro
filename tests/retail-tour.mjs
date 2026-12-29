@@ -10,6 +10,7 @@ import {
   retailPose,
   otherShop,
   ranges,
+  retailLabel,
   retailStop,
 } from '../src/shops/retailViews.ts'
 import { shopPoint } from '../src/shops/drugPlan.ts'
@@ -166,10 +167,73 @@ async function tour(phone) {
     retailViews,
   )
   assert.deepEqual(blocked, [], label + ' obstructed view')
+  if (out && !phone) {
+    // Use the actual footprints, including signboards outside the shops.
+    const lane = await p.evaluate(() => {
+      const { lots, discs } = window.shop.world
+      return {
+        lots: lots.filter((b) => b.x0 < 80 && b.x1 > 52 && b.z0 < -12 && b.z1 > -22).map((b) => b.p),
+        discs: discs
+          .filter((b) => b.x > 53 && b.x < 80 && b.z < -12 && b.z > -24)
+          .map((b) => [b.x, b.z, b.r]),
+      }
+    })
+    assert.ok(lane.lots.length >= 10, 'missing street geometry')
+    await writeFile(out + '/lane.json', JSON.stringify(lane))
+  }
   const snap = async (key) => {
-    if (out) await p.screenshot({ path: out + '/' + label + '-' + key + '.jpg', quality: 93 })
+    if (!out) return
+    // Measure the first frame above, but compare the loaded street in the
+    // contact sheets. The frozen game clock cannot finish a fade by itself.
+    await p.waitForFunction(
+      () => {
+        const { world, fronts, studies, optician } = window.shop
+        world.frame(2, 0.064)
+        return (
+          optician.status !== 'loading' &&
+          ![...fronts.rows, ...studies.stores.values()].some(
+            (r) => r.status === 'loading' || (r.model && r.weight < 1),
+          )
+        )
+      },
+      null,
+      { polling: 80, timeout: 120000 },
+    )
+    await p.evaluate(() => window.step(1))
+    await p.screenshot({ path: out + '/' + label + '-' + key + '.jpg', quality: 93 })
   }
   const click = async (key) => p.locator(key).click({ timeout: 30000 })
+  // The first tour visits detail shots. The second tour reaches the
+  // wider shots whose position can also change on a rotated screen.
+  const rotations = new Set(
+    phone
+      ? [
+          'seven',
+          'table',
+          'cosme',
+          'close',
+          'handbags',
+          'soymilk',
+          'order',
+          'pils',
+          'onigiri',
+          'charcoalgrill',
+          'bream',
+          'croissant',
+          'shoes',
+          'showstone',
+          'seims-case',
+          'outdoor',
+          'exit1b',
+          'teke',
+          'wine',
+          'latte',
+          'green',
+          'galley',
+          'handset',
+        ]
+      : [],
+  )
   async function check(stop, minute = 1054) {
     const { id, store, range, title } = stop
     const pose = retailPose(stop, phone)
@@ -203,7 +267,7 @@ async function tour(phone) {
     assert.equal(params.get('spot'), stop.spot)
     assert.equal(state.mobile, phone)
     assert.equal(state.name, title)
-    assert.equal(state.click, ranges[range])
+    assert.equal(state.click, retailLabel(store, range))
     assert.ok(state.exposed, 'tour controls obscured ' + label + ' ' + id)
     assert.equal(Number(state.current), store + 1)
     assert.ok(state.inside, 'obstacle ' + id)
@@ -216,6 +280,28 @@ async function tour(phone) {
     assert.deepEqual(errors, [])
     console.log(label, id, state.calls, state.triangles)
     await snap(id)
+    if (!rotations.delete(id)) return
+    for (const size of [{ width: 844, height: 390 }, viewport]) {
+      await p.setViewportSize(size)
+      await p.waitForFunction(
+        (aspect) => Math.abs(window.shop.cam.aspect - aspect) < 0.0001,
+        size.width / size.height,
+        { polling: 80 },
+      )
+      // shopPage pauses requestAnimationFrame. Let the camera apply the
+      // public preset before checking all five coordinates of the lens.
+      const at = await p.evaluate(() => {
+        window.step(1)
+        const { cam } = window.shop
+        return [cam.position.x, cam.position.z, -cam.rotation.y, cam.rotation.x, cam.fov]
+      })
+      const { x, z, yaw, pitch, fov } = retailPose(stop, size.height > size.width)
+      const expected = [x, z, yaw, pitch, fov]
+      assert.ok(
+        at.every((v, i) => Math.abs(v - expected[i]) < 0.001),
+        JSON.stringify({ id, size, at, expected }),
+      )
+    }
   }
   let stop = retailStop('claw')
   await check(stop)
@@ -250,36 +336,6 @@ async function tour(phone) {
     await click('#next')
     stop = otherShop(stop, 1)
     await check(stop)
-    if (
-      phone &&
-      [
-        'seven',
-        'table',
-        'cosme',
-        'close',
-        'handbags',
-        'soymilk',
-        'order',
-        'pils',
-        'onigiri',
-        'charcoalgrill',
-        'bream',
-      ].includes(stop.id)
-    ) {
-      for (const size of [{ width: 844, height: 390 }, viewport]) {
-        await p.setViewportSize(size)
-        await p.waitForFunction(
-          (aspect) => Math.abs(window.shop.cam.aspect - aspect) < 0.0001,
-          size.width / size.height,
-          { polling: 80 },
-        )
-        const actual = await p.evaluate(() => window.shop.cam.fov)
-        assert.ok(
-          Math.abs(actual - retailPose(stop, size.height > size.width).fov) < 0.001,
-          'rotate ' + stop.id + ' ' + actual,
-        )
-      }
-    }
   }
   await click('#prev')
   await check(otherShop(stop, -1))
@@ -318,6 +374,7 @@ async function tour(phone) {
     await check(retailViews[n * ranges.length + 1 - range])
     await click('#next')
   }
+  assert.deepEqual([...rotations], [], 'missed rotation checks')
   await p.close()
   const closed = await shopPage(browser, {
     phone,
@@ -340,7 +397,7 @@ async function tour(phone) {
     assert.equal(new URL(closed.p.url()).searchParams.get('retail'), expected)
     assert.equal(
       await closed.p.locator('#retailTour [aria-pressed=true]').textContent(),
-      ranges[retailStop(expected).range],
+      retailLabel(retailStop(expected).store, retailStop(expected).range),
     )
     assert.equal(
       await closed.p.evaluate(() => {

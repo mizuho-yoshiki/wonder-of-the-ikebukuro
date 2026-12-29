@@ -1,9 +1,25 @@
+import {
+  atOutfitter,
+  parkYaw,
+  arcadeLeft,
+  arcadeRight,
+  arcadeDepth,
+  arcadeSoffit,
+  porchPiers,
+  civicProps,
+  towerEdge,
+  towerSetback,
+  towerSoffit,
+  towerProps,
+  towerReturn,
+} from './junctionSites.ts'
+import { AssetError, tracked, onReturn, retrySeconds, type Progress } from './transfer.ts'
 import * as T from 'three'
 import { reflectedView } from '../pavementWater.ts'
 import { elevation } from '../pavement.ts'
 import type { World } from '../world.ts'
 import { coverageMask } from './opticianLevel.ts'
-import { frontLayout, type FrontSite } from './frontSites.ts'
+import { frontLayout, type FrontSite, junction } from './frontSites.ts'
 import { shopSight } from './shopSight.ts'
 import { streetHours } from './frontHours.ts'
 import type { loadFront } from './frontGallery.ts'
@@ -18,6 +34,8 @@ type StreetRow = {
   distance: number
   exposure: number
   weight: number
+  close: boolean
+  blend: number
   loadMs: number
   failures: number
   retry: number
@@ -31,7 +49,8 @@ async function getFront(...args: Parameters<typeof loadFront>) {
 
 export function streetDistance({ faces }: FrontSite, x: number, z: number) {
   let distance = Infinity
-  for (const { l, r, width } of faces) {
+  for (const { l, r, width, tier } of faces) {
+    if (tier) continue
     const dx = r[0] - l[0],
       dz = r[1] - l[1]
     const u = x - l[0],
@@ -44,17 +63,29 @@ export function streetDistance({ faces }: FrontSite, x: number, z: number) {
 
 // Lanes behind the perimeter rarely have a clear sightline. The detailed
 // models are still used for short views across the boundary.
-export function frontRange(mobile: boolean, distant: boolean) {
+export function frontRange(mobile: boolean, distant: boolean, name = '') {
+  // Keep the glass office and facade in 3D across all five approaches.
+  if (name === 'tower') {
+    const end = mobile ? 68 : 74
+    return { full: end - 4, end, load: end + 6, unload: end + 17 }
+  }
+  // The split roof and perforated wall are a landmark from the park.
+  if (name === 'civic') {
+    const end = mobile ? 51 : 57
+    return { full: end - 11, end, load: end + 5, unload: end + 16 }
+  }
   const end = distant ? (mobile ? 21 : 28) : mobile ? 37 : 47
   return { full: end - (distant ? 10 : 13), end, load: end + 5, unload: end + 16 }
 }
 // Maximum outward distance over every return. A side entrance can stay
 // visible after the main door passes behind the corner. Keep projecting
 // signs in 3D for another two metres, then cross-fade into the same atlas.
-export function streetExposure({ faces }: FrontSite, x: number, z: number) {
+export function streetExposure({ name, faces }: FrontSite, x: number, z: number) {
   let exposure = -Infinity
-  for (const { l, r, width } of faces) {
-    exposure = Math.max(exposure, ((z - l[1]) * (r[0] - l[0]) - (x - l[0]) * (r[1] - l[1])) / width)
+  for (const { l, r, width, tier, edge } of faces) {
+    if (tier) continue
+    const setback = name === 'tower' && edge === 0 ? towerSetback : 0
+    exposure = Math.max(exposure, setback + ((z - l[1]) * (r[0] - l[0]) - (x - l[0]) * (r[1] - l[1])) / width)
   }
   return exposure
 }
@@ -65,7 +96,8 @@ function priority(row: StreetRow, x: number, z: number, dir: T.Vector3) {
   let score = row.distance
   const reach = 12
   if (score > reach) return score
-  for (const { l, r, width } of row.site.faces) {
+  for (const { l, r, width, tier } of row.site.faces) {
+    if (tier) continue
     const dx = (r[0] - l[0]) / width,
       dz = (r[1] - l[1]) / width
     const rate = dir.x * dz - dir.z * dx
@@ -86,18 +118,185 @@ function streetPlanes(layout: Street, states: T.Vector3[]) {
     attr: number[] = [],
     indices: number[] = []
   const { width, height } = layout
-  for (const [index, { faces, level, roof }] of layout.sites.entries()) {
-    for (const { l, r, u, v, w, h } of faces) {
+  for (const [index, { name, faces, level, roof }] of layout.sites.entries()) {
+    for (const { edge, l, r, u, v, w, h, tier, plate, width: span } of faces) {
+      const bottom = tier ? level + tier.sill : level - 0.2
+      const high = tier ? level + tier.top : roof
+      // Orthographic Cycles plates. Preserve each mullion's horizontal
+      // coordinate across a setback. Do not squeeze an entire side panel
+      // between a recessed window and the next corner.
+      function project(x: number, z: number) {
+        const along = ((x - l[0]) * (r[0] - l[0]) + (z - l[1]) * (r[1] - l[1])) / span
+        return T.MathUtils.clamp((along - (plate?.start ?? 0)) / (plate?.span ?? span), 0, 1)
+      }
+      function strip(a: number[], b: number[], low: number, top: number) {
+        const i = xyz.length / 3
+        for (const y of [low, top])
+          for (const right of [false, true]) {
+            const [x, z] = right ? b : a
+            xyz.push(x, y, z)
+            const t = (high - y) / (high - bottom)
+            uv.push((u + 0.5 + project(x, z) * (w - 1)) / width, 1 - (v + 0.5 + t * (h - 1)) / height)
+            attr.push(index, y - level)
+          }
+        indices.push(i, i + 1, i + 2, i + 1, i + 3, i + 2)
+      }
+      // Even during a failed fetch, the distance layer must leave the
+      // sheltered forecourt open. The return is set back behind the columns.
+      if (name === 'tower' && !tier && [0, 1, 4].includes(edge)) {
+        const seam = level + towerSoffit
+        strip(l, r, seam, high)
+        strip(
+          edge === 4 ? l : towerEdge[edge === 0 ? 0 : 1],
+          edge === 1 ? towerReturn : towerEdge[edge === 4 ? 0 : 1],
+          bottom,
+          seam,
+        )
+        if (edge === 1) strip(towerReturn, r, bottom, seam)
+      } else if (name === 'westpark' && !tier && edge === 14) {
+        const ceiling = level + arcadeSoffit
+        strip(l, r, ceiling, high)
+        strip(l, atOutfitter(arcadeLeft, 0), bottom, ceiling)
+        strip(atOutfitter(arcadeLeft, arcadeDepth), atOutfitter(arcadeRight, arcadeDepth), bottom, ceiling)
+        strip(atOutfitter(arcadeRight, 0), r, bottom, ceiling)
+      } else strip(l, r, bottom, high)
+    }
+    if (name !== 'tower' && name !== 'civic' && name !== 'westpark') continue
+    // Short prisms in the same indexed batch remain available even without
+    // a network connection. Normals and paint are constant per face. Negative
+    // sheet heights below the foundations reserve the UV pair for linear RGB.
+    function face(points: number[][], color: number, shade: number) {
       const i = xyz.length / 3
-      for (const top of [false, true])
-        for (const right of [false, true]) {
-          const [x, z] = right ? r : l
-          const y = top ? roof : level - 0.2
-          xyz.push(x, y, z)
-          uv.push((u + (right ? w - 0.5 : 0.5)) / width, 1 - (v + (top ? 0.5 : h - 0.5)) / height)
-          attr.push(index, y - level)
+      const tint = new T.Color(color).multiplyScalar(shade)
+      for (const p of points) {
+        xyz.push(p[0], p[1] + level, p[2])
+        uv.push(tint.r, tint.g)
+        attr.push(index, -2 - tint.b)
+      }
+      for (let n = 2; n < points.length; n++) indices.push(i, i + n - 1, i + n)
+    }
+    function prism(x: number, z: number, yaw: number) {
+      const c = Math.cos(yaw),
+        s = Math.sin(yaw)
+      return function piece(
+        w: number,
+        d: number,
+        b: number,
+        t: number,
+        rgb: number,
+        side = 0,
+        back = 0,
+        sides = 4,
+      ) {
+        const outline = Array.from({ length: sides }, (_, i) => {
+          const a = ((i + 0.5) * 2 * Math.PI) / sides,
+            scale = sides === 4 ? Math.SQRT1_2 : 0.5
+          const u = side + w * scale * Math.cos(a),
+            v = back + d * scale * Math.sin(a)
+          return [x + u * c - v * s, z - u * s - v * c]
+        })
+        const ring = (h: number) => outline.map(([a, b]) => [a, h, b])
+        const hi = ring(t),
+          lo = ring(b)
+        face(hi, rgb, 1)
+        if (b > 0) face(lo, rgb, 0.41)
+        for (let j = 0; j < sides; j++) {
+          const next = (j + 1) % sides
+          face(
+            [lo[j], lo[next], hi[next], hi[j]],
+            rgb,
+            0.61 + 0.179 * Math.sin((2 * Math.PI * (j + 1)) / sides),
+          )
         }
-      indices.push(i, i + 1, i + 2, i + 1, i + 3, i + 2)
+      }
+    }
+    if (name === 'westpark') {
+      const inside = [
+        atOutfitter(arcadeLeft, 0),
+        atOutfitter(arcadeRight, 0),
+        atOutfitter(arcadeRight, arcadeDepth),
+        atOutfitter(arcadeLeft, arcadeDepth),
+      ]
+      face(
+        inside.map(([x, z]) => [x, arcadeSoffit, z]),
+        0xb48157,
+        0.84,
+      )
+      for (const u of [arcadeLeft, arcadeRight]) {
+        // Both sides of the lining are visible. Meet the ceiling and
+        // outer frame exactly instead of boxing in the narrow reveal.
+        const [x, z] = atOutfitter(u, 0),
+          [u1, v1] = atOutfitter(u, arcadeDepth)
+        face(
+          [
+            [x, -0.16, z],
+            [u1, -0.16, v1],
+            [u1, arcadeSoffit, v1],
+            [x, arcadeSoffit, z],
+          ],
+          0x987251,
+          0.74,
+        )
+      }
+      for (const [u, d, w, t, top, tint] of porchPiers) {
+        const piece = prism(...atOutfitter(u, d), parkYaw)
+        if (top < 0.85) {
+          piece(w, t, top - 0.063, top, tint)
+          for (const side of [-0.682, 0.682]) piece(w, 0.068, -0.008, top, tint, 0, side)
+        } else piece(w, t, top < 1.8 ? 0.104 : top < 3 ? 0.619 : -0.14, top, tint, 0, 0, u === 5.63 ? 8 : 4)
+      }
+      continue
+    }
+    if (name === 'civic') {
+      for (const {
+        center: [x, z],
+        yaw,
+        w,
+        d,
+        tint,
+        base,
+        top,
+        round,
+      } of civicProps((i) => faces[i])) {
+        const piece = prism(x, z, yaw)
+        piece(w, d, base, top, tint, 0, 0, round ? 20 : 4)
+        if (round) {
+          for (const u of [-0.547, 0.547]) piece(0.042, 0.042, 0.117, 2.55, 0xaaa6a1, u, 1.982)
+        }
+      }
+      continue
+    }
+    const frontage = faces.find((f) => !f.tier && f.edge === 0)!
+    face(
+      [frontage.l, frontage.r, towerEdge[1], towerEdge[0]].map(([x, z]) => [x, towerSoffit, z]),
+      0x77726a,
+      0.74,
+    )
+    const side = faces.find((f) => !f.tier && f.edge === 1)!
+    face(
+      [side.l, side.r, towerReturn, towerEdge[1]].map(([x, z]) => [x, towerSoffit, z]),
+      0x74716c,
+      0.71,
+    )
+    for (const {
+      kind,
+      center: [x, z],
+      yaw,
+    } of towerProps) {
+      const piece = prism(x, z, yaw)
+      if (kind === 'pillar') {
+        piece(0.832, 0.923, 0.132, 6.797, 0xc9c7c3, 0, -0.024)
+        piece(0.838, 0.987, -0.18, 0.136, 0x393739)
+      } else if (kind === 'table') {
+        piece(0.426, 0.426, -0.16, 0.039, 0x282322, 0, 0, 8)
+        piece(0.09, 0.09, 0.033, 0.709, 0x282322)
+        piece(0.684, 0.684, 0.703, 0.757, 0x594338, 0, 0, 12)
+      } else {
+        piece(0.424, 0.425, 0.444, 0.492, 0x754528)
+        piece(0.431, 0.052, 0.676, 0.832, 0x573426, 0, 0.232)
+        for (const u of [-0.17, 0.17])
+          for (const v of [-0.182, 0.21]) piece(0.034, 0.035, -0.098, v > 0 ? 0.777 : 0.45, 0x292426, u, v)
+      }
     }
   }
   const geo = new T.BufferGeometry()
@@ -108,7 +307,7 @@ function streetPlanes(layout: Street, states: T.Vector3[]) {
   const texture = { map: { value: null as T.Texture | null }, loaded: { value: 0 } }
   const night = { value: 0 }
   const mats = new T.MeshBasicMaterial({ side: T.DoubleSide })
-  mats.customProgramCacheKey = () => 'front-street-' + states.length
+  mats.customProgramCacheKey = () => 'front-street-v2-' + states.length
   mats.onBeforeCompile = (s) => {
     s.uniforms.viewStates = { value: states }
     s.uniforms.plate = texture.map
@@ -116,10 +315,7 @@ function streetPlanes(layout: Street, states: T.Vector3[]) {
     s.uniforms.night = night
     s.vertexShader =
       'varying vec4 sheet; attribute vec2 front;\n' +
-      s.vertexShader.replace(
-        '#include <begin_vertex>',
-        '#include <begin_vertex>\n sheet=vec4(uv,front);',
-      )
+      s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n sheet=vec4(uv,front);')
     s.fragmentShader =
       coverageMask +
       `
@@ -134,7 +330,8 @@ function streetPlanes(layout: Street, states: T.Vector3[]) {
       vec3 state=viewStates[int(sheet.z+.5)];
       if(belSample()<state.x)discard;
       vec3 baked=mix(vec3(.324,.304,.27),texture2D(plate,sheet.xy).rgb,available);
-      float ground=1.-smoothstep(3.213,4.487,sheet.w);
+      if(sheet.w < -1.) baked=vec3(sheet.xy,-2.-sheet.w);
+      float ground=sheet.w < -1.?0.:1.-smoothstep(3.213,4.487,sheet.w);
       float bright=smoothstep(.145,.64,dot(baked,vec3(.25,.64,.11)));
       vec3 outside=mix(vec3(1.28,1.321,1.38),vec3(.172,.192,.284),night);
       float sign=state.y*ground*(.328+.672*bright);
@@ -145,8 +342,26 @@ function streetPlanes(layout: Street, states: T.Vector3[]) {
   }
   const plane = new T.Mesh(geo, mats)
   plane.name = 'street/distant'
+  // The opaque distance shell is the one permanent shadow caster.
+  // Front GLB meshes do not cast; fading this silhouette too would lose
+  // shadows after a streaming update or require rebaking every transition.
   plane.castShadow = true
   return { plane, night, texture }
+}
+
+// Fetch the sheet separately from local decoding so a stalled transfer
+// can be aborted. The Blob URL keeps the same WebP and flipY handling on
+// mobile Safari as the normal TextureLoader.
+async function getSheet(signal: AbortSignal, progress: Progress) {
+  const response = await fetch(distanceSheet, { signal })
+  if (!response.ok) throw new AssetError('Street atlas', response.status)
+  const blob = await tracked(response, progress).blob()
+  const url = URL.createObjectURL(blob)
+  try {
+    return await new T.TextureLoader().loadAsync(url)
+  } finally {
+    URL.revokeObjectURL(url)
+  }
 }
 
 export function mountFronts(
@@ -154,7 +369,7 @@ export function mountFronts(
   camera: T.PerspectiveCamera,
   buildings: Parameters<typeof frontLayout>[0],
   request: typeof getFront = getFront,
-  readSheet = () => new T.TextureLoader().loadAsync(distanceSheet),
+  readSheet = getSheet,
 ) {
   const layout = frontLayout(buildings)
   const rows: StreetRow[] = layout.sites.map((site) => ({
@@ -163,6 +378,8 @@ export function mountFronts(
     exposure: 0,
     status: 'outside',
     weight: 0,
+    close: false,
+    blend: 0,
     failures: 0,
     retry: 0,
     loadMs: 0,
@@ -171,7 +388,7 @@ export function mountFronts(
   const { plane, night, texture } = streetPlanes(layout, states)
   world.scene.add(plane)
   const mobile = world.mobile
-  const ranges = rows.map((r) => frontRange(mobile, r.site.distant))
+  const ranges = rows.map((r) => frontRange(mobile, r.site.distant, r.site.name))
   const limit = mobile ? 1 : 2
   let height = 720,
     pending = 0
@@ -181,15 +398,29 @@ export function mountFronts(
   let wet = false
   const timeout = 25_000
   let sheetExpiry = Infinity
-  let sheetAttempt = 0
+  let sheetController: AbortController | undefined
+  let pageFailures = 0
   let pageRetry = 0
   function read() {
-    const attempt = ++sheetAttempt
-    sheetExpiry = performance.now() + timeout
+    if (sheetController) {
+      sheetController.abort()
+      pageFailures++
+    }
+    const request = new AbortController()
+    sheetController = request
+    let grace = Math.min(4, 2 ** pageFailures)
+    const progress: Progress = (bodyWithoutStream) => {
+      if (bodyWithoutStream) grace = 4
+      if (sheetController === request) sheetExpiry = performance.now() + timeout * grace
+    }
+    progress()
+    const stop = onReturn(request.signal, progress)
     pageRetry = Infinity
-    void readSheet()
+    void readSheet(request.signal, progress)
       .then((t) => {
-        if (attempt !== sheetAttempt) return t.dispose()
+        if (request.signal.aborted) return t.dispose()
+        sheetController = undefined
+        pageFailures = 0
         sheetExpiry = Infinity
         t.colorSpace = T.SRGBColorSpace
         t.anisotropy = mobile ? 1 : 4
@@ -197,30 +428,24 @@ export function mountFronts(
         texture.loaded.value = 1
       })
       .catch((e) => {
-        if (attempt !== sheetAttempt) return
+        if (request.signal.aborted) return
+        sheetController = undefined
         sheetExpiry = Infinity
-        pageRetry = 25
+        pageRetry = retrySeconds(e, 25, pageFailures++)
         console.warn('街路の遠景を再取得します', e)
       })
+      .finally(stop)
   }
   read()
   function display(r: StreetRow, i: number) {
     const range = ranges[i]
     const power = streetHours(r.site, world.minute)
     const outward = T.MathUtils.smoothstep(r.exposure, -6, -2)
-    const share =
-      r.weight * outward * (1 - T.MathUtils.smoothstep(r.distance, range.full, range.end))
+    const share = junction.has(r.site.name)
+      ? Math.min(r.weight, r.blend)
+      : r.weight * outward * (1 - T.MathUtils.smoothstep(r.distance, range.full, range.end))
     states[i].set(share, power, r.site.tone)
-    r.model?.update(
-      world,
-      camera,
-      height,
-      share,
-      power,
-      1 - power,
-      eye,
-      wet ? reflection : undefined,
-    )
+    r.model?.update(world, camera, height, share, power, 1 - power, eye, wet ? reflection : undefined)
   }
   function outside(r: StreetRow, i: number) {
     return r.distance > ranges[i].unload || r.exposure < -17
@@ -230,7 +455,7 @@ export function mountFronts(
     r.model = undefined
     r.weight = 0
     r.status = 'fallback'
-    r.retry = Math.min(90, 5 * 2 ** Math.min(5, r.failures++))
+    r.retry = retrySeconds(error, 5, r.failures++)
     display(r, i)
     console.warn('街路の遠景モデルを維持', r.site.name, error)
   }
@@ -251,8 +476,16 @@ export function mountFronts(
     r.attempt = attempt
     pending++
     r.status = 'loading'
+    // A browser with no readable response stream reports headers only.
+    // Allow a longer bounded transfer there, even across a background tab.
+    let grace = 1
+    const touch: Progress = (bodyWithoutStream) => {
+      if (bodyWithoutStream) grace = 4
+      attempt.expires = performance.now() + timeout * grace
+    }
+    const stop = onReturn(attempt.controller.signal, touch)
     try {
-      const gallery = await request(r.site, layout, texture, attempt.controller.signal)
+      const gallery = await request(r.site, layout, texture, attempt.controller.signal, touch)
       if (r.attempt !== attempt) {
         gallery.dispose()
         return
@@ -268,6 +501,7 @@ export function mountFronts(
     } catch (e) {
       if (r.attempt === attempt) fallback(r, i, e)
     } finally {
+      stop()
       if (r.attempt === attempt) {
         r.attempt = undefined
         pending--
@@ -280,7 +514,19 @@ export function mountFronts(
   const direction = new T.Vector3()
   function update(_: number, dt: number) {
     const now = performance.now()
-    if ((pageRetry -= dt) <= 0 || now >= sheetExpiry) read()
+    const paused = globalThis.document?.hidden === true
+    // navigator.onLine can be wrong. Never block an initial cache hit
+    // or interrupt a healthy stream. Defer retries only.
+    const offline = globalThis.navigator?.onLine === false
+    if (!paused && ((pageRetry -= dt) <= 0 || now >= sheetExpiry)) {
+      if (!offline) read()
+      else if (sheetController) {
+        sheetController.abort()
+        sheetController = undefined
+        sheetExpiry = Infinity
+        pageRetry = 0
+      }
+    }
     night.value = world.illumination
     const { x, z } = camera.position
     eye.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
@@ -293,8 +539,17 @@ export function mountFronts(
       const r = rows[i]
       r.distance = streetDistance(r.site, x, z)
       r.exposure = streetExposure(r.site, x, z)
+      // Space decides when to change; time completes the exchange even
+      // if the player stops halfway. Reversing a few steps cannot flicker.
+      if (junction.has(r.site.name)) {
+        const edge = ranges[i].end
+        r.close = r.close
+          ? r.distance < edge && r.exposure > -5.75
+          : r.distance < edge - 4 && r.exposure > -3.15
+        r.blend = T.MathUtils.clamp(r.blend + (r.close ? 1 : -1) * dt * 2.8, 0, 1)
+      }
       if (r.attempt && outside(r, i)) cancel(r, i, false)
-      else if (r.attempt && now >= r.attempt.expires) cancel(r, i, true)
+      else if (!paused && r.attempt && now >= r.attempt.expires) cancel(r, i, true)
       if (r.model && outside(r, i)) {
         r.model.dispose()
         r.model = undefined
@@ -321,6 +576,7 @@ export function mountFronts(
           r.distance >= ranges[i].load ||
           r.model ||
           r.status === 'loading' ||
+          (offline && r.failures > 0) ||
           r.retry
         )
           continue

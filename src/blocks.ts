@@ -1,3 +1,4 @@
+import { partitions, foundation, junctionSight } from './junctionSight.ts'
 import { pharmacyId, drugstoreEdge } from './shops/drugPlan.ts'
 import { linearTint } from './vertexData.ts'
 import { districtAt, extent, include, type Extent } from './detailStream.ts'
@@ -17,6 +18,14 @@ import { parcelShop, shopRow } from './shops/row.ts'
 import { frontage } from './frontage.ts'
 import { nishiike, shopFootprint, walkway, local as gameLocal } from './nishiike.ts'
 import { firstNishiike } from './shops/gameFront.ts'
+import {
+  facadeOutline,
+  itPodium,
+  superseded,
+  towerBounds,
+  parkLot,
+  outfitterBounds,
+} from './shops/junctionSites.ts'
 import { byLot, clockwise, streetCap, frontFixtures } from './shops/frontSites.ts'
 import { addArcade } from './shops/arcade.ts'
 import * as T from 'three'
@@ -81,16 +90,7 @@ function sheets(mobile: boolean) {
       g.fillText(s, x, y, w)
     }
   }
-  const masonry = [
-    '#456072',
-    '#96604d',
-    '#c6bdb0',
-    '#8097a0',
-    '#aaaeb4',
-    '#e3dfd4',
-    '#585a59',
-    '#374551',
-  ]
+  const masonry = ['#456072', '#96604d', '#c6bdb0', '#8097a0', '#aaaeb4', '#e3dfd4', '#585a59', '#374551']
   for (let i = 0; i < 8; i++) {
     const [tx, ty] = front(i)
     rect(tx, ty, 512, 512, masonry[i])
@@ -176,16 +176,7 @@ function sheets(mobile: boolean) {
       'サウンド',
       '駅前薬局',
     ][i]
-    const bg = [
-      '#ffcf40',
-      '#be3042',
-      '#47372d',
-      '#f3e9d8',
-      '#2c6a85',
-      '#f5e4c8',
-      '#15456e',
-      '#378675',
-    ][i]
+    const bg = ['#ffcf40', '#be3042', '#47372d', '#f3e9d8', '#2c6a85', '#f5e4c8', '#15456e', '#378675'][i]
     const fg = [0, 3, 5].includes(i) ? '#201b24' : '#f5eeda'
     rect(vx, vy, 72, 352, bg, bg)
     rect(vx + 4, vy + 4, 64, 3, fg, fg)
@@ -292,9 +283,7 @@ class Walls {
     const n = this.pos.length / 3
     for (const v of p) this.vertex(v, y, 1998, 2028, tint)
     if (p.length === 4) {
-      this.indices.push(
-        ...(down ? [n + 2, n + 1, n, n + 3, n + 2, n] : [n, n + 1, n + 2, n, n + 2, n + 3]),
-      )
+      this.indices.push(...(down ? [n + 2, n + 1, n, n + 3, n + 2, n] : [n, n + 1, n + 2, n, n + 2, n + 3]))
       return
     }
     for (const [a, b, c] of T.ShapeUtils.triangulateShape(
@@ -439,15 +428,7 @@ function theatreLane(w: Walls, a: Pt, b: Pt, top: number) {
     if (j < 4) {
       block(x + 0.14, 1.06 + bottom, 0.43, 0.67, 0.137, 0.016, 0xdce1da)
       for (let i = 0; i < 3; i++)
-        block(
-          x + 0.16,
-          1.14 + bottom + i * 0.239,
-          0.39,
-          0.072,
-          0.153,
-          0.008,
-          i === 1 ? 0x708691 : 0x487f6f,
-        )
+        block(x + 0.16, 1.14 + bottom + i * 0.239, 0.39, 0.072, 0.153, 0.008, i === 1 ? 0x708691 : 0x487f6f)
       block(x + 0.18, 2.52 + bottom, 0.32, 0.11, 0.136, 0.113, 0x63635e)
       block(x + 0.193, 2.49 + bottom, 0.293, 0.06, 0.136, 0.124, 0xe7e6df, lamp)
     }
@@ -527,14 +508,16 @@ function building(
 ) {
   const frontSite = byLot.get(id)
   const h = frontSite?.roof ?? northTop(id, item.h)
-  const p = clockwise(item.p)
+  const p = facadeOutline(id, clockwise(item.p))
   if (p.length < 3) return
   if (id === '713c2da5') return arcadeStairs(world)
   if (id === 'a267374d') return westCanopy(world, p, h)
   if (h < 3.6 && near && p.every(([, z]) => z < -30)) return shelter(world, out, p, h, id)
   const games = id === nishiike
   if (id === annexId) return annex(world, out, p, h)
-  if (id !== '33ee260d') world.polygon(games ? shopFootprint(p) : p)
+  if (id === 'it-tokyo') towerBounds(world)
+  else if (id === parkLot) outfitterBounds(world, p)
+  else if (id !== '33ee260d') world.polygon(games ? shopFootprint(p) : p)
   if (frontSite) frontFixtures(world, frontSite, p)
   const plazaEdges = id === 'fb241b42' ? plazaSkyline(out, p, h) : undefined
   const seed = parseInt(id, 16) || 1
@@ -609,8 +592,7 @@ function building(
       eyewear(world, a, b, h)
       continue
     }
-    if (games && Math.abs(gameLocal(...a)[1]) < 0.06 && Math.abs(gameLocal(...b)[1]) < 0.06)
-      continue
+    if (games && Math.abs(gameLocal(...a)[1]) < 0.06 && Math.abs(gameLocal(...b)[1]) < 0.06) continue
     const { len, at, block } = edge(out, a, b)
     if (len < 0.015) continue
     const north = base ? northRow(world, camera, id, a, b, h) : undefined
@@ -677,15 +659,7 @@ function building(
           const detailed = tiers && southReturn(id, i, j, edge(out, l, r))
           if (street && service) {
             stats.utility++
-            out.wall(
-              l,
-              r,
-              -0.27,
-              base + 0.01,
-              stone,
-              [0x96938a, 0x95867a, 0x827e7a, 0xaaa9a6][n % 4],
-              0.84,
-            )
+            out.wall(l, r, -0.27, base + 0.01, stone, [0x96938a, 0x95867a, 0x827e7a, 0xaaa9a6][n % 4], 0.84)
             if (focal && !detailed) {
               block(u, 0.012, w, 0.183, 0, 0.047, 0x534f4e)
               block(u, 0.18, 0.093, 3.61, 0.01, 0.09, 0x69675e)
@@ -738,8 +712,8 @@ function building(
     // The modelled ground floor wraps the two parcel edges at the
     // station's south corner. Crop only the base of the lowest texture
     // strip, keeping the windows above and the collision outline fixed.
-    const department = id === 'fb241b42' &&
-      ((b[0] === 97.77 && b[1] === -66.12) || (a[0] === 97.77 && a[1] === -66.12))
+    const department =
+      id === 'fb241b42' && ((b[0] === 97.77 && b[1] === -66.12) || (a[0] === 97.77 && a[1] === -66.12))
     const bw = len / bays
     const steps = near ? 4 : 6
     const spanX = Math.max(0.2, Math.min(1, Math.round(bw / 3.6) / 4))
@@ -782,16 +756,7 @@ function building(
     if (rng() < 0.76) {
       const w = Math.min(9, len * 0.73)
       const y = h - 3.8
-      block(
-        (len - w) * 0.5,
-        y,
-        w,
-        Math.min(3.2, w * 0.41),
-        0,
-        0.27,
-        0xffffff,
-        panel(Math.floor(rng() * 8)),
-      )
+      block((len - w) * 0.5, y, w, Math.min(3.2, w * 0.41), 0, 0.27, 0xffffff, panel(Math.floor(rng() * 8)))
     }
     if (len > 6) {
       const ht = Math.min(11, h - 6)
@@ -799,15 +764,7 @@ function building(
       block(0.35, 4.15, Math.min(1.64, ht * 0.22), ht, 0, 0.27, 0xffffff, fin(n))
       const step = Math.min(1.65, floorHeight * 0.62)
       for (let j = 0; j < Math.min(6, Math.floor((h - 4.6) / step)); j++) {
-        const { p, q, r, s } = block(
-          len - 0.48,
-          4.45 + j * step,
-          0.21,
-          step - 0.075,
-          0,
-          1.27,
-          0x46494b,
-        )
+        const { p, q, r, s } = block(len - 0.48, 4.45 + j * step, 0.21, step - 0.075, 0, 1.27, 0x46494b)
         out.wall(q, r, 4.45 + j * step, 4.45 + (j + 1) * step - 0.075, panel((n + j + 1) % 8))
         out.wall(s, p, 4.45 + j * step, 4.45 + (j + 1) * step - 0.075, panel((n + j + 1) % 8))
       }
@@ -821,8 +778,7 @@ function building(
       const u = n * 3.15 + 1.48
       corner.block(u, 9.2, 1.94, 16.1, 0.68, 0.22, 0x443939)
       corner.block(u + 0.09, 9.35, 1.76, 15.8, 0.9, 0.14, 0xffffff, fin(n ? 3 : 0))
-      for (let i = 1; i < 5; i++)
-        corner.block(u, 9.15 + 3.21 * i, 1.94, 0.115, 0.92, 0.105, 0x332d2b)
+      for (let i = 1; i < 5; i++) corner.block(u, 9.15 + 3.21 * i, 1.94, 0.115, 0.92, 0.105, 0x332d2b)
     }
     const curve = [
       [-17, 35.55],
@@ -848,8 +804,7 @@ function building(
     // Rooftop tower and a line of mechanical plant.
     const roof = edge(out, [-12, 44], [-26, 45])
     roof.block(0, h - 0.2, 10.4, 4.6, -5, 5, 0x80848c)
-    for (let j = 0; j < 3; j++)
-      roof.block(10.9 + j * 1.13, h - 0.2, 1.07, 1.33, -1.4, 1.4, 0xa29f98)
+    for (let j = 0; j < 3; j++) roof.block(10.9 + j * 1.13, h - 0.2, 1.07, 1.33, -1.4, 1.4, 0xa29f98)
   }
 }
 
@@ -875,8 +830,7 @@ function roofElements(out: Walls, id: string, p: Pt[]) {
         block(0, y, len, 3.84, 0.01, 0.08, 0xffffff, front(7))
         block(0, y, len, 0.43, 0.03, 0.21, 0xb5b7b8)
       }
-      for (let j = 0; j <= 12; j++)
-        block((j * (len - 0.11)) / 12, 9.83, 0.11, 8.11, 0.06, 0.164, 0xb7bcc2)
+      for (let j = 0; j <= 12; j++) block((j * (len - 0.11)) / 12, 9.83, 0.11, 8.11, 0.06, 0.164, 0xb7bcc2)
     }
     solid(p, 17.85, 18.26, 0xd5d7d9)
     return
@@ -959,8 +913,7 @@ function roofElements(out: Walls, id: string, p: Pt[]) {
   ]) {
     const { block } = edge(out, [x + width, z], [x, z])
     for (let h = 31.9; h < top; h += 1.91) block(0, h, width, 0.07, 0.015, 0.08, 0x717881)
-    for (let i = 0; i < width - 0.2; i += 1.1)
-      block(i, 31.17, 0.044, top - 31.17, 0, 0.12, 0x777e86)
+    for (let i = 0; i < width - 0.2; i += 1.1) block(i, 31.17, 0.044, top - 31.17, 0, 0.12, 0x777e86)
     block(-0.055, top - 0.18, width + 0.11, 0.16, 0, 0.15, 0xeeeeef)
   }
 }
@@ -1022,15 +975,12 @@ export function blocks(
     if (!row) near.set(key, (row = new Walls()))
     return row
   }
-  for (const parcel of city.buildings) {
+  for (const parcel of [...city.buildings, itPodium]) {
     const id = parcel.id.slice(5, 13)
+    if (superseded.has(id)) continue
     // Model the theatre and its canopies together. A parcel extrusion would
     // turn the empty space under the western drop-off roof into a solid wall.
-    if (
-      ['c99df6f4', '98b7ddab', 'b81b6dfb', '9de1668d', '77aafc1c', 'b3a249ef', '95f29087'].includes(
-        id,
-      )
-    )
+    if (['c99df6f4', '98b7ddab', 'b81b6dfb', '9de1668d', '77aafc1c', 'b3a249ef', '95f29087'].includes(id))
       continue
     if (entrances.has(id)) continue
     if (id === walkway || id === nishiike || id === glassesCorner)
@@ -1039,9 +989,7 @@ export function blocks(
     const terminal = id === 'fb241b42'
     const detailed =
       !terminal &&
-      parcel.p.some(
-        ([x, z]) => x * x + z * z < 109 ** 2 || (z < -63 && z > -159 && x < 108 && x > -105),
-      )
+      parcel.p.some(([x, z]) => x * x + z * z < 109 ** 2 || (z < -63 && z > -159 && x < 108 && x > -105))
     const first = w.scene.children.length
     building(
       w,
@@ -1071,6 +1019,20 @@ export function blocks(
       }
     }
   }
+  // The partitions share a permanent batch and its depth buffer, even
+  // when no GLB has loaded yet or after switching quality. Keep both faces.
+  // PLATEAU's highest point can be a billboard, well above the parapet.
+  // Reject an occluder when the rendered shell no longer covers it.
+  const cores = partitions.filter(([lot, , , h]) =>
+    city.buildings.some(
+      (b) => b.id.slice(5, 13) === lot && (byLot.get(lot)?.roof ?? northTop(lot, b.h)) > h + 0.35,
+    ),
+  )
+  for (const [, a, b, h] of cores) {
+    far.wall(a, b, foundation, h, stone, 0x776e62)
+    far.wall(b, a, foundation, h, stone, 0x776e62)
+  }
+  if (cores.length) w.tick(junctionSight(w, camera, cores))
   equipment.finish()
   w.scene.userData.services = equipment.counts
   for (const row of near.values()) if (row.indices.length) w.scene.add(row.mesh(material, true))

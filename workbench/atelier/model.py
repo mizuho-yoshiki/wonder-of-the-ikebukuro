@@ -602,7 +602,7 @@ def camera(name, p, t, fov):
     return cam
 
 
-def publish(views):
+def publish(views, *, stairwell=None):
     if "quick" not in args[1:]:
         contact()
     for data_key, data in items.items():
@@ -620,8 +620,22 @@ def publish(views):
     source(O, -4, -7, 8, (0, 0, 2), 830, 8, (0.92, 0.91, 1), "Sky / square")
     source(O, 9, 5, 12, (0, 1, 2), 1030, 10, (1, 0.91, 0.79), "Sky / roof")
     # The real deck is shared with the surrounding park. Never export this floor.
-    bpy.ops.mesh.primitive_plane_add(size=88, location=(0, 0, 0.064 if key == "cafe" else -0.002))
-    o = bpy.context.object
+    ground_z = 0.064 if key == "cafe" else -0.002
+    if stairwell is None:
+        bpy.ops.mesh.primitive_plane_add(size=88, location=(0, 0, ground_z))
+        o = bpy.context.object
+    else:
+        # The proof floor must leave the same opening as the ground shader.
+        x0, y0, x1, y1 = stairwell
+        assert -44 < x0 < x1 < 44 and -44 < y0 < y1 < 44
+        outer = [(-44, -44), (44, -44), (44, 44), (-44, 44)]
+        inner = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+        strip = [(i, (i + 1) % 4, (i + 1) % 4 + 4, i + 4) for i in range(4)]
+        floor = bpy.data.meshes.new("Street with stairwell")
+        floor.from_pydata([(x, y, ground_z) for x, y in outer + inner], [], strip)
+        floor.update()
+        o = bpy.data.objects.new("Street", floor)
+        scene.collection.objects.link(o)
     o.name = "Ground · studio only"
     stone = bpy.data.materials.new("Studio only")
     stone.diffuse_color = (0.146, 0.139, 0.132, 1)

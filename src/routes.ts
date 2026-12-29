@@ -2,6 +2,7 @@ import { walkSpeed, lookAhead } from './pace.ts'
 import { PersonalSpace, shoulderTurn } from './passing.ts'
 import { afterParkStop, parkWalk, readerId, shelterInRain } from './parkWalk.ts'
 import { rainViews, rainStops, type RainScene } from './rainStops.ts'
+import { laneFront } from './shopRoofs.ts'
 import { carriesUmbrella } from './umbrella.ts'
 import { covered, door, hall } from './district.ts'
 import { appointment, customerId, friendId } from './appointment.ts'
@@ -293,9 +294,9 @@ export const districtWalks: Tour[] = [
     schedule: [2, 4, 1, 3],
     stops: [
       [48.38, -14.68],
-      [58.32, -16.5, 4, 0],
-      [65.54, -17.15, 4, 0],
-      [72.03, -17.54, 4, 0],
+      [58.19, -17.02, 4, 0],
+      [65.16, -17.37, 4, 0],
+      [72.03, -17.69, 4, 0],
       [77.55, -16.46],
       [64.12, -14.65],
     ],
@@ -308,7 +309,7 @@ export const districtWalks: Tour[] = [
       [68.27, -15.76],
       [73.83, -15.48, 4, 3.1],
       [65.1, -15.4],
-      [60.57, -16.73, 3, 0],
+      [63.42, -17.41, 3, 0],
       [53.34, -15.63, 1],
     ],
   },
@@ -349,9 +350,9 @@ const extras: Tour[] = [
     coat: '#874846',
     stops: [
       [54.8, -16.18],
-      [59.7, -17.41, 7, 0],
+      [60.02, -17.26, 7, 0],
       [62.86, -15.32],
-      [72.36, -17.28, 8, 0],
+      [74.45, -17.11, 8, 0],
       [61.43, -15.61],
     ],
   },
@@ -361,7 +362,7 @@ const extras: Tour[] = [
     stops: [
       [72, -16.3, 5, 0],
       [66, -15.61],
-      [59.02, -16.54, 7, 0],
+      [58.99, -17.09, 7, 0],
       [67.1, -15.84],
     ],
   },
@@ -389,9 +390,9 @@ const extras: Tour[] = [
     actor: 56,
     coat: '#425c4b',
     stops: [
-      [60.85, -16.78, 7, 0],
+      [57.12, -17.1, 7, 0],
       [69.01, -15.62],
-      [73.06, -16.44, 5, 0],
+      [69.66, -17.61, 5, 0],
       [68.06, -15.25],
     ],
   },
@@ -409,17 +410,16 @@ const extras: Tour[] = [
     actor: 58,
     coat: '#3c353a',
     stops: [
-      [77.13, -16.08],
-      [73.31, -17.07, 6, 0],
+      [76.56, -15.53],
+      [73.31, -17.72, 6, 0],
       [71.5, -16.14],
-      [61.45, -16.6, 7, 0],
+      [61.05, -17.32, 7, 0],
     ],
   },
 ]
 export function footfall(id: number, m: number) {
   const hour = m / 60
-  const between = (a: number, b: number) =>
-    Number(a < b ? hour >= a && hour < b : hour >= a || hour < b)
+  const between = (a: number, b: number) => Number(a < b ? hour >= a && hour < b : hour >= a || hour < b)
   switch (id) {
     case 51:
     case 55:
@@ -457,6 +457,39 @@ function clearLine(w: Bounds, a: Point, b: Point) {
   }
   return true
 }
+// Beside the three fabric awnings the stacked crates and the coffee
+// sign reduce the walking width. Separate opposing traffic before the
+// pinch point. Blend back to the real destination for the last steps.
+const [laneStart, laneEnd] = laneFront
+const slope = (laneEnd[1] - laneStart[1]) / (laneEnd[0] - laneStart[0])
+function inShopLane([x, z]: Point) {
+  return x > laneStart[0] - 4.5 && x < laneEnd[0] + 4 && z > -19 && z < -13.5
+}
+function alongShops(p: Point, target: Point, w: Bounds, observer?: Point) {
+  const dx = target[0] - p[0],
+    dz = target[1] - p[1],
+    span = Math.abs(dx)
+  // Give someone browsing a window room for their umbrella. The far
+  // edge can be a wall or another rack, so look on both sides.
+  if (observer && span > 0.45) {
+    const [x, z] = observer
+    const ahead = (x - p[0]) * Math.sign(dx)
+    if (ahead > 0 && ahead < Math.min(span, 2.5) && Math.abs(z - p[1]) < 1.24) {
+      const side = p[1] < z ? -1 : 1
+      for (const k of [side, -side]) {
+        const around = z + k * 1.055
+        if (w.clear(x, around, 0.305))
+          return Math.atan2(Math.sign(dx) * Math.max(0.5, ahead), p[1] - around)
+      }
+    }
+  }
+  if (span <= 1.3 || target[1] < -19 || target[1] > -13.2) return heading(p, target)
+  const lead = Math.min(2, span) * Math.sign(dx)
+  const front = laneStart[1] + (p[0] + lead - laneStart[0]) * slope
+  const lane = front + (dx > 0 ? 1.95 : 3.2)
+  const direct = p[1] + (dz * lead) / dx
+  return Math.atan2(lead, p[1] - direct - (lane - direct) * Math.min(1, (span - 1.3) / 1.7))
+}
 // The small grid is searched only when the direct line between stops is occluded.
 // Pull the result taut so that walkers do not turn at every cell.
 export function route(w: Bounds, from: Point, to: Point): Point[] {
@@ -485,11 +518,7 @@ export function route(w: Bounds, from: Point, to: Point): Point[] {
         const p: Point = [best.p[0] + x * 0.75, best.p[1] + z * 0.75]
         const key = Math.round((p[0] * 4) / 3) * 512 + Math.round((p[1] * 4) / 3)
         const cost = best.cost + (x * z === 0 ? 0.75 : 1.061)
-        if (
-          (visited.get(key) ?? Infinity) <= cost ||
-          !w.clear(...p, 0.42) ||
-          !clearLine(w, best.p, p)
-        )
+        if ((visited.get(key) ?? Infinity) <= cost || !w.clear(...p, 0.42) || !clearLine(w, best.p, p))
           continue
         visited.set(key, cost)
         open.push({ p, cost, estimate: cost + distance(p, to), back: best })
@@ -527,6 +556,8 @@ export function procession(world: Bounds, mobile: boolean) {
       shoulder: 0,
       chat: false,
       stuck: 0,
+      anchor: p,
+      held: 0,
       base: 1.07 + 0.077 * (tour.actor % 6),
     }
   })
@@ -566,11 +597,7 @@ export function procession(world: Bounds, mobile: boolean) {
     // Otherwise a shopper takes one step out, then waits a second time.
     const stop = a.stops[a.index]
     const visited =
-      a.sheltering &&
-      a.refuge &&
-      stop.wait &&
-      distance(a.p, stop.p) < 1.8 &&
-      clearLine(w, a.p, stop.p)
+      a.sheltering && a.refuge && stop.wait && distance(a.p, stop.p) < 1.8 && clearLine(w, a.p, stop.p)
     a.refuge = undefined
     a.sheltering = false
     a.wait = 0
@@ -578,11 +605,13 @@ export function procession(world: Bounds, mobile: boolean) {
     a.path = route(w, a.p, stop.p)
     a.standing = !a.path.length
   }
-  function takeCover(a: Resident) {
+  function takeCover(a: Resident, avoid?: Point, blocked?: Point) {
     const plan = rainStops[a.tour.actor]
-    if (!plan) return
+    if (!plan) return false
     const options = plan.places.filter(
       (q) =>
+        (!avoid || distance(avoid, q) >= 1.27) &&
+        (!blocked || distance(blocked, q) >= 1.04) &&
         covered(...q) &&
         w.clear(...q, 0.32) &&
         distance(a.p, q) < plan.range &&
@@ -597,8 +626,9 @@ export function procession(world: Bounds, mobile: boolean) {
       a.wait = 0
       a.sheltering = false
       a.standing = false
-      return
+      return true
     }
+    return false
   }
   function weather(wet: boolean) {
     if (wet === rain) return
@@ -627,7 +657,8 @@ export function procession(world: Bounds, mobile: boolean) {
       a.sheltering = false
       a.index = index
       a.lastPeriod = period
-      a.speed = a.stuck = a.shoulder = a.lead = a.settle = a.pace = 0
+      a.anchor = a.p
+      a.speed = a.held = a.stuck = a.shoulder = a.lead = a.settle = a.pace = 0
       resume(a)
       if (wet) takeCover(a)
       a.angle = heading(a.p, a.path[0] ?? a.stops[index].p)
@@ -655,6 +686,7 @@ export function procession(world: Bounds, mobile: boolean) {
           rain && carriesUmbrella(a.tour.actor) && !covered(...a.p),
         )
     }
+    const viewer = inShopLane(player) && space.playerBrowsing() ? player : undefined
     visit.step(dt, minute, rain)
     const together =
       agents[0].index === 1 && agents[1].index === 1 && agents[0].standing && agents[1].standing
@@ -675,6 +707,44 @@ export function procession(world: Bounds, mobile: boolean) {
         }
       }
       const p = a.p
+      const lane = a.path.length > 0 && inShopLane(p)
+      // Giving way may take us past the bend around a crate. Skip only
+      // that bend if the whole segment to the next waypoint is clear.
+      if (lane && a.path.length > 1 && distance(p, a.path[0]) < 1.25 && clearLine(w, p, a.path[1]))
+        a.path.shift()
+      if (lane) {
+        // Measure progress, not little steps taken in place. When the
+        // way through is crowded step aside, then keep the original
+        // destination. Only a nearby ordinary stop can be passed over.
+        // Someone seeking shelter can use the next awning instead.
+        if (distance(p, a.anchor) > 0.75) {
+          a.anchor = p
+          a.held = 0
+        } else a.held += dt
+        const occupied =
+          viewer &&
+          a.path.length === 1 &&
+          distance(p, a.path[0]) < 2.35 &&
+          distance(viewer, a.path[0]) < 1.27
+        if (occupied || a.held > 2.2) {
+          a.held = 0
+          const destination = a.refuge ?? a.stops[a.index].p
+          if (!occupied && distance(p, destination) > 2.8) {
+            const away: Point = [p[0] - Math.sign(a.path[0][0] - p[0]) * 2.65, p[1]]
+            if (w.clear(...away, 0.34) && clearLine(w, p, away)) {
+              const tail = route(w, away, destination)
+              if (tail.length) a.path = [away, ...tail]
+            }
+          } else if (a.refuge) {
+            // The awning can also be blocked by another shopper. Try
+            // another one, or keep walking to the original errand.
+            if (!takeCover(a, viewer, a.refuge)) resume(a)
+          } else advance(a)
+        }
+      } else {
+        a.anchor = p
+        a.held = 0
+      }
       let target = a.path[0]
       while (target && distance(p, target) < (a.path.length > 1 ? 0.24 : 0.096)) {
         a.path.shift()
@@ -691,7 +761,9 @@ export function procession(world: Bounds, mobile: boolean) {
         }
       }
       let desired = target
-        ? heading(p, target)
+        ? lane
+          ? alongShops(p, target, w, viewer)
+          : heading(p, target)
         : a.chat
           ? heading(p, friend.p)
           : a.sheltering

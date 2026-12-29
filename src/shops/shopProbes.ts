@@ -71,12 +71,15 @@ const dining: Record<string, [number, number, number]> = {
   restaurant: [8.029, -70.7577, -3.0543],
   parlor: [38.9252, -125.5853, -1.5919],
   tsukemen: [33.7049, -127.8154, 1.5844],
-  taiyaki: [-43.5607, -123.9968, -0.2933],
-  tantan: [-60.3993, -74.94, -2.6437],
   belgaube: [-77.2603, -23.5636, 0.3828],
 }
+// Preserve the last cell (17) in the nine paired rows of the original
+// baked sheet. Retired stores occupy 15 and 16. These cannot be sampled.
 export const foodProbes = Object.values(dining)
 export const foodKeys = Object.keys(dining)
+export const foodSlots = [...foodKeys]
+foodSlots.splice(15, 0, '', '')
+export const foodFrames = foodSlots.map((name) => dining[name] ?? null)
 
 // Only the same frontage can use an offset probe. The generic fictional
 // pharmacy on the other side of the park shares opening hours, not a view.

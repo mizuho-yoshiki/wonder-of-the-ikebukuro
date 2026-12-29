@@ -20,6 +20,10 @@ export const cellarAwning = {
 }
 
 // The three cloth canopies also shelter pedestrians when the shutters are down.
+export const laneFront: [Point, Point] = [
+  [56.46, -17.96],
+  [75.1875, -18.9275],
+]
 export const laneAwningDepth = 1.15
 
 const along = -Math.PI / 2 + 0.041

@@ -20,14 +20,7 @@ test('写真12点、カメラ画角、比較モードのリンク', () => {
   }
 })
 test('無効なリンクを開いても初期地点から開始', () => {
-  for (const q of [
-    'spot=3.5',
-    'spot=-2',
-    'sky=constructor',
-    'spot=50&sky=prototype',
-    'spot=NaN',
-    'spot=0',
-  ])
+  for (const q of ['spot=3.5', 'spot=-2', 'sky=constructor', 'spot=50&sky=prototype', 'spot=NaN', 'spot=0'])
     assert.deepEqual(start('https://example.test/?' + q), {
       i: 0,
       weather: 'night',
@@ -103,10 +96,7 @@ test('劇場前の台座の当たり判定と写真026に対する輪郭', () =>
   for (const part of art.children.slice(1)) {
     const attr = part.geometry.attributes.position
     for (let i = 0; i < attr.count; i++) {
-      const v = new T.Vector3()
-        .fromBufferAttribute(attr, i)
-        .applyMatrix4(part.matrixWorld)
-        .project(cam)
+      const v = new T.Vector3().fromBufferAttribute(attr, i).applyMatrix4(part.matrixWorld).project(cam)
       screen.expandByPoint(new T.Vector2((v.x + 1) * 400, (1 - v.y) * 267))
     }
   }
@@ -131,6 +121,17 @@ test('正式タイトルはタブ、起動画面、プレイ画面、設定と�
       name,
     )
   }
-  for (const file of ['public/credits.html', 'src/main.ts'])
-    assert.ok(read(file, 'utf8').includes(name))
+  for (const file of ['public/credits.html', 'src/main.ts']) assert.ok(read(file, 'utf8').includes(name))
+})
+
+test('資料の散策地点・記録写真数とPLATEAUの件数が現行の配布データに一致', () => {
+  const credits = read('public/credits.html', 'utf8')
+  const { buildings, roads } = JSON.parse(read('public/city.json', 'utf8'))
+  for (const fragment of [
+    `散策地点は${spots.length}か所`,
+    `うち${references.length}地点`,
+    `建物の外周${buildings.length}件、道路${roads.length}区画`,
+    `建物${buildings.filter((b) => b.lod === 2).length}件の高さ`,
+  ])
+    assert.ok(credits.includes(fragment), fragment)
 })

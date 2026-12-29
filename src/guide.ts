@@ -1,5 +1,14 @@
 import { atPharmacy } from './shops/drugPlan.ts'
-import { vestibule, porchEnd } from './theatreCourt'
+import { vestibule, porchEnd } from './theatreCourt.ts'
+import { parkStair, c9, hoods } from './junctionAccess.ts'
+import {
+  junctionCrossings,
+  zebraWidths,
+  theatreApron,
+  parkPath,
+  toCrossing,
+  eastPavement,
+} from './junctionPlan.ts'
 import { metroWalk } from './metroWalk.ts'
 import { underArcadeRoof } from './arcadeSteps.ts'
 import { booth, squareStair, stairs } from './square.ts'
@@ -21,23 +30,68 @@ import {
   inTravel,
   subway,
   foot,
-} from './west'
-import { area, type Point } from './bounds'
-import { door, foyer, hall, inCafe, inHall } from './district'
-import { nearby, shots, spots, spotKey } from './shots'
+} from './west.ts'
+import { atOutfitter, outfitterLocal, itPodium, superseded } from './shops/junctionSites.ts'
+import { overview as area, type Point } from './bounds.ts'
+import { door, foyer, hall, inCafe, inHall } from './district.ts'
+import { nearby, shots, spots, spotKey } from './shots.ts'
 
 type District = { buildings: { p: Point[]; id: string }[]; roads: { p: Point[]; type: string }[] }
+// One coordinate frame for the SVG, hit targets and leader lines. Keep the
+// full player arrow visible at the north-west edge and the underground exit.
+const minX = Math.floor(area.west) - 10,
+  minZ = area.north - 10
+const mapWidth = 158 - minX,
+  mapHeight = area.south + 10 - minZ
 const labels = [
-  ['駅西口', 'station', ...stationAt(19.19, -1)],
-  ['ゲーム', 'taito', 63, -57],
-  ['大通り', 'avenue', 37, -110],
-  ['劇場', 'atrium', -72, -25],
-  ['バス停', 'bus', -13, -56],
-  ['路地', 'alley', 65, -33],
-  ['通り', 'ramen', 63, 8],
-  ['噴水', 'meet', -6, 13],
-  ['カフェ', 'counter', 30, 26],
+  ['駅西口', 'station', 115, -91],
+  ['ゲーム', 'taito', 54, -63],
+  ['大通り', 'avenue', 34, -115],
+  ['劇場', 'atrium', -83, -25],
+  ['バス停', 'bus', -16, -58],
+  ['路地', 'alley', 97, -27],
+  ['通り', 'ramen', 92, 19],
+  ['噴水', 'meet', -26, 24],
+  ['カフェ', 'counter', 29, 42],
+  ['五差路', 'gosaro', -69, -100],
 ] as const
+
+// At 320px viewport width the largest 3-character button fits in 56 x 31
+// map units. When a label covers the player, move its line and button together.
+function mapLabels(x: number, z: number) {
+  const pins = labels.map(([title, slug, u, v]) => ({
+    title,
+    index: spots.findIndex((_, i) => spotKey(i) === slug),
+    u: Number(u),
+    v: Number(v),
+  }))
+  for (const pin of pins) {
+    const visible = (a: number, b: number) => Math.abs(x - a) > 36 || Math.abs(z - b) > 24
+    if (visible(pin.u, pin.v)) continue
+    let best = Infinity,
+      chosen: Point | undefined
+    for (let dx = -90; dx <= 90; dx += 6)
+      for (let dz = -96; dz <= 96; dz += 6) {
+        const cost = dx * dx + dz * dz
+        if (cost >= best) continue
+        const a = pin.u + dx,
+          b = pin.v + dz
+        if (
+          a < minX + 33 ||
+          a > minX + mapWidth - 33 ||
+          b < minZ + 19 ||
+          b > minZ + mapHeight - 19 ||
+          !visible(a, b)
+        )
+          continue
+        if (pins.some((p) => p !== pin && Math.abs(a - p.u) < 58 && Math.abs(b - p.v) < 33)) continue
+        best = cost
+        chosen = [a, b]
+      }
+    if (chosen) [pin.u, pin.v] = chosen
+  }
+  return pins
+}
 const groups = [
   [
     '西口中央と駅前広場',
@@ -97,9 +151,10 @@ const groups = [
       'parkterrace',
     ],
   ],
-  ['西口公園の外周', ['parkfold', 'parkchain', 'ringwalk']],
+  ['西口公園の外周', ['parkfold', 'parkchain', 'ringwalk', 'westpark']],
   ['タクシーと広場', ['taxiline', 'islandflowers']],
-  ['北西の店先と南のカメラ店', ['cycles', 'tantan', 'taiyaki', 'capsule', 'film']],
+  ['西口五差路', ['gosaro', 'it-tower', 'seims', 'excelsior', 'mizuki', 'taiyaki', 'capsule']],
+  ['豊島合同庁舎と南のカメラ店', ['cycles', 'tantan', 'film']],
   ['バスと横断歩道', ['boarding', 'waiting', 'junction']],
   ['北の細道', ['barber', 'parlor', 'bouquet', 'tsukemen', 'guitar']],
   ['雨の散歩', ['awning', 'narrow', 'busroof']],
@@ -159,6 +214,32 @@ const groups = [
   ['公園沿いの通り', ['izakaya', 'mart', 'ramen', 'gyoza', 'rice', 'flowers']],
 ] as const
 function areaName(x: number, z: number) {
+  if (x < -102 && z > -83 && z < -62) {
+    const [u, d] = outfitterLocal(x, z)
+    if (u > 6.664 && u < 11.42 && d > 0 && d < 4.45) return '池袋駅　1b出口前'
+    if (u > -0.94 && u < 12 && d > -5.8 && d < 4.5) return '好日山荘 池袋西口店前'
+  }
+  if (x < -73 && x > -89 && z < -47 && z > -65) {
+    const [u, d] = parkStair.local(x, z)
+    if (Math.abs(u) < 3.5 && d > -3.1 && d < 10.6) return '池袋駅　2a出口前'
+  }
+  if (x < -78 && x > -106 && z < -60 && z > -94) return '池袋西口公園前交差点'
+  if (x < -60 && x > -104 && z < -94 && z > -119) return '劇場通り'
+
+  if (z > -94 && z < -80 && x > -78 && x < -68) return '豊島都税事務所前'
+  if (z > -159 && z < -149 && x > -36 && x < -25) return '池袋駅　C9出口前'
+  if (z < -159 && z > -181 && x > -35 && x < -10) return 'みずき通り'
+  if (z <= -181 && x > -45 && x < -10) return '劇場通り　五差路北側'
+  if (z < -172 && x < -79) {
+    if (x < -113) return '要町通り　ホテルストリックス東京前'
+    if (x < -100) return '要町通り　須藤石材前'
+    return 'ウィックスビル前'
+  }
+  if (z < -182 && x > -79 && x < -45) return '池袋二丁目　五差路北側'
+  if (z < -119 && z > -159 && x < -84) return 'IT tower TOKYO 前'
+  if (z < -158 && x < -84) return '要町通り'
+  if (z < -119 && x < -36 && x > -65 && z > -132) return '池袋西口センタービル前'
+  if (z < -146 && x < -10) return '池袋西口五差路'
   if (z > 41 && x > 30 && x < 89) return '南側の通り'
   if (z < -114 && x > 31 && x < 41) return '北の細道'
   if (underArcadeRoof(x, z)) return 'ゲームセンター前 地下階段'
@@ -239,9 +320,10 @@ function base(city: District) {
       n * Math.sin(-0.251 + (0.766 * k) / 16),
     ])
   return (
+    polygon(theatreApron, '#344353') +
     city.roads.map((o) => polygon(o.p, o.type.startsWith('車') ? '#121e2d' : '#344353')).join('') +
-    city.buildings
-      .filter((b) => !entrances.has(b.id.slice(5, 13)))
+    [...city.buildings, itPodium]
+      .filter((b) => !entrances.has(b.id.slice(5, 13)) && !superseded.has(b.id.slice(5, 13)))
       .filter((b) =>
         b.p.some(
           ([x, z]) => x < area.east + 8 && x > area.west - 8 && z > area.north - 9 && z < area.south + 8,
@@ -255,6 +337,31 @@ function base(city: District) {
       )
       .join('') +
     '<path d="M-35,-36 L18,-36 Q30,-35 29,-20 L26,20 Q25,29 17,29 L-27,29 Z" fill="#214a46" opacity=".82"/>' +
+    junctionCrossings
+      .map(
+        ([[x, z], [a, b]], i) =>
+          `<path d="M${x} ${z} L${a} ${b}" stroke="#7f99a4" stroke-width="${zebraWidths[i]}" stroke-dasharray="1.28 .94"/>`,
+      )
+      .join('') +
+    polygon(
+      [atOutfitter(0.614, 0), atOutfitter(0.614, 4.28), atOutfitter(10.271, 4.28), atOutfitter(10.271, 0)],
+      '#344353',
+    ) +
+    polygon(
+      [
+        atOutfitter(10.27, 1.6),
+        atOutfitter(10.27, 3.51),
+        atOutfitter(16.074, 3.51),
+        atOutfitter(16.074, 1.6),
+      ],
+      '#64b2b3',
+    ) +
+    [...hoods, c9]
+      .map(({ width, run, at }) => {
+        const d = width / 2
+        return polygon([at(-d, 0), at(d, 0), at(d, run), at(-d, run)], '#64b2b3')
+      })
+      .join('') +
     beds
       .map(([x, z, len]) =>
         polygon(
@@ -355,21 +462,25 @@ function base(city: District) {
       '#69593f',
     ) +
     '<polyline points="' +
+    [...parkPath, ...toCrossing, ...eastPavement].map((p) => p.join(' ')).join(' ') +
+    '" stroke="#f5cc81" stroke-width="1.35" stroke-dasharray="2 1.8" fill="none" />' +
+    '<polyline points="' +
     metroWalk.map((p) => p.join(',')).join(' ') +
     '" stroke="#f5cc81" stroke-width="1.35" stroke-dasharray="2 1.8" fill="none" />' +
     '<polyline points="' +
     [...stationWalk, ...stationPath].map((p) => p.join(',')).join(' ') +
     '" stroke="#f5cc81" stroke-width="1.35" stroke-dasharray="2 1.8" fill="none" />' +
-    '<g fill="#fff1d0" font-size="5" text-anchor="middle" font-weight="600"><text x="-88" y="-133">N</text><path d="M-88 -131l-2 8 2 -2 2 2z"/><path d="M-88 51v2h20v-2" stroke="white" stroke-width=".64" fill="none"/><text x="-78" y="49">20 m</text></g>'
+    '<g fill="#fff1d0" font-size="5" text-anchor="middle" font-weight="600"><text x="-117" y="-193">N</text><path d="M-117 -191l-2 8 2 -2 2 2z"/><path d="M-115 51v2h20v-2" stroke="white" stroke-width=".64" fill="none"/><text x="-105" y="49">20 m</text></g>'
   )
 }
 export function cartography(city: District) {
   let cached = ''
   return (x: number, z: number, yaw: number) => {
     if (!cached) cached = base(city)
-    const points = labels
-      .map(([_, slug, u, v]) => {
-        const place = spots.find((_, i) => spotKey(i) === slug)!
+    const pins = mapLabels(x, z)
+    const points = pins
+      .map(({ index, u, v }) => {
+        const place = spots[index]
         return (
           '<path d="M' +
           u +
@@ -390,7 +501,9 @@ export function cartography(city: District) {
     return (
       '<div class="locator"><span><i></i>現在地　' +
       areaName(x, z) +
-      '</span><small>西池袋　1丁目</small></div><div class="plan"><svg aria-hidden="true" viewBox="-99 -146 257 210">' +
+      '</span><small>池袋駅　西口</small></div><div class="plan"><svg aria-hidden="true" viewBox="' +
+      [minX, minZ, mapWidth, mapHeight].join(' ') +
+      '">' +
       cached +
       points +
       '<g transform="translate(' +
@@ -400,25 +513,22 @@ export function cartography(city: District) {
       ') rotate(' +
       (yaw * 180) / Math.PI +
       ')"><circle r="5.7" stroke="#162a33" fill="#172832" stroke-width="1"/><path d="M0 -7L4.4 4.2 0 2.4 -4.4 4.2Z" fill="#66ffe5" stroke="#e0fff8" stroke-width=".68"/></g></svg>' +
-      labels
-        .map(([title, slug, u, v]) => {
-          const j = spots.findIndex((_, i) => spotKey(i) === slug)
-          const close = Math.hypot(u - x, v - z) < 13,
-            offset = close ? (v < -47 ? 15 : -14) : 0
+      pins
+        .map(({ title, index, u, v }) => {
           return (
             '<button data-pin="' +
-            j +
+            index +
             '" style="left:' +
-            ((u + 99) / 257) * 100 +
+            ((u - minX) / mapWidth) * 100 +
             '%;top:' +
-            ((v + 146 + offset) / 210) * 100 +
+            ((v - minZ) / mapHeight) * 100 +
             '%">' +
             title +
             '</button>'
           )
         })
         .join('') +
-      '</div><div class="mapkey">地名を押すと移動します。金色の点線は公園から駅へ向かう2つの道です。劇場側で渡って北のバス停を通る道と、店沿いの道が駅前で合流します。水色の破線は広場の階段とエレベーターを結ぶ地下通路です。車道沿いの青は地下駐車場への階段、橙は池袋駅の地下通路入口です。</div>'
+      '</div><div class="mapkey">地名を押すと移動します。金色の点線は公園から駅へ向かう2つの道です。劇場側で渡って北のバス停を通る道と、店沿いの道が駅前で合流します。水色の破線は広場の階段とエレベーターを結ぶ地下通路です。駅前の青は地下駐車場への階段、橙は地下通路の入口です。青緑は五差路のC6〜C9と公園前の1b・2aです。各入口の地上部分まで歩けます。</div>'
     )
   }
 }

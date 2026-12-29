@@ -1,0 +1,247 @@
+import * as T from 'three'
+import { junctionCrossings } from './junctionPlan.ts'
+import { hoods, c9 } from './junctionAccess.ts'
+import { corners } from './junctionKerbs.ts'
+import type { Point } from './bounds.ts'
+import { addresses } from './shops/frontSites.ts'
+import { streetHours } from './shops/frontHours.ts'
+
+const axes: Point[][] = [
+  [
+    [-81.15, -163.15],
+    [-94.56, -164.86],
+    [-118.04, -170.71],
+    [-143.03, -176.37],
+    [-165, -182.94],
+    [-189, -190.58],
+    [-233, -202.84],
+    [-284, -218],
+  ],
+  [
+    [-45.67, -189.41],
+    [-38.47, -205.97],
+    [-27.36, -230.03],
+    [-21.87, -244.03],
+    [-5.73, -284.0],
+  ],
+  [
+    [-31.71, -168.32],
+    [-20.64, -169.23],
+    [3.66, -168.07],
+  ],
+  [
+    [-38.4, -140.68],
+    [-25.16, -132.31],
+    [2, -116.13],
+    [27.01, -101.28],
+    [42.36, -92.38],
+  ],
+  [
+    [-69.24, -132.1],
+    [-78.42, -110.18],
+    [-86.28, -91.22],
+  ],
+]
+
+export function paintJunction(ctx: CanvasRenderingContext2D, roads: { type: string; p: number[][] }[]) {
+  const white = '#dadad0'
+  function strip(points: number[][], color = white, width = 0.151) {
+    ctx.strokeStyle = color
+    ctx.lineWidth = width
+    ctx.beginPath()
+    for (const [x, z] of points) ctx.lineTo(x, z)
+    ctx.stroke()
+  }
+  ctx.save()
+  // One non-zero path per carriageway avoids painting across a corner.
+  // Normalise winding so shared overlaps do not punch holes in the mask.
+  ctx.beginPath()
+  for (const { p, type } of roads) {
+    if (!type.startsWith('車') || p.every(([x, z]) => x > 47 || z > -84)) continue
+    const positive =
+      p.reduce((sum, [x, z], i) => sum + x * p[(i + 1) % p.length][1] - z * p[(i + 1) % p.length][0], 0) > 0
+    ctx.moveTo(...((positive ? p[0] : p.at(-1)!) as Point))
+    for (const [x, z] of positive ? p : [...p].reverse()) ctx.lineTo(x, z)
+    ctx.closePath()
+  }
+  ctx.clip()
+  for (const [i, line] of axes.entries()) {
+    const mizuki = i === 2
+    const from = line[0],
+      next = line[1]
+    const a = Math.atan2(next[1] - from[1], next[0] - from[0])
+    if (!mizuki) strip(line, i === 3 ? '#c08c54' : white, 0.145)
+    for (const s of [-1, 1]) {
+      if (!mizuki) {
+        ctx.setLineDash([3.11, 4.32])
+        strip(
+          line.map(([x, z]) => [x - s * 3.258 * Math.sin(a), z + s * 3.258 * Math.cos(a)]),
+          white,
+          0.131,
+        )
+      }
+      ctx.setLineDash([])
+      const offset = mizuki ? 2.74 : i === 0 ? 7.27 : 6.87
+      strip(
+        line.map(([x, z]) => [x - s * offset * Math.sin(a), z + s * offset * Math.cos(a)]),
+        '#c0c2be',
+        0.133,
+      )
+    }
+    if (mizuki) continue
+    ctx.save()
+    ctx.translate(...from)
+    ctx.rotate(a)
+    for (const y of [1.671, 4.927]) {
+      const x = i === 0 ? 5.17 : 4.58
+      ctx.fillStyle = white
+      ctx.beginPath()
+      for (const [s, t] of [
+        [0, 0],
+        [1.53, -0.48],
+        [1.25, -0.123],
+        [4.15, -0.123],
+        [4.15, 0.123],
+        [1.25, 0.123],
+        [1.53, 0.48],
+      ])
+        ctx.lineTo(x + s, y + t)
+      ctx.fill()
+    }
+    ctx.restore()
+  }
+  // The loading alley beside SEIMS: the edge paint stops at the
+  // transverse herringbone apron rather than running onto the blocks.
+  strip(
+    [
+      [-79.02, -188.62],
+      [-78.82, -192.76],
+      [-78.16, -201.5],
+      [-77.95, -205.64],
+    ],
+    white,
+    0.158,
+  )
+  strip(
+    [
+      [-76.14, -189.41],
+      [-75.73, -193.4],
+      [-75.28, -202.37],
+      [-75.04, -205.68],
+    ],
+    white,
+    0.155,
+  )
+  for (const { stones } of corners) {
+    for (const { start, end, low } of stones) {
+      if (low) continue
+      strip([start, end], '#65676b', 0.57)
+    }
+  }
+  // Hatched triangular road marking east of the wide west zebra.
+  const triangle = [
+    [-71.33, -162.91],
+    [-62.21, -167.8],
+    [-64.25, -160.96],
+    [-71.33, -162.91],
+  ]
+  strip(triangle, white, 0.228)
+  ctx.save()
+  ctx.beginPath()
+  for (const [x, z] of triangle) ctx.lineTo(x, z)
+  ctx.clip()
+  for (let i = 0; i < 6; i++)
+    strip(
+      [
+        [-73.62 + i * 1.49, -159],
+        [-67.09 + i * 1.49, -170],
+      ],
+      white,
+      0.47,
+    )
+  ctx.restore()
+  ctx.restore()
+
+  // Evenly sawn slabs around the escalator thresholds. A darker band of
+  // interlocking blocks runs along the two sides of the C7 forecourt.
+  for (const { yaw, x, z, width } of hoods) {
+    ctx.save()
+    ctx.translate(x, z)
+    ctx.rotate(-yaw)
+    ctx.fillStyle = '#93948d'
+    ctx.fillRect(-width / 2, -0.04, width, 1.586)
+    ctx.fillStyle = '#686b64'
+    ctx.fillRect(-width / 2, 1.484, width, 0.105)
+    ctx.restore()
+  }
+}
+
+const aura = ['wics', 'sugiyama', 'tower', 'center', 'stone'].map((n) =>
+  addresses.find((a) => a.name === n)!,
+)
+export function junctionHours(minute: number, v: T.Vector4) {
+  v.set(
+    streetHours(aura[0], minute),
+    streetHours(aura[1], minute),
+    streetHours(aura[2], minute),
+    streetHours(aura[3], minute),
+  )
+}
+export function galleryLight(minute: number) {
+  return streetHours(aura[4], minute)
+}
+// Bake only the radii of the pools. The night, weather and trading factors
+// are supplied by the game, including the wet street below the light.
+export function junctionPools() {
+  const c = document.createElement('canvas')
+  c.width = 352
+  c.height = 240
+  const ctx = c.getContext('2d')!
+  ctx.fillStyle = '#000'
+  ctx.fillRect(0, 0, 352, 240)
+  ctx.scale(2, 2)
+  ctx.translate(132, 220)
+  ctx.globalCompositeOperation = 'lighter'
+  function glow(x: number, z: number, r: number, tone: string) {
+    const gradient = ctx.createRadialGradient(x, z, 0, x, z, r)
+    gradient.addColorStop(0, tone)
+    gradient.addColorStop(1, '#000')
+    ctx.fillStyle = gradient
+    ctx.fillRect(x - r, z - r, 2 * r, 2 * r)
+  }
+  for (const { lamps } of corners)
+    for (const {
+      at: [x, z],
+    } of lamps)
+      glow(x, z, 6.83, '#0000ae')
+  for (const {
+    outside: [x, z],
+  } of [...hoods, c9])
+    glow(x, z, 3.68, '#0000c8')
+  for (const pair of junctionCrossings) for (const [x, z] of pair) glow(x, z, 3.72, '#00003b')
+  function face(x: number, z: number, u: number, v: number, n: number, tone: string) {
+    for (let i = 0; i <= n; i++) glow(x + ((u - x) * i) / n, z + ((v - z) * i) / n, 4.132, tone)
+  }
+  face(-99.24, -181.91, -83.21, -186.44, 8, '#009c00')
+  face(-114.51, -182.16, -106.61, -181.82, 4, '#006100')
+  face(-73.24, -189.36, -57.3, -193.53, 8, '#930000')
+  face(-91.83, -124.35, -103.57, -148.94, 12, '#910000')
+  face(-104.28, -148.74, -119.18, -153.1, 7, '#9c0000')
+  face(-41.16, -123.13, -60.74, -117.38, 9, '#009600')
+  const map = new T.CanvasTexture(c)
+  map.flipY = false
+  return map
+}
+
+export const poolFragment = `
+   if(pt.y< -100. && pt.x<44. && pt.x> -132. && pt.y> -220.){
+      vec3 pools=texture2D(gosaro,(pt+vec2(132.,220.))/vec2(176.,120.)).rgb;
+      vec3 light=vec3(.59,.56,.487)*pools.b;
+      if(pt.y< -169.){
+        vec3 display=pt.x< -103. ? vec3(.82,.67,.49)*galleryHour : vec3(.62,.74,.87)*junctionHours.x;
+        light+=pools.g*display+pools.r*vec3(.93,.51,.22)*junctionHours.y;
+      }
+      else light+=pools.g*vec3(.76,.61,.35)*junctionHours.w+pools.r*vec3(.94,.64,.31)*junctionHours.z;
+      outgoingLight+=light*night*shade*gravel*(.127+.71*paving)*(1.-.65*wet);
+   }
+`

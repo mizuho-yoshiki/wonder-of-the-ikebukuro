@@ -54,6 +54,12 @@ def check_plan(plan):
             raise ValueError(f"視点の重複・区分エラー {name}")
         if bool(view.get("stop")) == ("pose" in view) or ("portrait" in view and "pose" not in view):
             raise ValueError(f"{name} に stop または pose の一方が必要です")
+        if "beforeTarget" in view and (
+            not isinstance(view["beforeTarget"], str) or not view["beforeTarget"].strip()
+        ):
+            raise ValueError(f"旧版の描画対象を確認してください {name}")
+        if "beforeAccess" in view and view["beforeAccess"] not in ("outside", "lot"):
+            raise ValueError(f"旧版の通行条件を確認してください {name}")
         for k in ("pose", "portrait"):
             if k not in view:
                 continue
@@ -147,7 +153,20 @@ def inspect(raw, evidence, config, key):
             row["issues"].append("non-identical")
         row["draw"] = []
         for j, (side, frame) in enumerate((("before", x), ("after", y))):
-            row["issues"] += [side + ": " + flag for flag in frame["issues"]]
+            flags = list(frame["issues"])
+            # The new walk extends beyond the old edge. Inspect the previous
+            # block explicitly instead of flooding the sheets with it. Keep
+            # the raw condition, both draw records and every other warning.
+            if side == "before" and view.get("beforeAccess") in ("outside", "lot"):
+                row["beforeAccess"] = view["beforeAccess"]
+                if frame["clear"] or "blocked" not in flags:
+                    flags.append("expected previous block")
+                elif "blocked" in flags:
+                    flags.remove("blocked")
+            if not frame["clear"] and (side == "after" or not view.get("beforeAccess")):
+                if "blocked" not in flags:
+                    flags.append("blocked")
+            row["issues"] += [side + ": " + flag for flag in flags]
             row["draw"].append(
                 {k: frame[k] for k in ("calls", "triangles", "clear", "reflected", "target", "targetDraws")}
             )
@@ -244,6 +263,7 @@ def run(args):
         pairs=len(rows),
         frames=len(rows) * 2,
         warnings=warnings,
+        priorBlocks=[r["key"] for r in rows if not r["draw"][0]["clear"]],
         changes=changes,
         different=sum(r["different"] > 0 for r in rows),
         sheets=sheets,

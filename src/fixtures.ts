@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { Batch } from './shops/mesh.ts'
+import { Batch, streetLens } from './shops/mesh.ts'
 import type { Label } from './shops/signs'
 import type { World } from './world'
 import type { Point } from './bounds'
@@ -51,11 +51,7 @@ export function printed(world: World) {
     width: number,
     serif = false,
   ) {
-    c.font =
-      '700 ' +
-      size +
-      'px ' +
-      (serif ? '"Noto Serif CJK JP",serif' : '"Noto Sans CJK JP",sans-serif')
+    c.font = '700 ' + size + 'px ' + (serif ? '"Noto Serif CJK JP",serif' : '"Noto Sans CJK JP",sans-serif')
     c.fillStyle = color
     c.textAlign = 'center'
     c.textBaseline = 'middle'
@@ -111,26 +107,8 @@ export function printed(world: World) {
     c.restore()
   })
   for (let i = 0; i < 8; i++) {
-    const dark = [
-      '#112f4a',
-      '#b43124',
-      '#443962',
-      '#166655',
-      '#171f26',
-      '#b86434',
-      '#30555b',
-      '#7a2943',
-    ][i]
-    const pale = [
-      '#f4d697',
-      '#ffedd5',
-      '#e7b6d0',
-      '#eeeecf',
-      '#b0d4de',
-      '#ffedc6',
-      '#ebd8a2',
-      '#fadcb3',
-    ][i]
+    const dark = ['#112f4a', '#b43124', '#443962', '#166655', '#171f26', '#b86434', '#30555b', '#7a2943'][i]
+    const pale = ['#f4d697', '#ffedd5', '#e7b6d0', '#eeeecf', '#b0d4de', '#ffedc6', '#ebd8a2', '#fadcb3'][i]
     area(bill(i), dark)
     c.save()
     c.translate(102, 168)
@@ -146,16 +124,7 @@ export function printed(world: World) {
     c.fillStyle = dark
     c.fillRect(0, 270, 246, 108)
     text(
-      [
-        '水の組曲',
-        '夏の舞台',
-        '月の音',
-        '響きの森',
-        '夜想曲',
-        '炭火串焼',
-        '本日の珈琲',
-        '煮干しそば',
-      ][i],
+      ['水の組曲', '夏の舞台', '月の音', '響きの森', '夜想曲', '炭火串焼', '本日の珈琲', '煮干しそば'][i],
       123,
       297,
       38,
@@ -255,6 +224,9 @@ export function finish(
  if(abs(part.w-2.)<.2)soft*=1.08+.14*sin(p.y*11.+p.z);
  if(abs(part.w-4.)<.2)soft*=1.-.22*step(.966,fract(p.y*4.));
  if(abs(part.w-5.)<.2||abs(part.w-3.)<.2)illum=vec3(1.2,1.12,1.)/(foot*soft);
+ // Unlit opal glass still catches the sky. Turn the street lamps on at dusk.
+ if(abs(part.w-${streetLens}.)<.2)illum=mix(
+    vec3(.56,.614,.729)*soft,vec3(.979,1.02,.999),smoothstep(.147,.51,night))/(foot*soft);
  diffuseColor.rgb*=illum*soft*foot;`,
         )
     }

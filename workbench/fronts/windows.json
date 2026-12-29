@@ -1,0 +1,129 @@
+{
+  "site": "west-windows",
+  "spot": "gosaro",
+  "target": "study/cafe",
+  "views": [
+    {
+      "id": "till",
+      "zone": "inside",
+      "angle": "front",
+      "pose": [
+        19.532,
+        2.034,
+        1.572,
+        -0.135,
+        64
+      ]
+    },
+    {
+      "id": "bar",
+      "zone": "inside",
+      "angle": "oblique",
+      "stop": "order"
+    },
+    {
+      "id": "books",
+      "zone": "inside",
+      "angle": "near",
+      "stop": "library"
+    },
+    {
+      "id": "salon",
+      "zone": "inside",
+      "angle": "far",
+      "pose": [
+        19.79,
+        -1.94,
+        3.03,
+        0.0,
+        68
+      ]
+    },
+    {
+      "id": "tower",
+      "angle": "far",
+      "zone": "outside",
+      "target": "street/tower",
+      "beforeTarget": "西池袋・遠景",
+      "stop": "tower"
+    },
+    {
+      "id": "fujikyu",
+      "angle": "front",
+      "zone": "outside",
+      "target": "street/azalea",
+      "beforeTarget": "西池袋・遠景",
+      "stop": "fujikyu"
+    },
+    {
+      "id": "teke",
+      "angle": "oblique",
+      "zone": "outside",
+      "target": "street/wics",
+      "beforeTarget": "西池袋・遠景",
+      "stop": "teke",
+      "beforeAccess": "outside"
+    },
+    {
+      "id": "seims-case",
+      "angle": "near",
+      "zone": "outside",
+      "target": "street/wics",
+      "beforeTarget": "西池袋・遠景",
+      "stop": "seims-case",
+      "beforeAccess": "outside"
+    },
+    {
+      "id": "wine",
+      "angle": "near",
+      "zone": "outside",
+      "target": "street/tower",
+      "beforeTarget": "西池袋・遠景",
+      "stop": "wine",
+      "beforeAccess": "outside"
+    },
+    {
+      "id": "latte",
+      "angle": "near",
+      "zone": "outside",
+      "target": "street/sugiyama",
+      "beforeTarget": "西池袋・遠景",
+      "stop": "latte",
+      "beforeAccess": "outside"
+    },
+    {
+      "id": "green",
+      "angle": "near",
+      "zone": "outside",
+      "target": "street/sugiyama",
+      "beforeTarget": "西池袋・遠景",
+      "stop": "green",
+      "beforeAccess": "outside"
+    },
+    {
+      "id": "galley",
+      "angle": "near",
+      "zone": "outside",
+      "target": "street/sugiyama",
+      "beforeTarget": "西池袋・遠景",
+      "stop": "galley",
+      "beforeAccess": "outside"
+    },
+    {
+      "id": "handset",
+      "angle": "near",
+      "zone": "outside",
+      "target": "street/azalea",
+      "beforeTarget": "西池袋・遠景",
+      "stop": "handset"
+    },
+    {
+      "id": "shoes",
+      "angle": "near",
+      "zone": "outside",
+      "target": "street/center",
+      "beforeTarget": "西池袋・遠景",
+      "stop": "shoes"
+    }
+  ]
+}

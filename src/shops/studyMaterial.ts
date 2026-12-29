@@ -29,6 +29,7 @@ export function studyUniforms(
     streetAtlas: probe.map,
     returns: { value: [new T.Vector3(0, 0, 500), new T.Vector3(0, 0, 500)] },
     sheetPixels: { value: new T.Vector2() },
+    wallLevels: { value: new T.Vector2() },
     mapped: probe.loaded,
     probes: {
       value: samples.map(([u, v, angle]) => new T.Vector4(u, v, Math.sin(angle), -Math.cos(angle))),
@@ -116,9 +117,21 @@ const glass = `
 float fresnel=storefrontFresnel(abs(dot(v,n)));
 float inside=finish.z;
 vec3 bead=vec3(0.);
+// Both terms are uniforms. Glass and Case stay in separate draws.
 if(wet>.001 && inside<.5){
  vec2 st=vec2(dot(storePoint.xz,vec2(-n.z,n.x)),p.y);
- bead=rainBead(st,wet*(1.-.66*smoothstep(.72,2.67,p.y)));
+ // The street can still reflect on a sheltered window. Reduce the
+ // drops alone, retaining a little splash nearest the ground. Keep
+ // rainBead (which uses derivatives) outside the per-pane conditions.
+ float exposure=1.;
+ if(modelType==3.){
+   bool arcade=look.w==19. && p.y<3.8 && p.x<11.11 && p.z>4.21;
+   bool podium=look.w==15. && p.y<6.23 && p.z>4.71 && p.z<6.05;
+   bool lobby=look.w==18. && p.y<2.83 && p.x<.41 && p.z>1.66 && p.z<9.2;
+   if(arcade || podium || lobby) exposure=mix(.19,.035,smoothstep(.04,.64,p.y));
+   if(look.w==13. && p.x<8.64 && p.y<2.79) exposure=mix(.6,.12,smoothstep(.27,2.15,p.y));
+ }
+ bead=rainBead(st,exposure*wet*(1.-.66*smoothstep(.72,2.67,p.y)));
 }
 vec3 environment=reflectStreet(ray+bead.xxy*.4,norm,p,night);
 float upper=1.-smoothstep(0.01,.3,2.78-p.y);
@@ -145,6 +158,17 @@ if(modelType==3.){
     float glint=pow(max(.0,1.-abs(ray.y-.182)),19.);
     windowTone+=vec3(.094,.127,.156)*glint*daytime;
     base+=.022+.086*gloss*daytime;
+    // The awning occludes the upper sky from the cafe windows. Cooler
+    // lower panes soften the daytime view of the counter from the crossing.
+    if(look.w==18. && p.z>.768 && p.x>6.297 && p.x<10.128 && p.y>2.976){
+      windowTone=mix(vec3(.011,.023,.034),windowTone,.127);
+      base+=.158;
+    }
+    if(look.w==13. && p.x<8.64 && p.y<2.79){
+      float covered=smoothstep(.09,.61,ray.y);
+      windowTone=mix(windowTone,vec3(.027,.043,.047),(.39+.291*covered)*daytime);
+      base+=daytime*(.117+.14*covered);
+    }
   }else{
     // A pair of fluorescent tubes in the bakery and chilled cabinets.
     float tube=1.-smoothstep(.005,.029,abs(fract(.188+ray.y*1.64+ray.x*.051)-.5));
@@ -217,6 +241,16 @@ if(look.y>.5){
 if(lightFactor>.0){
   vec3 glow=surfaceTint*mix(vec3(.863,.826,.76),mix(vec3(1.),lamp,.135),look.y);
   lit=mix(lit,glow*(.93+lightFactor*(.411+.439*night)),power*min(1.,lightFactor));
+  ${
+    street
+      ? `// Diffusing acrylic on the five-way shop signs. Keep white letters
+  // below clipping even in the illuminated counters of the glyphs.
+  if(look.w>=11. || look.w==5.){
+    vec3 above=max(vec3(.0),lit-.673);
+    lit=min(lit,vec3(.673))+above/(1.+above*3.547);
+  }`
+      : ''
+  }
 }
 diffuseColor.rgb=max(lit,vec3(.0));
 `

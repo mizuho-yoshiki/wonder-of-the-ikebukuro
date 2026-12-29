@@ -2,13 +2,7 @@
 // or the frontages being captured. A missing map never blocks a doorway.
 import { chromium } from 'playwright'
 import { shopPage } from '../../tools/shop-page.mjs'
-import {
-  shopProbes,
-  ringProbes,
-  westProbes,
-  foodProbes,
-  foodKeys,
-} from '../../src/shops/shopProbes.ts'
+import { shopProbes, ringProbes, westProbes, foodFrames, foodSlots } from '../../src/shops/shopProbes.ts'
 import { writeFile, mkdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const ring = process.argv.includes('--ring')
@@ -59,7 +53,9 @@ try {
       for (const [light, sky] of ['day', 'night'].entries()) {
         document.querySelector('[data-time=' + sky + ']').click()
         window.step(1)
-        for (const [id, [x, z, yaw]] of cameras.entries()) {
+        for (const [id, camera] of cameras.entries()) {
+          if (!camera) continue
+          const [x, z, yaw] = camera
           const hidden = []
           world.detail.update(x, z)
           if (keys) {
@@ -67,15 +63,11 @@ try {
             world.frame(window.time / 1000, 0)
           }
           scene.traverse((o) => {
-            const shop =
-              keys && (keys[id] === 'belgaube' ? 'BELG AUBE / dining room' : 'shop/' + keys[id])
+            const shop = keys && (keys[id] === 'belgaube' ? 'BELG AUBE / dining room' : 'shop/' + keys[id])
             const target = keys
               ? o.name === shop || o.name === 'shutter/' + keys[id]
               : /^(shop|shutter)\//.test(o.name)
-            if (
-              o.visible &&
-              (target || /^(traffic|walker|passenger|fare|rider|bus|taxi)\//.test(o.name))
-            ) {
+            if (o.visible && (target || /^(traffic|walker|passenger|fare|rider|bus|taxi)\//.test(o.name))) {
               hidden.push(o)
               o.visible = false
             }
@@ -97,8 +89,8 @@ try {
     },
     {
       size,
-      keys: food ? foodKeys : null,
-      cameras: ring ? ringProbes : food ? foodProbes : west ? westProbes : shopProbes,
+      keys: food ? foodSlots : null,
+      cameras: ring ? ringProbes : food ? foodFrames : west ? westProbes : shopProbes,
     },
   )
   assert.deepEqual(errors, [])

@@ -21,6 +21,16 @@ const cases = [
   ['donut', 'donut'],
   ['discs', 'media'],
   ['boxlunch', 'passage'],
+  ['au', 'azalea'],
+  ['regal', 'center'],
+  ['croissant', 'tower'],
+  ['seims-case', 'wics'],
+  ['espresso', 'sugiyama'],
+  ['bankglass', 'sumitomo'],
+  ['showstone', 'stone'],
+  ['hotelcorner', 'strix'],
+  ['pepper', 'civic'],
+  ['outdoor', 'westpark'],
 ]
 async function walk(phone) {
   let count = 0
@@ -153,19 +163,30 @@ async function walk(phone) {
           loaded: loaded.length,
           valid: valid && attached.length === loaded.length,
           clear: w.clear(cam.position.x, cam.position.z, 0.255),
-          closed: !!roller.children.length,
-          open: !roller.visible,
-          switched: false,
+          hasShutter: !!roller.children.length,
+          shutterDown: roller.visible,
+          latePower: -1,
+          lateShutterDown: false,
           plate: plane.visible,
           loadFailed: f.rows.filter((r) => r.status === 'fallback').map((r) => r.site.name),
           calls: gpu.info.render.calls,
           triangles: gpu.info.render.triangles,
           error: gl.getError(),
         }
+        // Office service ends at 17:00 and the stone showroom at 17:30.
+        // Verify the entire six-minute dimming interval, not just 17:34.
+        const until = name === 'stone' ? 1050 : name === 'civic' ? 1020 : 0
+        if (until) {
+          for (const [offset, expected] of [[-6, 1], [-3, 0.5], [0, 0]]) {
+            w.minute = until + offset
+            w.frame(3.5, 0.05)
+            if (f.states[ix].y !== expected) throw Error(name + ' closing at ' + w.minute)
+          }
+        }
         w.minute = 170
         w.frame(4, 0.05)
-        state.switched =
-          f.states[ix].y === (name === 'family' ? 1 : 0) && (!roller.children.length || roller.visible)
+        state.latePower = f.states[ix].y
+        state.lateShutterDown = roller.visible
         if (roller.children.length) gpu.render(scene, cam)
         return state
       }, name)
@@ -176,11 +197,16 @@ async function walk(phone) {
       assert.ok(check.draws > 0 && check.plate && check.clear && check.valid, JSON.stringify(check))
       grouped += check.indexedGroups
       rejected += check.excluded
-      assert.equal(check.power, 1)
+      const shut = ['stone', 'civic'].includes(name)
+      const allNight = ['family', 'wics', 'strix'].includes(name)
       assert.equal(check.share, 1)
-      assert.ok(check.open && check.switched, id)
-      // The splayed print-shop window has two moving blinds.
-      assert.equal(check.closed, ['print', 'supper', 'media', 'passage'].includes(name), id)
+      assert.equal(check.power, shut ? 0 : 1, id + ' at 17:34')
+      assert.equal(check.latePower, allNight ? 1 : 0, id + ' at 02:50')
+      // Every shop has an animated group, even where there are no blinds.
+      // Assert both its state and which shops actually have moving geometry.
+      assert.equal(check.shutterDown, shut, id + ' shutter state at 17:34')
+      assert.equal(check.lateShutterDown, !allNight, id + ' shutter state at 02:50')
+      assert.equal(check.hasShutter, ['print', 'supper', 'media', 'passage'].includes(name), id)
       if (id === 'kogumaya') assert.equal(count, 2)
     }
     // Walk back twice into the same loaded area after unloading it. The GLB
@@ -260,7 +286,7 @@ async function walk(phone) {
     assert.deepEqual(errors, [])
     assert.ok(reclaimed[1].after[2] <= reclaimed[0].after[2], 'shader count grew after identical unloads')
     const fetched = new Set(assets.filter((a) => loadPath.test(a.path)).map((a) => a.path))
-    assert.ok(fetched.size >= cases.length && fetched.size < 23, [...fetched].join(' '))
+    assert.ok(fetched.size >= cases.length && fetched.size < 31, [...fetched].join(' '))
     assert.equal(assets.filter((a) => a.path.includes('frontStreet-')).length, 1)
     assert.deepEqual(errors, [])
     console.log('retry and release OK', fetched.size, 'unique files in', cases.length, 'stops')

@@ -1,27 +1,27 @@
+import {
+  atOutfitter,
+  outfitterLocal,
+  arcadeLeft,
+  arcadeRight,
+  arcadeDepth,
+  arcadeSoffit,
+  porchPiers,
+  civicProps,
+} from '../src/shops/junctionSites.ts'
+import { towerProps, itPodium, facadeOutline, skyline } from '../src/shops/junctionSites.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { setImmediate as settle } from 'node:timers/promises'
 import * as T from 'three'
-import {
-  frontRange,
-  mountFronts,
-  streetExposure,
-  streetDistance,
-} from '../src/shops/frontStreet.ts'
+import { frontRange, mountFronts, streetExposure, streetDistance } from '../src/shops/frontStreet.ts'
+import { reflected } from '../src/shops/frontGallery.ts'
 import { streetHours, tenantLights } from '../src/shops/frontHours.ts'
 import { byLot, streetCap, clockwise, frontLayout } from '../src/shops/frontSites.ts'
 import { Bounds } from '../src/bounds.ts'
 import { retailStop, retailViews } from '../src/shops/retailViews.ts'
 import { catalogue, surveyRetail } from '../design/retail.mjs'
-import {
-  buildings,
-  layout,
-  unpack,
-  fileFor,
-  streetClips,
-  measuredFixtures,
-} from './fronts.check.mjs'
+import { buildings, layout, unpack, fileFor, streetClips, measuredFixtures } from './fronts.check.mjs'
 
 const { sites, width, height, gap } = layout
 const site = (k) => sites.find((r) => r.name === k)
@@ -33,32 +33,73 @@ const setPose = (id, c = camera) => {
   c.rotation.set(pose.pitch, -pose.yaw, 0, 'YXZ')
 }
 const filePath = 'workbench/fronts/'
-test('実測の間口を変えずに旧31区画を23棟へ戻す。品質と入店範囲は独立', async () => {
+const parcels = [...buildings, itPodium]
+const corners = ['center', 'sugiyama', 'wics', 'sumitomo', 'tower', 'stone', 'strix', 'civic', 'westpark']
+test('西口47区画を32棟の実際の間口に対応付ける。品質と入店範囲は独立', async () => {
   const rows = catalogue().filter((r) => r.building)
-  assert.equal(sites.length, 23)
+  assert.equal(sites.length, 32)
   assert.equal(new Set(sites.map((r) => r.name)).size, sites.length)
   assert.equal(byLot.size, sites.length)
-  assert.equal(rows.length, 31)
+  assert.equal(rows.length, 47)
   assert.deepEqual(
     rows.map((r) => r.key).sort(),
     sites.flatMap((s) => s.bays.map((j) => s.lot + '-' + j)).sort(),
   )
   for (const s of sites) {
     const facade = rows.filter((r) => r.building === s.name)
-    const lot = buildings.filter((b) => b.id.slice(5, 13) === s.lot)
+    const lot = parcels.filter((b) => b.id.slice(5, 13) === s.lot)
     assert.equal(lot.length, 1)
     assert.ok(T.ShapeUtils.isClockWise(lot[0].p.map((v) => new T.Vector2(...v))), s.name)
-    assert.deepEqual(lot[0].p[s.edges[0]], s.origin)
+    const p = facadeOutline(s.lot, lot[0].p)
+    assert.deepEqual(p[s.edges[0]], s.origin)
+    assert.deepEqual(
+      s.faces.filter((f) => !f.tier).map((f) => f.edge),
+      s.edges,
+    )
+    const tiers = skyline(s.lot, p, s.roof)
+    assert.equal(
+      s.faces.length - s.edges.length,
+      tiers.reduce((n, t) => n + t.p.length - (t.loop ? 0 : 1), 0),
+    )
     for (const face of s.faces) {
-      const p = lot[0].p
+      if (face.tier) {
+        const t = tiers.find((q) => q.sill === s.level + face.tier.sill)
+        const i = -1 - face.edge
+        assert.ok(i >= 0 && i < t.p.length)
+        assert.deepEqual(face.l, t.p[i])
+        assert.deepEqual(face.r, t.p[(i + 1) % t.p.length])
+        assert.equal(t.top, face.tier.top + s.level)
+        assert.ok(t.sill >= s.roof && t.top > t.sill)
+        continue
+      }
       const [x, z] = p[face.edge],
         [u, v] = p[(face.edge + 1) % p.length]
       assert.ok(Math.abs(face.width - Math.hypot(u - x, v - z)) < 1e-6, s.name)
     }
-    assert.ok(s.faces.length <= 3 && new Set(s.edges).size === s.faces.length)
+    assert.ok(
+      s.edges.length <=
+        ({ azalea: 4, center: 4, tower: 5, sumitomo: 11, strix: 5, civic: 12, westpark: 21 }[s.name] ?? 3) &&
+        new Set(s.edges).size === s.edges.length,
+    )
     assert.ok(s.height > 3.5)
     assert.ok(facade.length > 0 && facade.every((r) => r.level === 1 || r.level === 2))
-    const target = s.distant ? 2 : ['donut', 'grill', 'family', 'sandwich'].includes(s.name) ? 4 : 3
+    const target = s.distant
+      ? 2
+      : [
+            'donut',
+            'grill',
+            'family',
+            'sandwich',
+            'center',
+            'sugiyama',
+            'wics',
+            'tower',
+            'stone',
+            'civic',
+            'westpark',
+          ].includes(s.name)
+        ? 4
+        : 3
     assert.ok(facade.every((r) => r.graphics.level === target))
     assert.ok(facade.every((r) => Boolean(r.here) !== s.distant))
     for (const r of facade.filter((r) => r.here)) {
@@ -74,10 +115,9 @@ test('実測の間口を変えずに旧31区画を23棟へ戻す。品質と入�
     for (const { name } of sites) assert.ok(readFileSync(filePath + name + '.blend').length > 20000)
   }
 })
-test('藤久ビルの確認リンクは旧等分区画を離れて実際の車路・シャッター・玄関を向く', () => {
+test('藤久ビルの確認リンクは旧等分区画を離れて実際のau店頭・シャッター・玄関を向く', () => {
   const rows = catalogue()
   for (const [key, target] of [
-    ['cd3d456d-1', 6.722],
     ['cd3d456d-2', 16.1195],
     ['eea67645-1', 12.327],
   ]) {
@@ -88,10 +128,8 @@ test('藤久ビルの確認リンクは旧等分区画を離れて実際の車�
     assert.ok(Math.abs(u - target) < 0.002, key)
     assert.ok(Math.abs(yaw + s.yaw) < 0.002)
   }
-  assert.deepEqual(
-    rows.find((r) => r.key === 'eea67645-0').here,
-    Object.values(retailStop('printshop').pose),
-  )
+  assert.deepEqual(rows.find((r) => r.key === 'cd3d456d-1').here, Object.values(retailStop('au').pose))
+  assert.deepEqual(rows.find((r) => r.key === 'eea67645-0').here, Object.values(retailStop('printshop').pose))
 })
 test('角の上階セットバックと遠景の余白、各面と近景モデルの方位を照合', () => {
   const b = site('family')
@@ -114,23 +152,24 @@ test('角の上階セットバックと遠景の余白、各面と近景モデ�
   assert.equal(plate.toString('ascii', 8, 12), 'WEBP')
   assert.equal(plate.readUInt16LE(26) & 16383, width)
   assert.equal(plate.readUInt16LE(28) & 16383, height)
-  assert.ok(plate.length < 490000)
+  assert.ok(plate.length < 700000)
   const taken = []
   for (const s of sites) {
     for (const f of s.faces) {
       const box = [f.u - gap, f.v - gap, f.u + f.w + gap, f.v + f.h + gap]
       assert.ok(box[0] >= 0 && box[1] >= 0 && box[2] <= width && box[3] <= height)
-      for (const a of taken)
-        assert.ok(a[0] >= box[2] || a[1] >= box[3] || a[2] <= box[0] || a[3] <= box[1])
+      for (const a of taken) assert.ok(a[0] >= box[2] || a[1] >= box[3] || a[2] <= box[0] || a[3] <= box[1])
       taken.push(box)
-      assert.equal(Math.round(f.width * 12), f.w)
+      const px = s.level + (f.tier?.top ?? s.height) > 80 ? 5 : 12
+      assert.equal(Math.round((f.plate?.span ?? f.width) * px), f.w)
+      assert.equal(Math.round((f.tier ? f.tier.top - f.tier.sill : s.height + 0.2) * px), f.h)
       const [x, z] = s.origin,
         c = Math.cos(s.yaw),
         v = Math.sin(s.yaw)
       const X = f.at[0] + f.width * Math.cos(f.angle),
         D = f.at[1] + f.width * Math.sin(f.angle)
       assert.ok(Math.hypot(x + c * X - v * D - f.r[0], z - v * X - c * D - f.r[1]) < 1e-6, s.name)
-      for (const q of [f.r, f.l]) assert.ok(streetDistance(s, ...q) < 1e-5)
+      if (!f.tier) for (const q of [f.r, f.l]) assert.ok(streetDistance(s, ...q) < 1e-5)
     }
   }
   const hall = site('azalea')
@@ -143,13 +182,15 @@ test('角の上階セットバックと遠景の余白、各面と近景モデ�
   assert.ok(streetExposure(site('grill'), x, z) > 4)
   assert.ok(streetExposure(site('quick'), x, z) < -17)
 })
-test('23棟の実ファイルを展開。陳列・立て看板・機器が歩行者の中心に入らず、GLB解放に共有遠景を巻き込まない', async () => {
+test('32棟の実ファイルを展開。陳列・立て看板・機器が歩行者の中心に入らず、GLB解放に共有遠景を巻き込まない', async () => {
   const names = readdirSync('src/models/fronts').sort()
   assert.deepEqual(names, sites.map((s) => 'f_' + s.name + '.glb').sort())
-  let sum = 0
+  let sum = 0,
+    expanded = 0
   for (const s of sites) {
     const data = fileFor(s.name)
-    sum += data.length
+    if (corners.includes(s.name)) expanded += data.length
+    else sum += data.length
     assert.ok(data.length < 1550000, s.name)
     const gltf = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)))
     assert.ok(gltf.extensionsRequired.includes('EXT_meshopt_compression'))
@@ -185,16 +226,13 @@ test('23棟の実ファイルを展開。陳列・立て看板・機器が歩行
       if (Array.isArray(o.material)) {
         assert.equal(o.material.length, 1)
         assert.equal(mat.name, 'Fixed')
-        assert.deepEqual(o.geometry.groups, [
-          { start: 0, count: o.geometry.index.count, materialIndex: 0 },
-        ])
+        assert.deepEqual(o.geometry.groups, [{ start: 0, count: o.geometry.index.count, materialIndex: 0 }])
       }
       watch(o.geometry)
       watch(mat)
       if (mat.map) watch(mat.map)
       if (o.isInstancedMesh) watch(o)
-      triangles +=
-        ((o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3) * (o.count || 1)
+      triangles += ((o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3) * (o.count || 1)
       count++
     })
     assert.ok(count <= 32 && triangles < 155000, s.name + ' ' + count + ' / ' + triangles)
@@ -222,6 +260,8 @@ test('23棟の実ファイルを展開。陳列・立て看板・機器が歩行
     assert.equal(disposed.size, disposable.size, s.name)
   }
   assert.ok(sum < 9.5e6)
+  // Five corners, two western neighbours and the two sides of Theatre-dori, all streamed.
+  assert.ok(expanded < 7.32e6 + 1.28e6)
   await assert.rejects(() => unpack(site('family'), true), /Missing shop texture/)
 })
 test('日付を越える飲食店、24時間、営業中と消灯、シャッターの開閉幅', () => {
@@ -254,17 +294,7 @@ function harness(mobile, request, read) {
   return { scene, cam, layer, frame }
 }
 test('狭い路地で背後の壁が近くても、軽量画質の最初の1件はカメラ正面にする', () => {
-  const shops = [
-    'donut',
-    'grill',
-    'supper',
-    'sandwich',
-    'stretch',
-    'print',
-    'passage',
-    'media',
-    'family',
-  ]
+  const shops = ['donut', 'grill', 'supper', 'sandwich', 'stretch', 'print', 'passage', 'media', 'family']
   const start = retailViews.findIndex((v) => v.id === 'donut')
   for (const [i, view] of retailViews.slice(start, start + shops.length * 3).entries()) {
     const requests = []
@@ -284,13 +314,31 @@ test('距離切替、最大同時取得数と、移動後に遅れて到着し�
       disposed = []
     const { scene, cam, layer, frame } = harness(
       mobile,
-      (s, _layout, _texture, signal) =>
-        new Promise((resolve) => requested.push({ s, resolve, signal })),
+      (s, _layout, _texture, signal) => new Promise((resolve) => requested.push({ s, resolve, signal })),
       async () => new T.Texture(),
     )
     const plane = scene.getObjectByName('street/distant')
     assert.ok(plane.castShadow)
-    assert.equal(plane.geometry.index.count, 6 * sites.reduce((n, s) => n + s.faces.length, 0))
+    const paint = plane.geometry.attributes.front
+    const index = plane.geometry.index
+    const walls = Array.from(index.array).filter((i) => paint.getY(i) > -1)
+    // IT tower has four extra strips, the cut into the West Park entrance adds another three.
+    assert.equal(walls.length, 6 * (4 + 3 + sites.reduce((n, s) => n + s.faces.length, 0)))
+    const perSite = new Map()
+    for (const i of index.array)
+      if (paint.getY(i) < -1) {
+        const key = sites[paint.getX(i)].name
+        perSite.set(key, (perSite.get(key) ?? 0) + 1)
+      }
+    // Projection budget (triangles, both profiles) by covered entrance.
+    // Do not spend an unused building's allowance on another site.
+    const limit = new Map([
+      ['tower', 800],
+      ['civic', 150],
+      ['westpark', 180],
+    ])
+    assert.deepEqual(new Set(perSite.keys()), new Set(limit.keys()))
+    for (const [key, count] of perSite) assert.ok(count <= 3 * limit.get(key), key + ' ' + count / 3)
     const shader = {
       uniforms: {},
       vertexShader: '#include <begin_vertex>',
@@ -334,7 +382,7 @@ test('停止した軽量画質の1枠を解放。再訪後の遅着や古い画�
     true,
     (site, _l, _t, signal) =>
       new Promise((resolve, reject) => attempts.push({ site, signal, resolve, reject })),
-    () => new Promise((resolve) => images.push(resolve)),
+    (signal) => new Promise((resolve) => images.push({ signal, resolve })),
   )
   const oldTexture = new T.Texture(),
     newTexture = new T.Texture()
@@ -352,9 +400,10 @@ test('停止した軽量画質の1枠を解放。再訪後の遅着や古い画�
   assert.equal(attempts.length, 2)
   assert.notEqual(attempts[1].site.name, 'grill')
   assert.equal(images.length, 2)
-  images[1](newTexture)
+  assert.ok(images[0].signal.aborted && !images[1].signal.aborted)
+  images[1].resolve(newTexture)
   await settle()
-  images[0](oldTexture)
+  images[0].resolve(oldTexture)
   await settle()
   assert(oldReleased)
   assert.equal(layer.texture.map.value, newTexture)
@@ -471,8 +520,8 @@ test('街路の辺番号は輪郭を反転しても変わらず、角の切欠�
   const reversed = buildings.map((b) => ({ ...b, p: [...b.p].reverse() }))
   assert.deepEqual(frontLayout(reversed), layout)
   for (const s of sites) {
-    const polygon = reversed.find((b) => b.id.slice(5, 13) === s.lot).p
-    assert.deepEqual(clockwise(polygon)[s.edges[0]], s.origin)
+    const polygon = [...reversed, itPodium].find((b) => b.id.slice(5, 13) === s.lot).p
+    assert.deepEqual(facadeOutline(s.lot, clockwise(polygon))[s.edges[0]], s.origin)
   }
   const corner = reversed.find((b) => b.id.slice(5, 13) === site('family').lot)
   corner.p.push([0, 0])
@@ -495,4 +544,351 @@ test('テナントごとの閉店と日跨ぎ。共用玄関、地階、上階�
   assert.equal(streetHours(site('sandwich'), 1165), 1)
   assert.deepEqual(at('sandwich', 1165).slice(1), [0, 0, 1])
   assert.equal(at('donut', 1415)[0], 0.384)
+})
+
+test('五差路で足を止めたら斑点は残らない。IT towerの待機中も柱とテラスの当たりを見せる', async () => {
+  for (const mobile of [true, false]) {
+    const { scene, layer, cam, frame } = harness(
+      mobile,
+      async () => {
+        const root = new T.Group()
+        return {
+          scene: root,
+          update() {},
+          dispose() {
+            root.removeFromParent()
+          },
+        }
+      },
+      async () => new T.Texture(),
+    )
+    const i = sites.indexOf(site('tower')),
+      r = layer.rows[i]
+    const { end } = frontRange(mobile, false, 'tower')
+    const plane = scene.getObjectByName('street/distant'),
+      pos = plane.geometry.attributes.position,
+      tag = plane.geometry.attributes.front
+    const props = [],
+      hall = [],
+      arcade = [],
+      portal = sites.indexOf(site('westpark')),
+      civic = site('civic'),
+      k = sites.indexOf(civic)
+    for (let j = 0; j < pos.count; j++)
+      if (tag.getY(j) < -1) {
+        const id = tag.getX(j)
+        assert.ok(id === i || id === k || id === portal)
+        const points = id === i ? props : id === portal ? arcade : hall
+        points.push([pos.getX(j), pos.getY(j) - sites[id].level, pos.getZ(j)])
+      }
+    const porch = arcade.map(([x, y, z]) => [...outfitterLocal(x, z), y])
+    for (const u of [arcadeLeft, arcadeRight])
+      for (const d of [0, arcadeDepth])
+        assert.ok(porch.some(([s, t, h]) => Math.hypot(s - u, t - d, h - arcadeSoffit) < 0.001))
+    for (const [u, d, w, len, height] of porchPiers) {
+      const corners = porch.filter(
+        ([s, t, y]) =>
+          Math.abs(s - u) <= w * 0.5 + 0.001 &&
+          Math.abs(t - d) <= len * 0.5 + 0.001 &&
+          Math.abs(y - height) < 0.001,
+      )
+      for (const sign of [1, -1])
+        for (const axis of [0, 1]) {
+          const half = (axis === 0 ? w : len) * 0.5
+          assert.ok(
+            corners.some((p) => sign * (p[axis] - [u, d][axis]) > half * 0.88),
+            `1b ${u} ${d}${axis}`,
+          )
+        }
+      assert.ok(!street.clear(...atOutfitter(u, d), 0.012))
+    }
+    assert.ok(street.clear(...atOutfitter(7.91, 1.82), 0.42))
+    const projections = civicProps((i) => civic.faces[i])
+    assert.equal(projections.length, 7)
+    for (const {
+      center: [x, z],
+      w,
+      d,
+      yaw,
+      top,
+      base,
+      round,
+    } of projections) {
+      const c = Math.cos(yaw),
+        s = Math.sin(yaw)
+      for (const a of [-0.5, 0.5])
+        for (const b of [-0.5, 0.5]) {
+          const xx = round ? x + a * w * Math.SQRT1_2 : x + a * w * c - b * d * s
+          const zz = round ? z + b * w * Math.SQRT1_2 : z - a * w * s - b * d * c
+          assert.ok(
+            hall.some(
+              ([u, h, v]) =>
+                Math.hypot(xx - u, zz - v) < (round ? 0.345 : 0.002) && Math.abs(h - top) < 0.003,
+            ),
+            '庁舎の庇と玄関',
+          )
+        }
+      if (base < 1.85) assert.ok(!street.clear(x, z, 0.01))
+    }
+    assert.equal(towerProps.length, 17)
+    for (const {
+      kind,
+      center: [x, z],
+      yaw,
+    } of towerProps) {
+      if (kind === 'pillar') {
+        const c = Math.cos(yaw),
+          s = Math.sin(yaw)
+        for (const [width, depth, offset, top] of [
+          [0.838, 0.987, 0, 0.136],
+          [0.832, 0.923, -0.024, 6.797],
+        ]) {
+          for (const a of [-0.5, 0.5])
+            for (const b of [-0.5, 0.5]) {
+              const xx = x + c * width * a - s * (depth * b + offset),
+                zz = z - s * width * a - c * (depth * b + offset)
+              assert.ok(
+                props.some(([u, h, v]) => Math.hypot(u - xx, v - zz) < 0.002 && Math.abs(h - top) < 0.002),
+              )
+              assert.ok(!street.clear(xx, zz, 0.005))
+            }
+        }
+      }
+      const ceiling = kind === 'pillar' ? 6.797 : kind === 'chair' ? 0.832 : 0.757
+      assert.ok(
+        props.some(([u, h, v]) => Math.hypot(x - u, z - v) < 0.67 && Math.abs(h - ceiling) < 0.01),
+        kind,
+      )
+    }
+    const f = r.site.faces[0]
+    const { l, r: right } = f
+    // The ground floor is wider than the overhang. UVs on the upper
+    // strip must still cross the same metre marks on the lower glass.
+    const first = Array.from(tag.array).findIndex((v, k) => k % 2 === 0 && v === i) / 2
+    assert.ok(first >= 0)
+    const uv = plane.geometry.attributes.uv
+    const px = (j) => (uv.getX(first + j) * width - f.u - 0.5) / (f.w - 1)
+    const distance = (a, b) =>
+      Math.hypot(pos.getX(first + a) - pos.getX(first + b), pos.getZ(first + a) - pos.getZ(first + b))
+    assert.ok(Math.abs(px(4)) < 1e-5 && Math.abs(px(5) - 1) < 1e-5)
+    assert.ok(px(0) > 0.11 && px(1) < 0.91)
+    assert.ok(Math.abs((px(1) - px(0)) * distance(4, 5) - distance(0, 1)) < 0.001)
+    assert.equal(uv.getY(first), uv.getY(first + 6))
+    function step(d) {
+      cam.position.set(
+        (l[0] + right[0]) / 2 + d * Math.sin(r.site.yaw),
+        1.61,
+        (l[1] + right[1]) / 2 + d * Math.cos(r.site.yaw),
+      )
+      frame()
+      assert.ok(Math.abs(r.distance - d) < 0.01)
+      return layer.states[i].x
+    }
+    for (let j = 0; j < 40; j++) {
+      step(39.3)
+      await settle()
+    }
+    assert.equal(layer.states[i].x, 1)
+    assert.equal(step(end - 1), 1)
+    assert.ok(step(end + 0.1) < 1 && layer.states[i].x > 0)
+    for (let j = 0; j < 11; j++) step(end - 0.8)
+    assert.equal(layer.states[i].x, 0)
+    assert.ok(step(end - 4.1) > 0 && layer.states[i].x < 1)
+    for (let j = 0; j < 11; j++) step(end - 3.5)
+    assert.equal(layer.states[i].x, 1)
+  }
+})
+
+test('五差路の映り込みには窓の向こうの建物を使い、真横の同じ歩道の壁を優先しない', () => {
+  const faces = (name) =>
+    reflected(site(name), layout).map(({ face, level, score }) => {
+      const side = layout.sites.find((s) => s.faces.includes(face))
+      assert.equal(level, side.level)
+      assert.ok(!face.tier && score > 0 && side.name !== name)
+      return side.name
+    })
+  assert.ok(faces('wics').includes('tower'))
+  assert.ok(faces('tower').includes('wics'))
+  assert.ok(faces('sugiyama').includes('sumitomo'))
+  assert.ok(faces('azalea').includes('sumitomo'))
+  assert.ok(faces('sumitomo').includes('azalea'))
+  for (const name of corners) assert.ok(faces(name).length <= 2)
+})
+
+import { tracked, onReturn, AssetError, retrySeconds } from '../src/shops/transfer.ts'
+test('低速回線とバックグラウンド復帰。進捗中のGLB・遠景をやり直さず停止時だけ中断', async (t) => {
+  let clock = 1000
+  t.mock.method(performance, 'now', () => clock)
+  t.mock.method(console, 'warn', () => {})
+  const images = [],
+    looks = []
+  const { cam, frame } = harness(
+    true,
+    (site, layout, tex, signal, touch) =>
+      new Promise((resolve) => looks.push({ site, signal, touch, resolve })),
+    (signal, touch) => new Promise((resolve) => images.push({ signal, touch, resolve })),
+  )
+  setPose('kogumaya', cam)
+  frame()
+  const initial = [looks[0], images[0]]
+  for (let k = 0; k < 5; k++) {
+    clock += 24000
+    frame()
+    for (const a of initial) {
+      assert.equal(a.signal.aborted, false)
+      a.touch()
+    }
+  }
+  assert.equal(looks.length, 1)
+  assert.equal(images.length, 1)
+  clock += 25001
+  frame()
+  for (const a of initial) assert.equal(a.signal.aborted, true)
+  assert.equal(images.length, 2)
+  const old = globalThis.document
+  const page = new EventTarget()
+  const request = new AbortController()
+  let events = 0
+  try {
+    globalThis.document = page
+    const stop = onReturn(request.signal, () => events++)
+    page.hidden = true
+    page.dispatchEvent(new Event('visibilitychange'))
+    assert.equal(events, 0)
+    page.hidden = false
+    page.dispatchEvent(new Event('visibilitychange'))
+    assert.equal(events, 1)
+    request.abort()
+    page.dispatchEvent(new Event('visibilitychange'))
+    stop()
+    assert.equal(events, 1)
+  } finally {
+    if (old === undefined) delete globalThis.document
+    else globalThis.document = old
+  }
+  const stream = new ReadableStream({
+    start(c) {
+      c.enqueue(Uint8Array.from([12, 8]))
+      c.enqueue(new Uint8Array(0))
+      c.enqueue(Uint8Array.from([64, 9]))
+      c.close()
+    },
+  })
+  let beats = 0
+  const res = tracked(new Response(stream, { headers: { 'Content-Type': 'image/webp' } }), () => beats++)
+  const blob = await res.blob()
+  assert.equal(blob.type, 'image/webp')
+  assert.deepEqual([...new Uint8Array(await blob.arrayBuffer())], [12, 8, 64, 9])
+  assert.equal(beats, 3)
+  assert.equal(stream.locked, false)
+})
+test('転送元の切断・中断に追従してGLBのストリームを解放する', async () => {
+  const aborted = new ReadableStream({
+    pull(c) {
+      c.error(new Error('lost connection'))
+    },
+  })
+  await assert.rejects(tracked(new Response(aborted), () => {}).arrayBuffer(), /lost connection/)
+  assert.equal(aborted.locked, false)
+  let cause
+  const source = new ReadableStream({
+    cancel(reason) {
+      cause = reason
+    },
+  })
+  const res = tracked(new Response(source), () => {})
+  const reader = res.body.getReader()
+  const pending = reader.read()
+  await reader.cancel('left area')
+  assert.equal((await pending).done, true)
+  assert.equal(cause, 'left area')
+  assert.equal(source.locked, false)
+  const empty = new Response(null)
+  assert.equal(
+    tracked(empty, () => {}),
+    empty,
+  )
+})
+
+test('通信断と復帰。初回のキャッシュ取得を妨げず、再取得の間隔に上限を設ける', async (t) => {
+  t.mock.method(console, 'warn', () => {})
+  for (const code of [403, 404, 429]) assert.equal(retrySeconds(new AssetError('atlas', code), 25, 0), 90)
+  for (const code of [408, 500, 502]) assert.equal(retrySeconds(new AssetError('GLB', code), 5, 0), 5)
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  const connection = { onLine: false }
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: connection })
+  try {
+    let sheet = 0,
+      looks = 0
+    const { cam, frame, layer } = harness(
+      true,
+      async (site) => {
+        if (site.name === 'donut' && ++looks <= 6) throw Error('offline')
+        return { scene: new T.Group(), update() {}, dispose() {} }
+      },
+      async () => {
+        if (++sheet <= 3) throw Error('offline')
+        return new T.Texture()
+      },
+    )
+    const row = layer.rows.find((r) => r.site.name === 'donut')
+    setPose('glaze', cam)
+    frame()
+    await settle()
+    assert.equal(row.retry, 5)
+    for (let i = 0; i < 3; i++) {
+      frame(100)
+      await settle()
+    }
+    assert.deepEqual([looks, sheet], [1, 1])
+    connection.onLine = true
+    frame()
+    await settle()
+    assert.deepEqual([looks, sheet], [2, 2])
+    let elapsed = 0
+    for (const delay of [10, 20, 40, 80, 90]) {
+      assert.equal(row.retry, delay)
+      const count = looks
+      frame(delay - 0.5)
+      await settle()
+      assert.equal(looks, count)
+      frame(0.5)
+      await settle()
+      assert.equal(looks, count + 1)
+      elapsed += delay
+      assert.equal(sheet, elapsed < 50 ? 2 : elapsed < 160 ? 3 : 4)
+    }
+    assert.equal(row.status, 'ready')
+    assert.equal(row.failures, 0)
+    assert.equal(layer.texture.loaded.value, 1)
+  } finally {
+    if (before) Object.defineProperty(globalThis, 'navigator', before)
+    else delete globalThis.navigator
+  }
+})
+
+test('本文を分割して読めない環境では、応答後の残り時間を確保して延々待つのを防ぐ', async (t) => {
+  let clock = 1000
+  t.mock.method(performance, 'now', () => clock)
+  t.mock.method(console, 'warn', () => {})
+  const initial = []
+  const wait = (signal, touch) => {
+    initial.push(signal)
+    const blob = new Response(null)
+    assert.equal(tracked(blob, touch), blob)
+    return new Promise(() => {})
+  }
+  const { cam, frame } = harness(true, (s, l, texture, signal, touch) => wait(signal, touch), wait)
+  setPose('glaze', cam)
+  frame()
+  assert.equal(initial.length, 2)
+  clock += 99999
+  frame()
+  assert.deepEqual(
+    initial.map((s) => s.aborted),
+    [false, false],
+  )
+  clock += 2
+  frame()
+  assert.ok(initial[0].aborted && initial[1].aborted)
 })

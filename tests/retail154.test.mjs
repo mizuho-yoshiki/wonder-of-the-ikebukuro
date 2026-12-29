@@ -1,3 +1,4 @@
+import { outfitterLocal, outfitterCover, towerCanopy } from '../src/shops/junctionSites.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -12,6 +13,7 @@ import {
   retailFronts,
   retailViews,
   ranges,
+  retailLabel,
   retailPose,
   retailStop,
   otherShop,
@@ -54,15 +56,14 @@ for (const { type, p } of city.roads) {
   if (type === '歩道部') street.polygon(p)
   if (type.startsWith('車道')) roadway.polygon(p)
 }
-test('店巡りは39か所×3距離。広場・歩道・細街路を検査し、車両の軌跡を外す', () => {
-  assert.equal(retailFronts.length, 39)
-  assert.equal(new Set(retailViews.map((v) => v.id)).size, 117)
-  assert.equal(retailViews.length, 117)
+test('店巡りは53か所×3距離。広場・歩道・細街路を検査し、車両の軌跡を外す', () => {
+  assert.equal(retailFronts.length, 53)
+  assert.equal(new Set(retailViews.map((v) => v.id)).size, 159)
+  assert.equal(retailViews.length, 159)
   const points = []
   const tracks = new Set(network(false).cars.map((car) => car.track))
   for (const track of tracks)
-    for (let d = 0; d < track.length; d += 0.1)
-      points.push(track.spline.getPointAt(d / track.length))
+    for (let d = 0; d < track.length; d += 0.1) points.push(track.spline.getPointAt(d / track.length))
   for (const stop of retailViews) {
     const { x, z } = stop.pose
     assert.equal(insideGame(x, z), stop.id === 'claw', stop.id)
@@ -84,14 +85,23 @@ test('店巡りは39か所×3距離。広場・歩道・細街路を検査し、
     } else if (front === 'parlor' || front === 'tsukemen') {
       assert.ok(x > 34 && x < 39 && z > -129 && z < -122, stop.id)
     } else if (
-      ['wok', 'skewers', 'charcoal', 'bakehouse', 'records', 'noodles', 'sakeya', 'soba'].includes(
-        front,
-      )
+      ['wok', 'skewers', 'charcoal', 'bakehouse', 'records', 'noodles', 'sakeya', 'soba'].includes(front)
     ) {
       assert.ok(x > 51 && x < 80 && z > -18.6 && z <= -14, stop.id)
     } else {
       assert.ok(roadway.clear(x, z, 0.08), stop.id)
-      if (stop.id === 'soymilk') {
+      if (stop.spot === 'it-tower') {
+        // The new forecourt extends inside the old construction plot.
+        assert.ok(towerCanopy(x, z) || (x >= -98 && x <= -87 && z >= -148 && z <= -125), stop.id)
+      } else if (front === 'outdoor') {
+        const [u, d] = outfitterLocal(x, z)
+        assert.ok(u > 0.81 && u < 9.45, stop.id)
+        if (stop.id === 'outdoor') assert.ok(!street.clear(x, z, 0))
+        else assert.ok(outfitterCover(x, z) && d > 1 && d < 3, stop.id)
+      } else if (stop.id === 'tantan') {
+        // Looking over the curb from the north apron of Nishi-guchi Park.
+        assert.ok(x >= -86 && x <= -63 && z >= -51 && z <= -38 && roadway.clear(x, z, 0.78), stop.id)
+      } else if (stop.id === 'soymilk') {
         assert.ok(x > 42.2 && x < 43.09 && z > 44.35 && z < 46.16)
       } else if (front === 'terrace') {
         assert.equal(inCafe(x, z), stop.id !== 'terrace')
@@ -113,12 +123,40 @@ test('店巡りは39か所×3距離。広場・歩道・細街路を検査し、
     }
     assert.equal(current, stop)
     const menu = retailMenu(stop)
-    assert.equal((menu.match(/data-retail=/g) || []).length, 117)
+    assert.equal((menu.match(/data-retail=/g) || []).length, 159)
     assert.equal((menu.match(/aria-pressed="true"/g) || []).length, 1)
-    assert.ok(menu.includes(stop.title + 'の' + ranges[stop.range]))
+    assert.ok(menu.includes(stop.title + 'の' + retailLabel(stop.store, stop.range)))
   }
   assert.ok(!retailMenu().includes('閉店中'))
   assert.ok(retailMenu(undefined, true).includes('閉店中'))
+})
+test('要町通りの地下の飲食店と地上の薬店・石材店を表示と読み上げで区別する', () => {
+  for (const [id, title, label] of [
+    ['seims', 'セイムスとてけてけ', '全景'],
+    ['teke', 'セイムスとてけてけ', '地下口'],
+    ['seims-case', 'セイムスとてけてけ', '陳列'],
+    ['memorial', '須藤石材', '玄関'],
+    ['showstone', '須藤石材', '見本'],
+  ]) {
+    const stop = retailStop(id)
+    assert.equal(stop.title, title)
+    assert.equal(retailLabel(stop.store, stop.range), label)
+    assert.ok(retailMenu(stop).includes(`aria-label="${title}の${label}" data-retail="${id}"`))
+  }
+})
+test('セイムスの陳列は縦横とも店頭の一対の棚を向き、搬入箱を中心にしない', () => {
+  const stop = retailStop('seims-case')
+  const { l, r, width } = JSON.parse(readFileSync('workbench/fronts/survey.json', 'utf8')).wics.faces[0]
+  const [dx, dz] = r.map((p, i) => (p - l[i]) / width)
+  for (const phone of [true, false]) {
+    const { x, z, yaw, fov } = retailPose(stop, phone)
+    const half = Math.atan((phone ? 390 / 844 : 1008 / 630) * Math.tan((fov * Math.PI) / 360))
+    // First two pavement displays in workbench/fronts/gosaro_wics.py, section W04.
+    for (const [u, d] of [[8.846, 0.342], [10.017, 0.417]]) {
+      const heading = Math.atan2(l[0] + u * dx + d * dz - x, z - (l[1] + u * dz - d * dx))
+      assert.ok(Math.abs(heading - yaw) < half)
+    }
+  }
 })
 test('3距離の共有は縦横で再構図し、歩いた時だけ実座標を残す', () => {
   const base = 'https://game.invalid/?irrelevant=data#no'
@@ -145,16 +183,10 @@ test('3距離の共有は縦横で再構図し、歩いた時だけ実座標を�
       for (const k of Object.keys(turn)) {
         // The first view of the sake shop turns across the ±π seam.
         const d = copy[k] - turn[k]
-        assert.ok(
-          Math.abs(k === 'yaw' ? Math.atan2(Math.sin(d), Math.cos(d)) : d) < 0.00001,
-          stop.id,
-        )
+        assert.ok(Math.abs(k === 'yaw' ? Math.atan2(Math.sin(d), Math.cos(d)) : d) < 0.00001, stop.id)
       }
       for (const change of [{ retail: '<unknown>' }, { spot: 'park' }])
-        assert.equal(
-          new URL(placeLink(base, { ...values, ...change })).searchParams.has('retail'),
-          false,
-        )
+        assert.equal(new URL(placeLink(base, { ...values, ...change })).searchParams.has('retail'), false)
     }
   }
 })
@@ -278,10 +310,7 @@ test('駅北側の薬局は実区画の表3面だけを置き換える。角、�
 test('薬店の敷地と店頭の境界は地物の丸め、始点、向きに左右されない', () => {
   const { p } = city.buildings.find((b) => b.id.slice(5, 13) === pharmacyId)
   for (let start = 0; start < p.length; start++) {
-    const outline = [...p.slice(start), ...p.slice(0, start)].map(([x, z]) => [
-      x + 0.004,
-      z - 0.005,
-    ])
+    const outline = [...p.slice(start), ...p.slice(0, start)].map(([x, z]) => [x + 0.004, z - 0.005])
     for (const ring of [outline, outline.slice().reverse()]) {
       assert.equal(ring.filter((a, j) => drugstoreEdge(a, ring[(j + 1) % ring.length])).length, 3)
       const w = new Bounds()
@@ -385,8 +414,7 @@ for (const mobile of [false, true])
           t.b.fromBufferAttribute(p, ix[i + 1]).applyMatrix4(transform)
           t.c.fromBufferAttribute(p, ix[i + 2]).applyMatrix4(transform)
           for (const space of paths)
-            if (space.intersectsTriangle(t))
-              assert.fail(g.name + ' ' + JSON.stringify({ space, t }))
+            if (space.intersectsTriangle(t)) assert.fail(g.name + ' ' + JSON.stringify({ space, t }))
         }
       }
     }
@@ -466,15 +494,11 @@ test('カプセル売場は当たり判定の内側に収まり、左右の通�
       const geo = b.geometry()
       geo.computeBoundingBox()
       for (const p of [geo.boundingBox.min, geo.boundingBox.max]) {
-        assert.ok(
-          Math.abs(p.x - gameDoor) <= 0.77 && Math.abs(p.z + 4.03) <= 1.465,
-          JSON.stringify(p),
-        )
+        assert.ok(Math.abs(p.x - gameDoor) <= 0.77 && Math.abs(p.z + 4.03) <= 1.465, JSON.stringify(p))
       }
     }
     for (const sign of [-1, 1]) {
-      for (let d = -1; d >= -7; d -= 0.1)
-        assert.ok(w.clear(...front(gameDoor + 1.67 * sign, d), 0.33))
+      for (let d = -1; d >= -7; d -= 0.1) assert.ok(w.clear(...front(gameDoor + 1.67 * sign, d), 0.33))
     }
   }
 })

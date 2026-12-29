@@ -39,6 +39,7 @@ def check(name, group, args):
         out.mkdir()
         for file in (
             "type.json",
+            *(("type-tower.json",) if name == "tower" else ()),
             "grain.jpg",
             "twill.jpg",
             name + ".json",
@@ -64,7 +65,7 @@ def check(name, group, args):
         subprocess.run(cmd + (["fronts"] if street else []), check=True)
         result = base / expected.name
         raw = out / (name + ".glb")
-        pack(raw, result, merge=name == "family")
+        pack(raw, result, merge=name in ("family", "tower"))
         actual = sha256(result.read_bytes()).hexdigest()
         if actual != sha256(expected.read_bytes()).hexdigest():
             print(f"FAIL {name}: different GLB ({actual})")

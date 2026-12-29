@@ -1,0 +1,944 @@
+{
+  "chromium": "156.0.8078.79",
+  "renderer": "WebGL 2, SwiftShader, synchronous readback",
+  "sky": "dusk",
+  "season": "autumn",
+  "clock": "17:34",
+  "people": false,
+  "samples": 5,
+  "rows": [
+    {
+      "version": "1.6.0",
+      "id": "outdoor",
+      "phone": false,
+      "boot": 12144,
+      "pose": [
+        -103.371,
+        1.96,
+        -73.183,
+        -1.5311,
+        0.202,
+        76,
+        1054,
+        0
+      ],
+      "width": 920,
+      "height": 560,
+      "lite": false,
+      "ready": 13058,
+      "first": 22923,
+      "warm": [
+        9863.9,
+        8488.6
+      ],
+      "frames": [
+        {
+          "ms": 8188.8,
+          "calls": 38,
+          "triangles": 378321
+        },
+        {
+          "ms": 7670.4,
+          "calls": 38,
+          "triangles": 378321
+        },
+        {
+          "ms": 7371.3,
+          "calls": 38,
+          "triangles": 378321
+        },
+        {
+          "ms": 8021.6,
+          "calls": 38,
+          "triangles": 378321
+        },
+        {
+          "ms": 8435.1,
+          "calls": 38,
+          "triangles": 378321
+        }
+      ],
+      "loaded": [
+        {
+          "name": "print",
+          "meshBytes": 1728300,
+          "loadMs": 4167
+        },
+        {
+          "name": "tower",
+          "meshBytes": 4486844,
+          "loadMs": 111
+        },
+        {
+          "name": "civic",
+          "meshBytes": 2293332,
+          "loadMs": 83
+        },
+        {
+          "name": "westpark",
+          "meshBytes": 3509524,
+          "loadMs": 4190
+        }
+      ],
+      "mainShopCalls": {
+        "print": 2,
+        "westpark": 17,
+        "tower": 5
+      },
+      "ms": 7937.44,
+      "fps": 0.126,
+      "calls": 38,
+      "triangles": 378321,
+      "meshBytes": 133466168,
+      "geometries": 999,
+      "gpuTextures": 20,
+      "jsHeap": 304346295,
+      "sourceBytes": 7473613,
+      "streetBytes": 4630948
+    },
+    {
+      "version": "1.6.0",
+      "id": "espresso",
+      "phone": false,
+      "boot": 11339,
+      "pose": [
+        -67.1026,
+        1.96,
+        -187.5823,
+        -0.6356,
+        0.0679,
+        64,
+        1054,
+        0
+      ],
+      "width": 920,
+      "height": 560,
+      "lite": false,
+      "ready": 12401,
+      "first": 21926,
+      "warm": [
+        9523.5,
+        8265.2
+      ],
+      "frames": [
+        {
+          "ms": 7583,
+          "calls": 59,
+          "triangles": 386878
+        },
+        {
+          "ms": 7711,
+          "calls": 59,
+          "triangles": 386878
+        },
+        {
+          "ms": 7822.2,
+          "calls": 59,
+          "triangles": 386878
+        },
+        {
+          "ms": 8617.3,
+          "calls": 59,
+          "triangles": 386878
+        },
+        {
+          "ms": 7941.6,
+          "calls": 59,
+          "triangles": 386878
+        }
+      ],
+      "loaded": [
+        {
+          "name": "wics",
+          "meshBytes": 3132772,
+          "loadMs": 4321
+        },
+        {
+          "name": "sugiyama",
+          "meshBytes": 3229344,
+          "loadMs": 4315
+        },
+        {
+          "name": "sumitomo",
+          "meshBytes": 1799904,
+          "loadMs": 129
+        },
+        {
+          "name": "tower",
+          "meshBytes": 4486844,
+          "loadMs": 131
+        },
+        {
+          "name": "stone",
+          "meshBytes": 2062472,
+          "loadMs": 90
+        },
+        {
+          "name": "strix",
+          "meshBytes": 1971768,
+          "loadMs": 83
+        }
+      ],
+      "mainShopCalls": {
+        "sugiyama": 23,
+        "wics": 11,
+        "stone": 2,
+        "strix": 3
+      },
+      "ms": 7935.02,
+      "fps": 0.126,
+      "calls": 59,
+      "triangles": 386878,
+      "meshBytes": 139426370,
+      "geometries": 1042,
+      "gpuTextures": 19,
+      "jsHeap": 329559972,
+      "sourceBytes": 8949757,
+      "streetBytes": 6107092
+    },
+    {
+      "version": "1.6.0",
+      "id": "seims",
+      "phone": false,
+      "boot": 11105,
+      "pose": [
+        -89.8008,
+        1.96,
+        -176.5676,
+        0.0716,
+        0.2254,
+        72,
+        1054,
+        0
+      ],
+      "width": 920,
+      "height": 560,
+      "lite": false,
+      "ready": 12112,
+      "first": 21192,
+      "warm": [
+        9078.4,
+        7417.5
+      ],
+      "frames": [
+        {
+          "ms": 6794.3,
+          "calls": 77,
+          "triangles": 437912
+        },
+        {
+          "ms": 6212,
+          "calls": 77,
+          "triangles": 437912
+        },
+        {
+          "ms": 7114.8,
+          "calls": 77,
+          "triangles": 437912
+        },
+        {
+          "ms": 6865.8,
+          "calls": 77,
+          "triangles": 437912
+        },
+        {
+          "ms": 6816.5,
+          "calls": 77,
+          "triangles": 437912
+        }
+      ],
+      "loaded": [
+        {
+          "name": "wics",
+          "meshBytes": 3132772,
+          "loadMs": 4143
+        },
+        {
+          "name": "sugiyama",
+          "meshBytes": 3229344,
+          "loadMs": 171
+        },
+        {
+          "name": "tower",
+          "meshBytes": 4486844,
+          "loadMs": 111
+        },
+        {
+          "name": "stone",
+          "meshBytes": 2062472,
+          "loadMs": 4121
+        },
+        {
+          "name": "strix",
+          "meshBytes": 1971768,
+          "loadMs": 120
+        }
+      ],
+      "mainShopCalls": {
+        "stone": 4,
+        "wics": 14,
+        "strix": 3,
+        "sugiyama": 31,
+        "tower": 2
+      },
+      "ms": 6760.68,
+      "fps": 0.1479,
+      "calls": 77,
+      "triangles": 437912,
+      "meshBytes": 137113538,
+      "geometries": 1034,
+      "gpuTextures": 20,
+      "jsHeap": 338087909,
+      "sourceBytes": 8287561,
+      "streetBytes": 5444896
+    },
+    {
+      "version": "1.6.0",
+      "id": "smbc",
+      "phone": false,
+      "boot": 12326,
+      "pose": [
+        -36.6358,
+        1.9445,
+        -173.6633,
+        0.8316,
+        0.3231,
+        62,
+        1054,
+        0
+      ],
+      "width": 920,
+      "height": 560,
+      "lite": false,
+      "ready": 13409,
+      "first": 19664,
+      "warm": [
+        6253.6,
+        3768.6
+      ],
+      "frames": [
+        {
+          "ms": 3798.6,
+          "calls": 43,
+          "triangles": 312845
+        },
+        {
+          "ms": 4058.1,
+          "calls": 43,
+          "triangles": 312845
+        },
+        {
+          "ms": 3390,
+          "calls": 43,
+          "triangles": 312845
+        },
+        {
+          "ms": 3625.5,
+          "calls": 43,
+          "triangles": 312845
+        },
+        {
+          "ms": 3970,
+          "calls": 43,
+          "triangles": 312845
+        }
+      ],
+      "loaded": [
+        {
+          "name": "azalea",
+          "meshBytes": 1376816,
+          "loadMs": 5235
+        },
+        {
+          "name": "center",
+          "meshBytes": 3071776,
+          "loadMs": 137
+        },
+        {
+          "name": "wics",
+          "meshBytes": 3132772,
+          "loadMs": 154
+        },
+        {
+          "name": "sugiyama",
+          "meshBytes": 3229344,
+          "loadMs": 145
+        },
+        {
+          "name": "sumitomo",
+          "meshBytes": 1799904,
+          "loadMs": 5227
+        },
+        {
+          "name": "tower",
+          "meshBytes": 4486844,
+          "loadMs": 128
+        }
+      ],
+      "mainShopCalls": {
+        "sumitomo": 6,
+        "azalea": 7
+      },
+      "ms": 3768.44,
+      "fps": 0.2654,
+      "calls": 43,
+      "triangles": 312845,
+      "meshBytes": 140169770,
+      "geometries": 1069,
+      "gpuTextures": 21,
+      "jsHeap": 326927987,
+      "sourceBytes": 9584201,
+      "streetBytes": 6741536
+    },
+    {
+      "version": "1.6.0",
+      "id": "hotelcorner",
+      "phone": false,
+      "boot": 11218,
+      "pose": [
+        -124.41,
+        1.96,
+        -183.562,
+        0.2811,
+        0.2404,
+        76,
+        1054,
+        0
+      ],
+      "width": 920,
+      "height": 560,
+      "lite": false,
+      "ready": 12205,
+      "first": 18862,
+      "warm": [
+        6656.5,
+        5119
+      ],
+      "frames": [
+        {
+          "ms": 4797.3,
+          "calls": 30,
+          "triangles": 186159
+        },
+        {
+          "ms": 4530.3,
+          "calls": 30,
+          "triangles": 186159
+        },
+        {
+          "ms": 5288.1,
+          "calls": 30,
+          "triangles": 186159
+        },
+        {
+          "ms": 4880.3,
+          "calls": 30,
+          "triangles": 186159
+        },
+        {
+          "ms": 5039.7,
+          "calls": 30,
+          "triangles": 186159
+        }
+      ],
+      "loaded": [
+        {
+          "name": "wics",
+          "meshBytes": 3132772,
+          "loadMs": 109
+        },
+        {
+          "name": "sugiyama",
+          "meshBytes": 3229344,
+          "loadMs": 80
+        },
+        {
+          "name": "tower",
+          "meshBytes": 4486844,
+          "loadMs": 125
+        },
+        {
+          "name": "stone",
+          "meshBytes": 2062472,
+          "loadMs": 4070
+        },
+        {
+          "name": "strix",
+          "meshBytes": 1971768,
+          "loadMs": 4058
+        }
+      ],
+      "mainShopCalls": {
+        "strix": 5,
+        "stone": 5,
+        "wics": 6
+      },
+      "ms": 4907.14,
+      "fps": 0.2038,
+      "calls": 30,
+      "triangles": 186159,
+      "meshBytes": 135755974,
+      "geometries": 1029,
+      "gpuTextures": 18,
+      "jsHeap": 361152544,
+      "sourceBytes": 8287561,
+      "streetBytes": 5444896
+    },
+    {
+      "version": "1.6.0",
+      "id": "outdoor",
+      "phone": true,
+      "boot": 12648,
+      "pose": [
+        -104.9811,
+        1.96,
+        -69.0722,
+        -1.3664,
+        0.311,
+        98,
+        1054,
+        0
+      ],
+      "width": 265,
+      "height": 512,
+      "lite": true,
+      "ready": 13711,
+      "first": 17208,
+      "warm": [
+        3496.5,
+        1489.3
+      ],
+      "frames": [
+        {
+          "ms": 1336.3,
+          "calls": 31,
+          "triangles": 315272
+        },
+        {
+          "ms": 1636.3,
+          "calls": 31,
+          "triangles": 315272
+        },
+        {
+          "ms": 1393.9,
+          "calls": 31,
+          "triangles": 315272
+        },
+        {
+          "ms": 1581.7,
+          "calls": 31,
+          "triangles": 315272
+        },
+        {
+          "ms": 1644.1,
+          "calls": 31,
+          "triangles": 315272
+        }
+      ],
+      "loaded": [
+        {
+          "name": "print",
+          "meshBytes": 1728300,
+          "loadMs": 62
+        },
+        {
+          "name": "tower",
+          "meshBytes": 4486844,
+          "loadMs": 143
+        },
+        {
+          "name": "civic",
+          "meshBytes": 2293332,
+          "loadMs": 57
+        },
+        {
+          "name": "westpark",
+          "meshBytes": 3509524,
+          "loadMs": 3895
+        }
+      ],
+      "mainShopCalls": {
+        "westpark": 17,
+        "tower": 4
+      },
+      "ms": 1518.46,
+      "fps": 0.6586,
+      "calls": 31,
+      "triangles": 315272,
+      "meshBytes": 116721530,
+      "geometries": 907,
+      "gpuTextures": 17,
+      "jsHeap": 356437533,
+      "sourceBytes": 7473613,
+      "streetBytes": 4630948
+    },
+    {
+      "version": "1.6.0",
+      "id": "espresso",
+      "phone": true,
+      "boot": 10453,
+      "pose": [
+        -67.1026,
+        1.96,
+        -187.5823,
+        -0.6356,
+        0.0679,
+        78,
+        1054,
+        0
+      ],
+      "width": 265,
+      "height": 512,
+      "lite": true,
+      "ready": 11545,
+      "first": 15126,
+      "warm": [
+        3579.8,
+        1458.4
+      ],
+      "frames": [
+        {
+          "ms": 1262.2,
+          "calls": 44,
+          "triangles": 274522
+        },
+        {
+          "ms": 1537.6,
+          "calls": 44,
+          "triangles": 274522
+        },
+        {
+          "ms": 1386.2,
+          "calls": 44,
+          "triangles": 274522
+        },
+        {
+          "ms": 1206.2,
+          "calls": 44,
+          "triangles": 274522
+        },
+        {
+          "ms": 1467.7,
+          "calls": 44,
+          "triangles": 274522
+        }
+      ],
+      "loaded": [
+        {
+          "name": "wics",
+          "meshBytes": 3132772,
+          "loadMs": 82
+        },
+        {
+          "name": "sugiyama",
+          "meshBytes": 3229344,
+          "loadMs": 4006
+        },
+        {
+          "name": "sumitomo",
+          "meshBytes": 1799904,
+          "loadMs": 44
+        },
+        {
+          "name": "tower",
+          "meshBytes": 4486844,
+          "loadMs": 65
+        },
+        {
+          "name": "stone",
+          "meshBytes": 2062472,
+          "loadMs": 50
+        },
+        {
+          "name": "strix",
+          "meshBytes": 1971768,
+          "loadMs": 48
+        }
+      ],
+      "mainShopCalls": {
+        "sugiyama": 20,
+        "wics": 6
+      },
+      "ms": 1371.98,
+      "fps": 0.7289,
+      "calls": 44,
+      "triangles": 274522,
+      "meshBytes": 123625542,
+      "geometries": 950,
+      "gpuTextures": 18,
+      "jsHeap": 274594293,
+      "sourceBytes": 8949757,
+      "streetBytes": 6107092
+    },
+    {
+      "version": "1.6.0",
+      "id": "seims",
+      "phone": true,
+      "boot": 9766,
+      "pose": [
+        -89.8008,
+        1.96,
+        -176.5676,
+        0.0716,
+        0.2254,
+        95,
+        1054,
+        0
+      ],
+      "width": 265,
+      "height": 512,
+      "lite": true,
+      "ready": 10906,
+      "first": 14324,
+      "warm": [
+        3416.9,
+        1231.2
+      ],
+      "frames": [
+        {
+          "ms": 1148.5,
+          "calls": 40,
+          "triangles": 308248
+        },
+        {
+          "ms": 1175.2,
+          "calls": 40,
+          "triangles": 308248
+        },
+        {
+          "ms": 1192.3,
+          "calls": 40,
+          "triangles": 308248
+        },
+        {
+          "ms": 1017.5,
+          "calls": 40,
+          "triangles": 308248
+        },
+        {
+          "ms": 1116.2,
+          "calls": 40,
+          "triangles": 308248
+        }
+      ],
+      "loaded": [
+        {
+          "name": "wics",
+          "meshBytes": 3132772,
+          "loadMs": 3290
+        },
+        {
+          "name": "sugiyama",
+          "meshBytes": 3229344,
+          "loadMs": 94
+        },
+        {
+          "name": "tower",
+          "meshBytes": 4486844,
+          "loadMs": 104
+        },
+        {
+          "name": "stone",
+          "meshBytes": 2062472,
+          "loadMs": 72
+        },
+        {
+          "name": "strix",
+          "meshBytes": 1971768,
+          "loadMs": 53
+        }
+      ],
+      "mainShopCalls": {
+        "wics": 14,
+        "sugiyama": 8,
+        "strix": 3
+      },
+      "ms": 1129.94,
+      "fps": 0.885,
+      "calls": 40,
+      "triangles": 308248,
+      "meshBytes": 122345190,
+      "geometries": 944,
+      "gpuTextures": 17,
+      "jsHeap": 272955759,
+      "sourceBytes": 8287561,
+      "streetBytes": 5444896
+    },
+    {
+      "version": "1.6.0",
+      "id": "smbc",
+      "phone": true,
+      "boot": 10151,
+      "pose": [
+        -36.6358,
+        1.9445,
+        -173.6633,
+        0.8316,
+        0.3231,
+        95,
+        1054,
+        0
+      ],
+      "width": 265,
+      "height": 512,
+      "lite": true,
+      "ready": 11162,
+      "first": 13425,
+      "warm": [
+        2262.4,
+        719.1
+      ],
+      "frames": [
+        {
+          "ms": 711,
+          "calls": 26,
+          "triangles": 208414
+        },
+        {
+          "ms": 700.7,
+          "calls": 26,
+          "triangles": 208414
+        },
+        {
+          "ms": 843.7,
+          "calls": 26,
+          "triangles": 208414
+        },
+        {
+          "ms": 729.1,
+          "calls": 26,
+          "triangles": 208414
+        },
+        {
+          "ms": 886.9,
+          "calls": 26,
+          "triangles": 208414
+        }
+      ],
+      "loaded": [
+        {
+          "name": "azalea",
+          "meshBytes": 1376816,
+          "loadMs": 42
+        },
+        {
+          "name": "sugiyama",
+          "meshBytes": 3229344,
+          "loadMs": 75
+        },
+        {
+          "name": "sumitomo",
+          "meshBytes": 1799904,
+          "loadMs": 3590
+        },
+        {
+          "name": "tower",
+          "meshBytes": 4486844,
+          "loadMs": 104
+        }
+      ],
+      "mainShopCalls": {
+        "sumitomo": 6
+      },
+      "ms": 774.28,
+      "fps": 1.2915,
+      "calls": 26,
+      "triangles": 208414,
+      "meshBytes": 118171482,
+      "geometries": 947,
+      "gpuTextures": 18,
+      "jsHeap": 374939736,
+      "sourceBytes": 7253521,
+      "streetBytes": 4410856
+    },
+    {
+      "version": "1.6.0",
+      "id": "hotelcorner",
+      "phone": true,
+      "boot": 8668,
+      "pose": [
+        -124.41,
+        1.96,
+        -183.562,
+        0.2811,
+        0.2404,
+        78,
+        1054,
+        0
+      ],
+      "width": 265,
+      "height": 512,
+      "lite": true,
+      "ready": 9682,
+      "first": 11661,
+      "warm": [
+        1977.7,
+        580.6
+      ],
+      "frames": [
+        {
+          "ms": 496.4,
+          "calls": 15,
+          "triangles": 115851
+        },
+        {
+          "ms": 585.3,
+          "calls": 15,
+          "triangles": 115851
+        },
+        {
+          "ms": 575.1,
+          "calls": 15,
+          "triangles": 115851
+        },
+        {
+          "ms": 525.1,
+          "calls": 15,
+          "triangles": 115851
+        },
+        {
+          "ms": 505.3,
+          "calls": 15,
+          "triangles": 115851
+        }
+      ],
+      "loaded": [
+        {
+          "name": "wics",
+          "meshBytes": 3132772,
+          "loadMs": 65
+        },
+        {
+          "name": "tower",
+          "meshBytes": 4486844,
+          "loadMs": 111
+        },
+        {
+          "name": "stone",
+          "meshBytes": 2062472,
+          "loadMs": 55
+        },
+        {
+          "name": "strix",
+          "meshBytes": 1971768,
+          "loadMs": 2383
+        }
+      ],
+      "mainShopCalls": {
+        "strix": 4,
+        "stone": 2,
+        "wics": 2
+      },
+      "ms": 537.44,
+      "fps": 1.8607,
+      "calls": 15,
+      "triangles": 115851,
+      "meshBytes": 117352026,
+      "geometries": 907,
+      "gpuTextures": 13,
+      "jsHeap": 259158740,
+      "sourceBytes": 7181961,
+      "streetBytes": 4339296
+    }
+  ]
+}

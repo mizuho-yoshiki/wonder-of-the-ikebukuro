@@ -7,10 +7,11 @@ mkdir -p src/models/fronts
 for shop in "$@"; do
   echo "== $shop =="
   blender -b --factory-startup -t 2 --python-exit-code 1 --python "$base/build.py" -- "$shop" fronts front proof plates ${EXTRA_VIEWS:-}
-  # The convenience store has many groups of two or three trays.
-  # Flatten these small repeats for delivery, retaining the Blender links.
+  # Avoid dozens of tiny draws from trays and fittings. Flatten linked
+  # parts before quantizing the 140 m shaft and its small tabletop props.
+  # The editable files retain the original links.
   packing=("$out/$shop.glb" "src/models/fronts/f_$shop.glb")
-  if [[ "$shop" == family ]]; then packing+=(--merge); fi
+  if [[ "$shop" == family || "$shop" == tower ]]; then packing+=(--merge); fi
   python3 workbench/pack.py "${packing[@]}"
   cp "$out/$shop.blend" "$base/"
   # Recreate the uncompressed intermediate with build.py when inspecting.
