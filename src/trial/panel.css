@@ -1,0 +1,409 @@
+.cafe-walk #hud > :not(#joystick):not(#dash),
+.cafe-walk:not(.cafe-manual) #hud > :is(#joystick, #dash),
+.cafe-walk #toast,
+.cafe-walk #tips {
+  display: none !important;
+}
+.cafe-walk #joystick {
+  bottom: calc(79px + env(safe-area-inset-bottom));
+}
+.cafe-walk #dash {
+  bottom: calc(97px + env(safe-area-inset-bottom));
+}
+#cafeWalk {
+  --muted: #bcc9d7;
+  --gold: #ffda92;
+  --edge: 1px solid #cedbf52b;
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  font-size: 14px;
+  line-height: 1.55;
+  letter-spacing: 0.035em;
+  color: #f6f6f6;
+  font-variant-numeric: tabular-nums;
+}
+#cafeWalk button,
+#cafeWalk a,
+#cafeWalk summary {
+  color: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  line-height: 1.4;
+}
+#cafeWalk button {
+  border: var(--edge);
+  padding: 10px 16px;
+  min-height: 44px;
+  gap: 8px;
+  background: #abbdd812;
+  white-space: nowrap;
+}
+#cafeWalk button:disabled {
+  opacity: 0.48;
+}
+#cafeWalk a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+  text-decoration: none;
+  min-height: 42px;
+}
+#cafeWalk svg {
+  height: 19px;
+  width: 19px;
+  flex-shrink: 0;
+}
+#cafeWalk [aria-pressed='true'],
+#cafeWalk .chosen {
+  background: #ffdb941c;
+  color: var(--gold);
+  border-color: #ffdb94aa;
+}
+#cafeWalk .gold,
+#cafeWalk button[data-cond][aria-pressed='true'] b {
+  background: var(--gold);
+  color: #121f30;
+}
+#cafeWalk .quiet {
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+#cafeWalk :is(button, a, textarea, summary):focus-visible {
+  outline: 2px solid #fef1ce;
+  outline-offset: 2px;
+}
+#cwBand {
+  position: absolute;
+  inset: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) auto
+    max(14px, env(safe-area-inset-left));
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+#cwDock,
+.cwpill,
+#cwNotice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: var(--edge);
+  border-radius: 40px;
+  color: white;
+  background: #081524d9;
+  box-shadow: 0 4px 28px #050a1526;
+  backdrop-filter: blur(14px);
+  pointer-events: auto;
+}
+.cwpill {
+  position: relative;
+  overflow: hidden;
+  min-height: 44px;
+}
+.cwpill:first-child {
+  padding: 4px 16px;
+  gap: 12px;
+  font-size: 13px;
+}
+#cwLabel {
+  color: var(--gold);
+}
+#cwProgress {
+  position: absolute;
+  height: 2px;
+  left: 0;
+  bottom: 0;
+  background: var(--gold);
+  transition: width 0.45s linear;
+}
+#cwNotice {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 88%;
+  padding: 12px 20px;
+  text-align: center;
+  bottom: calc(100px + env(safe-area-inset-bottom));
+}
+#cwDock {
+  position: absolute;
+  bottom: max(13px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px;
+  max-width: 96vw;
+}
+#cafeWalk :is(#cwBand, #cwDock, .cwkeys) button {
+  border: 0;
+  background: none;
+  min-width: 43px;
+  padding: 9px;
+}
+#cafeWalk #cwDock button:last-child:not([data-cond]) {
+  padding-inline: 12px;
+  font-size: 13px;
+}
+#cafeWalk :is(#cwCard, #cwDock) .cwkeys [aria-pressed='true'] {
+  background: var(--gold);
+  color: #101f30;
+}
+.cwkeys {
+  display: flex;
+  gap: 2px;
+}
+#cwMask {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  background: linear-gradient(90deg, #07152668, #09142226);
+  padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  pointer-events: auto;
+}
+#cwCard {
+  outline: none;
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
+  width: min(408px, 100%);
+  border: var(--edge);
+  border-radius: 22px;
+  background: linear-gradient(145deg, #192c40fa, #0c1928f7);
+  box-shadow: 0 18px 64px #080f1b66;
+  padding: 14px clamp(17px, 4vw, 27px) 23px;
+  overflow: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+.cwtop,
+.cwrow,
+.cwfoot,
+.cwscale {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cwtop {
+  justify-content: space-between;
+  gap: 0;
+}
+#cwCard .cwtop small {
+  color: var(--gold);
+  font-weight: 650;
+  letter-spacing: 0.08em;
+}
+#cwCard .cwtop a {
+  min-width: 42px;
+  color: var(--muted);
+  margin-right: -9px;
+}
+#cwCard h1 {
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  line-height: 1.45;
+  font-size: clamp(19px, 5.7vw, 24px);
+  margin: 5px 0 10px;
+}
+#cwCard p {
+  margin: 12px 0;
+  line-height: 1.75;
+}
+#cwNotes p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#cwCard .cwChoice {
+  color: var(--gold);
+}
+#cwCard small,
+#cwCard .cwmuted,
+#cwHelp {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+#cwHelp:empty {
+  display: none;
+}
+#cwCard details {
+  border-top: var(--edge);
+  margin: 12px 0;
+  font-size: 13px;
+}
+#cwCard summary {
+  cursor: pointer;
+  padding-top: 13px;
+}
+#cwCard .cwlink {
+  margin: 15px auto 0;
+  display: flex;
+  font-size: 13px;
+}
+.cwChoices,
+.cwOptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.cwOptions {
+  margin: 10px 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#cwCard .cwOptions button {
+  white-space: normal;
+  padding: 8px 4px;
+}
+#cwCard .cwrow {
+  flex-wrap: wrap;
+}
+#cwCard .cwChoices button {
+  padding: 9px 11px;
+  font-size: 13px;
+  justify-content: flex-start;
+  border-radius: 12px;
+}
+.cwChoices b {
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  width: 28px;
+  height: 28px;
+  background: #78899d42;
+  border-radius: 50%;
+}
+.cwfoot {
+  margin: 17px 0 10px;
+  flex-wrap: wrap;
+}
+#cwCard :is(.cwfoot, .cwrow) button {
+  flex: 1;
+  padding: 10px;
+}
+#cwCard .cwfoot .gold {
+  flex: 1.8;
+}
+#cwCard fieldset {
+  margin: 11px 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+#cwCard legend {
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+#cwCard .cwscale {
+  gap: 4px;
+}
+#cwCard label {
+  position: relative;
+  flex: 1;
+  cursor: pointer;
+}
+.cwscale input {
+  position: absolute;
+  opacity: 0;
+}
+.cwscale span {
+  border: var(--edge);
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  height: 40px;
+  background: #d3dfff0f;
+}
+.cwscale input:checked + span {
+  background: var(--gold);
+  color: #142333;
+}
+.cwscale input:focus-visible + span {
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
+}
+#cwCard textarea {
+  font: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+  font-size: 16px;
+  width: 100%;
+  resize: vertical;
+  background: #05101a80;
+  border: var(--edge);
+  border-radius: 10px;
+  margin: 8px auto;
+  padding: 12px;
+}
+#cwCard textarea::placeholder {
+  font-size: 13px;
+  color: #c0ccdb;
+}
+#cwCard table {
+  width: 100%;
+  font-size: 12px;
+  border-spacing: 0;
+  border-collapse: collapse;
+  text-align: center;
+}
+#cwCard th,
+#cwCard td {
+  padding: 10px 0;
+  border-bottom: var(--edge);
+  text-align: center;
+}
+#cwCard th:first-child {
+  text-align: left;
+}
+#cwCard th b {
+  color: var(--gold);
+}
+@media (max-width: 380px) {
+  #cafeWalk {
+    font-size: 13px;
+  }
+  #cwCard .cwChoices button {
+    font-size: 12px;
+    gap: 5px;
+    padding: 7px;
+  }
+  #cwCard :is(.cwfoot, .cwrow) button {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  #cwCard .cwscale span {
+    font-size: 12px;
+  }
+  #cafeWalk #cwDock button {
+    min-width: 36px;
+  }
+  .cwpill:first-child {
+    gap: 6px;
+    font-size: 11px;
+    padding: 4px 12px;
+  }
+}
+@media (max-height: 450px) and (min-width: 555px) {
+  .cafe-walk.cafe-manual #joystick {
+    width: 88px;
+    height: 88px;
+    bottom: max(13px, env(safe-area-inset-bottom));
+  }
+  .cafe-walk.cafe-manual #dash {
+    bottom: max(22px, env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #cwProgress {
+    transition: none;
+  }
+}

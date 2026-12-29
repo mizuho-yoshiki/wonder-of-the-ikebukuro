@@ -26,3 +26,27 @@ Node.js 24 と npm を使います。地理データと資料写真を同梱し�
 - ビルド後の `npm run test:districts` で公園の境界3往復、雨天の7地点7周、街区の解放、反射、画面回転と計測パネルを検査します。描画を省いた検査です。
 - `RESULTS=/tmp/west.json npm run measure` で4地点の春の昼・雨夜を2種類の画面で実際に描画します。`BASE` で別のビルドを指定できます。[比較条件と読み方](../design/performance.md)を参照してください。
 - `npm run survey` で [照合マップ](../design/output/survey.html) と [写真5の計算表](../design/output/photo5.md) を再生成します。変更時は元データと生成結果を同じコミットで更新します。
+
+## 西口公園の比較散策
+
+Node.js 24 と Chromium を使う。`npm run build` 後、記録を残す場合はコマンドごとに空の `OUT` ディレクトリを指定する。描画を止めて進める回帰検査と、表示間隔の測定を分ける。
+
+| コマンド | 対象 |
+| --- | --- |
+| `npm run test:immersion` | 4条件×昼・雨・夕・夜の16往復。カメラ、来店と扉の履歴、受け渡し、描画量、必要なファイル。末尾に `-- rain` 等を付けて個別実行 |
+| `npm run test:trial-controls` | 試遊、記録と再読込、音声の開始保留、選択、画面停止、再開、軽量、閉店、必須ファイルの失敗。`-- blind free switch night murmur atlas reflection` から対象を選べる |
+| `npm run test:trial-environment` | 開閉店・噴水・残水・雨天の反射、南側の遠近切替、駅と3往復後の資源。PCのみは `-- --pc`、縦のみは `-- --phone` |
+| `npm run test:trial-listen` | 来店場面を含む昼と雨の8往復。実際のゲームの自動歩行を60分の1秒ずつ進め、AとCのステレオ出力、A/B間・C/D間の発音時刻・位置・扉を比較する。`OUT` の指定時に限り、比較ガイドの元音源になるWAVと音量・出来事の時刻を保存する |
+| `npm run measure:audio -- 206` | 48 kHzオフライン音響。開度・方向・足音・カップ・声と、人を除いた1往復の音量。第二系列は `713` |
+| `python3 tools/dev matrix cafe-light --before dist --after dist --before-mode trial-A --after-mode trial-B --seasons autumn winter spring summer` | カフェ9視点の人物なし。4季×4天候時刻×縦横×2画質。中断時は同じビルドに `--resume` |
+
+WebKitを使える環境では `npm run test:trial-controls -- --webkit blind` で同じ4回を検査できる。Playwright対応のWebKitを使い、必要なら `WEBKIT_EXECUTABLE_PATH` にその起動ファイルを指定する。端末や試験用仮想マシンのメモリを競合させないよう、他の3D検査とは時間を分ける。LinuxのWebKitはiPhone実機とは区別する。
+
+### 実時間の歩行計測
+
+`npm run measure:walk -- --headed` はビルド済みのページをローカル配信し、自動歩行と音を有効にして撮影せずに計測する。グラフィックス処理がソフトウェアの場合は `npm run measure:walk -- --smoke --lite` でDの短い初回・再訪と結果出力だけを検査できる。こちらは性能の比較に使わない。
+
+- 1回の起動で同一環境・同一時刻を測る。`--phone` は同じPC上のタッチ・縦画面、`--lite` は軽量、`--rain`・`--dusk`・`--night` は時刻と天候の指定。縦画面のエミュレーションから実機のGPU負荷や発熱は推定しない。
+- 同じブラウザ内で新しいコンテキストの初回、同じページを訪れ直す再訪を分け、Aを各5回、B〜Dを各3回測定。ローカルの配信・キャッシュ挙動はVercelと区別する。`OUT` 未指定なら `.dev/visits/` 以下に結果を保存。全自動測定は長時間かかる。
+- [集計](../tools/dev/trial-cost.mjs)は[採否の目安](immersion/trial.md#先に決める採否の案)に沿って、差とばらつきが仮の上限をまたぐ組のみ各2回追加する。`within` は範囲内、`hold` は保留、`invalid` は比較条件の不一致、`incomplete` は試行不足。発熱、音切れ、満足度は別に判断する。
+- スマホ実機では [計測ありの4回](https://wonder-of-the-ikebukuro.vercel.app/?trial=blind&measure=1) か各記号のリンクに `&measure=1` を付けて開く。「各回の計測」または設定の「この回の計測」でコピーする。GPUタイマー未対応やヒープ欠測は `null`。計測を有効にした回と通常の試遊を混ぜない。自由記述を外部に渡す前に内容を確認する。

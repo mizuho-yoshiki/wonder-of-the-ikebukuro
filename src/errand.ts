@@ -28,7 +28,10 @@ export function chapter(name: string | null) {
 type Light = ReturnType<typeof signal>
 const evening = shows[1]
 const cafeCorner: Point = [11.25, -5.82]
-const desk: Point = bar(19.66, -1.45)
+// Read notes in the short northern bay beside the takeaway partition.
+// The central aisle is the only route between the entrance and the till.
+const desk: Point = bar(19.63, -6.09)
+const notes: Point = bar(20.92, -6.22)
 const friendStart: Point = [6.81, 7.89]
 const approach: Point[] = [
   west(39.44, -2.6),
@@ -216,7 +219,7 @@ export class ResidentDay {
       case 'work':
       case 'meet':
         p.start(desk)
-        p.yaw = -Math.PI / 2 + 0.13
+        p.yaw = face(desk, notes)
         this.stage = 'work'
         break
       case 'show':
@@ -328,7 +331,7 @@ export class ResidentDay {
       dt,
       lights,
       wet,
-      talk ? this.friend.point : this.stage === 'work' ? bar(21, -1.45) : undefined,
+      talk ? this.friend.point : this.stage === 'work' ? notes : undefined,
     )
     if (this.friendPresent) {
       if (this.farewell > 0) this.farewell -= dt

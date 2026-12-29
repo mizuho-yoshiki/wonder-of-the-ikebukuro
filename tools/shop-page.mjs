@@ -1,4 +1,4 @@
-// Offline Chromium harness for shop cameras. The production
+// Offline browser harness for shop cameras. The production
 // bundle exposes no developer globals. Only the local response is instrumented.
 import { readFile } from 'node:fs/promises'
 import { join, extname } from 'node:path'
@@ -34,6 +34,9 @@ export async function shopPage(
     seed,
     fail = false,
     traffic = false,
+    trial,
+    waterCycle = false,
+    measure = false,
   } = {},
 ) {
   const p = await b.newPage({
@@ -62,9 +65,16 @@ export async function shopPage(
   await p.route('**/*', async (route) => {
     const url = new URL(route.request().url())
     if (url.origin !== 'https://game.invalid') return route.abort()
+    // WebKit also intercepts textures created in this page from GLB data.
+    // Keep these in the browser's blob store, out of the file resolver.
+    if (url.protocol === 'blob:') return route.continue()
     const path = url.pathname.slice(1) || 'index.html'
     const ext = extname(path)
-    if (fail && ext === '.glb' && (typeof fail !== 'function' || fail(path))) {
+    if (
+      fail &&
+      (ext === '.glb' || (trial && typeof fail === 'function')) &&
+      (typeof fail !== 'function' || fail(path))
+    ) {
       return route.fulfill({ status: 503, body: 'unavailable' })
     }
     let body = await readFile(join(base, path))
@@ -108,6 +118,32 @@ export async function shopPage(
           cam +
           '},',
       )
+      if (trial) {
+        const call = source.match(/([\w$]+)\.mountPanel\(([\w$]+)\)(?=,([\w$]+)\([\w$]+\.sky,)/)
+        if (!call) throw Error('Missing walk session')
+        const step = source.match(/\.dirty=!1,[\w$]+\|\|([\w$]+)\(0\);for\(/)
+        if (!step) throw Error('Missing simulation tick')
+        const updateSky =
+          waterCycle &&
+          source
+            .split('function ' + call[3] + '(')[1]
+            ?.slice(0, 380)
+            .match(/;([\w$]+)\(([\w$]+),\2\|\|[\w$]+\)/)
+        if (waterCycle && !updateSky) throw Error('Missing weather control')
+        body = body.replace(
+          call[0],
+          call[1] +
+            '.mountPanel((' +
+            (updateSky ? 'window.walkWater=' + updateSky[1] + ',' : '') +
+            'window.walkClock=' +
+            call[3] +
+            ',window.walkTick=' +
+            step[1] +
+            ',window.cafeWalk=' +
+            call[2] +
+            '))',
+        )
+      }
     }
     return route.fulfill({
       body,
@@ -119,6 +155,8 @@ export async function shopPage(
         '.svg': 'image/svg+xml',
         '.webp': 'image/webp',
         '.jpg': 'image/jpeg',
+        '.png': 'image/png',
+        '.mp3': 'audio/mpeg',
         '.glb': 'model/gltf-binary',
       }[ext],
     })
@@ -133,7 +171,11 @@ export async function shopPage(
     start.observe(document, { subtree: true, attributes: true, attributeFilter: ['hidden'] })
     const raf = requestAnimationFrame
     window.requestAnimationFrame = (f) => {
-      if (!window.loop && document.querySelector('#load')?.value === 9 && f.toString().includes('.render('))
+      if (
+        !window.loop &&
+        document.querySelector('#load')?.value === 9 &&
+        f.toString().includes('.render(')
+      )
         window.loop = f
       return window.loop === f ? 1 : raf(f)
     }
@@ -165,6 +207,11 @@ export async function shopPage(
     query.set('here', pose.join(','))
   }
   if (retail) query.set('retail', retail)
+  if (trial) {
+    query.set('trial', trial)
+    if (measure) query.set('measure', '1')
+    if (seed !== undefined) query.set('seed', String(seed))
+  }
   if (atelier) query.set('atelier', atelier)
   if (lite) query.set('lite', '1')
   if (old) query.set('eyewear', 'old')

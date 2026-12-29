@@ -1,7 +1,7 @@
 {
   "name": "wonder-of-the-ikebukuro",
   "private": true,
-  "version": "1.6.0",
+  "version": "1.6.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -20,6 +20,12 @@
     "test:atelier": "node tests/atelier.mjs",
     "test:fronts": "node tests/front-street.mjs",
     "test:junction": "node tests/junction-run.mjs",
+    "test:immersion": "node tests/immersion-run.mjs",
+    "test:trial-controls": "node tests/trial-controls.mjs",
+    "test:trial-environment": "node tests/trial-environment.mjs",
+    "measure:walk": "node tools/measure-trial.mjs",
+    "measure:audio": "node tools/measure-sound.mjs",
+    "test:trial-listen": "node tests/trial-listen.mjs",
     "test:sight": "node tests/shop-sight.mjs",
     "measure:fronts": "node workbench/fronts/measure.mjs",
     "measure:atelier": "node workbench/atelier/measure.mjs",

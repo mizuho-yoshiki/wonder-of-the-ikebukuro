@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path'
 import { chromium } from 'playwright'
 import { shopPage } from '../shop-page.mjs'
 import { elevation } from '../../src/pavement.ts'
+import { floorHeight } from '../../src/district.ts'
 import { allPoints, studyPose } from '../../src/shops/studyViews.ts'
 import { retailPose, retailStop } from '../../src/shops/retailViews.ts'
 import { preset, formatMinute } from '../../src/timetable.ts'
@@ -24,6 +25,7 @@ const camera = (view) => {
   return [x, z, yaw, pitch, fov]
 }
 const poses = plan.views.map(camera)
+const walk = [before, after].some((v) => v.mode?.startsWith('trial-'))
 assert.ok(
   poses.every((pose) => pose.every(Number.isFinite)),
   'Invalid camera',
@@ -45,7 +47,8 @@ async function capture(browser, label, build) {
     pose: poses[0],
     spot: plan.spot || 'guitar',
     people: false,
-    seed: 157,
+    seed: walk ? 206 : 157,
+    trial: build.mode?.startsWith('trial-') ? build.mode.at(-1) : undefined,
     old: build.mode === 'eyewear-old',
   })
   try {
@@ -56,7 +59,17 @@ async function capture(browser, label, build) {
       // A bundler change must not turn the asset checks into loops over empty arrays.
       if (!studies?.stores?.size || !fronts?.rows?.length || !optician || typeof mirror !== 'function')
         throw Error('Missing shop inspection hooks. Check the build and shop-page.mjs')
-      if (mode && mode !== 'eyewear-old') {
+      if (mode?.startsWith('trial-')) {
+        const s = window.cafeWalk
+        if (
+          !s?.ready ||
+          s.condition !== mode.at(-1) ||
+          s.tick !== 0 ||
+          s.rig.on !== 'BD'.includes(s.condition) ||
+          s.rig.service !== 'CD'.includes(s.condition)
+        )
+          throw Error('Wrong walk condition')
+      } else if (mode && mode !== 'eyewear-old') {
         studies.select(mode)
         if (studies.mode !== mode) throw Error('Shop mode not applied')
       }
@@ -81,7 +94,7 @@ async function capture(browser, label, build) {
           }
           world.frame(2, 0)
         },
-        { pose, floor: elevation(x, z), height: view.height ?? 1.61 },
+        { pose, floor: elevation(x, z) + (walk ? floorHeight(x, z) : 0), height: view.height ?? 1.61 },
       )
       // Real decoding time must not advance traffic, wind or rain between paired images.
       await p.waitForFunction(

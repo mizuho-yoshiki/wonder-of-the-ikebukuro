@@ -6,6 +6,7 @@
 
 | 公開版 | 主な変更 | 散策と記録 |
 | --- | --- | --- |
+| v1.6.1 | 西口公園の比較散策。水盤からカフェまで、光と接客・音を変えた4条件で往復 | [試遊](https://wonder-of-the-ikebukuro.vercel.app/?trial=blind) ・ [検証](../../design/reviews/v1.6.1.md) |
 | v1.6.0 | 西口公園前と西口五差路へ拡張。9棟、6か所の地下出口の地上部、9本の横断歩道 | [散策](https://wonder-of-the-ikebukuro.vercel.app/?spot=gosaro&sky=day&season=spring&at=12%3A20) ・ [検証](../../design/reviews/v1.6.0.md) |
 | v1.5.8 | 店舗の通し点検。公園カフェの文字、駅北の2店と袖看板、窓の奥の描画を改善 | [散策](https://wonder-of-the-ikebukuro.vercel.app/?retail=cafe-4&atelier=finish&sky=dusk&season=autumn&at=17:34&people=off) ・ [検証](../../design/reviews/v1.5.8.md) |
 | v1.5.7 | 店舗全体のBlender制作を採用。旧平面31区画を23棟にまとめ、店巡りを9か所追加 | [散策](https://wonder-of-the-ikebukuro.vercel.app/?retail=donut&sky=dusk&season=autumn&at=17:34) ・ [ガイド](../guides/v1.5.7.pdf) ・ [検証](../../design/reviews/v1.5.7.md) |

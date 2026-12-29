@@ -4,7 +4,7 @@
 
 現行のブラウザ版を維持し、**西口公園の噴水脇から GLOBAL RING CAFÉ の窓際まで、約46.8 m** でまず確かめたい。濡れた舗装から屋外の木製デッキに上がると足音が変わり、金属の敷居を越える。店内の板床を歩く間に扉が閉まり、噴水の音が遠のく。注文台で立ち止まると、後ろの客が少し待ち、店員が顔を上げる。どれも、画面の中で自分の位置や行動に街が応える瞬間になる。
 
-**今回は調査まで。** 下のリンクで遊べるのは現行版だけ。B・C・D、エンジン変更、地図の延伸、物語の確定は行っていない。次の判断は五差路の試遊後。
+**[v1.6.1 比較散策を開始](https://wonder-of-the-ikebukuro.vercel.app/?trial=blind)** ・ [試し方](play.md) ・ [検証と保留点](../../design/reviews/v1.6.1.md)。ここから先はv1.6.0時点の調査と提案。通常散策のリンクと実験用リンクを分け、街への採用は試遊後に判断する。
 
 [昼のテラス](https://wonder-of-the-ikebukuro.vercel.app/?retail=terrace&sky=day&season=autumn&at=12%3A04) ・ [注文台](https://wonder-of-the-ikebukuro.vercel.app/?retail=order&sky=day&season=autumn&at=12%3A04) ・ [夜](https://wonder-of-the-ikebukuro.vercel.app/?retail=terrace&sky=night&season=autumn&at=19%3A44) ・ [同時刻の雨](https://wonder-of-the-ikebukuro.vercel.app/?retail=terrace&sky=rain&season=autumn&at=19%3A44) ・ [概要版 PDF](brief.pdf)
 

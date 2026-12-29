@@ -1,21 +1,21 @@
 # 現在の引き継ぎ
 
-## 公開・作業状態
+## 公開・開発状態
 
-- 公開中は **[v1.6.0　池袋西口五差路](https://wonder-of-the-ikebukuro.vercel.app/?spot=gosaro&sky=day&season=spring&at=12%3A20)**。フェーズ2-Fの最初の区間。駅前からアゼリア通り経由、西口公園から劇場通り経由の両方で五差路の各角まで地上を歩ける。店巡りは53か所・159視点。地図で選べる地点と店巡りの数は別集計。
-- 五差路の試遊と並行して[光・生活・音の調査](docs/immersion/README.md)と[4条件の比較案](docs/immersion/trial.md)を整理。実装は方針の相談後。カフェの注文客の消失と紬との重なりは現行の未修正事項。
-- 次の拡張候補は **v1.6系　西口大通り**。五差路の試遊結果を先に反映する。計画は[西口の詳細](docs/roadmap/west.md)。ロマンス通り・西一番街はその先。
+- 公開版は **[v1.6.1　西口公園の比較散策](https://wonder-of-the-ikebukuro.vercel.app/?trial=blind)**。フェーズ2-F。西口大通りへの拡張に着手する前の比較。次の版番号は未定。通常は[駅前から公園・西口五差路](https://wonder-of-the-ikebukuro.vercel.app/?spot=gosaro)までで、店巡りは53か所・159視点。
+- 現在は[遊び比べ](docs/immersion/play.md)の感想と実機での操作・発熱・音切れを確認する段階。通常散策にもカフェの通行修正を反映。比較専用の光、接客と音を他の街区に採用するかは未決定。[事前の判定基準](docs/immersion/trial.md#先に決める採否の案)に沿って相談し、[西口の計画](docs/roadmap/west.md)へ戻る。
 
 ## 採用した制作方針
 
-- [店舗制作基準](design/retail.md#quality)を継続。写真の年月と地理データから間口・隣接関係を特定し、建物と売場を一体で[Blender制作](workbench/fronts/README.md)。Three.jsで時間・天候・動作・通行・負荷を管理。主要店はOWNDAYS、GLOBAL RING CAFÉ、マツモトキヨシ、西口やと同じ距離で比較。用途の異なる面は分け、資料の確度、入店範囲、画質を個別に記録する。
-- [街路の作例](design/retail.md#tour160)は後退する庇・上層、複数テナントの点灯、ガラスと商品の見通し、実物の柱列と通行判定を確認する。店名が変わった旧リンクも残す。周辺の取得を止めるのは通信に進展がないとき。タブの非表示時間を障害に数えない。
+- 位置・間口・隣接関係を写真と地理データで照合。[店舗全体をBlenderで制作](workbench/fronts/README.md)し、Three.jsで時間・天候・動作・通行・負荷を扱う。[主要店の基準](design/retail.md#quality)はOWNDAYS、GLOBAL RING CAFÉ、マツモトキヨシ、西口や。資料の確度、入店範囲、画質を別に管理する。
+- 今回は建物とGLBを固定し、[カフェの遮蔽と灯具の位置](workbench/atelier/README.md#cafe-light)を事前計算。照明と接客・音の2要因を同じ往復で切り替える。[通常の試遊](https://wonder-of-the-ikebukuro.vercel.app/?trial=blind)は内容を最後まで伏せ、[停止比較](https://wonder-of-the-ikebukuro.vercel.app/?trial=D)では同じ瞬間の差を確認する。回答の自動送信なし。
 
-## 未解決と次の作業
+## 保留・次の作業
 
-- [実景台帳](design/sources.md#sources160)参照。C8奥の入口、開業後のC7とタワーの位置関係、ホテルの現況を追加照合したい。地下出口6か所は地上部分のみ。現地の営業や信号周期は保証しない。
-- v1.5.7の試遊はiPhone 17eで発熱・引っかかりが気にならなかったとの報告。今回の実機による連続歩行は未確認。[好日山荘](https://wonder-of-the-ikebukuro.vercel.app/?retail=outdoor&sky=day&season=autumn&at=14%3A20)から[都税事務所前](https://wonder-of-the-ikebukuro.vercel.app/?retail=pepper&sky=dusk&season=autumn&at=17%3A34)とC8を回り、[雨のタワー](https://wonder-of-the-ikebukuro.vercel.app/?spot=it-tower&sky=rain&season=summer&at=19%3A25)へ入り直すときの表示と操作を確認したい。都税事務所前は街路モデルの取得が2棟から6棟に増えた。歩き始めと振り返りの引っかかりに注意。
+- Linux版WebKitは4回と再開まで通過。短時間に再読込を繰り返すと旧版同様にメモリ使用量が増える。iPhoneでの再現は未確認。
+- 昼か雨の夜に同じ端末・音量で4本。理由が分かる差は同一条件の再試行と基準の2回で確認。前回iPhone 17eでの発熱・引っかかりなしはv1.5.7の報告。今回の実機計測と区別する。
+- [五差路](design/reviews/v1.6.0.md)の試遊結果も先に反映する。都税事務所前の近景取得・振り返り、C8奥の入口、C7とタワー、ホテルの現況は[資料台帳](design/sources.md#sources160)を参照。地下出口6か所は地上部分のみ。西口大通り、横丁、ロマンス通り・西一番街の順。
 
 ## 直近の検査
 
-[計測と独立レビュー](design/reviews/v1.6.0.md)・[新旧比較](docs/guides/v1.6.0.pdf)・[経路](design/output/walks.md)。地図の一覧、雨の庇、点字タイル、車の停止、近景の取得・再訪を重点検査。通常と軽量、PCと縦画面、四季・昼・夕・夜・雨を維持。[開発手順](docs/development.md)で対象部分だけを抽出し、独立審査は相互の判定を伏せる。
+[試遊の検査・独立レビュー](design/reviews/v1.6.1.md) ・ [比較PDF](docs/guides/v1.6.1.pdf) ・ [再現コマンド](docs/testing.md#西口公園の比較散策)。カフェの通行、光と影、受け渡し、音の復帰、4回の採点、季節・雨と遠近の切替を確認。画面の再生試験と実機の性能は分ける。[開発手順](docs/development.md)で必要部分を抽出し、各審査は互いの判定を伏せる。

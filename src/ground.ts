@@ -993,6 +993,7 @@ export function ground(w: World, city: any) {
    #include <opaque_fragment>
   `,
         )
+    w.cafeTrial?.pavement(s)
   }
   const floor = new T.Mesh(terrain(), m)
   floor.name = 'Ground / mapped approaches'
@@ -1014,7 +1015,16 @@ export function ground(w: World, city: any) {
     uni.rain.value = w.wetness
   })
   const cadence = new ReflectionCadence()
+  let reflectedLight = false, reflectedService = false
   return function mirrorPass(renderer: T.WebGLRenderer, cam: T.PerspectiveCamera, t: number) {
+    // A frozen comparison has no camera movement or elapsed time to
+    // invalidate the old reflection when changing the selected condition.
+    const trial = w.cafeTrial
+    if (trial && (reflectedLight !== trial.on || reflectedService !== trial.service)) {
+      reflectedLight = trial.on
+      reflectedService = trial.service
+      cadence.invalidate()
+    }
     const level = elevation(cam.position.x, cam.position.z)
     if (uni.rain.value <= 0.002 || cam.position.y < level + 0.04) {
       cadence.invalidate()

@@ -287,6 +287,7 @@ export function studyMaterial(
   uniforms: Uniforms,
   colors: boolean,
   palette?: T.MeshStandardMaterial[],
+  trial?: import('../world.ts').World['cafeTrial'],
 ) {
   const role = name.split('_').at(-1)!
   const pane = role === 'Glass' || role === 'Case'
@@ -312,7 +313,7 @@ export function studyMaterial(
   const street = uniforms.modelType.value === 3
   const body = ao ? shade : pane ? glass : street ? streetSolid : solid
   m.customProgramCacheKey = () =>
-    (street ? 'front-' : 'study-') +
+    (trial ? 'trial-' : street ? 'front-' : 'study-') +
     (palette ? 'fixed-' + palette.length + '-' : '') +
     (diffuser ? 'opal' : ao ? 'foot' : pane ? 'pane' : raw ? 'grain' : 'surface')
   m.onBeforeCompile = (shader) => {
@@ -356,6 +357,7 @@ export function studyMaterial(
       (street ? 'uniform vec4 tenants;\n' : '') +
       (pane ? (street ? oppositeStreet : panes) : street ? 'uniform vec3 returns[2];\n' : '') +
       shader.fragmentShader.replace('#include <color_fragment>', begin + (street ? tenantPower : '') + body)
+    if (!pane && !ao) trial?.surface(shader)
   }
   return { material: m, threshold }
 }

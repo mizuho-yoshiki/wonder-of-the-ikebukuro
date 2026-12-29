@@ -58,6 +58,14 @@ import {
   skyAt,
 } from './timetable'
 import { ambience } from './sound'
+import {
+  options as walkOptions,
+  fixed as walkStep,
+  walkLens,
+  view as walkView,
+  type Mark,
+} from './trial/walk.ts'
+import type { Session as WalkSession, mountPanel } from './trial/panel.ts'
 import { cartography, directory } from './guide'
 import { streetlife } from './streetlife'
 import { inCafe, inHall, hall, bar, door, floorHeight } from './district'
@@ -247,6 +255,29 @@ async function initGraphics(lite: boolean) {
 async function run() {
   drawIcons()
   const args = new URL(location.href).searchParams
+  const study = walkOptions(args)
+  const module = study ? await import('./trial/panel.ts') : undefined
+  let trial: WalkSession | undefined
+  let controls: ReturnType<typeof mountPanel> | undefined
+  if (study) {
+    // Single-purpose link: ordinary camera presets, demos and split views
+    // never override a trial's people, weather or clock.
+    for (const k of [
+      'demo',
+      'retail',
+      'atelier',
+      'journey',
+      'compare',
+      'cycle',
+      'eyewear',
+      'detail',
+      'stats',
+      'here',
+      'shopview',
+    ])
+      args.delete(k)
+    args.set('season', study.season)
+  }
   const mobile = matchMedia('(pointer:coarse)').matches || innerWidth < 700
   bootStage = 'graphics'
   const { canvas, renderer, reduced } = await initGraphics(args.get('lite') === '1')
@@ -262,6 +293,7 @@ async function run() {
   const w = new World(mobile || reduced),
     cam = new T.PerspectiveCamera(60, 1, 0.055, 515)
   await progress(2, '西池袋の街区を配置しています')
+  if (module) w.cafeTrial = module.trialLighting(w)
   const mood = atmosphere(w, renderer, cam)
   w.detailedShops = args.get('detail') !== 'flat'
   blocks(w, city, cam)
@@ -309,7 +341,7 @@ async function run() {
   const avatar = actor(w.scene, true, w.season)
   avatar.root.name = 'player'
   const life = await streets(w, cam, progress, avatar.root)
-  let populated = args.get('people') !== 'off'
+  let populated = study?.people ?? args.get('people') !== 'off'
   let automatic = args.get('cycle') === '1',
     elapsed = 0
   await skinReady.catch(() => {})
@@ -325,10 +357,15 @@ async function run() {
     compare = $('split')
   $('refTotal').textContent = String(references.length)
   let { i, weather, third, compare: initialSplit } = start(location.href)
-  let remaining = args.get('sky') === 'after' && !automatic ? parseDamp(args.get('wet')) : 0
+  if (study) {
+    weather = study.sky
+    third = false
+    initialSplit = false
+  }
+  let remaining = !study && args.get('sky') === 'after' && !automatic ? parseDamp(args.get('wet')) : 0
   let drying: number | null = null
   const initialMinute =
-    readMinute(args.get('at')) ?? (spotKey(i) === 'curtain' && !args.has('sky') ? 1120 : null)
+    study?.time ?? readMinute(args.get('at')) ?? (spotKey(i) === 'curtain' && !args.has('sky') ? 1120 : null)
   if (initialMinute !== null && !automatic && weather !== 'rain') weather = skyAt(initialMinute)
   w.minute = initialMinute ?? (remaining ? preset.rain : preset[weather])
   let origin = weather
@@ -492,6 +529,7 @@ async function run() {
     cam.updateProjectionMatrix()
   }
   function updateUrl() {
+    if (study) return
     const u = new URL(location.href)
     u.searchParams.set('spot', spotKey(i))
     u.searchParams.delete('demo')
@@ -840,13 +878,7 @@ async function run() {
       closedEntry(w.minute, 0, 0, requested.x, requested.z) ??
       (!trading('game', w.minute) && atGameShutter(requested.x, requested.z) ? 'game' : undefined)
     const outside =
-      closed === 'game'
-        ? 'arcade'
-        : closed === 'cafe'
-          ? 'terrace'
-          : closed === 'desk'
-            ? 'brewery'
-            : undefined
+      closed === 'game' ? 'arcade' : closed === 'cafe' ? 'terrace' : closed === 'desk' ? 'brewery' : undefined
     const destination = outside ? retailStop(outside)! : stop
     const camera =
       outside || !saved ? (studying ? studyPose : retailPose)(destination, cam.aspect < 1) : saved
@@ -1497,6 +1529,7 @@ async function run() {
     show(dash ? '走る' : '歩く')
   }
   canvas.onpointerdown = (e) => {
+    if (trial?.guided) return
     if (hidden) {
       hide()
       return
@@ -1529,6 +1562,7 @@ async function run() {
     if (e.pointerId === drag) drag = -1
   }
   canvas.onwheel = (e) => {
+    if (trial?.guided) return
     e.preventDefault()
     if (following) {
       following.zoom = clamp(following.zoom + e.deltaY * 0.04, -16, 19)
@@ -1538,6 +1572,11 @@ async function run() {
     projection()
   }
   window.onkeydown = (e) => {
+    if (trial) {
+      if (e.code === 'Escape' && !e.repeat && !document.getElementById('cwBand')?.hidden) controls?.pause()
+      if (!trial.running) return
+      if (trial.guided || !/^(Key[WASD]|Arrow(Up|Down|Left|Right)|Shift(Left|Right))$/.test(e.code)) return
+    }
     if (e.target instanceof HTMLSelectElement || sheet.open || e.altKey || e.ctrlKey || e.metaKey) return
     if (following) {
       if (e.key === 'Escape') closeDay.click()
@@ -1572,6 +1611,7 @@ async function run() {
   window.onresize = () => {
     meter.reset()
     resize()
+    if (trial) trial.dirty = true
   }
   // Face the door on arrival. Touching the view leaves control with the player.
   let turnInCar: { start: number; angle: number; pitch: number; time: number } | undefined
@@ -1648,7 +1688,11 @@ async function run() {
     const [nx, nz] = riding
       ? w.move(x, z, Math.sin(gateYaw) * climb, Math.cos(gateYaw) * climb)
       : lift.move(w, x, z, dx - stop * Math.sin(gateYaw), dz - stop * Math.cos(gateYaw))
-    if (!lift.basement && !squareStair(nx, nz) && life.blocks(x, z, nx, nz)) {
+    if (
+      !lift.basement &&
+      !squareStair(nx, nz) &&
+      (life.blocks(x, z, nx, nz) || (populated && life.visitor.inWay(x, z, nx, nz)))
+    ) {
       speed = side = power = 0
       return
     }
@@ -1786,20 +1830,44 @@ async function run() {
     }
     cam.rotation.set(pitch + tilt - (0.285 * reach * (1 - high)) / 3.8, -yaw, 0, 'YXZ')
     if ((walking || (third && !aerial)) && !split)
-      cam.fov += (clamp((cam.aspect < 0.85 ? 77 : 64) + zoom, 16, 98) - cam.fov) * (1 - Math.exp(-dt * 8))
+      cam.fov +=
+        (clamp((trial ? walkLens(cam.aspect) : cam.aspect < 0.85 ? 77 : 64) + zoom, 16, 98) - cam.fov) *
+        (1 - Math.exp(-dt * 8))
     cam.updateProjectionMatrix()
     cam.updateMatrixWorld()
   }
   let pause = false,
     first = true
-  function loop(now: number) {
-    if (pause) return
-    const dt = clamp((now - then) * 0.001, 0.001, 0.07)
-    then = now
-    if (following) {
+  const opening = study ? scene.getObjectByName('closed/cafe') : undefined
+  function place(mark: Mark) {
+    if (!trading('cafe', w.minute) && ['inside', 'bar', 'window', 'exchange'].includes(mark)) return false
+    const p = walkView(mark)
+    if (life.visitor.inWay(x, z, p.x, p.z) || !w.clear(p.x, p.z, 0.31)) return false
+    x = p.x
+    z = p.z
+    yaw = face = p.yaw
+    pitch = p.pitch
+    speed = side = power = running = zoom = aerial = 0
+    walking = true
+    cam.fov = walkLens(cam.aspect)
+    camera(0)
+    resetInput()
+    return true
+  }
+  function advance(dt: number) {
+    const point = dt ? trial?.advance(life.visitor) : undefined
+    if (point) {
+      const ds = Math.hypot(point.x - x, point.z - z)
+      x = point.x
+      z = point.z
+      yaw = face = point.yaw
+      pitch = point.pitch
+      power += (Math.min(1, ds / (dt * 1.8)) - power) * (1 - Math.exp(-dt * 15))
+      phase += ds * 4.1
+    } else if (following) {
       const m = following.time(w.minute, dt)
       if (m !== undefined) setWeather(following.rain ? 'rain' : skyAt(m), m)
-    } else if (!sheet.open && !split) {
+    } else if (dt && !sheet.open && !split) {
       simulate(dt)
       if (automatic) advanceTime(dt)
       else if (drying !== null) {
@@ -1845,20 +1913,54 @@ async function run() {
     }
     if (storefront || !shopCompare.hidden) refreshShopControls()
     if (studying) atelier.refresh()
-    audio?.update(
-      w.walker.x,
-      w.walker.z,
-      following ? -cam.rotation.y : yaw,
-      phase,
-      following ? 0 : power,
-      w.precipitation,
-      sheet.open || split,
-      w.flow,
-      w.residents,
-    )
+    const aperture = opening?.userData.aperture ?? 0
+    const placed = life.service?.placed ?? false
+    if (dt) trial?.log(life.visitor.stage(), life.visitor.yielding(), aperture, placed, power)
+    if (dt)
+      audio?.update(
+        w.walker.x,
+        w.walker.z,
+        following ? -cam.rotation.y : yaw,
+        phase,
+        following ? 0 : power,
+        w.precipitation,
+        sheet.open || split,
+        w.flow,
+        w.residents,
+        trial
+          ? {
+              time: trial.seconds,
+              active: trial.rig.service,
+              aperture,
+              wet: w.wetness,
+              placed,
+              order: life.visitor.stage() === 'order' ? life.visitor.serving() : undefined,
+            }
+          : undefined,
+      )
+  }
+  function loop(now: number) {
+    if (pause) return
+    const start = trial?.profile ? performance.now() : 0
+    if (trial) {
+      const n = trial.frames(now)
+      if (!n && !trial.dirty) {
+        requestAnimationFrame(loop)
+        return
+      }
+      trial.dirty = false
+      if (!n) advance(0)
+      for (let j = 0; j < n && !trial.ended; j++) advance(walkStep)
+    } else {
+      advance(clamp((now - then) * 0.001, 0.001, 0.07))
+      then = now
+    }
+    trial?.beforeDraw(renderer, start)
     renderer.info.reset()
     mirror(renderer, cam, tick)
     renderer.render(scene, cam)
+    trial?.draw(now, renderer)
+    controls?.update()
     const report =
       meter.enabled && atelier.point
         ? atelier.report +
@@ -1875,6 +1977,7 @@ async function run() {
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault()
     pause = true
+    audio?.silence()
     show('描画を復旧しています')
   })
   canvas.addEventListener('webglcontextrestored', () => location.reload())
@@ -1888,7 +1991,19 @@ async function run() {
     (studying ? studyPoint(args.get('retail'))?.stop : undefined) ??
     retailStop(args.get('retail')) ??
     (studying && !args.has('spot') && !saved ? studyPoints[0][0].stop : undefined)
-  if (!initialSplit && startShop && !args.has('demo') && !args.has('journey')) visitShop(startShop, saved)
+  if (study && module) {
+    trial = new module.Session(study, {
+      world: w,
+      reduced,
+      sound: () => (audio ??= ambience(study.seed)),
+      jump: place,
+      release: resetInput,
+    })
+    controls = module.mountPanel(trial)
+    setWeather(study.sky, study.time)
+    if (!place('park')) throw Error('Trial start')
+  } else if (!initialSplit && startShop && !args.has('demo') && !args.has('journey'))
+    visitShop(startShop, saved)
   else if (
     !initialSplit &&
     spotKey(i) === 'owndays' &&
@@ -1905,9 +2020,48 @@ async function run() {
     if (part) watchDay(part[0], weather === 'rain')
   }
   await progress(9, '光と影を整えています')
+  if (trial && controls) {
+    try {
+      // Wait for the actual shop, even on a cold connection. The initial
+      // camera is just outside the full-detail radius on a small screen.
+      advance(0)
+      const cafe = studies.stores.get('cafe')
+      await trial.select(trial.condition)
+      const deadline = performance.now() + 45000
+      while (cafe?.status === 'loading' && performance.now() < deadline)
+        await new Promise((resolve) => setTimeout(resolve, 36))
+      if (cafe?.status !== 'ready') throw Error('cafe study unavailable')
+      for (let k = 0; k < 90 && w.detail.stats().pending; k++) w.detail.update(x, z)
+      // Warm both sides of the glazing before the scored walk. Leave
+      // the walker, aperture, service clock and NPCs at time zero.
+      const origin = cam.position.clone(),
+        rotation = cam.quaternion.clone()
+      for (const mark of ['inside', 'window'] as const) {
+        const p = walkView(mark)
+        cam.position.set(p.x, 1.61 + elevation(p.x, p.z) + floorAt(p.x, p.z), p.z)
+        cam.rotation.set(p.pitch, -p.yaw, 0, 'YXZ')
+        cam.updateMatrixWorld()
+        studies.select('finish')
+        if (studies.shadowsChanged()) renderer.shadowMap.needsUpdate = true
+        renderer.render(scene, cam)
+      }
+      cam.position.copy(origin)
+      cam.quaternion.copy(rotation)
+      studies.select('finish')
+      trial.profile?.setup(w, renderer)
+      trial.ready = true
+    } catch (e) {
+      console.error(e)
+      controls.failed()
+    }
+  }
   loop(performance.now())
   await progress(10, '池袋西口公園')
   $('boot').hidden = true
+  if (trial?.ready && controls) {
+    trial.stats.ready = performance.now()
+    controls.intro()
+  }
 }
 run().catch((e) => {
   console.error(e)

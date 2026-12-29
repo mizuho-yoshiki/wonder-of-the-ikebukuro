@@ -97,7 +97,7 @@ export function atmosphere(w: World, renderer: T.WebGLRenderer, camera: T.Perspe
   w.tick(() => {
     lights[3].intensity = 64 * w.illumination * (0.2 + 0.8 * w.business.light('desk'))
     lights[1].intensity = 45 * w.flow * w.illumination
-    lights[2].intensity = w.business.light('cafe') * 60 * w.illumination
+    lights[2].intensity = w.cafeTrial?.on ? 0 : w.business.light('cafe') * 60 * w.illumination
   })
   const g = new T.BufferGeometry(),
     v = new Float32Array((w.mobile ? 760 : 1850) * 6)
@@ -197,15 +197,20 @@ export function atmosphere(w: World, renderer: T.WebGLRenderer, camera: T.Perspe
     const morning = w.minute < 615 && w.minute >= 285
     const evening = w.minute >= 1008 || w.minute < 285
     const state = (morning ? 1 : evening ? 2 : 0) + (night > 0.4 ? 4 : 0) + (rain > 0.05 ? 8 : 0)
-    if (state !== last) {
-      if (morning) sun.position.set(52, 48, 24)
+    const ray = w.cafeTrial?.sun()
+    const key = ray
+      ? state + 16 * w.minute + 23040 * (['spring', 'summer', 'autumn', 'winter'].indexOf(w.season) + 1)
+      : state
+    if (key !== last) {
+      if (ray && ray.y > 0) sun.position.copy(ray).multiplyScalar(86)
+      else if (morning) sun.position.set(52, 48, 24)
       else if (evening) sun.position.set(-67, 27, -21)
       else sun.position.set(-25, 75, -29)
-      u.sunRay.value.copy(sun.position).normalize()
+      u.sunRay.value.copy(ray ?? sun.position).normalize()
       sun.position.add(sun.target.position)
       w.set(night > 0.4, rain > 0.05)
       renderer.shadowMap.needsUpdate = true
-      last = state
+      last = key
     }
     lights[0].intensity = 80 * night
     drops.visible = rain > 0.002

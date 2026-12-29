@@ -32,12 +32,7 @@ export async function loadStudy(w: World, site: Site): Promise<StudyGallery> {
 
 // The map of the plaza is owned by the café. The two street views are
 // already used by adjacent stores and belong to their world cache.
-export function prepareStudy(
-  w: World,
-  site: Site,
-  scene: T.Group,
-  atlas: T.Texture | null,
-): StudyGallery {
+export function prepareStudy(w: World, site: Site, scene: T.Group, atlas: T.Texture | null): StudyGallery {
   const { name } = site
   const ring = name === 'cafe'
   const probe = ring
@@ -60,6 +55,7 @@ export function prepareStudy(
     atlas?.dispose()
   }
   try {
+    if (ring && w.cafeTrial && !atlas) throw Error('Missing cafe reflection for comparison')
     scene.name = 'study/' + name
     left.name = 'door/left'
     right.name = 'door/right'
@@ -76,7 +72,9 @@ export function prepareStudy(
       if (label.startsWith('Noren_')) noren.push(mesh)
       const hasColor = !!mesh.geometry.getAttribute('color')
       const key = label + '/' + Number(hasColor)
-      const batch = finishByKey.get(key) ?? studyMaterial(label, m, u, hasColor)
+      const batch =
+        finishByKey.get(key) ??
+        studyMaterial(label, m, u, hasColor, undefined, ring ? w.cafeTrial : undefined)
       finishByKey.set(key, batch)
       materials.add(batch.material)
       mesh.material = batch.material
@@ -93,8 +91,7 @@ export function prepareStudy(
     }
     const required = ['Wall', 'Iron', 'Glass', 'Glow', 'Object', 'Letter', 'Print', 'Tag', 'Shade']
     if (name !== 'drug') required.push('Left_Glass', 'Right_Glass')
-    if (name === 'izakaya')
-      required.push('Clearing_Object', 'Clearing_Case', 'Noren_Print', 'Noren_Cotton')
+    if (name === 'izakaya') required.push('Clearing_Object', 'Clearing_Case', 'Noren_Print', 'Noren_Cotton')
     if (required.some((k) => !labels.has(k))) throw Error('Incomplete store ' + name)
     if (bulbs) scene.add(bulbs)
     scene.position.copy(site.origin)

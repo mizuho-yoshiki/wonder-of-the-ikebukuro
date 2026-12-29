@@ -22,6 +22,8 @@ export const menuBoard = polar(18.17, -0.044)
 export const cone = polar(18.1, -0.27)
 export const shadeWidth = 1.25
 export const cafeRoof = 4.85
+// Trial hand-off on the lacquer slab between the cash tray and napkin holder.
+export const cafePickup = { x: 20.73, z: 0.59, y: 1.154 }
 
 // Coordinates at the north end are relative to the window, with positive
 // depth towards the shop. Both the projection survey and Bounds use them.

@@ -449,7 +449,17 @@ export function footfall(id: number, m: number) {
 export const distance = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1])
 const heading = (a: Point, b: Point) => Math.atan2(b[0] - a[0], a[1] - b[1])
 const turn = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a))
-function clearLine(w: Bounds, a: Point, b: Point) {
+function clearLine(w: Bounds, a: Point, b: Point, viewer?: Point) {
+  // A 21 cm segment sample can miss a tangent to the player just as a
+  // stopped customer steps away. Check the closest point analytically.
+  if (viewer) {
+    const dx = b[0] - a[0],
+      dz = b[1] - a[1]
+    const u = viewer[0] - a[0],
+      v = viewer[1] - a[1]
+    const t = Math.min(1, (u * dx + v * dz) / (dx * dx + dz * dz || 1))
+    if (t > 0 && (u - t * dx) ** 2 + (v - t * dz) ** 2 < 0.755 ** 2) return false
+  }
   const steps = Math.ceil(distance(a, b) / 0.21)
   for (let j = 1; j < steps; j++) {
     const f = j / steps
@@ -478,8 +488,7 @@ function alongShops(p: Point, target: Point, w: Bounds, observer?: Point) {
       const side = p[1] < z ? -1 : 1
       for (const k of [side, -side]) {
         const around = z + k * 1.055
-        if (w.clear(x, around, 0.305))
-          return Math.atan2(Math.sign(dx) * Math.max(0.5, ahead), p[1] - around)
+        if (w.clear(x, around, 0.305)) return Math.atan2(Math.sign(dx) * Math.max(0.5, ahead), p[1] - around)
       }
     }
   }
@@ -492,8 +501,8 @@ function alongShops(p: Point, target: Point, w: Bounds, observer?: Point) {
 }
 // The small grid is searched only when the direct line between stops is occluded.
 // Pull the result taut so that walkers do not turn at every cell.
-export function route(w: Bounds, from: Point, to: Point): Point[] {
-  if (clearLine(w, from, to)) return [to]
+export function route(w: Bounds, from: Point, to: Point, viewer?: Point): Point[] {
+  if (clearLine(w, from, to, viewer)) return [to]
   type Node = { p: Point; cost: number; estimate: number; back?: Node }
   const open: Node[] = [{ p: from, cost: 0, estimate: 0 }],
     visited = new Map<number, number>()
@@ -503,11 +512,11 @@ export function route(w: Bounds, from: Point, to: Point): Point[] {
     const best = open[k]
     open[k] = open[open.length - 1]
     open.pop()
-    if (distance(best.p, to) < 1.55 && clearLine(w, best.p, to)) {
+    if (distance(best.p, to) < 1.55 && clearLine(w, best.p, to, viewer)) {
       const points: Point[] = [to]
       let cur: Node | undefined = best
       while (cur?.back) {
-        if (!clearLine(w, cur.back.p, points[0])) points.unshift(cur.p)
+        if (!clearLine(w, cur.back.p, points[0], viewer)) points.unshift(cur.p)
         cur = cur.back
       }
       return points
@@ -518,7 +527,11 @@ export function route(w: Bounds, from: Point, to: Point): Point[] {
         const p: Point = [best.p[0] + x * 0.75, best.p[1] + z * 0.75]
         const key = Math.round((p[0] * 4) / 3) * 512 + Math.round((p[1] * 4) / 3)
         const cost = best.cost + (x * z === 0 ? 0.75 : 1.061)
-        if ((visited.get(key) ?? Infinity) <= cost || !w.clear(...p, 0.42) || !clearLine(w, best.p, p))
+        if (
+          (visited.get(key) ?? Infinity) <= cost ||
+          !w.clear(...p, 0.42) ||
+          !clearLine(w, best.p, p, viewer)
+        )
           continue
         visited.set(key, cost)
         open.push({ p, cost, estimate: cost + distance(p, to), back: best })
@@ -565,7 +578,7 @@ export function procession(world: Bounds, mobile: boolean) {
   const opening = agents.slice(0, 2).map((a) => ({ ...a }))
   const customer = agents.find((a) => a.tour.actor === customerId)!
   const friendVisitor = agents.find((a) => a.tour.actor === friendId)!
-  const visit = appointment(customer, friendVisitor, (from, to) => route(w, from, to))
+  const visit = appointment(customer, friendVisitor, (from, to, viewer) => route(w, from, to, viewer))
   function meet() {
     opening.forEach((a, i) => Object.assign(agents[i], a, { path: [] }))
   }
@@ -687,13 +700,12 @@ export function procession(world: Bounds, mobile: boolean) {
         )
     }
     const viewer = inShopLane(player) && space.playerBrowsing() ? player : undefined
-    visit.step(dt, minute, rain)
+    visit.step(dt, minute, rain, player)
     const together =
       agents[0].index === 1 && agents[1].index === 1 && agents[0].standing && agents[1].standing
     for (const [i, a] of agents.entries()) {
       if (paused?.has(a.tour.actor)) continue
-      if ((visit.stage() !== 'done' && a === customer) || (a === friendVisitor && visit.together()))
-        continue
+      if ((visit.stage() !== 'done' && a === customer) || (a === friendVisitor && visit.together())) continue
       const stop = a.stops[a.index],
         friend = agents[1 - i]
       a.chat = i < 2 && together
@@ -722,10 +734,7 @@ export function procession(world: Bounds, mobile: boolean) {
           a.held = 0
         } else a.held += dt
         const occupied =
-          viewer &&
-          a.path.length === 1 &&
-          distance(p, a.path[0]) < 2.35 &&
-          distance(viewer, a.path[0]) < 1.27
+          viewer && a.path.length === 1 && distance(p, a.path[0]) < 2.35 && distance(viewer, a.path[0]) < 1.27
         if (occupied || a.held > 2.2) {
           a.held = 0
           const destination = a.refuge ?? a.stops[a.index].p
@@ -804,8 +813,7 @@ export function procession(world: Bounds, mobile: boolean) {
       }
       const d = a.speed * dt
       let next = w.move(...p, Math.sin(a.angle) * d, -Math.cos(a.angle) * d)
-      if (distance(p, next) < 0.45 * d)
-        next = w.move(...p, Math.sin(desired) * d, -Math.cos(desired) * d)
+      if (distance(p, next) < 0.45 * d) next = w.move(...p, Math.sin(desired) * d, -Math.cos(desired) * d)
       // The last few centimetres matter when two routes end at the
       // same window. Never displace the person already standing there.
       const { sx, sz } = space.clearance('walker/' + a.tour.actor, ...next, dt, false)

@@ -14,9 +14,10 @@ const fabric = new T.MeshLambertMaterial({
   alphaTest: 0.135,
 })
 // Approximate shop light on the skin and garments, without six extra real-time lights.
-function skinMaterial(inside: boolean, far: boolean) {
+type Receiver = NonNullable<import('../world.ts').World['cafeTrial']>['pedestrian']
+function skinMaterial(inside: boolean, far: boolean, receiver?: Receiver) {
   const mat = fabric.clone()
-  mat.customProgramCacheKey = () => 'street-' + Number(inside) + '-' + Number(far)
+  mat.customProgramCacheKey = () => (receiver ? 'terrace-' : 'street-') + Number(inside) + '-' + Number(far)
   const mix = { value: 0 },
     amount = { value: 1 },
     lobby = { value: 0 }
@@ -47,6 +48,7 @@ function skinMaterial(inside: boolean, far: boolean) {
       #include <opaque_fragment>
     `,
       )
+    receiver?.(shader, inside)
   }
   mat.userData.owned = true
   return mat
@@ -122,9 +124,7 @@ export function dressPedestrian(root: T.Group, joints: T.Group[], legs: T.Group[
         uv[j * 2 + 1] = Math.round(65535 * g.attributes.uv.getY(k))
       }
       if (shoulder >= 0) {
-        const share = Math.round(
-          219 * T.MathUtils.smoothstep(g.attributes.position.getY(k), 0.005, 0.095),
-        )
+        const share = Math.round(219 * T.MathUtils.smoothstep(g.attributes.position.getY(k), 0.005, 0.095))
         skin[j * 4 + 1] = shoulder
         weight[j * 4 + 1] = share
         weight[j * 4] = 255 - share
@@ -172,11 +172,7 @@ export function dressPedestrian(root: T.Group, joints: T.Group[], legs: T.Group[
             else distant.push(a, b, a + rise, a + rise, b, b + rise)
           }
       }
-    } else if (
-      part.scale.x > 0.055 ||
-      part.scale.y > 0.8 ||
-      (part.scale.x >= 0.03 && part.scale.y > 0.1)
-    ) {
+    } else if (part.scale.x > 0.055 || part.scale.y > 0.8 || (part.scale.x >= 0.03 && part.scale.y > 0.1)) {
       for (let k = start; k < idx; k++) distant.push(index[k])
     }
     offset += n
@@ -194,7 +190,11 @@ export function dressPedestrian(root: T.Group, joints: T.Group[], legs: T.Group[
   geo.setAttribute('color', new T.BufferAttribute(colors, 3, true))
   geo.setAttribute('skinIndex', new T.BufferAttribute(skin, 4))
   geo.setAttribute('skinWeight', new T.BufferAttribute(weight, 4, true))
-  const suit = new T.SkinnedMesh(geo, skinMaterial(indoor, false))
+  let receiver: Receiver | undefined
+  root.traverseAncestors((o) => {
+    receiver ??= o.userData.parkLighting
+  })
+  const suit = new T.SkinnedMesh(geo, skinMaterial(indoor, false, receiver))
   // Conservative envelope for a complete step, including an open umbrella.
   suit.boundingSphere = new T.Sphere(new T.Vector3(0, 1, 0), 1.64)
   suit.bind(new T.Skeleton(bones, inverses), new T.Matrix4())
@@ -205,7 +205,7 @@ export function dressPedestrian(root: T.Group, joints: T.Group[], legs: T.Group[
   for (const [name, attr] of Object.entries(geo.attributes)) lowGeo.setAttribute(name, attr)
   lowGeo.setIndex(geo.index)
   lowGeo.setDrawRange(indices, distant.length)
-  const low = new T.SkinnedMesh(lowGeo, skinMaterial(indoor, true))
+  const low = new T.SkinnedMesh(lowGeo, skinMaterial(indoor, true, receiver))
   low.boundingSphere = suit.boundingSphere
   low.bind(suit.skeleton, new T.Matrix4())
   root.add(low)

@@ -5,6 +5,7 @@ import * as T from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { Bounds } from './bounds.ts'
 export class World extends Bounds {
+  cafeTrial?: ReturnType<typeof import('./trial/light.ts').trialLighting>
   readonly detail = new DistrictStream()
   readonly business = new BusinessDay()
   gameOccupied = false

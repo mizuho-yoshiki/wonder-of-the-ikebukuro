@@ -1,4 +1,4 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園・西口五差路　v1.6.0
+# Wonder of the Ikebukuro　池袋駅西口・西口公園・西口五差路　v1.6.1
 
 現代の池袋駅西口から西口公園と西口五差路までを、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
@@ -7,6 +7,8 @@
 左下の地点名で撮影地点を選び、「実景と比較」で写真との境界を動かせます。散歩では店先まで近づいて、昼と夜、雨の日の違いを確かめられます。
 
 [遊び方・操作・再現範囲](docs/play.md) ・ [五差路に立つ](https://wonder-of-the-ikebukuro.vercel.app/?spot=gosaro&sky=day&season=spring&at=12%3A20) ・ [タワーの軒下](https://wonder-of-the-ikebukuro.vercel.app/?retail=it-patio&sky=dusk&season=autumn&at=17%3A34) ・ [新旧比較と地図](docs/guides/v1.6.0.pdf) ・ [検証結果](design/reviews/v1.6.0.md)
+
+**[西口公園の比較散策](https://wonder-of-the-ikebukuro.vercel.app/?trial=blind)**　水盤からカフェの窓際まで同じ道を4回歩きます。音を出せる環境で「自動で歩く」「音ありで開始」を選んでください。1回約1分20秒です。[遊び方と結果の見方](docs/immersion/play.md) ・ [検査と資料](design/reviews/v1.6.1.md)
 
 ## 3D 描画を開始できないとき
 

@@ -32,6 +32,7 @@ export async function streets(
   const view = visibility()
   const group = new T.Group()
   group.name = 'residents'
+  if (w.cafeTrial) group.userData.parkLighting = w.cafeTrial.pedestrian
   w.residents = group
   w.scene.add(group)
   const road = traffic(w, cam.position, group)
@@ -66,8 +67,8 @@ export async function streets(
       color,
       id,
       [
-        12, 6, 4, 14, 0, 9, 7, 10, 13, 8, 11, 10, 6, 12, 3, 5, 11, 6, 4, 13, 0, 9, 5, 12, 8, 14, 6,
-        13, 1, 9, 3, 10, 2, 1,
+        12, 6, 4, 14, 0, 9, 7, 10, 13, 8, 11, 10, 6, 12, 3, 5, 11, 6, 4, 13, 0, 9, 5, 12, 8, 14, 6, 13, 1, 9,
+        3, 10, 2, 1,
       ][staff.length],
       undefined,
       true,
@@ -91,8 +92,8 @@ export async function streets(
       coat,
       id,
       [
-        12, 6, 4, 14, 0, 9, 7, 10, 13, 8, 11, 10, 6, 12, 3, 5, 11, 6, 4, 13, 0, 9, 5, 12, 8, 14, 6,
-        13, 1, 9, 3, 10, 2, 1,
+        12, 6, 4, 14, 0, 9, 7, 10, 13, 8, 11, 10, 6, 12, 3, 5, 11, 6, 4, 13, 0, 9, 5, 12, 8, 14, 6, 13, 1, 9,
+        3, 10, 2, 1,
       ][staff.length],
       undefined,
       true,
@@ -101,6 +102,11 @@ export async function streets(
     model.root.position.set(where[0], y, where[1])
     staff.push({ model, angle })
   }
+  const service = w.cafeTrial?.serve(
+    w.scene,
+    people[agents.findIndex((a) => a.tour.actor === customerId)].root,
+    staff.find((s) => s.model.root.name === 'staff/cafe')!.model.root,
+  )
   const readers = [
     { p: [-6.63, -38.83], y: 0.045, yaw: Math.PI, id: 32, coat: '#91633e' },
     { p: hall(11.71, 32.96), y: 0.108, yaw: angle + Math.PI, id: 33, coat: '#48635c' },
@@ -181,9 +187,7 @@ export async function streets(
     if (wardrobe !== w.season) {
       wardrobe = w.season
       next = 0
-      outfits.sort(
-        (a, b) => a.root.position.distanceToSquared(eye) - b.root.position.distanceToSquared(eye),
-      )
+      outfits.sort((a, b) => a.root.position.distanceToSquared(eye) - b.root.position.distanceToSquared(eye))
     }
     // Limit rebuilds to one person per frame, closest first.
     if (next < outfits.length) outfits[next++].dress(wardrobe)
@@ -221,7 +225,10 @@ export async function streets(
     for (const [i, gate] of gameEntries.entries())
       w.gameApproach[i] = visible && visit.guests.some((p) => atGameDoor(gate, p.u, p.d))
     w.gamePlay = visible ? visit.play : 0
-    if (!visible) return
+    if (!visible) {
+      service?.update(false, 'done', 0, false, 0)
+      return
+    }
     for (const [i, p] of visit.guests.entries()) {
       const model = friends[i],
         root = model.root
@@ -299,6 +306,7 @@ export async function streets(
         who.root.userData.departing =
           movement.visit.stage() === 'leave' && !trading('cafe', w.minute) ? 'cafe' : undefined
         who.root.userData.visit = movement.visit.stage()
+        who.root.userData.blocker = movement.visit.yielding() ? [x, z] : undefined
       }
       const target = visiting || [23, 26, 29].includes(id) ? 1 : footfall(id, w.minute)
       const level = levels[i] ?? target
@@ -313,6 +321,7 @@ export async function streets(
       who.root.userData.settle = visiting ? 0 : a.settle
       who.root.userData.rainPause = !!a.refuge && a.sheltering
       who.root.userData.moving = a.speed > 0.22
+      who.root.userData.stride = a.stride
       if (id === readerId) who.root.userData.reading = a.standing && a.index === boardStop
       const pace = visiting ? Math.min(1, a.speed / 1.18) : a.pace
       who.pose(a.stride, pace, 0, t, d, wet, a.chat || a.sheltering ? 1 : 0, density)
@@ -322,9 +331,7 @@ export async function streets(
       const p = reader.root.position
       const d = Math.hypot(p.x - eye.x, p.z - eye.z)
       const alpha =
-        reader.root.name === 'reader/33'
-          ? 1
-          : ramp(w.minute, 310, 420) * (1 - ramp(w.minute, 1335, 1410))
+        reader.root.name === 'reader/33' ? 1 : ramp(w.minute, 310, 420) * (1 - ramp(w.minute, 1335, 1410))
       reader.root.visible = d < 37 && d > 0.46 && alpha > 0
       if (reader.root.visible) reader.pose(0, 0, 0, t, d, false, 0, alpha * (1 - ramp(d, 30, 37)))
     }
@@ -350,6 +357,13 @@ export async function streets(
         activity * (1 - ramp(d, 35, 45)),
       )
     }
+    service?.update(
+      !!w.cafeTrial?.service,
+      movement.visit.stage(),
+      movement.visit.serving(),
+      movement.visit.yielding(),
+      dt,
+    )
     canopies.update(group.children, player, eye, dt)
   }
   // A scripted replay starts with an explicit camera cut to the occupied room.
@@ -357,14 +371,14 @@ export async function streets(
     for (const { run, home, facing } of commuters) run(w.minute, 0, home(), facing(), true)
   }
   function replayShop(opening: boolean) {
-    staff
-      .find((o) => o.model.root.name === 'staff/records')
-      ?.walk?.(opening ? 0 : 1, opening, t, 0, true)
+    staff.find((o) => o.model.root.name === 'staff/records')?.walk?.(opening ? 0 : 1, opening, t, 0, true)
   }
   return {
     update,
     day,
     blocks: road.blocks,
+    visitor: movement.visit,
+    service,
     arrive: road.arrive,
     restartTaxi: road.restartTaxi,
     meet: movement.meet,

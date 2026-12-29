@@ -1,5 +1,6 @@
 import { carriesUmbrella, UmbrellaMotion } from '../umbrella'
 import { registerCanopy } from './canopySpace'
+import { registerServiceRig } from './cafeRig'
 import { inHall, inCafe } from '../district'
 import { clothes, editorId, checksPhone } from './wardrobe'
 import { physique } from './physique'
@@ -571,6 +572,8 @@ function rig(
   }
   let reachPhone = 0
   const detail = hero ? null : dressPedestrian(root, joints, legs, staff)
+  if (!hero && index === customerId)
+    registerServiceRig(parent, { body, chest, head, arms, elbows, legs, shins, boots, joint })
   const feet = [ankle(), ankle()]
   let sprint = 0,
     reading = 0,

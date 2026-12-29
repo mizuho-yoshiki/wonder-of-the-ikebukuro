@@ -18,7 +18,7 @@ SKIES = ("day", "dusk", "night", "rain")
 SEASONS = ("spring", "summer", "autumn", "winter")
 ANGLES = ("front", "oblique", "near", "far")
 ZONES = ("outside", "inside")
-MODES = ("old", "form", "finish", "eyewear-old")
+MODES = ("old", "form", "finish", "eyewear-old", "trial-A", "trial-B", "trial-C", "trial-D")
 
 
 def digest(path):
@@ -103,6 +103,9 @@ def configuration(args):
         "src/shops/retailViews.ts",
         "src/shops/studyViews.ts",
     ]
+    if any((v or "").startswith("trial-") for v in (args.before_mode, args.after_mode)):
+        sources.extend(["src/district.ts", "src/cafeDeck.ts"])
+        plan.setdefault("clock", {}).setdefault("rain", "19:44")
     return dict(
         schema=4,
         plan=plan,
