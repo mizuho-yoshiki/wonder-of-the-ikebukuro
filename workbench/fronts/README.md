@@ -14,6 +14,7 @@
 
 | 現地で確かめる場所 | 編集用ファイル | 設計 |
 | --- | --- | --- |
+| ビックカメラ・SUIT SELECT、街路側の実演機と衣料 | [bic](bic.blend) | [bic.py](bic.py)・[印刷](bic_print.py) |
 | のとやビルの二面庇、マクドナルドの上階席と注文機 | [notoya](notoya.blend) | [notoya.py](notoya.py) |
 | I.TOWERのビル玄関、二層の窓、ドーナツの棚とトレー | [donut](donut.blend) | [donut.py](donut.py) |
 | タグリート池袋、角と上階、冷蔵設備・レジと陳列 | [family](family.blend) | [family.py](family.py) |
@@ -58,7 +59,7 @@
 ```bash
 node workbench/fronts/survey.mjs --check
 python3 workbench/fronts/printwork.py
-EXTRA_VIEWS=detail bash workbench/fronts/export.sh notoya donut family grill sandwich azalea supper stretch post print bank passage media parking hotel
+EXTRA_VIEWS=detail bash workbench/fronts/export.sh bic notoya donut family grill sandwich azalea supper stretch post print bank passage media parking hotel
 bash workbench/fronts/export.sh noodle steps quick lanes phone arcade lodge offices delivery
 EXTRA_VIEWS=detail bash workbench/fronts/export.sh center sumitomo stone strix civic
 EXTRA_VIEWS="detail wine" bash workbench/fronts/export.sh tower
@@ -71,6 +72,7 @@ npm run survey
 ```
 
 - まず1棟ずつ `blender -b --factory-startup -t 2 --python-exit-code 1 --python workbench/fronts/build.py -- print fronts front detail proof` のように実行し、`workbench/fronts/output/` の正面・斜めのレンダーを資料と比較。`print` を対象名に置換する。タイル、角、隣の入口、床段差、窓越しの棚の順も確認する。
+- 34棟の壁をまとめるときは `survey.mjs` の面の高さ順で配置し、`atlas.py` で縁を延長。遠景はWebP品質89、上限4,096px。印刷面の圧縮とは別に実際のゲーム画面で切り替わりを点検する。
 - 修正時は対象名を `printwork.py` と `export.sh` の末尾に絞れる。`atlas.py` は全棟の面別レンダーが必要。画角や壁の寸法を変えたら必ず遠景も作り直す。追加した面のパディングが重なると処理を止める。
 - `Shut_` で始まる部材を閉じ切った位置で作る。ゲームで時刻に合わせて巻き取る。確認用レンダーは開店状態。PBR・ガラス・布・金属・木材の区別は配信後も部材名に残す。印刷面の文字はPNG、質感はJPEG、遠景の正射投影は1枚のWebPに集約。配信用の [GLB](../../src/models/fronts/) はMeshopt圧縮。ファミリーマートは小さな反復の結合で描画回数を抑え、他の棟では繰り返し部材にGPUインスタンスを活用する。
 - 編集データと配信モデルは通常のGitで管理する。複製される大容量ファイルや履歴の増加が問題になった段階でLFSを検討する。配信物にはGLBと遠景の画像だけを含め、作業用原稿、原型と比較画像を除く。

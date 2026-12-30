@@ -711,6 +711,9 @@ def signage(name):
     if name in ("westpark","civic","sumitomo","wics","stone","strix","sugiyama","center","tower"):
         from junction_print import draw
         draw(name, label, stack, panel, poster)
+    if name == "bic":
+        from bic_print import shop
+        shop(label,poster,stack)
     if name == "notoya":
         notoya()
     if name == "donut":
@@ -1059,7 +1062,7 @@ def signage(name):
         label("store", dict(arcade="エントランス", delivery="荷捌き口", offices="OFFICE")[name], slate, white)
     art.sheet(
         name,
-        1024 if name in ("notoya","westpark","civic","sumitomo","wics","stone","strix","sugiyama","center","tower","family", "donut", "azalea", "sandwich", "stretch", "print", "bank") else 768,
+        1024 if name in ("bic","notoya","westpark","civic","sumitomo","wics","stone","strix","sugiyama","center","tower","family", "donut", "azalea", "sandwich", "stretch", "print", "bank") else 768,
         lossless=True,
     )
 

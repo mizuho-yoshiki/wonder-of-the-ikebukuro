@@ -130,6 +130,13 @@ const wicsAngle = Math.atan2(5.92, 19.73)
 const wicsAxis = head('WICS', -100.03, -182.76, wicsAngle, 0, 0)
 export const wicsFlight = head('B1', ...wicsAxis.at(3.6375, 0.94), wicsAngle, 2.27, 2.62)
 
+// The separate internal stair at Shabu-Yo starts behind the sliding doors.
+// Match the gap under the landing in gosaro_center.py, including a small
+// overlap into the stair walls so the terrain never clips the nosings.
+const centerAngle = Math.atan2(-6.32, -20.93)
+const centerAxis = head('Center', -39.87, -124.38, centerAngle, 0, 0)
+export const shabuFlight = head('B1-C', ...centerAxis.at(3.691, 1.994), centerAngle, 1.368, 2.376)
+
 export const junctionCut = `if(pt.y< -49.0 && pt.x< -40.0 && pt.x> -97.0) {
   ${hoods
     .map(
@@ -148,6 +155,13 @@ if(pt.x< -95. && pt.x> -100. && pt.y< -184. && pt.y> -189.){
   vec2 n=vec2(${wicsFlight.s.toFixed(8)},${wicsFlight.c.toFixed(8)});
   float d= -dot(u,n);
   if(d>0.0 && d<${wicsFlight.run} && abs(dot(u,vec2(n.y,-n.x)))<${wicsFlight.width / 2}) discard;
+}
+// West Exit Center Building. This stair is not a public Metro stair.
+if(pt.x< -41. && pt.x> -44. && pt.y< -118. && pt.y> -122.){
+  vec2 u=pt-vec2(${shabuFlight.x.toFixed(6)},${shabuFlight.z.toFixed(6)});
+  vec2 n=vec2(${shabuFlight.s.toFixed(8)},${shabuFlight.c.toFixed(8)});
+  float d= -dot(u,n);
+  if(d>0.0 && d<${shabuFlight.run} && abs(dot(u,vec2(n.y,-n.x)))<${shabuFlight.width / 2}) discard;
 }
 // West Park Building. 1b is within the surveyed lot and has its own
 // stone cheeks and covered flight. The well stops beneath the far wall.

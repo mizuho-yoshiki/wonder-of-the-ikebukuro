@@ -87,6 +87,7 @@ export const runs: Run[] = [
   [[-13.12, -67.58], [4.65, -67.38], 'frame'],
   [[6.12, -67.37], [8.06, -67.35], 'chain'],
 ]
+export const chainSag = (span: number) => 0.212 * Math.min(1, span / 1.54)
 export function railings(w: World) {
   const ink = 0x343838,
     trim = 0x535958,
@@ -124,7 +125,8 @@ export function railings(w: World) {
       }
       if (j === count) continue
       if (kind === 'chain') {
-        const h = (t: number) => 0.747 - 0.212 * 4 * t * (1 - t)
+        const sag = chainSag(length / count)
+        const h = (t: number) => 0.747 - sag * 4 * t * (1 - t)
         for (let i = 0; i < 8; i++)
           b.rod(
             parkChain ? 0x939490 : 0x514d46,

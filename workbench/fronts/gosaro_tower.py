@@ -106,9 +106,7 @@ def high():
                 if k == 5:
                     sign(f, "office", w - 4.402, -0.081, top - 6.257, 6.524, 1.822)
                     pane(f, "Wall", ivory, w - 3.18, -0.084, top - 4.942, 2.484, 0.858)
-                    letters(
-                        f, "TOKYO", w - 2.396, -0.122, top - 4.946, 2.185, 0.417, 0x282B32, 0.056, "Wall"
-                    )
+                    letters(f, "TOKYO", w - 2.396, -0.122, top - 4.946, 2.185, 0.417, 0x282B32, 0.056, "Wall")
         else:
             wall(f, 0, w, 0xB3B2AE, H + 0.136, top - 0.219, -0.058, 0.33)
             n = max(1, round(w / 3.92))
@@ -153,9 +151,7 @@ def cladding():
                     if b - a > 2.4:
                         pane(f, "Wall", 0x85807B, (a + b) / 2, -0.081, z0 + dz / 2, 0.012, dz - 0.038)
                     for h in range(1, 10):
-                        pane(
-                            f, "Wall", 0x878887, (a + b) / 2, -0.086, z0 + dz * h / 10, b - a - 0.022, 0.019
-                        )
+                        pane(f, "Wall", 0x878887, (a + b) / 2, -0.086, z0 + dz * h / 10, b - a - 0.022, 0.019)
                     for x1 in [a + 0.012, b - 0.012]:
                         box(f, "Iron", 0x827E78, x1, -0.086, z0 + dz / 2, 0.024, 0.038, dz - 0.017)
                 for ax in [-0.349, 0.349] if i else [0.5]:
@@ -405,8 +401,11 @@ def cellar():
         light(f, j * 1.864 + 1.083, 0.069, 2.979, 24)
     for i in range(3):
         u = 18.188 + 2.273 * i
-        rod(O, "Iron", soot, (u, 6.145, 1.825), (u, 6.145, 5.588), 0.009, 6)
-        plaque(O, "signage", u, 6.116, 2.32, 0.642, 1.027, "Lit", teak)
+        # Two hangers keep the printed panel square. Its lower return
+        # clears a customer's head and no wire protrudes below it.
+        for anchor in (u - 0.216, u + 0.216):
+            rod(O, "Iron", soot, (anchor, 6.145, 3.241), (anchor, 6.145, 5.588), 0.009, 6)
+        plaque(O, "signage", u, 6.116, 2.761, 0.642, 1.027, "Lit", teak)
     # A strip is frosted up to the back of the cabinets. Retain a sightline
     # down each end aisle; this is not a second entrance from outside.
     pane(O, "Wall", 0x868176, 24.675, 5.054, 0.681, 7.987, 1.12)
@@ -422,39 +421,112 @@ def cellar():
                 c = rng.choice([0xD9C9AE, 0x714730, 0x615E3B, 0x822A25])
                 h = rng.uniform(0.26, 0.388)
                 box(O, "Wall", c, u, 13.597, z + 0.0205 + h / 2, 0.233, 0.292, h)
-                pane(O, "Wall", milk, u, 13.446, z + 0.188, 0.142, 0.127)
+                pane(O, "Wall", milk, u, 13.45, z + 0.188, 0.142, 0.127)
+                box(O, "Wall", c, u, 13.597, z + 0.036 + h, 0.207, 0.036, 0.031)
+                if k % 2 == 0:
+                    sign(O, "tid" + str((k + j + i) % 3), u, 13.363, z, 0.138, 0.046, "Tag")
     wall(O, 20.135, 30.346, teak, 2.952, 3.813, 13.439, 0.675, "Oak")
     plaque(O, "fresh", 23.177, 13.397, 3.447, 5.927, 0.639, "Lit", teak)
     plaque(O, "meals", 28.342, 13.396, 3.447, 3.91, 0.639, "Lit", teak)
-    for x in (20.14, 24.067, 27.989):
-        wall(O, x - 1.411, x + 1.411, 0x4C3024, 0.051, 1.055, 7.692, 1.275, "Oak")
+
+    # The street-facing window looks over the cabinets into the store.
+    # Three packs have different footprints and rims. Keep a price rail
+    # along each shelf, not individual price planes in mid-air.
+    def deli_pack(t):
+        if t == 0:
+            turn(O, "Lacquer", 0x493325, 0, 0, 0, [(0.074, 0), (0.112, 0.069)], 9, False)
+            turn(O, "Object", 0x839636, 0, 0, 0.061, [(0.106, 0), (0.099, 0.017)], 9)
+            for k in range(4):
+                a = k * pi / 2
+                rod(
+                    O,
+                    "Object",
+                    [0xCC6225, 0x6B973F, 0xF2D2A7, 0x873E29][k],
+                    (0.052 * cos(a), 0.052 * sin(a), 0.068),
+                    (0.059 * cos(a), 0.059 * sin(a), 0.099),
+                    0.041,
+                    6,
+                )
+            turn(O, "Case", 0xC5CED2, 0, 0, 0.069, [(0.114, 0), (0.106, 0.044), (0.086, 0.057)], 10)
+            box(O, "Wall", milk, 0, -0.01, 0.129, 0.078, 0.109, 0.005)
+            box(O, "Wall", 0x903C25, 0, -0.047, 0.133, 0.075, 0.021, 0.003)
+        elif t == 2:
+            box(O, "Lacquer", 0x402626, 0, 0, 0.027, 0.235, 0.297, 0.054, 0.006)
+            for s in [-1, 1]:
+                box(O, "Object", 0xF1DCBF if s == -1 else 0x89A755, s * 0.053, 0, 0.064, 0.102, 0.283, 0.03)
+            for j in range(4):
+                box(O, "Object", 0x964323, 0.051, -0.104 + 0.067 * j, 0.087, 0.079, 0.052, 0.024)
+            box(O, "Case", 0xCCDFD6, 0, 0, 0.088, 0.228, 0.286, 0.044)
+            box(O, "Wall", milk, 0, 0.049, 0.112, 0.231, 0.063, 0.006)
+            box(O, "Wall", 0x793829, 0.022, 0.039, 0.116, 0.136, 0.024, 0.002)
+        else:
+            for side in (-1, 1):
+                for j in range(2):
+                    x = side * 0.06
+                    y = -0.068 + j * 0.121
+                    c = 0xC6723A if t == 1 else (0xAC375A if j else 0xE89E3F)
+                    # A tapered terrine with clip-on lid. The turned bottom
+                    # sits on the shelf, the lid closes the cup; no inner
+                    # coplanar caps behind the opaque label.
+                    turn(O, "Object", c, x, y, 0, [(0.04, 0), (0.054, 0.093)], 8, False)
+                    ringv = [
+                        O(x + r * sin(k * pi / 4), y - r * cos(k * pi / 4), h)
+                        for r, h in ((0.058, 0.093), (0.056, 0.109))
+                        for k in range(8)
+                    ]
+                    add(
+                        "Case",
+                        0xD9E7E3,
+                        ringv,
+                        [(i, (i + 1) % 8, 8 + (i + 1) % 8, 8 + i) for i in range(8)] + [tuple(range(8, 16))],
+                    )
+                    band = [
+                        O(x + u, y + d, h)
+                        for h, d in ((0.014, -0.045), (0.109, -0.059), (0.111, 0.054))
+                        for u in (-0.025, 0.025)
+                    ]
+                    add("Wall", milk, band, [(0, 1, 3, 2), (2, 3, 5, 4)])
+                    pane(O, "Object", 0x811F35, x, y - 0.056, 0.054, 0.043, 0.018, -0.143)
+
+    for i, x in enumerate((20.14, 24.067, 27.989)):
+        wall(O, x - 1.411, x + 1.411, 0x4C3024, 0.026, 1.055, 7.692, 1.275, "Oak")
+        box(O, "Iron", soot, x, 8.684, 1.531, 2.808, 0.598, 0.993)
+        # The back of each case is covered, with a separate vent plinth.
+        box(O, "Iron", silver, x, 7.687, 0.225, 2.726, 0.045, 0.279)
+        for k in range(6):
+            box(O, "Iron", soot, x, 7.662, 0.133 + k * 0.04, 2.517, 0.012, 0.016)
+        for k in range(3):
+            box(O, "Oak", cedar, x - 0.858 + k * 0.858, 7.673, 0.704, 0.848, 0.029, 0.629, 0.007)
         for j in range(3):
             z = 1.073 + j * 0.374
             box(O, "Iron", silver, x, 8.074, z, 2.801, 0.683, 0.047)
-            box(O, "Glow", warm, x, 7.764, z - 0.029, 2.776, 0.023, 0.024)
+            box(O, "Glow", warm, x, 7.764, z - 0.029, 2.686, 0.023, 0.024)
+            box(O, "Iron", soot, x, 7.721, z, 2.708, 0.03, 0.079)
             for k in range(10):
-                t = (j + k // 6) % 4
+                t = (j + k // 5 + i) % 4
                 u = x - 1.211 + k * 0.272
-                if (k + 2 * j) % 14 == 0:
+                if (k + 2 * j + i * 7) % 13 == 0:
                     continue
-                box(O, "Lacquer", 0x282121, u, 7.894, z + 0.06, 0.255, 0.299, 0.071, 0.009)
-                box(
-                    O,
-                    "Object",
-                    [0x9B4F2F, 0xD9D3B8, 0xA7A34C, 0xC28A34][t],
-                    u,
-                    7.895,
-                    z + 0.135,
-                    0.231,
-                    0.251,
-                    0.087,
+                instance(
+                    "Deli " + str(t),
+                    O.at(u, 7.922 + 0.014 * sin(j + 5 * k), 0.033 * cos(k + i), z + 0.0235),
+                    lambda: deli_pack(t),
                 )
-                box(O, "Wall", milk, u, 7.91, z + 0.183, 0.069, 0.259, 0.008)
-                pane(O, "Wall", pearl, u, 7.729, z + 0.012, 0.126, 0.062)
+            for side in [-1, 1]:
+                u = x + 0.664 * side
+                t = (j + i + (1 if side > 0 else 0)) % 4
+                plaque(O, "deli" + str(t), u, 7.683, z, 0.198, 0.075, "Tag", silver, 0.027, 0.006)
         for u in (x - 1.381, x + 1.381):
             box(O, "Iron", silver, u, 8.04, 1.558, 0.053, 0.725, 1.037)
         pane(O, "Case", 0xCCDBE0, x, 7.661, 1.563, 2.723, 0.946)
         box(O, "Iron", soot, x, 8.056, 2.097, 2.833, 0.847, 0.116)
+        box(O, "Glow", warm, x, 7.727, 2.033, 2.729, 0.042, 0.018)
+        for k in [-1, 1]:
+            box(O, "Iron", silver, x + k * 0.03, 7.627, 1.577, 0.018, 0.043, 0.812)
+            box(O, "Iron", soot, x + k * 0.03, 7.607, 1.572, 0.03, 0.042, 0.246, 0.005)
+        if i == 1:
+            for s in [-1, 1]:
+                box(O, "Iron", silver, x + 1.132 * s, 8.066, 2.19, 0.042, 0.056, 0.21)
 
     # Bent labels use the same angular steps as the bottle body so the
     # paper follows the shoulder even from oblique angles after packing.
@@ -464,9 +536,20 @@ def cellar():
         glass = (0x1E3925, 0x52271A, 0x3E4C24, 0x3A171A)[t]
         foil = (0x7C2022, 0x261E21, 0xBC9551, 0x502A20)[t]
         turn(
-            O, "Lacquer", glass, 0, 0, 0,
-            [(radius - 0.005, 0), (radius, 0.01), (radius, shoulder),
-             (radius - 0.007, shoulder + 0.015), (0.014, 0.269), (0.014, 0.284)],
+            O,
+            "Lacquer",
+            glass,
+            0,
+            0,
+            0,
+            [
+                (radius - 0.005, 0),
+                (radius, 0.01),
+                (radius, shoulder),
+                (radius - 0.007, shoulder + 0.015),
+                (0.014, 0.269),
+                (0.014, 0.284),
+            ],
             10,
         )
         turn(O, "Iron", foil, 0, 0, 0.274, [(0.016, 0), (0.016, 0.04)], 8)
@@ -474,10 +557,17 @@ def cellar():
         h = (0.108, 0.087, 0.111, 0.098)[t]
         r = radius + 0.004
         grid(
-            "Tag", 0xFFFFFF, 4, 1,
-            lambda u, v: (r * sin((u - 0.5) * 0.8 * pi), -r * cos((u - 0.5) * 0.8 * pi),
-                          0.103 + h * (v - 0.5)),
-            "bottle" + str(t), smooth=True,
+            "Tag",
+            0xFFFFFF,
+            4,
+            1,
+            lambda u, v: (
+                r * sin((u - 0.5) * 0.8 * pi),
+                -r * cos((u - 0.5) * 0.8 * pi),
+                0.103 + h * (v - 0.5),
+            ),
+            "bottle" + str(t),
+            smooth=True,
         )
 
     # The two oak islands have their own feet and price clips. The lower
@@ -516,13 +606,11 @@ def cellar():
                     )
         for i in range(3):
             u = x + (i - 1) * 0.358
-            plaque(O, "tid" + str((i + j) % 3), u, 5.792, 1.036, 0.214, 0.137,
-                   "Print", brass, 0.044, 0.007)
+            plaque(O, "tid" + str((i + j) % 3), u, 5.792, 1.036, 0.214, 0.137, "Print", brass, 0.044, 0.007)
         # A stem belongs to the same piece of furniture as the sign.
         for i in range(2 - j):
             u = x + ((i - 0.5) * 0.512 if not j else 0.07)
-            plaque(O, "tid" + str(i + j * 2), u, 6.582, 1.913, 0.313, 0.202,
-                   "Print", soot, 0.022, 0.008)
+            plaque(O, "tid" + str(i + j * 2), u, 6.582, 1.913, 0.313, 0.202, "Print", soot, 0.022, 0.008)
             rod(O, "Iron", brass, (u, 6.597, 1.429), (u, 6.597, 1.818), 0.009, 6)
 
     # Close the splayed corner. The old two orthogonal floor plates
@@ -565,7 +653,7 @@ def cellar():
                     color = [0xF2CC7D, 0x95402D, 0xC89F61, 0xF0D9B3, 0x74834D][(k // 4 + j + 2 * i) % 5]
                     if (k + 3 * j + 5 * i) % 17 == 4:
                         continue
-                    box(O, "Wall", color, a, y, z + 0.121, 0.211, 0.356, 0.201)
+                    box(O, "Wall", color, a, y, z + 0.1185, 0.211, 0.356, 0.201)
                     if y < 11:
                         sign(O, "tid" + str((i + 2 * j) % 3), a, y - 0.184, z + 0.137, 0.173, 0.122, "Tag")
     # A narrower shelf under the northern window, facing the glass.
@@ -577,9 +665,7 @@ def cellar():
         for k in range(6):
             t = (k + int(dx) + 2) % 4
             u = x - 0.536 + 0.213 * k
-            instance(
-                "Glass bottles " + str(t), f.at(u, -0.084, -0.173 + 0.051 * k, 1.311), lambda: bottle(t)
-            )
+            instance("Glass bottles " + str(t), f.at(u, -0.084, -0.173 + 0.051 * k, 1.311), lambda: bottle(t))
             plaque(f, "tid" + str(t % 3), u, -0.378, 1.172, 0.166, 0.092, "Tag", brass, 0.04, 0.006)
 
     # The end rack follows the splayed wall. Keep a metre clear between
@@ -612,6 +698,25 @@ def cellar():
             for offset in (-0.23, 0.276):
                 sign(display, "tid" + str((j + k) % 3), x + offset, -0.409, z, 0.146, 0.079, "Tag")
 
+    # Restraints along the end gondolas. Tuck the short clips into the shelf.
+    for i in range(4):
+        u = 19.649 + 3.087 * i
+        for h in (0.962, 1.221, 1.48):
+            box(O, "Iron", brass, u, 10.657, h + 0.019, 2.293, 0.019, 0.056)
+            for j in range(3):
+                plaque(
+                    O,
+                    "tid" + str((i + j) % 3),
+                    u + (j - 1) * 0.72,
+                    10.622,
+                    h + 0.026,
+                    0.136,
+                    0.074,
+                    "Tag",
+                    soot,
+                    0.027,
+                    0.004,
+                )
     wall(O, 22.132, 25.976, teak, 2.136, 2.468, 7.998, 0.151, "Oak")
     plaque(O, "meals", 24.056, 7.974, 2.313, 3.484, 0.27, "Lit", soot, 0.055, 0.008)
 
@@ -727,5 +832,7 @@ views = {
     "detail": ((8.265, -4.698, 1.712), (14.936, 4.895, 2.389), 48),
     "wine": ((28.744, 3.314, 1.61), (30.621, 6.178, 1.408), 49),
     "office": ((69.7, -90.86, 18), (27.961, 15, 60.013), 73),
+    "pastries": ((3.694, 7.164, 1.586), (4.28, 9.378, 1.159), 51),
+    "dairy": ((23.824, 5.563, 1.589), (24.254, 8.066, 1.345), 52),
     "tables": ((4.327, 0.352, 1.617), (3.976, 8.74, 1.639), 53),
 }

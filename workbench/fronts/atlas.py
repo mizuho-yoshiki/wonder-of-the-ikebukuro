@@ -35,7 +35,10 @@ def assemble(here, dest):
             sheet[bounds] = np.pad(
                 np.asarray(image), [(margin, margin), (margin, margin), (0, 0)], mode="edge"
             )
-    Image.fromarray(sheet).save(dest, quality=90, method=6)
+    # With the Azalea frontage the 3291-line WebP is 679 kB at Q89,
+    # vs 750 kB at Q90. Extra mean absolute error < 0.06 per 8-bit
+    # channel. This is the distant sheet; close-up type stays lossless.
+    Image.fromarray(sheet).save(dest, quality=89, method=6)
     print("street metres at 12 px/m", sheet.shape, dest.stat().st_size, "bytes")
 
 

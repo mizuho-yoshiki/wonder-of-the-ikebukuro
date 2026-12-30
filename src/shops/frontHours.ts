@@ -17,6 +17,7 @@ export function streetHours(site: Address, minute: number) {
 // x is the unstaffed entrance light. y/z/w light the independently rented
 // units, regardless of the ground floor shutter. Sources in design/sources.md.
 export function tenantLights(out: Vector4, name: string, minute: number) {
+  if (name === 'bic') return out.set(power(660, 1200, minute), 0, 0, 0)
   if (name === 'azalea') {
     return out.set(0.23 + 0.67 * power(438, 1290, minute), power(660, 1200, minute), 0, 0)
   }

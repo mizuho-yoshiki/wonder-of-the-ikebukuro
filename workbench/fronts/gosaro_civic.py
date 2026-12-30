@@ -13,6 +13,7 @@ from architecture import H, W, frame, wall, plaque, light, window, steel
 views = {
     "front": ((5.4, -39, 3.15), (14.8, 4.72, 18.62), 57),
     "detail": ((-9.9, 3.54, 1.863), (-1.05, 4.614, 1.98), 64),
+    "chairs": ((7.04, -3.774, 1.631), (8.301, 1.412, 1.037), 48),
     "proof": ((50.2, -24, 3.12), (20, 9.18, 17.2), 53),
 }
 set_finish("Lacquer", roughness=0.25, metallic=0.327)
@@ -169,22 +170,107 @@ for l, r in [(0.03, 6.59), (W - 6.59, W - 0.03)]:
 wall(O, 1.67, 2.572, 0x555755, 1.193, 1.705, 0.007, 0.073, "Iron", 0.01)
 sign(O, "notice", 2.121, -0.009, 1.45, 0.786, 0.228)
 plaque(O, "notice2", 3.057, -0.012, 1.473, 0.371, 0.496, "Print", metal, 0.067)
-# Steel guard and modest south-side glazing behind the recessed opening.
+# The recess between the south pylons is an artwork, not an entry with
+# door pulls across the face. Deepen the reveals to the black splashback.
+section("01b · stainless chairs, fluted recess, catch basin")
+mid = W / 2
+wall(O, 6.546, W - 6.546, 0x262527, -0.18, 3.131, 3.974, 0.283)
+for side in (-1, 1):
+    sx = mid + side * 1.506
+    for i in range(3):
+        for j in range(4):
+            box(
+                O,
+                "Wall",
+                (0x97795F, 0x9E8169, 0xAE8D70)[(i * 3 + j) % 3],
+                sx,
+                0.58 + 1.13 * i,
+                0.504 + 0.988 * j,
+                0.13,
+                1.117,
+                0.975,
+            )
+    for i in range(3):
+        box(O, "Wall", 0x846956, mid + side * 1.495, 0.618 + 1.13 * i, 0.117, 0.171, 1.118, 0.157)
+    box(O, "Wall", 0x66523D, mid + side * 1.462, 3.713, 1.49, 0.214, 0.645, 2.886)
+box(O, "Wall", 0x6B5345, mid, 1.71, -0.09, 3.32, 3.457, 0.278)
+for i in range(4):
+    for j in range(4):
+        box(
+            O,
+            "Wall",
+            (0xA88871, 0xB1937E, 0xA38169, 0xAC8B70)[(5 * i + 3 * j) % 4],
+            mid + (i - 1.5) * 0.741,
+            0.38 + 0.754 * j,
+            0.042,
+            0.735,
+            0.748,
+            0.067,
+        )
 for j in range(3):
-    box(O, "Iron", 0xBDBCB9, W / 2, 1.73, 1.982 + j * 0.114, 3.088, 0.054, 0.041)
-for t in [7.038, 8.21, 9.396]:
-    light(O, t, 0.269, 2.848, 17)
-
+    for i in range(4):
+        box(O, "Iron", 0x676461, mid + (j - 1) * 0.997, 0.175 + i * 1.047, 2.925, 0.991, 1.042, 0.194)
+        if i in (0, 2) and j != 1:
+            light(O, mid + (j - 1) * 0.997, 0.296 + i * 1.02, 2.827, 17)
+# The polished steel reflects very different tones under the soffit and
+# towards the plaza. Each layer has its own return and a curved silhouette.
+for j, (u, v, a) in enumerate([(-0.847, 0.629, -0.169), (0.638, 2.041, -0.823)]):
+    g = O.at(mid + u, v, a, 0.0755)
+    for i in range(9):
+        t = i / 8
+        f = g.at(0, 0.025, -1.66 * (1 - t) if j == 0 else 1.55 * (1 - t))
+        box(f, "Iron", 0x807E79 if i < 3 else 0xB0AEAA, 0, 0, 0.032 + i * 0.064, 0.594, 0.431, 0.064, 0.003)
+    box(g, "Iron", 0xC3C2C1, 0, 0.003, 0.613, 0.607, 0.559, 0.074, 0.006)
+    for i in range(18):
+        t = i / 17
+        theta = (-0.817 if not j else 1.198) * sin(pi * t * 1.91)
+        # Each plate rests on the one below it. Twist about the back,
+        # leaving the front of the chair free and the seat continuous.
+        f = g.at(0.04 * sin(2 * pi * t), 0.208 + 0.05 * sin(pi * t), theta)
+        box(
+            f,
+            "Iron",
+            (0xA8A7A4, 0xB5B4B2, 0xC1C1BD)[(i // 3 + j) % 3],
+            0,
+            0,
+            0.682 + i * 0.064,
+            0.596,
+            0.116,
+            0.064,
+            0.003,
+        )
+# Narrow, recessed water channel with four short streams, metal lip and
+# individual ripple highlights. The dark panel behind it reflects the jets.
+dark_pane(O, mid - 1.36, mid + 1.36, 3.763, 0.05, 2.829, 0x252828, 2)
+box(O, "Iron", 0x353332, mid, 3.456, 0.096, 2.958, 0.931, 0.173)
+box(O, "Lacquer", 0x38464B, mid, 3.419, 0.191, 2.795, 0.743, 0.027)
+box(O, "Iron", metal, mid, 3.014, 0.191, 2.959, 0.063, 0.057, 0.005)
+for s in [-1, 1]:
+    box(O, "Iron", metal, mid + 1.436 * s, 3.429, 0.19, 0.068, 0.818, 0.062, 0.005)
+    for j in range(4):
+        box(O, "Iron", 0xB5B6B4, mid + 1.252 * s, 3.389, 0.257 + j * 0.134, 0.36, 0.694, 0.134, 0.002)
+for i in range(4):
+    x = mid - 0.813 + 0.542 * i
+    y = 3.382 + 0.019 * cos(i * 1.23)
+    h = 0.298 + 0.126 * (i % 3 == 1) + 0.037 * sin(11 * i)
+    rod(O, "Iron", 0x959088, (x, y, 0.198), (x, y, 0.229), 0.043, 12)
+    rod(O, "Glass", 0xDDEAF0, (x, y, 0.23), (x, y, h), 0.028, 8, tip=0.016)
+    for j in range(4):
+        a = pi * j / 2 + i * 0.38
+        p = (x + 0.026 * cos(a), y + 0.025 * sin(a), h - 0.019)
+        rod(O, "Lacquer", 0xA6B5B8, (x, y, 0.226), p, 0.006, 6)
+        rod(O, "Glass", 0xD1DFEA, p, (x + 0.053 * cos(a), y + 0.047 * sin(a), 0.209), 0.009, 5, tip=0.016)
+    v = []
+    for j in range(16):
+        a = j * pi / 8
+        for r in (0.109, 0.116):
+            v.append(O(x + r * cos(a), y + r * sin(a), 0.206))
+    add("Iron", 0x829095, v, [(j, j + 1, (j + 3) % 32, (j + 2) % 32) for j in range(0, 32, 2)])
 for x in [6.71, W - 6.71]:
     box(O, "Iron", 0x65533E, x, 2.245, 17.401, 0.128, 0.422, 28.782)
 wall(O, 6.33, W - 6.33, 0x403935, 31.724, 36.54, 6.394, 2.46)
-box(O, "Iron", 0x72675E, W / 2, 1.131, 34.165, 3.367, 2.007, 0.272)
+box(O, "Iron", metal, mid, 1.091, 34.165, 3.367, 2.007, 0.272)
 window(O, 6.61, W - 6.61, 3, 0.199, 34.31, 35.51, metal, 0, 0, 0xA8BBC4)
-wall(O, 6.61, W - 6.61, dark, -0.19, 3.156, 2.063, 0.38)
-box(O, "Iron", 0x968372, W / 2, 1.056, 2.949, 3.311, 2.53, 0.188)
-window(O, 6.676, W - 6.676, 4, 0.953, 0.022, 2.864, stile)
-for x in [7.194, 7.923, 8.71, 9.391]:
-    box(O, "Iron", steel, x, 0.861, 1.173, 0.03, 0.07, 0.523)
 # Plain south fascia. The lettered office entrance is on the west face.
 box(O, "Iron", stile, W / 2, -0.231, 2.926, 3.309, 0.092, 0.154)
 for u in (6.832, 9.661):
@@ -394,11 +480,11 @@ for j in range(20):
     if j in (7, 13):
         box(g, "Iron", stile, 0, 0.005, 1.394, 0.041, 0.105, 2.675)
     if j in (4, 6, 8, 9, 10, 12, 14, 15):
-        sign(g, "notice" + str(j % 4), 0, -0.018, 0.791, 0.259, 0.356)
+        sign(g, "notice" + str(j % 4), 0, 0.001, 0.791, 0.259, 0.356)
     if j in (6, 10, 13):
-        sign(g, "inward" if j == 10 else "notice1", 0, -0.017, 1.876, 0.255, 0.298)
+        sign(g, "inward" if j == 10 else "notice1", 0, 0.001, 1.876, 0.255, 0.298)
     if j in (8, 11):
-        box(g, "Iron", metal, 0, -0.064, 1.243, 0.026, 0.135, 0.491, 0.005)
+        box(g, "Iron", metal, 0, -0.108, 1.243, 0.026, 0.032, 0.491, 0.005)
 for i in (-1, 1):
     wall(foyer, x + i * 1.887 - 0.531, x + i * 1.887 + 0.531, 0x525353, 0.003, 2.683, -0.837, 0.942)
     light(foyer, x + i * 0.724, -1.27, 2.735, 31)
@@ -456,11 +542,68 @@ for i in (-1, 1):
     for j in range(4):
         box(foyer, "Iron", 0x434440, a - 0.243 + 0.165 * j, -0.831, 1.391, 0.017, 0.073, 2.413)
 
-# Low freestanding notices visible through the glass.
-for u, k in [(-0.837, "notice2"), (-0.04, "notice1"), (0.771, "notice0")]:
-    plaque(foyer, k, x + u, -1.351, 1.092, 0.559, 0.739, "Print", 0x676565)
-    box(foyer, "Iron", steel, x + u, -1.31, 0.39, 0.044, 0.037, 0.723)
-    box(foyer, "Iron", steel, x + u, -1.31, 0.047, 0.471, 0.252, 0.033)
+# Leave a continuous 1.64 m to the inner door. Offset a single easel to
+# one side and a wheeled umbrella stand to the other, inside the glass.
+desk = foyer.at(x - 1.075, -1.313, 0.246)
+plaque(desk, "notice2", 0, -0.026, 1.125, 0.457, 0.662, "Print", 0x706A65, 0.032, 0.012)
+for j in [-1, 1]:
+    box(desk, "Iron", steel, 0.183 * j, 0.002, 0.443, 0.025, 0.028, 0.779)
+    box(desk, "Iron", steel, 0.183 * j, 0.012, 0.042, 0.056, 0.277, 0.039)
+    box(desk, "Iron", metal, 0.183 * j, -0.036, 1.478, 0.057, 0.031, 0.027)
+box(desk, "Iron", steel, 0, 0.009, 0.492, 0.391, 0.023, 0.026)
+g = foyer.at(x + 1.096, -1.49, -0.168)
+for i in [-1, 1]:
+    for j in [-1, 1]:
+        rod(
+            g,
+            "Iron",
+            dark,
+            (i * 0.192 - 0.014, j * 0.097, 0.06),
+            (i * 0.192 + 0.014, j * 0.097, 0.06),
+            0.037,
+            10,
+        )
+        box(g, "Iron", metal, i * 0.192, j * 0.097, 0.335, 0.024, 0.024, 0.541)
+    box(g, "Iron", steel, 0, i * 0.097, 0.592, 0.406, 0.025, 0.027)
+box(g, "Iron", 0x514F4C, 0, 0, 0.113, 0.452, 0.249, 0.032, 0.007)
+for i in range(7):
+    box(g, "Iron", metal, (i - 3) * 0.064, 0, 0.592, 0.013, 0.193, 0.023)
+for j in (0, 2, 5):
+    # Hook and folded sleeve are separate; shafts stop in the drip tray.
+    a = (j - 2.5) * 0.064
+    rod(g, "Iron", stile, (a, 0, 0.122), (a, 0, 0.862), 0.008)
+    rod(g, "Twill", [0x3F4D54, 0x364043, 0x7A725E][j % 3], (a, 0, 0.219), (a, 0, 0.759), 0.014, 8, tip=0.031)
+    for i in range(7):
+
+        def p(m):
+            return (a, 0.041 * (1 - cos(m * pi / 7)), 0.862 + 0.041 * sin(m * pi / 7))
+
+        rod(g, "Iron", dark, p(i), p(i + 1), 0.011, 6)
+# Twin tracks and safety strips follow the actual curvature of the door.
+for j in range(20):
+    t = ((j + 0.5) / 20 - 0.5) * pi
+    g = foyer.at(x + rad * sin(t), -0.666 - rad * cos(t), t)
+    for y in [-0.062, 0.059]:
+        box(g, "Iron", stile, 0, y, 0.042, 0.316, 0.029, 0.021)
+    for h in (1.282, 1.297):
+        box(g, "Iron", 0xD6D4B9, 0, 0.001, h, 0.279, 0.003, 0.008)
+    if j in (5, 14):
+        plaque(g, "notice2", 0, -0.009, 1.481, 0.234, 0.307, "Print", stile, 0.011, 0.005)
+    if j in (8, 11):
+        for h in (1.066, 1.443):
+            rod(g, "Iron", metal, (0, -0.108, h), (0, 0.018, h), 0.029, 10)
+    if j in (9, 10):
+        sign(g, "inward", 0, 0.001, 1.529, 0.229, 0.152)
+# Door drive, rail cover, rubber seals and a second semicircular header.
+for j in range(20):
+    t = ((j + 0.5) / 20 - 0.5) * pi
+    g = foyer.at(x + rad * sin(t), -0.666 - rad * cos(t), t)
+    box(g, "Iron", 0x858584, 0, 0, 2.645, 0.357, 0.31, 0.198, 0.003)
+    box(g, "Iron", 0x312E2E, 0, -0.037, 2.537, 0.32, 0.065, 0.024)
+    if j % 3 == 0:
+        box(g, "Iron", steel, 0, -0.162, 2.62, 0.039, 0.017, 0.093)
+box(foyer, "Iron", 0x303335, x, -2.832, 2.581, 0.315, 0.076, 0.067, 0.018)
+box(foyer, "Lacquer", 0x18302F, x, -2.881, 2.585, 0.114, 0.042, 0.037, 0.007)
 
 section("05  East wing · equipment and covered recess")
 # Narrow footprint da811957, seen obliquely from the park. Vertical fins

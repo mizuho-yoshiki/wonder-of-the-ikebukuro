@@ -256,33 +256,57 @@ for x, z, key, w, h in [
     (3.951, 0.729, "green-menu", 0.171, 0.385),
     (3.228, 0.318, "eat", 0.411, 0.106),
 ]:
-    sign(O, key, x, 0.584, z, w, h)
-for x in (1.661, 2.956):
-    box(O, "Oak", 0x774735, x, 2.894, 0.619, 0.113, 2.132, 1.131, 0.014)
-    box(O, "Oak", 0xB28B57, x, 2.892, 1.206, 0.16, 2.178, 0.061, 0.009)
-    rod(O, "Iron", alu, (x, 1.838, 0.985), (x, 3.933, 0.083), 0.035)
+    # Handbills fixed to the door glass between, not in front of, the pulls.
+    sign(O, key, x, 0.640, z, w, h)
+
+# The first tread drops from the landing, without a step up or a slab of
+# pavement across the opening. Keep the cut behind the entrance threshold.
+stairwell = (3.007, 1.994, 4.375, 4.37)
+rise, going, sill = 0.157, 0.293, 0.093
+for x in (2.953, 4.429):
+    box(O, "Oak", 0x774735, x, 3.216, -0.326, 0.127, 2.567, 2.661)
+    box(O, "Oak", 0xAA7C56, x, 3.222, 1.013, 0.157, 2.573, 0.054, 0.008)
+box(O, "Oak", 0x7A4A31, 3.691, 4.464, -0.882, 1.568, 0.209, 1.821)
 for j in range(8):
-    box(
-        O,
-        "Wall",
-        0xDCC1A2 if j < 6 else 0xB09473,
-        3.691,
-        1.975 + j * 0.297,
-        0.113 - j * 0.161,
-        1.348,
-        0.304,
-        0.233,
-    )
-    box(O, "Iron", 0x694D3B, 3.691, 1.846 + j * 0.297, 0.233 - j * 0.161, 1.342, 0.036, 0.012)
-for x in (3.077, 4.318):
-    path(O, "Iron", 0x9D713F, [(x, 1.331, 1.063), (x, 1.977, 1.063), (x, 4.054, -0.058)], 0.031, 10)
-    for y in (1.347, 1.913, 2.986):
-        rod(O, "Iron", alu, (x, y, 0.088), (x, y, 1.057 - max(0, y - 1.977) * 0.54), 0.02)
+    y = 2.011 + j * going
+    z = sill - (j + 1) * rise
+    box(O, "Wall", 0xDCC1A2 if j < 6 else 0xB09473, 3.691, y + going / 2, z - 0.119, 1.36, going, 0.238)
+    box(O, "Iron", 0x684736, 3.691, y + 0.029, z + 0.002, 1.34, 0.038, 0.006)
+    for k in (-1, 1):
+        box(O, "Iron", 0xBA9167, 3.691, y + 0.031 + k * 0.012, z + 0.005, 1.326, 0.004, 0.002)
+    if j % 2 == 1:
+        box(O, "Iron", ink, 4.36, y + 0.147, z + 0.31, 0.034, 0.142, 0.069, 0.006)
+        box(O, "Glow", 0xFFF0CF, 4.339, y + 0.147, z + 0.307, 0.01, 0.105, 0.025)
+for x in (3.077, 4.305):
+    path(O, "Iron", 0x9D713F, [(x, 1.561, 1.063), (x, 2.011, 1.063), (x, 4.355, 1.063 - 8 * rise)], 0.031, 10)
+    for j in (-2, -1, 2, 5, 7):
+        y = 1.612 if j == -2 else 1.935 if j == -1 else 2.011 + (j + 0.5) * going
+        h = sill - max(j + 1, 0) * rise
+        rod(O, "Iron", alu, (x, y, h), (x, y, 1.063 - max(0, y - 2.011) * rise / going), 0.019)
+        rod(O, "Iron", steel, (x, y, h), (x, y, h + 0.019), 0.044)
+# Menu book, sign-in pad, ceramic planter and a small shelf at the left
+# of the stairs. Staff can reach the shelf from the landing.
+box(O, "Oak", 0x725034, 2.203, 1.893, 0.569, 1.243, 0.339, 0.957, 0.015)
+box(O, "Oak", 0xBA8959, 2.198, 1.854, 1.082, 1.321, 0.435, 0.078, 0.013)
+for x in (1.64, 2.197, 2.759):
+    box(O, "Oak", 0xA76C43, x, 1.723, 0.569, 0.043, 0.046, 0.92)
+for j in range(2):
+    x = 1.861 + 0.194 * j
+    a = -0.279 if j == 0 else 0.197
+    g = O.at(x, 1.883, a, 1.121)
+    box(g, "Oak", ink, 0, 0.003, 0.151, 0.178, 0.019, 0.302, 0.006, -0.146)
+    sign(g, "red-menu" if j == 0 else "green-menu", 0, -0.009, 0.151, 0.164, 0.27, "Print", -0.146)
+    box(g, "Oak", ink, 0, 0.023, 0.016, 0.173, 0.114, 0.024)
+box(O, "Oak", 0x503629, 2.362, 1.843, 1.132, 0.238, 0.283, 0.022, 0.006)
+box(O, "Wall", ivory, 2.354, 1.845, 1.145, 0.212, 0.267, 0.005)
+for j in range(10):
+    box(O, "Iron", alu, 2.355, 1.736 + 0.024 * j, 1.148, 0.196, 0.0015, 0.0016)
+rod(O, "Lacquer", ink, (2.463, 1.764, 1.153), (2.454, 1.907, 1.153), 0.006)
 # Wall behind the rail on the landing and a sprig in a ceramic pot.
 wall(O, 1.34, 3.022, 0xB28B68, 0.078, 2.672, 2.081, 0.135, "Oak")
 blades(O, 2.151, 2.066, 0.545, 1.451, 0.846, 19, 0x886747)
 plaque(O, "shabu-title", 2.228, 2.045, 1.682, 1.143, 0.846, "Lit", ink, 0.052, 0.022)
-plaque(O, "down", 3.697, 4.405, 1.244, 1.52, 0.624, "Lit", ink, 0.088, 0.01)
+plaque(O, "down", 3.697, 4.405, 1.244, 1.318, 0.624, "Lit", ink, 0.088, 0.01)
 turn(O, "Wall", 0xDECF9A, 2.676, 1.882, 1.121, [(0.062, 0), (0.086, 0.121), (0.067, 0.157), (0.052, 0.19)])
 for i in range(12):
     a = i * 2.4
@@ -319,7 +343,12 @@ section("C04 • Recessed shoe store, open display and leather uppers")
 
 # Each last is a loft through heel, instep and toe. The soles and the opening
 # are separate. Colour and tilt change by pair; no texture planes for the shoes.
-def shoe(col):
+def shoe(col, rake=0):
+    # Local pitch around the heel-to-toe direction for a pair displayed on
+    # a sloping ledge. Rotate the actual sole, laces and heel together.
+    def sole(x, y, z):
+        return O(x, y * cos(rake) - z * sin(rake), y * sin(rake) + z * cos(rake))
+
     rows = [
         (-0.154, 0.009, 0.048),
         (-0.143, 0.036, 0.059),
@@ -336,9 +365,8 @@ def shoe(col):
         for j in range(9):
             a = (0.185 + j * 0.07875) * pi
             x = r * cos(a) / 0.84
-            h = 0.024 + (z - 0.024) * sin((j / 8) * pi) ** 0.6
-            vv.append(O(x, y, h))
-    # Positive z over the tongue.
+            h = 0.024 + (z - 0.024) * sin(j * pi / 8) ** 0.6
+            vv.append(sole(x, y, h))
     face = [(i + 9, i + 10, i + 1, i) for i in range(len(vv) - 9) if i % 9 != 8]
     face.extend([tuple(range(9)), tuple(range(len(vv) - 1, len(vv) - 10, -1))])
     add("Object", col, vv, face, smooth=True)
@@ -347,30 +375,47 @@ def shoe(col):
     add(
         "Object",
         ink,
-        [O(x, y, h) for h in (0.008, 0.026) for x, y in p],
-        [(j, (j + 1) % n, (j + 1) % n + n, j + n) for j in range(n)] + [tuple(range(n, 2 * n))],
+        [sole(x, y, h if h > 0.01 or y > -0.07 else 0) for h in (0.008, 0.026) for x, y in p],
+        [(j, (j + 1) % n, (j + 1) % n + n, j + n) for j in range(n)]
+        + [tuple(range(n, n * 2)), tuple(range(n - 1, -1, -1))],
     )
-    box(O, "Object", 0x392622, 0, 0.089, 0.006, 0.061, 0.077, 0.012)
-    ellipse(O, "Object", 0x271E19, 0, 0.084, 0.1, 0.022, 0.041, 0.008, 9)
-    for i in range(3):
-        box(
-            O,
-            "Rib",
-            0xBD9973 if col == 0xA4845E else 0x473630,
-            0,
-            -0.023 + i * 0.018,
-            0.102 + i * 0.007,
-            0.046,
-            0.005,
-            0.005,
+    box(sole, "Object", 0x37251E, 0, 0.089, 0.006, 0.061, 0.077, 0.012)
+    # Padded collar and recessed dark lining, with the back seam proud.
+    rim = [
+        (0.025 * cos(i * pi / 6), 0.084 + 0.047 * sin(i * pi / 6), 0.106 - 0.003 * sin(i * pi / 6))
+        for i in range(12)
+    ]
+    add("Object", 0x241D19, [sole(*a) for a in rim], [tuple(range(12))])
+    add(
+        "Object",
+        col,
+        [
+            sole(
+                0.025 * w * cos(i * pi / 6), 0.084 + 0.047 * w * sin(i * pi / 6), h - 0.003 * sin(i * pi / 6)
+            )
+            for w, h in [(1, 0.107), (1.19, 0.102)]
+            for i in range(12)
+        ],
+        [(12 + j, 12 + (j + 1) % 12, (j + 1) % 12, j) for j in range(12)],
+        smooth=True,
+    )
+    box(sole, "Object", 0x574436, 0, 0.142, 0.059, 0.012, 0.006, 0.059)
+    lace = 0xC6A47F if col == 0xA4845E else (0x413332 if col == 0x513127 else 0x43403A)
+    if col != 0xA4845E:
+        for i in range(3):
+            box(sole, "Rib", lace, 0, -0.023 + i * 0.018, 0.101 + i * 0.007, 0.046, 0.005, 0.005)
+    else:
+        box(sole, "Rib", 0x855C3B, 0, -0.009, 0.105, 0.067, 0.018, 0.007, 0, 0.36)
+        box(sole, "Rib", 0xC7AD67, 0.027, -0.009, 0.103, 0.014, 0.02, 0.01, 0, 0.36)
+
+
+def pairs(f, x, y, z, col, j, rake=0):
+    theta = (0.118 if j % 3 else -0.04) if not rake else 0.0
+    for side in (-1, 1):
+        g = f.at(x + 0.068 * side, y, (0 if rake else 0.046) * side + theta, z)
+        instance(
+            ("Tilted " if rake else "Last ") + "%x" % col, g, lambda: shoe(col, rake), 1 if j % 4 else 0.916
         )
-
-
-def pairs(f, x, y, z, col, j):
-    theta = 0.13 if j % 3 else -0.034
-    for i in (-1, 1):
-        g = f.at(x + 0.064 * i, y, 0.056 * i + theta, z)
-        instance("Last %x" % col, g, lambda: shoe(col), 1 if j % 4 else 0.916)
 
 
 room(O, 10.292, 13.682, 6.832, 2.573, 0.047, 0.537, 0xC5B39D, 0xBE9665, start=0.067)
@@ -406,46 +451,76 @@ def handbag(f, x, y, z, c):
 
 window(O, 12.834, 13.505, 1, 0.096, 0.637, 2.363, 0x746B5B)
 box(O, "Wall", skin, 13.169, 0.479, 0.342, 0.689, 0.884, 0.599, 0.015)
-for k, z in enumerate((0.651, 1.071, 1.493, 1.905)):
-    box(O, "Iron", 0x9C9482, 13.171, 0.412, z, 0.582, 0.493, 0.032, 0.005)
-    if k == 3:
-        handbag(O, 13.109, 0.401, z + 0.023, 0x936750)
+# The verticals span the shelves. The small shelf-edge cards have clips.
+for x in (12.909, 13.438):
+    box(O, "Iron", alu, x, 0.608, 1.495, 0.027, 0.046, 1.736)
+for i, h in enumerate((0.651, 1.071, 1.493, 1.905)):
+    box(O, "Iron", 0x9C9482, 13.171, 0.412, h, 0.582, 0.493, 0.032, 0.005)
+    if i == 3:
+        handbag(O, 13.109, 0.401, h + 0.016, 0x936750)
     else:
-        pairs(O, 13.035, 0.418, z + 0.017, [0x513127, 0x27262A, 0xB58C61][k], k)
-    plaque(O, "sole", 13.356, 0.214, z + 0.071, 0.144, 0.074, "Print", 0x725136, 0.009, 0.004)
-    light(O, 13.198, 0.326, z + 0.4 if k < 3 else 2.341, 4, day, 0.051)
+        pairs(O, 13.053, 0.408, h + 0.016, [0x513127, 0x27262A, 0xA4845E][i], i)
+    plaque(O, "yen", 13.35, 0.214, h + 0.059, 0.146, 0.076, "Print", 0x725136, 0.009, 0.003)
+    box(O, "Iron", alu, 13.349, 0.236, h + 0.031, 0.073, 0.035, 0.038)
+    light(O, 13.198, 0.326, h + 0.397 if i < 3 else 2.341, 4, day, 0.048)
+# Ordinary street shoes are displayed in inclined pairs on oak to the left.
+# The wall opposite has square ivory dividers, softer colours and leather bags.
 cols = (0x27262A, 0x513127, 0x27262A, 0x27262A, 0xA4845E)
-for s in range(2):
-    f = O.at(10.722 if not s else 13.209, 3.827, pi / 2 if not s else -pi / 2)
+for side in range(2):
+    f = O.at(10.722 if not side else 13.209, 3.827, pi / 2 if not side else -pi / 2)
+    oak_side = side == 0
+    colour = 0xC08A50 if oak_side else 0xDED6C2
+    box(f, "Oak", colour, 0, 0.273, 1.253, 4.912, 0.061, 2.416)
+    box(f, "Oak", 0x786043 if oak_side else 0x97876C, 0, 0.037, 0.117, 4.794, 0.312, 0.14)
+    box(f, "Oak", colour, 0, 0.012, 0.203, 4.91, 0.406, 0.038, 0.004)
+    if not oak_side:
+        for i in range(7):
+            box(f, "Oak", colour, -2.406 + i * 0.802, 0.048, 1.178, 0.033, 0.399, 1.924, 0.002)
+    # Stop short of eye level for the shallow spotlights. Fixed stops
+    # at each toe keep shoes on their sloped shelves.
     for h in range(5):
-        z = 0.369 + 0.376 * h
-        box(f, "Oak", 0xD9AD71, 0, 0.071, z, 4.814, 0.362, 0.051, 0.008)
-        box(f, "Glow", 0xFFD59D, 0, -0.066, z - 0.036, 4.611, 0.028, 0.019)
+        z = 0.392 + 0.369 * h
+        rake = 0.254 if (oak_side and h < 4) else 0
+        box(f, "Oak", colour, 0, 0.046, z, 4.846, 0.402, 0.035, 0.006, rake)
+        front = 0.046 - 0.201 * cos(rake)
+        bottom = z - 0.201 * sin(rake)
+        box(f, "Glow", 0xFFF2D6, 0, front + 0.037, bottom - 0.021, 4.688, 0.018, 0.013)
+        box(f, "Iron", 0xB9965A if oak_side else 0xAD9984, 0, front, bottom, 4.855, 0.014, 0.049)
+        if rake:
+            box(f, "Oak", 0x875733, 0, front + 0.018, bottom + 0.034, 4.834, 0.015, 0.041)
         for i in range(12):
-            x = -2.136 + i * 0.381
-            if h == 4 and i % 4 == 1:
-                handbag(f, x, 0.038, z + 0.028, [0x896038, 0x3F4256, 0xD7845B, 0x31292A][(i // 4 + s) % 4])
-            elif h == 4 and i % 3:
-                box(f, "Lacquer", red, x, 0.016, z + 0.092, 0.306, 0.228, 0.127, 0.011)
-                box(f, "Lacquer", 0x963637, x, 0.016, z + 0.154, 0.313, 0.231, 0.032, 0.006)
-                sign(f, "regal", x, -0.105, z + 0.103, 0.158, 0.053)
-            elif i % 6 != 3 or h % 2:
-                pairs(f, x, 0.049, z + 0.029, cols[(i + 3 * h + s) % 5], i + h)
-                sign(f, "sole", x, -0.114, z, 0.152, 0.034, "Tag")
-    for j in range(5):
-        box(f, "Iron", 0x9B9A91, -2.374 + j * 1.187, 0.092, 1.259, 0.026, 0.412, 2.256, 0.003)
-    for x in (-2, -1, 0, 1, 2):
-        light(f, x, -0.391, 2.569, 22, warm, 0.062)
+            x = -2.205 + i * 0.401
+            if h == 4 and ((i + side) % 4 == 1):
+                handbag(f, x, 0.039, z + 0.017, [0x896038, 0x3F4256, 0xD7845B, 0x31292A][(i // 4 + side) % 4])
+            elif h == 4 and (i + side) % 3:
+                box(f, "Lacquer", red, x, 0.016, z + 0.083, 0.303, 0.228, 0.132, 0.009)
+                box(f, "Lacquer", 0xA33738, x, 0.016, z + 0.145, 0.313, 0.237, 0.028, 0.005)
+                sign(f, "regal", x, -0.104, z + 0.091, 0.16, 0.053)
+            elif (i * 5 + h * 7 + side) % 13 != 2:
+                col = (
+                    cols[(i + 3 * h + side) % 5] if oak_side else (0xA4845E, 0x27262A, 0x513127)[(h + i) % 3]
+                )
+                pairs(f, x, 0.046, z + 0.0175 / cos(rake), col, i + h, rake)
+                sign(f, "sole", x, front - 0.008, bottom, 0.152, 0.033, "Tag")
+    for i in range(4):
+        light(f, -1.815 + 1.211 * i, -0.398, 2.569, 22, warm, 0.062)
+
+# A low mirror on the back of the red jamb faces the fitting stool.
+box(O, "Oak", oak, 10.768, 0.857, 0.541, 0.672, 0.043, 0.842, 0.011)
+box(O, "Lacquer", 0xB7BDB5, 10.768, 0.881, 0.536, 0.622, 0.016, 0.782, 0.005)
 box(O, "Lacquer", 0x702737, 11.899, 6.684, 2.248, 1.769, 0.054, 0.361, 0.011)
 sign(O, "regal", 11.899, 6.645, 2.248, 0.972, 0.26, "Lit")
-# A seat facing the mirror with a small wooden shoehorn.
-box(O, "Oak", 0x7C5037, 12.361, 5.531, 0.246, 0.456, 0.998, 0.381, 0.019)
-box(O, "Cotton", 0x6B3635, 12.361, 5.533, 0.473, 0.473, 1.027, 0.102, 0.033)
+box(O, "Oak", 0x7C5037, 12.361, 5.531, 0.237, 0.456, 0.998, 0.38, 0.019)
+box(O, "Cotton", 0x6B3635, 12.361, 5.533, 0.472, 0.473, 1.027, 0.102, 0.033)
+for side in (-1, 1):
+    box(O, "Twill", 0xC89069, 12.361 + side * 0.234, 5.531, 0.468, 0.005, 0.988, 0.006)
+# Rear accessories and fitting kit.
+box(O, "Oak", 0x83512D, 11.965, 6.581, 1.929, 2.754, 0.191, 0.042)
 for j in range(12):
     x = 10.837 + j * 0.176
-    box(O, "Lacquer", cols[j % 5], x, 6.455, 1.28, 0.049, 0.037, 1.323, 0.006)
+    rod(O, "Iron", alu, (x, 6.568, 1.922), (x, 6.431, 1.922), 0.013)
+    box(O, "Lacquer", cols[j % 5], x, 6.452, 1.28, 0.049, 0.037, 1.323, 0.006)
     box(O, "Iron", 0xB99A66, x, 6.44, 1.933, 0.062, 0.051, 0.081, 0.006)
-box(O, "Oak", 0x83512D, 11.965, 6.581, 1.929, 2.754, 0.191, 0.042)
 for y in (0.371, 1.557, 4.991):
     light(O, 11.886, y, 2.563, 29)
 
@@ -513,11 +588,44 @@ for j in range(3):
                 bar(O, "Iron", alu, (x - 0.063, 0.026, z + 0.05), (x + 0.061, 0.026, z + 0.05), 0.042)
 for x in (16.76, 17.716, 19.16):
     light(O, x, 1.454, 2.641, 34, day)
-box(O, "Oak", oak, 17.654, 3.148, 0.531, 2.38, 0.566, 0.964, 0.017)
-box(O, "Wall", ivory, 17.647, 3.134, 1.024, 2.549, 0.611, 0.047, 0.017)
-plaque(O, "screen", 17.674, 4.008, 1.752, 1.707, 0.729)
-box(O, "Iron", alu, 16.775, 0.35, 0.61, 0.515, 0.234, 1.12, 0.026)
-sign(O, "board", 16.775, 0.226, 0.627, 0.481, 0.879, "Lit")
+box(O, "Oak", oak, 17.654, 2.765, 0.531, 2.38, 0.566, 0.964, 0.017)
+box(O, "Wall", ivory, 17.647, 2.765, 1.024, 2.549, 0.611, 0.047, 0.017)
+plaque(O, "screen", 17.674, 3.993, 1.752, 1.707, 0.729, "Lit", ink, 0.107)
+for x in (17.12, 18.087):
+    rod(O, "Iron", steel, (x, 2.044, 0.054), (x, 2.044, 0.672), 0.039)
+    rod(O, "Iron", alu, (x, 2.044, 0.048), (x, 2.044, 0.074), 0.204, 18)
+    rod(O, "Lacquer", 0x543B2F, (x, 2.044, 0.633), (x, 2.044, 0.684), 0.203, 20)
+    rod(O, "Cotton", 0x92664A, (x, 2.044, 0.67), (x, 2.044, 0.737), 0.209, 22)
+    for a in (-0.131, 0.131):
+        rod(O, "Iron", steel, (x + a, 1.892, 0.66), (x + a, 1.841, 1.04), 0.016)
+    box(O, "Cotton", 0x80533E, x, 1.847, 0.971, 0.373, 0.064, 0.169, 0.026, 0.135)
+    box(O, "Cotton", 0x234645, x, 2.697, 1.058, 0.518, 0.36, 0.021, 0.005)
+# Closed scales, hand lens, ticket tray and a hooded task light.
+box(O, "Iron", alu, 17.604, 2.803, 1.097, 0.342, 0.361, 0.099, 0.018)
+box(O, "Lacquer", ink, 17.606, 2.617, 1.096, 0.219, 0.019, 0.039, 0.004)
+rod(O, "Iron", steel, (17.604, 2.86, 1.145), (17.604, 2.86, 1.166), 0.106, 18)
+for j in range(3):
+    box(O, "Lacquer", ivory, 17.673 + 0.024 * j, 2.603, 1.097, 0.016, 0.009, 0.015)
+g = O.at(17.196, 2.667, -0.281, 1.069)
+rod(g, "Iron", ink, (0, 0, 0), (0, 0, 0.042), 0.033, 15)
+rod(g, "Iron", alu, (0, 0, 0.042), (0, 0, 0.049), 0.031, 15)
+rod(g, "Glass", 0xBCD9D8, (0, 0, 0.049), (0, 0, 0.054), 0.026, 15)
+box(g, "Iron", steel, -0.036, 0, 0.028, 0.045, 0.017, 0.01)
+for i in range(3):
+    box(O, "Lacquer", 0x794832, 16.706, 2.815, 1.064 + i * 0.024, 0.215, 0.287, 0.024, 0.007)
+rod(O, "Iron", ink, (18.461, 2.962, 1.044), (18.461, 2.962, 1.081), 0.116, 16)
+path(O, "Iron", steel, [(18.461, 2.962, 1.064), (18.461, 2.962, 1.428), (18.181, 2.74, 1.478)], 0.019, 9)
+box(O, "Iron", ink, 18.146, 2.739, 1.467, 0.289, 0.128, 0.049, 0.012)
+box(O, "Glow", 0xFFF4D8, 18.146, 2.739, 1.44, 0.253, 0.107, 0.009)
+# The opening photograph shows a narrow freestanding easel at the left
+# jamb under the noren. Keep the right-hand metre clear to the threshold.
+for x in (16.548, 16.966):
+    box(O, "Iron", alu, x, 0.224, 0.601, 0.022, 0.034, 1.082)
+    bar(O, "Iron", steel, (x, 0.232, 1.02), (x, 0.518, 0.073), 0.022)
+    box(O, "Iron", ink, x, 0.358, 0.082, 0.034, 0.361, 0.035)
+    rod(O, "Iron", steel, (x, 0.207, 0.55), (x, 0.411, 0.55), 0.006)
+box(O, "Iron", blue, 16.757, 0.22, 0.625, 0.421, 0.027, 1.014, 0.006)
+sign(O, "board", 16.757, 0.203, 0.647, 0.387, 0.869, "Print")
 # Returns meet the entrance of the upper tenants, not an invented second shop.
 for j in (1, 2):
     g, w = frame(j)

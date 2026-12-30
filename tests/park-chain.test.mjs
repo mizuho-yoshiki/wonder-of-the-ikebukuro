@@ -1,8 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { runs } from '../src/traffic/rails.ts'
+import { chainSag, runs } from '../src/traffic/rails.ts'
 import { komeMark } from '../src/shops/diningArt.ts'
 
+test('短い鎖は隣の長い区間と同じ勾配にする', () => {
+  assert.ok(Math.abs(chainSag(0.71) / 0.71 - chainSag(1.51) / 1.51) < 0.0001)
+  assert.equal(chainSag(1.98), 0.212)
+})
 test('公園の東縁で鎖の両端は既設の支柱に収まり二重にならない', () => {
   for (const [a, b] of [
     [

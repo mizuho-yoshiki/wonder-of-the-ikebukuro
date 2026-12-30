@@ -1,3 +1,4 @@
+import { tubs } from './azaleaPlan.ts'
 import { c9 } from './junctionAccess.ts'
 import { parkStair } from './junctionAccess.ts'
 import {
@@ -793,6 +794,29 @@ export function park(w: World) {
   liftIvy(random, (x, y, z, span, angle, pitch, colour) => {
     frond(new V(x, parapet + y, z), span, angle, pitch, new T.Color(colour))
   })
+  // Keep the same leaf cards as the C9 hedge. Separate, seeded crowns
+  // leave the lower slats visible and clear the lamp bases.
+  seed = 742136
+  for (const [j, [x, z]] of tubs.entries()) {
+    const y = elevation(x, z) + 0.396
+    for (let i = 0; i < 15; i++) {
+      const a = i * 2.39 + j * 0.7,
+        d = 0.174 + 0.046 * delta()
+      const pt = new V(x + d * Math.cos(a), y + 0.236 + 0.11 * delta(), z + d * Math.sin(a))
+      const tint = new T.Color([0x43662a, 0x354f21, 0x4c6129, 0x536529, 0x687834][(i + j * 2) % 5])
+      frond(pt, 0.569, a, 0.171, tint)
+      pt.y += 0.126
+      frond(pt, 0.513, a + 0.921, 1.027, tint)
+      if (j !== 2 || i % 2 === 1)
+        frond(
+          new V(x + d * 0.614 * Math.cos(a), pt.y + 0.142, z + d * 0.614 * Math.sin(a)),
+          0.413,
+          a,
+          0.983,
+          tint,
+        )
+    }
+  }
   seed = beforeGarden
   const wood = new T.MeshPhongMaterial({ map: bark, vertexColors: true, shininess: 3 })
   const leafMat = new T.MeshLambertMaterial({

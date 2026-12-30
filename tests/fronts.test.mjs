@@ -35,12 +35,12 @@ const setPose = (id, c = camera) => {
 const filePath = 'workbench/fronts/'
 const parcels = [...buildings, itPodium]
 const corners = ['center', 'sugiyama', 'wics', 'sumitomo', 'tower', 'stone', 'strix', 'civic', 'westpark']
-test('西口48区画を33棟の実際の間口に対応付ける。品質と入店範囲は独立', async () => {
+test('西口50区画を34棟の実際の間口に対応付ける。品質と入店範囲は独立', async () => {
   const rows = catalogue().filter((r) => r.building)
-  assert.equal(sites.length, 33)
+  assert.equal(sites.length, 34)
   assert.equal(new Set(sites.map((r) => r.name)).size, sites.length)
   assert.equal(byLot.size, sites.length)
-  assert.equal(rows.length, 48)
+  assert.equal(rows.length, 50)
   assert.deepEqual(
     rows.map((r) => r.key).sort(),
     sites.flatMap((s) => s.bays.map((j) => s.lot + '-' + j)).sort(),
@@ -98,6 +98,7 @@ test('西口48区画を33棟の実際の間口に対応付ける。品質と入�
             'civic',
             'westpark',
             'notoya',
+            'bic',
           ].includes(s.name)
         ? 4
         : 3
@@ -156,6 +157,7 @@ test('角の上階セットバックと遠景の余白、各面と近景モデ�
   assert.equal(plate.toString('ascii', 8, 12), 'WEBP')
   assert.equal(plate.readUInt16LE(26) & 16383, width)
   assert.equal(plate.readUInt16LE(28) & 16383, height)
+  assert.ok(width <= 4096 && height <= 4096)
   assert.ok(plate.length < 700000)
   const taken = []
   for (const s of sites) {
@@ -186,14 +188,14 @@ test('角の上階セットバックと遠景の余白、各面と近景モデ�
   assert.ok(streetExposure(site('grill'), x, z) > 4)
   assert.ok(streetExposure(site('quick'), x, z) < -17)
 })
-test('33棟の実ファイルを展開。陳列・立て看板・機器が歩行者の中心に入らず、GLB解放に共有遠景を巻き込まない', async () => {
+test('34棟の実ファイルを展開。陳列・立て看板・機器が歩行者の中心に入らず、GLB解放に共有遠景を巻き込まない', async () => {
   const names = readdirSync('src/models/fronts').sort()
   assert.deepEqual(names, sites.map((s) => 'f_' + s.name + '.glb').sort())
   let sum = 0,
     expanded = 0
   for (const s of sites) {
     const data = fileFor(s.name)
-    if (s.name === 'notoya') assert.ok(data.length < 775000)
+    if (s.name === 'notoya' || s.name === 'bic') assert.ok(data.length < 775000)
     else if (corners.includes(s.name)) expanded += data.length
     else sum += data.length
     assert.ok(data.length < 1550000, s.name)
@@ -733,7 +735,12 @@ test('五差路の映り込みには窓の向こうの建物を使い、真横�
   assert.ok(faces('wics').includes('tower'))
   assert.ok(faces('tower').includes('wics'))
   assert.ok(faces('sugiyama').includes('sumitomo'))
-  assert.ok(faces('azalea').includes('sumitomo'))
+  // The long shop window now sees the two nearest façades across Azalea
+  // Street. The short return still sees SMBC without that new frontage.
+  assert.deepEqual(faces('azalea').sort(), ['bank', 'bic'])
+  assert.ok(faces('bic').includes('azalea'))
+  const previous = { ...layout, sites: layout.sites.filter((s) => s.name !== 'bic') }
+  assert.ok(reflected(site('azalea'), previous).some(({ face }) => site('sumitomo').faces.includes(face)))
   assert.ok(faces('sumitomo').includes('azalea'))
   for (const name of corners) assert.ok(faces(name).length <= 2)
 })
@@ -916,7 +923,7 @@ test('本文を分割して読めない環境では、応答後の残り時間�
   assert.ok(initial[0].aborted && initial[1].aborted)
 })
 
-test('遠景の色を33棟の各面から引き継ぎ、角を曲がっても距離に沿って立体の素材が見える', async () => {
+test('遠景の色を34棟の各面から引き継ぎ、角を曲がっても距離に沿って立体の素材が見える', async () => {
   for (const mobile of [true, false]) {
     const { scene, layer, cam, frame } = harness(
       mobile,

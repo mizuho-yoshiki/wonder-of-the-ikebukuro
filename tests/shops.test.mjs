@@ -284,13 +284,13 @@ test('実際の建物から29軒生成し、都税事務所の接近・旧リン
 
     assert.ok(w.scene.getObjectByName('First Nishiike / 1F'))
     assert.equal(w.scene.userData.frontage.unassigned, 0)
-    assert.equal(w.scene.userData.frontage.fronts, 33)
-    assert.equal(w.scene.userData.frontage.addresses, 48)
+    assert.equal(w.scene.userData.frontage.fronts, 34)
+    assert.equal(w.scene.userData.frontage.addresses, 50)
     assert.equal(
       Object.values(w.scene.userData.services).reduce((a, b) => a + b, 0),
-      // Two service bays on the east side of Notoya now belong
-      // to its double-sided shop model and office vestibule.
-      61,
+      // All three former service panels on the 21.10 m northern face of
+      // ef883f98 are part of the two retail frontages (separate south edge).
+      58,
     )
     assert.equal(spots.length, 181)
     checkRelocatedShops(w, city)

@@ -1,3 +1,4 @@
+import { azaleaYaw, tubs } from './azaleaPlan.ts'
 import * as T from 'three'
 import type { World } from './world.ts'
 import type { Point } from './bounds.ts'
@@ -248,6 +249,28 @@ function court(w: World) {
   finish(w, b, 'Public lighting/Toshima', [0, 0], 0, 0, null).castShadow = true
 }
 
+function streetTubs(b: StreetDetail) {
+  const a = azaleaYaw,
+    c = Math.cos(a),
+    s = Math.sin(a)
+  for (const [x, z] of tubs) {
+    const y = elevation(x, z)
+    const p = (u: number, h: number, d: number): V => [x + c * u + s * d, y + h, z - s * u + c * d]
+    b.box(0x322e23, ...p(0, 0.201, 0), 0.764, 0.335, 0.651, 0, a)
+    b.box(0x4d3627, ...p(0, 0.386, 0), 0.722, 0.068, 0.614, 0, a)
+    for (const t of [-1, 1]) {
+      for (let j = -5; j <= 5; j++)
+        b.box(j % 2 ? 0x5b4c3a : 0x52412d, ...p(j * 0.071, 0.246, t * 0.33), 0.063, 0.431, 0.03, 0, a)
+      for (let j = -4; j <= 4; j++)
+        b.box(j % 2 ? 0x453425 : 0x53432e, ...p(t * 0.387, 0.246, j * 0.073), 0.032, 0.431, 0.062, 0, a)
+      for (const h of [0.093, 0.387]) {
+        b.box(band, ...p(0, h, t * 0.347), 0.807, 0.029, 0.014, metal, a)
+        b.box(band, ...p(t * 0.402, h, 0), 0.012, 0.029, 0.69, metal, a)
+      }
+      for (const d of [-0.276, 0.276]) b.box(iron, ...p(t * 0.328, 0.024, d), 0.11, 0.074, 0.091, 0, a)
+    }
+  }
+}
 export function junctionStreet(w: World) {
   court(w)
   const atlas = junctionArt()
@@ -256,6 +279,7 @@ export function junctionStreet(w: World) {
   for (const corner of corners) {
     const b = new StreetDetail(w.mobile, (_, size, k) => k === metal)
     stones(b, corner)
+    if (corner.id === 'c8') streetTubs(b)
     if (corner.id === 'strix') {
       // Small recessed water-company lid on the edge of the pale inlay.
       const x = -125.08,

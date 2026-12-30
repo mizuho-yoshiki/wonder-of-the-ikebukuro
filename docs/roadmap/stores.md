@@ -21,6 +21,7 @@
 - [v1.6.10　楽器・理容・生花・調剤・古書・器・カメラの8店](../../design/reviews/v1.6.10.md)　[比較画像](../../design/views/1.6.10.html)　楽器、理容、花2店、みどり薬局、古書、器、カメラ。修理台の作業面、本の小口、鉢底、器の内側など、使い方の違いが歩道から分かるか。
 - [v1.6.11　東武・JR・エソラと駅前から大通りへの横断](../../design/reviews/v1.6.11.md)　[比較画像](../../design/views/1.6.11.html)　東武の窓・JR旅行窓口・駅カフェを別途照合。エソラは公園側の豆乳と甘味、南面のボトル、衣料、館入口と駐車場を分け、通路を確保。
 - [v1.6.12　のとやビルのマクドナルド・駅北の7店と地下出口](../../design/reviews/v1.6.12.md)　[比較画像](../../design/views/1.6.12.html)　ミスタードーナツ、焼肉、サブウェイ、ストレッチ、印刷、弁当、中古ソフト。ケース前の客、レジの背後、隣の閉じた区画まで横切って点検。
+- [v1.6.13　五差路の店先とアゼリア通り南側](../../design/reviews/v1.6.13.md)　[比較画像](../../design/views/1.6.13.html)　SUIT SELECTとビックカメラ、アゼリア通り南側のバス1〜3番、好日山荘と1b、合同庁舎、しゃぶ葉とC8、REGALとこやし屋、IT towerのパンと食品。
 
 ## 制作順
 
@@ -28,16 +29,15 @@
 
 | 予定版 | 対象 | 歩きながら確かめること |
 | --- | --- | --- |
-| v1.6.13 | [公園前・五差路の交差点](https://wonder-of-the-ikebukuro.vercel.app/?retail=outdoor&sky=day&season=autumn&at=12%3A04) | 好日山荘・地下階段、合同庁舎、しゃぶ葉とC8、REGALとこやし屋、IT towerのパンと食品。陳列の高さ、入口・地下出口との取り合いと庇の下を往復。 |
 | v1.6.14 | [五差路の対岸と角](https://wonder-of-the-ikebukuro.vercel.app/?retail=seims&sky=day&season=autumn&at=12%3A04) | セイムスと地下飲食店、エクセルシオール・新時代・センタービーフ、銀行、auと別館、石材店、ホテル。商品棚・相談席・曲面の映り込みまで確認。 |
 | v1.6.15 | [店巡りに出ない面と境界](https://wonder-of-the-ikebukuro.vercel.app/?spot=gosaro&sky=day&season=autumn&at=12%3A04&here=-9.4019%2C-136.9074%2C0.5295%2C0.045%2C70) | 藤久ビルの空室やシャッター、夜間通用口、設備、車寄せ、境界側の店先。手の届く位置の金具と段差、閉じた面の奥行きも確認。背後が不明なら用途を断定しない。 |
 | v1.6.16 | [全区間の通し点検](https://wonder-of-the-ikebukuro.vercel.app/?retail=terrace&sky=day&season=autumn&at=12%3A04) | 公園・劇場 ⇄ 駅前・エソラ ⇄ 駅北・五差路を往復。複数店の同時表示、再読込、営業の切り替わりとスマホ実機の連続歩行を再確認。 |
 
 ## 対象を照合する
 
-[台帳](../../design/output/retail.md)の **82区画・地点**（路面29、街路48、専用5）と[店巡り](../../src/shops/retailViews.ts)の **53か所・159視点** は別の数え方。セブン‐イレブンは2区画で1店。エソラは1つの代表点に複数の店があり、東武や三仲ビルのように店巡り側で補う場所もある。駅のカフェなど両方の集合に独立したキーを持たない店舗は、担当する建物の点検に含める。現地照合で見つけた漏れは該当行に加える。
+[台帳](../../design/output/retail.md)の **84区画・地点**（路面29、街路50、専用5）と[店巡り](../../src/shops/retailViews.ts)の **53か所・159視点** は別の数え方。セブン‐イレブンは2区画で1店。エソラは1つの代表点に複数の店があり、東武や三仲ビルのように店巡り側で補う場所もある。駅のカフェなど両方の集合に独立したキーを持たない店舗は、担当する建物の点検に含める。現地照合で見つけた漏れは該当行に加える。
 
-v1.6.12で旧カレー店を実景のマクドナルドに置き換えた。`curry` は既存の散策リンクを維持するための名前。
+v1.6.12で旧カレー店を実景のマクドナルドに置き換えた。`curry` は既存の散策リンクを維持するための名前。v1.6.13で大通り沿いの2区画を追加し、比較ガイドに各視点のリンクを掲載。
 
 v1.6.3時点で台帳の中心が内側のものは71、外側は11。外側でもミスタードーナツのように近くから見える場合は対象。同版の評価はLv.2暫定31・遠景10、Lv.3制作17、Lv.4制作20・基準4。これらは新しい基準での合格数を表さない。下表は順番が変わっても追えるキーで管理し、店巡りは各組の最初の視点で全3視点を代表する。
 
@@ -53,7 +53,7 @@ v1.6.3時点で台帳の中心が内側のものは71、外側は11。外側で�
 | v1.6.10 | `guitar barber bouquet flowers pharmacy books pottery film` | `—` |
 | v1.6.11 | `esola b8d875a0-1` | `tobuwest esolawest esolasouth boutique` |
 | v1.6.12 | `db74685c-0 4d4b4fb9-0 e6d94105-0 a9c6b538-0 eea67645-0 2c98e62f-1 bb03e954-0 e809d906-0` | `donut kogumaya subway-west stretch printshop bento media curry` |
-| v1.6.13 | `69973567-0 69973567-1 51ffeb23-1 c8b7bd1b-0 c8b7bd1b-1 c8b7bd1b-2 it-tokyo-2 it-tokyo-0` | `outdoor tantan taiyaki regal tower citybakery seijo` |
+| v1.6.13 | `ef883f98-0 ef883f98-2 69973567-0 69973567-1 51ffeb23-1 c8b7bd1b-0 c8b7bd1b-1 c8b7bd1b-2 it-tokyo-2 it-tokyo-0` | `outdoor tantan taiyaki regal tower citybakery seijo` |
 | v1.6.14 | `ae9441cf-2 ae9441cf-0 d82c30d8-0 d82c30d8-1 d82c30d8-2 4c87d14d-1 cd3d456d-1 74fcc1e2-0 18bed23d-0` | `seims excelsior shinjidai beef smbc fujikyu annex stone hotel` |
 | v1.6.15 | `cd3d456d-2 cd3d456d-4 cd3d456d-5 f8f7157c-0 eea67645-1 f32b2fc9-1 f32b2fc9-0 17ab934b-0 6b6be0fe-0 0327b84f-0 0e70d2eb-0 4896be16-0 ba7786af-0 4896be16-1 4881a7d7-1 77eed759-0 05d98647-0 efecebd0-0` | `—` |
 

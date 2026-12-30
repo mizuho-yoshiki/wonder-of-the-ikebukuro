@@ -9,8 +9,7 @@ import type { World } from './world'
 // Keep the mapped plaza level. Approximate the approach slope using the
 // road surface heights at the bus loop and south approach, in local metres.
 export function elevation(x: number, z: number) {
-  const north =
-    T.MathUtils.smoothstep(-z, 39, 59) * (0.35 - 0.16 * T.MathUtils.smoothstep(x, -53, 32))
+  const north = T.MathUtils.smoothstep(-z, 39, 59) * (0.35 - 0.16 * T.MathUtils.smoothstep(x, -53, 32))
   const south =
     T.MathUtils.smoothstep(z, 32, 61) * (0.08 + 0.149 * (1 - T.MathUtils.smoothstep(x, -37, 26)))
   return north - south
@@ -104,7 +103,7 @@ export function pavement(w: World) {
       )
       // Follow the grade towards the cycle shop instead of burying the
       // uphill ends of the relief in the pavement.
-      if (Math.max(z1, z2) > 32) {
+      if (Math.max(z1, z2) > 32 || Math.min(z1, z2) < -89) {
         const rise = elevation(x2, z2) - elevation(x1, z1)
         rib.rotateZ(Math.atan2(rise, rib.scale.x))
         rib.scale.x = Math.hypot(rib.scale.x, rise)
@@ -174,12 +173,10 @@ export function pavement(w: World) {
   kerb(31.24, 11, 29.03, 22.05)
   kerb(36.44, -43.94, 36.51, parkZ - 2.5)
   kerb(36.73, parkZ + 2.5, 37.22, -25.99)
-  for (const line of approachKerbs)
-    for (let i = 1; i < line.length; i++) kerb(...line[i - 1], ...line[i])
+  for (const line of approachKerbs) for (let i = 1; i < line.length; i++) kerb(...line[i - 1], ...line[i])
   for (const line of droppedKerbs)
     for (let i = 1; i < line.length; i++) kerb(...line[i - 1], ...line[i], 0.014)
   for (const { low, path, width } of southKerbs)
-    for (let i = 1; i < path.length; i++)
-      kerb(...path[i - 1], ...path[i], low ? 0.014 : 0.094, width)
+    for (let i = 1; i < path.length; i++) kerb(...path[i - 1], ...path[i], low ? 0.014 : 0.094, width)
   w.batch(g)
 }

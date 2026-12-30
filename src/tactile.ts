@@ -23,7 +23,8 @@ import {
 } from './west.ts'
 import { avenueStairs, avenueCrossings } from './avenuePlan.ts'
 import { c9, hoods, parkStair } from './junctionAccess.ts'
-import { junctionRibs, junctionCrossings } from './junctionPlan.ts'
+import { azaleaYaw, bankBend, rideNodes, stopWalk } from './azaleaPlan.ts'
+import { bankTurn, junctionRibs, junctionCrossings } from './junctionPlan.ts'
 import type { Point } from './bounds'
 
 // Sidewalk centre lines shared by the diffuse map, relief and route checks.
@@ -137,6 +138,7 @@ export const tactile: Point[][] = [
   [machineTurn, avenueCrossings[0][0]],
   [gate8.tiles.at(-1)!, southBusFork],
   [southBusFork, machineTurn],
+  ...stopWalk(bankTurn, southBusFork),
   [avenueCrossings[0][1], westFork, northFork, avenueCrossings[1][0]],
   [westFork, takeawayBend, northBusFork],
   [northBusFork, gate9.tiles[0]],
@@ -197,6 +199,7 @@ export function landingYaw(p: Point) {
   for (const { head, tiles } of gateRows) if (tiles.includes(p)) return head.yaw
   for (const [a, b] of [...clockCrossings, ...junctionCrossings])
     if (p === a || p === b) return Math.atan2(a[1] - b[1], b[0] - a[0])
+  if (p === bankBend || rideNodes.some((row) => row.includes(p))) return azaleaYaw
   if (p === southBusFork) return gate8.head.yaw
   if (p === northBusFork) return gate9.head.yaw
   if (p === rotaryCrossing[0] || p === rotaryCrossing[1] || p === rotaryElbow) {
@@ -229,7 +232,14 @@ export function* relief() {
     if (length <= start + end) continue
     const dx = (u - x) / length,
       dz = (v - z) / length
-    yield [x + dx * start, z + dz * start, u - dx * end, v - dz * end]
+    // Follow the gentle S-shaped grade of the high street. These joints
+    // are invisible. Only actual turns and landings have warning plates.
+    const n = Math.min(z, v) < -89 ? Math.ceil((length - start - end) / 6) : 1
+    for (let i = 0; i < n; i++) {
+      const a = start + ((length - start - end) * i) / n,
+        b = start + ((length - start - end) * (i + 1)) / n
+      yield [x + dx * a, z + dz * a, x + dx * b, z + dz * b]
+    }
   }
 }
 export const accessCovers: Point[] = [

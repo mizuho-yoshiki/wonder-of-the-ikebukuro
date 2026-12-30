@@ -11,7 +11,9 @@ from model import args, camera, key, output, publish, scene, site
 from studio import render_lod
 
 stairwell = None
-if key == "notoya":
+if key == "bic":
+    from bic import views
+elif key == "notoya":
     from notoya import views
 elif key == "donut":
     from donut import views

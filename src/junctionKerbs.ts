@@ -1,3 +1,4 @@
+import { avenueU, azaleaYaw, boulevard, tubs } from './azaleaPlan.ts'
 import type { Bounds, Point } from './bounds.ts'
 import { junctionMasts, junctionCrossings, zebraWidths } from './junctionPlan.ts'
 
@@ -158,23 +159,54 @@ function course(p: Point[]) {
   }
   return { at, length: stations.at(-1)! }
 }
+// The survey continues across the recessed lane (13f12e6c), past
+// 921efde6, a24f315e and 9de2a7dd, up to the bend by exit 8.
+function extendC8(line: Point[], stones: Stone[], fence: Fence[], lamps: Fixture[], inlets: Fixture[]) {
+  const start = avenueU(line[0]),
+    end = 47.102,
+    count = Math.ceil(end - start)
+  const at = (i: number) => boulevard(start + ((end - start) * i) / count, 0.109)
+  for (let i = 0; i < count; i++) stones.push({ start: at(i + 1), end: at(i), low: false })
+  // BCN, November 2025. Two runs of chain flanking the waiting areas.
+  for (const [lo, hi] of [
+    [5.21, 17.57],
+    [30.24, 36.814],
+  ]) {
+    const count = Math.round((hi - lo) / 1.81)
+    let prev = boulevard(lo, 0.438)
+    for (let j = 1; j <= count; j++) {
+      const end = boulevard(lo + ((hi - lo) * j) / count, 0.438)
+      fence.push({ start: prev, end, first: j === 1 })
+      prev = end
+    }
+  }
+  const yaw = azaleaYaw + Math.PI
+  for (const u of [4.198, 18.48, 37.791]) lamps.push({ at: boulevard(u, 0.717), yaw })
+  for (const u of [-3.96, 3.914, 12.124, 19.15, 28.92, 39.05])
+    inlets.push({ at: boulevard(u, -0.237), yaw })
+}
+type Stone = { start: Point; end: Point; low: boolean }
+type Fence = { start: Point; end: Point; first: boolean }
+type Fixture = { at: Point; yaw: number }
 export const corners = Object.entries(kerbLines).map(([id, line]) => {
   const { at, length } = course(line)
-  const low = (p: Point) => setback(...p)
+  const low = (p: Point) => setback(...p) || (id === 'c8' && avenueU(p) > -10.201)
   const stones = Array.from({ length: Math.round(length) }, (_, i) => {
     const t = length / Math.round(length)
     const start = at(i * t, 0.109),
       end = at((i + 1) * t, 0.109)
     return { start, end, low: low(start) || low(end) }
   })
-  const fence: { start: Point; end: Point; first: boolean }[] = []
-  const lamps: { at: Point; yaw: number }[] = []
-  const inlets: { at: Point; yaw: number }[] = []
+  const fence: Fence[] = []
+  const lamps: Fixture[] = []
+  const inlets: Fixture[] = []
   let prev: Point | undefined
   let lastLight = -7
   const step = length / Math.round(length / 1.85)
   // Do not close off the side lane by the end of the showroom.
   const clear = (p: Point) =>
+    // Leave the #3 stop and the service lane clear of chains and lamps.
+    (id !== 'c8' || avenueU(p) < -28.51 || (avenueU(p) > -15.42 && avenueU(p) < -11.1)) &&
     (id !== 'strix' || p[0] < -108.6) &&
     !low(p) &&
     junctionMasts.every((pair) => pair.every((q) => distance(q, p) > 1.03))
@@ -197,9 +229,11 @@ export const corners = Object.entries(kerbLines).map(([id, line]) => {
     }
     prev = base
   }
+  if (id === 'c8') extendC8(line, stones, fence, lamps, inlets)
   return { id, stones, fence, lamps, inlets }
 })
 export function junctionRails(w: Bounds) {
+  for (const p of tubs) w.box(...p, 0.811, 0.694, azaleaYaw)
   for (const { fence, lamps } of corners) {
     for (const {
       start: [x, z],

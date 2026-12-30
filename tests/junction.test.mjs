@@ -14,6 +14,7 @@ import {
 import { corners, junctionRails } from '../src/junctionKerbs.ts'
 import {
   escalators,
+  shabuFlight,
   wicsFlight,
   junctionCut,
   hoods,
@@ -545,10 +546,12 @@ test('好日山荘と1b。ひさし下は両側から歩け、石柱・金属手
     assert.ok(outfitterCover(...atOutfitter(u, 3.74)))
     assert.ok(!barriers.clear(...atOutfitter(u, 4.587), 0.17))
   }
+  for (const u of [2.253, 3.672, 8.684]) assert.ok(barriers.clear(...atOutfitter(u, 4.164), 0.05))
   sample([atOutfitter(1.64, 2.808), atOutfitter(9.47, 2.808)], (p) => assert.ok(barriers.clear(...p, 0.39)))
   for (const [u, d] of [
     [5.63, 1.316],
-    [3.672, 4.164],
+    [1.684, 4.164],
+    [9.366, 4.288],
     [2.551, 0.23],
     [4.667, 1.444],
     [10.73, 2.608],
@@ -929,6 +932,29 @@ test('劇場側の2aと五差路の四つの地下出口で、乾いた庇を雨
     assert.ok(!shelteredEntrance(...g.at(0, -1.29)), g.code)
     assert.ok(shader.includes(`vec2(${g.x.toFixed(4)},${g.z.toFixed(4)})`), g.code)
   }
+})
+
+test('しゃぶ葉の階段は引き戸の奥の踊り場から下り、中央通りの歩道やC8にかからない', () => {
+  const lot = city.buildings.find((b) => b.id.startsWith('bldg_c8b7bd1b'))
+  const polygon = clockwise(lot.p)
+  const edge = byLot.get('c8b7bd1b').edges[0]
+  const [x, z] = polygon[edge]
+  const [bx, bz] = polygon[(edge + 1) % polygon.length]
+  const span = Math.hypot(bx - x, bz - z)
+  const { at, width, run } = shabuFlight
+  for (const s of [-1, 1])
+    for (const t of [0, 1]) {
+      const [px, pz] = at((s * width) / 2, t * run)
+      const u = ((px - x) * (bx - x) + (pz - z) * (bz - z)) / span
+      const d = ((px - x) * (bz - z) - (pz - z) * (bx - x)) / span
+      assert.ok(Math.abs(u - 3.691 - s * 0.684) < 0.001)
+      assert.ok(Math.abs(d - 1.994 - t * 2.376) < 0.001)
+      assert.ok(px < -41 && px > -44 && pz < -118 && pz > -122)
+      assert.ok(!barriers.clear(px, pz, 0.01))
+      assert.ok(walk.clear(px, pz, 0.01))
+    }
+  assert.ok(junctionCut.includes(shabuFlight.x.toFixed(6)))
+  assert.ok(!hoods.includes(shabuFlight))
 })
 
 test('てけてけの下り階段はウィックスビルの敷地内で閉じる。歩道には穴を開けない', () => {

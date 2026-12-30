@@ -20,6 +20,11 @@ white, red, black, blue, slate, green, straw, pale = (
 def draw(name, label, stack, panel, poster):
     if name == "westpark":
         pine = "#08534d"
+        label("sales", "Sale   Sale", "#d52828", white, 331, 72, size=0.84)
+        label("decal", "S A L E", "#d93434", white, 190, 51, size=0.82)
+        label("bootid", "WIDE    /    25.5", "#e5dfcb", ink, 121, 48, size=0.39)
+        label("bootprice", "税込  23,100円", paper, ink, 156, 56, size=0.49)
+        label("ready", "いらっしゃいませ", "#15262d", "#a2dfa8", 180, 65, size=0.38)
         stack("peak", "好日山荘", pine, white, 85, 355)
         # The shop name is centred above the doors, with a much
         # finer, uninterrupted line of English on each side.

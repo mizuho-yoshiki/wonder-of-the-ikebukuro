@@ -30,6 +30,7 @@ function address(
 ): Address {
   // Weekday references with identifiable published times are listed in design/sources.md.
   const hoursSource = [
+    'bic',
     'donut',
     'stretch',
     'sandwich',
@@ -90,9 +91,13 @@ export const addresses = [
   // Notoya's two street fronts meet by the station. The 29.1 m
   // PLATEAU peak is a rooftop plant, not another three shop floors.
   address('notoya', 'e809d906', [0, 1], [0], 21, 0.91),
+  // Edge 0 of 1-16-3 faces Azalea. The skyline and park-side delivery face
+  // belong to northRow. Don't replace its roof sign with a second billboard.
+  address('bic', 'ef883f98', [0], [0, 2], 26.98, 0.76, 600, 1260),
 ]
 export const junction = new Set([
   'notoya',
+  'bic',
   'tower',
   'sumitomo',
   'center',
@@ -117,9 +122,6 @@ export function clockwise(p: Point[]): Point[] {
 }
 export function frontLayout(buildings: { id: string; p: Point[] }[]) {
   const lots = new Map([...buildings, itPodium].map((b) => [b.id.slice(5, 13), b.p]))
-  let x = 0,
-    y = 0,
-    bottom = 0
   const sites = addresses.map((address) => {
     const { edges, lot, roof } = address
     const raw = lots.get(lot)
@@ -157,14 +159,6 @@ export function frontLayout(buildings: { id: string; p: Point[] }[]) {
       const plate = lot === 'it-tokyo' && edge === 0 ? towerProjection : undefined
       const w = Math.round((plate?.span ?? width) * pixels),
         h = Math.round((top - sill) * pixels)
-      if (x + w + 2 * plateGap > plateWidth) {
-        x = 0
-        y = bottom
-      }
-      const u = x + plateGap,
-        v = y + plateGap
-      x += w + 2 * plateGap
-      bottom = Math.max(bottom, y + h + 2 * plateGap)
       const tier = edge < 0 ? { sill: sill - level, top: top - level } : undefined
       return {
         edge,
@@ -173,8 +167,8 @@ export function frontLayout(buildings: { id: string; p: Point[] }[]) {
         at: p,
         angle: Math.atan2(q[1] - p[1], q[0] - p[0]),
         width,
-        u,
-        v,
+        u: 0,
+        v: 0,
         w,
         h,
         tier,
@@ -187,7 +181,25 @@ export function frontLayout(buildings: { id: string; p: Point[] }[]) {
         faces.push(project(-i - 1, p[i], p[(i + 1) % p.length], sill, top))
     return { ...address, origin: a, yaw: -angle, level, height, faces, outline: polygon.map(local) }
   })
-  return { sites, width: plateWidth, height: bottom, gap: plateGap }
+  // Pack tall elevations first. Only sort a list of references, never
+  // parcels, rooms or Blender frames: each keeps its source face index.
+  const rows: { used: number; y: number }[] = []
+  let height = 0
+  const panels = sites.flatMap((s) => s.faces).sort((a, b) => b.h - a.h)
+  for (const face of panels) {
+    const width = face.w + 2 * plateGap
+    if (width > plateWidth) throw new Error('Elevation wider than the street atlas')
+    let row = rows.find((r) => r.used + width <= plateWidth)
+    if (!row) {
+      row = { used: 0, y: height }
+      rows.push(row)
+      height += face.h + 2 * plateGap
+    }
+    face.u = row.used + plateGap
+    face.v = row.y + plateGap
+    row.used += width
+  }
+  return { sites, width: plateWidth, height, gap: plateGap }
 }
 export type FrontSite = ReturnType<typeof frontLayout>['sites'][number]
 
@@ -211,6 +223,10 @@ export function streetCap(site: Address | undefined, p: Point[]) {
 // Kept in the permanent collision layer: doors, queues and NPCs see them
 // even while the nearest file is loading or is no longer resident.
 export const projection: Record<string, [side: number, start: number, end: number, depth: number][]> = {
+  bic: [
+    [0, 10.318, 11.01, 0.31],
+    [0, 20.437, 21.13, 0.31],
+  ], // two jambs on the shopfront line, including their stone feet
   notoya: [
     [0, 6.715, 7.183, 0.266],
     [1, -0.06, 0.406, 0.266],

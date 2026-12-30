@@ -6,6 +6,7 @@
 
 | 公開版 | 主な変更 | 散策と記録 |
 | --- | --- | --- |
+| v1.6.13 | 駅側のビックカメラとスーツ店を追加し、五差路の売り場とバス1〜3番の歩道を再制作 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=gosaro&sky=day&season=autumn&at=12%3A04&here=12.16496%2C-102.36587%2C-2.00066%2C0.10348%2C56) ・ [ガイド](../guides/v1.6.13.pdf) ・ [検証](../../design/reviews/v1.6.13.md) |
 | v1.6.12 | のとやビルの角を実景に合わせ、北側の7店の仕事場と10〜12番出口を再制作 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=curry&sky=day&season=autumn&at=12%3A04) ・ [ガイド](../guides/v1.6.12.pdf) ・ [検証](../../design/reviews/v1.6.12.md) |
 | v1.6.11 | 東武の窓、旅行相談、駅カフェ、エソラの飲食・衣料・駐車場を整え、8・9番出口と横断を接続 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=tobuwest&sky=day&season=autumn&at=12%3A04) ・ [ガイド](../guides/v1.6.11.pdf) ・ [検証](../../design/reviews/v1.6.11.md) |
 | v1.6.10 | 弦楽器の吊り具からカメラの値札まで、手に取れる寸法で陳列。店ごとに作業台と通れる幅を確保した | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=guitar&sky=day&season=autumn&at=12%3A04) ・ [ガイド](../guides/v1.6.10.pdf) ・ [検証](../../design/reviews/v1.6.10.md) |

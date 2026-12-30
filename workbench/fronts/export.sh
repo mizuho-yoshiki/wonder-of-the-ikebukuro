@@ -13,7 +13,7 @@ for shop in "$@"; do
   packing=("$out/$shop.glb" "src/models/fronts/f_$shop.glb")
   if [[ "$shop" == family || "$shop" == tower ]]; then packing+=(--merge); fi
   case "$shop" in
-    donut|grill|sandwich|stretch|print|passage|media|notoya) packing+=(--ink) ;;
+    donut|grill|sandwich|stretch|print|passage|media|notoya|bic|westpark|civic|center|tower) packing+=(--ink) ;;
   esac
   python3 workbench/pack.py "${packing[@]}"
   cp "$out/$shop.blend" "$base/"

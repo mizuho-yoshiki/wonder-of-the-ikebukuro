@@ -94,6 +94,7 @@ def draw(label, stack, panel, poster):
             rect(68, y + 19, 18, 3, ruby)
 
     label("regal", "REGAL", "#72252d", white, 224, 69, "s", 0.57)
+    label("yen", "税込 28,600円", paper, ink, 162, 53, size=0.51)
     label("sole", "REGAL SHOES", paper, ink, 328, 50, "sb")
     label("heat", "加熱式たばこ", "#127547", white, 248, 84)
     label("smoke", "専用喫煙所", "#147942", white, 248, 74)
@@ -116,4 +117,19 @@ def draw(label, stack, panel, poster):
         text(k, 36 + j * 62, 69, 17, blue)
     text("ご相談・査定無料", 162, 122, 21, blue)
     label("list", "お気軽にお越しください", blue, white, 306, 52)
-    poster("board", "高価買取", "査定無料", ruby, "#ffe299", "池袋西口店", "map")
+    card("board", 149, 299, white)
+    rect(0, 0, 149, 27, blue)
+    text("買取専門店", 75, 13, 19, white)
+    text("高価買取", 74, 49, 29, ruby, "b", 145)
+    for i, product in enumerate(("バッグ", "時計", "宝石", "金貨", "切手", "着物", "カメラ", "楽器", "お酒")):
+        x, y = 28 + i % 3 * 47, 91 + i // 3 * 62
+        rect(x - 21, y - 23, 43, 56, "#ffefb5" if i % 2 else "#f0e1cf")
+        if i in (1, 2, 3, 6):
+            circle(x, y - 5, 14, gold if i < 4 else grey)
+            circle(x, y - 5, 9, white if i == 1 else "#965130" if i == 3 else "#305465")
+        else:
+            rect(x - 14, y - 17, 28, 24, [blue, ruby, grey][i % 3])
+            rect(x - 6, y - 16, 3, 20, "#cb9577")
+        text(product, x, y + 20, 12, ink)
+    rect(2, 258, 145, 39, ruby)
+    text("査定無料", 74, 277, 24, white)

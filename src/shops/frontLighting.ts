@@ -18,11 +18,13 @@ export const storeIndex: Record<string, number> = {
   strix: 17,
   civic: 18,
   westpark: 19,
+  bic: 20,
 }
 
 // Same zone selection on the glazing and the fittings behind it. Distances
 // are local Blender metres. p.y is the height above the pavement.
 export const tenantPower = `
+if(look.w==20. && p.x>=4.01 && p.x<10.31 && p.y<8.02)power=tenants.x;
 // I.TOWER shares a lobby but the second floor belongs to the donut shop.
 // The department store shares a portico with a station entrance.
 if(look.w==19. && (p.z < 4.31 || p.x>10.68) && p.y<3.915) power=max(.41,power);
@@ -87,7 +89,22 @@ float depth=min(p.z,min(dot(vec3(p.xz,1.),returns[0]),dot(vec3(p.xz,1.),returns[
 float windows=1.-smoothstep(2.81,3.55,h);
 float spot=0.;
 float bay=1.82;
-if(look.w==1.){
+if(look.w==20.){
+  // Three distinct pools behind the frontage. No blue phone light on the jackets.
+  float aisle=1.-smoothstep(3.06,3.42,h);
+  if(p.x>10.31){
+    lamp=vec3(.882,.957,1.);
+    float bar=1.-smoothstep(.42,1.17,abs(mod(p.x-10.81,2.35)-1.175));
+    spot+=aisle*(.29+.35*bar*exp(-.18*max(0.,p.z)));
+    wash+=.27*exp(-1.92*abs(h-3.3)-3.1*abs(p.z));
+  }else if(p.x>=4.01){
+    lamp=vec3(1.,.796,.601);
+    spot+=aisle*(.157+.46*exp(-.861*abs(p.z-1.21)));
+  }else{
+    lamp=vec3(.989,.949,.776);
+    spot+=.205*aisle;
+  }
+}else if(look.w==1.){
   // I.TOWER: separate lift hall and second-floor row of globe lights.
   if(h>3.61 && p.z>0.) {
     windows=1.-smoothstep(7.06,7.26,h);

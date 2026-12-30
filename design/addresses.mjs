@@ -1,6 +1,13 @@
 // One record per old survey bay, not one tenant per bay. Preserve pre-Blender keys
 // but use the station side for sandwich, whose entrance faces a different edge.
 const addresses = {
+  bic: [
+    'B',
+    4,
+    { 0: ['SUIT SELECT 池袋西', 2], 2: ['ビックカメラ 池袋西口店', 2] },
+    2,
+    '西池袋1-16-3。北の赤い帯と格子窓、中央の服飾店、右の家電量販店。店内の陳列、広告内容と天井高は推定。南面・屋上看板は公園側の測量に接続。',
+  ],
   notoya: [
     'B',
     4,

@@ -187,6 +187,8 @@ const publicUrl = 'https://wonder-of-the-ikebukuro.vercel.app/'
 // along the registered edge, while preserving the bay key and survey width.
 const frontSites = frontLayout(city.buildings).sites
 const focus = {
+  'ef883f98-0': 7.04,
+  'ef883f98-2': 15.28,
   '69973567-0': 4.2,
   '69973567-1': 10.567,
   'c8b7bd1b-0': 3.142,

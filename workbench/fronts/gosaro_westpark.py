@@ -26,11 +26,14 @@ from model import (
     rng,
 )
 from ribbon import Ribbon
+from trail_window import outfitted, cashier, sale, plinth
 
 views = {
     "front": ((5.367, -34.8, 2.19), (7.83, 1.994, 13.63), 62),
     "stair": ((7.91, 1.82, 1.62), (10.56, 2.548, 1.27), 73),
     "detail": ((3.877, -4.698, 1.665), (4.657, 4.579, 1.947), 62),
+    "merchandise": ((3.148, 3.14, 1.49), (2.897, 5.383, 0.95), 63),
+    "shell": ((7.465, 2.637, 1.56), (8.442, 5.33, 1.245), 57),
     "through": ((6.633, 2.434, 1.61), (5.25, 5.944, 1.491), 70),
     "proof": ((42.971, -6.17, 2.73), (10.64, 8.431, 11.04), 55),
 }
@@ -389,18 +392,15 @@ for i in range(205):
     a = rng.uniform(-0.71, 0.71)
     b = rng.uniform(-0.71, 0.71)
     spray(f, i, 1.778 + a + b, -0.108, 1.61 + (a - b) * 0.911)
-    ellipse(
-        f,
-        "Twill",
-        rng.choice([0x647B42, 0x2F502F, 0x556D36, 0x244637, 0x53703D]),
-        1.778 + a + b,
-        -0.061 - rng.random() * 0.032,
-        1.61 + (a - b) * 0.911,
-        0.12,
-        0.058,
-        0.123,
-        5,
-    )
+    # Only the front of the planting bed is visible. A knoll behind the
+    # folded leaves replaces closed ellipsoids embedded in the wall.
+    hue = rng.choice([0x647B42, 0x2F502F, 0x556D36, 0x244637, 0x53703D])
+    dx = 1.778 + a + b
+    dy = -0.061 - rng.random() * 0.032
+    dz = 1.61 + (a - b) * 0.911
+    pts = [f(dx + 0.12 * cos(t * pi / 4), dy + 0.026, dz + 0.123 * sin(t * pi / 4)) for t in range(8)]
+    pts.append(f(dx, dy - 0.058, dz))
+    add("Twill", hue, pts, [(t, (t + 1) % 8, 8) for t in range(8)], smooth=True)
 letters(f, "IKEBUKURO", 1.778, -0.248, 1.793, 1.212, 0.128, 0xF3EAD2, 0.035)
 letters(f, "WEST PARK", 1.778, -0.248, 1.592, 1.381, 0.131, 0xF3EAD2, 0.035)
 # Distinct projecting outdoor-store panel and horizontal signs within.
@@ -514,9 +514,7 @@ for y in (1.787, 3.321):
 # Low studs flush with the stone at the head of the descent.
 for i in range(4):
     for j in range(32):
-        turn(
-            O, "Iron", 0x938D80, 9.369 + 0.057 * i, 1.614 + 0.06 * j, 0.048, [(0.017, 0), (0.012, 0.006)], 6
-        )
+        turn(O, "Iron", 0x938D80, 9.369 + 0.057 * i, 1.614 + 0.06 * j, 0.048, [(0.017, 0), (0.012, 0.006)], 6)
 for i in range(6):
     h = 0.438 - 0.538 * i
     box(O, "Iron", 0x2F2D29, 15.985, 2.552, h, 0.052, 1.751, 0.033)
@@ -535,8 +533,13 @@ for i in range(2):
     for side in (-1, 1):
         box(O, "Iron", sill, 15.939, 2.553 + side * 0.756, housing, 0.075, 0.048, 0.092)
         box(O, "Iron", metal, 15.934, 2.553, housing + side * 0.046, 0.066, 1.517, 0.018)
-for x in (1.369, 2.253, 8.961):
-    plaque(O, "listing", x, 4.316, 1.361, 0.832, 1.469, "Lit", gold)
+# In the recessed passage the listing board is on the stair side only.
+# Two weighted runners fit between the window frame and the walking path.
+plaque(O, "listing", 9.366, 4.277, 1.361, 0.832, 1.469, "Lit", gold)
+for x in (9.003, 9.729):
+    box(O, "Iron", metal, x, 4.303, 0.068, 0.117, 0.224, 0.046, 0.007)
+    box(O, "Iron", brass, x, 4.302, 0.357, 0.044, 0.047, 0.567)
+    box(O, "Iron", dark, x, 4.301, 0.578, 0.063, 0.059, 0.065)
 
 
 section("W05 · outdoor outfitter, recessed passage and cash desk")
@@ -566,21 +569,11 @@ wall(O, 0.853, 10.186, smoke, 2.883, 3.813, 4.428, 0.275)
 plaque(O, "hike", 5.434, 4.203, 3.313, 9.055, 0.442, "Lit", pine, 0.236, 0.028)
 for x in (2.278, 5.819, 8.546):
     box(O, "Iron", metal, x, 4.243, 3.642, 0.022, 0.022, 0.248)
-for x, y, a in [(7.949, 4.948, 0.253), (9.649, 6.491, -pi * 0.5)]:
-    g = O.at(x, y, a)
-    box(g, "Iron", smoke, 0, 0, 0.093, 0.587, 0.491, 0.065)
-    box(g, "Iron", sill, 0, 0, 1.111, 0.046, 0.056, 2.066)
-    plaque(g, "alpine", 0, -0.049, 1.431, 0.717, 1.143, "Print", dark)
-for x in (1.372, 2.252, 8.961):
-    box(O, "Iron", metal, x, 4.395, 0.343, 0.057, 0.054, 0.542)
-    box(O, "Iron", gold, x, 4.396, 0.103, 0.496, 0.381, 0.096)
-    box(O, "Iron", metal, x, 4.389, 2.24, 0.036, 0.029, 0.324)
-    box(O, "Iron", metal, x, 4.386, 2.483, 0.847, 0.051, 0.045)
-
+sale()
 
 # Shop hours stand on a steel trolley, outside the fixed window. The
 # foot and its little wheels occupy the same clear tile as the collision.
-u = 3.672
+u = 1.684
 v = 4.164
 box(O, "Iron", metal, u, v, 0.153, 0.827, 0.432, 0.047, 0.007)
 for i in (-1, 1):
@@ -628,31 +621,10 @@ box(till, "Iron", brass, -1.099, -0.82, 0.111, 1.832, 0.632, 0.108)
 box(till, "Oak", 0xDBAF83, -1.099, -0.825, 1.045, 1.917, 0.681, 0.071, 0.014)
 for k in range(5):
     box(till, "Oak", 0xAE7946, -1.973 + 0.435 * k, -1.129, 0.585, 0.026, 0.032, 0.881)
-box(till, "Iron", dark, -1.272, -0.796, 1.13, 0.472, 0.361, 0.087, 0.009)
-box(till, "Iron", dark, -1.272, -0.796, 1.283, 0.046, 0.074, 0.238)
-box(till, "Iron", 0x292A2E, -1.272, -0.798, 1.449, 0.447, 0.049, 0.285, 0.009, -0.12)
-box(till, "Lacquer", 0x48555C, -1.272, -0.83, 1.449, 0.417, 0.011, 0.236, 0, -0.12)
-box(till, "Lacquer", 0xF2ECDA, -0.837, -0.761, 1.177, 0.214, 0.248, 0.196, 0.011)
-box(till, "Wall", 0xAFA89B, -0.837, -0.768, 1.277, 0.151, 0.018, 0.017)
-
-
-# Point of sale. A reader tilts towards customers, while the main
-# screen faces the clerk. Trail bottles ring the short side of the till.
-box(till, "Iron", 0x474643, -1.795, -1.002, 1.119, 0.176, 0.219, 0.071, 0.009)
-box(till, "Lacquer", 0x466578, -1.795, -1.039, 1.178, 0.159, 0.144, 0.037, 0, -0.237)
-for j in range(3):
-    for i in range(3):
-        box(
-            till,
-            "Wall",
-            0xAFB6B3,
-            -1.839 + i * 0.044,
-            -1.047 + j * 0.023,
-            1.199 - j * 0.005,
-            0.034,
-            0.018,
-            0.006,
-        )
+# Four sample bottles are visible at the end; the remainder of the
+# counter and the passage back to the stock must stay clear.
+box(till, "Oak", 0x685543, -1.099, -0.813, 0.055, 1.75, 0.55, 0.038)
+cashier(till)
 for i in range(4):
     x = -0.294 - i * 0.097
     turn(
@@ -661,11 +633,11 @@ for i in range(4):
         (0x427372, 0x536785, 0xB84733, 0xF4B845)[i],
         x,
         -0.924,
-        1.078,
+        1.08,
         [(0.04, 0), (0.042, 0.179), (0.027, 0.207)],
         9,
     )
-    turn(till, "Twill", dark, x, -0.924, 1.285, [(0.029, 0), (0.031, 0.026)], 8)
+    turn(till, "Twill", dark, x, -0.924, 1.287, [(0.029, 0), (0.031, 0.026)], 8)
     pane(till, "Wall", 0xE7DEC8, x, -0.967, 1.168, 0.049, 0.022)
 
 section("W06 · alpine boots, pack suspension and footwear bench")
@@ -711,9 +683,12 @@ def pack(c):
 # A full run of shoes left of the central aisle. Stack boxes under the
 # shelves and leave a few empty slots between display pairs.
 bootcol = (0x335465, 0xBA6E38, 0x60564C)
+plinth(boot, bootcol)
+outfitted(boot)
 shoewall = O.at(0.804, 5.317, pi / 2)
 for k in range(7):
     box(shoewall, "Iron", metal, k * 1.14, 0, 1.36, 0.045, 0.089, 2.56)
+box(shoewall, "Oak", 0xCB9B69, 3.42, -0.208, 0.072, 6.869, 0.395, 0.06)
 for j in range(3):
     for k in range(16):
         x = 0.203 + k * 0.426
@@ -723,12 +698,14 @@ for j in range(3):
             rng.choice((0xAE8850, 0xD9AE76, 0x656B56)),
             x,
             -0.209,
-            0.177 + 0.158 * j,
+            0.1775 + 0.1512 * j,
             0.418,
             0.337,
             0.151,
         )
-        pane(shoewall, "Wall", white, x - 0.089, -0.379, 0.183 + 0.158 * j, 0.176, 0.069)
+        h = 0.183 + 0.1512 * j
+        sign(shoewall, "bootid", x - 0.078, -0.38, h, 0.152, 0.064)
+        box(shoewall, "Twill", 0x8B693F, x, -0.209, h + 0.047, 0.422, 0.351, 0.031)
 for j in range(4):
     z = 0.603 + j * 0.441
     box(shoewall, "Oak", ash, 3.42, -0.239, z, 6.937, 0.451, 0.037)
@@ -745,18 +722,21 @@ for j in range(4):
             rng.uniform(0.89, 1.023),
         )
         pane(shoewall, "Wall", white, x + 0.086, -0.467, z, 0.109, 0.035)
-for x, y, n in ((2.956, 5.663, 3), (2.773, 8.847, 4), (6.682, 10.497, 5), (7.943, 5.547, 3)):
-    z = 1.933
+for x, y, n, tiers in ((2.773, 8.847, 4, 2), (6.682, 10.497, 5, 2), (8.96, 5.423, 2, 3)):
+    z = 1.933 if tiers == 2 else 2.581
     for xx in [x - 0.243, x + n * 0.521 - 0.255]:
         box(O, "Iron", dark, xx, y, z * 0.5, 0.054, 0.057, z)
         box(O, "Iron", dark, xx, y, 0.099, 0.096, 0.497, 0.081)
-    for j in range(2):
-        h = 1.861 - 0.791 * j
+    for j in range(tiers):
+        h = (1.861 - 0.791 * j) if tiers == 2 else (2.49 - 0.738 * j)
         box(O, "Iron", sill, x + n * 0.261 - 0.252, y, h, n * 0.521, 0.045, 0.039)
         for k in range(n):
             xx = x + k * 0.519
-            c = rng.choice([0xC55C33, 0x096874, 0xBF9047, 0x465263])
+            colors = (0xC55C33, 0x096874, 0xBF9047, 0x465263)
+            c = colors[(k + (1, 3, 0)[j]) % 4] if tiers == 3 else rng.choice(colors)
             angle, scale = rng.uniform(-0.23, 0.23), rng.uniform(0.925, 1.019)
+            if tiers == 3:
+                scale = [0.94, 0.988, 1.02, 0.971, 0.939, 1.016][k + 2 * j]
             instance(
                 "Summit %x" % c,
                 O.at(xx, y, angle, h - 0.655 * scale),
@@ -781,7 +761,7 @@ for x, y, n in ((2.956, 5.663, 3), (2.773, 8.847, 4), (6.682, 10.497, 5), (7.943
 for k in range(3):
     x = 2.636 + k * 0.59
     for y in (7.006, 7.378):
-        box(O, "Oak", ash, x, y, 0.246, 0.061, 0.064, 0.383)
+        box(O, "Oak", ash, x, y, 0.24, 0.061, 0.064, 0.396)
 box(O, "Twill", 0x5E563A, 3.226, 7.187, 0.481, 1.357, 0.486, 0.126, 0.023)
 for j in range(13):
     x = 1.518 + j * 0.631
@@ -807,7 +787,7 @@ for j in range(13):
 section("W07 · small goods")
 for x in (7.688, 8.411):
     box(O, "Oak", ash, x, 9.117, 1.032, 0.702, 0.08, 1.895)
-    box(O, "Oak", ash, x, 9.082, 0.116, 0.718, 0.534, 0.128)
+    box(O, "Oak", ash, x, 9.082, 0.114, 0.718, 0.534, 0.145)
     for j in range(4):
         h = 0.461 + j * 0.39
         box(O, "Iron", sill, x, 9.037, h + 0.188, 0.692, 0.049, 0.023)
@@ -824,7 +804,7 @@ for x in (7.688, 8.411):
 # lengths alternate. Cups on the base and the comb rail both hold the
 # lower shaft. The fitting bench remains accessible from the shoe wall.
 section("W08 · walking equipment")
-box(O, "Oak", gold, 4.286, 7.079, 0.145, 0.41, 1.354, 0.171)
+box(O, "Oak", gold, 4.286, 7.079, 0.136, 0.41, 1.354, 0.191)
 for y in (6.445, 7.719):
     box(O, "Iron", metal, 4.109, y, 0.648, 0.059, 0.054, 1.025)
     box(O, "Iron", metal, 4.226, y, 0.755, 0.236, 0.041, 0.031)

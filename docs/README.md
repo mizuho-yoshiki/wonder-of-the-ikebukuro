@@ -37,6 +37,7 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
+| [v1.6.13](guides/v1.6.13.pdf) | 大通りの売り場とバス停 | [切替比較](../design/views/1.6.13.html) ・ [検証](../design/reviews/v1.6.13.md) |
 | [v1.6.12](guides/v1.6.12.pdf) | 駅の角から、北の商店へ | [切替比較](../design/views/1.6.12.html) ・ [検証](../design/reviews/v1.6.12.md) |
 | [v1.6.11](guides/v1.6.11.pdf) | 駅の窓からエソラと大通りへ | [切替比較](../design/views/1.6.11.html) ・ [検証](../design/reviews/v1.6.11.md) |
 | [v1.6.10](guides/v1.6.10.pdf) | 手に取る高さと作業する場所 | [切替比較](../design/views/1.6.10.html) ・ [検証](../design/reviews/v1.6.10.md) |

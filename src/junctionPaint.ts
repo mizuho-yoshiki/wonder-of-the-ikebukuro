@@ -1,3 +1,4 @@
+import { azaleaYaw, boulevard, southStops, tubs } from './azaleaPlan.ts'
 import * as T from 'three'
 import { junctionCrossings } from './junctionPlan.ts'
 import { hoods, c9 } from './junctionAccess.ts'
@@ -160,6 +161,55 @@ export function paintJunction(ctx: CanvasRenderingContext2D, roads: { type: stri
       0.47,
     )
   ctx.restore()
+  ctx.restore()
+
+  // Directionless occlusion and a few repaired courses. Draw onto the
+  // pavement atlas before its guide strips and wetness, never across traffic.
+  function contact([x, z]: Point, angle: number, w: number, d: number, strength: number) {
+    ctx.save()
+    ctx.translate(x, z)
+    ctx.rotate(-angle)
+    ctx.scale(w, d)
+    const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 1)
+    shade.addColorStop(0, 'rgba(39,32,26,' + strength + ')')
+    shade.addColorStop(0.47, 'rgba(44,36,27,' + strength * 0.62 + ')')
+    shade.addColorStop(1, 'rgba(47,39,35,0)')
+    ctx.fillStyle = shade
+    ctx.fillRect(-1, -1, 2, 2)
+    ctx.restore()
+  }
+  for (const { at, back, bench, span, yaw, flag, uprights } of southStops) {
+    contact(at(span / 2, 0.11), yaw, span * 0.808, 1.089, 0.18)
+    for (const u of uprights) contact(at(u, back), yaw, 0.315, 0.383, 0.57)
+    contact(flag, yaw, 0.392, 0.393, 0.61)
+    contact(at(bench, back - 0.269), yaw, 1.048, 0.481, 0.63)
+  }
+  for (const p of tubs) contact(p, azaleaYaw, 0.741, 0.56, 0.78)
+  ctx.save()
+  ctx.translate(...boulevard(0, 0))
+  ctx.rotate(-azaleaYaw)
+  // Removable precast access panels by the shelters. Leave the strip
+  // between stop and kerb continuous, including the shallow side lane.
+  for (const [u, d, w, h] of [
+    [-32.74, 2.32, 0.89, 0.612],
+    [-17.91, 1.54, 0.657, 0.577],
+    [5.659, 1.415, 0.756, 0.544],
+    [15.61, 2.18, 0.661, 0.729],
+    [28.305, 1.13, 0.63, 0.582],
+  ]) {
+    ctx.fillStyle = '#686967'
+    ctx.fillRect(u, d, w, h)
+    ctx.fillStyle = '#a19d97'
+    ctx.fillRect(u + 0.048, d + 0.045, w - 0.096, h - 0.09)
+    ctx.fillStyle = '#4d504e'
+    for (const p of [0.12, w - 0.181]) ctx.fillRect(u + p, d + h / 2 - 0.079, 0.069, 0.158)
+  }
+  ctx.fillStyle = 'rgba(99,85,71,.19)'
+  ctx.fillRect(-10.127, 0.084, 4.6, 5.261)
+  for (const u of [-10.106, -5.529]) {
+    ctx.fillStyle = '#a69e92'
+    ctx.fillRect(u - 0.115, 0.226, 0.213, 5.127)
+  }
   ctx.restore()
 
   // Evenly sawn slabs around the escalator thresholds. A darker band of

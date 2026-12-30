@@ -1,3 +1,5 @@
+import { stopsByLot } from './azaleaPlan.ts'
+import { installStop } from './azaleaStop.ts'
 import { partitions, foundation, junctionSight } from './junctionSight.ts'
 import { pharmacyId, drugstoreEdge } from './shops/drugPlan.ts'
 import { linearTint } from './vertexData.ts'
@@ -513,6 +515,8 @@ function building(
   const p = facadeOutline(id, clockwise(item.p))
   if (p.length < 3) return
   if (id === '713c2da5') return arcadeStairs(world)
+  const stop = stopsByLot.get(id)
+  if (stop) return installStop(world, stop)
   const gate = avenueByLot.get(id)
   if (gate) return installStair(world, gate)
   if (h < 3.6 && near && p.every(([, z]) => z < -30)) return shelter(world, out, p, h, id)

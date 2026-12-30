@@ -1,3 +1,4 @@
+import { southStops } from './azaleaPlan.ts'
 import { avenueStairs } from './avenuePlan.ts'
 import { front } from './nishiike.ts'
 import { cellarAwning, deckHeight, soyDeck, extension, laneAwningDepth, laneFront } from './shopRoofs.ts'
@@ -79,14 +80,12 @@ const north = [
   roof([-55.065, -73.005], [-50.28, -80.985], 1.395, 2.96),
   roof([-29.615, -81.61], [-27.915, -84.45], 0.762, 2.92),
   ...avenueStairs.map(({ a, b, width, height }) => roof(a, b, width / 2, height)),
-  roof([18.24, -95.725], [22.09, -93.28], 0.807, 3.23),
-  roof([-1.99, -107.575], [1.9, -105.21], 0.85, 2.81),
+  ...southStops.map(({ a, b, r, height }) => roof(a, b, r, height)),
   roof([-92.7, -108.205], [-90.525, -113.625], 0.574, 3),
   // The west edge of 5fa54ae1 is recessed; leave its notch exposed.
   roof([-97.21, -113.725], [-93.41, -112.215], 1.544, 3),
   roof([-98.905, -114.01], [-97.34, -113.39], 1.183, 3),
   roof([-97.08, -117.41], [-91.555, -115.12], 1.256, 3),
-  roof([-22.255, -119.56], [-18.375, -117.35], 0.898, 2.81),
   roof([13.64, -122.385], [18.18, -119.58], 1.066, 3.55),
   roof([-2.84, -132.42], [5.42, -127.48], 1.247, 2.71),
   roof([-27.66, -161.065], [-27.47, -153.125], 2.281, 3),

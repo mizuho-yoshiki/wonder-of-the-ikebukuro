@@ -8,6 +8,33 @@ paper, honey, white, ink, red = "#eee5cc", "#c69855", "#fffbec", "#262429", "#74
 
 
 def draw(label):
+    # Three small architectural studies above the upholstered return.
+    for i in range(3):
+        card("print" + str(i), 159, 119, paper)
+        frame(2, 3, ink)
+        rect(21, 18, 117, 83, ("#75665A", "#5A6258", "#563C34")[i])
+        for j in range(8):
+            x = 23 + j * 14
+            h = 13 + (7 * j + 19 * i) % 31
+            rect(x, 98 - h, 13, h, ("#50504E", "#8D8477", "#997B61")[j % 3])
+            if j % 3 == 1:
+                rect(x + 3, 102 - h, 4, 6, "#DBC18D")
+        circle(41 + i * 34, 41, 9, honey)
+        for j in range(4):
+            line(23, 48 + j * 3, 136, 26 + j * 5, 1, ink)
+
+    for i, (title, cost) in enumerate(
+        [
+            ("彩り野菜のサラダ", "¥ 539"),
+            ("海老と豆のマリネ", "¥ 647"),
+            ("チキンと十穀米", "¥ 755"),
+            ("フルーツのゼリー", "¥ 399"),
+        ]
+    ):
+        card("deli" + str(i), 136, 53, white)
+        rect(0, 0, 12, 53, red)
+        text(title, 75, 14, 14, ink, "b", 108)
+        text(cost, 75, 38, 22, red, "sb", 99)
     # In-game ray projection uses 100 px/m, 4 m across and 2.24 m high.
     # Neutral at the middle so a Blender still shows the satin metal.
     card("mirror-letters", 400, 224, "#888888")
@@ -15,9 +42,7 @@ def draw(label):
     text("TOKYO", 320, 20, 19, "#ffffff", "sb", 82)
     text("SHOP ＆ CAFE", 200, 163, 37, "#ffffff", "b", 312)
     art.images["mirror-letters"] = art.images["mirror-letters"].filter(ImageFilter.GaussianBlur(2.88))
-    for i, (item, n) in enumerate(
-        [("セレクション", "1,980"), ("イタリア", "1,590"), ("フランス", "2,280")]
-    ):
+    for i, (item, n) in enumerate([("セレクション", "1,980"), ("イタリア", "1,590"), ("フランス", "2,280")]):
         card("tid" + str(i), 121, 78, paper)
         rect(0, 0, 121, 23, red)
         text(item, 60, 11, 16, white)
@@ -79,6 +104,7 @@ def draw(label):
             ("チョコレート", "COOKIE", "Dark chocolate"),
             ("カンパーニュ", "BREAD", "Rye    /    Wheat"),
             ("サンドイッチ", "SANDWICH", "Deli    /    Take out"),
+            ("季節のタルト", "TART", "Berries    /    Cream"),
         ]
     ):
         card("tag" + str(i), 159, 113, paper)
