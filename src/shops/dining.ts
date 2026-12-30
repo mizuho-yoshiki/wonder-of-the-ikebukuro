@@ -75,25 +75,14 @@ export function condiments(s: Store, x: number, y: number, z: number, ground: nu
     )
 }
 
-function cleanDishes(s: Store, x: number, y: number, z: number, count: number) {
-  footShade(s.small, oak, [x, y, z], 0.224, 0.2, wood)
-  for (let j = 0; j < count; j++) {
-    const cy = y + 0.016 * j
-    s.goods.pot(white, x, cy + 0.014, z, 0.061, 0.028, 1.39, enamel)
-    s.small.pot(0x274767, x, cy + 0.026, z, 0.084, 0.003, 1, enamel)
-    if (j === count - 1) s.small.pot(0xe6d6bc, x, cy + 0.028, z, 0.076, 0.002, 1, enamel)
-  }
-}
-
 export function pubTable(s: Store, x: number, y: number, z: number) {
   const { goods: g, small: f } = s
   const side = Math.sign(x)
-  const end = x + side * 0.562
-  condiments(s, end, y, z - 0.238, oak)
+  s.fixture(x + side * 0.661, z + 0.065, Math.PI / 2, () => condiments(s, 0, y, 0, oak))
   // A menu folder and spare copies sit in the groove of a freestanding holder.
-  const u = x + side * 0.262,
-    d = z - 0.271
-  footShade(f, oak, [u, y, d], 0.292, 0.15, wood)
+  const u = x + side * 0.609,
+    d = z - 0.166
+  footShade(f, oak, [u, y, d], 0.278, 0.124, wood)
   g.box(dark, u, y + 0.017, d, 0.238, 0.034, 0.096, wood)
   for (let i = 0; i < 3; i++) {
     const h = 0.263 + i * 0.024
@@ -112,8 +101,10 @@ export function pubTable(s: Store, x: number, y: number, z: number) {
   }
   f.sign(board(0), u, y + 0.164, d + 0.036, 0.194, 0.244, 0, -0.043)
   f.box(0x71271b, u - 0.104, y + 0.165, d + 0.037, 0.009, 0.271, 0.012, 0, 0, -0.043)
-  cleanDishes(s, end, y, z - 0.017, side > 0 ? 4 : 3)
-  g.box(0x4d2919, x, y - 0.062, z + 0.374, 1.512, 0.032, 0.016, wood)
+  const holder = x + side * 0.526
+  g.box(0xffeed1, holder, y + 0.074, z + 0.04, 0.049, 0.142, 0.146)
+  for (const k of [-1, 1]) g.box(dark, holder + k * 0.031, y + 0.045, z + 0.04, 0.01, 0.09, 0.17, wood)
+  g.box(0x4d2919, x, y - 0.062, z + 0.235, 1.512, 0.032, 0.016, wood)
   for (const k of [-1, 1]) f.box(0x62391f, x, y + 0.0007, z + k * 0.131, 1.49, 0.001, 0.0027, wood)
 }
 
@@ -125,15 +116,7 @@ export function pubCounter(s: Store, x: number, y: number, z: number, i: number)
     for (const side of [-1, 1])
       s.goods.box(dark, x, y + 0.041, z - 0.362 + side * 0.028, 0.172, 0.082, 0.009, wood)
     for (let j = 0; j < 5; j++)
-      s.small.box(
-        white,
-        x,
-        y + 0.141 + 0.004 * Math.cos(j * 3),
-        z - 0.378 + j * 0.008,
-        0.156,
-        0.006,
-        0.004,
-      )
+      s.small.box(white, x, y + 0.141 + 0.004 * Math.cos(j * 3), z - 0.378 + j * 0.008, 0.156, 0.006, 0.004)
   }
 }
 

@@ -366,15 +366,27 @@ for j in range(4):
     x = -0.65 + 0.332 * j
     rod(O, "Iron", black, (x, 3.572, 1.233), (x, 3.511, 1.233), 0.041, 12)
     box(O, "Fine", cream, x, 3.506, 1.252, 0.011, 0.008, 0.025)
+# Stand-offs into the steel back wall and lower pressure pads behind the tickets.
+for x in (-1.153, 0.178, 1.164):
+    rod(O, "Iron", black, (x, 3.896, 1.948), (x, 4.013, 1.948), 0.015)
+    rod(O, "Fine", steel, (x, 3.955, 1.948), (x, 3.99, 1.948), 0.043)
 rod(O, "Iron", black, (-1.2, 3.904, 1.948), (1.2, 3.904, 1.948), 0.022)
 for i in range(6):
     x = -0.695 + i * 0.176
     box(O, "Iron", brass, x, 3.894, 1.925, 0.028, 0.034, 0.058)
+    box(O, "Iron", 0x75654B, x, 3.877, 1.919, 0.029, 0.021, 0.044, 0.003)
+    box(O, "Object", 0xE8D7BE, x, 3.877, 1.845, 0.117, 0.006, 0.157)
     sign(O, "order" + str(i % 3), x, 3.871, 1.845, 0.113, 0.159, "Tag", -0.093 * sin(i * 3))
 for k in range(4):
     x = 0.565 + 0.157 * k
     rod(O, "Fine", steel, (x, 3.9, 1.532), (x, 3.9, 1.958), 0.011)
-    ellipse(O, "Object", 0xAEB1AD, x, 3.851, 1.503, 0.066, 0.021, 0.079)
+    rod(O, "Iron", steel, (x, 3.9, 1.583), (x, 3.856, 1.531), 0.012)
+    if k % 2 == 0:
+        ellipse(O, "Object", 0xAEB1AD, x, 3.851, 1.503, 0.062, 0.021, 0.079)
+    else:
+        box(O, "Iron", 0xAAA79C, x, 3.85, 1.496, 0.097, 0.015, 0.112, 0.005)
+        for l in (-1, 0, 1):
+            box(O, "Fine", 0x564D47, x + l * 0.023, 3.842, 1.487, 0.009, 0.002, 0.071)
 turn(
     O,
     "Iron",
@@ -407,6 +419,22 @@ for l, r in [(-3.246, -0.107), (0.767, 3.246)]:
     for side in (l + 0.126, r - 0.126):
         rod(O, "Iron", brass, (side, 2.188, 0.321), (side, 2.025, 0.321), 0.018)
 
+for x in (-0.421, 1.014):
+    box(O, "Oak", dark, x, 2.726, 1.296, 0.384, 0.163, 0.03, 0.006)
+    for y in (2.653, 2.799):
+        box(O, "Oak", sugi, x, y, 1.314, 0.384, 0.012, 0.031, 0.003)
+    for j in range(3):
+        turn(
+            O,
+            "Object",
+            0xFFE7C0,
+            x + 0.111 * j - 0.111,
+            2.717,
+            1.312,
+            [(0.031, 0), (0.044, 0.018), (0.043, 0.061), (0.038, 0.061), (0.028, 0.012)],
+            12,
+        )
+        ring(O, "Fine", 0x455668, x + 0.111 * j - 0.111, 2.717, 1.354, 0.043, 0.002)
 section("08  Lacquerware and settings")
 
 
@@ -419,7 +447,35 @@ def condiments():
     rod(O, "Fine", red, (-0.092, 0, 0.148), (-0.031, 0, 0.17), 0.008)
     turn(O, "Object", 0xDBC28C, 0.015, 0.018, 0.026, [(0.032, 0), (0.032, 0.089)])
     turn(O, "Fine", red, 0.015, 0.018, 0.113, [(0.034, 0), (0.032, 0.014)])
-    turn(O, "Object", 0x171A1B, 0.097, -0.018, 0.026, [(0.037, 0), (0.043, 0.101)])
+    turn(
+        O,
+        "Object",
+        0x171A1B,
+        0.097,
+        -0.018,
+        0.026,
+        [(0.037, 0), (0.043, 0.101), (0.037, 0.101), (0.035, 0.062)],
+        14,
+    )
+    # Edge around a lacquer tray. Rim, shaker holes and lip of spout
+    # are made at their real size so they roll out of sight at range.
+    for side in [-1, 1]:
+        box(O, "Lacquer", 0x69271C, 0, side * 0.081, 0.028, 0.324, 0.011, 0.032, 0.003)
+        box(O, "Lacquer", 0x69271C, side * 0.159, 0, 0.028, 0.011, 0.152, 0.032, 0.003)
+    for j in range(5):
+        a = j * tau / 5
+        turn(
+            O,
+            "Fine",
+            black,
+            0.015 + 0.017 * cos(a),
+            0.018 + 0.017 * sin(a),
+            0.127,
+            [(0.003, 0), (0.003, 0.001)],
+            6,
+        )
+    ring(O, "Fine", 0x946C3E, 0.097, -0.018, 0.126, 0.04, 0.003)
+    rod(O, "Fine", dark, (-0.031, 0, 0.17), (-0.030, 0, 0.1703), 0.005, 7)
     for j in range(12):
         a = j * 2.4
         r = 0.018 + 0.009 * cos(j * 1.78)
@@ -428,7 +484,7 @@ def condiments():
             "Fine",
             0xE7C38A,
             (0.097 + sin(a) * r, -0.018 + cos(a) * r, 0.091),
-            (0.097 + sin(a) * r * 1.83, -0.018 + cos(a) * r * 1.75, 0.257 + 0.009 * sin(j * 31)),
+            (0.097 + sin(a) * r * 1.661, -0.018 + cos(a) * r * 1.75, 0.257 + 0.009 * sin(j * 31)),
             0.0036,
             5,
         )
@@ -464,32 +520,64 @@ def stool():
         24,
     )
     ring(O, "Fine", 0xE05F33, 0, 0, 0.715, 0.208, 0.004)
-    ring(O, "Fine", steel, 0, 0, 0.237, 0.15, 0.012)
+    ring(O, "Fine", steel, 0, 0, 0.169, 0.15, 0.012)
     for j in [-1, 1]:
-        rod(O, "Fine", steel, (j * 0.03, 0, 0.238), (j * 0.151, 0, 0.238), 0.011)
+        rod(O, "Fine", steel, (j * 0.03, 0, 0.169), (j * 0.151, 0, 0.169), 0.011)
 
 
 for j, x in enumerate([-2.7, -1.703, -0.691, 1.24, 2.06, 2.878]):
-    instance("Bar stool", F(x, 1.745 + 0.025 * sin(j), 0, 0.07), stool)
-    shade(O, x, 1.751, 0.071, 0.664, 0.544)
+    instance("Bar stool", F(x, 1.891 + 0.006 * sin(j), 0, 0.07), stool, (0.915, 0.915, 1))
+    shade(O, x, 1.891, 0.071, 0.664, 0.544)
     if j in (0, 2, 4):
         instance("Condiments", F(x - 0.04, 2.466, 0.071 * sin(j), 1.191), condiments)
     if j in (1, 5):
         for k in range(3):
             part(O, "Sideplate", "Object", 0xF3E5D6, x, 2.46, 1.191 + k * 0.013, 0.61)
-for j, x in enumerate([-2.25, 2.261]):
-    box(O, "Oak", 0xCE8750, x, 0.953, 0.817, 1.51, 0.749, 0.084, 0.019)
+# Keep a 650 mm aisle even at the widest seat. Place the trestles
+# beyond both knee envelopes. Serve from the open centre of the room.
+assert (1.891 - 0.006 - 0.197) - (0.792 + 0.235) >= 0.65
+for x in [-2.25, 2.261]:
+    end = -1 if x < 0 else 1
+    box(O, "Oak", 0xCE8750, x, 0.792, 0.817, 1.51, 0.47, 0.084, 0.019)
+    for dx in [-0.69, 0.69]:
+        box(O, "Iron", black, x + dx, 0.792, 0.424, 0.079, 0.376, 0.715, 0.008)
     for dx in [-0.413, 0.382]:
-        box(O, "Iron", black, x + dx, 0.953, 0.437, 0.114, 0.409, 0.715, 0.008)
+        assert 0.69 - 0.079 / 2 - abs(dx) >= 0.21
         instance("Bar stool", F(x + dx, 0.364, 0.13, 0.071), stool, (0.881, 0.881, 0.723))
-    instance("Condiments", F(x + 0.238, 1.107, -0.016, 0.859), condiments)
-    box(O, "Oak", 0x70412A, x + 0.538, 1.147, 1.037, 0.239, 0.038, 0.357, 0.008)
-    sign(O, "wall", x + 0.538, 1.122, 1.037, 0.225, 0.326)
-    part(O, "Bowl", "Object", 0xEFE3D2, x - 0.025, 1.089, 0.86, 0.72)
-    part(O, "Bowl", "Object", 0x5C4446, x - 0.025, 1.089, 0.876, 0.73)
+    instance("Condiments", F(x + end * 0.661, 0.727, pi / 2, 0.859), condiments)
+    menu = x + end * 0.609
+    box(O, "Oak", 0x70412A, menu, 0.958, 1.037, 0.239, 0.038, 0.357, 0.008)
+    sign(O, "wall", menu, 0.936, 1.037, 0.225, 0.326)
+
+    # Two cheeks on the menu stand secure the laminate. Exposed end
+    # grain and three little plugs at the front edge of each top.
+    for side in (-1, 1):
+        box(O, "Oak", 0x492215, menu, 0.958 + side * 0.031, 0.877, 0.252, 0.024, 0.036, 0.004)
+        box(O, "Oak", 0x7C4821, x + 0.751 * side, 0.792, 0.818, 0.012, 0.46, 0.07, 0.003)
+    for dx in (-0.635, 0, 0.635):
+        rod(O, "Fine", 0x8A4C29, (x + dx, 0.554, 0.82), (x + dx, 0.561, 0.82), 0.009)
+    box(O, "Oak", 0x6F3423, x, 0.565, 0.793, 1.477, 0.02, 0.014, 0.003)
+    # Dry napkins stay on the opposite side from the used plate.
+    g = F(x + end * 0.526, 0.753, pi / 2, 0.86)
+    box(g, "Oak", 0x6C3026, 0, 0, 0.013, 0.172, 0.068, 0.026, 0.004)
+    for side in (-1, 1):
+        box(g, "Oak", dark, 0, side * 0.031, 0.052, 0.171, 0.009, 0.093, 0.002)
+    for i in range(6):
+        box(
+            g,
+            "Object",
+            0xEFDAC1,
+            0.006 * cos(i),
+            -0.02 + 0.008 * i,
+            0.091 + 0.009 * sin(i),
+            0.149,
+            0.006,
+            0.135,
+            0.003,
+        )
 
 section("09  One recently vacated seat · timed")
-f = F(2.261 - 0.413, 0.921, -0.078, 0.86)
+f = F(2.261 - 0.413, 0.782, -0.078, 0.86)
 part(f, "Sideplate", "Clearing_Object", 0xE7DFD0, 0, 0, 0, 0.98)
 for i in range(7):
     u = 0.029 * sin(i * 4) + 0.043
@@ -536,6 +624,29 @@ path(
 )
 for j in range(4):
     ellipse(f, "Clearing_Object", 0xF9E5BC, -0.156 + j * 0.009, 0.06, 0.016, 0.019, 0.025, 0.01, 7)
+
+# Used glass has a hollow handle and a coaster. Match the timed
+# service group exactly, including the ring of condensed water.
+turn(f, "Clearing_Object", 0x81583A, 0.212, 0.048, -0.001, [(0.059, 0), (0.059, 0.002)], 16)
+ring(f, "Clearing_Case", 0xB6A07A, 0.212, 0.048, 0.002, 0.05, 0.0015)
+ring(f, "Clearing_Case", 0xFFEDDA, 0.212, 0.048, 0.166, 0.043, 0.0025)
+for j in range(8):
+    a = 3.7 + j * 0.19
+    ellipse(
+        f,
+        "Clearing_Object",
+        0xF1CC84,
+        0.212 + 0.036 * cos(a),
+        0.048 + 0.036 * sin(a),
+        0.057 + 0.002 * cos(j),
+        0.002,
+        0.002,
+        0.003,
+        6,
+    )
+box(f, "Clearing_Object", 0xEDE2C8, -0.175, -0.104, 0.003, 0.108, 0.034, 0.006, 0.002)
+box(f, "Clearing_Object", 0x8B3428, -0.156, -0.104, 0.006, 0.01, 0.031, 0.002)
+box(f, "Clearing_Object", 0x523C27, -0.091, -0.097, 0.013, 0.027, 0.052, 0.026, 0.004)
 
 section("10  Wall menus and pendants")
 for side in (-1, 1):

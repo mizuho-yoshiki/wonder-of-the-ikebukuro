@@ -14,14 +14,43 @@ const iron = 0x2c2929,
 
 function parasol(b: Batch, x: number, z: number, side: number) {
   const pole = x + side * 1.12,
-    fabric = x < 0 ? 0x666561 : 0x34313b
+    fabric = x < 0 ? 0x37323a : 0x2e2d32
   b.box(iron, pole, 0.14, z, 0.47, 0.1, 0.47)
   b.pot(iron, pole, 1.45, z, 0.036, 2.58, 1, metal)
+  // One furled shade by the rail, one open in front of the glazing.
+  // The base and canopy both clear the outside chairs.
+  if (side < 0) {
+    b.pot(steel, pole, 1.51, z, 0.044, 0.155, 1, metal, 10)
+    b.pot(fabric, pole, 1.946, z, 0.127, 0.542, 1.42, 0, 14)
+    b.pot(fabric, pole, 2.422, z, 0.181, 0.41, 0.29, 0, 14)
+    b.pot(iron, pole, 1.702, z, 0.137, 0.076, 1, 0, 14)
+    b.pot(fabric, pole, 1.421, z, 0.215, 0.5, 0.59, 0, 14)
+    for (let j = 0; j < 10; j++) {
+      const a = (2 * Math.PI * j) / 10,
+        dx = Math.cos(a),
+        dz = Math.sin(a)
+      const c = j % 2 ? 0x39343a : 0x4a474c
+      b.rod(
+        c,
+        [pole + 0.116 * dx, 1.118 + (j % 3) * 0.04, z + 0.116 * dz],
+        [pole + 0.064 * dx, 1.674, z + 0.064 * dz],
+        0.013,
+      )
+      b.rod(
+        c,
+        [pole + 0.064 * dx, 1.744, z + 0.064 * dz],
+        [pole + 0.088 * dx, 2.223, z + 0.088 * dz],
+        0.012,
+      )
+    }
+    return
+  }
   b.rod(iron, [pole, 2.72, z], [x, 2.52, z], 0.025)
   b.rod(iron, [pole, 2.25, z], [pole - side * 0.39, 2.64, z], 0.02)
   b.pot(fabric, x, 2.29, z, 1.33, 0.36, 0.045, 0, 8)
   b.pot(iron, x, 2.49, z, 0.052, 0.107, 1, metal, 8)
   b.pot(iron, x, 2.105, z, 1.33, 0.022, 1, 0, 8)
+  b.pot(steel, x, 2.119, z, 0.032, 0.144, 1, metal, 8)
   for (let i = 0; i < 8; i++) {
     const a = (i * Math.PI) / 4,
       dx = 1.33 * Math.cos(a),
@@ -60,14 +89,20 @@ function table(b: Batch, ao: DeckShade, x: number, z: number) {
     }
   }
   b.box(iron, x, 0.778, z, 1.39, 0.045, 0.728)
-  for (let j = -2; j <= 2; j++)
-    b.box(j % 2 ? 0xb3734b : 0xa2613c, x, 0.813, z + j * 0.15, 1.44, 0.049, 0.145, wood)
-  // Frosted votive and two condiment pots.
-  b.pot(0xa97940, x, 0.893, z, 0.057, 0.113, 1.12, metal)
-  b.pot(0xffce79, x, 0.968, z, 0.053, 0.072, 1, light)
-  for (const s of [-1, 1]) {
-    b.pot(s < 0 ? 0x6a4432 : 0xe2d6be, x + s * 0.11, 0.876, z, 0.029, 0.084, 0.81)
-    b.pot(steel, x + s * 0.11, 0.919, z, 0.022, 0.017, 1, metal)
+  // Two small tables brought together on the terrace. Narrow woven
+  // edging, a pale inset and a recessed parasol cap, see bel-20.
+  for (const dir of [-1, 1]) {
+    const u = x + dir * 0.361
+    b.box(0x302e30, u, 0.81, z, 0.716, 0.066, 0.733)
+    b.box(0xbebeb3, u, 0.841, z, 0.601, 0.008, 0.608, metal)
+    b.pot(iron, u, 0.8455, z, 0.026, 0.0016, 1, metal, 14)
+    b.pot(0x979382, u, 0.8466, z, 0.022, 0.0012, 1, metal, 14)
+    for (const k of [-1, 1]) {
+      b.box(0x47403d, u, 0.844, z + 0.343 * k, 0.708, 0.005, 0.008)
+      b.box(0x484440, u + 0.334 * k, 0.844, z, 0.008, 0.005, 0.67)
+      b.box(0x1e1e20, u, 0.844, z + 0.311 * k, 0.62, 0.005, 0.006)
+      b.box(0x1e1e20, u + 0.307 * k, 0.844, z, 0.006, 0.005, 0.62)
+    }
   }
 }
 
@@ -117,6 +152,16 @@ export function brasserie(w: World) {
   const b = new Batch(0, w.mobile)
   const ao = new DeckShade()
   belgianRoom(w, hall(3.16, centre), yaw, width)
+  terraceSkin(b, ao)
+  ao.place(w.scene, hall(0, centre), yaw, 0.091)
+  garden(b)
+  finishTheatreBed(w, b, 'BELG AUBE / terrace', hall(0, centre), yaw)
+  w.box(...hall(-1.42, centre), 9.16, width, angle)
+}
+
+// Keep the glass, threshold, parasols and all four tables in the same
+// frame as the surveyed Blender scene. Its zero is 3.16 m inside the deck.
+export function terraceSkin(b: Batch, ao: DeckShade) {
   b.box(0x91897c, 0, 4.032, -3.047, width, 0.334, 0.274, metal)
   b.box(iron, 0, 3.878, -2.937, width, 0.042, 0.077)
   b.box(0xffdfa6, 0, 3.857, -2.99, 8.46, 0.018, 0.071, light)
@@ -130,33 +175,18 @@ export function brasserie(w: World) {
   }
   for (const s of [-1, 1]) {
     b.pot(steel, s * 0.114, 1.252, -2.984, 0.021, 0.638, 1, metal)
-    for (const y of [1.02, 1.48])
-      b.rod(steel, [s * 0.114, y, -3.16], [s * 0.114, y, -2.984], 0.014, metal)
+    for (const y of [1.02, 1.48]) b.rod(steel, [s * 0.114, y, -3.16], [s * 0.114, y, -2.984], 0.014, metal)
   }
   b.box(0x362928, 0, 0.032, 0.17, width, 0.064, 6.66)
   for (let j = 0; j < 52; j++)
-    b.box(
-      [0x996342, 0xa26b47, 0x89573e][j % 3],
-      (j - 25.5) * 0.165,
-      0.076,
-      0.17,
-      0.157,
-      0.03,
-      6.66,
-      wood,
-    )
+    b.box([0x996342, 0xa26b47, 0x89573e][j % 3], (j - 25.5) * 0.165, 0.076, 0.17, 0.157, 0.03, 6.66, wood)
   for (const side of [-1, 1]) {
     // Two aisles from the double doors to the tables. Keep the
     // cantilever posts and feet outside the chair backs.
     table(b, ao, side * 2.91, -1.21)
     table(b, ao, side * 1.61, 1.43)
     parasol(b, side * 2.59, 1.43, side)
-    ao.add(side * 2.59, 1.43, 1.516, 1.545, 0.27)
+    if (side > 0) ao.add(side * 2.59, 1.43, 1.516, 1.545, 0.27)
     ao.add(side * 3.71, 1.43, 0.48, 0.481, 0.75)
   }
-  ao.place(w.scene, hall(0, centre), yaw, 0.091)
-  garden(b)
-  finishTheatreBed(w, b, 'BELG AUBE / terrace', hall(0, centre), yaw)
-  // One continuous footprint behind the fence, including both rail returns.
-  w.box(...hall(-1.42, centre), 9.16, width, angle)
 }

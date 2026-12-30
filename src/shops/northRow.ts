@@ -60,7 +60,7 @@ const label = (i: number): Label => [(i % 3) * 576, Math.floor(i / 3) * 146, i =
 const tower: Label = [1742, 0, 124, 1024],
   pub: Label = [1875, 0, 164, 1024]
 const paper = new WeakMap<World, T.CanvasTexture>()
-function art(world: World) {
+export function northArt(world: World) {
   const old = paper.get(world)
   if (old) return old
   const c = document.createElement('canvas')
@@ -414,7 +414,7 @@ export function northRow(w: World, camera: T.Camera, id: string, a: Point, b: Po
     len = Math.hypot(u, v),
     yaw = -Math.atan2(v, u)
   const batch = new Batch(0, w.mobile)
-  const tex = art(w)
+  const tex = northArt(w)
   if (id === bic) appliance(batch, len, h, a, yaw)
   if (id === shinto) shintoBuilding(batch, len, h)
   if (id === east) corner(batch, len, h)

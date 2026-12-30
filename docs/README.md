@@ -37,6 +37,7 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
+| [v1.6.7](guides/v1.6.7.pdf) | 劇場で一杯、灯りのついた路地へ | [切替比較](../design/views/1.6.7.html) ・ [検証](../design/reviews/v1.6.7.md) |
 | [v1.6.6](guides/v1.6.6.pdf) | ゲームの入口から、眼鏡店の角へ | [切替比較](../design/views/1.6.6.html) ・ [検証](../design/reviews/v1.6.6.md) |
 | [v1.6.5](guides/v1.6.5.pdf) | コンビニの窓から見る、三つの店の違い | [切替比較](../design/views/1.6.5.html) ・ [検証](../design/reviews/v1.6.5.md) |
 | [v1.6.4](guides/v1.6.4.pdf) | マツモトキヨシの棚を横から見る | [店頭比較](../design/views/1.6.4.html) ・ [五差路 PDF](guides/v1.6.4-street.pdf) ・ [検証](../design/reviews/v1.6.4.md) |

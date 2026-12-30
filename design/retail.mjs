@@ -98,7 +98,7 @@ export function surveyRetail(mobile = false) {
 // and the extent that can be visited. Unreviewed legacy stock is provisional.
 const graphicsReview = new Map([
   ['owndays', { level: 4, verdict: '基準' }],
-  ...['tea', 'sushi', 'mart', 'taito'].map((key) => [key, { level: 4, verdict: '制作' }]),
+  ...['tea', 'sushi', 'mart', 'taito', 'belgaube', 'restaurant'].map((key) => [key, { level: 4, verdict: '制作' }]),
   ...['cafe', 'gatefront', 'izakaya'].map((key) => [key, { level: 4, verdict: '基準' }]),
 ])
 const routes = { bottles: 'books', bakery: 'books', tea: 'sushi', restaurant: 'yakitori' }

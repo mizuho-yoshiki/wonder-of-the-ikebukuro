@@ -583,6 +583,7 @@ export function retailPose(view: RetailView, portrait: boolean) {
   // screen keep both ends of the counter in frame when rotating the phone.
   if (view.id === 'seven') return { ...pose, fov: 94 }
   if (view.id === 'brasserie') return { ...pose, fov: 98 }
+  if (view.id === 'lattice') return { ...pose, fov: 96 }
   if (view.id === 'basket') return { ...pose, fov: 82 }
   if (view.id === 'pils') return { ...pose, fov: 84 }
   // Frame the pavement racks below the hanging sign, clear of the delivery boxes.

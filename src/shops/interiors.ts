@@ -186,30 +186,30 @@ export function tavern(s: Store) {
   }
   for (const [j, x] of [-2.7, -1.703, -0.691, 1.24, 2.06, 2.878].entries()) {
     g.rod(0x8d633d, [x, 0.319, -2.208], [x, 0.319, -2.043], 0.024, metal)
-    footShade(f, 0x634e43, [x, 0.069, -1.768], 0.807, 0.731, tile)
-    b.pot(black, x, 0.418, -1.768, 0.076, 0.699)
-    b.pot(j % 3 === 0 ? 0xa41915 : red, x, 0.777, -1.768, 0.209, 0.111, 1, satin, 16)
+    footShade(f, 0x634e43, [x, 0.069, -1.891], 0.807, 0.731, tile)
+    b.pot(black, x, 0.418, -1.891, 0.076, 0.699)
+    b.pot(j % 3 === 0 ? 0xa41915 : red, x, 0.777, -1.891, 0.194, 0.111, 1, satin, 16)
     if (j !== 1 && j !== 4) bulb(s, x, -2.393, 2.012)
     pubCounter(s, x, 1.19, -2.38, j - 2)
-    b.pot(0x453330, x, 0.713, -1.768, 0.194, 0.028, 1, metal)
-    g.pot(0xc64622, x, 0.831, -1.768, 0.187, 0.019, 0.968, satin)
-    g.pot(iron, x, 0.105, -1.768, 0.194, 0.072, 0.74, metal)
+    b.pot(0x453330, x, 0.713, -1.891, 0.194, 0.028, 1, metal)
+    g.pot(0xc64622, x, 0.831, -1.891, 0.187, 0.019, 0.968, satin)
+    g.pot(iron, x, 0.105, -1.891, 0.194, 0.072, 0.74, metal)
   }
   const windowTable = 2.261,
     tabletop = 0.859,
-    tableZ = -0.953
+    tableZ = -0.792
   for (const x of [-2.25, windowTable]) {
-    b.box(oak, x, tabletop - 0.042, tableZ, 1.51, 0.084, 0.749, wood)
-    footShade(g, 0x634e43, [x, 0.069, -0.843], 2.163, 1.428, tile)
+    b.box(oak, x, tabletop - 0.042, tableZ, 1.51, 0.084, 0.47, wood)
+    footShade(g, 0x634e43, [x, 0.069, tableZ], 2.163, 1.428, tile)
     pubTable(s, x, tabletop, tableZ)
     for (let j = 0; j < 2; j++) {
       const xx = x - 0.413 + 0.795 * j
-      b.box(dark, xx, 0.45, -0.953, 0.128, 0.712, 0.418, wood)
-      b.pot(iron, xx, 0.312, -0.428, 0.055, 0.466)
-      b.pot(0xa42b19, xx, 0.577, -0.428, 0.19, 0.083, 1, satin, 16)
-      g.pot(iron, xx, 0.105, -0.428, 0.16, 0.071, 0.766, metal)
-      g.pot(0xc43b20, xx, 0.617, -0.428, 0.182, 0.013, 0.96, satin)
-      g.pot(0x402d20, xx, 0.54, -0.428, 0.166, 0.037, 1, metal)
+      b.box(dark, x - 0.69 + j * 1.38, 0.424, tableZ, 0.079, 0.712, 0.376, wood)
+      b.pot(iron, xx, 0.312, -0.364, 0.055, 0.466)
+      b.pot(0xa42b19, xx, 0.577, -0.364, 0.19, 0.083, 1, satin, 16)
+      g.pot(iron, xx, 0.105, -0.364, 0.16, 0.071, 0.766, metal)
+      g.pot(0xc43b20, xx, 0.617, -0.364, 0.182, 0.013, 0.96, satin)
+      g.pot(0x402d20, xx, 0.54, -0.364, 0.166, 0.037, 1, metal)
     }
     bulb(s, x, -0.732, 2.098)
   }
@@ -277,7 +277,7 @@ export function tavern(s: Store) {
     g.box(0x832619, 2.663, 0.748, crateZ + z, 0.804, 0.054, 0.014)
   bottles(s, 2.347, crateZ, 0.725, 5)
   s.obstacle(2.663, crateZ, 0.899, 0.62)
-  lastGuest(s, windowTable - 0.413, tabletop, tableZ)
+  lastGuest(s, windowTable - 0.413, tabletop, tableZ - 0.032)
 }
 function stool(s: Store, x: number, z: number) {
   const b = s.base

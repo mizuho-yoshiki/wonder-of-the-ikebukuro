@@ -18,7 +18,7 @@ import {
 import { prototypeMesh as part, footShade } from './fixtures.ts'
 import { plates } from './crockery.ts'
 import { displayPower, showWindow, cabinet, spots, windowAt, frame } from './windows.ts'
-import { parkArt, brewery, lobbyLogo, beerList, crest } from './parkArt.ts'
+import { parkArt, lobbyLogo, beerList, crest } from './parkArt.ts'
 
 const oak = 0x955b34,
   walnut = 0x5a2d1f,
@@ -80,8 +80,7 @@ function pediment(s: Store) {
   for (let k = 0; k < 2; k++) {
     const z = 0.124 - k * 0.219
     b.box(0xffdf92, 0, 2.291, z, 4, 0.022, 0.054, light)
-    for (let j = 0; j < 2; j++)
-      g.box(brass, 0, 2.26, z + 0.03 * (j ? 1 : -1), 3.972, 0.013, 0.021, metal)
+    for (let j = 0; j < 2; j++) g.box(brass, 0, 2.26, z + 0.03 * (j ? 1 : -1), 3.972, 0.013, 0.021, metal)
     for (let i = 0; i < count; i++) {
       if ((i * 7 + k) % 13 === 3) continue
       const u = 3.951 * ((i + 0.5 + 0.338 * k) / count - 0.5),
@@ -148,7 +147,7 @@ function cask(s: Store, ao: DeckShade) {
   b.box(0x999891, -0.061, 1.147, -1.804, 3.788, 0.876, 0.036, stainless)
   // Leave a pass between the little bottle bays. A long shelf at
   // shoulder height would run straight through the service opening.
-  b.box(steel, 0, 0.945, -1.641, 3.897, 0.251, 0.378, stainless)
+  b.box(steel, 0, 0.945, -1.674, 3.897, 0.251, 0.31, stainless)
   b.box(0x362921, 0.19, 1.643, -1.778, 2.081, 1.09, 0.077, wood)
   // Recessed cooler behind the taps. Keep its lower sill and the
   // bottle bays at either side free of the glass rack.
@@ -168,7 +167,7 @@ function cask(s: Store, ao: DeckShade) {
       d.pot(0x2a3435, x, 1.832 + h, -1.58, 0.042, 0.002, 1, metal, 10)
     }
   }
-  b.box(0x7a5036, 0.18, 1.204, -1.628, 2.03, 0.047, 0.311, wood)
+  b.box(0x7a5036, 0.18, 1.204, -1.646, 2.03, 0.047, 0.275, wood)
   g.box(0xffde93, 0.166, 2.126, -1.701, 1.893, 0.024, 0.091, light)
   for (const [x, w, n] of [
     [-1.347, 1.131, 7],
@@ -203,6 +202,9 @@ function cask(s: Store, ao: DeckShade) {
   for (const side of [-1, 1]) {
     const x = side * 2.004
     b.box(walnut, x, 1.248, -1.704, 0.17, 2.305, 0.32, wood)
+    // Leave the terrace end of the service aisle open. The rear upright
+    // terminates behind the bottle shelf, clear of the bartender's path.
+    if (side > 0) continue
     b.box(walnut, x, 0.584, -0.963, 0.122, 0.98, 1.715, wood)
     b.box(oak, x, 1.101, -0.959, 0.248, 0.074, 1.748, wood)
     b.box(0x37291b, x, 1.731, -0.93, 0.108, 1.218, 0.112, wood)
@@ -238,7 +240,7 @@ function cask(s: Store, ao: DeckShade) {
     const x = mid + (i - 4.5) * pitch
     g.rod(steel, [x, 1.547, -0.45], [x, 1.547, -0.639], 0.024, polished)
     g.rod(steel, [x, 1.547, -0.638], [x, 1.427, -0.61], 0.012, polished)
-    g.pot(black, x, 1.671, -0.602, 0.022, 0.231, 0.933, enamel, 9)
+    g.pot(black, x, 1.683, -0.602, 0.022, 0.206, 0.933, enamel, 9)
     d.pot(brass, x, 1.599, -0.602, 0.023, 0.034, 1, polished)
     g.rod(steel, [x, 1.547, -0.43], [x, 1.547, -0.327], 0.086, polished, 18)
     const id = [0, 1, 3, 2, 0, 2, 3, 1, 0, 3][i]
@@ -254,9 +256,9 @@ function cask(s: Store, ao: DeckShade) {
     d.rod(0xffdb96, [x - 0.058, 1.605, -0.329], [x - 0.033, 1.622, -0.329], 0.0041, light)
     if (i % 3 !== 0) {
       const y = 1.255
-      g.rod(0x3f2b23, [x, y, -0.543], [x, y, -0.47], 0.052, wood, 12)
+      g.rod(0x3f2b23, [x, y, -0.532], [x, y, -0.47], 0.047, wood, 12)
       d.sign(crest(id), x, y, -0.468, 0.097, 0.088)
-      g.pot(brass, x, 1.19, -0.51, 0.012, 0.049, 1, metal)
+      g.pot(brass, x, 1.204, -0.51, 0.01, 0.07, 1, metal)
     }
   }
   pediment(s)
@@ -314,7 +316,20 @@ function bistro(s: Store, x: number, z: number, wide: boolean, seed: number) {
 // from the lobby to the corner, z = 3.16 - u towards the outdoor deck.
 export function belgianRoom(w: World, origin: Point, yaw: number, width: number) {
   const s = windowAt(w, origin, yaw, width)
-  const { base: b, goods: g } = s
+  const { shadow, barX, barZ, barYaw } = diningRoom(s)
+  const room = showWindow(
+    s,
+    'belgaube',
+    parkArt(w),
+    (m) => displayPower(m, 690, 1380),
+    'BELG AUBE / dining room',
+  )
+  shadow.place(room.g, [barX, barZ], barYaw, lobby.floor)
+  return room
+}
+
+export function diningRoom(s: Store) {
+  const { base: b, goods: g, width } = s
   // Physical opening in the lobby wall at u=3.4..10.22. Continue through
   // the leftmost pane into the public aisle; no fourth enclosing wall.
   b.box(0xac7754, 1.1, 0.066, -3.55, 6.316, 0.056, 7.024, wood)
@@ -340,8 +355,8 @@ export function belgianRoom(w: World, origin: Point, yaw: number, width: number)
   s.fixture(barX, barZ, barYaw, () => cask(s, shadow))
   // Terrace entrance opposite the seating gap and a separate lobby threshold.
   s.pane(0, 1.992, -0.009, width, 3.683)
-  b.sign(brewery, -0.112, 3.29, 0.194, 6.55, 0.956, 0, 0, backlit)
-  for (const x of [-3.797, -1.73, 0.658, 3.063]) b.box(black, x, 3.309, 0.15, 0.02, 0.716, 0.199, metal)
+  // Individually mounted serif letters in the permanent detail tier
+  // leave the glazed transom visible between the strokes.
   b.box(brass, -2.061, 0.103, -1.382, 0.074, 0.062, 2.08, metal)
   bistro(s, 2.587, -1.477, true, 4)
   bistro(s, 3.187, -3.902, false, 2)
@@ -373,13 +388,5 @@ export function belgianRoom(w: World, origin: Point, yaw: number, width: number)
       b.rod(stain, [0.287 * side, floor, -0.412], [0.287 * side, 1.232, -0.012], 0.02, wood)
     }
   })
-  const room = showWindow(
-    s,
-    'belgaube',
-    parkArt(w),
-    (m) => displayPower(m, 690, 1380),
-    'BELG AUBE / dining room',
-  )
-  shadow.place(room.g, [barX, barZ], barYaw, lobby.floor)
-  return room
+  return { shadow, barX, barZ, barYaw }
 }

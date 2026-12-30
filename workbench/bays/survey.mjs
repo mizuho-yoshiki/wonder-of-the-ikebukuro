@@ -6,6 +6,8 @@ import assert from 'node:assert/strict'
 import { surveyRetail } from '../../design/retail.mjs'
 import { Store } from '../../src/shops/mesh.ts'
 import { fitout } from '../../src/shops/fitout.ts'
+import { brasserie, terraceSkin } from '../../src/brasserie.ts'
+import { DeckShade } from '../../src/shops/deckShade.ts'
 const output = process.env.BAYS || 'workbench/bays/output'
 mkdirSync(output, { recursive: true })
 const keys = new Set(process.argv.slice(2))
@@ -18,6 +20,7 @@ Store.prototype.display = function (key, image) {
   if (!keys.delete(key)) return result
   const meta = { key, origin: this.origin.toArray(), yaw: this.yaw, width: this.width, parts: [] }
   const file = []
+  if (key === 'belgaube') this.fixture(0, 3.16, 0, () => terraceSkin(this.base, new DeckShade()))
   const group = ['base', 'goods', 'small', 'panes']
   for (const name of group) {
     const batch = this[name]
@@ -54,7 +57,24 @@ Store.prototype.display = function (key, image) {
   return result
 }
 try {
-  surveyRetail()
+  const { w } = surveyRetail()
+  if (keys.has('belgaube')) {
+    const ctx = new Proxy(
+      {
+        measureText: (t) => ({ width: String(t).length * 12 }),
+        createLinearGradient: () => ({ addColorStop() {} }),
+      },
+      { get: (o, k) => o[k] ?? (() => {}) },
+    )
+    const old = globalThis.document
+    globalThis.document = { createElement: () => ({ getContext: () => ctx }) }
+    try {
+      brasserie(w)
+    } finally {
+      if (old === undefined) delete globalThis.document
+      else globalThis.document = old
+    }
+  }
 } finally {
   Store.prototype.display = displays
 }

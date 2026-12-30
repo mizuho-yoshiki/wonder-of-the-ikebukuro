@@ -44,7 +44,8 @@ function casing(s: Store) {
     )
   }
   b.box(0x956340, 1.799, 1.353, -3.76, 3.855, 2.677, 0.114, wood)
-  b.box(coal, 0, 2.556, -0.074, s.width, 0.401, 0.201, wood)
+  // The shallow lintel stops at the diagonal jambs on the rear face too.
+  b.box(coal, 0.047, 2.556, -0.074, s.width - 0.118, 0.401, 0.201, wood)
 }
 
 export function parkGrill(s: Store) {
@@ -52,19 +53,18 @@ export function parkGrill(s: Store) {
   casing(s)
   // A cook faces the street through the left window. The back end of
   // the grill keeps the skewed wall clear, with the controls inside.
-  b.box(0x6b4330, -1.111, 0.528, -0.449, 0.811, 0.932, 0.637, wood)
-  s.fixture(-1.11, -0.469, Math.PI, () => {
-    grill(s, 0, 0.995, 0, 4)
+  b.box(0x6b4330, -1.05, 0.528, -0.449, 0.811, 0.932, 0.637, wood)
+  s.fixture(-1.05, -0.469, Math.PI, () => {
+    grill(s, 0, 0.995, 0, 4, true)
   })
-  b.box(0x4f4843, -1.123, 2.154, -0.486, 1.118, 0.283, 0.772, metal)
+  b.box(0x4f4843, -0.874, 2.154, -0.486, 1.118, 0.283, 0.772, metal)
   for (const side of [-1, 1]) {
-    const x = -1.118 + side * 0.466
+    const x = -0.869 + side * 0.466
     g.box(0x25221d, x, 2.434, -0.424, 0.096, 0.322, 0.041, metal)
   }
-  g.box(0xffc877, -1.132, 2.001, -0.398, 1.021, 0.032, 0.077, light)
-  g.box(0x343333, -1.114, 1.086, -0.256, 0.643, 0.122, 0.026, metal)
-  for (let k = 0; k < 9; k++)
-    f.box(0xa29888, -1.359 + k * 0.062, 1.085, -0.241, 0.032, 0.078, 0.006, metal)
+  g.box(0xffc877, -0.883, 2.001, -0.398, 1.021, 0.032, 0.077, light)
+  g.box(0x343333, -1.054, 1.086, -0.256, 0.643, 0.122, 0.026, metal)
+  for (let k = 0; k < 9; k++) f.box(0xa29888, -1.299 + k * 0.062, 1.085, -0.241, 0.032, 0.078, 0.006, metal)
   // The timber wall turns with the lot line. A row of handwritten
   // slips sits beneath a brass reading light on that same bearing.
   const slope = 0.484
@@ -84,33 +84,33 @@ export function parkGrill(s: Store) {
       i === 4 ? 1.22 : 0.879 + 0.14 * s.random(),
       0.312 * Math.sin(i * 73),
     )
-  b.box(0x392419, 1.463, 0.544, -0.352, 0.822, 0.754, 0.432, wood)
+  b.box(0x392419, 1.319, 0.484, -0.331, 0.989, 0.847, 0.432, wood)
   // Pass, foot rail and three stools. Counter ends follow the aisle,
   // leaving the serving lane on the left open to the cook.
-  b.box(walnut, 1.363, 0.521, -2.215, 2.561, 0.926, 0.551, wood)
-  b.box(0xe1ae68, 1.356, 1.028, -2.216, 2.676, 0.094, 0.702, wood)
-  g.box(0x53321f, 1.364, 0.973, -1.867, 2.63, 0.041, 0.042, wood)
-  for (const x of [0.293, 2.39]) {
+  b.box(walnut, 1.451, 0.522, -2.215, 2.385, 0.922, 0.551, wood)
+  b.box(0xe1ae68, 1.444, 1.028, -2.216, 2.5, 0.094, 0.702, wood)
+  g.box(0x53321f, 1.452, 0.973, -1.867, 2.454, 0.041, 0.042, wood)
+  for (const x of [0.41, 2.39]) {
     condiments(s, x, 1.075, -2.337, 0x935324)
     g.rod(brass, [x, 0.264, -1.703], [x, 0.264, -1.967], 0.021, metal)
   }
-  g.rod(brass, [0.092, 0.264, -1.705], [2.583, 0.264, -1.705], 0.025, metal)
-  for (const x of [0.436, 1.271, 2.101]) {
+  g.rod(brass, [0.26, 0.264, -1.705], [2.583, 0.264, -1.705], 0.025, metal)
+  for (const x of [0.481, 1.271, 2.101]) {
     stool(s, x, -1.382, 0x8b3224, 0.061, 0.659)
     b.rod(coal, [x, 2.181, -2.016], [x, 2.701, -2.016], 0.014, metal)
     b.pot(0x383331, x, 2.145, -2.016, 0.141, 0.129, 0.21, metal)
     b.pot(0xffe5ab, x, 2.072, -2.016, 0.131, 0.019, 1, light)
   }
-  b.box(walnut, 1.874, 0.517, -3.52, 3.334, 0.928, 0.342, wood)
-  b.box(oak, 1.834, 0.998, -3.517, 3.429, 0.057, 0.356, wood)
+  b.box(walnut, 1.778, 0.514, -3.52, 3.161, 0.914, 0.342, wood)
+  b.box(oak, 1.75, 0.998, -3.517, 3.274, 0.057, 0.356, wood)
   for (const y of [1.609, 2.136]) {
-    g.box(walnut, 2.591, y, -3.523, 1.853, 0.052, 0.339, wood)
-    g.box(0xfac164, 2.596, y - 0.035, -3.379, 1.867, 0.021, 0.037, light)
+    g.box(walnut, 2.507, y, -3.523, 1.741, 0.052, 0.339, wood)
+    g.box(0xfac164, 2.507, y - 0.035, -3.379, 1.747, 0.021, 0.037, light)
     for (let j = 0; j < 9; j++)
       bottle(
         g,
         (j + (y > 2 ? 2 : 0)) % 6,
-        [1.829 + j * 0.187, y + 0.026, -3.524],
+        [1.746 + j * 0.189, y + 0.026, -3.524],
         0.887 + 0.248 * s.random(),
         s.random() * 0.644 - 0.322,
         true,

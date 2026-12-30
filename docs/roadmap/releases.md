@@ -6,6 +6,7 @@
 
 | 公開版 | 主な変更 | 散策と記録 |
 | --- | --- | --- |
+| v1.6.7 | ベル・オーブの注ぎ口とテラス、焼鳥店の厨房、串焼き路地と西口やの一席を調整 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=pils&sky=night&season=autumn&at=19%3A44) ・ [ガイド](../guides/v1.6.7.pdf) ・ [検証](../../design/reviews/v1.6.7.md) |
 | v1.6.6 | 景品を受け取れる構造に筐体を改修。眼鏡の陳列と地下へ下りる店の階段も調整 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=taito&sky=day&season=autumn&at=12%3A04) ・ [ガイド](../guides/v1.6.6.pdf) ・ [検証](../../design/reviews/v1.6.6.md) |
 | v1.6.5 | セブンの連続した2区画で会計とコーヒーの向きを修正。PARK MARTの冷蔵ケースとファミマの裏口を見直した | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=seven&sky=day&season=autumn&at=12%3A04) ・ [ガイド](../guides/v1.6.5.pdf) ・ [検証](../../design/reviews/v1.6.5.md) |
 | v1.6.4 | マツモトキヨシの棚と容器を立体化。五差路の外壁の明暗差を抑え、巡回で採用された4店を修正 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=drug&sky=day&season=autumn&at=12%3A04) ・ [ガイド](../guides/v1.6.4.pdf) ・ [検証](../../design/reviews/v1.6.4.md) |

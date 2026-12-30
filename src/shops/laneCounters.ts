@@ -35,7 +35,7 @@ function pendant(s: Store, x: number, z: number, y: number, paint: number, r = 0
 
 // Covered charcoal station. The skewers cook over coals behind the pass,
 // never on the seating side. The flat wire rack remains on the worktop.
-export function grill(s: Store, x: number, y: number, z: number, n: number) {
+export function grill(s: Store, x: number, y: number, z: number, n: number, reachFront = false) {
   const { goods: g, small: d } = s,
     w = n * 0.144 + 0.143
   g.box(steel, x, y + 0.098, z, w, 0.196, 0.41, stainless)
@@ -99,7 +99,10 @@ export function grill(s: Store, x: number, y: number, z: number, n: number) {
     const drift = 0.017 * Math.sin(j * 2.07)
     const kind = j % 5
     const glaze = [0xb6571c, 0xca7936, 0xa54d24, 0x994222, 0xd18a39][kind]
-    g.rod(0xf2d08d, [u - drift, y + 0.277, z - 0.285], [u + drift, y + 0.277, z + 0.167], 0.006, wood)
+    // Keep the cool handle over the cook's edge of the coals.
+    const near = reachFront ? 0.285 : 0.167
+    const far = reachFront ? 0.167 : 0.285
+    g.rod(0xf2d08d, [u - drift, y + 0.277, z - far], [u + drift, y + 0.277, z + near], 0.006, wood)
     for (let i = -1; i <= 1; i++) {
       const angle = 0.54 * Math.sin(i * 1.7 + j * 3.8)
       const q = u + (0.23 + i * 0.342) * drift,
@@ -175,8 +178,7 @@ export function standing(s: Store) {
     plates(s, x, 0.951, -3.695, 4 + Math.round(2 * Math.sin(x * 7)), china)
   for (const k of [-1, 1]) burner(s, 1.94 + k * 0.251, 0.95, -3.716, 0.166, true)
   for (let j = 0; j < 3; j++) bottle(g, j, [2.469 + j * 0.071, y, -1.29 + j * 0.172], 1.12, -0.242)
-  for (let j = 0; j < 3; j++)
-    g.box(0x4f331c, -1.117 + j * 0.094, 1.311, -1.977, 0.018, 0.342, 0.177, wood)
+  for (let j = 0; j < 3; j++) g.box(0x4f331c, -1.117 + j * 0.094, 1.311, -1.977, 0.018, 0.342, 0.177, wood)
   for (let j = 0; j < 8; j++)
     f.rod(0xb5825f, [-1.089 + j * 0.013, 1.15, -1.971], [-1.133 + j * 0.028, 1.388, -1.951], 0.008, wood)
   paperSlips(s, 'charcoal', 2.168, 2.475, wall + 0.067, 0.252, 0.826)
@@ -319,8 +321,7 @@ export function noodleHouse(s: Store) {
     const y = 1.444 + 0.433 * j
     b.box(0x706050, 2.113, y, -3.856, 1.272, 0.052, 0.355, wood)
     b.box(0xffdb89, 2.113, y - 0.041, -3.702, 1.208, 0.026, 0.028, light)
-    for (let k = 0; k < 4; k++)
-      donburi(g, 1.688 + 0.294 * k, y + 0.026, -3.851, 3 + (k % 2), j === k % 2)
+    for (let k = 0; k < 4; k++) donburi(g, 1.688 + 0.294 * k, y + 0.026, -3.851, 3 + (k % 2), j === k % 2)
   }
   paperSlips(s, 'noodles', -1.884, 2.302, wall + 0.071, 0.195, 0.644)
   placard(s, 'noodles', -2.562, 1.796, wall + 0.036, 0.558)
@@ -374,8 +375,7 @@ export function sobaShop(s: Store, door: number) {
   burner(s, 2.59, 0.941, -2.735, 0.219, true)
   b.box(oak, 0.377, 1.374, back + 0.136, 1.938, 0.066, 0.261, wood)
   for (const u of [-0.548, 1.232]) g.box(coal, u, 1.519, back + 0.073, 0.041, 0.257, 0.087, metal)
-  for (let i = 0; i < 5; i++)
-    donburi(g, -0.394 + i * 0.351, 1.407, back + 0.138, [4, 6, 3, 5, 5][i], i > 1)
+  for (let i = 0; i < 5; i++) donburi(g, -0.394 + i * 0.351, 1.407, back + 0.138, [4, 6, 3, 5, 5][i], i > 1)
   for (let i = 0; i < 9; i++)
     g.box(0x593220, -2.741 + i * 0.153, 1.473, back + 0.037, 0.056, 2.745, 0.074, wood)
   paperSlips(s, 'soba', 0.255, 2.584, back + 0.067, 0.243, 0.754)
