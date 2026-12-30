@@ -1,9 +1,8 @@
 import test from 'node:test'
-import {spawnSync} from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { BoxGeometry,PlaneGeometry } from 'three'
-import {unitTemplate} from '../workbench/bays/template.mjs'
+import { existsSync, readFileSync } from 'node:fs'
+import { BoxGeometry, PlaneGeometry } from 'three'
 import { furnish } from '../src/shops/fittings.ts'
 import { cutwork, fitout } from '../src/shops/fitout.ts'
 import { Store } from '../src/shops/mesh.ts'
@@ -70,26 +69,57 @@ test('店舗GLBの変換で単位、姿勢、印刷範囲、法線と三角形�
   assert.equal(seen.size, cutwork.length)
 })
 
-test('セブンの左右区画とパークマートの編集原本を保存', () => {
-  for (const name of ['seven', 'mart']) {
-    const file = readFileSync(new URL('../workbench/bays/masters/' + name + '.blend', import.meta.url))
-    assert(file.length > 300000)
-  }
-})
+// Vercel excludes workbench/ from the build (it may leave empty directories).
+// Always expand every shipped batch above. If any authoring source exists,
+// validate the complete set below, including both sides of the corner store.
+const authoring = [
+  'README.md',
+  'bays/template.mjs',
+  'bays/pack.mjs',
+  'bays/bench.py',
+  'bays/shell.py',
+  'bays/studio.py',
+  'bays/paper.mjs',
+  'bays/survey.mjs',
+  'bays/masters/sign.png',
+  'bays/masters/west.png',
+  'bays/masters/prices.png',
+  'bays/seven.py',
+  'bays/mart.py',
+  'bays/masters/seven.blend',
+  'bays/masters/mart.blend',
+]
+if (authoring.some((name) => existsSync(new URL('../workbench/' + name, import.meta.url)))) {
+  const { unitTemplate } = await import('../workbench/bays/template.mjs')
+  test('セブンの左右区画とパークマートの編集原本を保存', () => {
+    for (const path of authoring) {
+      assert.ok(readFileSync(new URL('../workbench/' + path, import.meta.url)).length > 0, path)
+    }
+    for (const name of ['seven', 'mart']) {
+      const file = readFileSync(new URL('../workbench/bays/masters/' + name + '.blend', import.meta.url))
+      assert(file.length > 300000)
+    }
+  })
 
-test('箱と札の頂点編集を定型の箱や平面で上書きしない',()=>{
- for(const [shape,g] of [['box',new BoxGeometry()],['label',new PlaneGeometry()],['shadow',new PlaneGeometry()]]){
-   unitTemplate(g,shape,shape)
-   const p=g.getAttribute('position')
-   p.setX(0,.15)
-   assert.throws(()=>unitTemplate(g,shape,shape),/changed the/)
-   g.dispose()
- }
-})
+  test('箱と札の頂点編集を定型の箱や平面で上書きしない', () => {
+    for (const [shape, g] of [
+      ['box', new BoxGeometry()],
+      ['label', new PlaneGeometry()],
+      ['shadow', new PlaneGeometry()],
+    ]) {
+      unitTemplate(g, shape, shape)
+      const p = g.getAttribute('position')
+      p.setX(0, 0.15)
+      assert.throws(() => unitTemplate(g, shape, shape), /changed the/)
+      g.dispose()
+    }
+  })
 
-
-test('同じ原本を二重に入れると読み込み前に停止する',()=>{
- const result=spawnSync(process.execPath,['workbench/bays/pack.mjs','mart','mart'],{encoding:'utf8'})
- assert.notEqual(result.status,0)
- assert.match(result.stderr,/Duplicate shop master/)
-})
+  test('同じ原本を二重に入れると読み込み前に停止する', () => {
+    const result = spawnSync(process.execPath, ['workbench/bays/pack.mjs', 'mart', 'mart'], {
+      encoding: 'utf8',
+    })
+    assert.notEqual(result.status, 0)
+    assert.match(result.stderr, /Duplicate shop master/)
+  })
+}
