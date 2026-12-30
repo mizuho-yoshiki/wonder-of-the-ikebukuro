@@ -24,7 +24,7 @@ const labels = {
   bakery: '小麦と月',
   restaurant: '公園北の焼鳥店',
 }
-export function surveyRetail(mobile = false) {
+export function surveyRetail(mobile = false, camera = new T.PerspectiveCamera(), detail = undefined) {
   const ctx = new Proxy(
     {
       createLinearGradient: () => ({ addColorStop() {} }),
@@ -36,6 +36,7 @@ export function surveyRetail(mobile = false) {
   const frame = []
   const w = Object.assign(new Bounds(), {
     mobile,
+    detail,
     scene: new T.Scene(),
     walker: new T.Vector3(),
     business: new BusinessDay(),
@@ -52,7 +53,7 @@ export function surveyRetail(mobile = false) {
   const rows = []
   try {
     globalThis.document = { createElement: () => ({ getContext: () => ctx }) }
-    blocks(w, city, new T.PerspectiveCamera(), {
+    blocks(w, city, camera, {
       model(lot, group) {
         const key = group.name.slice(5),
           { x, z } = group.position,
@@ -87,9 +88,12 @@ export function surveyRetail(mobile = false) {
   // particular point in the opening/closing cycle.
   function shift(phase) {
     w.business.phase = () => phase
+    update()
+  }
+  function update() {
     for (const tick of frame) tick(0, 0)
   }
-  return { w, rows, city, shift }
+  return { w, rows, city, shift, update }
 }
 
 // A frontage can cross two simulation bays (the convenience store) or
@@ -98,6 +102,7 @@ export function surveyRetail(mobile = false) {
 // and the extent that can be visited. Unreviewed legacy stock is provisional.
 const graphicsReview = new Map([
   ['owndays', { level: 4, verdict: '基準' }],
+  ...['ramen', 'soba', 'noodles', 'wok', 'gyoza', 'tsukemen', 'curry', 'charcoal', 'skewers'].map((key) => [key, { level: 4, verdict: '制作' }]),
   ...['tea', 'sushi', 'mart', 'taito', 'belgaube', 'restaurant'].map((key) => [key, { level: 4, verdict: '制作' }]),
   ...['cafe', 'gatefront', 'izakaya'].map((key) => [key, { level: 4, verdict: '基準' }]),
 ])

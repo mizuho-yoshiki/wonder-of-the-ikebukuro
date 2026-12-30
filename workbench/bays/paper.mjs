@@ -17,10 +17,12 @@ import {productAtlas} from "./src/shops/packaging.ts"
 import {metroSigns} from "./src/shops/metroSigns.ts"
 import {prizeAtlas} from "./src/shops/prizeArt.ts"
 import {parkArt} from "./src/shops/parkArt.ts"
+import {northSigns} from "./src/shops/northSigns.ts"
+import {lettering} from "./src/shops/lettering.ts"
 import {northArt} from "./src/shops/northRow.ts"
 import {plazaArt} from "./src/shops/plazaArt.ts"
 const w={mobile:false}
-window.sample = () => Object.fromEntries(Object.entries({sign:paintedSigns(),eats:diningArt(false),street:printed(w),prices:productAtlas(false),food:marketSigns(),names:nameplates(w),west:metroSigns(false),cranes:prizeAtlas(false),plaza:plazaArt(w),north:northArt(w),park:parkArt(w)}).map(([name,t])=>[name,t.image.toDataURL().split(',')[1]]))`,
+window.sample = () => Object.fromEntries(Object.entries({sign:paintedSigns(),eats:diningArt(false),street:printed(w),prices:productAtlas(false),food:marketSigns(),names:nameplates(w),west:metroSigns(false),cranes:prizeAtlas(false),plaza:plazaArt(w),north:northArt(w),park:parkArt(w),letters:lettering(w),upper:northSigns(false)}).map(([name,t])=>[name,t.image.toDataURL().split(',')[1]]))`,
   },
   write: false,
   bundle: true,

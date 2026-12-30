@@ -37,6 +37,7 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
+| [v1.6.8](guides/v1.6.8.pdf) | 食券を買って、出来上がるまで | [切替比較](../design/views/1.6.8.html) ・ [検証](../design/reviews/v1.6.8.md) |
 | [v1.6.7](guides/v1.6.7.pdf) | 劇場で一杯、灯りのついた路地へ | [切替比較](../design/views/1.6.7.html) ・ [検証](../design/reviews/v1.6.7.md) |
 | [v1.6.6](guides/v1.6.6.pdf) | ゲームの入口から、眼鏡店の角へ | [切替比較](../design/views/1.6.6.html) ・ [検証](../design/reviews/v1.6.6.md) |
 | [v1.6.5](guides/v1.6.5.pdf) | コンビニの窓から見る、三つの店の違い | [切替比較](../design/views/1.6.5.html) ・ [検証](../design/reviews/v1.6.5.md) |

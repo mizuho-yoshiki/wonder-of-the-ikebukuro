@@ -16,6 +16,7 @@
 - [v1.6.5　コンビニの売り場と納品側](../../design/reviews/v1.6.5.md)　[比較画像](../../design/views/1.6.5.html)　セブン‐イレブンの2区画を1店として、入口・レジ・コーヒー・冷蔵ケースをつなぐ。PARK MARTとファミリーマートは窓の塞ぎ方と納品側を別々に。
 - [v1.6.6　ゲームセンターと眼鏡店の角](../../design/reviews/v1.6.6.md)　[比較画像](../../design/views/1.6.6.html)　タイトーの筐体の厚み、景品の落とし口と操作空間、OWNDAYSのフレームとトレイ、Di PUNTOの階段と立て看板。角を曲がって見切りを確認。
 - [v1.6.7　劇場のビアバーと公園周りの居酒屋](../../design/reviews/v1.6.7.md)　[比較画像](../../design/views/1.6.7.html)　ベル・オーブのテラス・ロビーと注ぎ口、西口や・焼鳥店・串焼き路地の配膳、足元、厨房、のれん。片付け前の一席と閉店を区別。
+- [v1.6.8　ラーメン店から町中華、立ち飲みまで9店](../../design/reviews/v1.6.8.md)　[比較画像](../../design/views/1.6.8.html)　厨房から丼・皿を出せる高さ、丸椅子を引ける奥行き、券売機と列、湯気越しの手前と奥。引き戸・腰壁・格子で店ごとに見え方を変える。
 
 ## 制作順
 
@@ -23,7 +24,6 @@
 
 | 予定版 | 対象 | 歩きながら確かめること |
 | --- | --- | --- |
-| v1.6.8 | [麺・食堂・酒場](https://wonder-of-the-ikebukuro.vercel.app/?retail=ramen&sky=day&season=autumn&at=12%3A04) | 厨房から丼・皿を出せる高さ、丸椅子を引ける奥行き、券売機と列、湯気越しの手前と奥。引き戸・腰壁・格子で店ごとに見え方を変える。 |
 | v1.6.9 | [喫茶・食品・持ち帰り](https://wonder-of-the-ikebukuro.vercel.app/?retail=records&sky=day&season=autumn&at=12%3A04) | 珈琲 栞、銀の椅子、小麦と月、ミモザ、こめ屋、藤屋酒店、青果店。パンや菓子の厚み、トングとトレイ、瓶の底、箱の積み方と包装場所。 |
 | v1.6.10 | [物販と生活の店](https://wonder-of-the-ikebukuro.vercel.app/?spot=guitar&sky=day&season=autumn&at=12%3A04) | 楽器、理容、花2店、みどり薬局、古書、器、カメラ。修理台の作業面、本の小口、鉢底、器の内側など、使い方の違いが歩道から分かるか。 |
 | v1.6.11 | [駅前とエソラ](https://wonder-of-the-ikebukuro.vercel.app/?retail=tobuwest&sky=day&season=autumn&at=12%3A04) | 東武の窓・JR旅行窓口・駅カフェを別途照合。エソラは公園側の豆乳と甘味、南面のボトル、衣料、館入口と駐車場を分け、通路を確保。 |

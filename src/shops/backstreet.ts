@@ -83,7 +83,7 @@ export function kitchen(s: Store, i: number, x: number, width: number, door: num
       2.674,
     )
   // Curved metal lip and narrow toe space above the black skirting.
-  b.box(shade, x, 1.077, -1.659, width + 0.081, 0.038, 0.699, skewers ? wood : enamel)
+  b.box(shade, x, 1.055, -1.617, width + 0.081, 0.082, 0.615, skewers ? wood : enamel)
   b.box(
     skewers ? brown : wok ? 0x671d19 : 0x532b1d,
     x,
@@ -98,22 +98,13 @@ export function kitchen(s: Store, i: number, x: number, width: number, door: num
   g.box(iron, x, 0.169, -1.346, width + 0.025, 0.177, 0.061)
   if (skewers)
     for (let k = 0; k < 17; k++)
-      g.box(
-        0x693c24,
-        start + 0.068 + (k * (width - 0.136)) / 16,
-        0.619,
-        -1.354,
-        0.099,
-        0.76,
-        0.026,
-        wood,
-      )
+      g.box(0x693c24, start + 0.068 + (k * (width - 0.136)) / 16, 0.619, -1.354, 0.099, 0.76, 0.026, wood)
   const count = Math.max(2, Math.floor((run - 0.41) / 0.6))
   for (let j = 0; j < count; j++) {
     const u = start + 0.493 + ((run - 0.493) * (j + 0.5)) / count
     stool(s, u, -0.91, skewers ? 0x51382e : wok ? red : 0xa15e23, 0.069, 0.694)
   }
-  for (const p of [start + 0.68, start + run - 0.251]) condiments(s, p, 1.096, -1.849, 0x925632)
+  for (const p of [start + 0.68, start + run - 0.251]) condiments(s, p, 1.096, -1.799, 0x925632)
   footShade(g, 0x4a392c, [x, 0.071, -1.53], width, 0.887, wood)
   // Additional orders and a lit task light are at the back. Leave
   // z=-2.42 clear across the full length of the approach to the door.
@@ -122,7 +113,7 @@ export function kitchen(s: Store, i: number, x: number, width: number, door: num
     pinSpots(s, 0.439, -1.511, 2, 0x37302a)
     stockBench(s, 0.336, 0.931, -2.998, 3.171, 0.552, 0.069)
     hood(s, 0.784, back, 2.099, 2.024, 2.764)
-    grill(s, 0.539, 0.931, -2.961, 7)
+    grill(s, 0.539, 0.931, -2.961, 7, true)
     burner(s, 1.51, 0.931, -2.98, 0.205, false)
     for (let j = 0; j < 3; j++) plates(s, -1.028 + j * 0.256, 0.931, -2.931, 5 + (j % 2), 0xf9eed1)
     b.box(brown, -1.645, 1.094, -3.083, 0.721, 2.143, 0.34, wood)
@@ -159,8 +150,7 @@ export function kitchen(s: Store, i: number, x: number, width: number, door: num
     for (const u of [-1.287, 0.04, 1.397]) {
       b.box(iron, u, 2.456, -1.969, 0.599, 0.037, 0.145, metal)
       b.box(0xffe0a3, u, 2.432, -1.977, 0.542, 0.024, 0.127, light)
-      for (const side of [-1, 1])
-        g.box(brass, u + side * 0.227, 2.506, -2.014, 0.021, 0.103, 0.047, metal)
+      for (const side of [-1, 1]) g.box(brass, u + side * 0.227, 2.506, -2.014, 0.021, 0.103, 0.047, metal)
     }
     for (const k of [-1, 1]) {
       const u = k < 0 ? 0.387 : 1.808
@@ -178,8 +168,7 @@ export function kitchen(s: Store, i: number, x: number, width: number, door: num
     // jars close enough to be seen obliquely from the neighbouring lane.
     b.box(brown, centre, 1.157, -0.076, 1.406, 0.052, 0.264, wood)
     b.box(brass, centre, 1.186, -0.021, 1.375, 0.013, 0.017, metal)
-    for (const side of [-1, 1])
-      g.box(iron, centre + side * 0.58, 1.107, -0.067, 0.028, 0.049, 0.172, metal)
+    for (const side of [-1, 1]) g.box(iron, centre + side * 0.58, 1.107, -0.067, 0.028, 0.049, 0.172, metal)
     const spices = [0x922d14, 0xbd7814, 0xb7a038, 0x573529, 0x7c9029, 0xbe4b17]
     for (const [j, c] of spices.entries()) {
       const x = centre - 0.507 + j * 0.195 + (j < 2 ? 0 : 0.065),
@@ -228,7 +217,7 @@ export function kitchen(s: Store, i: number, x: number, width: number, door: num
       }
     }
     for (let i = 0; i < 4; i++) plates(s, 2.074 + i * 0.287, 0.951, -2.948, 7 - i, cream)
-    for (let i = 0; i < 4; i++) cups(g, 1.999 + i * 0.173, 1.096, -1.869, 1 + i, 0xe4dbca)
+    for (let i = 0; i < 4; i++) cups(g, 1.999 + i * 0.173, 1.096, -1.824, 1 + i, 0xe4dbca)
     placard(s, key, -2.524, 1.624, -3.243, 0.983)
     pinSpots(s, 0.457, -1.379, 4, 0x884927)
     // The far end of the counter has a return instead of a blocked stool.

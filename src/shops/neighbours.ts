@@ -177,23 +177,19 @@ export function streetside(w: World, camera: T.Camera) {
       box(aluminium, px, 2.715, -1.44, 0.743, 0.065, 0.25, metal)
       box(drug ? 0xdfffff : 0xffe0a1, px, 2.665, -1.44, 0.701, 0.047, 0.19, light)
     }
-    if (i !== 2) {
+    if (food) {
+      // The dining frontage already has its own top, apron and return.
+      // The cabinet underneath recesses at the feet and at the cook's side.
+      box(oak, display, 0.535, -1.637, spanX - 0.014, 0.961, 0.469, wood)
+    } else if (i !== 2) {
       box(oak, display, 0.54, -1.679, spanX, 0.962, 0.499, wood)
-      box(
-        dark ? 0xc18948 : cream,
-        display,
-        1.048,
-        -1.67,
-        spanX + 0.051,
-        0.09,
-        0.621,
-        food ? wood : metal,
-      )
+      box(dark ? 0xc18948 : cream, display, 1.048, -1.67, spanX + 0.051, 0.09, 0.621, food ? wood : metal)
     }
     if (food) kitchen(s, i, display, spanX, door)
     if (i === 2) pastry(s, display, spanX)
     if (i === 3 || i === 4) shelving(s, i, display, spanX)
-    if (i !== 2) {
+    // The dining rooms have the printer and till in their Blender layout.
+    if (!food && i !== 2) {
       const register = left + 0.343
       box(ink, register, 1.151, -1.744, 0.36, 0.111, 0.264)
       G.box(0x40474a, register, 1.324, -1.739, 0.312, 0.239, 0.054, metal, 0, -0.16)
@@ -231,8 +227,7 @@ function shelving(s: Store, i: number, x: number, width: number) {
     for (let j = 0; j < max; j++) {
       const y = 0.44 + j * (i === 4 ? 0.334 : 0.393)
       b.box(i === 4 ? cream : oak, x, y, depth, width, 0.052, 0.428, wood)
-      for (let k = 0; k < cnt; k++)
-        stock(g, x + ((k + 0.5) / cnt - 0.5) * width, y + 0.021, depth, k + j)
+      for (let k = 0; k < cnt; k++) stock(g, x + ((k + 0.5) / cnt - 0.5) * width, y + 0.021, depth, k + j)
     }
     for (const u of [-1, 0, 1])
       b.box(

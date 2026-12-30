@@ -352,7 +352,9 @@ export function sobaShop(s: Store, door: number) {
   const { base: b, goods: g, small: f } = s
   const c = 0.36,
     y = 1.105,
-    z = -1.559,
+    // A standing ledge needs no stools. Move it toward the glass to
+    // leave a working aisle in front of the boiler at the deep end.
+    z = -1.279,
     back = -3.05
   b.box(mahogany, c, 0.296, z, 2.931, 0.45, 0.617, wood)
   b.box(oak, c, 0.718, z, 2.931, 0.654, 0.622, wood)
@@ -384,7 +386,8 @@ export function sobaShop(s: Store, door: number) {
   noren(s, 'soba', door, 2.577, 1.662, 0.615, 0.537, 2.744)
   // Real buttons, a separate slot for coins, and a projecting change tray.
   const x = -2.641
-  s.obstacle(x, 0.755, 0.699, 0.629)
+  // Keep the back at z=0.44 and guard the return lip at z=1.124.
+  s.obstacle(x, 0.786, 0.699, 0.692)
   b.box(0xd9d4c5, x, 1.006, 0.719, 0.654, 1.906, 0.512, metal)
   b.box(coal, x, 0.113, 0.729, 0.661, 0.167, 0.531)
   b.box(0x5d3d25, x, 1.497, 0.983, 0.598, 0.773, 0.028)

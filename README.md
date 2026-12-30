@@ -1,4 +1,4 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園・西口五差路　v1.6.7
+# Wonder of the Ikebukuro　池袋駅西口・西口公園・西口五差路　v1.6.8
 
 現代の池袋駅西口から西口公園と西口五差路までを、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
@@ -8,7 +8,7 @@
 
 [遊び方・操作・再現範囲](docs/play.md) ・ [五差路に立つ](https://wonder-of-the-ikebukuro.vercel.app/?spot=gosaro&sky=day&season=spring&at=12%3A20) ・ [タワーの軒下](https://wonder-of-the-ikebukuro.vercel.app/?retail=it-patio&sky=dusk&season=autumn&at=17%3A34) ・ [新旧比較と地図](docs/guides/v1.6.0.pdf) ・ [検証結果](design/reviews/v1.6.0.md)
 
-**今回の散策**　[劇場のビアバーと公園周りの居酒屋](https://wonder-of-the-ikebukuro.vercel.app/?retail=pils&sky=night&season=autumn&at=19%3A44)　ベル・オーブの注ぎ口とテラス、焼鳥店の厨房、串焼き路地と西口やの一席を調整。[切替画像](design/views/1.6.7.html) ・ [新旧を見比べる PDF](docs/guides/v1.6.7.pdf) ・ [検証](design/reviews/v1.6.7.md)
+**今回の散策**　[ラーメン店から町中華、立ち飲みまで9店](https://wonder-of-the-ikebukuro.vercel.app/?retail=ramen&sky=day&season=autumn&at=12%3A04)　麺の湯切り、餃子の焼き場、カレーの見本と串の返し方を店ごとに作り分け、作業台の裏を通れるようにした。[切替画像](design/views/1.6.8.html) ・ [新旧を見比べる PDF](docs/guides/v1.6.8.pdf) ・ [検証](design/reviews/v1.6.8.md)
 
 **[グローバルリングカフェを歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&sky=day&season=autumn&at=12%3A04)**　試遊いただいた店内を通常の街に採用しました。量り売りやコーヒー器具を横から見て、受け取り口から窓際まで歩けます。[スマホ用ガイド PDF](docs/guides/v1.6.3.pdf) ・ [採用時の検査](design/reviews/v1.6.3.md) ・ [既存店の改修順](docs/roadmap/stores.md)
 

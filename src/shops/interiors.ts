@@ -285,7 +285,7 @@ function stool(s: Store, x: number, z: number) {
   b.pot(silver, x, 0.41, z, 0.049, 0.562, 1, metal)
   b.pot(black, x, 0.684, z, 0.212, 0.066)
   b.pot(0xd03217, x, 0.748, z, 0.225, 0.088)
-  b.rod(silver, [x - 0.14, 0.28, z + 0.138], [x + 0.14, 0.28, z + 0.138], 0.016, metal)
+  // The chrome foot ring and its spokes are fitted to the pedestal in Blender.
 }
 export function ramen(s: Store) {
   const b = s.base,
@@ -320,8 +320,8 @@ export function ramen(s: Store) {
   b.box(red, -0.399, 1.162, -1.986, 3.682, 0.103, 0.098)
   b.box(cedar, -2.011, 1.052, -0.657, 0.397, 0.11, 1.214, wood)
   for (let j = 0; j < 5; j++) {
-    const x = -1.509 + j * 0.645
-    stool(s, x, -1.036)
+    const x = -1.464 + j * 0.645
+    stool(s, x, -0.96)
     noodleBar(s, x, 1.128, -1.616, j)
     if (j % 2 === 0) {
       bulb(s, x, -1.66, 2.185)

@@ -6,6 +6,7 @@
 
 | 公開版 | 主な変更 | 散策と記録 |
 | --- | --- | --- |
+| v1.6.8 | 麺の湯切り、餃子の焼き場、カレーの見本と串の返し方を店ごとに作り分け、作業台の裏を通れるようにした | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=ramen&sky=day&season=autumn&at=12%3A04) ・ [ガイド](../guides/v1.6.8.pdf) ・ [検証](../../design/reviews/v1.6.8.md) |
 | v1.6.7 | ベル・オーブの注ぎ口とテラス、焼鳥店の厨房、串焼き路地と西口やの一席を調整 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=pils&sky=night&season=autumn&at=19%3A44) ・ [ガイド](../guides/v1.6.7.pdf) ・ [検証](../../design/reviews/v1.6.7.md) |
 | v1.6.6 | 景品を受け取れる構造に筐体を改修。眼鏡の陳列と地下へ下りる店の階段も調整 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=taito&sky=day&season=autumn&at=12%3A04) ・ [ガイド](../guides/v1.6.6.pdf) ・ [検証](../../design/reviews/v1.6.6.md) |
 | v1.6.5 | セブンの連続した2区画で会計とコーヒーの向きを修正。PARK MARTの冷蔵ケースとファミマの裏口を見直した | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=seven&sky=day&season=autumn&at=12%3A04) ・ [ガイド](../guides/v1.6.5.pdf) ・ [検証](../../design/reviews/v1.6.5.md) |

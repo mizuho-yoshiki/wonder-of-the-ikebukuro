@@ -1,3 +1,4 @@
+import { steam } from './steam.ts'
 import { furnish } from './fittings.ts'
 import { byteMaterial, linearTint, materialIds } from '../vertexData.ts'
 import { districtAt, extent } from '../detailStream.ts'
@@ -557,6 +558,7 @@ export class Store {
       timed = this.timedDetail,
       room = this.screened,
       detail = timed && near.find((layer) => layer.tier === 2)?.mesh
+    const cooking = steam(world, base, key, origin)
     return {
       g,
       base,
@@ -564,6 +566,9 @@ export class Store {
       rig,
       update: (eye: { x: number; z: number }, doorOpen = true) => {
         updateDetail(eye, origin, mobile, near)
+        // The base persists when stock geometry is released. Only show
+        // steam with its equipment, including the first frame on return.
+        cooking?.(eye, (!room || doorOpen) && near.every((layer) => layer.mesh.visible))
         if (room) {
           base.geometry.setDrawRange(0, doorOpen ? Infinity : room.base)
           glass.geometry.setDrawRange(0, doorOpen ? Infinity : room.glass)
