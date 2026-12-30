@@ -37,6 +37,7 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
+| [v1.6.4](guides/v1.6.4.pdf) | マツモトキヨシの棚を横から見る | [店頭比較](../design/views/1.6.4.html) ・ [五差路 PDF](guides/v1.6.4-street.pdf) ・ [検証](../design/reviews/v1.6.4.md) |
 | [v1.6.3](guides/v1.6.3.pdf) | 通常のカフェで量り売りとケースの左右を見比べ、既存店を改修予定順に訪ねる | [左右に一歩](../design/views/1.6.3.html) ・ [店舗別の計画](roadmap/stores.md) ・ [検証](../design/reviews/v1.6.3.md) |
 | [v1.6.2](guides/v1.6.2.pdf) | GLOBAL RING CAFÉ の注文台・客席・側窓。各画像から同じ場所を開く。当時の改善版をv1.6.3で通常採用 | [画像比較](../design/views/1.6.2.html) ・ [試遊と検証](../design/reviews/v1.6.2.md) |
 | [v1.6.1](guides/v1.6.1.pdf) | 西口公園の比較散策。4条件の試し方と光・接客の見比べ | [画像比較](../design/views/1.6.1.html) ・ [試遊と検証](../design/reviews/v1.6.1.md) |

@@ -1,5 +1,5 @@
 import { type Store, wood, metal, light, stainless, menuInk, enamel } from './mesh.ts'
-import { bottle, fillShelf, footShade, prototypeMesh as part } from './fixtures.ts'
+import { bottle, bottledStock, fillShelf, footShade, prototypeMesh as part } from './fixtures.ts'
 import { dish } from './diningArt.ts'
 import { placard } from './serviceware.ts'
 import { ticket } from './hours.ts'
@@ -210,18 +210,40 @@ export function cellar(s: Store) {
   b.box(black, p, 0.266, -0.814, 2.166, 0.386, 0.434, wood)
   for (const a of [-1, 1]) b.box(oak, p + 1.101 * a, 1.177, -0.812, 0.066, 2.219, 0.474, wood)
   for (let k = 0; k < 4; k++) {
-    const top = 0.497 + k * 0.44
+    // Keep the top caps below the light. Refill from the aisle behind the case.
+    const top = 0.497 + k * 0.428
+    const count = s.world.mobile ? 11 : 14
+    const labels = [k, (k + 3) % 6, (k + 1) % 6, (k + 2) % 6, 5]
+    const span = 2.139
+    const pitch = (span - 0.034) / count
+    const front = -0.59
+    const depth = 0.441
+    const rear = front - depth
     fillShelf(s, {
       x: p,
       top,
-      front: -0.59,
-      width: 2.139,
-      count: s.world.mobile ? 11 : 14,
-      labels: [k, (k + 3) % 6, (k + 1) % 6, (k + 2) % 6, 5],
+      front,
+      width: span,
+      count,
+      labels,
       seed: 52 + k,
-      depth: 0.441,
+      depth,
       timber: true,
     })
+    b.box(oak, p, top + 0.035, rear + 0.012, span, 0.07, 0.024, wood)
+    g.box(brass, p, top + 0.068, rear + 0.012, span, 0.009, 0.026, metal)
+    // One price for each pair of facings. Keep the last bottles of a
+    // slow seller on display, add a third row only for high-turnover sake.
+    for (let j = 0; j < count; j++) {
+      const pair = Math.floor(j / 2)
+      const item = labels[pair % labels.length]
+      const stock = (pair * 3 + k * 2 + (j % 2)) % 7
+      if (stock === 0 || stock === 4) continue
+      const x = p + (j + 0.5 - count / 2) * pitch
+      const yaw = (stock - 3) * 0.037
+      bottledStock(s, item, [x, top, rear + 0.195], 1, yaw, true)
+      if (stock === 2 || stock === 5) bottledStock(s, item, [x, top, rear + 0.084], 1, -yaw, true)
+    }
   }
   b.box(oak, p, 2.246, -0.79, 2.213, 0.106, 0.452, wood)
   b.box(0xffd783, p, 2.179, -0.721, 2.097, 0.025, 0.15, light)

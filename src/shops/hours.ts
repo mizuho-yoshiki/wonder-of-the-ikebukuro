@@ -35,6 +35,91 @@ export const notice = (key: string): Label => [
   116,
 ]
 export const ticket = (i: number): Label => [i * 120, 944, 120, 72]
+// Painted wisteria crest, shop name and vermilion stamp. Compensate for
+// the UV cell's aspect on the 4.27 m x 0.86 m fascia. No external font load.
+function fujiya(c: CanvasRenderingContext2D, x: number, y: number) {
+  c.save()
+  c.translate(x, y)
+  c.scale(768 / 576, 1)
+  c.beginPath()
+  c.rect(0, 0, 576, 116)
+  c.clip()
+  const gold = '#ddb878'
+  const ivory = '#fff2d4'
+  c.fillStyle = gold
+  c.strokeStyle = gold
+  c.lineWidth = 3.5
+  c.beginPath()
+  c.arc(64, 58, 40, 0, 2 * Math.PI)
+  c.stroke()
+  c.lineWidth = 2
+  for (const side of [-1, 1]) {
+    c.beginPath()
+    c.moveTo(64, 38)
+    c.quadraticCurveTo(64 + 10 * side, 21, 64 + 26 * side, 37)
+    c.quadraticCurveTo(64 + 16 * side, 44, 64, 38)
+    c.fill()
+  }
+  for (const j of [-1, 0, 1]) {
+    const u = 64 + j * 17
+    const n = j === 0 ? 5 : 3
+    c.beginPath()
+    c.moveTo(64, 36)
+    c.quadraticCurveTo(u, 38, u, 47 + 7 * n)
+    c.stroke()
+    for (let r = 0; r < n; r++) {
+      for (const side of [-1, 1]) {
+        c.beginPath()
+        c.ellipse(
+          u + side * (4.2 - r * 0.43),
+          47 + 7.5 * r,
+          2.6 - r * 0.22,
+          5.1 - r * 0.44,
+          0.82 * side,
+          0,
+          2 * Math.PI,
+        )
+        c.fill()
+      }
+    }
+    c.beginPath()
+    c.arc(u, 48 + 7.5 * n, 2.5, 0, 2 * Math.PI)
+    c.fill()
+  }
+  c.textAlign = 'center'
+  c.font = 'bold 18px "Noto Serif CJK JP", "Yu Mincho", serif'
+  for (const [j, ch] of [...'西池袋'].entries()) c.fillText(ch, 134, 42 + 23 * j)
+  c.save()
+  c.translate(244, 94)
+  c.transform(1.07, -0.047, -0.039, 1, 0, 0)
+  c.font = '900 88px "Yuji Syuku", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif'
+  c.fillStyle = ivory
+  c.lineWidth = 1.2
+  c.strokeStyle = ivory
+  for (const [j, ch] of [...'藤屋'].entries()) {
+    const u = -41 + 87 * j
+    c.strokeText(ch, u, 0)
+    c.fillText(ch, u, 0)
+  }
+  c.restore()
+  c.fillStyle = ivory
+  c.font = 'bold 60px "Hiragino Mincho ProN", "Noto Serif CJK JP", serif'
+  c.fillText('酒', 381, 69)
+  c.fillText('店', 452, 69)
+  c.fillStyle = gold
+  c.font = 'bold 17px "Noto Serif CJK JP", serif'
+  for (const [i, ch] of [...'地酒とワイン'].entries()) c.fillText(ch, 361 + i * 22, 96)
+  c.fillStyle = '#ad3525'
+  c.fillRect(505, 19, 39, 78)
+  c.strokeStyle = '#fedcb1'
+  c.lineWidth = 1.2
+  c.strokeRect(508, 22, 33, 72)
+  c.fillStyle = ivory
+  c.font = 'bold 21px "Noto Serif CJK JP", serif'
+  for (const [i, ch] of [...'角打ち'].entries()) c.fillText(ch, 525, 43 + i * 23)
+  c.restore()
+}
+
 const sheets = new WeakMap<World, T.CanvasTexture>()
 export function nameplates(world: World) {
   const old = sheets.get(world)
@@ -53,6 +138,10 @@ export function nameplates(world: World) {
       const [x, y, w, h] = closed ? notice(key) : title(key)
       c.fillStyle = closed ? '#fbf4dc' : bg
       c.fillRect(x, y, w, h)
+      if (key === 'bottles' && !closed) {
+        fujiya(c, x, y)
+        continue
+      }
       c.fillStyle = closed ? bg : '#fff1d1'
       c.fillRect(x + 18, y + 9, w - 36, 2)
       c.fillRect(x + 18, y + h - 11, w - 36, 2)

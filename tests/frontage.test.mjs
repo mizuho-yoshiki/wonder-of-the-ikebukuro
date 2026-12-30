@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import { surveyRetail } from '../design/retail.mjs'
 import { doorIsClear, viewThrough } from '../design/frontage.mjs'
 import { shiftRoute, workers } from '../src/shops/staff.ts'
-import { metal, print, reeded } from '../src/shops/mesh.ts'
+import { Vector3 } from 'three'
+import { blank } from '../src/shops/signs.ts'
+import { enamel, metal, print, reeded } from '../src/shops/mesh.ts'
 
 // Clear area in the finished geometry. A reflective surface alone must
 // not be enough to turn a picture window into a private dining room.
@@ -106,6 +108,43 @@ for (const mobile of [false, true]) {
     const { w, shift } = surveyRetail(mobile)
     const shop = (key) => w.scene.getObjectByName('shop/' + key)
     shift(1)
+    // Both the recessed noodle ticket machine (lip z=.227) and Mimosa's
+    // packing return are behind the continuous, 445 mm deep shop boundary.
+    for (const [id, x] of [
+      ['noodles', -2.37],
+      ['patisserie', -1.14],
+      ['patisserie', 0.33],
+    ]) {
+      const clear = (z) => {
+        const v = shop(id).localToWorld(new Vector3(x, 0, z))
+        return w.clear(v.x, v.z, 0.255)
+      }
+      for (const z of [-1.35, -0.67, 0, 0.227, 0.42, 0.65])
+        assert.equal(clear(z), false, id + ' counter ' + z)
+      for (const z of [0.78, 1, 1.2]) assert.equal(clear(z), true, id + ' pavement ' + z)
+    }
+    const [u, v, width, height] = blank
+    let samples = 0
+    for (const root of w.scene.children.filter((g) => g.name.startsWith('shop/'))) {
+      root.traverse((o) => {
+        const { surface, uv } = o.geometry?.attributes ?? {}
+        if (!surface || !uv) return
+        for (let i = 0; i < surface.count; i++) {
+          if (surface.getX(i) !== enamel) continue
+          const x = uv.getX(i) * 2048,
+            y = (1 - uv.getY(i)) * 1024
+          // The cylindrical seam overshoots the unprinted patch (up to
+          // 1.88 texels on the eight-sided bottle). It must not pick up
+          // poster ink from there, or carry any actual label.
+          assert.ok(
+            x >= u - 2 && x <= u + width + 2 && y >= v && y <= v + height,
+            root.name + ' printed enamel',
+          )
+          samples++
+        }
+      })
+    }
+    assert.ok(samples > 0)
     const before = new Map()
     for (const [low, high, ids] of ranges) {
       for (const key of ids) {

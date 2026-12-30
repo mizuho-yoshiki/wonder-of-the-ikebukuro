@@ -61,6 +61,14 @@ export function lane(s: Store, i: number) {
     const l = x - 0.563,
       r = x + 0.563
     const bay = [l, r, 1.009, 2.596] as const
+    if (i === 2 && j === 0) {
+      ticketBay(s, x)
+      const transom = [l, r, 1.996, 2.596] as const
+      boards(s, transom, 0x303e54, 0.12)
+      lattice(s, [l, r, 2.002, 2.588], oak, 0.124, 0.025)
+      box(frame, x - 1.185 / 2, 1.367, 0.072, 0.064, 2.592, 0.14, wood)
+      continue
+    }
     if (j === 1) {
       // The light-coloured divided door of the coffee shop slides
       // with its glazing, plaque, kick panel and glazing bars.
@@ -161,29 +169,10 @@ export function lane(s: Store, i: number) {
     }
     for (let j = -2; j <= 2; j++) bottle(f, j + 3, [x + j * 0.13, 1.023, 0.719], 1.023, -0.27 * j, true)
     s.obstacle(x, 0.746, 0.78, 0.53)
-  } else {
-    // The payment plate sits fully outside the shutter at rest.
-    s.fixture(x, 0.744, 0, () => {
-      box(0xcecdc1, 0, 0.926, 0, 0.811, 1.731, 0.493, metal)
-      box(steel, 0, 0.113, 0, 0.838, 0.107, 0.529, metal)
-      box(0xfff1d2, 0, 1.842, 0.011, 0.856, 0.136, 0.535, light)
-      box(charcoal, 0, 1.353, 0.253, 0.741, 0.831, 0.055)
-      for (let j = 0; j < 4; j++) {
-        const y = 1.634 - j * 0.167
-        f.box(0xf9e6c5, -0.063, y, 0.303, 0.522, 0.119, 0.044)
-        f.sign(dish('noodles', j), -0.063, y, 0.327, 0.506, 0.087, 0, 0, menuLamp)
-        f.box(j ? 0x67cf88 : 0xff9621, 0.273, y, 0.311, 0.082, 0.109, 0.055, light)
-      }
-      box(charcoal, 0.162, 0.856, 0.254, 0.28, 0.063, 0.064)
-      box(0xb1261b, -0.209, 0.857, 0.261, 0.155, 0.047, 0.054)
-      box(charcoal, 0, 0.577, 0.25, 0.531, 0.148, 0.059)
-      f.box(steel, 0, 0.486, 0.288, 0.569, 0.046, 0.13, metal)
-    })
-    s.obstacle(x, 0.781, 0.898, 0.675)
   }
   const key = laneNames[i]
-  const mx = -h + 0.739
-  // Fasten the menu to the left return, clear of the rolling shutter.
+  const mx = i === 2 ? 2.37 : -h + 0.739
+  // Fasten the menu to the free return, clear of the rolling shutter.
   placard(s, key, mx, 1.46, 0.099, skewers ? 0.47 : coffee ? 0.593 : 0.482)
   if (i === 2) {
     s.casePane(mx, 1.46, 0.132, 0.481, 0.57)
@@ -275,4 +264,60 @@ function pottedFoliage(s: Store, x: number, z: number) {
       )
     }
   }
+}
+
+// The payment face fits between the left jamb and the fixed return.
+// The existing door runs to the right, the shutter clears the folded lip.
+function ticketBay(s: Store, x: number) {
+  const b = s.base,
+    g = s.goods,
+    f = s.small
+  const box = b.box.bind(b)
+  const ink = 0x202733,
+    porcelain = 0xe3decb,
+    alloy = 0x8b9499
+  s.fixture(x, 0, 0, () => {
+    box(ink, 0, 1.045, -0.054, 1.146, 1.938, 0.242, metal)
+    for (const side of [-1, 1]) {
+      box(0x80512c, side * 0.495, 1.032, 0.104, 0.148, 1.885, 0.1, wood)
+      for (let i = 0; i < 3; i++)
+        box(oak, side * (0.451 + i * 0.047), 1.034, 0.166, 0.037, 1.886, 0.037, wood)
+      box(alloy, side * 0.406, 1.042, 0.108, 0.032, 1.846, 0.123, metal)
+      g.box(steel, side * 0.395, 1.042, 0.17, 0.008, 1.836, 0.01, metal)
+    }
+    box(charcoal, 0, 1.974, 0.104, 1.139, 0.068, 0.117, wood)
+    box(porcelain, 0, 1.861, 0.119, 0.789, 0.155, 0.087, metal)
+    box(0xffdd96, 0, 1.861, 0.164, 0.681, 0.073, 0.019, light)
+    box(ink, 0, 1.38, 0.092, 0.79, 0.798, 0.062)
+    for (let j = 0; j < 4; j++) {
+      const y = 1.672 - j * 0.19
+      g.box(alloy, -0.065, y, 0.131, 0.592, 0.159, 0.025, metal)
+      g.box(0xffe7bc, -0.065, y, 0.15, 0.562, 0.125, 0.019)
+      g.sign(dish('noodles', j), -0.065, y, 0.161, 0.548, 0.094, 0, 0, menuLamp)
+      g.box(0x55616a, 0.301, y, 0.136, 0.113, 0.139, 0.035, metal)
+      g.box(j ? 0x77c798 : 0xff9525, 0.301, y, 0.167, 0.084, 0.091, 0.032, light)
+      f.box(cream, 0.301, y + 0.041, 0.181, 0.076, 0.009, 0.006)
+    }
+    // Recessed note reader with a lower lead-in, coin slot and cancel button.
+    box(alloy, 0, 0.874, 0.094, 0.789, 0.215, 0.073, metal)
+    g.box(ink, 0.111, 0.881, 0.14, 0.321, 0.12, 0.023)
+    for (const side of [-1, 1]) {
+      g.box(charcoal, 0.111 + side * 0.147, 0.881, 0.17, 0.027, 0.118, 0.065, metal)
+      g.box(steel, 0.111, 0.881 + side * 0.042, 0.171, 0.268, 0.038, 0.066, metal)
+    }
+    f.box(0x89be90, 0.111, 0.923, 0.205, 0.198, 0.01, 0.005, light)
+    g.box(ink, -0.259, 0.876, 0.14, 0.147, 0.142, 0.025)
+    g.rod(steel, [-0.259, 0.876, 0.149], [-0.259, 0.876, 0.184], 0.06, metal, 16)
+    g.box(ink, -0.259, 0.876, 0.186, 0.012, 0.082, 0.006)
+    g.rod(red, [-0.121, 0.875, 0.125], [-0.121, 0.875, 0.176], 0.031, 0, 12)
+    // Open ticket and change pocket, with two wells behind a raised rim.
+    box(ink, 0, 0.651, 0.084, 0.784, 0.238, 0.023)
+    for (const u of [-0.344, -0.073, 0.344]) g.box(alloy, u, 0.651, 0.149, 0.022, 0.228, 0.125, metal)
+    g.box(steel, 0, 0.55, 0.148, 0.721, 0.028, 0.145, metal)
+    g.box(0xb6b8ac, 0, 0.578, 0.214, 0.72, 0.051, 0.025, metal)
+    g.box(ink, 0.13, 0.701, 0.112, 0.27, 0.031, 0.032)
+    box(porcelain, 0, 0.347, 0.096, 0.785, 0.37, 0.093, metal)
+    for (let k = 0; k < 7; k++) g.box(0x515454, 0, 0.228 + 0.024 * k, 0.145, 0.488, 0.009, 0.012, metal)
+    box(ink, 0, 0.128, 0.105, 0.854, 0.086, 0.092)
+  })
 }

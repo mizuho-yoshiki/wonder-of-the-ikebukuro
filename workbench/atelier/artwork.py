@@ -587,6 +587,21 @@ def drugstore():
             text(t + "  " + unit, 56, 10, 13, ink, "b", 105)
             val = [780, 540, 680, 280, 650, 198][n] + [0, 100, 200, 60, 400, 20][i]
             text("¥ " + format(val, ","), 56, 33, 24, red)
+        # Folded cartons have a small ingredient panel and a fictional
+        # barcode. Do not flatten this print onto the free space beside a box.
+        card("side" + str(n), 70, 126, pale)
+        text(brand,35,13,10,ink,"b",63)
+        for line_no in range(10):
+            line(6,26+line_no*5,59 if line_no%4 else 42,26+line_no*5,1,"#666660")
+        rect(4,83,62,35,"#fffdf3")
+        for x0 in range(7,63,3):
+            line(x0,88,x0,110 if x0%2 else 114,1+((x0+n)%5==2),ink)
+    card("receipt",160,80,slate)
+    text("お会計",80,19,20,"#fffbd5","b",120)
+    text("0  円",108,55,29,"#ecf9d5")
+    card("basket",192,70,yellow)
+    text("お買い物かご",96,24,24,ink,"b",177)
+    text("SHOPPING BASKETS",96,51,12,ink,"b",164)
     sheet("drug", 1536)
 
 

@@ -482,7 +482,8 @@ vec3 reflectStreet(vec3 ray,vec3 n,vec3 p,float night){
     vec2 uv=(region.xy+clamp(local*region.zw,vec2(.5),region.zw-.5))/sheetPixels;
     vec3 outside=texture2D(streetAtlas,uv).rgb;
     float edge=min(min(local.x,1.-local.x),min(local.y,1.-local.y));
-    value=mix(sky,outside*(1.-.776*night),smoothstep(0.,.048,edge));
+    // Let the opposite shop develop in the glass with its own wall.
+    value=mix(sky,outside*(1.-.776*night),mapped*smoothstep(0.,.048,edge));
     distance=t;
   }
   return value;

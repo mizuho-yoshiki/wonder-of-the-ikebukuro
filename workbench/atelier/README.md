@@ -144,3 +144,7 @@ python3 workbench/pack.py workbench/atelier/output/counter/cafe.glb workbench/at
 2. [案内・窓際](cafe_room.py)は店の曲率と家具の占有範囲に合わせる。写真で確かめた機能と並びを優先し、座席数やメニューを現状と断定しない。[意匠](counter_art.py)の図案は専用のアトラスに収め、瓶や筒には曲面に沿うラベルを貼る。繰り返しは板、器、粒の層など単位を選び、見える輪郭に個体差を残す。
 3. [接触陰影](cafe_contact.py)はBlenderで床、舗装、カウンター、背面台の短距離の遮蔽を調べ、一枚の画像にまとめる。時刻で変わる照明・反射は[描画時](../../src/shops/studyMaterial.ts)に反映する。`quick` は確認用。配信用の焼き込みと分ける。
 4. 写真、Blenderの確認画、圧縮後のゲーム画面で、物に手が届き、実際に使えそうかを確かめる。仕上がりを確認して `output/counter/cafe.blend` を `workbench/atelier/cafeCounter.blend`、`output/counter/cafeCounter.glb` を `src/models/cafeCounter.glb` にコピーし、ビルドと試験をやり直す。入口は円弧に沿った斜面から、直線に動く戸のレールへつながる。隣の窓枠は移動域の外に収める。入口や冷蔵ケースを動かした場合は実形状への光線検査と干渉検査も対応させる。
+
+### マツモトキヨシの開放口
+
+[v1.6.4の検証](../../design/reviews/v1.6.4.md)。`drug.py` の容器、売価レール、段、吊り札と、`artwork.py` の品目・ラベルをセットで扱う。容量と形が異なる品を置くときは列の幅・奥行き・上の棚までの高さを先に確認する。瓶では胴の直線部に絵柄を巻き、首や肩まで同じ半径で伸ばさない。直線の札と容器のラベルを混同しない。前列の欠け、後列の底、仕切りの支えを `entrance` と通りからの斜め視点で確認する。階段前と補充路には置かない。

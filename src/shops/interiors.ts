@@ -341,7 +341,17 @@ export function ramen(s: Store) {
   // Illustrated ticket machine with recessed change and ticket slots.
   const x = -0.856
   s.fixture(0, 0.328, 0, () => {
-    b.box(0xdedace, x, 1.013, 0.429, 0.738, 1.882, 0.476, metal)
+    // Return the enamel casing around two openings. Keep the wells and
+    // their side walls at the base tier, even before the fine controls load.
+    const enamel = 0xdedace
+    b.box(enamel, x, 1.509, 0.429, 0.738, 0.89, 0.476, metal)
+    b.box(enamel, x, 0.238, 0.429, 0.738, 0.332, 0.476, metal)
+    b.box(enamel, x, 0.734, 0.335, 0.738, 0.66, 0.288, metal)
+    b.box(enamel, x, 0.743, 0.573, 0.656, 0.046, 0.188, metal)
+    for (const side of [-1, 1]) {
+      b.box(enamel, x + side * 0.3485, 0.734, 0.573, 0.041, 0.66, 0.188, metal)
+      b.box(enamel, x + side * 0.296, 0.562, 0.573, 0.064, 0.316, 0.188, metal)
+    }
     b.box(iron, x, 0.169, 0.423, 0.772, 0.208, 0.532)
     b.box(0x241c1c, x, 1.488, 0.678, 0.695, 0.797, 0.037)
     b.box(0xfff3d0, x, 1.973, 0.42, 0.773, 0.107, 0.541, light)
@@ -353,11 +363,37 @@ export function ramen(s: Store) {
         f.sign(j === 0 ? card([0, 3, 1, 2][k]) : extraKey((j - 1) * 4 + k), u, y, 0.723, 0.137, 0.088)
         g.box(j === 0 ? 0xe7ab30 : 0x6fcf89, u, y - 0.057, 0.726, 0.077, 0.012, 0.015, light)
       }
-    b.box(black, x + 0.156, 0.943, 0.695, 0.276, 0.118, 0.055)
-    b.box(iron, x, 0.574, 0.696, 0.493, 0.121, 0.044)
-    b.box(black, x, 0.59, 0.72, 0.417, 0.083, 0.017)
-    g.box(red, x - 0.183, 0.957, 0.719, 0.155, 0.038, 0.031)
-    g.box(silver, x, 0.503, 0.764, 0.545, 0.039, 0.189, metal)
+    // Coin return, vertical coin bezel and hooded note reader.
+    const steel = 0xc2c7c8, graphite = 0x454644
+    b.box(graphite, x, 0.915, 0.542, 0.656, 0.298, 0.126, metal)
+    g.box(steel, x - 0.156, 0.915, 0.612, 0.29, 0.216, 0.014, stainless)
+    for (const [offset, radius] of [[-0.231, 0.052], [-0.09, 0.073]]) {
+      const p = x + offset
+      g.rod(black, [p, 0.915, 0.618], [p, 0.915, 0.638], radius, metal, 16)
+      g.rod(offset < -0.1 ? red : 0xe1e1d8, [p, 0.915, 0.638], [p, 0.915, 0.667],
+        radius - 0.01, metal, 16)
+    }
+    g.box(black, x - 0.09, 0.915, 0.669, 0.015, 0.091, 0.005)
+    f.box(cream, x - 0.231, 0.915, 0.67, 0.039, 0.006, 0.006)
+    b.box(0x131619, x + 0.154, 0.919, 0.612, 0.263, 0.146, 0.014)
+    b.box(iron, x + 0.154, 0.972, 0.66, 0.263, 0.04, 0.082, metal)
+    b.box(steel, x + 0.154, 0.863, 0.677, 0.263, 0.034, 0.116, stainless)
+    for (const side of [-1, 1])
+      g.box(graphite, x + 0.154 + side * 0.123, 0.916, 0.658, 0.017, 0.072, 0.078)
+    g.box(0x69dc94, x + 0.154, 0.97, 0.703, 0.149, 0.011, 0.006, light)
+    // A high back and a low front lip catch the ticket and loose change.
+    b.box(0x171716, x, 0.562, 0.495, 0.528, 0.316, 0.032)
+    b.box(graphite, x, 0.689, 0.595, 0.528, 0.062, 0.168, metal)
+    b.box(iron, x, 0.431, 0.675, 0.528, 0.054, 0.328, metal)
+    for (const side of [-1, 1]) {
+      b.box(iron, x + side * 0.253, 0.558, 0.595, 0.022, 0.2, 0.168, metal)
+      b.box(steel, x + side * 0.253, 0.485, 0.752, 0.022, 0.117, 0.169, stainless)
+    }
+    b.box(steel, x, 0.446, 0.837, 0.528, 0.084, 0.024, stainless)
+    g.box(steel, x + 0.046, 0.515, 0.665, 0.018, 0.114, 0.308, stainless)
+    f.box(silver, x, 0.671, 0.681, 0.504, 0.009, 0.005, metal)
+    for (let j = 0; j < 3; j++)
+      f.box(iron, x + 0.189, 0.301 + j * 0.027, 0.669, 0.21, 0.011, 0.006)
   })
   s.obstacle(x, 0.803, 0.807, 0.752)
 }

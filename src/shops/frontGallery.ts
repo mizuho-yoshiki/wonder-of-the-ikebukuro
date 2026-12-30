@@ -10,7 +10,12 @@ import { junction, type FrontSite, type frontLayout } from './frontSites.ts'
 import type { World } from '../world.ts'
 
 type Street = ReturnType<typeof frontLayout>
-type Texture = { map: { value: T.Texture | null }; loaded: { value: number } }
+type Texture = {
+  develop?: { value: number }
+  sheets?: Map<string, Float32Array<ArrayBuffer>>
+  map: { value: T.Texture | null }
+  loaded: { value: number }
+}
 
 // At a broad crossing the nearest return is often on the same pavement.
 // Rank the walls actually visible from each display bay by angular coverage.
@@ -132,6 +137,9 @@ export function prepareFront(scene: T.Group, site: FrontSite, layout: Street, te
     } = site
     const at = new T.Vector3(x, level, z)
     const u = studyUniforms({ origin: at, yaw, name: 'street' }, texture)
+    const rects = texture.sheets?.get(name)
+    if (rects) u.streetRects.value = rects
+    u.mapped = texture.develop ?? texture.loaded
     u.sheetPixels.value.set(layout.width, layout.height)
     // Signed distance from the two optional side walls at each pixel.
     for (let j = 1; j < Math.min(3, site.edges.length); j++) {
@@ -238,6 +246,7 @@ export function prepareFront(scene: T.Group, site: FrontSite, layout: Street, te
         closed: number,
         eye?: T.Matrix4,
         reflection?: T.Matrix4,
+        detail = 1,
       ) {
         scene.visible = share > 0
         if (!scene.visible) return
@@ -245,6 +254,7 @@ export function prepareFront(scene: T.Group, site: FrontSite, layout: Street, te
         setShopLight(u.shopPhase.value, world, power)
         tenantLights(u.tenants.value, site.name, world.minute)
         u.look.value.x = share
+        u.streetDetail.value = rects ? detail : 1
         if (glow) {
           const energy = name === 'tower' ? u.tenants.value.y : power
           glow.visible = energy > 0
@@ -252,7 +262,8 @@ export function prepareFront(scene: T.Group, site: FrontSite, layout: Street, te
         const scale = height * 0.5 * camera.projectionMatrix.elements[5]
         u.viewScale.value.set(p.x, p.y, p.z, scale)
         if (eye) main.setFromProjectionMatrix(matrix.multiplyMatrices(eye, scene.matrixWorld))
-        if (reflection) wet.setFromProjectionMatrix(matrix.multiplyMatrices(reflection, scene.matrixWorld))
+        if (reflection)
+          wet.setFromProjectionMatrix(matrix.multiplyMatrices(reflection, scene.matrixWorld))
         for (const { mesh, box, sphere, threshold, ranges } of bounds)
           mesh.visible = ranges
             ? ranges.apply(mesh.geometry, eye ? main : undefined, reflection ? wet : undefined)

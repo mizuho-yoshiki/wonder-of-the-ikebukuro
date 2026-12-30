@@ -165,10 +165,12 @@ export function streetside(w: World, camera: T.Camera) {
     }
     const display = (left + right) / 2,
       spanX = right - left - 0.15
-    const tagHeight = food ? 0.35 : i === 2 ? 0.148 : 0.61
-    const tagScale = i === 2 ? 0.53 : 1
-    B.sign(offer(i), display, tagHeight, 0.188, 1.502 * tagScale, 0.422 * tagScale)
-    box(frame, display, tagHeight, 0.159, 1.542 * tagScale, 0.458 * tagScale, 0.048, wood)
+    // The patisserie has individual price cards on the trays.
+    if (i !== 2) {
+      const tagHeight = food ? 0.35 : 0.61
+      B.sign(offer(i), display, tagHeight, 0.188, 1.502, 0.422)
+      box(frame, display, tagHeight, 0.159, 1.542, 0.458, 0.048, wood)
+    }
     // Keep shelves away from both the door path and the staff corridor.
     for (let k = 0; k < 3; k++) {
       const px = (k - 1) * width * 0.27

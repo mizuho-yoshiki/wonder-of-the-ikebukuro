@@ -15,6 +15,7 @@ import {
 } from './junctionSites.ts'
 import { AssetError, tracked, onReturn, retrySeconds, type Progress } from './transfer.ts'
 import * as T from 'three'
+import { maxStrips, plateLight } from './frontMatch.ts'
 import { reflectedView } from '../pavementWater.ts'
 import { elevation } from '../pavement.ts'
 import type { World } from '../world.ts'
@@ -36,6 +37,8 @@ type StreetRow = {
   weight: number
   close: boolean
   blend: number
+  arrival: number
+  detail: number
   loadMs: number
   failures: number
   retry: number
@@ -64,15 +67,19 @@ export function streetDistance({ faces }: FrontSite, x: number, z: number) {
 // Lanes behind the perimeter rarely have a clear sightline. The detailed
 // models are still used for short views across the boundary.
 export function frontRange(mobile: boolean, distant: boolean, name = '') {
-  // Keep the glass office and facade in 3D across all five approaches.
-  if (name === 'tower') {
-    const end = mobile ? 68 : 74
-    return { full: end - 4, end, load: end + 6, unload: end + 17 }
-  }
-  // The split roof and perforated wall are a landmark from the park.
-  if (name === 'civic') {
-    const end = mobile ? 51 : 57
-    return { full: end - 11, end, load: end + 5, unload: end + 16 }
+  // Exchange depth where both layers still carry identical print. A
+  // separate, longer approach reveals true materials and working lights.
+  if (junction.has(name)) {
+    // The transfer and eviction radii stay at the original distances.
+    // Reuse four metres of the preloaded band instead of fetching neighbours.
+    const ramp =
+      name === 'tower' ? (mobile ? 68 : 74) : name === 'civic' ? (mobile ? 51 : 57) : mobile ? 37 : 47
+    return {
+      full: ramp - 15,
+      end: ramp + 4,
+      load: ramp + (name === 'tower' ? 6 : 5),
+      unload: ramp + (name === 'tower' ? 17 : 16),
+    }
   }
   const end = distant ? (mobile ? 21 : 28) : mobile ? 37 : 47
   return { full: end - (distant ? 10 : 13), end, load: end + 5, unload: end + 16 }
@@ -85,7 +92,10 @@ export function streetExposure({ name, faces }: FrontSite, x: number, z: number)
   for (const { l, r, width, tier, edge } of faces) {
     if (tier) continue
     const setback = name === 'tower' && edge === 0 ? towerSetback : 0
-    exposure = Math.max(exposure, setback + ((z - l[1]) * (r[0] - l[0]) - (x - l[0]) * (r[1] - l[1])) / width)
+    exposure = Math.max(
+      exposure,
+      setback + ((z - l[1]) * (r[0] - l[0]) - (x - l[0]) * (r[1] - l[1])) / width,
+    )
   }
   return exposure
 }
@@ -118,7 +128,11 @@ function streetPlanes(layout: Street, states: T.Vector3[]) {
     attr: number[] = [],
     indices: number[] = []
   const { width, height } = layout
+  const sheets = new Map<string, Float32Array<ArrayBuffer>>()
   for (const [index, { name, faces, level, roof }] of layout.sites.entries()) {
+    const strips = new Float32Array(maxStrips * 12)
+    let used = 0
+    sheets.set(name, strips)
     for (const { edge, l, r, u, v, w, h, tier, plate, width: span } of faces) {
       const bottom = tier ? level + tier.sill : level - 0.2
       const high = tier ? level + tier.top : roof
@@ -139,6 +153,33 @@ function streetPlanes(layout: Street, states: T.Vector3[]) {
             uv.push((u + 0.5 + project(x, z) * (w - 1)) / width, 1 - (v + 0.5 + t * (h - 1)) / height)
             attr.push(index, y - level)
           }
+        const dx = b[0] - a[0],
+          dz = b[1] - a[1],
+          q = i * 2
+        if (top > low && dx * dx + dz * dz > 1e-6) {
+          // An oversized future site can still use the regular depth
+          // transition. Never truncate walls or fail the rest of the map.
+          if (used >= strips.length) sheets.delete(name)
+          else
+            strips.set(
+              [
+                a[0],
+                a[1],
+                dx,
+                dz,
+                low,
+                top,
+                1 / (dx * dx + dz * dz),
+                1 / (top - low),
+                uv[q],
+                uv[q + 1],
+                uv[q + 2] - uv[q],
+                uv[q + 5] - uv[q + 1],
+              ],
+              used,
+            )
+          used += 12
+        }
         indices.push(i, i + 1, i + 2, i + 1, i + 3, i + 2)
       }
       // Even during a failed fetch, the distance layer must leave the
@@ -157,7 +198,12 @@ function streetPlanes(layout: Street, states: T.Vector3[]) {
         const ceiling = level + arcadeSoffit
         strip(l, r, ceiling, high)
         strip(l, atOutfitter(arcadeLeft, 0), bottom, ceiling)
-        strip(atOutfitter(arcadeLeft, arcadeDepth), atOutfitter(arcadeRight, arcadeDepth), bottom, ceiling)
+        strip(
+          atOutfitter(arcadeLeft, arcadeDepth),
+          atOutfitter(arcadeRight, arcadeDepth),
+          bottom,
+          ceiling,
+        )
         strip(atOutfitter(arcadeRight, 0), r, bottom, ceiling)
       } else strip(l, r, bottom, high)
     }
@@ -243,7 +289,8 @@ function streetPlanes(layout: Street, states: T.Vector3[]) {
         if (top < 0.85) {
           piece(w, t, top - 0.063, top, tint)
           for (const side of [-0.682, 0.682]) piece(w, 0.068, -0.008, top, tint, 0, side)
-        } else piece(w, t, top < 1.8 ? 0.104 : top < 3 ? 0.619 : -0.14, top, tint, 0, 0, u === 5.63 ? 8 : 4)
+        } else
+          piece(w, t, top < 1.8 ? 0.104 : top < 3 ? 0.619 : -0.14, top, tint, 0, 0, u === 5.63 ? 8 : 4)
       }
       continue
     }
@@ -295,7 +342,8 @@ function streetPlanes(layout: Street, states: T.Vector3[]) {
         piece(0.424, 0.425, 0.444, 0.492, 0x754528)
         piece(0.431, 0.052, 0.676, 0.832, 0x573426, 0, 0.232)
         for (const u of [-0.17, 0.17])
-          for (const v of [-0.182, 0.21]) piece(0.034, 0.035, -0.098, v > 0 ? 0.777 : 0.45, 0x292426, u, v)
+          for (const v of [-0.182, 0.21])
+            piece(0.034, 0.035, -0.098, v > 0 ? 0.777 : 0.45, 0x292426, u, v)
       }
     }
   }
@@ -304,20 +352,29 @@ function streetPlanes(layout: Street, states: T.Vector3[]) {
   geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   geo.setAttribute('front', new T.Float32BufferAttribute(attr, 2))
   geo.setIndex(indices)
-  const texture = { map: { value: null as T.Texture | null }, loaded: { value: 0 } }
+  const texture = {
+    sheets,
+    develop: { value: 0 },
+    map: { value: null as T.Texture | null },
+    loaded: { value: 0 },
+  }
   const night = { value: 0 }
   const mats = new T.MeshBasicMaterial({ side: T.DoubleSide })
-  mats.customProgramCacheKey = () => 'front-street-v2-' + states.length
+  mats.customProgramCacheKey = () => 'front-street-v3-' + states.length
   mats.onBeforeCompile = (s) => {
     s.uniforms.viewStates = { value: states }
     s.uniforms.plate = texture.map
-    s.uniforms.available = texture.loaded
+    s.uniforms.available = texture.develop
     s.uniforms.night = night
     s.vertexShader =
       'varying vec4 sheet; attribute vec2 front;\n' +
-      s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n sheet=vec4(uv,front);')
+      s.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n sheet=vec4(uv,front);',
+      )
     s.fragmentShader =
       coverageMask +
+      plateLight +
       `
       varying vec4 sheet;
       uniform vec3 viewStates[${states.length}];
@@ -331,12 +388,9 @@ function streetPlanes(layout: Street, states: T.Vector3[]) {
       if(belSample()<state.x)discard;
       vec3 baked=mix(vec3(.324,.304,.27),texture2D(plate,sheet.xy).rgb,available);
       if(sheet.w < -1.) baked=vec3(sheet.xy,-2.-sheet.w);
-      float ground=sheet.w < -1.?0.:1.-smoothstep(3.213,4.487,sheet.w);
-      float bright=smoothstep(.145,.64,dot(baked,vec3(.25,.64,.11)));
-      vec3 outside=mix(vec3(1.28,1.321,1.38),vec3(.172,.192,.284),night);
-      float sign=state.y*ground*(.328+.672*bright);
-      vec3 lamps=mix(vec3(1.,.628,.358),vec3(1.,.975,.93),state.z);
-      diffuseColor.rgb=baked*(outside+lamps*sign*(.251+.884*night));
+      diffuseColor.rgb=streetPrint(baked,sheet.w,night,state.y,state.z,
+        int(sheet.z+.5)==${layout.sites.findIndex((s) => s.name === 'tower')},
+        int(sheet.z+.5)==${layout.sites.findIndex((s) => s.name === 'sumitomo')});
     `,
       )
   }
@@ -380,6 +434,8 @@ export function mountFronts(
     weight: 0,
     close: false,
     blend: 0,
+    arrival: 0,
+    detail: 0,
     failures: 0,
     retry: 0,
     loadMs: 0,
@@ -441,11 +497,29 @@ export function mountFronts(
     const range = ranges[i]
     const power = streetHours(r.site, world.minute)
     const outward = T.MathUtils.smoothstep(r.exposure, -6, -2)
-    const share = junction.has(r.site.name)
+    const crossing = junction.has(r.site.name)
+    const share = crossing
       ? Math.min(r.weight, r.blend)
       : r.weight * outward * (1 - T.MathUtils.smoothstep(r.distance, range.full, range.end))
+    // Keep tones spatial, independently of depth coverage. Backtracking
+    // over the hysteresis zone cannot reset the colour or lamp balance.
+    r.detail = Math.min(
+      r.arrival,
+      crossing ? T.MathUtils.smoothstep(r.exposure, -3.15, 0) : outward,
+      1 - T.MathUtils.smoothstep(r.distance, range.full, range.end - (crossing ? 4 : 0)),
+    )
     states[i].set(share, power, r.site.tone)
-    r.model?.update(world, camera, height, share, power, 1 - power, eye, wet ? reflection : undefined)
+    r.model?.update(
+      world,
+      camera,
+      height,
+      share,
+      power,
+      1 - power,
+      eye,
+      wet ? reflection : undefined,
+      r.detail,
+    )
   }
   function outside(r: StreetRow, i: number) {
     return r.distance > ranges[i].unload || r.exposure < -17
@@ -454,6 +528,7 @@ export function mountFronts(
     r.model?.dispose()
     r.model = undefined
     r.weight = 0
+    r.arrival = 0
     r.status = 'fallback'
     r.retry = retrySeconds(error, 5, r.failures++)
     display(r, i)
@@ -528,6 +603,8 @@ export function mountFronts(
       }
     }
     night.value = world.illumination
+    // Transport readiness and on-screen intensity are independent, also on retry.
+    texture.develop.value = Math.min(texture.loaded.value, texture.develop.value + dt * 1.4)
     const { x, z } = camera.position
     eye.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     wet = world.wetness > 0.002
@@ -555,7 +632,9 @@ export function mountFronts(
         r.model = undefined
         r.status = 'outside'
         r.weight = 0
+        r.arrival = 0
       } else if (r.model) {
+        r.arrival = Math.min(1, r.arrival + dt * 1.25)
         r.weight = Math.min(1, r.weight + dt * 2.8)
       }
       r.retry = Math.max(0, r.retry - dt)

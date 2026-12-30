@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { akariMark } from './shops/diningArt.ts'
 import { Batch, streetLens } from './shops/mesh.ts'
 import type { Label } from './shops/signs'
 import type { World } from './world'
@@ -95,6 +96,21 @@ export function printed(world: World) {
     const ink = i === 10 ? '#202124' : i === 13 ? '#ffc454' : '#fff2dc'
     area(plaque(i), bg)
     c.scale(plaque(i)[2] / 512, 96 / 122)
+    if (i === 10) {
+      c.fillStyle = '#27364a'
+      c.fillRect(0, 0, 512, 6)
+      c.fillRect(0, 116, 512, 6)
+      c.fillStyle = '#b8452e'
+      c.beginPath()
+      c.arc(349, 41, 27, 0, Math.PI * 2)
+      c.fill()
+      akariMark(c, 349, 41, 45, '#fff2d7')
+      for (const [j, ch] of [...'らーめん'].entries())
+        text(ch, 123 + 51 * j, 43 - j, 48, ink, 55, true)
+      text('中 華 そ ば   ・   つ け 麺', 185, 91, 18, ink, 193, true)
+      c.restore()
+      return
+    }
     c.lineWidth = 2
     c.strokeStyle = ink
     c.strokeRect(8, 8, 496, 106)

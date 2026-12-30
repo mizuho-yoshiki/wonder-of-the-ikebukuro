@@ -13,6 +13,7 @@ workbench/owndays/output/
 *.blend[0-9]
 workbench/shopkit/output/
 __pycache__/
-workbench/atelier/output/
-workbench/fronts/output/
+# Render caches may live on the same build volume as dist.
+workbench/atelier/output
+workbench/fronts/output
 .dev/

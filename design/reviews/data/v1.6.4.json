@@ -1,0 +1,817 @@
+{
+  "versions": [
+    "1.6.3",
+    "1.6.4"
+  ],
+  "perf": {
+    "pc-normal": {
+      "calls": [
+        [
+          143.5,
+          456,
+          877
+        ],
+        [
+          143.5,
+          456,
+          876
+        ],
+        [
+          0.0,
+          0,
+          -1
+        ]
+      ],
+      "triangles": [
+        [
+          859354.0,
+          1758079,
+          2896850
+        ],
+        [
+          898707.0,
+          1760863,
+          2898768
+        ],
+        [
+          39353.0,
+          2784,
+          1918
+        ]
+      ],
+      "geometries": [
+        [
+          251.0,
+          522,
+          532
+        ],
+        [
+          251.0,
+          522,
+          532
+        ],
+        [
+          0.0,
+          0,
+          0
+        ]
+      ],
+      "textures": [
+        [
+          42.0,
+          79,
+          82
+        ],
+        [
+          42.0,
+          79,
+          82
+        ],
+        [
+          0.0,
+          0,
+          0
+        ]
+      ]
+    },
+    "pc-lite": {
+      "calls": [
+        [
+          136.0,
+          444,
+          851
+        ],
+        [
+          136.0,
+          444,
+          850
+        ],
+        [
+          0.0,
+          0,
+          -1
+        ]
+      ],
+      "triangles": [
+        [
+          775532.0,
+          1545484,
+          2529861
+        ],
+        [
+          800761.0,
+          1548136,
+          2531779
+        ],
+        [
+          25229.0,
+          2652,
+          1918
+        ]
+      ],
+      "geometries": [
+        [
+          250.0,
+          493,
+          503
+        ],
+        [
+          250.0,
+          493,
+          503
+        ],
+        [
+          0.0,
+          0,
+          0
+        ]
+      ],
+      "textures": [
+        [
+          41.0,
+          79,
+          82
+        ],
+        [
+          41.0,
+          79,
+          82
+        ],
+        [
+          0.0,
+          0,
+          0
+        ]
+      ]
+    },
+    "phone-normal": {
+      "calls": [
+        [
+          116.0,
+          285,
+          512
+        ],
+        [
+          117.0,
+          285,
+          512
+        ],
+        [
+          1.0,
+          0,
+          0
+        ]
+      ],
+      "triangles": [
+        [
+          695007.0,
+          1439568,
+          1816218
+        ],
+        [
+          716195.0,
+          1442220,
+          1817274
+        ],
+        [
+          21188.0,
+          2652,
+          1056
+        ]
+      ],
+      "geometries": [
+        [
+          178.0,
+          419,
+          421
+        ],
+        [
+          178.0,
+          419,
+          421
+        ],
+        [
+          0.0,
+          0,
+          0
+        ]
+      ],
+      "textures": [
+        [
+          34.0,
+          60,
+          62
+        ],
+        [
+          34.0,
+          60,
+          62
+        ],
+        [
+          0.0,
+          0,
+          0
+        ]
+      ]
+    },
+    "phone-lite": {
+      "calls": [
+        [
+          116.0,
+          285,
+          512
+        ],
+        [
+          117.0,
+          285,
+          512
+        ],
+        [
+          1.0,
+          0,
+          0
+        ]
+      ],
+      "triangles": [
+        [
+          695007.0,
+          1439568,
+          1816218
+        ],
+        [
+          707482.0,
+          1442220,
+          1817274
+        ],
+        [
+          12475.0,
+          2652,
+          1056
+        ]
+      ],
+      "geometries": [
+        [
+          178.0,
+          419,
+          421
+        ],
+        [
+          178.0,
+          419,
+          421
+        ],
+        [
+          0.0,
+          0,
+          0
+        ]
+      ],
+      "textures": [
+        [
+          34.0,
+          60,
+          62
+        ],
+        [
+          34.0,
+          60,
+          62
+        ],
+        [
+          0.0,
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "views": {
+    "cosme": [
+      "pc-normal-spring-day-cosme",
+      35.2922,
+      43.326415
+    ],
+    "medfront": [
+      "pc-lite-spring-day-medfront",
+      17.1817,
+      23.749765
+    ],
+    "drug-6": [
+      "pc-normal-spring-day-drug-6",
+      27.1867,
+      33.662819999999996
+    ],
+    "drug-1": [
+      "pc-lite-spring-day-drug-1",
+      9.7439,
+      15.09282
+    ],
+    "drug-2": [
+      "pc-lite-spring-day-drug-2",
+      6.9293,
+      11.743595
+    ],
+    "drug-3": [
+      "phone-lite-spring-day-drug-3",
+      5.5047,
+      7.52663
+    ],
+    "drug": [
+      "phone-lite-spring-rain-drug",
+      2.9306,
+      4.63353
+    ],
+    "ramen": [
+      "pc-lite-spring-day-ramen",
+      1.272,
+      1.82974
+    ],
+    "brothbar": [
+      "phone-lite-spring-day-brothbar",
+      7.7505,
+      6.989695
+    ],
+    "tickets": [
+      "phone-lite-spring-day-tickets",
+      11.8351,
+      9.58797
+    ],
+    "noodles": [
+      "pc-normal-spring-day-noodles",
+      15.506,
+      9.229545
+    ],
+    "indigo": [
+      "pc-normal-spring-day-indigo",
+      37.9734,
+      20.95936
+    ],
+    "basket": [
+      "phone-normal-spring-day-basket",
+      6.4753,
+      3.175715
+    ],
+    "mimosa": [
+      "phone-lite-spring-night-mimosa",
+      8.4499,
+      9.36119
+    ],
+    "pastry": [
+      "pc-lite-spring-night-pastry",
+      22.4283,
+      22.073005000000002
+    ],
+    "cakes": [
+      "phone-lite-spring-night-cakes",
+      68.1222,
+      69.396675
+    ],
+    "sakeya": [
+      "pc-lite-spring-night-sakeya",
+      10.8048,
+      9.008835
+    ],
+    "cellar": [
+      "phone-lite-spring-night-cellar",
+      12.6428,
+      11.16405
+    ],
+    "amber": [
+      "phone-lite-spring-night-amber",
+      18.1153,
+      25.353965000000002
+    ]
+  },
+  "warnings": {},
+  "pairs": 1216,
+  "issues": 0,
+  "counts": {},
+  "engine": "Chromium",
+  "inspect": {},
+  "junction": {
+    "1.6.3": {
+      "pc-sumitomo-day": {
+        "drift": [
+          4.49191,
+          8.5231
+        ],
+        "other": [
+          4.49191,
+          8.5231
+        ],
+        "peak": [
+          0,
+          0
+        ]
+      },
+      "pc-sumitomo-rain": {
+        "drift": [
+          1.61183,
+          0.66363
+        ],
+        "other": [
+          1.61183,
+          0.66363
+        ],
+        "peak": [
+          0,
+          0
+        ],
+        "max": {
+          "calls": 187,
+          "triangles": 887820,
+          "count": 9,
+          "textures": 24,
+          "geometries": 96
+        }
+      },
+      "pc-tower-day": {
+        "drift": [
+          9.66218,
+          19.1349
+        ],
+        "other": [
+          9.66218,
+          19.1349
+        ],
+        "peak": [
+          0,
+          0
+        ]
+      },
+      "pc-tower-rain": {
+        "drift": [
+          3.95551,
+          4.90101
+        ],
+        "other": [
+          3.95551,
+          4.90101
+        ],
+        "peak": [
+          0,
+          0
+        ],
+        "max": {
+          "calls": 453,
+          "triangles": 1659279,
+          "count": 6,
+          "textures": 49,
+          "geometries": 235
+        }
+      },
+      "phone-sumitomo-day": {
+        "drift": [
+          11.1241,
+          20.07705
+        ],
+        "other": [
+          11.1241,
+          20.07705
+        ],
+        "peak": [
+          0,
+          0
+        ]
+      },
+      "phone-sumitomo-rain": {
+        "drift": [
+          4.4714,
+          3.79927
+        ],
+        "other": [
+          4.4714,
+          3.79927
+        ],
+        "peak": [
+          0,
+          0
+        ],
+        "max": {
+          "calls": 86,
+          "triangles": 581640,
+          "count": 7,
+          "textures": 20,
+          "geometries": 63
+        }
+      },
+      "phone-tower-day": {
+        "drift": [
+          26.83769,
+          52.71626
+        ],
+        "other": [
+          26.83769,
+          52.71626
+        ],
+        "peak": [
+          0,
+          0
+        ]
+      },
+      "phone-tower-rain": {
+        "drift": [
+          11.54789,
+          21.02341
+        ],
+        "other": [
+          11.54789,
+          21.02341
+        ],
+        "peak": [
+          0,
+          0
+        ],
+        "max": {
+          "calls": 94,
+          "triangles": 584098,
+          "count": 5,
+          "textures": 24,
+          "geometries": 87
+        }
+      }
+    },
+    "1.6.4": {
+      "pc-sumitomo-day": {
+        "drift": [
+          0.1418,
+          0.17217
+        ],
+        "other": [
+          1.9151,
+          2.23525
+        ],
+        "peak": [
+          0.20809,
+          0.00505
+        ]
+      },
+      "pc-sumitomo-rain": {
+        "drift": [
+          0.06137,
+          0.02873
+        ],
+        "other": [
+          0.98495,
+          0.61083
+        ],
+        "peak": [
+          0.11375,
+          0
+        ],
+        "max": {
+          "calls": 199,
+          "triangles": 919370,
+          "count": 9,
+          "textures": 24,
+          "geometries": 96
+        }
+      },
+      "pc-tower-day": {
+        "drift": [
+          0.50327,
+          0.60656
+        ],
+        "other": [
+          4.73798,
+          6.09608
+        ],
+        "peak": [
+          0.63604,
+          0.13393
+        ]
+      },
+      "pc-tower-rain": {
+        "drift": [
+          0.16363,
+          0.10792
+        ],
+        "other": [
+          3.02045,
+          2.06114
+        ],
+        "peak": [
+          0.48692,
+          0.00019
+        ],
+        "max": {
+          "calls": 473,
+          "triangles": 1789506,
+          "count": 6,
+          "textures": 49,
+          "geometries": 235
+        }
+      },
+      "phone-sumitomo-day": {
+        "drift": [
+          0.01109,
+          0.00593
+        ],
+        "other": [
+          7.40078,
+          10.75241
+        ],
+        "peak": [
+          0.8375,
+          0.03688
+        ]
+      },
+      "phone-sumitomo-rain": {
+        "drift": [
+          0.00978,
+          0.00198
+        ],
+        "other": [
+          3.46805,
+          3.10119
+        ],
+        "peak": [
+          0.42068,
+          0
+        ],
+        "max": {
+          "calls": 92,
+          "triangles": 609388,
+          "count": 7,
+          "textures": 20,
+          "geometries": 63
+        }
+      },
+      "phone-tower-day": {
+        "drift": [
+          0.76643,
+          0.7534
+        ],
+        "other": [
+          12.09452,
+          15.88264
+        ],
+        "peak": [
+          1.53772,
+          0.24894
+        ]
+      },
+      "phone-tower-rain": {
+        "drift": [
+          0.28551,
+          0.25882
+        ],
+        "other": [
+          8.86054,
+          9.02433
+        ],
+        "peak": [
+          1.41514,
+          0.02107
+        ],
+        "max": {
+          "calls": 105,
+          "triangles": 674588,
+          "count": 5,
+          "textures": 24,
+          "geometries": 87
+        }
+      },
+      "pc-sumitomo-dusk": {
+        "drift": [
+          0.09699,
+          0.11258
+        ],
+        "other": [
+          1.65157,
+          2.0823
+        ],
+        "peak": [
+          0.19701,
+          0.00699
+        ]
+      },
+      "pc-sumitomo-night": {
+        "drift": [
+          0.07883,
+          0.06464
+        ],
+        "other": [
+          1.40386,
+          1.82453
+        ],
+        "peak": [
+          0.18711,
+          0.0097
+        ],
+        "max": {
+          "calls": 100,
+          "triangles": 458663,
+          "count": 9,
+          "textures": 23,
+          "geometries": 94
+        }
+      },
+      "pc-tower-dusk": {
+        "drift": [
+          0.28557,
+          0.36976
+        ],
+        "other": [
+          4.90928,
+          7.31638
+        ],
+        "peak": [
+          0.7723,
+          0.04503
+        ]
+      },
+      "pc-tower-night": {
+        "drift": [
+          0.19433,
+          0.24534
+        ],
+        "other": [
+          4.61724,
+          7.49165
+        ],
+        "peak": [
+          0.79351,
+          0.02252
+        ],
+        "max": {
+          "calls": 226,
+          "triangles": 834025,
+          "count": 6,
+          "textures": 43,
+          "geometries": 209
+        }
+      },
+      "phone-sumitomo-dusk": {
+        "drift": [
+          0.01032,
+          0.00527
+        ],
+        "other": [
+          5.52372,
+          8.19783
+        ],
+        "peak": [
+          0.64036,
+          0.01581
+        ]
+      },
+      "phone-sumitomo-night": {
+        "drift": [
+          0.00621,
+          0.00198
+        ],
+        "other": [
+          4.96735,
+          6.83921
+        ],
+        "peak": [
+          0.62767,
+          0.02898
+        ],
+        "max": {
+          "calls": 46,
+          "triangles": 291560,
+          "count": 7,
+          "textures": 19,
+          "geometries": 61
+        }
+      },
+      "phone-tower-dusk": {
+        "drift": [
+          0.45001,
+          0.66054
+        ],
+        "other": [
+          13.76573,
+          20.88709
+        ],
+        "peak": [
+          2.06739,
+          0.12381
+        ]
+      },
+      "phone-tower-night": {
+        "drift": [
+          0.26918,
+          0.39909
+        ],
+        "other": [
+          13.6528,
+          23.12621
+        ],
+        "peak": [
+          2.24166,
+          0.14159
+        ],
+        "max": {
+          "calls": 54,
+          "triangles": 340386,
+          "count": 5,
+          "textures": 23,
+          "geometries": 85
+        }
+      }
+    }
+  }
+}

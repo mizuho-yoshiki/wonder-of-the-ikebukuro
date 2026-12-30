@@ -91,3 +91,24 @@ OUTPUT=.dev/cafe-pair node workbench/atelier/counter_guide.mjs
 OUTPUT=.dev/cafe-print SKIES=day node tests/cafe-pair.mjs --print
 OUTPUT=.dev/cafe-print node workbench/atelier/counter_guide.mjs --pdf
 ```
+
+<a id="shop-pass"></a>
+## 既存店と接続街路の新旧比較
+
+原則、1版ごとに変更前と候補版の本番ビルドを別のディレクトリに保存する。歩ける位置、時刻・天気と種、季節、端末、解像度をそろえる。巡回台帳から追加した店も含める。ブラウザの通信はローカル配信物に限定。計測用コードは検証側で一時挿入する。
+
+例としてv1.6.4の店舗比較を再現する。下の2つのディレクトリにそれぞれ `version.json` と `assets` を含むビルドを置く。
+
+```sh
+views="cosme medfront drug-6 drug-1 drug-2 drug-3 drug ramen brothbar tickets noodles indigo basket mimosa pastry cakes sakeya cellar amber"
+BASE=.dev/before OUTPUT=.dev/a node tools/dev/block-pass.mjs $views
+BASE=.dev/after OUTPUT=.dev/b node tools/dev/block-pass.mjs $views
+python3 tools/dev/block_diff.py .dev/a .dev/b .dev/checks.json $views
+node tools/dev/block-guide.mjs design/reviews/routes/1.6.4.json .dev/a .dev/b
+```
+
+- [撮影](../tools/dev/block-pass.mjs)は店巡り、比較散策の視点名、または `POSES` のJSONを使用。追加の地点はキーごとに `pose` と必要なら縦用の `portrait` を指定する。順に東、南、向き、仰角、縦画角。既定の目線は地域の路面から1.61m。`target` に描画されるグループ名を指定すれば、画角内の描画も検査できる。
+- 実行環境は `CHROME` または `WEBKIT_EXECUTABLE_PATH` で切り替える。PC通常・軽量、スマホ相当通常・軽量、春夏秋冬、昼夕夜雨で1視点64条件。営業時間や人の確認を追加するときは別ディレクトリに `CLOCK=02:50 SKIES=night` や `PEOPLE=1` で撮影する。対象を絞る再検査用に `PROFILES=pc-normal,phone-lite SEASONS=autumn` も使用できる。
+- [差分](../tools/dev/block_diff.py)は全条件の過不足、目線、天候、時刻、当たり、未読込、黒・白の異常、差が大きい領域を検査する。部分比較には `--partial` が必要。小さな黒や白の塊は明部・暗部の変化と区別できないので新旧画像で判定する。画像が同じでも、接地、前後関係や実在の裏付けは別途見る。描画回数には雨の反射を含む。GPU資源の個数は使用バイト数や実機FPSを意味しない。
+- [五差路](../tests/street-approach.mjs)は `BASE=.dev/after OUTPUT=.dev/walk node tests/street-approach.mjs`。旧v1.6.3には `OLD=1` を追加する。カメラ固定の奥行き差・材質差を分け、実際の表示管理で近づき、引き返し、停止する。撮影用の値をそのまま歩行時のフレーム間の差と解釈しない。
+- [散策資料](../tools/dev/block-guide.mjs)にはゲーム内の画像から代表地点だけを採用する。原本と個別ログはローカルに保ち、公開は選定画像と測定要約に限る。独立審査には元写真の利用条件、人物・位置情報の扱いを確認してから資料を用意する。

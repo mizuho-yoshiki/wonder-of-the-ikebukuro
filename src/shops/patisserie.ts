@@ -1,7 +1,7 @@
 import { type Store, type Batch, wood, metal, enamel, light, satin, menuInk } from './mesh.ts'
 import { dish } from './diningArt.ts'
 import { footShade, prototypeMesh as part } from './fixtures.ts'
-import { placard } from './serviceware.ts'
+import { heading } from './lettering.ts'
 // Original confections. The two lower shelves hold portions, the upper
 // level whole cakes. The price is always from the recipe in diningArt.
 const vanilla = 0xffeed2,
@@ -73,7 +73,7 @@ function portions(s: Store, id: number, x: number, h: number, z: number, j: numb
 // standing on the actual front lip. No stock touches the cabinet glass.
 function displayCase(s: Store, x: number, span: number) {
   const { base: b, goods: g, small: d } = s
-  const z = -0.762
+  const z = -1.332
   b.box(0x33302e, x, 0.156, z, span - 0.059, 0.175, 0.663, metal)
   b.box(green, x, 0.403, z, span, 0.328, 0.723, wood)
   for (const h of [0.249, 0.56, 1.492]) b.box(gilt, x, h, z + 0.012, span + 0.032, 0.026, 0.765, metal)
@@ -152,15 +152,17 @@ export function pastry(s: Store, x: number, width: number) {
   const { base: b, goods: g, small: d } = s
   const p = x - width * 0.5
   displayCase(s, x + 0.361, width - 0.724)
-  // Cashier on the short return to the left of the refrigerated cases.
+  // Flush counter with a short wrapping return, out of the door track.
   const u = p + 0.333
-  b.box(0x183931, u, 0.539, -1.099, 0.66, 0.938, 0.866, wood)
-  b.box(0xefe6d5, u, 1.049, -1.092, 0.723, 0.082, 0.902, enamel)
-  g.box(black, u, 1.122, -1.026, 0.331, 0.061, 0.277)
-  g.box(0x343933, u, 1.271, -1.056, 0.357, 0.269, 0.048, metal, 0, -0.198)
-  d.box(0x56746b, u, 1.273, -1.031, 0.322, 0.212, 0.028, 0, 0, -0.198)
+  b.box(0x183931, u, 0.539, -1.339, 0.66, 0.938, 0.647, wood)
+  b.box(0xefe6d5, u, 1.049, -1.332, 0.703, 0.082, 0.746, enamel)
+  g.box(black, u, 1.122, -1.346, 0.331, 0.061, 0.277)
+  g.box(0x343933, u, 1.271, -1.376, 0.357, 0.269, 0.048, metal, 0, -0.198)
+  d.box(0x56746b, u, 1.273, -1.351, 0.322, 0.212, 0.028, 0, 0, -0.198)
   for (let k = 0; k < 3; k++)
-    d.box(gilt, u + 0.039, 1.239 + 0.024 * k, -1.006 - 0.004 * k, 0.112, 0.006, 0.003)
+    d.box(gilt, u + 0.039, 1.239 + 0.024 * k, -1.326 - 0.004 * k, 0.112, 0.006, 0.003)
+  g.box(0x634b39, u, 1.096, -1.096, 0.224, 0.011, 0.131, wood)
+  for (const dir of [-1, 1]) d.box(gilt, u, 1.103, -1.096 + 0.062 * dir, 0.224, 0.012, 0.007, metal)
   b.box(0xf3e4ce, 0.774, 0.517, -3.034, 3.864, 0.898, 0.492, wood)
   b.box(brass, 0.774, 0.989, -3.023, 3.925, 0.049, 0.541, metal)
   for (let j = 0; j < 5; j++) {
@@ -183,13 +185,42 @@ export function pastry(s: Store, x: number, width: number) {
         wrap(s, m, top + 0.169 * a, -3.059, palette[kind], 0.282, a ? 0xba7846 : 0xffeab4)
     }
   }
-  placard(s, 'patisserie', -1.798, 1.572, -3.242, 1.092, green)
-  for (const m of [0.146, 1.145, 2.166]) {
-    b.rod(brass, [m, 2.742, -0.718], [m, 2.273, -0.718], 0.012, metal)
-    g.pot(brass, m, 2.252, -0.718, 0.061, 0.13, 0.72, metal)
-    b.oval(0xffe1b4, m, 2.076, -0.718, 0.143, 0.147, 0.143, 0, 0, light, true)
-    g.pot(gilt, m, 2.16, -0.718, 0.117, 0.015, 1, metal)
+  // Preorders wait on a separate sideboard. Keep the route at x=-1.14 open.
+  b.box(green, -2.47, 0.508, -2.094, 0.56, 0.876, 1.92, wood)
+  b.box(vanilla, -2.47, 0.976, -2.094, 0.619, 0.06, 1.983, enamel)
+  for (const j of [-1, 0, 1]) {
+    const v = -2.094 + 0.62 * j
+    g.box(0x2c5546, -2.184, 0.532, v, 0.018, 0.766, 0.592, wood)
+    d.box(gilt, -2.155, 0.801, v, 0.051, 0.021, 0.121, metal)
+    if (j !== 0) wrap(s, -2.46, 1.006, v, j === -1 ? 0xf8ddaf : 0xe89185, 0.374, green)
   }
-  footShade(g, 0x60564a, [x, 0.072, -0.762], width, 0.991)
+  wrap(s, -2.46, 1.175, -2.714, vanilla, 0.304, berry)
+  // Gilt trim, matching gift wrap and a sprig of mimosa.
+  b.box(0x957049, -1.899, 1.791, -3.24, 1.491, 0.627, 0.062, metal)
+  b.box(green, -1.899, 1.791, -3.201, 1.436, 0.583, 0.025, wood)
+  b.sign(heading(2), -1.899, 1.802, -3.184, 1.335, 0.372)
+  g.pot(vanilla, -2.546, 1.105, -2.064, 0.076, 0.198, 0.7, enamel)
+  for (let j = -2; j <= 2; j++) {
+    const end = -2.535 + 0.099 * j
+    const height = 1.59 - 0.03 * Math.abs(j)
+    g.rod(0x5c6b31, [-2.546, 1.155, -2.064], [end, height, -2.064 + j * 0.032], 0.005)
+    for (let i = 0; i < 4; i++)
+      d.oval(
+        i % 2 ? 0xeab535 : 0xfbd66a,
+        end + Math.cos(i * 4) * 0.029,
+        height - i * 0.026,
+        -2.064 + j * 0.032,
+        0.031,
+        0.027,
+        0.03,
+      )
+  }
+  for (const m of [0.146, 1.145, 2.166]) {
+    b.rod(brass, [m, 2.742, -1.288], [m, 2.273, -1.288], 0.012, metal)
+    g.pot(brass, m, 2.252, -1.288, 0.061, 0.13, 0.72, metal)
+    b.oval(0xffe1b4, m, 2.076, -1.288, 0.143, 0.147, 0.143, 0, 0, light, true)
+    g.pot(gilt, m, 2.16, -1.288, 0.117, 0.015, 1, metal)
+  }
+  footShade(g, 0x60564a, [x, 0.072, -1.332], width, 0.991)
 }
 const brown = 0x745132

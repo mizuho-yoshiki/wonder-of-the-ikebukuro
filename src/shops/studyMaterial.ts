@@ -5,6 +5,7 @@ import { cafeArc } from './openings.ts'
 import { coverageMask } from './opticianLevel.ts'
 import { retailLight } from './retailLight.ts'
 import { ringProbes, shopProbes } from './shopProbes.ts'
+import { maxStrips, matchColor, matchUniforms } from './frontMatch.ts'
 import { frontLight, frontFinish, oppositeStreet, tenantPower } from './frontLighting.ts'
 import type { Site } from './study.ts'
 
@@ -27,6 +28,8 @@ export function studyUniforms(
       value: site.name === 'cafe' ? 0 : site.name === 'drug' ? 1 : site.name === 'street' ? 3 : 2,
     },
     streetAtlas: probe.map,
+    streetRects: { value: new Float32Array(site.name === 'street' ? maxStrips * 12 : 0) },
+    streetDetail: { value: 1 },
     returns: { value: [new T.Vector3(0, 0, 500), new T.Vector3(0, 0, 500)] },
     sheetPixels: { value: new T.Vector2() },
     wallLevels: { value: new T.Vector2() },
@@ -358,8 +361,7 @@ export function studyMaterial(
   // Opt in by asset, never by a material name shared by another building.
   const pilot = counter && uniforms.modelType.value === 0
   const bar = pilot && name === 'Oak'
-  const polish =
-    pilot && (name === 'Spun_Iron' || name === 'Bottle_Lacquer' || name === 'Stone_Lacquer')
+  const polish = pilot && (name === 'Spun_Iron' || name === 'Bottle_Lacquer' || name === 'Stone_Lacquer')
   const body = ao
     ? shade
     : pane
@@ -372,7 +374,7 @@ export function studyMaterial(
             ? barWood
             : solid
   m.customProgramCacheKey = () =>
-    (trial ? 'trial-' : street ? 'front-' : 'study-') +
+    (trial ? 'trial-' : street ? 'front-plate-' : 'study-') +
     (palette ? 'fixed-' + palette.length + '-' : '') +
     (diffuser
       ? 'opal'
@@ -431,11 +433,15 @@ export function studyMaterial(
           ? oppositeStreet
           : panes
         : street
-          ? 'uniform vec3 returns[2];\n'
+          ? 'uniform vec3 returns[2]; uniform sampler2D streetAtlas; uniform float mapped;\n'
           : '') +
+      (street ? matchUniforms : '') +
       shader.fragmentShader.replace(
         '#include <color_fragment>',
-        begin + (street ? tenantPower : '') + body,
+        begin +
+          (street ? tenantPower : '') +
+          body +
+          (street ? (ao ? 'diffuseColor.a*=streetDetail;' : matchColor) : ''),
       )
     if (!pane && !ao) trial?.surface(shader)
   }
@@ -457,14 +463,14 @@ export function terraceLights(u: Uniforms) {
 }
 
 export function lampGlow(
-  { look, shopPhase, viewScale }: Uniforms,
+  { look, shopPhase, viewScale, streetDetail }: Uniforms,
   coords: number[],
   terrace = false,
 ) {
   const geo = new T.BufferGeometry()
   geo.setAttribute('position', new T.Float32BufferAttribute(coords, 3))
   const material = new T.ShaderMaterial({
-    uniforms: { look, shopPhase, viewScale },
+    uniforms: { look, shopPhase, viewScale, streetDetail },
     defines: terrace ? { WINTER_TERRACE: 1 } : {},
     transparent: true,
     depthWrite: false,
@@ -488,6 +494,7 @@ export function lampGlow(
     `,
     fragmentShader: `
       uniform vec4 shopPhase,look;
+      uniform float streetDetail;
       varying float energy;
       void main(){
         vec2 uv=gl_PointCoord-.5;
@@ -496,7 +503,7 @@ export function lampGlow(
         #ifdef WINTER_TERRACE
           gl_FragColor=vec4(1.,.614,.244,halo*energy*look.x*look.z*shopPhase.x*shopPhase.y);
         #else
-          float weight=(.34+.66*shopPhase.x)*look.x*shopPhase.y;
+          float weight=streetDetail*(.34+.66*shopPhase.x)*look.x*shopPhase.y;
           bool streetLight=look.w==3.;
           vec3 tint=streetLight?vec3(1.,.598,.168):vec3(1.,.807,.565);
           gl_FragColor=vec4(tint,halo*energy*weight*(streetLight?.82:.36));

@@ -266,7 +266,12 @@ export function diningArt(mobile: boolean) {
       fg = invert ? menu[id][3] : paper
     rect(c, bg, x, y, w, h)
     for (let i = 0; i < 12; i++) rect(c, '#200c0a11', x + 3 + i * 6, y, 1, h)
-    ink(c, char, x + w / 2, y + 63, 56, fg, 55)
+    if (id === 'noodles' && char === '灯') {
+      dot(c, '#b8452e', x + w / 2, y + 61, 31, 34)
+      akariMark(c, x + w / 2, y + 61, 51, fg)
+    } else if (id === 'noodles') {
+      ink(c, char, x + w / 2, y + 59, 52, fg, 54, '"Hiragino Mincho ProN","Noto Serif CJK JP",serif')
+    } else ink(c, char, x + w / 2, y + 63, 56, fg, 55)
     rect(c, fg, x + 1, y + 111, w - 2, 1.4)
     rect(c, fg, x + 1, y + 116, w - 2, 1)
     if (id === 'gyoza') rect(c, gold, x + 2, y + 9, 68, 3)
@@ -277,4 +282,41 @@ export function diningArt(mobile: boolean) {
   tex.anisotropy = 4
   sheets.set(mobile, tex)
   return tex
+}
+
+// Brush silhouette shared by the enamel shop sign and the last curtain.
+export function akariMark(c: Pen, x: number, y: number, size: number, color: string) {
+  c.save()
+  c.translate(x, y)
+  c.scale(size / 100, size / 100)
+  c.fillStyle = color
+  c.beginPath()
+  c.moveTo(-31, -43)
+  c.quadraticCurveTo(-15, -44, -19, -34)
+  c.bezierCurveTo(-24, 4, -13, 23, -49, 44)
+  c.bezierCurveTo(-24, 16, -29, -27, -31, -43)
+  c.moveTo(-42, -16)
+  c.quadraticCurveTo(-31, -4, -40, 5)
+  c.quadraticCurveTo(-48, 9, -42, -16)
+  c.moveTo(-12, -24)
+  c.lineTo(-2, -16)
+  c.lineTo(-22, 1)
+  c.moveTo(-20, 3)
+  c.quadraticCurveTo(5, 17, -6, 28)
+  c.lineTo(-21, 10)
+  c.moveTo(-6, -33)
+  c.lineTo(32, -36)
+  c.lineTo(39, -43)
+  c.lineTo(49, -32)
+  c.lineTo(44, -29)
+  c.lineTo(-3, -26)
+  c.moveTo(13, -29)
+  c.lineTo(27, -29)
+  c.lineTo(25, 33)
+  c.quadraticCurveTo(25, 45, 11, 47)
+  c.lineTo(-1, 33)
+  c.quadraticCurveTo(14, 37, 14, 30)
+  c.closePath()
+  c.fill()
+  c.restore()
 }

@@ -316,110 +316,291 @@ for j, (x, y) in enumerate([(-2.747, 1.378), (-2.302, 1.491)]):
 section("04  Product families")
 
 
-# One batch per profile regardless of the number of bottles. In the shop master
-# the linked objects keep their individual position, rotation and height.
-def serum():
+# A facing is one real SKU, not one repeated decal. Depth is measured from
+# the individual rack, so a refill never crosses a corner or a back board.
+def tube(rear=False):
+    # Cap down, elliptical shoulder rising to a heat-sealed crimp.
+    n = 8 if rear else 12
+    turn(O, "Object", 0xBB9276, 0, 0, 0, [(0.027, 0), (0.027, 0.023)], n, False)
     turn(
         O,
         "Object",
-        0xEEE5DB,
+        0xF9EFE1,
         0,
         0,
-        0,
-        [(0.033, 0), (0.037, 0.005), (0.037, 0.135), (0.033, 0.143), (0.019, 0.153)],
-        10,
+        0.023,
+        [(0.027, 0), (0.022, 0.0001), (0.027, 0.007)] if not rear else [(0.027, 0), (0.027, 0.007)],
+        n,
+        False,
     )
-    turn(O, "Object", 0xD6B482, 0, 0, 0.149, [(0.021, 0), (0.02, 0.009)], 10)
-    turn(O, "Object", 0xECE1D6, 0, 0, 0.158, [(0.021, 0), (0.02, 0.035)], 10)
-
-
-def pump():
-    turn(
-        O,
+    rows = [(0.027, 0.027, 0.030), (0.032, 0.024, 0.075), (0.039, 0.003, 0.166)]
+    vv = [(w * sin(i * tau / n), -d * cos(i * tau / n), h) for w, d, h in rows for i in range(n)]
+    add(
         "Object",
-        0xF2F4ED,
-        0,
-        0,
-        0,
-        [(0.032, 0), (0.039, 0.005), (0.04, 0.123), (0.037, 0.136), (0.016, 0.147)],
-        10,
+        0xFFF8EF,
+        vv,
+        [(j + i, j + (i + 1) % n, j + (i + 1) % n + n, j + i + n) for j in [0, n] for i in range(n)],
+        smooth=True,
     )
-    turn(O, "Object", 0x4E7384, 0, 0, 0.145, [(0.019, 0), (0.018, 0.015), (0.008, 0.017), (0.008, 0.034)], 8)
-    box(O, "Object", 0x437185, 0, 0.012, 0.181, 0.018, 0.061, 0.013, 0.002)
+    box(O, "Object", 0xE3DBD5, 0, 0, 0.168, 0.079, 0.006, 0.006)
 
 
-def canister():
-    turn(O, "Object", 0xFFF6E6, 0, 0, 0, [(0.039, 0), (0.041, 0.015), (0.041, 0.098), (0.038, 0.102)], 10)
-    turn(O, "Object", 0xAC645C, 0, 0, 0.098, [(0.043, 0), (0.043, 0.022), (0.04, 0.027)], 10)
+def pump(rear=False):
+    # Threaded collar, sprung stem, thumb pad and a downward turned beak.
+    n = 8 if rear else 12
+    profile = (
+        [(0.039, 0), (0.039, 0.132), (0.019, 0.152)]
+        if rear
+        else [(0.034, 0), (0.039, 0.004), (0.039, 0.132), (0.037, 0.139), (0.019, 0.152)]
+    )
+    turn(O, "Object", 0xF3F2E8, 0, 0, 0, profile, n, False)
+    turn(O, "Object", 0x214B4D, 0, 0, 0.152, [(0.019, 0), (0.019, 0.014), (0.008, 0.014)], 8, False)
+    turn(O, "Object", 0xDFE4DC, 0, 0, 0.166, [(0.008, 0), (0.008, 0.019)], 6, False)
+    box(O, "Object", 0x2D6967, 0, 0, 0.191, 0.025, 0.033, 0.012)
+    box(O, "Object", 0x255550, 0, -0.029, 0.191, 0.014, 0.026, 0.009)
+    box(O, "Object", 0x193D42, 0, -0.040, 0.184, 0.013, 0.009, 0.009)
 
 
-def pack(k, x, y, z, pitch, height, f, profile, depth):
-    w = min(0.118, pitch * 0.962)
-    scale = min(1.22, (height - 0.014) / 0.201)
-    g = f.at(x, y, rng.uniform(-0.072, 0.072), z)
-    # Vary the reach of successive rows without moving stock over the shelf lip.
-    if profile in (1, 2, 3):
-        kind = [None, serum, pump, canister][profile]
-        size = 0.193 if profile != 3 else 0.127
-        radius = [0, 0.037, 0.04, 0.041][profile]
-        gap = max(0.007, pitch - radius * 2)
-        s = min(1.16, (pitch - gap) / (radius * 2))
-        instance("Product " + kind.__name__, g, kind, (s, s, scale))
+def serum(rear=False):
+    n = 8 if rear else 12
+    profile = (
+        [(0.035, 0), (0.035, 0.127), (0.022, 0.139)]
+        if rear
+        else [(0.030, 0), (0.035, 0.004), (0.035, 0.127), (0.032, 0.134), (0.022, 0.139)]
+    )
+    turn(O, "Object", 0xE9F3F0, 0, 0, 0, profile, n, False)
+    turn(O, "Object", 0xAD9276, 0, 0, 0.139, [(0.022, 0), (0.022, 0.010)], n, False)
+    turn(O, "Object", 0xFDF7EF, 0, 0, 0.149, [(0.022, 0), (0.022, 0.040), (0.019, 0.043)], n)
 
-        def label(u, v):
-            a = (u - 0.5) * 2.443
+
+def vitamin(rear=False):
+    n = 8 if rear else 12
+    profile = (
+        [(0.037, 0), (0.037, 0.091), (0.033, 0.099)]
+        if rear
+        else [(0.032, 0), (0.037, 0.004), (0.037, 0.091), (0.034, 0.096), (0.033, 0.099)]
+    )
+    turn(O, "Object", 0x6B3B1C, 0, 0, 0, profile, n, False)
+    turn(O, "Object", 0xB35143, 0, 0, 0.099, [(0.034, 0), (0.034, 0.024), (0.031, 0.027)], n)
+    if not rear:
+        # The visible grip is a ring of folded flutes on the cap. The
+        # serrations share the lid wall. No hidden box backs or end caps.
+        for i in range(14):
+            a = i * tau / 14
+            teeth = [(0.033, a - 0.058), (0.035, a), (0.033, a + 0.058)]
+            vv = [(r * sin(t), -r * cos(t), h) for h in [0.104, 0.120] for r, t in teeth]
+            add("Object", 0xD07460, vv, [(0, 1, 4, 3), (1, 2, 5, 4)])
+
+
+def refill():
+    # A standing gusset keeps a soft pouch upright. The back is printed
+    # stock in the same bag, not a block filling the volume of the shelf.
+    rows = [(0.043, 0.024, 0), (0.044, 0.026, 0.028), (0.050, 0.009, 0.147), (0.051, 0.002, 0.185)]
+    pts = [(a * x, b * y, z) for x, y, z in rows for a, b in [(-1, -1), (1, -1), (1, 1), (-1, 1)]]
+    ff = [(j + i, j + (i + 1) % 4, j + 4 + (i + 1) % 4, j + 4 + i) for j in (0, 4, 8) for i in range(4)]
+    add("Object", 0xE8CF9F, pts, ff + [(3, 2, 1, 0), (12, 13, 14, 15)])
+    box(O, "Object", 0xA14D37, 0, 0, 0.181, 0.103, 0.006, 0.009)
+
+
+# (family, item) also drives the names, capacities and ticket art in artwork.py.
+# Width and height are physical sizes: all facings behind a ticket share both.
+kinds = (
+    (serum, serum, serum, None, None, serum),
+    (pump, pump, tube, pump, pump, None),
+    (vitamin, vitamin, None, vitamin, None, vitamin),
+    (None, tube, None, tube, serum, None),
+    (tube, tube, None, tube, None, None),
+    (refill, refill, None, refill, None, refill),
+)
+sizes = (
+    (0.206, 0.185, 0.213, 0.139, 0.165, 0.186),
+    (0.222, 0.222, 0.179, 0.188, 0.190, 0.159),
+    (0.137, 0.111, 0.145, 0.103, 0.161, 0.113),
+    (0.19, 0.176, 0.167, 0.178, 0.175, 0.154),
+    (0.15, 0.174, 0.128, 0.163, 0.122, 0.103),
+    (0.156, 0.176, 0.15, 0.181, 0.164, 0.194),
+)
+shapes = {
+    tube: (0.04, 0.171),
+    pump: (0.039, 0.197),
+    serum: (0.035, 0.192),
+    vitamin: (0.037, 0.126),
+    refill: (0.052, 0.185),
+}
+cartons = (0xD3E3E9, 0xDDDACB, 0xFBDBAB, 0xCEDAED, 0xF1DDD9, 0xD4CAA5)
+
+
+def wrapper(g, sku, form, r, s, t, rear):
+    if form == refill:
+        # Follow the face between the gusset and the zip seal.
+        grid(
+            "Print",
+            0xFFFFFF,
+            2,
+            1,
+            lambda u, v: g(
+                (u - 0.5) * (0.086 + 0.012 * v) * s, s * (-0.027 + v * 0.017), t * (0.028 + v * 0.119)
+            ),
+            "sku" + str(sku),
+        )
+    elif form == tube:
+        # Two conic sections with a common meridian; no flat plane through the tube.
+        def surface_tube(u, v):
+            w, d, z = [(0.027, 0.027, 0.030), (0.032, 0.024, 0.075), (0.039, 0.003, 0.166)][round(v * 2)]
+            a = (u - 0.5) * (pi * 0.5 if rear else tau / 3)
+            return g((w + 0.0007) * s * sin(a), -(d + 0.0007) * s * cos(a), t * z)
+
+        grid("Print", 0xFFFFFF, 2 if rear else 4, 2, surface_tube, "sku" + str(sku), smooth=True)
+    else:
+        # Front row has twelve sides, reserve has eight. Match the same angles and the boundary of
+        # the straight part of each bottle so the label never crosses the neck.
+        def wrap_bottle(u, v):
+            a = (u - 0.5) * pi
             return g(
-                (radius + 0.0015) * s * sin(a),
-                -(radius + 0.0015) * s * cos(a),
-                scale * (0.008 + v * size * 0.654),
+                (r + 0.0009) * s * sin(a),
+                -(r + 0.0009) * s * cos(a),
+                t * (0.008 + v * {pump: 0.121, serum: 0.117, vitamin: 0.080}[form]),
             )
 
-        grid("Print", 0xFFFFFF, 6, 1, label, "sku" + str(k), smooth=True)
-    elif profile == 4:
-        p = min(0.79, w / 0.136, (height - 0.047) / 0.197)
-        part(g, "Pouch", "Object", 0xEFD7A3, 0, 0, 0, p)
-        sign(g, "sku" + str(k), 0, -0.039 * p, 0.099 * p, 0.099 * p, 0.152 * p, "Print")
-    else:
-        h = min(height - 0.028, w * (2.43 if k % 2 else 2.17))
-        box(g, "Object", [white, 0xB6D4D3, 0xF5DDCD, 0xF4CE92][k % 4], 0, 0.003, h / 2, w, 0.078, h)
-        sign(g, "sku" + str(k), 0, -0.0375, h / 2, w * 0.982, h * 0.981)
-        box(g, "Fine", 0xE1E4E9, 0, 0.003, h + 0.001, w * 0.94, 0.069, 0.005)
-    # Simplified second and third rows are still present if the front rank has sold.
-    for j in range(1, depth):
-        if k % 5 == 1 and j == depth - 1:
-            continue
-        h = min(height - 0.034, [0.176, 0.18, 0.182, 0.129, 0.149][profile])
-        box(
-            f,
-            "Object",
-            [0xE7F3F6, 0xFFF7DC, 0xE2CBB8, 0x8CBBD2, 0xE6E3D9][k % 5],
-            x,
-            y + j * 0.099,
-            z + h * 0.5,
-            w * 0.908,
-            0.082,
-            h,
-        )
+        grid("Print", 0xFFFFFF, 4 if rear else 6, 1, wrap_bottle, "sku" + str(sku), smooth=True)
 
 
-def ticket(f, u, d, z, k, width):
-    box(f, "Object", 0xF2E3BE, u, d, z, width, 0.007, 0.049)
-    sign(f, "price" + str(k), u, d - 0.005, z, width, 0.048, "Tag")
+def pack(sku, x, pitch, z, gap, f, code, rich, depth):
+    fam, idx = divmod(sku, 6)
+    form = kinds[fam][idx]
+    h = min(gap - 0.047, sizes[fam][idx])
+    width = min(pitch - 0.011, 0.064 + h * 0.12)
+    # Face up after restocking, with a short setback where a customer took one.
+    # Reserve 41 mm clear to the lip and 24 mm to the steel backing.
+    setback = 0.056 if code % 11 == 3 else 0.021 if code % 4 == 2 else 0
+    y = 0.092 + setback + rng.uniform(-0.004, 0.005)
+    count = 1 if code % 13 == 4 else 2 if setback or code % 3 == 1 else 3
+    for j in range(count):
+        d = y + j * 0.088
+        g = f.at(x, d, rng.uniform(-0.052, 0.052) if j == 0 else 0.0, z)
+        assert d + 0.045 < depth - 0.049
+        if form:
+            r, nominal = shapes[form]
+            s = min(
+                (pitch - 0.009) / (2 * r), 0.040 / r if form != refill else 1.02, 0.97 if h < 0.14 else 1.02
+            )
+            t = h / nominal
+            # The back row shares the same silhouette. Omit hidden
+            # grooves and base bevels, keep the shoulders and dispenser.
+            if j and form != refill:
+                instance("Reserve " + form.__name__, g, lambda: form(True), (s, s, t))
+            else:
+                instance("Stock " + form.__name__, g, form, (s, s, t))
+            if j == 0 or (rich and j == 1):
+                wrapper(g, sku, form, r, s, t, j > 0)
+        else:
+            # Folding box with side panel, crimped seam and barcode visible
+            # through a gap in the row. Reuse the atlas for the main panel.
+            box(g, "Object", cartons[fam], 0, 0, h * 0.5, width, 0.071, h)
+            if j == 0 or rich:
+                sign(g, "sku" + str(sku), 0, -0.0366, h * 0.5, width * 0.981, h * 0.982)
+            if j == 0 and rich:
+                box(g, "Fine", 0xEEE5D8, 0, 0, h + 0.001, width * 0.958, 0.068, 0.002)
+                box(g, "Fine", 0xB2AFAA, 0, -0.025, h + 0.0022, width * 0.903, 0.0009, 0.0007)
+                for side in [-1, 1]:
+                    g1 = g.at(side * (width / 2 + 0.0007), 0, side * pi / 2)
+                    sign(g1, "side" + str(fam), 0, 0, h * 0.50, 0.057, h * 0.84, "Tag")
+        if j == 0:
+            v = [
+                f(x + a * width * 0.567, d + b * 0.049, z + 0.0007)
+                for a, b in [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+            ] + [f(x, d, z + 0.0007)]
+            add("Shade", [0xFFFFFF] * 4 + [0x505050], v, [(k, (k + 1) % 4, 4) for k in range(4)])
+
+
+def ticket(f, u, d, z, sku, width):
+    # Two returns and a spring clip hold a ticket inside the shelf rail.
+    box(f, "Object", 0x504D47, u, d + 0.003, z, width + 0.005, 0.009, 0.052)
+    sign(f, "price" + str(sku), u, d - 0.003, z, width, 0.047, "Tag")
+    for signum in (-1, 1):
+        box(f, "Fine", 0xB1BAB9, u, d - 0.003, z + signum * 0.025, width + 0.002, 0.004, 0.0032)
+    box(f, "Fine", 0x757673, u, d + 0.009, z, 0.029, 0.01, 0.035)
 
 
 def placard(f, x, d, z, w, k):
     h = w * 0.612
-    box(f, "Object", white, x, d, z, w, 0.009, h, 0, -0.077)
-    sign(f, "pop" + str(k % 8), x, d - 0.007, z, w * 0.981, h * 0.976, "Print", -0.077)
-    box(f, "Fine", 0xB7BCB5, x, d, z + h / 2, 0.043, 0.036, 0.037)
+    pitch = -0.077
+    box(f, "Object", white, x, d, z, w, 0.009, h, 0, pitch)
+    sign(f, "pop" + str(k % 8), x, d - 0.007, z, w * 0.981, h * 0.976, "Print", pitch)
+    box(f, "Fine", 0xB7BCB5, x, d + h * 0.037, z + h / 2, 0.043, 0.036, 0.037)
+
+
+# Each cart is organised by use. Items are grouped in twos and threes;
+# the price holder's centre is derived from its *own* group, not the whole row.
+categories = (
+    (3, 3, 0, 0, 4, 4),
+    (1, 1, 0, 0, 4, 4),
+    (5, 5, 2, 2, 2, 5),
+    (3, 3, 4, 1, 1, 4),
+    (0, 0, 0, 4, 4, 4),
+    (5, 5, 5, 2, 2, 2),
+)
+
+
+def faced(f, w, z, k, row, gap, street, depth):
+    fam = categories[k % 6][row]
+    n = max(2, round((w - 0.075) / (0.118 if fam == 5 else 0.094)))
+    pitch = (w - 0.083) / n
+    start = -0.5 * pitch * n
+    group = 0
+    i = 0
+    while i < n:
+        cols = min(n - i, 3 if (k + row + group) % 4 == 1 or n - i == 3 else 2)
+        sku = fam * 6 + (k + group + row * 3) % 6
+        for m in range(i, i + cols):
+            x = start + (m + 0.5) * pitch
+            code = k * 17 + row * 11 + m * 7
+            if not (code % 47 == 19 and cols >= 2):
+                pack(sku, x, pitch, z + 0.0138, gap, f, code, street, depth)
+        u = start + (i + 0.5 * cols) * pitch
+        ticket(f, u, -0.006, z - 0.011, sku, min(0.15, cols * pitch - 0.009))
+        i += cols
+        if i < n:
+            x = start + i * pitch
+            box(f, "Rib", 0xCDD1C9, x, 0.184, z + 0.038, 0.0025, 0.269, 0.050)
+        group += 1
+
+
+def inner_cartons(f, w, z, k, row, gap):
+    # Inner rows face the side aisles. Cartons at varying depths share a back
+    # edge, so no patches of exposed shelving show through the spine.
+    count = round((w - 0.078) / 0.112)
+    pitch = (w - 0.078) / count
+    n = max(2, round(w / 0.244))
+    for i in range(count):
+        group = i * n // count
+        sku = categories[k % 6][row] * 6 + (row * 2 + group + k) % 6
+        x = (i + 0.5 - count * 0.5) * pitch
+        d = 0.102 + 0.019 * ((i + row * 2 + k) % 3)
+        h = min(gap - 0.057, sizes[sku // 6][sku % 6])
+        box(f, "Object", cartons[sku // 6], x, 0.184, z + 0.013 + h / 2, pitch - 0.008, 0.39 - 2 * d, h)
+        sign(f, "sku" + str(sku), x, d - 0.012, z + 0.013 + h / 2, pitch - 0.009, h - 0.002)
+        if i == 0 or (i - 1) * n // count != group:
+            ticket(
+                f,
+                (group + 0.5 - n * 0.5) * (w - 0.028) / n,
+                -0.006,
+                z - 0.011,
+                sku,
+                min(0.152, (w - 0.031) / n - 0.01),
+            )
 
 
 def rack(f, w, h, k, street=False, depth=0.376):
     levels = 6 if h > 1.78 else 5 if h > 1.47 else 4
+    assert levels <= len(categories[k % 6])
     start = 0.217 if street else 0.142
     spacing = (h - start) / levels
     # A recessed plinth, perforated uprights and castors; no false back partition.
-    box(f, "Wall", 0x696864, 0, depth * 0.54, 0.133, w - 0.063, depth - 0.057, 0.126, 0.009)
+    if street:
+        box(f, "Iron", 0x534E48, 0, depth * 0.5, 0.188, w - 0.026, depth - 0.019, 0.031, 0.004)
+    else:
+        box(f, "Wall", 0x696864, 0, depth * 0.5, 0.098, w - 0.023, depth - 0.032, 0.074, 0.005)
     box(f, "Iron", 0xACAEA8, 0, depth - 0.026, (h + start) / 2, w, 0.049, h - start + 0.185, 0.005)
     for side in (-1, 1):
         x = side * (w * 0.5 - 0.018)
@@ -428,7 +609,11 @@ def rack(f, w, h, k, street=False, depth=0.376):
             for i in range(17):
                 box(f, "Fine", 0x424247, x, depth - 0.059, 0.317 + i * 0.078, 0.012, 0.009, 0.033)
             for t in [0.113, depth - 0.071]:
-                rod(f, "Iron", ink, (x - 0.014, t, 0.117), (x + 0.014, t, 0.117), 0.055, 10)
+                cx = x - side * 0.018
+                rod(f, "Object", ink, (cx - 0.014, t, 0.116), (cx + 0.014, t, 0.116), 0.055, 14)
+                rod(f, "Iron", silver, (cx - 0.025, t, 0.116), (cx + 0.025, t, 0.116), 0.022, 10)
+                for signum in (-1, 1):
+                    box(f, "Iron", steel, cx + signum * 0.018, t, 0.142, 0.005, 0.025, 0.072)
             box(f, "Iron", 0x979592, x, 0.077, h * 0.5 + 0.112, 0.038, 0.041, h - 0.133, 0.004)
     for row in range(levels):
         z = start + row * spacing
@@ -447,55 +632,18 @@ def rack(f, w, h, k, street=False, depth=0.376):
                     (side * (w / 2 - 0.015), depth - 0.032, z + 0.057),
                     0.005,
                 )
-        family = [0, 1, 2, 3, 4, 5][k % 6]
-        if row >= 3:
-            family = [4, 0, 5, 1, 0, 2][k % 6]
-        profile = (
-            [[0, 1, 1], [0, 2, 2], [3, 3, 0], [0, 0, 1], [0, 3, 0], [4, 4, 0]][family][row % 3]
-            if street
-            else 0
-        )
-        count = round((w - 0.078) / ([0.105, 0.088, 0.098, 0.097, 0.116][profile] if street else 0.139))
-        pitch = (w - 0.078) / count
-        n = max(2, round(w / 0.204))
-        for i in range(count):
-            group = i * n // count
-            sku = family * 6 + (row * 2 + group) % 6
-            u = (i + 0.5 - count * 0.5) * pitch
-            if (k * 5 + row * 7 + i * 9) % 43 != 0:
-                if street:
-                    pack(
-                        sku,
-                        u,
-                        0.094 + rng.uniform(-0.012, 0.006),
-                        z + 0.015,
-                        pitch,
-                        spacing - 0.023,
-                        f,
-                        profile,
-                        3 if depth > 0.34 else 2,
-                    )
-                else:
-                    wide = pitch * 0.942
-                    tall = (spacing - 0.055) * (0.89 + 0.092 * cos(sku * 6.98))
-                    box(f, "Object", 0xF0E4CF, u, 0.103, z + 0.015 + tall * 0.5, wide, 0.147, tall)
-                    sign(f, "sku" + str(sku), u, 0.028, z + 0.015 + tall * 0.5, wide * 0.987, tall * 0.99)
-            if i == 0 or (i - 1) * n // count != group:
-                ticket(
-                    f,
-                    (group + 0.5 - n * 0.5) * (w - 0.028) / n,
-                    -0.006,
-                    z - 0.011,
-                    sku,
-                    min(0.168, (w - 0.031) / n - 0.01),
-                )
+        family = categories[k % 6][row]
+        if street or (w < 1.12 and k in (0, 1, 2, 3)):
+            faced(f, w, z, k, row, spacing, street, depth)
+        else:
+            inner_cartons(f, w, z, k, row, spacing)
         if street and row in (1, 3):
             placard(
                 f,
                 w * (0.26 if (k + row // 2) % 2 else -0.232),
-                -0.024,
-                z - 0.086,
-                w * 0.257,
+                -0.022,
+                z - 0.096,
+                w * 0.204,
                 [3, 5, 7, 2, 3, 7][family],
             )
     box(f, "Iron", steel, 0, depth / 2, h, w + 0.015, depth + 0.01, 0.034, 0.004)
@@ -508,6 +656,16 @@ def rack(f, w, h, k, street=False, depth=0.376):
         else:
             placard(f, 0, 0.124, h + 0.167, 0.454, ([3, 5, 7, 2, 3, 7][k % 6]))
             box(f, "Iron", steel, 0, 0.151, h + 0.128, 0.027, 0.023, 0.264)
+        # Fit a lower rail, clear side guards and the raised shelf stops to
+        # both ends of a wheeled rack. Keep the four front mats independent.
+        for edge in [-1, 1]:
+            p = edge * (w / 2 - 0.016)
+            for i in range(levels):
+                z = start + i * spacing
+                box(f, "Fine", 0x636662, p, 0.048, z + 0.041, 0.006, 0.071, 0.061)
+                box(f, "Rib", silver, p, depth * 0.506, z + 0.099, 0.007, depth - 0.106, 0.008)
+                box(f, "Rib", silver, p, depth - 0.084, z + 0.062, 0.007, 0.012, 0.084)
+            box(f, "Fine", 0x585D5D, p, depth - 0.039, h + 0.023, 0.036, 0.048, 0.013)
         # Narrow side price rail on the end of just two display carts.
         if k in (1, 3):
             for side in (-1, 1):
@@ -562,13 +720,16 @@ for k, (x, _, _) in enumerate(carts):
     if k != 2:
         sign(O, "pop" + str([3, 7, 2, 2][k]), x, front + 0.116, 2.363, 0.567, 0.357, "Lit")
         for edge in [-0.227, 0.227]:
-            box(O, "Iron", steel, x + edge, front + 0.124, 2.736, 0.009, 0.427, 0.009)
+            box(O, "Iron", steel, x + edge, front + 0.128, 2.728, 0.009, 0.009, 0.407)
+            box(O, "Iron", slate, x + edge, front + 0.126, 2.535, 0.022, 0.019, 0.021)
+        box(O, "Iron", slate, x, front + 0.126, 2.363, 0.582, 0.015, 0.373)
 # Floor locator signs in the rear, on the far side of the free passage.
-for j, x in enumerate([-2.25, 0.391, 3.326]):
+for j, x in enumerate([-2.76, 1.365, 3.326]):
     f = F(x, 4.422 - j * 0.181, [0.096, -0.119, -0.32][j])
-    z = 2.34 + (j % 2) * 0.173
+    z = 2.54 + (j % 2) * 0.105
     for u in (-0.159, 0.159):
-        rod(f, "Iron", steel, (u, 0, 2.922), (u, 0, z + 0.179), 0.006)
+        rod(f, "Iron", steel, (u, 0.012, 2.925), (u, 0.012, z + 0.179), 0.006)
+    box(f, "Iron", slate, 0, 0.012, z, 0.605, 0.018, 0.392)
     sign(f, "pop" + str([4, 2, 0][j]), 0, 0, z, 0.59, 0.378, "Lit")
 sign(O.at(4.098, 5.076, -pi / 2), "poster5", 0, 0, 1.74, 0.736, 0.981)
 sign(O, "pop6", 0.207, s0 - 0.158, 2.489, 0.824, 0.449, "Lit")
@@ -581,6 +742,95 @@ sign(O, "pop4", -3.735, 6.881, 2.462, 0.71, 0.441, "Lit")
 for k in range(2):
     rack(F(-5.34, 3.099 + k * 1.479, -0.31), 1.201, 1.777, k + 1)
 source(O, 0, 5.628, 2.857, (0, 6.131, 1.44), 47, 1.512, (0.997, 0.979, 0.933))
+section("07  Recessed till and return side")
+# The photograph does not establish a till position. Give the existing
+# cashier sign a counter, with a gap to the left for staff and a 0.82m
+# operator strip behind, entirely beyond the uninterrupted rear aisle.
+pay = F(-3.565, 5.71)
+assert pay.y - 0.275 > s0 and 6.791 - (pay.y + 0.255) > 0.8 and pay.x + 0.94 < left - 0.36
+box(pay, "Wall", 0x313138, 0, 0, fl + 0.06, 1.788, 0.401, 0.12)
+box(pay, "Wall", 0xC9C7C1, 0, 0, 0.528, 1.838, 0.46, 0.702, 0.009)
+box(pay, "Iron", slate, 0, -0.232, 0.531, 1.804, 0.014, 0.635)
+for i in range(7):
+    box(pay, "Lacquer", yellow, (i - 3) * 0.227, -0.246, 0.531, 0.222, 0.012, 0.631)
+box(pay, "Iron", steel, 0, 0, 0.884, 1.898, 0.532, 0.025, 0.006)
+box(pay, "Lacquer", white, 0, 0, 0.912, 1.906, 0.534, 0.034, 0.009)
+box(pay, "Object", ink, -0.232, 0.078, 0.969, 0.487, 0.310, 0.080, 0.008)
+box(pay, "Iron", slate, -0.232, 0.095, 1.081, 0.056, 0.072, 0.212)
+box(pay, "Object", 0x252329, -0.232, 0.082, 1.238, 0.365, 0.062, 0.211, 0.009, 0.192)
+box(pay, "Iron", slate, -0.226, 0.028, 1.169, 0.105, 0.062, 0.115)
+box(pay, "Lacquer", ink, -0.225, 0.003, 1.204, 0.279, 0.032, 0.151, 0.008)
+sign(pay, "receipt", -0.225, -0.014, 1.204, 0.256, 0.124, "Lit")
+# Receipt printer, recessed change tray, contactless reader and pin pad.
+box(pay, "Iron", 0x3A3939, 0.126, 0.078, 1.008, 0.166, 0.208, 0.158, 0.009)
+box(pay, "Object", ink, 0.125, 0.061, 1.086, 0.127, 0.014, 0.005)
+box(pay, "Object", white, 0.125, 0.061, 1.114, 0.084, 0.002, 0.054, 0, 0.105)
+box(pay, "Iron", slate, 0.191, -0.147, 0.959, 0.117, 0.152, 0.060, 0.006)
+box(pay, "Case", 0x222B31, 0.191, -0.102, 0.994, 0.09, 0.043, 0.014)
+for i in [-1, 0, 1]:
+    for j in range(3):
+        box(
+            pay,
+            "Fine",
+            0xE5DED3 if j < 2 else 0x599569,
+            0.191 + i * 0.026,
+            -0.145 - 0.020 * j,
+            0.992,
+            0.022,
+            0.015,
+            0.006,
+        )
+box(pay, "Object", 0x223769, -0.205, -0.166, 0.933, 0.194, 0.123, 0.008, 0.003)
+for j in [-1, 1]:
+    box(pay, "Object", 0x294480, -0.205, -0.166 + j * 0.06, 0.943, 0.192, 0.004, 0.014)
+    box(pay, "Object", 0x294480, -0.205 + j * 0.095, -0.166, 0.943, 0.004, 0.116, 0.014)
+sign(pay, "pop4", 0, -0.258, 0.559, 0.568, 0.361, "Print")
+shade(pay, 0, 0, fl + 0.002, 2.14, 0.84)
+
+
+# A stack by the right-hand return, tucked behind the right cart.
+# The actual station-side aisle centres are -2.492, -.299 and 2.099 m.
+def nesting_basket():
+    box(O, "Object", 0x24282D, 0, 0, 0.007, 0.405, 0.265, 0.014)
+    for j in [-1, 1]:
+        for i in range(12):
+            x = (i - 5.5) * 0.034
+            box(O, "Object", 0x37383C, x, j * 0.128, 0.103, 0.018, 0.008, 0.193)
+        for i in range(8):
+            y = (i - 3.5) * 0.031
+            box(O, "Object", 0x303237, j * 0.198, y, 0.103, 0.009, 0.018, 0.193)
+        for z in (0.079, 0.174, 0.198):
+            box(O, "Object", 0x292D34, 0, j * 0.133, z, 0.418, 0.012, 0.015)
+            box(O, "Object", 0x292D34, j * 0.202, 0, z, 0.012, 0.258, 0.015)
+        rod(O, "Object", 0xFFCD12, (-0.207, j * 0.119, 0.214), (0.207, j * 0.119, 0.214), 0.0075)
+        for side in [-1, 1]:
+            rod(
+                O,
+                "Object",
+                0xFFCD12,
+                (side * 0.207, j * 0.119, 0.214),
+                (side * 0.207, j * 0.032, 0.192),
+                0.0075,
+            )
+
+
+stand = F(3.534, 1.218, -0.35)
+box(stand, "Iron", slate, 0, 0, fl + 0.037, 0.518, 0.367, 0.074, 0.009)
+# Lower baskets are nested. Model the exposed rims, not coincident walls.
+for j in range(8):
+    for edge in [-1, 1]:
+        z = fl + 0.074 + 0.036 * j
+        box(stand, "Object", 0x2A3037, 0, edge * 0.135, z + 0.012, 0.43, 0.021, 0.024)
+        box(stand, "Object", 0x282F33, edge * 0.204, 0, z + 0.012, 0.021, 0.266, 0.024)
+        box(stand, "Object", 0xF9C81E, 0, edge * 0.135, z + 0.030, 0.432, 0.017, 0.012)
+nesting = stand.at(0, 0, 0, fl + 0.074 + 0.036 * 8)
+instance("Open shopping basket", nesting, nesting_basket)
+for j in [-1, 1]:
+    box(stand, "Iron", steel, j * 0.136, 0.168, 0.54, 0.016, 0.015, 0.835)
+box(stand, "Iron", slate, 0, 0.162, 0.902, 0.399, 0.02, 0.164)
+sign(stand, "basket", 0, 0.150, 0.901, 0.378, 0.143)
+shade(stand, 0, 0, fl + 0.002, 0.66, 0.481)
+
 publish(
     {
         "front": [(-8.72, -18.11, 1.61), (-2.63, 0, 6.08), 48],

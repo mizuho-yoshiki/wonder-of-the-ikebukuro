@@ -26,7 +26,14 @@ import {
   studyPoint,
   studyPose,
 } from '../src/shops/studyViews.ts'
-import { cafeArc, cafeEntry, cafeDoorAngle, slidingTravel, pubDoor, leafTravel } from '../src/shops/openings.ts'
+import {
+  cafeArc,
+  cafeEntry,
+  cafeDoorAngle,
+  slidingTravel,
+  pubDoor,
+  leafTravel,
+} from '../src/shops/openings.ts'
 import { cafePickup, polar, terraceAt, terraceYaw } from '../src/cafeDeck.ts'
 import { retailStop, retailViews, retailPose, tourStop } from '../src/shops/retailViews.ts'
 import { BusinessDay } from '../src/daylight.ts'
@@ -158,7 +165,9 @@ function rays(scene, x, h, depth, across = false) {
   const local = new T.Vector3(x, h, -depth)
   const vector = new T.Vector3(across ? 1 : 0, 0, across ? 0 : -1).transformDirection(scene.matrixWorld)
   const ray = new T.Raycaster(scene.localToWorld(local), vector, 0.01, 10)
-  return ray.intersectObject(scene, true).filter((h) => h.object.visible && !h.object.name.endsWith('/Shade'))
+  return ray
+    .intersectObject(scene, true)
+    .filter((h) => h.object.visible && !h.object.name.endsWith('/Shade'))
 }
 // Sample actual triangles, including GPU instances. A clear point means
 // the centre of the player's capsule could intersect physical furniture.
@@ -177,7 +186,8 @@ function checkWalkableSpace(root) {
     } = mesh.geometry
     const n = mesh.isInstancedMesh ? mesh.count : 1
     const world = new T.Matrix4()
-    const vertex = (i, v) => v.fromBufferAttribute(position, index ? index.getX(i) : i).applyMatrix4(world)
+    const vertex = (i, v) =>
+      v.fromBufferAttribute(position, index ? index.getX(i) : i).applyMatrix4(world)
     const a = new T.Vector3(),
       b = new T.Vector3(),
       c = new T.Vector3()
@@ -222,7 +232,9 @@ function closeTo(actual, expected, subject) {
 function checkLeaves(model, name, progress) {
   const ring = name === 'cafe'
   const [x, z] = polar(cafeEntry.radius, cafeDoorAngle)
-  const centre = ring ? new T.Vector3(x, 0, z) : model.localToWorld(new T.Vector3(pubDoor.centre, 0, 0.02))
+  const centre = ring
+    ? new T.Vector3(x, 0, z)
+    : model.localToWorld(new T.Vector3(pubDoor.centre, 0, 0.02))
   const side = ring
     ? new T.Vector3(-Math.sin(cafeDoorAngle), 0, Math.cos(cafeDoorAngle))
     : new T.Vector3(1, 0, 0).transformDirection(model.matrixWorld)
@@ -279,170 +291,185 @@ function checkDrugFront(model) {
   }
 }
 for (const name of studies)
-  test('compressed master · ' + name + ' · openings, operating hours and resource lifetime', async (t) => {
-    const w = environment(name)
-    const cam = new T.PerspectiveCamera(59, 1, 0.055, 500)
-    const site = siteOf(w, name)
-    let released = 0,
-      shared = 0,
-      draws = 0
-    t.mock.method(T.TextureLoader.prototype, 'load', (_url, onLoad) => {
-      const tex = new T.Texture()
-      tex.addEventListener('dispose', () => shared++)
-      onLoad(tex)
-      return tex
-    })
-    const model = await decode(name)
-    const images = new Set()
-    const geometries = new Set()
-    model.traverse((o) => {
-      if (!o.isMesh) return
-      draws++
-      if (name === 'cafe' && o.material.name === 'Letter') {
-        assert.equal(o.material.side, T.FrontSide)
-        assert.ok(o.material.map)
-        assert.ok(o.material.emissiveMap)
+  test(
+    'compressed master · ' + name + ' · openings, operating hours and resource lifetime',
+    async (t) => {
+      const w = environment(name)
+      const cam = new T.PerspectiveCamera(59, 1, 0.055, 500)
+      const site = siteOf(w, name)
+      let released = 0,
+        shared = 0,
+        draws = 0
+      t.mock.method(T.TextureLoader.prototype, 'load', (_url, onLoad) => {
+        const tex = new T.Texture()
+        tex.addEventListener('dispose', () => shared++)
+        onLoad(tex)
+        return tex
+      })
+      const model = await decode(name)
+      const images = new Set()
+      const geometries = new Set()
+      model.traverse((o) => {
+        if (!o.isMesh) return
+        draws++
+        if (name === 'cafe' && o.material.name === 'Letter') {
+          assert.equal(o.material.side, T.FrontSide)
+          assert.ok(o.material.map)
+          assert.ok(o.material.emissiveMap)
+        }
+        if (o.material.map) images.add(o.material.map)
+        geometries.add(o.geometry)
+      })
+      assert.ok(draws <= 45)
+      assert.ok(images.size >= 1)
+      let freed = 0
+      for (const geometry of geometries) geometry.addEventListener('dispose', () => freed++)
+      for (const image of images) image.addEventListener('dispose', () => released++)
+      const privateMap = name === 'cafe' ? new T.Texture() : null
+      privateMap?.addEventListener('dispose', () => released++)
+      const gallery = prepareStudy(w, site, model, privateMap)
+      w.scene.add(gallery.scene)
+      cam.position.copy(site.origin)
+      function draw() {
+        gallery.update(cam, 750, 1, true)
+        model.updateMatrixWorld(true)
       }
-      if (o.material.map) images.add(o.material.map)
-      geometries.add(o.geometry)
-    })
-    assert.ok(draws <= 45)
-    assert.ok(images.size >= 1)
-    let freed = 0
-    for (const geometry of geometries) geometry.addEventListener('dispose', () => freed++)
-    for (const image of images) image.addEventListener('dispose', () => released++)
-    const privateMap = name === 'cafe' ? new T.Texture() : null
-    privateMap?.addEventListener('dispose', () => released++)
-    const gallery = prepareStudy(w, site, model, privateMap)
-    w.scene.add(gallery.scene)
-    cam.position.copy(site.origin)
-    function draw() {
-      gallery.update(cam, 750, 1, true)
-      model.updateMatrixWorld(true)
-    }
-    draw()
-    assert.ok(!new T.Box3().setFromObject(model).isEmpty())
-    if (name === 'cafe') {
-      const front = model.getObjectByName('study/cafe/Letter')
-      assert.ok(images.has(front.material.map))
-      assert.ok(front.material.transparent && !front.material.depthWrite)
-      assert.equal(front.material.side, T.FrontSide)
-      const diffuser = {
+      draw()
+      assert.ok(!new T.Box3().setFromObject(model).isEmpty())
+      if (name === 'cafe') {
+        const front = model.getObjectByName('study/cafe/Letter')
+        assert.ok(images.has(front.material.map))
+        assert.ok(front.material.transparent && !front.material.depthWrite)
+        assert.equal(front.material.side, T.FrontSide)
+        const diffuser = {
+          uniforms: {},
+          vertexShader: '#include <begin_vertex>',
+          fragmentShader: '#include <map_fragment>\n#include <color_fragment>',
+        }
+        front.material.onBeforeCompile(diffuser)
+        assert.match(diffuser.fragmentShader, /dFdx\(vMapUv\.y\)/)
+        assert.notEqual(
+          front.material.customProgramCacheKey(),
+          model.getObjectByName('study/cafe/Wall').material.customProgramCacheKey(),
+        )
+        assert.ok(front.renderOrder > model.getObjectByName('study/cafe/Glass').renderOrder)
+      }
+      const fragment = {
         uniforms: {},
         vertexShader: '#include <begin_vertex>',
-        fragmentShader: '#include <map_fragment>\n#include <color_fragment>',
+        fragmentShader: '#include <color_fragment>',
       }
-      front.material.onBeforeCompile(diffuser)
-      assert.match(diffuser.fragmentShader, /dFdx\(vMapUv\.y\)/)
-      assert.notEqual(
-        front.material.customProgramCacheKey(),
-        model.getObjectByName('study/cafe/Wall').material.customProgramCacheKey(),
-      )
-      assert.ok(front.renderOrder > model.getObjectByName('study/cafe/Glass').renderOrder)
-    }
-    const fragment = {
-      uniforms: {},
-      vertexShader: '#include <begin_vertex>',
-      fragmentShader: '#include <color_fragment>',
-    }
-    model.getObjectByName('study/' + name + '/Wall').material.onBeforeCompile(fragment)
-    assert.match(fragment.fragmentShader, /belSample\(\)>=look.x\) discard;/)
-    gallery.update(cam, 750, 0.462, true)
-    assert.equal(fragment.uniforms.look.value.x, 0.462)
-    draw()
-    if (name === 'cafe' || name === 'izakaya') {
-      if (name === 'izakaya') checkWalkableSpace(model)
-      const a = model.getObjectByName('door/left')
-      const b = model.getObjectByName('door/right')
-      const midpoint = () => {
-        const points = [a, b].map((o) => new T.Box3().setFromObject(o).getCenter(new T.Vector3()))
-        return points[0].lerp(points[1], 0.5)
-      }
-      checkLeaves(model, name, 0)
-      const before = midpoint()
-      const centre =
-        name === 'cafe'
-          ? polar(cafeEntry.radius, cafeDoorAngle)
-          : model
-              .localToWorld(new T.Vector3(pubDoor.centre, 0, 0.05))
-              .toArray()
-              .filter((_, i) => i !== 1)
-      assert.ok(Math.hypot(before.x - centre[0], before.z - centre[1]) < 0.13)
-      const travel = name === 'cafe' ? slidingTravel : pubDoor.span * leafTravel
-      site.opening.userData[name === 'cafe' ? 'aperture' : 'slide'] = 1
+      model.getObjectByName('study/' + name + '/Wall').material.onBeforeCompile(fragment)
+      assert.match(fragment.fragmentShader, /belSample\(\)>=look.x\) discard;/)
+      gallery.update(cam, 750, 0.462, true)
+      assert.equal(fragment.uniforms.look.value.x, 0.462)
       draw()
-      checkLeaves(model, name, 1)
-      assert.ok(midpoint().distanceTo(before) < 0.004)
-      assert.ok(Math.abs(a.position.length() - travel) < 0.0001)
-      assert.ok(a.position.clone().add(b.position).length() < 0.00001)
-      if (name === 'cafe') {
-        checkWalkableSpace(model)
-        const glow = model.getObjectByName('study/cafe/terraceLight')
-        assert.equal(glow.geometry.attributes.position.count, 12)
-        assert.equal(glow.visible, false)
-        w.season = 'winter'
-        draw()
-        assert.equal(glow.visible, true)
-        gallery.update(cam, 750, 1, false)
-        assert.equal(glow.visible, false)
-        w.minute = 22 * 60 + 19
-        w.business.step(w.minute, 18)
-        draw()
-        assert.equal(glow.visible, false)
-        w.minute = 12 * 60
-        w.business.step(w.minute, 18)
-        draw()
-        assert.equal(glow.visible, false)
-        // Back and shelves under the north side takeout sign.
-        assert.ok(!street.clear(19.452, -3.733, 0.255))
-        assert.ok(!street.clear(19.435, -3.92, 0.255))
-        const [x, z] = centre
-        const local = model.worldToLocal(new T.Vector3(x, 1.51, z))
-        assert.ok(
-          rays(model, local.x, 1.51, -local.z - 0.175).every((hit) => hit.distance > 0.32),
-          'open entrance',
-        )
-      } else {
-        const clearing = model.getObjectByName('study/izakaya/Clearing_Object')
-        const curtain = model.getObjectByName('study/izakaya/Noren_Print')
-        assert.ok(clearing.visible && curtain.visible)
-        w.minute += 16
-        draw()
-        assert.ok(!clearing.visible && curtain.visible)
-        w.minute = 724
-        w.business.step(w.minute, 20)
-        draw()
-        assert.ok(!curtain.visible)
-      }
-    } else {
-      checkWalkableSpace(model)
-      checkDrugFront(model)
-      // Three walkable sightlines between the carts, a free rear cross aisle,
-      // and a real opening in the ceiling above the stairs.
-      for (const h of [0.32, 0.98, 1.52]) {
-        for (const x of [-2.48, -0.302, 2.121]) {
-          const hit = rays(model, x, h, -0.3).at(0)
-          assert.ok(!hit || hit.distance > 4.28, 'aisle ' + [x, h, hit?.distance])
+      if (name === 'cafe' || name === 'izakaya') {
+        if (name === 'izakaya') checkWalkableSpace(model)
+        const a = model.getObjectByName('door/left')
+        const b = model.getObjectByName('door/right')
+        const midpoint = () => {
+          const points = [a, b].map((o) => new T.Box3().setFromObject(o).getCenter(new T.Vector3()))
+          return points[0].lerp(points[1], 0.5)
         }
-        const wall = rays(model, -3.88, h, 4.76, true)[0]
-        assert.ok(!wall || wall.distance > 7.6, 'rear cross aisle')
+        checkLeaves(model, name, 0)
+        const before = midpoint()
+        const centre =
+          name === 'cafe'
+            ? polar(cafeEntry.radius, cafeDoorAngle)
+            : model
+                .localToWorld(new T.Vector3(pubDoor.centre, 0, 0.05))
+                .toArray()
+                .filter((_, i) => i !== 1)
+        assert.ok(Math.hypot(before.x - centre[0], before.z - centre[1]) < 0.13)
+        const travel = name === 'cafe' ? slidingTravel : pubDoor.span * leafTravel
+        site.opening.userData[name === 'cafe' ? 'aperture' : 'slide'] = 1
+        draw()
+        checkLeaves(model, name, 1)
+        assert.ok(midpoint().distanceTo(before) < 0.004)
+        assert.ok(Math.abs(a.position.length() - travel) < 0.0001)
+        assert.ok(a.position.clone().add(b.position).length() < 0.00001)
+        if (name === 'cafe') {
+          checkWalkableSpace(model)
+          const glow = model.getObjectByName('study/cafe/terraceLight')
+          assert.equal(glow.geometry.attributes.position.count, 12)
+          assert.equal(glow.visible, false)
+          w.season = 'winter'
+          draw()
+          assert.equal(glow.visible, true)
+          gallery.update(cam, 750, 1, false)
+          assert.equal(glow.visible, false)
+          w.minute = 22 * 60 + 19
+          w.business.step(w.minute, 18)
+          draw()
+          assert.equal(glow.visible, false)
+          w.minute = 12 * 60
+          w.business.step(w.minute, 18)
+          draw()
+          assert.equal(glow.visible, false)
+          // Back and shelves under the north side takeout sign.
+          assert.ok(!street.clear(19.452, -3.733, 0.255))
+          assert.ok(!street.clear(19.435, -3.92, 0.255))
+          const [x, z] = centre
+          const local = model.worldToLocal(new T.Vector3(x, 1.51, z))
+          assert.ok(
+            rays(model, local.x, 1.51, -local.z - 0.175).every((hit) => hit.distance > 0.32),
+            'open entrance',
+          )
+        } else {
+          const clearing = model.getObjectByName('study/izakaya/Clearing_Object')
+          const curtain = model.getObjectByName('study/izakaya/Noren_Print')
+          assert.ok(clearing.visible && curtain.visible)
+          w.minute += 16
+          draw()
+          assert.ok(!clearing.visible && curtain.visible)
+          w.minute = 724
+          w.business.step(w.minute, 20)
+          draw()
+          assert.ok(!curtain.visible)
+        }
+      } else {
+        checkWalkableSpace(model)
+        checkDrugFront(model)
+        // Three walkable sightlines between the carts, a free rear cross aisle,
+        // and a real opening in the ceiling above the stairs.
+        for (const h of [0.32, 0.98, 1.52]) {
+          for (const x of [-2.48, -0.302, 2.121]) {
+            const hit = rays(model, x, h, -0.3).at(0)
+            assert.ok(!hit || hit.distance > 4.28, 'aisle ' + [x, h, hit?.distance])
+          }
+          const wall = rays(model, -3.88, h, 4.76, true)[0]
+          assert.ok(!wall || wall.distance > 7.6, 'rear cross aisle')
+        }
+        // Test the exported scene, including instancing and quantisation.
+        // The cashier and stock must stand behind real surfaces, never in the passage.
+        for (const h of [0.29, 0.71]) {
+          const pay = rays(model, -3.565, h, 5.11)[0]
+          assert.ok(pay && pay.distance > 0.29 && pay.distance < 0.46, 'checkout plinth ' + h)
+        }
+        for (const h of [0.28, 0.83, 1.42]) {
+          const staff = rays(model, -4.71, h, 6.38, true)[0]
+          assert.ok(!staff || staff.distance > 2.3, 'staff gap at ' + h)
+        }
+        const handle = rays(model, 3.534, 0.443, 0.826)[0]
+        assert.ok(handle && handle.distance < 0.65, 'basket at the entrance')
+        const st = pharmacyStair
+        const y = st.front + st.width / 2
+        const ray = new T.Raycaster(
+          model.localToWorld(new T.Vector3(st.foot - 8 * st.tread, 1.92, -y)),
+          new T.Vector3(0, 1, 0),
+          0,
+          1.76,
+        )
+        assert.equal(ray.intersectObject(model, true).length, 0, 'ceiling')
       }
-      const st = pharmacyStair
-      const y = st.front + st.width / 2
-      const ray = new T.Raycaster(
-        model.localToWorld(new T.Vector3(st.foot - 8 * st.tread, 1.92, -y)),
-        new T.Vector3(0, 1, 0),
-        0,
-        1.76,
-      )
-      assert.equal(ray.intersectObject(model, true).length, 0, 'ceiling')
-    }
-    gallery.dispose()
-    assert.equal(freed, geometries.size)
-    assert.equal(released, images.size + Number(!!privateMap))
-    assert.equal(shared, 0)
-    assert.equal(model.parent, null)
-  })
+      gallery.dispose()
+      assert.equal(freed, geometries.size)
+      assert.equal(released, images.size + Number(!!privateMap))
+      assert.equal(shared, 0)
+      assert.equal(model.parent, null)
+    },
+  )
 
 test('missing café coverage map keeps the previous sign intact', async () => {
   const w = environment('cafe')
@@ -1167,17 +1194,21 @@ test('café comparison · ordinary walks only load the accepted room and reuse i
     const w = environment('cafe', mobile)
     const cam = new T.PerspectiveCamera()
     const calls = []
-    const c = mountStudies(w, cam, undefined, (_, site, counter) =>
-      new Promise((resolve, reject) => {
-        const scene = new T.Group()
-        const dispose = t.mock.fn(() => scene.removeFromParent())
-        calls.push({
-          counter,
-          reject,
-          dispose,
-          load: () => resolve({ scene, update() {}, dispose }),
-        })
-      }),
+    const c = mountStudies(
+      w,
+      cam,
+      undefined,
+      (_, site, counter) =>
+        new Promise((resolve, reject) => {
+          const scene = new T.Group()
+          const dispose = t.mock.fn(() => scene.removeFromParent())
+          calls.push({
+            counter,
+            reject,
+            dispose,
+            load: () => resolve({ scene, update() {}, dispose }),
+          })
+        }),
     )
     const adopted = c.stores.get('cafe')
     const shell = adopted.site.original
@@ -1195,7 +1226,10 @@ test('café comparison · ordinary walks only load the accepted room and reuse i
     move(mobile ? 44 : 54)
     assert.equal(calls.length, 0)
     move(2)
-    assert.deepEqual(calls.map((r) => r.counter), [true])
+    assert.deepEqual(
+      calls.map((r) => r.counter),
+      [true],
+    )
     calls[0].reject(Error('offline'))
     await settle()
     assert.equal(adopted.status, 'fallback')
@@ -1203,7 +1237,10 @@ test('café comparison · ordinary walks only load the accepted room and reuse i
     move(2, 4.8)
     assert.equal(calls.length, 1)
     move(2, 0.3)
-    assert.deepEqual(calls.map((r) => r.counter), [true, true])
+    assert.deepEqual(
+      calls.map((r) => r.counter),
+      [true, true],
+    )
     calls[1].load()
     await settle()
     const room = adopted.gallery.scene
@@ -1266,7 +1303,10 @@ test('café comparison · ordinary walks only load the accepted room and reuse i
     assert.equal(calls[6].dispose.mock.callCount(), 1)
     assert.equal(adopted.gallery, undefined)
     assert(shell.visible)
-    assert.deepEqual(calls.map((r) => r.counter), [true, true, false, false, true, false, true])
+    assert.deepEqual(
+      calls.map((r) => r.counter),
+      [true, true, false, false, true, false, true],
+    )
   }
 })
 
