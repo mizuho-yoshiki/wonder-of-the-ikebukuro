@@ -61,7 +61,6 @@ export const hours: Record<string, [number, number]> = {
   pharmacy: [8, 22],
   // Ikebukuro west station branch, independent of the fictional pharmacy.
   matsukiyo: [0, 24],
-  curry: [11, 22],
   // The two legacy bay IDs now form one convenience store.
   tea: [0, 24],
   sushi: [0, 24],

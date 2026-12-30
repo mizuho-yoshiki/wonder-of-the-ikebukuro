@@ -17,7 +17,6 @@ const passages = {
   tsukemen: [-2.616, 2.832, -2.27],
   gyoza: [-2.517, 0.54, -2.835],
   wok: [-1.196, 1.82, -2.272],
-  curry: [-1.132, 2.71, -2.276],
   charcoal: [-2.389, 2.041, -2.839],
   skewers: [-1.04, 1.725, -2.272],
 }
@@ -31,7 +30,6 @@ const fire = {
   noodles: [0.848, 1.249, -3.715],
   gyoza: [-1.044, 1.231, -3.543],
   wok: [0.883, 1.178, -2.911],
-  curry: [-0.697, 1.305, -2.951],
   charcoal: [0.617, 1.415, -1.971],
   skewers: [0.539, 1.221, -2.961],
 }
@@ -83,7 +81,7 @@ function fits(shop, [a, b, z], key) {
 }
 for (const mobile of [false, true]) {
   const mode = mobile ? '軽量' : '通常'
-  test(mode + '　厨房の作業帯を鍋から配膳台まで9軒通しで確認', () => {
+  test(mode + '　厨房の作業帯を鍋から配膳台まで8軒通しで確認', () => {
     const { w } = surveyRetail(mobile)
     const errors = []
     for (const [key, box] of Object.entries(passages)) {
@@ -115,7 +113,7 @@ for (const mobile of [false, true]) {
       assert.equal(clear(-1.638, 1.5 - j * 0.044), true)
     }
   })
-  test(mode + '　9軒の火床と湯気を街区単位で解放し、開店・比較中・再訪直後の同じフレームで検査', () => {
+  test(mode + '　8軒の火床と湯気を街区単位で解放し、開店・比較中・再訪直後の同じフレームで検査', () => {
     const camera = new T.PerspectiveCamera()
     const detail = new DistrictStream()
     const { w, update } = surveyRetail(mobile, camera, detail)
@@ -149,7 +147,10 @@ for (const mobile of [false, true]) {
       if (covered) assert.ok(stock.every((m) => Number.isFinite(m.geometry.drawRange.count)))
       assert.equal(haze.visible, !covered, key)
       const originals = stock.map((m) => m.geometry)
-      assert.ok(originals.every((g) => g.index?.count > 0), key)
+      assert.ok(
+        originals.every((g) => g.index?.count > 0),
+        key,
+      )
       const live = w.minute
       const afterHours = (hours[key][1] * 60 + 15) % 1440
       // The picture and the live clock may point to different shifts.
@@ -166,11 +167,17 @@ for (const mobile of [false, true]) {
       w.minute = live
       camera.position.x += 151
       draw()
-      assert.ok(stock.every((m) => m.geometry.index === null), key)
+      assert.ok(
+        stock.every((m) => m.geometry.index === null),
+        key,
+      )
       assert.equal(haze.visible, false, key)
       camera.position.copy(shop.position)
       draw()
-      assert.ok(stock.every((m, i) => m.geometry !== originals[i] && m.geometry.index?.count > 0), key)
+      assert.ok(
+        stock.every((m, i) => m.geometry !== originals[i] && m.geometry.index?.count > 0),
+        key,
+      )
       assert.equal(haze.visible, !covered, key)
       assert.equal(shop.getObjectsByProperty('name', 'steam/' + key).length, 1, key)
     }

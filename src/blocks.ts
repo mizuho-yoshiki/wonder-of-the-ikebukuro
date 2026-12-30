@@ -535,6 +535,7 @@ function building(
   const tiers = base ? southTiers(id, p, h) : undefined
   if (tiers) southUpper(id, tiers, base, out, (a, b) => edge(out, a, b))
   else out.cap(streetCap(frontSite, p), h, 0x77797e)
+  if (id === 'e809d906') roofElements(out, id, p)
   // Both PLATEAU volumes share one frontage. No random ground-floor
   // tenants, condensers or upper hoardings on the real shop windows.
   if (tiers && esola(world, id, p, base, out)) return
@@ -819,6 +820,56 @@ function roofElements(out: Walls, id: string, p: Pt[]) {
       out.wall(a, verts[(j + 1) % verts.length], bottom, top, stone, tint, 0.64)
     out.cap(verts, top, 0x96959a)
     if (id === walkway) out.cap(verts, bottom, 0x595e69, true)
+  }
+  if (id === 'e809d906') {
+    // PLATEAU 2025 LOD2 data412. This rear extension and the plant
+    // rise above the primary 21 m roof on both sides of the LOD fade.
+    solid(
+      [
+        [49.44, -123.53],
+        [56.22, -123.45],
+        [60.2, -122.52],
+        [62.51, -128.43],
+        [49.45, -128.45],
+      ],
+      20.97,
+      25.29,
+      0x8d8782,
+    )
+    solid(
+      [
+        [50.25, -127.52],
+        [50.26, -126.96],
+        [52.67, -126.84],
+        [52.66, -127.55],
+      ],
+      25.28,
+      26.87,
+      0x6f6c6b,
+    )
+    solid(
+      [
+        [51.07, -126.97],
+        [51.1, -124.49],
+        [52.02, -124.5],
+        [51.99, -126.83],
+      ],
+      25.28,
+      26.87,
+      0x868689,
+    )
+    solid(
+      [
+        [54.03, -125.85],
+        [55.07, -125.82],
+        [55.11, -126.89],
+        [54.07, -126.93],
+      ],
+      25.28,
+      29.1,
+      0x96948f,
+    )
+    return
   }
   if (id === walkway) {
     solid(p, 9.24, 9.93, 0xb6bac1)

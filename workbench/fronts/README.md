@@ -6,12 +6,15 @@
 
 新規の店と再制作の基本は**店舗全体をBlenderで作る**こと。形状、印刷面と材質は編集用ファイルから再現し、Three.js側は時計、雨、照明、開閉、判定と表示範囲を管理する。ゲーム内で歩いたときにOWNDAYS、GLOBAL RING CAFÉ、マツモトキヨシ、西口やに並ぶかを判断する。
 
+小さな印字と絵柄は `export.sh` で対象棟に `--ink` を付け、配信GLB内のPNGを可逆WebPに変換する。[レジやトレーの部品](service_tools.py)は店ごとに配置を調整する。
+
 ## 原型を選ぶ
 
 同じ地物に並ぶ複数の窓や裏口は1棟に収める。`.blend` には写真を取り込まず、自作の印刷面、素材、共有部品、確認用カメラと照明を保持。編集前にコピーを取り、確定した変更は生成側にも反映する。`export.sh` は対象の編集ファイルと配信GLBを上書きする。旧版はGitの履歴で辿れる。
 
 | 現地で確かめる場所 | 編集用ファイル | 設計 |
 | --- | --- | --- |
+| のとやビルの二面庇、マクドナルドの上階席と注文機 | [notoya](notoya.blend) | [notoya.py](notoya.py) |
 | I.TOWERのビル玄関、二層の窓、ドーナツの棚とトレー | [donut](donut.blend) | [donut.py](donut.py) |
 | タグリート池袋、角と上階、冷蔵設備・レジと陳列 | [family](family.blend) | [family.py](family.py) |
 | サブウェイの横長のカウンターと具材、隣の不動産店 | [sandwich](sandwich.blend) | [sandwich.py](sandwich.py) |
@@ -55,7 +58,7 @@
 ```bash
 node workbench/fronts/survey.mjs --check
 python3 workbench/fronts/printwork.py
-EXTRA_VIEWS=detail bash workbench/fronts/export.sh donut family grill sandwich azalea supper stretch post print bank passage media parking hotel
+EXTRA_VIEWS=detail bash workbench/fronts/export.sh notoya donut family grill sandwich azalea supper stretch post print bank passage media parking hotel
 bash workbench/fronts/export.sh noodle steps quick lanes phone arcade lodge offices delivery
 EXTRA_VIEWS=detail bash workbench/fronts/export.sh center sumitomo stone strix civic
 EXTRA_VIEWS="detail wine" bash workbench/fronts/export.sh tower

@@ -181,7 +181,7 @@ function checkRelocatedShops(w, city) {
   }
   assert.ok(!w.clear(-70.95, -86.68, 0.35))
 }
-test('実際の建物から30軒生成し、都税事務所の接近・旧リンク、雨の在庫と10店の勤務を確認', (t) => {
+test('実際の建物から29軒生成し、都税事務所の接近・旧リンク、雨の在庫と10店の勤務を確認', (t) => {
   // Use the production geometry. Only canvas lettering is omitted in this test.
   const ctx = new Proxy(
     {
@@ -280,15 +280,17 @@ test('実際の建物から30軒生成し、都税事務所の接近・旧リン
         'soba',
       ].sort(),
     )
-    assert.equal(w.scene.userData.frontage.models, 30)
+    assert.equal(w.scene.userData.frontage.models, 29)
 
     assert.ok(w.scene.getObjectByName('First Nishiike / 1F'))
     assert.equal(w.scene.userData.frontage.unassigned, 0)
-    assert.equal(w.scene.userData.frontage.fronts, 32)
-    assert.equal(w.scene.userData.frontage.addresses, 47)
+    assert.equal(w.scene.userData.frontage.fronts, 33)
+    assert.equal(w.scene.userData.frontage.addresses, 48)
     assert.equal(
       Object.values(w.scene.userData.services).reduce((a, b) => a + b, 0),
-      63,
+      // Two service bays on the east side of Notoya now belong
+      // to its double-sided shop model and office vestibule.
+      61,
     )
     assert.equal(spots.length, 181)
     checkRelocatedShops(w, city)

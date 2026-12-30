@@ -15,7 +15,7 @@ const ranges = [
   [0.095, 0.18, ['skewers']],
   [0.195, 0.25, ['restaurant']],
   [0.255, 0.32, ['soba', 'ramen']],
-  [0.325, 0.45, ['izakaya', 'curry', 'records']],
+  [0.325, 0.45, ['izakaya', 'records']],
   [0.455, 0.6, ['charcoal', 'gyoza', 'wok', 'parlor']],
   [0.63, 0.78, ['rice', 'bottles']],
   [0.82, 0.96, ['bakery', 'patisserie']],
@@ -62,6 +62,35 @@ function checkShutter(group, gate) {
   }
 }
 
+// The sliding leaf passes in front of the fixed notice at the rice counter.
+// Sample the actual corners after batching in both door positions.
+function checkRiceNotice(root) {
+  const depths = [0.114, 0.118, 0.119]
+  const corners = depths.map(() => new Set())
+  for (const child of root.children) {
+    const { position: p, surface } = child.geometry.attributes
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i) + 0.141,
+        y = p.getY(i) - 0.591,
+        z = p.getZ(i)
+      if (Math.abs(x) < 0.22 && Math.abs(y) < 0.3)
+        assert.ok(z <= 0.1191 || z >= 0.128, 'こめ屋の掲示と戸のすきま ' + z)
+      const k = depths.findIndex((d) => Math.abs(d - z) < 1e-5)
+      if (k < 0 || (k === 2 && surface.getX(i) !== print)) continue
+      if (
+        Math.abs(Math.abs(x) - (k === 2 ? 0.222 : 0.239)) < 1e-5 &&
+        Math.abs(Math.abs(y) - (k === 2 ? 0.305 : 0.322)) < 1e-5
+      )
+        corners[k].add([Math.sign(x), Math.sign(y)].join(','))
+    }
+  }
+  assert.deepEqual(
+    corners.map((s) => s.size),
+    [4, 4, 4],
+    'こめ屋の下地両面と印刷の四隅',
+  )
+}
+
 // Sample the actual leaf and its fittings, not just the collision path.
 // A printed notice is a quad on the opaque mesh. Clear glass travels
 // on its own mesh. No low-detail or close-up parts may stay in the gap.
@@ -104,10 +133,11 @@ function watchLeaf(shop, key, centre) {
 }
 
 for (const mobile of [false, true]) {
-  test(`${mobile ? '軽量' : '通常'}　飲食・食品店17店の正面と斜めの開口、戸と店員の通過幅`, () => {
+  test(`${mobile ? '軽量' : '通常'}　飲食・食品店16店の正面と斜めの開口、戸と店員の通過幅`, () => {
     const { w, shift } = surveyRetail(mobile)
     const shop = (key) => w.scene.getObjectByName('shop/' + key)
     shift(1)
+    checkRiceNotice(shop('rice'))
     // Both the recessed noodle ticket machine (lip z=.227) and Mimosa's
     // packing return are behind the continuous, 445 mm deep shop boundary.
     for (const [id, x] of [
@@ -158,7 +188,7 @@ for (const mobile of [false, true]) {
         checkShutter(group, w.scene.getObjectByName('shutter/' + key))
       }
     }
-    assert.equal(before.size, 17)
+    assert.equal(before.size, 16)
     for (const yaw of [-Math.PI / 6, Math.PI / 6]) {
       const read = (key) => viewThrough(shop(key), 1.05, 2.15, 55, yaw)
       assert.ok(read('noodles') < 0.01 && read('tsukemen') < 0.07)
@@ -178,7 +208,7 @@ for (const mobile of [false, true]) {
       assert.ok(viewThrough(shop(key), 0.85, 1.08, 23) < 0.115, key)
 
     const passages = workers.filter(([key]) => names.includes(key))
-    assert.equal(passages.length, 16)
+    assert.equal(passages.length, 15)
     const leaves = []
     const doors = passages.map(([key, x, z]) => {
       const group = shop(key)
@@ -199,6 +229,7 @@ for (const mobile of [false, true]) {
     const counts = () => room.map(({ geometry: g }) => Math.min(g.index.count, g.drawRange.count))
     const closed = counts()
     shift(0.5)
+    checkRiceNotice(shop('rice'))
     const open = counts()
     for (const i of [0, 2, 3]) assert.ok(closed[i] > 0 && closed[i] < open[i], 'interior layer ' + i)
     for (const [key, x] of doors) assert.ok(doorIsClear(shop(key), x), key + ' doorway')

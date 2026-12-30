@@ -639,11 +639,80 @@ def records():
         text("IKEBUKURO   LP   " + str(203 + i), 50, 119, 6, fg, "b", 89)
 
 
+
+def notoya():
+    # Hand-drawn menu boards. Display food only on menu panels and packs.
+    label("way", "お受け取り    PICK UP", "#584638", white, 344, 64)
+    label("send", "ご注文    ORDER", "#40362e", white, 282, 64)
+    label("kiosk", "こちらでご注文", "#36312d", white, 255, 59)
+    label("guide", "Tourist   Information", "#eeeadd", "#2c4937", 273, 68)
+    label("stairs", "2F   ↑      B1F   ↓", "#352d2b", white, 194, 54)
+    label("notoya", "の と や ビ ル", "#423b31", white, 318, 79)
+    label("upper", "英会話　　語学スクール", "#bd8727", white, 324, 58)
+    panel("offices",["6F　　 事務室","5F　　 SCHOOL","4F　　 OFFICE","3F　　 INFORMATION","2F　　 客席","1F　　 入口　"],ink,"フロアのご案内",211)
+    card("24",126,206,"#302c29")
+    text("24",62,81,74,white)
+    text("HOURS",63,144,22,white)
+    line(13,173,110,173,3,gold)
+    card("seats",170,141,"#3f3a36")
+    text("2F / B1F",84,33,30,white)
+    text("188",56,80,43,white)
+    text("SEATS",129,88,18,white)
+    rect(62,109,46,25,white)
+    text("↑",85,121,22,ink)
+    def burger(x,y,s,variant):
+        def pill(a,w,h,c):
+            art.d.rounded_rectangle((x-w*s*.5,y+a*s,x+w*s*.5,y+(a+h)*s),radius=7*s,fill=c)
+        pill(9,83,17,"#bc601e")
+        pill(12,85,11,"#ef9c43")
+        pill(1,89,12,"#552917" if not variant else "#914224")
+        pill(-3,81,6,"#ffb329")
+        if variant:
+            pill(-12,87,10,"#56231a")
+        for j in range(7):
+            circle(x+(-36+12*j)*s,y-(6+6*variant+3*(j%2))*s,8*s,"#7e9e33")
+        pill(-16-6*variant,82,8,"#ffde88")
+        art.d.pieslice((x-43*s,y-(39+6*variant)*s,x+43*s,y+(9-6*variant)*s),180,359,fill="#da7123")
+        for j in range(7):
+            circle(x+(j-3)*9*s,y-(24+(j%3)*3+6*variant)*s,1.7*s,"#fce393")
+    for j in range(3):
+        card("menu"+str(j),429,216,("#fff8de","#8a2d1c","#fff6e5")[j])
+        col=ink if j!=1 else white
+        text(("バーガー","おすすめセット","ドリンク & サイド")[j],214,28,31,col)
+        line(16,53,412,53,2,col)
+        for i in range(3):
+            x=77+138*i
+            if j<2: burger(x,115,1.2,(i+j)%2)
+            elif i==0:
+                for a in range(11):
+                    rect(x-37+7*a,68+3*(a%4),6,56,gold)
+                rect(x-32,107,64,49,"#ba2521")
+            else:
+                rect(x-23,83,46,74,"#edc09b" if i==2 else "#ffffff")
+                rect(x-27,78,54,5,"#49332a")
+                rect(x-19,116,37,17,"#ebaa23")
+            text((("ハンバーガー","ダブル","てりやき"),("バリュー","ポテトセット","チーズ"),("ポテト","ドリンク","カフェラテ"))[j][i],x,182,17,col,"b",122)
+    for j in range(2):
+        card("ad"+str(j),189,261,("#deac39","#912c1c")[j])
+        text(("お持ち帰り","できたて。")[j],94,44,31,white,"b",163)
+        burger(94,144,1.8,j)
+        text(("TAKE OUT","バーガーセット")[j],94,224,18,white)
+    card("select",183,307,white)
+    rect(0,0,183,42,"#413b30")
+    text("メニュー",91,20,20,paper)
+    for j in range(6):
+        burger(49+86*(j%2),86+67*(j//2),.748,j%2)
+        rect(28+86*(j%2),113+67*(j//2),44,3,"#baa892")
+    rect(11,267,161,33,"#edba32")
+    text("お会計へ",91,283,18,ink)
+
 def signage(name):
     common()
     if name in ("westpark","civic","sumitomo","wics","stone","strix","sugiyama","center","tower"):
         from junction_print import draw
         draw(name, label, stack, panel, poster)
+    if name == "notoya":
+        notoya()
     if name == "donut":
         donuts()
     if name == "family":
@@ -990,7 +1059,7 @@ def signage(name):
         label("store", dict(arcade="エントランス", delivery="荷捌き口", offices="OFFICE")[name], slate, white)
     art.sheet(
         name,
-        1024 if name in ("westpark","civic","sumitomo","wics","stone","strix","sugiyama","center","tower","family", "donut", "azalea", "sandwich", "stretch", "print", "bank") else 768,
+        1024 if name in ("notoya","westpark","civic","sumitomo","wics","stone","strix","sugiyama","center","tower","family", "donut", "azalea", "sandwich", "stretch", "print", "bank") else 768,
         lossless=True,
     )
 

@@ -34,23 +34,13 @@ const setPose = (id, c = camera) => {
 }
 const filePath = 'workbench/fronts/'
 const parcels = [...buildings, itPodium]
-const corners = [
-  'center',
-  'sugiyama',
-  'wics',
-  'sumitomo',
-  'tower',
-  'stone',
-  'strix',
-  'civic',
-  'westpark',
-]
-test('西口47区画を32棟の実際の間口に対応付ける。品質と入店範囲は独立', async () => {
+const corners = ['center', 'sugiyama', 'wics', 'sumitomo', 'tower', 'stone', 'strix', 'civic', 'westpark']
+test('西口48区画を33棟の実際の間口に対応付ける。品質と入店範囲は独立', async () => {
   const rows = catalogue().filter((r) => r.building)
-  assert.equal(sites.length, 32)
+  assert.equal(sites.length, 33)
   assert.equal(new Set(sites.map((r) => r.name)).size, sites.length)
   assert.equal(byLot.size, sites.length)
-  assert.equal(rows.length, 47)
+  assert.equal(rows.length, 48)
   assert.deepEqual(
     rows.map((r) => r.key).sort(),
     sites.flatMap((s) => s.bays.map((j) => s.lot + '-' + j)).sort(),
@@ -107,6 +97,7 @@ test('西口47区画を32棟の実際の間口に対応付ける。品質と入�
             'stone',
             'civic',
             'westpark',
+            'notoya',
           ].includes(s.name)
         ? 4
         : 3
@@ -171,8 +162,7 @@ test('角の上階セットバックと遠景の余白、各面と近景モデ�
     for (const f of s.faces) {
       const box = [f.u - gap, f.v - gap, f.u + f.w + gap, f.v + f.h + gap]
       assert.ok(box[0] >= 0 && box[1] >= 0 && box[2] <= width && box[3] <= height)
-      for (const a of taken)
-        assert.ok(a[0] >= box[2] || a[1] >= box[3] || a[2] <= box[0] || a[3] <= box[1])
+      for (const a of taken) assert.ok(a[0] >= box[2] || a[1] >= box[3] || a[2] <= box[0] || a[3] <= box[1])
       taken.push(box)
       const px = s.level + (f.tier?.top ?? s.height) > 80 ? 5 : 12
       assert.equal(Math.round((f.plate?.span ?? f.width) * px), f.w)
@@ -196,25 +186,44 @@ test('角の上階セットバックと遠景の余白、各面と近景モデ�
   assert.ok(streetExposure(site('grill'), x, z) > 4)
   assert.ok(streetExposure(site('quick'), x, z) < -17)
 })
-test('32棟の実ファイルを展開。陳列・立て看板・機器が歩行者の中心に入らず、GLB解放に共有遠景を巻き込まない', async () => {
+test('33棟の実ファイルを展開。陳列・立て看板・機器が歩行者の中心に入らず、GLB解放に共有遠景を巻き込まない', async () => {
   const names = readdirSync('src/models/fronts').sort()
   assert.deepEqual(names, sites.map((s) => 'f_' + s.name + '.glb').sort())
   let sum = 0,
     expanded = 0
   for (const s of sites) {
     const data = fileFor(s.name)
-    if (corners.includes(s.name)) expanded += data.length
+    if (s.name === 'notoya') assert.ok(data.length < 775000)
+    else if (corners.includes(s.name)) expanded += data.length
     else sum += data.length
     assert.ok(data.length < 1550000, s.name)
     const gltf = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)))
     assert.ok(gltf.extensionsRequired.includes('EXT_meshopt_compression'))
     assert.ok(gltf.buffers.every((b) => !b.uri))
-    // Printed labels must survive without JPEG ringing or a second encode.
+    // Never accept lossy WebP (VP8) on signs. A lossless sheet must be
+    // required and referenced by the actual material, or remain PNG.
     if (gltf.materials.some((m) => /(Print|Lit|Tag)$/.test(m.name))) {
-      assert.ok(
-        gltf.images.some((i) => i.mimeType === 'image/png'),
-        s.name,
-      )
+      const pixels = (i) => {
+        const view = gltf.bufferViews[gltf.images[i].bufferView]
+        const offset = 28 + data.readUInt32LE(12) + (view.byteOffset ?? 0)
+        return data.subarray(offset, offset + view.byteLength)
+      }
+      for (const mat of gltf.materials.filter((m) => /(Print|Lit|Tag)$/.test(m.name))) {
+        const texture = gltf.textures[mat.pbrMetallicRoughness.baseColorTexture.index]
+        const packed = texture.extensions?.EXT_texture_webp
+        if (packed) {
+          assert.equal(texture.source, undefined)
+          assert.ok(
+            gltf.extensionsRequired.includes('EXT_texture_webp') &&
+              gltf.extensionsUsed.includes('EXT_texture_webp'),
+          )
+          assert.equal(gltf.images[packed.source].mimeType, 'image/webp')
+          assert.equal(pixels(packed.source).toString('ascii', 8, 16), 'WEBPVP8L', s.name)
+        } else {
+          assert.equal(gltf.images[texture.source].mimeType, 'image/png', s.name)
+          assert.equal(pixels(texture.source).toString('hex', 0, 8), '89504e470d0a1a0a')
+        }
+      }
     }
     assert.ok(!gltf.images || gltf.images.every((i) => !i.uri && i.bufferView !== undefined))
     const model = await unpack(s)
@@ -240,16 +249,13 @@ test('32棟の実ファイルを展開。陳列・立て看板・機器が歩行
       if (Array.isArray(o.material)) {
         assert.equal(o.material.length, 1)
         assert.equal(mat.name, 'Fixed')
-        assert.deepEqual(o.geometry.groups, [
-          { start: 0, count: o.geometry.index.count, materialIndex: 0 },
-        ])
+        assert.deepEqual(o.geometry.groups, [{ start: 0, count: o.geometry.index.count, materialIndex: 0 }])
       }
       watch(o.geometry)
       watch(mat)
       if (mat.map) watch(mat.map)
       if (o.isInstancedMesh) watch(o)
-      triangles +=
-        ((o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3) * (o.count || 1)
+      triangles += ((o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3) * (o.count || 1)
       count++
     })
     assert.ok(count <= 32 && triangles < 155000, s.name + ' ' + count + ' / ' + triangles)
@@ -311,17 +317,7 @@ function harness(mobile, request, read) {
   return { scene, cam, layer, frame }
 }
 test('狭い路地で背後の壁が近くても、軽量画質の最初の1件はカメラ正面にする', () => {
-  const shops = [
-    'donut',
-    'grill',
-    'supper',
-    'sandwich',
-    'stretch',
-    'print',
-    'passage',
-    'media',
-    'family',
-  ]
+  const shops = ['donut', 'grill', 'supper', 'sandwich', 'stretch', 'print', 'passage', 'media', 'family']
   const start = retailViews.findIndex((v) => v.id === 'donut')
   for (const [i, view] of retailViews.slice(start, start + shops.length * 3).entries()) {
     const requests = []
@@ -675,9 +671,7 @@ test('五差路で足を止めたら斑点は残らない。IT towerの待機中
               const xx = x + c * width * a - s * (depth * b + offset),
                 zz = z - s * width * a - c * (depth * b + offset)
               assert.ok(
-                props.some(
-                  ([u, h, v]) => Math.hypot(u - xx, v - zz) < 0.002 && Math.abs(h - top) < 0.002,
-                ),
+                props.some(([u, h, v]) => Math.hypot(u - xx, v - zz) < 0.002 && Math.abs(h - top) < 0.002),
               )
               assert.ok(!street.clear(xx, zz, 0.005))
             }
@@ -841,8 +835,7 @@ test('転送元の切断・中断に追従してGLBのストリームを解放�
 
 test('通信断と復帰。初回のキャッシュ取得を妨げず、再取得の間隔に上限を設ける', async (t) => {
   t.mock.method(console, 'warn', () => {})
-  for (const code of [403, 404, 429])
-    assert.equal(retrySeconds(new AssetError('atlas', code), 25, 0), 90)
+  for (const code of [403, 404, 429]) assert.equal(retrySeconds(new AssetError('atlas', code), 25, 0), 90)
   for (const code of [408, 500, 502]) assert.equal(retrySeconds(new AssetError('GLB', code), 5, 0), 5)
   const before = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
   const connection = { onLine: false }
@@ -923,7 +916,7 @@ test('本文を分割して読めない環境では、応答後の残り時間�
   assert.ok(initial[0].aborted && initial[1].aborted)
 })
 
-test('遠景の色を32棟の各面から引き継ぎ、角を曲がっても距離に沿って立体の素材が見える', async () => {
+test('遠景の色を33棟の各面から引き継ぎ、角を曲がっても距離に沿って立体の素材が見える', async () => {
   for (const mobile of [true, false]) {
     const { scene, layer, cam, frame } = harness(
       mobile,
@@ -944,8 +937,7 @@ test('遠景の色を32棟の各面から引き継ぎ、角を曲がっても距
           count * 12,
           count * 12 + 12,
         )
-        const near = (l, r) =>
-          assert.ok(Math.abs(l - r) < 0.0001, s.name + ' face ' + count + ' ' + [l, r])
+        const near = (l, r) => assert.ok(Math.abs(l - r) < 0.0001, s.name + ' face ' + count + ' ' + [l, r])
         near(hScale * (top - bottom), 1)
         near(inverse * (dx * dx + dz * dz), 1)
         for (let k = 0; k < 4; k++) {

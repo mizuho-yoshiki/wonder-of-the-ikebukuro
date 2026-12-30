@@ -4,7 +4,7 @@
 
 ## 現在地
 
-**フェーズ2　東武・JR・エソラと駅前から大通りへの横断** ・ [v1.6.11](design/reviews/v1.6.11.md) ・ [今回の店先](https://wonder-of-the-ikebukuro.vercel.app/?retail=tobuwest&sky=day&season=autumn&at=12%3A04) ・ [旧版との比較](design/views/1.6.11.html) ・ [西口五差路](https://wonder-of-the-ikebukuro.vercel.app/?spot=gosaro)
+**フェーズ2　のとやビルのマクドナルド・駅北の7店と地下出口** ・ [v1.6.12](design/reviews/v1.6.12.md) ・ [今回の店先](https://wonder-of-the-ikebukuro.vercel.app/?retail=curry&sky=day&season=autumn&at=12%3A04) ・ [旧版との比較](design/views/1.6.12.html) ・ [西口五差路](https://wonder-of-the-ikebukuro.vercel.app/?spot=gosaro)
 
 駅前・西口公園から劇場通りと五差路の各角まで歩けます。店巡りは53か所・159視点。地上の範囲は外接矩形で東西約254m・南北268mです。建物内に入れる範囲は限られます。駅中央の地下と広場側の地下通路はまだつながっていません。季節は東京の暦に合わせ、[自動進行](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&cycle=1)では朝・昼・夕・夜・雨が約3分で一巡します。
 
@@ -12,11 +12,11 @@
 
 **次の拡張前に、五差路までの既存店と[駅から五差路を結ぶ通り](docs/roadmap/stores.md#avenue)を仕上げます。** 今後も各エリアの拡張時に[接続街路の制作・往復点検](docs/roadmap/west.md#links)を組み込み、各版で共有台帳の採用案も反映します。 スマホでも試遊いただいたカフェを、今後の全店で「横から見ても厚みがある」「客や店員が実際に使える配置」の基準にします。実景に合わせて店内の見え方を変え、入口や通路を守ります。
 
-[店舗別の制作順・対象一覧・完了条件](docs/roadmap/stores.md) ・ [新旧を見比べる PDF](docs/guides/v1.6.11.pdf) ・ [制作基準](design/retail.md#counter-standard) ・ [店舗配置図](design/output/retail.md) ・ [写真と未確認箇所](design/sources.md)
+[店舗別の制作順・対象一覧・完了条件](docs/roadmap/stores.md) ・ [新旧を見比べる PDF](docs/guides/v1.6.12.pdf) ・ [制作基準](design/retail.md#counter-standard) ・ [店舗配置図](design/output/retail.md) ・ [写真と未確認箇所](design/sources.md)
 
 | 予定版 | 対象 | 重点 |
 | --- | --- | --- |
-| v1.6.12〜15 | 駅北・公園前・五差路と周辺 | 両歩道の連続、同じ建物の各店、裏口と遠景 |
+| v1.6.13〜15 | 公園前・五差路の交差点と周辺 | 地下階段と庇、反対側からの映り込み、歩道の連続 |
 | v1.6.16 | 既存店の通し点検 | 台帳の82区画・地点と店巡り159視点を照合。実機の連続歩行と複数店の負荷を確認 |
 | 完了後 | [西口大通りと横丁](docs/roadmap/west.md)、続いてロマンス通り・西一番街 | 五差路の試遊指摘を反映し、昼と雨の夜に両方向から歩く |
 

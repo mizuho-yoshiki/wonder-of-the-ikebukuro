@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { hopeBounds } from './owlSites.ts'
+import { boothGlass, decorateHope, hopeMarks } from './owlWalk.ts'
 import { finish } from './fixtures.ts'
 import { elevation } from './pavement.ts'
 import { Batch, metal, light } from './shops/mesh.ts'
@@ -22,6 +24,24 @@ function directory(w: World) {
   g.textBaseline = 'middle'
   for (let i = 0; i < 5; i++) {
     const y = i * 192 + 6
+    if (i >= 2) {
+      // Red Hope Center blades on exits 10 to 12.
+      // Keep each number legible at the top right in the game.
+      g.textAlign = 'center'
+      g.fillStyle = '#a33327'
+      g.fillRect(4, y, 868, 182)
+      g.fillStyle = '#ffe7ce'
+      g.font = '40px serif'
+      g.fillText('TOBU', 431, y + 47)
+      g.font = '70px serif'
+      g.fillText('HOPE CENTER', 431, y + 119, 700)
+      g.fillStyle = '#262722'
+      g.fillRect(787, y + 6, 79, 68)
+      g.fillStyle = '#fffaf0'
+      g.font = 'bold 46px sans-serif'
+      g.fillText(String(i + 8), 826, y + 40)
+      continue
+    }
     g.fillStyle = '#eeeae0'
     g.fillRect(4, y, 868, 182)
     g.fillStyle = '#191d21'
@@ -69,6 +89,7 @@ function directory(w: World) {
   g.fillText('↓　池袋駅　 地下通路', 1590, 465)
   g.font = '38px sans-serif'
   g.fillText('Ikebukuro Sta.   /   Underground', 1590, 555)
+  hopeMarks(g)
   const tex = new T.CanvasTexture(canvas)
   tex.colorSpace = T.SRGBColorSpace
   tex.anisotropy = 4
@@ -188,8 +209,13 @@ export function avenueFlight(b: Batch, gate: AvenueStair, top: number) {
   box(0xf2edde, 0, 1.033, -wallEnd, lane + 0.27, 0.065, 0.256)
   const backWidth = lane - 0.093
   box(frame, 0, 0.182, -wallEnd + 0.118, backWidth + 0.057, 1.508, 0.074, metal)
-  b.sign([1136, 401, 907, 228], 0, 0.65, -wallEnd + 0.16, backWidth, 0.46)
-  b.sign([1136, 1, 908, 373], 0, -0.06, -wallEnd + 0.16, backWidth, 0.885)
+  if (Number(code) < 10) {
+    b.sign([1136, 401, 907, 228], 0, 0.65, -wallEnd + 0.16, backWidth, 0.46)
+    b.sign([1136, 1, 908, 373], 0, -0.06, -wallEnd + 0.16, backWidth, 0.885)
+  } else {
+    box(0x806850, 0, -0.352, -wallEnd + 0.127, backWidth, 0.326, 0.071)
+    b.sign([1136, 1, 908, 373], 0, 0.368, -wallEnd + 0.165, backWidth, 1.062)
+  }
   box(frame, 0, -0.717, -wallEnd - 0.053, backWidth * 0.682, 0.055, 0.192, metal)
   box(0xfaf2cb, 0, -0.757, -wallEnd - 0.051, backWidth * 0.67, 0.032, 0.144, light)
   // The visible face of the overhead station sign must remain above head height.
@@ -214,5 +240,8 @@ export function installStair(w: World, gate: AvenueStair) {
   const b = new Batch(0, w.mobile)
   avenueFlight(b, gate, gate.height - y)
   stairBounds(w, gate)
-  finish(w, b, 'Azalea / Ikebukuro ' + gate.code, gate.a, gate.yaw, y, directory(w))
+  decorateHope(b, gate)
+  hopeBounds(w, gate)
+  const group = finish(w, b, 'Azalea / Ikebukuro ' + gate.code, gate.a, gate.yaw, y, directory(w))
+  boothGlass(gate, group)
 }

@@ -15,7 +15,8 @@ export async function unpack(site, missing = false, inspect) {
   const data = fileFor(site.name)
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   loader.register(() => ({
-    name: 'test-embedded',
+    // Mock image decoding only. The browser runs the actual extension.
+    name: 'EXT_texture_webp',
     loadTexture: () => Promise.resolve(missing ? null : new T.Texture()),
   }))
   const { scene } = await loader.parseAsync(
@@ -120,7 +121,9 @@ export function measuredFixtures(scene, site) {
             z = v.z - r.z
           const along = x * r.cos + z * r.sin
           if (along < r.start || along > r.end) continue
-          if (rows.some((t) => r.side === t.side && t.depth > r.depth && along >= t.start && along <= t.end))
+          if (
+            rows.some((t) => r.side === t.side && t.depth > r.depth && along >= t.start && along <= t.end)
+          )
             continue
           r.actual = Math.max(r.actual, z * r.cos - x * r.sin)
         }
@@ -128,4 +131,39 @@ export function measuredFixtures(scene, site) {
     }
   })
   return rows
+}
+
+// Work in metres relative to the surveyed left jamb. For each triangle
+// recover the actual Blender placement including repeated components.
+export function visitFace(scene, site, edge, visit) {
+  const {
+    at: [x, d],
+    angle,
+  } = site.faces[edge]
+  const toLocal = new T.Matrix4()
+    .makeRotationY(-angle)
+    .multiply(new T.Matrix4().makeTranslation(-x, 0, d))
+    .multiply(scene.matrixWorld.clone().invert())
+  const transform = new T.Matrix4(),
+    tri = new T.Triangle()
+  scene.traverseVisible((o) => {
+    if (!o.isMesh || o.material.name === 'Shade') return
+    const {
+      index,
+      attributes: { position },
+    } = o.geometry
+    const atVertex = (v, idx) =>
+      v.fromBufferAttribute(position, index ? index.getX(idx) : idx).applyMatrix4(transform)
+    for (let k = 0; k < (o.isInstancedMesh ? o.count : 1); k++) {
+      if (o.isInstancedMesh) o.getMatrixAt(k, transform)
+      else transform.identity()
+      transform.premultiply(o.matrixWorld).premultiply(toLocal)
+      for (let j = 0; j < (index?.count ?? position.count); j += 3) {
+        atVertex(tri.a, j)
+        atVertex(tri.b, j + 1)
+        atVertex(tri.c, j + 2)
+        visit(tri, [o.material].flat()[0].name)
+      }
+    }
+  })
 }

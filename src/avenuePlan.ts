@@ -12,6 +12,12 @@ function stair(parcel: string, number: number, a: Point, b: Point, width: number
 export const avenueStairs = [
   stair('a267374d', 8, [32.61, -86.73], [39.36, -82.46], 2.392, 3.46),
   stair('000094ef', 9, [44.77, -105.805], [51.33, -102.005], 3.71, 3.3),
+  // Walking down 10, the red awning is on the left. Down 11 and 12,
+  // Subway and the doughnut shop are on the right, the road on the left.
+  // The bronze owl sits against the back (south) wall of 12.
+  stair('2ea6b5ea', 10, [63.73, -108.78], [66.585, -116.145], 3.546, 3.27),
+  stair('a28331bd', 11, [74.745, -136.375], [71.915, -129.115], 3.464, 3.2),
+  stair('4b173dcb', 12, [80.535, -151.82], [77.65, -144.655], 2.538, 3.1),
 ]
 export const avenueByLot = new Map(avenueStairs.map((stair) => [stair.parcel, stair]))
 export type AvenueStair = (typeof avenueStairs)[number]

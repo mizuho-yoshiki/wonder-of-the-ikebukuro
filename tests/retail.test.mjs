@@ -12,9 +12,9 @@ const version = gameVersion(JSON.parse(readFileSync('package.json')).version)
 test('店舗台帳で同一店の複数区画・専用施設・範囲外を区別する', () => {
   assert.equal(rows.length, 82)
   assert.equal(new Set(rows.map((r) => r.key)).size, rows.length)
-  assert.equal(rows.filter((r) => r.group === '路面').length, 30)
-  assert.equal(rows.filter((r) => r.group === '街路').length, 47)
-  assert.equal(rows.filter((r) => r.building && r.inside).length, 36)
+  assert.equal(rows.filter((r) => r.group === '路面').length, 29)
+  assert.equal(rows.filter((r) => r.group === '街路').length, 48)
+  assert.equal(rows.filter((r) => r.building && r.inside).length, 37)
   assert.equal(rows.filter((r) => r.group === '専用').length, 5)
   assert.deepEqual(
     rows

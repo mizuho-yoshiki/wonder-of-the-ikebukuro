@@ -55,7 +55,7 @@ export function plazaTile(x: number, z: number) {
 }
 // Narrow station heads have room for three or five plates. None extend onto the kerb.
 export const avenueRows = avenueStairs.map((head) => {
-  const r = Math.floor(((head.width - 0.43) / 0.55 - 1) / 2)
+  const r = head.code === '10' ? 1 : Math.floor(((head.width - 0.43) / 0.55 - 1) / 2)
   const tiles = Array.from({ length: r * 2 + 1 }, (_, i) =>
     i === r ? head.outside : head.at((i - r) * 0.55, -0.73),
   )
@@ -68,6 +68,14 @@ export const northBusFork = gate9.head.at(-3.35, -0.73)
 const westFork: Point = [53.95, -102.04],
   northFork: Point = [55.59, -102.04]
 export const takeawayBend = gate9.head.at(-3.35, 8.72)
+// The station pavement passes on the shop side of all three hoods.
+// At 10 and 11 the same guide reaches opposite ends of the warning
+// strips because the landings face in opposite directions.
+export const hopeTurns = [
+  avenueRows[2].head.at(-4.49, -0.73),
+  avenueRows[3].head.at(4.63, -0.73),
+  avenueRows[4].head.at(4.34, -0.73),
+]
 export const tactile: Point[][] = [
   [
     theatreTurn,
@@ -114,7 +122,9 @@ export const tactile: Point[][] = [
   [cafeEast, cafeFork],
   [theatreTurn, [theatreCrossing[0][0], -39.79]],
   [theatreCrossing[1], northWalk[0]],
-  [[60.6, -101.58], rotaryCrossing[0], [59, -103.94]],
+  [[60.6, -101.58], rotaryCrossing[0], [59, -103.94], ...hopeTurns, avenueRows[4].tiles.at(-1)!],
+  [hopeTurns[0], avenueRows[2].tiles[0]],
+  [hopeTurns[1], avenueRows[3].tiles.at(-1)!],
   // Landing and return from the unsignalled street to the arcade.
   [[23.12, 36.94], [22.67, 39.9], annexBend, glassDoor, clockBend, [15.41, 54.57]],
   [dialLanding, dialFork, laneLanding],
@@ -145,6 +155,7 @@ export const gateRows = hoods.map((head) => {
 })
 export const warning: Point[] = [
   ...avenueRows.flatMap((r) => r.tiles),
+  ...hopeTurns,
   takeawayBend,
   ...gateRows.flatMap((row) => row.tiles),
   annexBend,
@@ -182,6 +193,7 @@ export function landingYaw(p: Point) {
   for (const pair of avenueCrossings)
     if (pair.includes(p)) return Math.atan2(pair[0][1] - pair[1][1], pair[1][0] - pair[0][0])
   for (const { head, tiles } of avenueRows) if (tiles.includes(p)) return head.yaw
+  if (hopeTurns.includes(p)) return avenueRows[hopeTurns.indexOf(p) + 2].head.yaw
   for (const { head, tiles } of gateRows) if (tiles.includes(p)) return head.yaw
   for (const [a, b] of [...clockCrossings, ...junctionCrossings])
     if (p === a || p === b) return Math.atan2(a[1] - b[1], b[0] - a[0])

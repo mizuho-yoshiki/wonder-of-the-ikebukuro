@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { specials } from './diningArt.ts'
+import { komeMark, specials } from './diningArt.ts'
 import { blank, board, card, cloth, fascia, poster, type Label } from './signs.ts'
 
 // Same UV layout as the north end of the street. All three businesses are fictional.
@@ -91,13 +91,20 @@ export function marketSigns() {
   })
   draw(fascia(1), '#ecd4a2', () => {
     for (let i = 0; i < 36; i++) box(0, i * 4.7, 1024, 1, '#9a663426')
-    circle(118, 80, 65, leaf)
-    rice(118, 81, 0.8)
-    title('お む す び', 363, 84, 53, ink, 286)
-    title('こ め 屋', 731, 74, 97, ink, 362)
-    box(943, 36, 44, 86, red)
-    title('西', 965, 58, 34, cream, 36)
-    title('口', 965, 99, 34, cream, 36)
+    // The 1024 × 160 print sits on a 4.15 × 0.83 m sign.
+    ctx.save()
+    ctx.translate(150, 80)
+    ctx.scale(1.27, 1)
+    circle(0, 0, 51, leaf)
+    rice(0, 2, 0.70)
+    ctx.restore()
+    title('お む す び', 352, 84, 47, ink, 245)
+    komeMark(ctx, 'こ', 547, 83, 132, 105, ink)
+    komeMark(ctx, 'め', 675, 80, 137, 108, ink)
+    komeMark(ctx, '屋', 808, 78, 139, 109, ink)
+    box(883, 36, 44, 86, red)
+    title('西', 905, 58, 34, cream, 36)
+    title('口', 905, 99, 34, cream, 36)
   })
   draw(fascia(2), leaf, () => {
     title('F L O W E R S', 160, 82, 34, cream, 240, 'serif', 400)

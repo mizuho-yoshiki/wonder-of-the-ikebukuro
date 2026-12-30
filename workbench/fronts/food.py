@@ -3,6 +3,7 @@ reconstruct a dated frontage. The yakitori room is a tenancy study only.
 """
 
 from math import cos, pi, sin
+from service_tools import pinpad, receipt, tong_trough
 from fittings import condiments, sake, stool
 from architecture import (
     W,
@@ -270,8 +271,8 @@ def roomgrill():
         )
     lantern(O, 6.542, -0.279, 1.812, 2.729, 1.14)
     section("02  Curbside sign · freezer, kegs and labelled crates")
-    for x in (2.938, 4.345):
-        size = 1.217 if x < 3 else 1.398
+    for x in (2.996, 4.345):
+        size = 1.086 if x < 3 else 1.398
         box(O, "Wall", 0xE0DFD2, x, 0.493, 0.674, size, 0.584, 0.928, 0.011)
         box(O, "Wall", 0xF7F1DD, x, 0.493, 1.166, size + 0.022, 0.602, 0.078, 0.009)
         box(O, "Iron", steel, x, 0.185, 1.082, 0.147, 0.061, 0.063, 0.006)
@@ -291,37 +292,56 @@ def roomgrill():
     plaque(O, "freezer", 4.711, 0.172, 0.938, 0.281, 0.121, "Print", graphite, 0.025, 0.003)
     box(O, "Iron", 0x417E9C, 4.087, 0.559, 1.257, 0.49, 0.426, 0.111, 0.012)
     box(O, "Lacquer", 0x6DBEAA, 4.087, 0.557, 1.307, 0.519, 0.463, 0.029, 0.009)
-    for x in (2.732, 3.209, 4.792):
-        g = O.at(x, 0.543, rng.uniform(-0.1, 0.1))
-        for j in range(3):
-            box(g, "Object", 0xDEE0CB, 0, 0, 1.221 + j * 0.024, 0.296, 0.33, 0.024, 0.006)
-    # Spare bags tucked into a recycling crate.
+    # Frontage reference 81b_02. Two lidded pale boxes on the left,
+    # dark nested tubs next to them, then the returned beer kegs and film.
+    # This is a single low platform flush with the raised sill (145 mm).
+    box(O, "Oak", 0x574834, 3.572, -0.096, 0.116, 2.245, 0.193, 0.058, 0.004)
+    for x in (2.522, 3.134, 3.824, 4.627):
+        box(O, "Iron", char, x, -0.096, 0.044, 0.088, 0.162, 0.089, 0.006)
+    box(O, "Object", 0x2A2C26, 2.783, -0.008, 0.301, 0.605, 0.327, 0.312, 0.009)
+    for i in range(7):
+        box(O, "Object", 0x414433, 2.511 + 0.091 * i, -0.173, 0.294, 0.011, 0.012, 0.267)
+    for i, x in enumerate((2.637, 2.929)):
+        box(O, "Wall", 0xD2CFBD, x, -0.013, 0.609, 0.268, 0.314, 0.304, 0.021)
+        box(O, "Wall", 0xF1EAD8, x, -0.013, 0.763 + i * 0.005, 0.283, 0.334, 0.033, 0.006)
+        box(O, "Object", 0x999074, x, -0.182, 0.742, 0.088, 0.026, 0.052, 0.005)
+        box(O, "Object", 0xFBF2DA, x, -0.034, 0.785 + i * 0.005, 0.181, 0.216, 0.016, 0.004)
+    x = 3.278
+    box(O, "Object", 0x383D34, x, 0, 0.387, 0.302, 0.313, 0.484, 0.021)
+    for j in range(7):
+        # The moulded lip and corner ribs stand proud of each nested rim.
+        t = O.at(x, -0.001, 0.017 * cos(j * 3.73), 0.623 + 0.06 * j)
+        box(t, "Object", 0x414735, 0, 0, 0.024, 0.324, 0.328, 0.067, 0.014)
+        box(t, "Object", 0x54563C, 0, 0, 0.051, 0.342, 0.35, 0.019, 0.005)
+        box(t, "Object", 0x212928, 0, -0.169, 0.024, 0.167, 0.012, 0.021, 0.005)
+    box(O, "Object", 0x465E57, x, -0.158, 0.516, 0.094, 0.006, 0.054)
+    for i in range(3):
+        box(O, "Object", 0xAFB799, x, -0.162, 0.499 + i * 0.015, 0.066 - i * 0.009, 0.002, 0.006)
+    crate(O, 3.707, -0.009, 0.143, red)
+    # A keg rests across an inverted tray on the returns crate.
+    box(O, "Iron", 0x684B42, 3.707, -0.009, 0.463, 0.429, 0.304, 0.018, 0.003)
+    instance("Steel keg", O.at(3.707, -0.012, -0.174, 0.47), barrel)
+    instance("Steel keg", O.at(4.072, -0.029, 0.313, 0.143), barrel)
+    crate(O, 4.45, -0.012, 0.143, 0x613B30)
     for j in range(3):
-        ellipse(
+        x = 4.34 + j * 0.104
+        y = 0.039 * sin(3 + j * 2.3)
+        z = 0.431 + j * 0.024
+        c = [0xE1D6CC, 0xEDE6D6, 0xD1CABF][j]
+        ellipse(O, "Object", c, x, y, z - 0.105, 0.083, 0.088, 0.129, 9)
+        turn(
             O,
             "Object",
-            rng.choice([0xE8D3BD, 0xEDE4D7, 0xE0CFB5]),
-            4.146 + j * 0.133,
-            0.066,
-            0.467,
-            0.093,
-            0.116,
-            0.113,
-            8,
+            c,
+            x,
+            y,
+            z,
+            [(0.096, -0.066), (0.087, 0.022), (0.034, 0.089), (0.014, 0.1), (0.039, 0.126)],
+            9,
         )
-
-    for j in range(3):
-        x = 2.212 + j * 0.328
-        box(O, "Object", 0x383D34, x, 0.065, 0.371, 0.313, 0.32, 0.459, 0.017)
-        for i in range(1 + j * 2):
-            box(O, "Object", 0x504B34, x, 0.065, 0.646 + 0.052 * i, 0.335, 0.333, 0.081, 0.017)
-    crate(O, 3.422, 0.021, 0.151, red)
-    for i in range(4):
-        for j in range(2):
-            bottle(O.at(3.268 + i * 0.101, -0.043 + 0.13 * j, 0.09 * i, 0.214), i + j, 0.844)
-    crate(O, 4.246, 0.05, 0.148, 0x6A2B2A)
+        ring(O, "Object", 0xADA394, x, y, z + 0.1, 0.019, 0.005, 8)
     for j in (0, 1):
-        crate(O, 6.422, 0.241, 0.146 + 0.318 * j, 0x98AC42)
+        crate(O, 6.284, 0.331, 0.143 + 0.309 * j, 0x98AC42)
     for t in range(4):
         a = O.at(5.244 + t * 0.293, 0.603)
         rod(a, "Iron", steel, (0, 0, 1.8), (0, 0, 2.327), 0.006)
@@ -344,11 +364,13 @@ def roomgrill():
                 0.005,
                 6,
             )
-    # Keep the recycling bags clear of the stacked kegs.
-    for z, a in ((0.149, 0.301), (0.51, -0.174)):
-        instance("Steel keg", O.at(3.848, 0.014, a, z), barrel)
-    s = O.at(6.817, -0.132, -0.336)
-    box(s, "Iron", char, 0, 0, 0.102, 0.659, 0.434, 0.079, 0.005)
+    s = O.at(6.917, -0.216, -0.264)
+    for x in (-0.255, 0.255):
+        for d in (-0.102, 0.102):
+            rod(s, "Iron", graphite, (x - 0.017, d, 0.033), (x + 0.017, d, 0.033), 0.033, 9)
+            box(s, "Iron", steel, x, d, 0.055, 0.053, 0.02, 0.042)
+    box(s, "Iron", char, 0, 0, 0.155, 0.419, 0.17, 0.044)
+    box(s, "Iron", char, 0, 0, 0.102, 0.607, 0.273, 0.079, 0.005)
     box(s, "Iron", red, 0, 0, 0.799, 0.548, 0.196, 1.265, 0.008)
     sign(s, "board", 0, -0.102, 0.803, 0.432, 1.09, "Lit")
     for side in (-1, 1):
@@ -379,15 +401,23 @@ def roomgrill():
         for k in range(5):
             ring(O, "Iron", steel, x, y, 2.084 + 0.151 * k, 0.11, 0.014, 12)
         light(O, x + 0.747, y, 2.955, 56)
-    box(O, "Iron", steel, 5.979, 4.329, 0.637, 0.818, 3.582, 0.942)
+    box(O, "Iron", steel, 5.979, 4.426, 0.619, 0.818, 3.68, 0.949)
     for j in range(3):
         box(O, "Oak", cedar, 5.983, 3.246 + j * 1.201, 1.134, 0.91, 1.196, 0.078)
+    # Dry table setting for an empty room: sauce, chopsticks and tongs.
+    for j in range(3):
+        y = 1.852 + j * 1.617
+        condiments(O.at(3.053, y, pi / 2, 0.915), char)
+        tong_trough(O.at(4.205, y), 0, 0, 0.915, 1)
+    receipt(O, 6.17, 3.169, 1.173, pi)
+    pinpad(O, 5.678, 3.245, 1.173, -pi / 2)
     for j in range(6):
-        bottle(O.at(5.807, 2.895 + j * 0.216, -pi / 3, 1.179), j)
+        bottle(O.at(5.879, 3.553 + j * 0.216, -pi / 3, 1.173), j)
     menu(O, 2.875, 5.636, 6.471, 2.205)
     light(O, 5.84, 2.121, 2.953, 67)
     return {
         "front": ((4.203, -6.78, 1.592), (4.28, 0, 1.919), 43),
+        "returns": ((3.724, -1.586, 1.371), (3.713, 0.016, 0.607), 39),
         "detail": ((5.719, -2.247, 1.559), (4.461, 0.214, 1.478), 46),
     }
 

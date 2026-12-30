@@ -210,8 +210,7 @@ async function check(mobile) {
           [path[j], path[j - 1]],
         ]) {
           const end = w.move(...a, b[0] - a[0], b[1] - a[1])
-          if (!w.clear(...a) || Math.hypot(end[0] - b[0], end[1] - b[1]) > 0.001)
-            return { i, j, a, b, end }
+          if (!w.clear(...a) || Math.hypot(end[0] - b[0], end[1] - b[1]) > 0.001) return { i, j, a, b, end }
         }
       }
     }
@@ -255,8 +254,7 @@ async function check(mobile) {
           Math.sin(b.rotation.y) > 0.65,
         visible: layer.visible,
         valid: walkers.every(
-          (a) =>
-            world.clear(a.position.x, a.position.z) && Math.hypot(a.position.x, a.position.z) > 5.48,
+          (a) => world.clear(a.position.x, a.position.z) && Math.hypot(a.position.x, a.position.z) > 5.48,
         ),
         litter: world.scene.getObjectByName('Trees / litter').geometry.drawRange.count,
         leaves: world.scene.getObjectByName('Zelkova / crowns').geometry.drawRange.count,
@@ -268,9 +266,10 @@ async function check(mobile) {
   // offices and West Center Building. Do not leave orphan staff behind.
   const counters = [...workers.map(([name]) => name), 'cafe', 'desk'].sort()
   assert.deepEqual(initial.counters, counters)
-  for (const name of ['cycles', 'tantan', 'taiyaki', 'capsule']) assert.ok(!initial.counters.includes(name))
-  assert.equal(initial.staff, 30)
-  assert.equal(initial.models, 30)
+  for (const name of ['cycles', 'tantan', 'taiyaki', 'capsule', 'curry'])
+    assert.ok(!initial.counters.includes(name))
+  assert.equal(initial.staff, 29)
+  assert.equal(initial.models, 29)
   assert.ok(initial.axles)
   for (const type of ['wall', 'plant', 'drinks', 'bins']) assert.ok(initial.bays[type] > 0, type)
   assert.ok(initial.valid)
@@ -588,8 +587,7 @@ async function check(mobile) {
         [88, -16.78],
       ])
       const rotary = w.scene.getObjectByName('station/rotary')
-      if (!rotary?.geometry.attributes.position.array.every(Number.isFinite))
-        failed.push('rotary geometry')
+      if (!rotary?.geometry.attributes.position.array.every(Number.isFinite)) failed.push('rotary geometry')
       const source = w.scene.getObjectByName('Atrium / 1F')
       const pos = source.geometry.attributes.position
       for (let k = 0; k < pos.count; k++) {
@@ -881,8 +879,7 @@ async function check(mobile) {
       const during = await push(31)
       assert.ok(
         Math.abs(entered[1] - during[1]) > 0.3 &&
-          Math.hypot(...atStation(during[0], during[2]).map((n, i) => n - [booth.u, booth.d][i])) <
-            0.125,
+          Math.hypot(...atStation(during[0], during[2]).map((n, i) => n - [booth.u, booth.d][i])) < 0.125,
         JSON.stringify([entered, during]),
       )
       const arrival = await step(56)
@@ -1077,8 +1074,7 @@ async function check(mobile) {
       window.cityWorld.residents.children.every((obj) => {
         let valid = true
         obj.traverse((m) => {
-          if (m.isSkinnedMesh && !m.geometry.attributes.position.array.every(Number.isFinite))
-            valid = false
+          if (m.isSkinnedMesh && !m.geometry.attributes.position.array.every(Number.isFinite)) valid = false
         })
         return valid
       }),
@@ -1228,8 +1224,7 @@ async function check(mobile) {
         ).length,
         flow: audience.map((a) => a.userData.flow),
         progress: audience.reduce((s, a) => s + a.userData.progress, 0),
-        open: w.scene.children.filter((a) => a.name === 'closed/desk' && a.userData.aperture > 0.3)
-          .length,
+        open: w.scene.children.filter((a) => a.name === 'closed/desk' && a.userData.aperture > 0.3).length,
       }
     })
   async function scene(n, frames = 58) {
@@ -1311,10 +1306,7 @@ async function check(mobile) {
     JSON.stringify(stop.at(-1)),
   )
   const [[back, waiting]] = await rainState([54, 12], 1, 157)
-  assert.ok(
-    back.open === 1 && !back.wait && back.moving && waiting.wait,
-    JSON.stringify([back, waiting]),
-  )
+  assert.ok(back.open === 1 && !back.wait && back.moving && waiting.wait, JSON.stringify([back, waiting]))
   await click('[data-time=night]')
   const [[dry]] = await rainState([12], 1, 43)
   assert.ok(!dry.wait && dry.moving, JSON.stringify(dry))

@@ -289,13 +289,14 @@ export const retailFronts = [
     ],
   },
   {
-    title: 'カレー食堂 太陽',
-    caption: '創作店　／　黄色い庇と食品サンプル',
+    // Keep the three former survey URLs for this same corner.
+    title: 'マクドナルド 池袋西口店',
+    caption: 'のとやビル　／　二面の庇と注文カウンター',
     portrait: 86,
     views: [
-      ['curry', 'curry', 50.74044, -107.43362, 0.38889, 0.05, 48],
-      ['spice', 'curry', 50.24331, -110.67586, 0.7425, -0.00324, 54],
-      ['samples', 'curry', 49.41818, -111.41462, 0.56933, -0.14062, 49],
+      ['curry', 'curry', 60.53986, -104.82474, -0.38555, 0.20833, 69],
+      ['spice', 'curry', 63.86229, -117.18891, -1.70414, 0.18262, 49],
+      ['samples', 'curry', 58.314, -114.68504, -0.97249, -0.05605, 38],
     ],
   },
   {
@@ -303,7 +304,7 @@ export const retailFronts = [
     caption: '池袋西口ショップ　／　I.TOWER',
     portrait: 98,
     views: [
-      ['donut', 'guitar', 77.16844, -143.1749, -0.97487, 0.24668, 58],
+      ['donut', 'guitar', 75.70159, -143.75395, -0.91083, 0.31454, 69],
       ['iced', 'guitar', 73.24999, -144.33414, -0.92117, 0.04801, 59],
       ['glaze', 'guitar', 70.66608, -144.78518, -0.61167, -0.08447, 34],
     ],
@@ -579,6 +580,9 @@ export function tourStop(view: RetailView, range = view.range) {
 export function retailPose(view: RetailView, portrait: boolean) {
   const pose = view.pose
   if (!portrait) return pose
+  // Keep the lower sign, the upper wordmark and both door leaves visible.
+  if (view.id === 'donut')
+    return { ...pose, x: 75.81159, z: -142.89695, yaw: -0.986, pitch: 0.256, fov: 98 }
   // Two dispensers sit across the window from the registers. On a tall
   // screen keep both ends of the counter in frame when rotating the phone.
   if (view.id === 'seven') return { ...pose, fov: 94 }

@@ -1,23 +1,9 @@
-import { SphereGeometry } from 'three'
-import {
-  type Store,
-  metal,
-  brick,
-  wood,
-  tile,
-  light,
-  enamel,
-  satin,
-  stainless,
-  lanternPaper,
-  menuInk,
-} from './mesh.ts'
-import { bottle, prototypeMesh as part, footShade } from './fixtures.ts'
+import { type Store, metal, wood, tile, light, enamel, stainless, lanternPaper } from './mesh.ts'
+import { bottle, footShade } from './fixtures.ts'
 import { burner, donburi, stockBench, hood, stool, paperSlips, placard, noren } from './serviceware.ts'
 import { boards, lattice, panel, reveal, sash } from './joinery.ts'
-import { dish } from './diningArt.ts'
 import { condiments } from './dining.ts'
-import { cups, plates } from './crockery.ts'
+import { plates } from './crockery.ts'
 import { grill } from './laneCounters.ts'
 import { teppan, bamboo } from './kitchen.ts'
 import { flag } from './lettering.ts'
@@ -52,48 +38,19 @@ function pinSpots(s: Store, x: number, z: number, n: number, col: number) {
   }
 }
 
-// Size the spice window in metres from the right-hand pier, keeping
-// the shelf, bottles and louvres together on the same centreline.
-function spiceWindow(s: Store) {
-  const centre = s.width / 2 - 0.14 - 1.028
-  return { centre, left: centre - 0.716, right: centre + 0.716 }
-}
-
 // Customer side. The clear break between the till and the left-hand
 // doorway continues into a single working lane behind the counter.
-export function kitchen(s: Store, i: number, x: number, width: number, door: number) {
+export function kitchen(s: Store, i: 0 | 1, x: number, width: number, door: number) {
   const { base: b, goods: g, small: d } = s
   const skewers = i === 0,
-    wok = i === 1,
-    key = skewers ? 'skewers' : wok ? 'wok' : 'curry'
+    key = skewers ? 'skewers' : 'wok'
   const start = x - width * 0.5,
-    end = x + width * 0.5
-  const shade = skewers ? 0x8d4f27 : wok ? 0xae271d : 0xe3b77f
-  const trimmed = key === 'curry' ? 1.37 : 0
-  const run = width - trimmed
-  if (skewers || wok)
-    noren(
-      s,
-      key === 'skewers' ? 'skewers' : 'wok',
-      door,
-      2.412,
-      skewers ? 1.69 : 1.805,
-      skewers ? 0.562 : 0.46,
-      0.639,
-      2.674,
-    )
+    run = width
+  const shade = skewers ? 0x8d4f27 : 0xae271d
+  noren(s, key, door, 2.412, skewers ? 1.69 : 1.805, skewers ? 0.562 : 0.46, 0.639, 2.674)
   // Curved metal lip and narrow toe space above the black skirting.
   b.box(shade, x, 1.055, -1.617, width + 0.081, 0.082, 0.615, skewers ? wood : enamel)
-  b.box(
-    skewers ? brown : wok ? 0x671d19 : 0x532b1d,
-    x,
-    0.586,
-    -1.398,
-    width,
-    0.87,
-    0.057,
-    skewers ? wood : tile,
-  )
+  b.box(skewers ? brown : 0x671d19, x, 0.586, -1.398, width, 0.87, 0.057, skewers ? wood : tile)
   g.box(steel, x, 1.052, -1.309, width + 0.084, 0.019, 0.017, metal)
   g.box(iron, x, 0.169, -1.346, width + 0.025, 0.177, 0.061)
   if (skewers)
@@ -102,7 +59,7 @@ export function kitchen(s: Store, i: number, x: number, width: number, door: num
   const count = Math.max(2, Math.floor((run - 0.41) / 0.6))
   for (let j = 0; j < count; j++) {
     const u = start + 0.493 + ((run - 0.493) * (j + 0.5)) / count
-    stool(s, u, -0.91, skewers ? 0x51382e : wok ? red : 0xa15e23, 0.069, 0.694)
+    stool(s, u, -0.91, skewers ? 0x51382e : red, 0.069, 0.694)
   }
   for (const p of [start + 0.68, start + run - 0.251]) condiments(s, p, 1.096, -1.799, 0x925632)
   footShade(g, 0x4a392c, [x, 0.071, -1.53], width, 0.887, wood)
@@ -133,7 +90,7 @@ export function kitchen(s: Store, i: number, x: number, width: number, door: num
     s.fixture(2.044, -1.471, -Math.PI / 2, () => placard(s, key, 0, 1.664, 0, 0.762))
     for (const z of [-0.583, -2.337])
       s.fixture(-2.013, z, Math.PI / 2, () => paperSlips(s, key, 0, 2.16, 0, 0.205, 0.713))
-  } else if (wok) {
+  } else {
     stockBench(s, 0.028, 0.897, -2.984, 4.023, 0.561, 0.069)
     hood(s, 0.49, back, 2.975, 2.001, 2.731)
     teppan(s, 0.883, 0.897, -2.954, 6)
@@ -158,76 +115,6 @@ export function kitchen(s: Store, i: number, x: number, width: number, door: num
       d.pot(iron, u, 1.171, -1.528, 0.059, 0.011, 1, enamel)
       d.box(cream, u, 1.19, -1.521, 0.021, 0.026, 0.038)
     }
-  } else {
-    // Spice kitchen. A two-level food sample cabinet sits beside the
-    // doorway. The dishes stay inside its glazing, away from the seats.
-    const u = -s.width / 2 + 0.898,
-      { centre } = spiceWindow(s)
-    currySamples(s, u)
-    // A single display shelf inside the small return window. Keep these
-    // jars close enough to be seen obliquely from the neighbouring lane.
-    b.box(brown, centre, 1.157, -0.076, 1.406, 0.052, 0.264, wood)
-    b.box(brass, centre, 1.186, -0.021, 1.375, 0.013, 0.017, metal)
-    for (const side of [-1, 1]) g.box(iron, centre + side * 0.58, 1.107, -0.067, 0.028, 0.049, 0.172, metal)
-    const spices = [0x922d14, 0xbd7814, 0xb7a038, 0x573529, 0x7c9029, 0xbe4b17]
-    for (const [j, c] of spices.entries()) {
-      const x = centre - 0.507 + j * 0.195 + (j < 2 ? 0 : 0.065),
-        z = -0.102 + 0.014 * Math.sin(j * 1.8)
-      const height = [0.222, 0.166, 0.244, 0.239, 0.181, 0.223][j],
-        top = 1.183 + height
-      g.pot(c, x, top - height * 0.5, z, 0.067, height, 1, enamel, 12)
-      g.pot(brass, x, top + 0.012, z, 0.069, 0.024, 1, metal, 12)
-      g.pot(0x502d1b, x, top + 0.034, z, 0.043, 0.019, 0.84, wood, 10)
-      g.box(cream, x, 1.28, z + 0.066, 0.078, 0.049, 0.006)
-      d.box(c, x, 1.281, z + 0.07, 0.049, 0.008, 0.002)
-    }
-    b.box(0x60391c, 0, 2.399, 0.961, s.width - 0.05, 0.034, 0.07, wood)
-    for (let j = 0; j < 22; j++) {
-      const a = -s.width / 2 + ((j + 0.5) * s.width) / 22
-      if (j % 2 === 0) b.box(0xffedbe, a, 2.517, 0.996, s.width / 22, 0.218, 0.021)
-    }
-    stockBench(s, 0.676, 0.95, -2.994, 5.258, 0.564, 0.069)
-    hood(s, 0.326, back, 2.938, 2.154, 2.746)
-    for (const [a, r] of [
-      [-0.692, 0.177],
-      [-0.018, 0.215],
-      [0.669, 0.189],
-      [1.288, 0.249],
-    ])
-      burner(s, a, 0.95, -2.952, r, a > 0)
-    for (const y of [1.535, 1.919]) {
-      g.box(brown, 2.526, y, -3.153, 1.348, 0.042, 0.283, wood)
-      g.box(0xffce73, 2.526, y - 0.032, -3.048, 1.317, 0.021, 0.039, light)
-      for (let j = 0; j < 8; j++) {
-        const a = 1.984 + j * 0.151,
-          h = y + 0.021
-        const depth = 0.085 + 0.053 * s.random()
-        g.pot(
-          [0xa5461d, 0xc59229, 0x6d3525, 0x949340][(j + Math.floor(y * 17)) % 4],
-          a,
-          h + depth / 2,
-          -3.144,
-          0.057,
-          depth,
-          1,
-          satin,
-        )
-        g.pot(steel, a, h + depth + 0.016, -3.144, 0.059, 0.032, 1, stainless)
-        d.box(cream, a, h + 0.047, -3.086, 0.056, 0.036, 0.003)
-      }
-    }
-    for (let i = 0; i < 4; i++) plates(s, 2.074 + i * 0.287, 0.951, -2.948, 7 - i, cream)
-    for (let i = 0; i < 4; i++) cups(g, 1.999 + i * 0.173, 1.096, -1.824, 1 + i, 0xe4dbca)
-    placard(s, key, -2.524, 1.624, -3.243, 0.983)
-    pinSpots(s, 0.457, -1.379, 4, 0x884927)
-    // The far end of the counter has a return instead of a blocked stool.
-    const p = end - 0.279
-    b.box(0x532b1d, p, 0.533, -0.832, 0.481, 0.932, 0.989, wood)
-    b.box(shade, p, 1.055, -0.809, 0.539, 0.082, 0.993, wood)
-    stool(s, p - 0.724, -0.713, 0xa15e23, 0.069, 0.694)
-    g.pot(0x804122, p, 1.218, -0.542, 0.106, 0.245, 0.86, enamel)
-    d.pot(cream, p, 1.345, -0.542, 0.086, 0.015, 1, enamel)
-    g.pot(0x53231a, p, 1.379, -0.542, 0.024, 0.052, 1, enamel)
   }
 }
 function wokPan(s: Store, x: number, y: number, z: number) {
@@ -241,111 +128,6 @@ function wokPan(s: Store, x: number, y: number, z: number) {
   d.rod(steel, [x - 0.03, y + 0.278, z], [x + 0.178, y + 0.407, z + 0.191], 0.007, stainless)
   d.rod(iron, [x + 0.178, y + 0.407, z + 0.191], [x + 0.299, y + 0.48, z + 0.28], 0.013)
   d.oval(steel, x - 0.03, y + 0.278, z, 0.055, 0.018, 0.076, 0, 0.73, stainless, true)
-}
-function currySamples(s: Store, x: number) {
-  const { base: b, goods: g, small: d } = s,
-    z = -0.414
-  b.box(brown, x, 0.298, z, 1.26, 0.46, 0.531, wood)
-  b.box(0x683521, x, 1.227, z - 0.256, 1.251, 1.462, 0.045, wood)
-  for (const a of [-1, 1]) b.box(0x803516, x + 0.604 * a, 1.215, z, 0.048, 1.446, 0.518, wood)
-  b.box(brass, x, 1.938, z, 1.261, 0.083, 0.566, metal)
-  g.box(brass, x, 1.968, z, 1.181, 0.031, 0.48, metal)
-  s.casePane(x, 1.197, z + 0.224, 1.164, 1.392)
-  for (let j = 0; j < 2; j++) {
-    const y = 0.568 + j * 0.648
-    b.box(cream, x, y, z, 1.145, 0.049, 0.486, enamel)
-    g.box(0xffd681, x, y + (j ? 0.625 : 0.612), z + 0.196, 1.108, 0.019, 0.052, light)
-    for (const side of [-1, 1]) {
-      const u = x + side * 0.279,
-        id = j * 2 + (side > 0 ? 1 : 0)
-      if (id === 3) {
-        g.pot(cream, u, y + 0.18, z, 0.097, 0.313, 1.12, enamel, 16)
-        d.pot(0xf2c677, u, y + 0.33, z, 0.091, 0.016, 1, enamel)
-        g.oval(0x77a441, u - 0.026, y + 0.349, z + 0.015, 0.027, 0.008, 0.043, 0.3, 0.72)
-        d.rod(0x90251c, [u, y + 0.309, z], [u + 0.068, y + 0.443, z], 0.008)
-      } else {
-        modelDish(s, u, y + 0.025, z - 0.017, id)
-      }
-      g.box(iron, u, y + 0.049, z + 0.195, 0.417, 0.119, 0.026, wood)
-      g.sign(dish('curry', id), u, y + 0.052, z + 0.21, 0.401, 0.078, 0, 0, menuInk)
-    }
-  }
-}
-
-// The top shelf is at eye level. The samples rest on angled brass
-// cradles with the fronts tilted toward the glazing and the price strip.
-const sample = new SphereGeometry(1, 10, 6)
-function modelDish(s: Store, x: number, base: number, z: number, id: number) {
-  const { goods: g, small: d } = s
-  const tilt = id === 2 ? 0.49 : 0.29,
-    c = Math.cos(tilt),
-    sn = Math.sin(tilt)
-  const plateY = base + 0.131
-  const onPlate = (u: number, y: number, v: number): [number, number, number] => [
-    x + u,
-    plateY + y * c - v * sn,
-    z + y * sn + v * c,
-  ]
-  for (const side of [-1, 1]) {
-    const a = side * 0.069
-    g.rod(brass, [x + a, base, z - 0.128], onPlate(a, 0.002, -0.114), 0.011, metal, 7)
-    g.rod(brass, [x + a, base, z + 0.129], onPlate(a, 0.002, 0.114), 0.011, metal, 7)
-    g.rod(brass, onPlate(a, -0.004, -0.126), onPlate(a, -0.004, 0.128), 0.011, metal, 7)
-  }
-  g.add(part('Sideplate'), cream, onPlate(0, 0, 0), [1.788, 1.574, 1.788], enamel, [tilt, 0, 0])
-  const form = (
-    tint: number,
-    u: number,
-    h: number,
-    v: number,
-    w: number,
-    a: number,
-    b: number,
-    yaw = 0,
-  ) => {
-    g.add(sample, tint, onPlate(u, h, v), [w, a, b], 0, [tilt, yaw, 0])
-  }
-  form(id === 1 ? 0x7c3019 : 0xaa5117, 0.049, 0.036, 0.002, 0.124, 0.032, 0.149)
-  form(0xfff5dc, -0.068, 0.057, 0, 0.079, 0.055, 0.12, 0.022)
-  // Pickles, parsley, and a different topping for each sample.
-  for (let k = 0; k < 5; k++) {
-    d.oval(
-      0x5d7e27,
-      ...onPlate(-0.061 + 0.019 * Math.sin(k * 2.41), 0.111, 0.04 * Math.cos(k * 1.04)),
-      0.007,
-      0.005,
-      0.006,
-    )
-    d.oval(
-      0xd83818,
-      ...onPlate(-0.016 + 0.014 * Math.sin(k * 2.41), 0.056, 0.106 + 0.007 * k),
-      0.016,
-      0.011,
-      0.011,
-    )
-  }
-  if (id === 2) {
-    for (let k = 0; k < 3; k++)
-      form(0xffbd3a, 0.043, 0.069, 0.061 * (k - 1), 0.083, 0.014, 0.058, k * 0.594)
-  } else if (id === 1) {
-    for (let k = 0; k < 5; k++) {
-      const v = (k - 2) * 0.047,
-        w = 0.091 - 0.008 * (k - 2) ** 2
-      form(0xc57624, 0.019, 0.09, v, w, 0.029, 0.023, 0.12)
-      d.oval(0xfaaf57, ...onPlate(0.043, 0.117, v), w * 0.47, 0.004, 0.008)
-    }
-  } else {
-    for (let k = 0; k < 4; k++)
-      form(
-        k % 2 ? 0xef8726 : 0x77381c,
-        0.036 + 0.057 * (k % 2),
-        0.067,
-        0.049 * (k - 1.6),
-        0.025,
-        0.016,
-        0.027,
-      )
-  }
 }
 
 // The post to the left of the twin doors is sometimes only 19 cm
@@ -362,7 +144,7 @@ export function diningBay(s: Store, i: number, l: number, r: number, side: 'entr
     sash(s, [split, r, 0.611, 2.637], brown, 0xffcc82)
     lattice(s, [split + 0.024, r - 0.021, 0.625, 2.634], 0x744228, 0.082, 0.038)
     paperSlips(s, 'skewers', (l + split) / 2 + 0.111, 2.436, 0.12, 0.18, 0.645)
-  } else if (i === 1) {
+  } else {
     if (side === 'entry') return panel(s, bay, 0x96261c, tile)
     // Red lacquered rails, gold edging and a patterned privacy skirt.
     const mid = l + 0.392 * (r - l)
@@ -382,25 +164,6 @@ export function diningBay(s: Store, i: number, l: number, r: number, side: 'entr
       s.goods.box(red, u, 1.27, 0.127, 0.035, 0.035, 0.004, wood, 0, 0, 0.7854)
     }
     paperSlips(s, 'wok', 0.043, 2.209, 0.115, 0.163, 0.619)
-  } else if (side === 'entry') {
-    // The samples are separately glazed. Keep the cabined dishes lit
-    // but close the wall immediately above the cabinet.
-    sash(s, [l, r, 0.611, 1.984], brown)
-    panel(s, [l, r, 1.984, 2.637], 0x9f5039, brick)
-  } else {
-    const { left, right } = spiceWindow(s)
-    reveal(s, bay, [left, right, 1.102, 2.082], 0x9c4936, brick, 0x40251c)
-    // A pair of narrow louvred shutters beside the spice window.
-    for (const x of [left - 0.186, right + 0.155]) {
-      panel(s, [x - 0.137, x + 0.137, 1.102, 2.082], iron)
-      for (let j = 0; j < 13; j++)
-        s.base.box(0x5d3725, x, 1.161 + j * 0.071, 0.102, 0.231, 0.058, 0.028, wood, 0, 0.418)
-    }
-    panel(s, [left, right, 1.892, 1.923], brown, wood, 0.1)
-    placard(s, 'curry', 0.424, 1.524, 0.102, 0.874, brown)
-    for (const x of [0.09, 0.758]) s.goods.box(brass, x, 2.165, 0.104, 0.027, 0.205, 0.031, metal)
-    s.base.box(iron, 0.424, 2.24, 0.115, 0.968, 0.062, 0.071, metal)
-    s.base.box(0xffce89, 0.424, 2.204, 0.134, 0.894, 0.012, 0.025, light)
   }
 }
 
@@ -414,13 +177,9 @@ export function diningLeaf(s: Store, i: number, x: number, side: number, frame: 
   if (i === 0) {
     sash(s, [l, r, 1.007, 2.632], frame, 0xffdea2, -0.069)
     lattice(s, [l + 0.037, r - 0.037, 1.014, 2.632], 0x714427, 0.107, 0.021, -0.06)
-  } else if (i === 1) {
+  } else {
     sash(s, [l, r, 1.007, 1.309], frame, 0xffddb7, -0.069)
     sash(s, [l, r, 1.309, 2.632], frame, 0, -0.069)
-  } else {
-    sash(s, [l, r, 1.007, 2.033], frame, 0, -0.069, 0.077)
-    panel(s, [l, r, 2.033, 2.632], frame, wood, -0.072, 0.038)
-    panel(s, [l + 0.067, r - 0.067, 1.746, 1.78], frame, wood, -0.061, 0.045)
   }
   const pull = x - side * 0.234
   s.base.box(brass, pull, 1.18, -0.054, 0.026, 0.43, 0.018, metal)

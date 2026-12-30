@@ -11,7 +11,9 @@ from model import args, camera, key, output, publish, scene, site
 from studio import render_lod
 
 stairwell = None
-if key == "donut":
+if key == "notoya":
+    from notoya import views
+elif key == "donut":
     from donut import views
 elif key in ("westpark","civic","sumitomo","wics","stone","strix","sugiyama","center","tower"):
     from importlib import import_module

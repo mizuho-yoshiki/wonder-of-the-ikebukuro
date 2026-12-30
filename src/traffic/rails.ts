@@ -31,8 +31,10 @@ export const runs: Run[] = [
   [west(44.56, 20.63), west(44.77, 16.43), 'frame'],
   [[37.56, -107.27], [40.44, -105.63], 'frame'],
   [[42.89, -104.28], [48.26, -101.32], 'frame'],
-  [[71.54, -123.79], [75.53, -133.74], 'pipe'],
-  [[69.07, -117.63], [66.5, -111.2], 'pipe'],
+  // The station stair cheeks already guard these two stretches.
+  // Terminate each rail short of the open side of the landing.
+  [[71.54, -123.79], [73.22, -127.9], 'pipe'],
+  [[69.07, -117.63], [70.41, -121.04], 'pipe'],
   // Keep the whole 3.8 m crossing clear, not just the centre line.
   [[72.14, -68.8], [74.75, -65.71], 'frame'],
   // Continue from the east end of the shelter to the splayed corner.
@@ -52,8 +54,10 @@ export const runs: Run[] = [
   [[65.47, -74.02], [67.48, -72.8], 'pipe'],
   [[30.57, -37.29], [31.32, -21.86], 'chain'],
   [[31.32, -21.86], [31.68, -6.38], 'chain'],
+  [[31.68, -6.38], [31.71, -4.87], 'chain'],
   [[31.71, -4.87], [31.8, 2.03], 'chain'],
   [[31.8, 2.03], [31.28, 9.03], 'chain'],
+  [[31.28, 9.03], [31.19, 9.73], 'chain'],
   [[31.19, 9.73], [28.76, 22.05], 'chain'],
   // Chain posts on the shop side in the Metropolitan Hotel walking guide.
   [[37, -37.27], [37.84, -18.35], 'chain'],

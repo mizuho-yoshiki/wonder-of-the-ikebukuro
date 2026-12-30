@@ -2,6 +2,7 @@
 
 from math import cos, pi, sin
 from random import Random
+from service_tools import pinpad, receipt
 from architecture import (
     H,
     W,
@@ -331,7 +332,22 @@ def bento():
     shutter(O, 4.353, 9.821, -0.093, 2.78, 0x8B8C79, True)
     wall(O, 4.39, 8.228, 0xBA7949, 0.055, 0.937, 0.147, 0.749, "Oak")
     box(O, "Lacquer", 0xE7E6D8, 6.337, 0.408, 0.945, 3.909, 0.954, 0.068, 0.009)
-    window(O, 4.413, 8.206, 3, 0.557, 1.071, 2.625, 0x988767, rail=1.987)
+    # The case and the service hatch are adjacent. A continuous pane would
+    # prevent the staff from passing anything to customers.
+    window(O, 4.413, 6.925, 2, 0.606, 0.982, 2.624, 0x877B65, rail=1.987)
+    for x in (6.929, 8.209):
+        box(O, "Iron", 0x88735D, x, 0.607, 1.799, 0.047, 0.104, 1.64, 0.004)
+    for z in (1.795, 2.619):
+        box(O, "Iron", 0x88735D, 7.57, 0.607, z, 1.294, 0.114, 0.051)
+    pane(O, "Glass", 0xB4CACA, 7.57, 0.607, 2.207, 1.262, 0.814)
+    # Guide tracks, a raised sash and its lift handle.
+    for x in (6.969, 8.165):
+        box(O, "Iron", steel, x, 0.575, 1.804, 0.021, 0.037, 1.64)
+    box(O, "Iron", alu, 7.57, 0.573, 1.757, 1.211, 0.066, 0.037)
+    for x in (7.466, 7.647):
+        box(O, "Iron", steel, x, 0.616, 1.757, 0.021, 0.044, 0.026)
+    rod(O, "Iron", steel, (7.466, 0.638, 1.757), (7.647, 0.638, 1.757), 0.011)
+    box(O, "Iron", steel, 7.568, 0.078, 0.987, 1.174, 0.286, 0.018, 0.004)
     staff(O, 8.359, 9.74, 0.418, 0x7E5A33, 2.705, "service")
     for j in range(3):
         x = 5.067 + j * 1.244
@@ -345,16 +361,20 @@ def bento():
         g = O.at(x, 0.333, pi / 2)
         pane(g, "Case", 0xC6DAD4, 0, 0, 1.245, 0.408, 0.507)
     for row, z in enumerate((1.019, 1.286)):
-        box(O, "Iron", steel, 5.717, 0.334, z, 2.477, 0.411, 0.043)
+        box(O, "Iron", steel, 5.686, 0.334, z, 2.477, 0.411, 0.043)
+        box(O, "Iron", 0xA59977, 5.686, 0.121, z, 2.466, 0.022, 0.043)
         for j in range(8):
             x = 4.669 + j * 0.289
             n = (j + row * 3) % 8
-            plaque(O, "price" + str(n), x, 0.102, z + 0.006, 0.155, 0.066, "Tag", 0x927451, 0.012, 0.004)
+            plaque(O, "price" + str(n), x, 0.089, z + 0.006, 0.155, 0.066, "Tag", 0x927451, 0.012, 0.004)
             for slot in range(1 + (j + row) % 2):
                 g = O.at(x, 0.239 + 0.171 * slot, rng.uniform(-0.04, 0.04), z + 0.022)
                 box(g, "Object", 0x402F2A, 0, 0, 0.023, 0.242, 0.163, 0.046, 0.007)
                 for side in (-1, 1):
                     box(g, "Object", 0xB64923, 0, side * 0.079, 0.045, 0.242, 0.006, 0.008)
+                    box(g, "Object", 0x7D3824, side * 0.118, 0, 0.045, 0.006, 0.154, 0.008)
+                box(g, "Object", 0x201E1D, 0.004, 0, 0.051, 0.006, 0.157, 0.019)
+                box(g, "Object", 0x201E1D, 0.06, 0.028, 0.049, 0.112, 0.005, 0.014)
                 box(g, "Object", day, -0.055, 0, 0.052, 0.114, 0.137, 0.031, 0.011)
                 if n == 5:
                     box(g, "Object", 0x293023, -0.057, 0, 0.069, 0.108, 0.13, 0.005)
@@ -400,11 +420,11 @@ def bento():
                             5,
                         )
                 elif n in (1, 5, 4):
-                    box(g, "Object", 0xB3552C, 0.058, -0.015, 0.056, 0.086, 0.098, 0.026, 0.006)
+                    box(g, "Object", 0xB3552C, 0.058, -0.021, 0.056, 0.086, 0.093, 0.026, 0.006)
                     box(
                         g,
                         "Object",
-                        (0xD17734 if n == 5 else 0xF08558),
+                        (0xE5A556 if n == 5 else 0xF08558),
                         0.058,
                         -0.017,
                         0.074,
@@ -456,28 +476,58 @@ def bento():
                             0.005,
                             0.002,
                         )
-    pane(O, "Case", 0xD2DFCE, 5.681, 0.109, 1.246, 2.39, 0.538)
+    pane(O, "Case", 0xD2DFCE, 5.681, 0.108, 1.246, 2.43, 0.538)
+    for j in range(3):
+        x = 4.488 + j * 0.804
+        box(O, "Iron", 0xB19772, x, 0.111, 1.251, 0.012, 0.025, 0.528)
+    box(O, "Iron", steel, 5.683, 0.334, 0.99, 2.43, 0.41, 0.023)
     box(O, "Iron", steel, 5.697, 0.345, 1.537, 2.45, 0.493, 0.063)
     box(O, "Glow", warm, 5.698, 0.139, 1.497, 2.361, 0.035, 0.011)
-    box(O, "Object", graphite, 7.578, 0.424, 1.091, 0.303, 0.291, 0.194, 0.011)
-    sign(O, "pad", 7.578, 0.271, 1.095, 0.089, 0.133, "Tag")
-    for x, tag in [(7.629, "order"), (5.553, "pickup")]:
-        plaque(O, tag, x, 0.531, 2.161, 0.798, 0.225, "Lit", alu, 0.034, 0.009)
-        for off in (-0.315, 0.315):
-            rod(O, "Iron", 0x916D44, (x + off, 0.553, 2.268), (x + off, 0.553, 2.706), 0.006)
+    section("03  A clear pass · card terminal and wrapping supplies")
+    # 580 mm for collection, 580 mm to take the next order.
+    pinpad(O, 7.736, 0.093, 0.996, -0.057)
+    receipt(O, 8.029, 0.415, 0.979, pi, pending=True)
+    box(O, "Object", graphite, 7.735, 0.417, 1, 0.274, 0.184, 0.042, 0.009)
+    rod(O, "Iron", graphite, (7.736, 0.434, 1.017), (7.736, 0.434, 1.22), 0.026)
+    box(O, "Object", graphite, 7.736, 0.429, 1.233, 0.332, 0.052, 0.201, 0.007, 0.145)
+    box(O, "Object", 0x213F48, 7.736, 0.461, 1.237, 0.302, 0.013, 0.168, 0, 0.145)
+    # A small customer display, not a full-sized register facing the road.
+    box(O, "Object", 0x313837, 7.736, 0.399, 1.236, 0.218, 0.029, 0.085, 0.005)
+    box(O, "Glow", 0x5C938B, 7.736, 0.383, 1.236, 0.193, 0.004, 0.054)
+    box(O, "Iron", alu, 8.016, 0.106, 1.078, 0.143, 0.124, 0.164, 0.005)
+    for j in range(7):
+        a = O.at(7.963 + 0.017 * j, 0.102 + 0.018 * sin(j), rng.uniform(-0.12, 0.12))
+        box(a, "Object", 0xF7EDDC, 0, 0, 1.215, 0.013, 0.013, 0.124 + 0.021 * cos(j), 0, -0.052)
+        box(a, "Object", jade, 0, -0.009, 1.233, 0.011, 0.003, 0.02)
+    for j in range(6):
+        a = O.at(7.276 + 0.004 * sin(j), 0.756, 0.021 * cos(j), 0.979 + j * 0.009)
+        box(a, "Object", (0xB98954, 0xE8C589)[j % 2], 0, 0, 0.0045, 0.297, 0.208, 0.009)
+    for x, tag in [(7.878, "order"), (7.256, "pickup")]:
+        plaque(O, tag, x, 0.516, 2.019, 0.567, 0.167, "Lit", alu, 0.04, 0.009)
+        for off in (-0.222, 0.222):
+            rod(O, "Iron", 0x916D44, (x + off, 0.536, 2.098), (x + off, 0.536, 2.704), 0.006)
     for j in range(8):
         x = 5.095 + 0.422 * j
-        plaque(O, "price" + str(j), x, 3.782, 1.726, 0.375, 0.173, "Print", 0x917455, 0.035, 0.013)
+        plaque(O, "price" + str(j), x, 3.782, 1.726, 0.375, 0.173, "Print", 0x917455, 0.054, 0.013)
     box(O, "Iron", steel, 6.793, 3.281, 0.617, 4.089, 0.921, 1.113)
     box(O, "Iron", steel, 6.677, 3.256, 2.295, 2.92, 1.017, 0.436)
+    box(O, "Iron", 0x9C958A, 6.681, 3.244, 2.633, 1.247, 0.843, 0.257)
+    box(O, "Iron", 0x484846, 6.677, 3.202, 2.067, 2.783, 0.626, 0.027)
+    for i in range(19):
+        box(O, "Iron", steel, 5.405 + i * 0.142, 3.202, 2.053, 0.023, 0.615, 0.02)
+    for u in (4.979, 7.597, 8.494):
+        box(O, "Iron", 0xBABAB3, u, 2.813, 0.862, 0.329, 0.024, 0.269, 0.004)
+        rod(O, "Iron", steel, (u - 0.117, 2.77, 0.927), (u + 0.117, 2.77, 0.927), 0.011)
+        for h in (-0.109, 0.109):
+            box(O, "Iron", steel, u + h, 2.788, 0.927, 0.017, 0.044, 0.028)
     for k in range(2):
         turn(
             O,
             "Iron",
             steel,
-            5.408 + k * 0.851,
-            3.056,
-            1.18,
+            5.473 + k * 0.851,
+            3.115,
+            1.173,
             [(0.167, 0), (0.195, 0.194), (0.198, 0.259), (0.189, 0.287), (0.033, 0.334), (0.033, 0.361)],
             16,
         )
@@ -560,76 +610,113 @@ def media():
     sign(O, "trade", W * 0.5, -0.909, 2.427, 1.394, 0.301, "Print")
     blade(O, "flag", W - 0.14, -0.437, 3.722, 0.517, 1.972)
 
-    # One copy of each sleeve in the pair of street-facing bins.
+    # A shelf of used Japanese CD cases has a narrow spine, a hinge and
+    # a clear lip. The taller DVD sleeves get their own dividers.
     front = Random(157).sample([i for i in range(40) if i != 20], 36)
 
     def setofrecords(flavour):
         mix = Random(219 + flavour)
         covers = front[flavour * 6 : (flavour + 1) * 6]
         for k, cover in enumerate(covers):
-            x = 0.051 + k * 0.134
-            # Some dividers have been thumbed through. Leave the price
-            # sticker on the sleeve rather than floating in front of a gap.
+            x = 0.059 + k * 0.135
             first = mix.choice((0, 0, 0, 1, 2))
-            for j in range(first, 6):
-                y = 0.036 + j * 0.037
-                h = mix.choice((0.138, 0.166, 0.169, 0.186))
-                z = h * 0.5 + 0.002
+            dvd = flavour in (0, 4) or k == 3
+            w, h = (0.13, 0.19) if dvd else (0.129, 0.127)
+            for j in range(first, 8):
+                y = 0.039 + j * 0.023
+                z = 0.5 * h * 0.9928 + 0.001
                 box(
                     O,
                     "Object",
-                    mix.choice((0x343337, 0xE2DDD8, 0x695656, 0xD8B551, 0x3C5463)),
+                    mix.choice((0x24252C, 0xDED9C8, 0x6D5E5A, 0xBE8537, 0x364963)),
                     x,
                     y,
                     z,
-                    0.126,
-                    0.024,
+                    w,
+                    0.016,
                     h,
                     pitch=-0.12,
                 )
                 if j == first:
-                    sign(O, "disk" + str(cover), x, y - 0.014, z, 0.121, h - 0.004, "Tag", -0.12)
+                    sign(O, "disk" + str(cover), x + 0.004, y - 0.009, z, w - 0.015, h - 0.006, "Tag", -0.12)
+                    box(O, "Iron", 0xACAFB2, x - 0.059, y - 0.009, z, 0.008, 0.0025, h - 0.002, 0, -0.12)
                     if mix.random() < 0.64:
+                        # Price sticker follows the cover, including its lean.
                         sign(
                             O,
                             "price" + str(mix.randrange(5)),
                             x + mix.choice((-0.026, 0.026)),
-                            y - 0.015 + (h * 0.5 - 0.026) * 0.12,
-                            h - 0.026,
-                            0.061,
-                            0.029,
+                            y - 0.011 + (h * 0.5 - 0.024) * 0.12,
+                            h - 0.024,
+                            0.05,
+                            0.024,
                             "Tag",
                             -0.12,
                         )
+                if j in (first, 7):
+                    box(
+                        O,
+                        "Iron",
+                        0xC0BFBC,
+                        x,
+                        y + 0.12 * (h * 0.5 - 0.003),
+                        h * 0.993 - 0.002,
+                        0.126,
+                        0.016,
+                        0.003,
+                        0,
+                        -0.12,
+                    )
 
-    for which, x in enumerate((0.614, 1.572, 4.621, 5.524)):
-        box(O, "Oak", 0x7D4031, x, 0.878, 0.413, 0.883, 0.862, 0.72, 0.008)
+    for which, x in enumerate((0.613, 1.541, 4.574, 5.465)):
+        box(O, "Oak", 0x7D4031, x, 0.878, 0.413, 0.861, 0.862, 0.72, 0.008)
         for j in range(3):
-            z = 0.785 + j * 0.144
-            y = 0.441 + j * 0.249
-            box(O, "Oak", 0xB27945, x, y + 0.112, z - 0.076, 0.89, 0.276, 0.143)
+            z = 0.789 + j * 0.148
+            y = 0.447 + j * 0.257
+            box(O, "Oak", 0xB27945, x, y + 0.1275, (0.771 + z) * 0.5, 0.861, 0.255, z - 0.771)
             group = (which * 3 + j) % 6
-            instance("Record rack " + str(group), O.at(x - 0.381, y, 0, z), lambda: setofrecords(group))
+            slot = O.at(x - 0.396, y, 0, z)
+            if which > 1:
+                # Reuse sets in a different order across the door.
+                group = (group + 2) % 6
+            instance("Record rack " + str(group), slot, lambda: setofrecords(group))
+            for i in (-1, 1):
+                box(O, "Oak", 0xAE744F, x + i * 0.423, y + 0.123, z + 0.055, 0.014, 0.248, 0.124, 0.002)
+            for k in range(5):
+                box(O, "Object", 0x7B4D30, x - 0.269 + k * 0.135, y + 0.124, z + 0.036, 0.003, 0.228, 0.074)
             plaque(
                 O,
                 "crate" + str((3 * which + j) % 8),
-                x - 0.091,
-                y - 0.026,
-                z + 0.027,
-                0.344,
-                0.092,
+                x - 0.069,
+                y - 0.031,
+                z + 0.033,
+                0.296,
+                0.071,
                 "Tag",
                 steel,
-                0.017,
+                0.023,
                 0.004,
             )
-            box(O, "Oak", 0xBD8A59, x, y, z + 0.021, 0.89, 0.019, 0.052)
+            box(O, "Oak", 0xBD8A59, x, y, z + 0.021, 0.853, 0.019, 0.052)
+        # Kick plate and a face-out album on each low panel.
+        box(O, "Iron", 0x3B312E, x, 0.437, 0.138, 0.857, 0.027, 0.12)
+        for i in range(3):
+            off = (i - 1) * 0.258
+            box(O, "Oak", 0x41291B, x + off, 0.43, 0.497, 0.229, 0.045, 0.265, 0.003)
+            sign(O, "disk" + str((i + which * 8 + 3) % 40), x + off, 0.406, 0.497, 0.213, 0.253, "Tag")
+            box(O, "Iron", 0xB7A997, x + off, 0.418, 0.366, 0.234, 0.059, 0.018)
+    # Shelf standards run into the rear partition.
+    for x in (0.724, 1.962, 3.205, 4.45, 5.385):
+        box(O, "Iron", 0x664539, x, 4.285, 1.315, 0.035, 0.066, 2.532)
+        for j in range(4):
+            box(O, "Iron", 0x4C3F37, x, 4.145, 0.734 + j * 0.489, 0.022, 0.313, 0.035)
+
     # The wall combines face-out jackets and closely spaced spines.
     inventory = Random(3157)
     back = iter(inventory.sample(range(40), 38))
     for i in range(4):
         z = 0.776 + i * 0.489
-        box(O, "Oak", 0xAB7246, 3.047, 4.129, z, 4.538, 0.309, 0.063)
+        box(O, "Oak", 0xAB7246, 3.047, 4.129, z, 4.741, 0.367, 0.063)
         for j in range(11):
             x = 0.926 + j * 0.414
             if (i, j) in ((0, 2), (1, 5), (1, 8), (2, 1), (3, 6), (3, 10)):
@@ -652,15 +739,31 @@ def media():
             x += inventory.uniform(-0.018, 0.018)
             centre = z + 0.0315 + h / 2
             box(O, "Object", navy, x, 4.118, centre, 0.311, 0.153, h)
-            sign(O, "disk" + str(cover), x, 4.034, centre, 0.298, h - 0.012, "Tag")
-    # A compact side counter with a glass tray and a working area behind.
-    end = O.at(4.353, 3.41, -pi / 2)
-    wall(end, 0.094, 1.657, 0x815846, 0.057, 0.994, 0.04, 0.622, "Oak")
-    box(end, "Wall", 0xC69664, 0.873, 0.315, 1.017, 1.665, 0.768, 0.066, 0.008)
-    box(end, "Iron", graphite, 0.58, 0.385, 1.254, 0.073, 0.088, 0.387)
-    box(end, "Object", graphite, 0.58, 0.334, 1.382, 0.481, 0.079, 0.275, 0.009)
-    plaque(end, "cash", 0.788, 0.033, 1.994, 1.294, 0.221, "Lit", 0x223346, 0.067, 0.012)
-    for x in (0.174, 1.38):
+            sign(O, "disk" + str(cover), x, 4.04, centre, 0.298, h - 0.012, "Tag")
+    # This counter is perpendicular to the shopfront. Allow for the
+    # turn from the door to the bins and a clear strip on the cashier side.
+    end = O.at(4.318, 3.409, -pi / 2)
+    wall(end, 0.08, 1.34, 0x815846, 0.051, 0.994, 0.04, 0.622, "Oak")
+    box(end, "Wall", 0xC69664, 0.71, 0.315, 1.017, 1.398, 0.768, 0.066, 0.008)
+    box(end, "Iron", graphite, 0.584, 0.358, 1.057, 0.243, 0.187, 0.014, 0.003)
+    box(end, "Iron", graphite, 0.584, 0.385, 1.252, 0.073, 0.088, 0.383)
+    box(end, "Object", graphite, 0.584, 0.334, 1.381, 0.481, 0.079, 0.275, 0.009)
+    box(end, "Object", 0x84949C, 0.584, 0.293, 1.386, 0.243, 0.006, 0.086)
+    receipt(end, 0.186, 0.365, 1.05, pi)
+    pinpad(end, 0.286, 0.095, 1.05, 0.131)
+    # The customer can use the front of the tray while a clerk turns over
+    # a stack of cases at the back, without blocking the pin pad or monitor.
+    box(end, "Iron", 0x5A5854, 1.084, 0.168, 1.056, 0.443, 0.295, 0.012, 0.003)
+    for i in (-1, 1):
+        box(end, "Iron", 0xB0AE9E, 1.084 + i * 0.215, 0.168, 1.073, 0.008, 0.293, 0.028, 0.002)
+    for i in range(7):
+        stk = end.at(1.141 + sin(i) * 0.007, 0.516, cos(i) * 0.136, 1.05 + i * 0.015)
+        box(stk, "Object", (0xD4CEBD, 0x353733, 0x7B3939)[i % 3], 0, 0, 0.0075, 0.141, 0.132, 0.015, 0.001)
+        box(stk, "Iron", 0xCBA563, -0.063, 0, 0.011, 0.012, 0.135, 0.007)
+        if i == 6:
+            sign(stk, "disk28", 0.006, 0, 0.016, 0.123, 0.122, "Tag", -pi / 2)
+    plaque(end, "cash", 0.709, 0.033, 1.994, 1.294, 0.221, "Lit", 0x223346, 0.067, 0.012)
+    for x in (0.17, 1.264):
         rod(end, "Iron", steel, (x, 0.05, 2.079), (x, 0.05, 2.62), 0.006)
     for y in (0.271, 2.816):
         for x in (1.228, 3.097, 4.947):

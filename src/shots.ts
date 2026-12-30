@@ -320,7 +320,7 @@ export const nearby = [
   {
     slug: 'curry',
     icon: 'flame',
-    place: look('', 'カレー食堂 太陽', 'SUN CURRY', 'dusk', 51.67, -107.25, 52.97, -113.03, 1.84, 74),
+    place: look('', 'のとやビル', 'NOTOYA BUILDING', 'dusk', 57.66, -106.58, 55.83, -113.18, 3.18, 74),
   },
   {
     slug: 'steps',

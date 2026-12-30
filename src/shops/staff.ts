@@ -32,7 +32,6 @@ export const workers: Staff[] = [
   ['patisserie', 0.81, -2.421, 6, '#e2d3b5'],
   ['pottery', 0.71, -2.42, 12, '#395d65'],
   ['pharmacy', 0.574, -2.396, 5, '#efece8'],
-  ['curry', 0.584, -2.391, 17, '#9b4f27'],
   ...[...northSites, ...southSites].map<Staff>(({ key, worker }) => [key, ...worker]),
 ]
 
@@ -84,14 +83,7 @@ export function shiftRoute(key: string, shop: T.Object3D, x: number, z: number) 
   return { checkout, north, south, points }
 }
 
-export function shiftWalk(
-  key: string,
-  shop: T.Object3D,
-  x: number,
-  z: number,
-  world: World,
-  sees: InView,
-) {
+export function shiftWalk(key: string, shop: T.Object3D, x: number, z: number, world: World, sees: InView) {
   const route = shiftRoute(key, shop, x, z)
   const { checkout, north, south } = route
   const points = route.points.map(([k, a, b]) => ({

@@ -1,165 +1,80 @@
-import { test } from 'node:test'
+// [operation, left, shallow, low, right, deep, high] in metres.
+// Interior volumes are checked even when the player stays outside.
+import test from 'node:test'
 import assert from 'node:assert/strict'
-import * as T from 'three'
-import { World } from '../src/world.ts'
-import { layout, unpack } from './fronts.check.mjs'
-import { terraceSkin } from '../src/brasserie.ts'
-import { DeckShade } from '../src/shops/deckShade.ts'
-import { Batch, Store } from '../src/shops/mesh.ts'
-import { diningRoom } from '../src/shops/belgian.ts'
-import { parkGrill } from '../src/shops/grillHouse.ts'
-import { fitout } from '../src/shops/fitout.ts'
+import { Box3, Vector3 } from 'three'
+import { layout, unpack, visitFace } from './fronts.check.mjs'
 
-function check(mobile, key, width, make, visit) {
-  const s = new Store(new World(mobile), new T.Vector3(), 0, width, 37)
-  assert.ok(fitout[key])
-  make(s)
-  s.fit(key)
-  for (const [tier, b] of [s.base, s.goods, s.small].entries()) {
-    const g = b.geometry()
+const cases = {
+  donut: [
+    ['陳列側', 2.586, 0.64, 0.2, 3.39, 5.85, 1.86],
+    ['ケースと調理台の間', 5.273, 1.1, 0.169, 6.44, 5.94, 1.86],
+  ],
+  grill: [
+    ['客席の右', 4.705, 1.3, 0.148, 5.455, 5.68, 1.844],
+    ['手前と客席の間', 5.576, 1.216, 0.181, 6.344, 2.342, 1.849],
+  ],
+  sandwich: [
+    ['サラダの注文位置', 2.695, 1.32, 0.158, 3.402, 4.962, 1.824],
+    ['冷蔵台の奥の作業帯', 4.331, 1.36, 0.151, 5.031, 4.73, 1.84],
+    ['カウンター席の背中', 3.05, 5.112, 0.166, 4.199, 7.621, 1.868],
+  ],
+  stretch: [['施術台の間', 4.761, 2.23, 0.179, 5.281, 5.225, 1.864]],
+  print: [
+    ['正面作業台の後ろ', 2.672, 2.314, 0.157, 4.251, 4.564, 1.854],
+    ['複合機の前', 0.36, 2.541, 0.163, 1.543, 4.779, 1.812],
+  ],
+  passage: [
+    ['受け渡し窓', 7.119, 0.046, 1.117, 7.464, 1.407, 1.65],
+    ['窓と厨房の間', 4.922, 1.316, 0.167, 9.273, 2.512, 1.846],
+  ],
+  media: [
+    ['買取窓口の左', 2.457, 0.426, 0.158, 3.887, 3.52, 1.863],
+    ['買取カウンターの内側', 5.123, 1.381, 0.177, 5.764, 3.468, 1.827],
+  ],
+  'notoya:1': [
+    ['注文列', 2.357, 0.638, 0.196, 4.722, 3.454, 1.864],
+    ['レジと厨房の間', 2.662, 4.601, 0.146, 8.913, 5.312, 1.867],
+    ['注文端末と会計', 4.382, 1.751, 0.154, 8.936, 3.372, 1.832],
+  ],
+  notoya: [
+    ['脇入口の上り口', 0.563, 0.526, 0.748, 1.691, 1.64, 2.481],
+    ['上り切った踊り場', 0.563, 1.751, 0.663, 1.517, 2.541, 2.648],
+  ],
+}
+test('8軒の接客面・施術台・作業用通路が、出力後の立体設備で塞がらない', async () => {
+  const failures = []
+  for (const [id, regions] of Object.entries(cases)) {
+    const [key, edge = 0] = id.split(':')
+    const site = layout.sites.find((s) => s.name === key)
+    const { scene, dispose } = await unpack(site)
+    const areas = regions.map(([name, x, d, y, r, b, h]) => ({
+      name,
+      volume: new Box3(new Vector3(x, y, -b), new Vector3(r, h, -d)),
+      hit: null,
+    }))
     try {
-      visit(g, tier)
-    } finally {
-      g.dispose()
-    }
-  }
-}
-for (const mobile of [false, true]) {
-  const mode = mobile ? '軽量' : '通常'
-  test(mode + '　ベル・オーブのテラス寄りの端からタップの裏へ抜ける通路がある', () => {
-    // Walk the length of the bar. Sweep a 70 cm wide volume including
-    // clothes, from above the floor to 1.85 m, across the counter end.
-    const aisle = new T.Box3(new T.Vector3(-1.209, 0.113, -6.025), new T.Vector3(-0.509, 1.945, -1.316))
-    check(mobile, 'belgaube', 8.6, diningRoom, (g) => {
-      const t = new T.Triangle()
-      for (let i = 0; i < g.index.count; i += 3) {
-        t.setFromAttributeAndIndices(
-          g.attributes.position,
-          g.index.getX(i),
-          g.index.getX(i + 1),
-          g.index.getX(i + 2),
-        )
-        if (aisle.intersectsTriangle(t)) assert.fail('通路内 ' + JSON.stringify(t))
-      }
-    })
-  })
-
-  test(mode + '　公園北の焼台と背面収納は斜めの内壁に収まる', () => {
-    const width = 4.01528330258277
-    check(mobile, 'restaurant', width, parkGrill, (g, tier) => {
-      const p = g.attributes.position
-      for (let i = 0; i < p.count; i++) {
-        const x = p.getX(i),
-          y = p.getY(i),
-          d = -p.getZ(i)
-        if (d < 0.15 || y < 0.08 || y > 2.68) continue
-        const side = x < 0 ? -1 : 1
-        const slope = x < 0 ? 0.484 : 0.457
-        const dist = width / 2 - side * (x - slope * d)
-        // The front lintel and the boards on the parcel boundary overlap
-        // the timber jambs. Equipment sits inside the inner faces.
-        assert.ok(dist >= -0.001)
-        if (d > 0.18 && (tier > 0 || dist > 0.02)) assert.ok(dist >= 0.129)
-      }
-    })
-  })
-}
-
-// Check full triangles of the built shop, including instanced GLB parts.
-// Test each leg in its local frame so diagonal streets need no axis-aligned estimates.
-function corridor(name, from, to, floor = 0.113, high = 1.945) {
-  const dx = to[0] - from[0],
-    dz = to[1] - from[1]
-  const axis = new T.Matrix4().makeRotationY(Math.atan2(-dx, -dz)).setPosition(from[0], 0, from[1]).invert()
-  const volume = new T.Box3(
-    new T.Vector3(-0.325, floor, -Math.hypot(dx, dz)),
-    new T.Vector3(0.325, high, 0),
-  )
-  return (g, world = new T.Matrix4()) => {
-    const local = axis.clone().multiply(world)
-    const t = new T.Triangle()
-    const v = g.attributes.position
-    for (let i = 0; i < (g.index?.count ?? v.count); i += 3) {
-      t.setFromAttributeAndIndices(
-        v,
-        g.index?.getX(i) ?? i,
-        g.index?.getX(i + 1) ?? i + 1,
-        g.index?.getX(i + 2) ?? i + 2,
-      )
-      t.a.applyMatrix4(local)
-      t.b.applyMatrix4(local)
-      t.c.applyMatrix4(local)
-      if (volume.intersectsTriangle(t)) assert.fail(name + ' ' + JSON.stringify(t))
-    }
-  }
-}
-
-test('串焼きの路地は完成GLBで配膳台を左から回り、背後を横切れる', async () => {
-  const site = layout.sites.find((s) => s.name === 'supper')
-  const around = corridor('串焼き左', [1.889, -0.666], [1.889, -2.994], 0.137)
-  const pass = corridor('串焼き裏', [1.564, -2.682], [5.227, -2.682], 0.137)
-  let count = 0
-  await unpack(site, false, (scene) => {
-    scene.updateMatrixWorld(true)
-    const matrix = new T.Matrix4()
-    scene.traverse((o) => {
-      if (!o.isMesh) return
-      for (let j = 0; j < (o.isInstancedMesh ? o.count : 1); j++) {
-        if (o.isInstancedMesh) o.getMatrixAt(j, matrix)
-        else matrix.identity()
-        matrix.premultiply(o.matrixWorld)
-        around(o.geometry, matrix)
-        pass(o.geometry, matrix)
+      scene.updateMatrixWorld(true)
+      let count = 0
+      visitFace(scene, site, +edge, (triangle, mat) => {
         count++
-      }
-    })
-  })
-  assert.ok(count > 0)
-})
-
-for (const mobile of [false, true]) {
-  const mode = mobile ? '軽量' : '通常'
-  test(mode + '　ベル・オーブのテラス両側の席から扉へ出られ、上の切文字の隙間から室内が見える', () => {
-    const b = new Batch(0, mobile)
-    terraceSkin(b, new DeckShade())
-    const g = b.geometry()
-    try {
-      for (const sign of [-1, 1]) {
-        corridor('テラス通路', [sign * 0.53, 2.84], [sign * 0.53, -3.18], 0.25)(g)
+        for (const a of areas) {
+          if (a.hit || !a.volume.intersectsTriangle(triangle)) continue
+          const mid = triangle
+            .getMidpoint(new Vector3())
+            .toArray()
+            .map((x) => +x.toFixed(3))
+          a.hit = { mat, mid }
+        }
+      })
+      assert.ok(count > 500, key)
+      for (const { name, hit, volume } of areas) {
+        assert.ok(!volume.isEmpty(), name)
+        if (hit) failures.push([key, name, hit.mat, ...hit.mid])
       }
     } finally {
-      g.dispose()
+      dispose()
     }
-    const signGap = corridor('採光部', [-1.167, 0.218], [-1.167, -0.009], 2.867, 2.974)
-    const entrance = corridor('扉から店内', [-0.855, 0.11], [-0.855, -1.385], 0.25)
-    let letters = 0
-    check(mobile, 'belgaube', 8.6, diningRoom, (geom, tier) => {
-      signGap(geom)
-      entrance(geom)
-      if (tier !== 0) return
-      const p = geom.attributes.position
-      for (let j = 0; j < p.count; j++) {
-        if (
-          p.getY(j) > 3.05 &&
-          p.getY(j) < 3.55 &&
-          p.getZ(j) > 0.045 &&
-          p.getZ(j) < 0.07 &&
-          Math.abs(p.getX(j)) < 3.1
-        )
-          letters++
-      }
-    })
-    assert.ok(letters > 150, '切文字が遠景に残る')
-  })
-
-  test(mode + '　公園北の調理窓から斜め壁に沿って配膳台の裏へ通れる', () => {
-    const cook = corridor('焼台から左端', [-0.615, -1.142], [-0.113, -2.724])
-    const turn = corridor('角を回る', [-0.173, -2.555], [-0.022, -2.984])
-    const rear = corridor('棚の手前', [-0.057, -2.947], [2.731, -2.947])
-    check(mobile, 'restaurant', 4.01528330258277, parkGrill, (g) => {
-      cook(g)
-      turn(g)
-      rear(g)
-    })
-  })
-}
+  }
+  assert.equal(failures.length, 0, JSON.stringify(failures))
+})

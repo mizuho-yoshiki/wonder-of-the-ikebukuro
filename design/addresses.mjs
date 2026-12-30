@@ -1,6 +1,13 @@
 // One record per old survey bay, not one tenant per bay. Preserve pre-Blender keys
 // but use the station side for sandwich, whose entrance faces a different edge.
 const addresses = {
+  notoya: [
+    'B',
+    4,
+    'マクドナルド 池袋西口店・のとやビル',
+    2,
+    '西池袋1-19-7。角を回る赤い庇、二面の看板と1・2階の窓、黒い柱、上層の帯窓。カウンター、機器、造作、照明は推定。',
+  ],
   westpark: [
     'B',
     4,

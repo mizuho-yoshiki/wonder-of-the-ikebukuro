@@ -28,7 +28,6 @@ const rooms: Record<string, number> = {
   bakery: 3.553,
   bottles: 3.553,
   patisserie: 3.298,
-  curry: 3.298,
   skewers: 3.298,
   wok: 3.298,
   izakaya: 4.245,

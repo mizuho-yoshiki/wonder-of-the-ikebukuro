@@ -597,8 +597,7 @@ function approach(w: World, m: T.Material) {
   for (const [x, z] of [
     [30, -72.72],
     [79.6, -84.35],
-    [66.6, -118.93],
-    [74.79, -138.4],
+    // Directional fittings at the Hope Center use the surveyed heads.
     // The lamps previously stood in the bus lane and the new crossing.
     [27.71, -90.41],
     [42.18, -105.55],

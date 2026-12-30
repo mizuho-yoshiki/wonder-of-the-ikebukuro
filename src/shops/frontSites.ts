@@ -87,8 +87,12 @@ export const addresses = [
   // two tall piers, not the drum window to their east, set the primary face.
   address('civic', '51ffeb23', [1, 0, 2, 3, 4, 5, 6, 7, 8, 9, 11, 10], [1], 35.89, 0.57, 540, 1020),
   address('westpark', '69973567', [14, 15, 16, 0, 1, 13, 12, 11, 10], [0, 1], 12.78, 0.72, 660, 1200),
+  // Notoya's two street fronts meet by the station. The 29.1 m
+  // PLATEAU peak is a rooftop plant, not another three shop floors.
+  address('notoya', 'e809d906', [0, 1], [0], 21, 0.91),
 ]
 export const junction = new Set([
+  'notoya',
   'tower',
   'sumitomo',
   'center',
@@ -207,12 +211,17 @@ export function streetCap(site: Address | undefined, p: Point[]) {
 // Kept in the permanent collision layer: doors, queues and NPCs see them
 // even while the nearest file is loading or is no longer resident.
 export const projection: Record<string, [side: number, start: number, end: number, depth: number][]> = {
+  notoya: [
+    [0, 6.715, 7.183, 0.266],
+    [1, -0.06, 0.406, 0.266],
+  ], // two angled menus on the black post wrap past the corner
   westpark: [[0, -0.176, 0.711, 0.47]],
   sugiyama: [[0, 6.203, 7.428, 0.722]],
   grill: [
+    [0, 2.447, 4.696, 0.198],
     [0, 6.266, 6.785, 0.541],
-    [0, 6.427, 7.232, 0.456],
-  ], // lantern and weighted sign
+    [0, 6.427, 7.249, 0.456],
+  ], // returns along the raised sill, lantern and weighted sign
   supper: [
     [0, 0.108, 0.951, 0.384],
     [0, 1.361, 1.801, 0.597],

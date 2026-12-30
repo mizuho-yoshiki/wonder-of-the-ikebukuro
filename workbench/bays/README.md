@@ -11,7 +11,7 @@
 | [arcade.blend](masters/arcade.blend) | game cellar bank | player push stair tread | 二連の筐体・遊技と取出し、店の両隣の階段と持ち手 |
 | [belgian.blend](masters/belgian.blend) | belgaube restaurant | taps guest deck skewer pass | 透かしの切文字・タップ、卓上の器、焼き台と受け渡し口 |
 | [cook.blend](masters/cook.blend) | ramen noodles soba tsukemen | kit soup orders standing soba turn pickup | 食券機・湯切りと受け渡し、立ち食いの台と返却口 |
-| [hobs.blend](masters/hobs.blend) | gyoza wok curry skewers charcoal | pan case steam model spices back rail | 鉄板の蓋、炎と鍋の位置、串の仕込みと見本ケース |
+| [hobs.blend](masters/hobs.blend) | gyoza wok skewers charcoal | pan case steam back rail | 鉄板の蓋、炎と鍋の位置、串の仕込みと見本ケース |
 | [grocer.blend](masters/grocer.blend) | produce bottles rice | crates spring labels tray musubi wrapping | 通い箱の持ち手、長ねぎ・果実、酒棚とおむすびの道具 |
 | [coffee.blend](masters/coffee.blend) | records parlor bakery patisserie | wax cupping torch teas metal tray box gateau | 豆の見本・サイフォン、パンの盆とトング、洋菓子の箱 |
 | [music.blend](masters/music.blend) | guitar barber | bridge amp wall chairs basin jack | 弦・駒と吊金具、アンプ、理容椅子の脚と昇降台・鏡の作業面 |
@@ -23,6 +23,8 @@
 | [terminal.blend](masters/terminal.blend) | railDesk stationBar | chair forms wicket stamp paper sleeve machine | 旅行相談の机と椅子、コーヒー窓口用の作業機器と袋 |
 
 ベル・オーブの切文字は Liberation Serif Bold（SIL OFL）からメッシュに変換する。Linux 標準位置にない場合は `BAY_SERIF` にフォントの絶対パスを指定。フォントファイル自体はゲームに含めない。
+
+旧カレー店の原型と確認カメラは v1.6.8（`df2110a`）に保存。v1.6.12 からは[のとやビル](../fronts/notoya.py)で角の両面を扱う。
 
 ## 再生成と手直し
 
@@ -39,8 +41,8 @@ node workbench/bays/survey.mjs belgaube restaurant
 blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- belgian taps guest deck skewer pass
 node workbench/bays/survey.mjs ramen noodles soba tsukemen
 blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- cook kit soup orders standing soba turn pickup
-node workbench/bays/survey.mjs gyoza wok curry skewers charcoal
-blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- hobs pan case steam model spices back rail
+node workbench/bays/survey.mjs gyoza wok skewers charcoal
+blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- hobs pan case steam back rail
 node workbench/bays/survey.mjs produce bottles rice
 blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- grocer crates spring labels tray musubi wrapping
 node workbench/bays/survey.mjs records parlor bakery patisserie

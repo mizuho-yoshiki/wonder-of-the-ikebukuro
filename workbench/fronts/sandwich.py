@@ -30,6 +30,7 @@ from architecture import (
     warm,
     window,
 )
+from service_tools import pinpad, receipt
 from model import O, add, bar, box, letters, pane, path, rng, rod, section, sign, source, turn
 
 pine = 0x243D32
@@ -247,7 +248,9 @@ sign(O, "baguette1", 4.116, -0.291, 0.716, 0.597, 0.877, "Print", -0.223)
 section("05  Prep counter · chilled salad pans")
 # Cold well to the right as seen through the glass doors, followed by
 # the toaster, wraps, card terminal and collection shelf.
-g = O.at(3.634, 4.977, -pi / 2)
+# A hand can grasp the oven handle without blocking the whole aisle.
+# Allow 78 cm behind the cold well, and 90 cm by the closest seat.
+g = O.at(3.515, 4.977, -pi / 2)
 box(g, "Oak", wood, 1.956, 0.376, 0.457, 3.891, 0.761, 0.784, 0.012)
 for i in range(21):
     box(
@@ -265,13 +268,17 @@ for i in range(21):
 box(g, "Iron", alu, 1.964, 0.343, 0.849, 3.949, 0.847, 0.057, 0.008)
 box(g, "Iron", 0x797573, 2.501, 0.384, 0.892, 2.771, 0.657, 0.064)
 box(g, "Iron", slate, 2.524, 0.374, 0.917, 2.718, 0.618, 0.048)
-for x in (1.132, 2.505, 3.868):
+for x in (1.132, 2.505, 3.878):
     box(g, "Iron", alu, x, 0.024, 1.183, 0.042, 0.061, 0.655, 0.007)
     bar(g, "Iron", steel, (x, 0.023, 1.476), (x, 0.466, 1.583), 0.043)
-    box(g, "Iron", steel, x, 0.448, 1.242, 0.036, 0.029, 0.699)
+    # Clear span over the centre pan, with the two end braces
+    # outside the wells instead of driving the middle post into the salad.
+    if x != 2.505:
+        box(g, "Iron", steel, x + (-0.019 if x < 2 else 0.022), 0.446, 1.235, 0.031, 0.029, 0.72)
+box(g, "Iron", steel, 2.505, 0.448, 1.58, 2.795, 0.032, 0.031, 0.003)
 pane(g, "Case", 0xE5ECE1, 2.495, 0.019, 1.186, 2.749, 0.597)
 pane(g, "Case", 0xE4E3CF, 2.495, 0.227, 1.531, 2.749, 0.449, -1.336)
-pane(g.at(3.86, 0, pi / 2), "Case", 0xE4E2D3, 0.226, 0.014, 1.171, 0.408, 0.591)
+pane(g.at(3.907, 0, pi / 2), "Case", 0xE4E2D3, 0.226, 0.014, 1.171, 0.408, 0.591)
 box(g, "Iron", alu, 2.493, 0.026, 1.453, 2.812, 0.086, 0.106, 0.011)
 for i in range(2):
     sign(g, "veg", 1.817 + 1.366 * i, -0.022, 1.463, 1.298, 0.129, "Print")
@@ -285,40 +292,98 @@ for j in (0, 1):
         for d in (-1, 1):
             box(tray, "Iron", alu, d * 0.179, 0, 0.014, 0.012, 0.282, 0.044, 0.004)
             box(tray, "Iron", steel, 0, d * 0.136, 0.012, 0.366, 0.014, 0.041, 0.005)
-        c = [0x7A9148, 0xE97B64, 0x5D271B, 0xEEE3C3, 0xB33113, 0x52983B, 0x96853A][(i + 2 * j) % 7]
+        kind = (i + 2 * j) % 7
         for l in range(3):
             for m in range(5):
-                if rng.random() < 0.12:
+                if rng.random() < 0.08 + 0.028 * ((i + j) % 4):
                     continue
-                u = (m - 2) * 0.065
-                v = (l - 1) * 0.078
-                if i % 3 == 0:
-                    box(
-                        tray.at(u, v, rng.uniform(-0.5, 0.5)),
-                        "Object",
-                        c,
-                        u * 0.019,
-                        v * 0.062,
-                        0.044 + rng.random() * 0.017,
-                        0.069,
-                        0.076,
-                        0.054,
-                        pitch=0.29,
-                    )
-                else:
+                u = (m - 2) * 0.059 + rng.uniform(-0.007, 0.007)
+                v = (l - 1) * 0.071 + rng.uniform(-0.007, 0.007)
+                tile = tray.at(u, v, rng.uniform(-0.5, 0.5), 0.02)
+                # Ruffled lettuce, tomatoes, folded ham, cheese, pepper
+                # strips, cut cucumbers and pitted olives each catch different highlights.
+                if kind in (0, 4):
+                    for e in (-1, 1):
+                        c = (
+                            rng.choice([0x8DAE37, 0x6A8C36, 0xABC85A])
+                            if not kind
+                            else rng.choice([0xA6321D, 0xD64422, 0xE65A36])
+                        )
+                        box(
+                            tile.at(0, 0, rng.uniform(-0.481, 0.481)),
+                            "Object",
+                            c,
+                            0,
+                            0.009 * e,
+                            0.017,
+                            0.069,
+                            0.036 if not kind else 0.017,
+                            0.013,
+                            pitch=e * 0.66,
+                        )
+                elif kind in (1, 5):
+                    red = kind == 1
                     turn(
-                        tray,
+                        tile,
                         "Object",
-                        c,
-                        u,
-                        v,
-                        0.019,
-                        [(0.038, 0.0), (0.039, 0.021), (0.032, rng.uniform(0.028, 0.063))],
+                        0xC54428 if red else 0x426E30,
+                        0,
+                        0,
+                        0,
+                        [(0.032, 0), (0.034, 0.028), (0.029, 0.031)],
+                        9,
+                    )
+                    turn(
+                        tile,
+                        "Object",
+                        0xED6C40 if red else 0xB5C772,
+                        0,
+                        0,
+                        0.031,
+                        [(0.025, 0), (0.026, 0.002)],
                         8,
                     )
-        if i % 2 == 0:
-            bar(tray, "Iron", steel, (0.076, -0.017, 0.064), (0.138, 0.134, 0.171), 0.016)
-            bar(tray, "Iron", alu, (0.046, -0.024, 0.064), (0.132, 0.131, 0.168), 0.014)
+                    if red:
+                        for e in (-1, 1):
+                            box(tile, "Object", 0xFCC488, 0, 0.01 * e, 0.034, 0.017, 0.008, 0.002)
+                elif kind in (2, 3):
+                    for e in range(2):
+                        box(
+                            tile.at(0, 0, 0.18 * e),
+                            "Object",
+                            0xB56F57 if kind == 2 else 0xEBCC68,
+                            0,
+                            0,
+                            0.008 + 0.011 * e,
+                            0.063,
+                            0.056,
+                            0.012,
+                            0.002,
+                            0.043,
+                        )
+                else:
+                    turn(
+                        tile,
+                        "Object",
+                        0x443D22,
+                        0,
+                        0,
+                        0,
+                        [(0.012, 0), (0.026, 0.014), (0.018, 0.036), (0.009, 0.037), (0.008, 0.016)],
+                        8,
+                    )
+        if i % 2 == j:
+            for k in (-1, 1):
+                u = 0.066 + 0.022 * k
+                path(
+                    tray,
+                    "Iron",
+                    steel,
+                    [(u, 0.012, 0.032), (u + 0.016, 0.087, 0.062), (0.114, 0.123, 0.141)],
+                    0.006,
+                )
+                box(tray, "Iron", alu, u, 0.019, 0.033, 0.026, 0.073, 0.018, 0.004, 0.29)
+            box(tray, "Iron", slate, 0.114, 0.124, 0.141, 0.022, 0.027, 0.023, 0.006)
 for i in range(2):
     y = 3.884 - i * 1.322
     plaque(O.at(5.532, y, -pi / 2), "menu", 0, -0.027, 1.982, 1.109, 0.609, "Lit", slate, 0.095, 0.026)
@@ -326,14 +391,37 @@ for i in range(2):
     box(O, "Iron", steel, 5.417, y, 0.951, 0.571, 1.323, 0.043, 0.006)
 for j in range(5):
     for i in range(2):
-        box(O, "Wall", 0xEFE8D3, 5.331, 3.682 + 0.471 * i, 1.011 + j * 0.049, 0.289, 0.369, 0.043, 0.005)
-box(O, "Iron", slate, 5.274, 2.62, 1.274, 0.368, 0.616, 0.59, 0.029)
+        box(O, "Wall", 0xEFE8D3, 5.331, 3.682 + 0.471 * i, 0.995 + j * 0.045, 0.289, 0.369, 0.045, 0.005)
+        box(O, "Object", pine, 5.184, 3.682 + 0.471 * i, 0.995 + 0.045 * j, 0.009, 0.063, 0.044)
+box(O, "Iron", slate, 5.323, 2.62, 1.2675, 0.368, 0.616, 0.59, 0.026)
+oven = O.at(5.138, 2.62, -pi / 2)
 for i in range(2):
-    framed(O.at(5.063, 2.627, -pi / 2), 0, 0.015, 1.165 + 0.249 * i, 0.497, 0.189, 0x4F3826, steel, 0.019)
+    z = 1.147 + 0.241 * i
+    framed(oven, 0, 0, z, 0.497, 0.189, 0x4F3826, steel, 0.019)
+    path(
+        oven,
+        "Iron",
+        steel,
+        [
+            (-0.178, 0.003, z + 0.051),
+            (-0.178, -0.056, z + 0.051),
+            (0.178, -0.056, z + 0.051),
+            (0.178, 0.003, z + 0.051),
+        ],
+        0.012,
+    )
+    for e in (-1, 1):
+        box(oven, "Object", verdant if e > 0 else 0xE6A548, e * 0.267, -0.011, z, 0.027, 0.037, 0.049, 0.003)
+for j in range(12):
+    box(oven, "Iron", ink, -0.197 + 0.036 * j, -0.004, 1.012, 0.02, 0.013, 0.039)
 box(g, "Iron", alu, 0.56, 0.269, 1.045, 0.064, 0.051, 0.341)
 box(g, "Object", ink, 0.562, 0.269, 1.237, 0.416, 0.072, 0.281, 0.008, -0.16)
 sign(g, "sub", 0.563, 0.211, 1.24, 0.37, 0.093, "Lit", -0.16)
-box(g, "Object", 0x515259, 0.354, 0.027, 0.958, 0.154, 0.169, 0.129, 0.011)
+pinpad(g, 0.422, 0.051, 0.8775, -0.18)
+receipt(g, 0.88, 0.294, 0.8775, 0.146, pine)
+box(g, "Iron", slate, 0.558, 0.265, 0.887, 0.211, 0.184, 0.019, 0.004)
+box(g, "Object", pine, 0.162, 0.051, 0.889, 0.306, 0.249, 0.023, 0.006)
+box(g, "Iron", steel, 0.162, 0.051, 0.904, 0.291, 0.226, 0.008, 0.003)
 for i in (0, 1):
     rod(O, "Iron", slate, (3.68 + 0.806 * i, 2.116, 2.273), (3.68 + 0.806 * i, 2.116, 2.642), 0.012)
 plaque(O, "order", 4.087, 2.062, 2.157, 1.136, 0.216, "Lit", pine, 0.065)
@@ -346,13 +434,25 @@ for i in range(10):
 # A counter follows both sides at the back, leaving the till queue clear.
 for signum, x, y, l in [(1, 1.832, 6.74, 4.704), (-1, 5.397, 7.179, 3.846), (1, 1.832, 2.682, 1.837)]:
     box(O, "Oak", wood, x, y, 0.886, 0.518, l, 0.077, 0.008)
-    box(O, "Oak", 0x9A5F33, x - signum * 0.222, y, 0.502, 0.077, l, 0.774)
+    box(O, "Oak", 0x9A5F33, x - signum * 0.222, y, 0.452, 0.077, l, 0.793)
     box(O, "Oak", 0x975927, x - signum * 0.222, y, 0.99, 0.022, l, 0.141)
     for j in range(int(l / 0.609)):
+        v = y - l * 0.5 + 0.383 + j * 0.62
+        if v > 8.374:
+            continue
         u = x + signum * 0.517
-        v = y - l * 0.5 + 0.411 + j * 0.629
+        if j % 2 == 0:
+            plug = O.at(x - signum * 0.208, v, signum * pi / 2, 0.987)
+            box(plug, "Iron", ink, 0, -0.008, 0, 0.139, 0.02, 0.072, 0.004)
+            for h in (-1, 1):
+                box(plug, "Iron", slate, h * 0.032, -0.019, 0, 0.049, 0.006, 0.039, 0.002)
+                for k in (-1, 1):
+                    box(plug, "Object", 0x121214, h * 0.032 + 0.009 * k, -0.023, 0, 0.005, 0.003, 0.018)
         stool(O, u, v, 0.057, "footrest", ink, 0x302C28, "Wall", foot=slate, shadow=0.412)
 box(O, "Oak", wood, 3.641, 8.936, 0.884, 3.061, 0.41, 0.076, 0.011)
+for side in (-1, 1):
+    box(O, "Oak", 0x875B35, 3.641 + 1.347 * side, 8.935, 0.452, 0.066, 0.352, 0.793)
+    stool(O, 3.641 + side * 0.445, 8.473, 0.057, "footrest", ink, 0x302C28, "Wall", foot=slate, shadow=0.412)
 plaque(O, "tomato", 3.582, 9.104, 1.709, 1.529, 1.226, "Print", wood, 0.053)
 for s, x in [(1, 1.652), (-1, 5.579)]:
     plaque(O.at(x, 6.312, s * pi / 2), "tomato", 0, 0, 1.705, 1.331, 0.948, "Print", wood, 0.054)
@@ -371,6 +471,8 @@ sign(O, "exit", 2.067, 4.967, 2.26, 0.342, 0.124, "Lit")
 box(O, "Wall", chalk, 2.067, 5.021, 2.26, 0.361, 0.096, 0.148)
 rod(O, "Iron", slate, (2.067, 5.021, 2.279), (2.067, 5.021, 2.599), 0.015)
 views = {
+    "well": ((2.653, 2.846, 1.673), (3.928, 2.536, 1.034), 44),
+    "salon": ((3.077, 4.386, 1.599), (3.365, 8.349, 1.107), 59),
     "front": ((1.133, -8.472, 1.613), (4.402, 0.312, 2.349), 49),
     "detail": ((2.51, -0.539, 1.547), (3.876, 2.201, 1.274), 48),
     "lane": ((14.572, -1.29, 1.61), (6.12, 2.273, 1.695), 52),

@@ -169,7 +169,10 @@ function rice(s: Store) {
     b.pot(black, x, 2.593, -1.194, 0.011, 0.431)
     b.pot(0xffdaa1, x, 2.329, -1.194, 0.157, 0.25, 0.58, light)
   }
-  b.sign(poster(4), -0.141, 0.588, 0.113, 0.481, 0.644)
+  // A thin mounted print spans the slats and the proud cross rail.
+  // The sliding door passes in front of it, even when fully open.
+  b.box(0x513524, -0.141, 0.591, 0.116, 0.478, 0.644, 0.004, wood)
+  b.sign(poster(4), -0.141, 0.591, 0.119, 0.444, 0.61)
   b.box(black, 0.089, 1.685, -0.111, 0.337, 0.225, 0.178)
   g.box(steel, 0.09, 1.56, -0.119, 0.068, 0.094, 0.066, metal)
   g.box(0x304239, 0.083, 1.702, -0.007, 0.299, 0.12, 0.049)

@@ -22,6 +22,9 @@ import { avenueRows, ribs, warning, landingYaw } from '../src/tactile.ts'
 import { extraRoof } from '../src/shelterRoofs.ts'
 import { network, signalPost, signal, crossings } from '../src/traffic/network.ts'
 import { runs } from '../src/traffic/rails.ts'
+import { hopeBounds, hopeFixture, hopePaving } from '../src/owlSites.ts'
+import { retailPose, retailViews } from '../src/shops/retailViews.ts'
+import { decorateHope } from '../src/owlWalk.ts'
 import { avenueFlight } from '../src/avenue.ts'
 import { Batch } from '../src/shops/mesh.ts'
 import { elevation } from '../src/pavement.ts'
@@ -134,7 +137,10 @@ const road = new Bounds(),
   fixed = new Bounds(),
   barriers = new Bounds()
 for (const { type, p } of city.roads) if (type.startsWith('車')) road.polygon(p)
-for (const a of avenueStairs) stairBounds(fixed, a)
+for (const a of avenueStairs) {
+  stairBounds(fixed, a)
+  hopeBounds(barriers, a)
+}
 for (const i of crossings.keys())
   for (let side = 0; side < 2; side++) barriers.disc(...signalPost(signal(i), side), 0.129)
 for (const [[x, z], [u, v]] of runs)
@@ -146,6 +152,19 @@ for (const [[x, z], [u, v]] of runs)
     Math.atan2(z - v, u - x),
   )
 approachBounds(barriers)
+test('店巡りで12番裏のフクロウや階段際の灯具・電話に入らない', () => {
+  const fixtures = new Bounds()
+  for (const a of avenueStairs) {
+    stairBounds(fixtures, a)
+    hopeBounds(fixtures, a)
+  }
+  for (const view of retailViews) {
+    for (const portrait of [false, true]) {
+      const { x, z } = retailPose(view, portrait)
+      assert.ok(fixtures.clear(x, z, 0.255), view.id)
+    }
+  }
+})
 for (const { head: a, tiles } of avenueRows) {
   test('池袋駅' + a.code + ' 地理データの短辺、上屋、段差、雨粒、足止めを同じ軸で確認', () => {
     const p = city.buildings.find((b) => b.id.slice(5, 13) === a.parcel).p
@@ -171,7 +190,7 @@ for (const { head: a, tiles } of avenueRows) {
     for (let d = 0.26; d < a.run - 0.26; d += 0.16)
       for (const side of [-1, 1]) {
         const q = a.at(side * (a.width / 2 - 0.125), d)
-        if (edgeDistance(...q) > 0.1) assert.ok(barriers.clear(...q, 0.1), 'post ' + q)
+        assert.ok(edgeDistance(...q) > 0.1 && barriers.clear(...q, 0.1), 'post ' + q)
       }
     for (const mobile of [false, true]) {
       const b = new Batch(0, mobile)
@@ -182,7 +201,7 @@ for (const { head: a, tiles } of avenueRows) {
         sign(...args)
       }
       avenueFlight(b, a, a.height - elevation(a.x, a.z))
-      assert.equal(print.length, 4)
+      assert.equal(print.length, Number(a.code) < 10 ? 4 : 3)
       assert.ok(print.filter(([, x, y, z]) => y > 1.9 && z > -1).length === 2)
       const steps = new Set()
       for (let j = 0; j < b.position.length; j += 3) {
@@ -195,6 +214,57 @@ for (const { head: a, tiles } of avenueRows) {
     }
   })
 }
+test('10の角灯は車道側、11の電話と12のふくろうは南側の背面で歩道上に収まる', () => {
+  for (const a of avenueStairs.slice(2)) {
+    const f = hopeFixture(a)
+    assert.equal(f.type, { 10: 'lamp', 11: 'phones', 12: 'owl' }[a.code])
+    if (a.code === '10') assert.ok(f.x > 1 && f.d < 0 && a.c > 0)
+    else assert.ok(f.d > a.run + f.l / 2 && a.c < 0)
+    assert.ok(!barriers.clear(...a.at(f.x, f.d), 0.02))
+    for (let i = -1; i <= 1; i += 0.25)
+      for (let j = -1; j <= 1; j += 0.25) {
+        const pos = a.at(f.x + i * f.w * 0.5, f.d + j * f.l * 0.5)
+        assert.ok(road.clear(...pos, 0.035) && fixed.clear(...pos, 0.035), a.code + ' ' + pos)
+      }
+    for (const mobile of [false, true]) {
+      const b = new Batch(0, mobile)
+      decorateHope(b, a)
+      assert.ok(b.position.length > 420)
+      for (let j = 0; j < b.position.length; j += 3) {
+        const [x, y, z] = b.position.slice(j, j + 3)
+        assert.ok(Number.isFinite(x + y + z))
+        if (y > 0.03 && y < 1.75)
+          assert.ok(Math.abs(x - f.x) < f.w * 0.5 + 0.117 && Math.abs(z + f.d) < f.l * 0.5 + 0.117, [
+            a.code,
+            x,
+            y,
+            z,
+          ])
+      }
+    }
+  }
+  const gate = avenueStairs[4]
+  // Lock the boundary to the street side of the frontage.
+  for (const q of [
+    [0, -3],
+    [5.82, 7.5],
+    [4.34, -0.73],
+    [0, -0.73],
+  ])
+    assert.ok(edgeDistance(...gate.at(...q)) > 0)
+  for (const q of [
+    [0, -3.41],
+    [-2.36, 1.63],
+    [7, 0],
+  ])
+    assert.ok(edgeDistance(...gate.at(...q)) < 0)
+  for (const { path, width } of hopePaving)
+    for (let j = 1; j < path.length; j++)
+      for (let t = 0; t <= 1; t += 0.025) {
+        const pos = path[j].map((v, i) => v * t + path[j - 1][i] * (1 - t))
+        assert.ok(fixed.clear(...pos, width / 2) && road.clear(...pos, width / 2), pos.join(','))
+      }
+})
 test('ビックカメラ側、駅前の斜め横断。白線と縁石・誘導路の間を柵が塞がない', () => {
   const marks = crosswalks(city.roads, crossings)
   for (const [i, pair] of avenueCrossings.entries()) {
@@ -213,7 +283,7 @@ test('ビックカメラ側、駅前の斜め横断。白線と縁石・誘導�
       }
   }
   for (const [x, z, u, v] of ribs()) {
-    if (x < 29 || z > -78 || x > 66) continue
+    if (x < 29 || z > -78 || x > 85) continue
     for (let i = 0; i <= 60; i++) {
       const q = [x + ((u - x) * i) / 60, z + ((v - z) * i) / 60]
       assert.ok(fixed.clear(...q, 0.242) && barriers.clear(...q, 0.242), q.join(','))
@@ -276,4 +346,34 @@ test('駅前の4方向は同じ青。斜めの途中に止まらず、停車中�
     }
     assert.ok(green > 100 && check.every((a) => a.laps >= 1))
   }
+})
+test('10・11番間の柵は階段の車道側の袖壁に食い込まず、両背面の間に残る', () => {
+  const [ten, eleven] = avenueStairs.slice(2)
+  let metres = 0
+  const closest = [Infinity, Infinity]
+  for (const [a, b, type] of runs) {
+    if (type !== 'pipe') continue
+    const length = Math.hypot(a[0] - b[0], a[1] - b[1])
+    const steps = Math.ceil(length / 0.08)
+    for (let i = 0; i <= steps; i++) {
+      const x = a[0] + ((b[0] - a[0]) * i) / steps
+      const z = a[1] + ((b[1] - a[1]) * i) / steps
+      for (const stair of [ten, eleven]) {
+        const [u, d] = stair.local(x, z)
+        if (d >= 0 && d <= stair.run)
+          assert.ok(Math.abs(u) > stair.width / 2 + 0.04, [stair.code, x, z].join(','))
+      }
+      const [u, d] = ten.local(x, z)
+      if (i && Math.abs(u - ten.width / 2) < 0.22 && d > ten.run && eleven.local(x, z)[1] > eleven.run)
+        metres += length / steps
+      for (const [k, stair] of [ten, eleven].entries()) {
+        const [across, depth] = stair.local(x, z)
+        const gap = Math.hypot(Math.max(0, Math.abs(across) - stair.width / 2), depth - stair.run)
+        closest[k] = Math.min(closest[k], gap)
+      }
+    }
+  }
+  assert.ok(metres > 7.5, String(metres))
+  assert.ok(closest[0] > 2 && closest[0] < 2.5, String(closest))
+  assert.ok(closest[1] > 0.55 && closest[1] < 0.78, String(closest))
 })

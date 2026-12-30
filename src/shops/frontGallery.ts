@@ -29,8 +29,7 @@ function openStreet(site: FrontSite, layout: Street) {
       if (!face.tier && face.width > 2.5) candidates.push({ face, level: other.level, score: 0 })
   }
   const faces = site.faces.filter((f) => !f.tier)
-  const returns =
-    site.name === 'sugiyama' || site.name === 'tower' || site.name === 'azalea' || site.name === 'strix'
+  const returns = ['sugiyama', 'tower', 'azalea', 'strix', 'notoya'].includes(site.name)
   const bays = returns ? [faces[0], faces[site.name === 'azalea' ? 3 : 1]] : [faces[0]]
   for (const [i, bay] of bays.entries()) {
     const ax = (bay.r[0] - bay.l[0]) / bay.width,
@@ -262,8 +261,7 @@ export function prepareFront(scene: T.Group, site: FrontSite, layout: Street, te
         const scale = height * 0.5 * camera.projectionMatrix.elements[5]
         u.viewScale.value.set(p.x, p.y, p.z, scale)
         if (eye) main.setFromProjectionMatrix(matrix.multiplyMatrices(eye, scene.matrixWorld))
-        if (reflection)
-          wet.setFromProjectionMatrix(matrix.multiplyMatrices(reflection, scene.matrixWorld))
+        if (reflection) wet.setFromProjectionMatrix(matrix.multiplyMatrices(reflection, scene.matrixWorld))
         for (const { mesh, box, sphere, threshold, ranges } of bounds)
           mesh.visible = ranges
             ? ranges.apply(mesh.geometry, eye ? main : undefined, reflection ? wet : undefined)

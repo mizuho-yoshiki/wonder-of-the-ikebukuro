@@ -3,6 +3,7 @@ Look across the right-hand case before reaching the tills. No stock against the 
 """
 
 from math import atan2, cos, pi, sin, tau
+from service_tools import receipt, pinpad, handled_trays, tong_trough, water_station
 from fittings import cup_stack, stool
 from architecture import (
     H,
@@ -260,9 +261,32 @@ for x in (0.022, 1.161, 2.298, 3.439):
     box(g, "Iron", steel, x, 0.671, 1.39, 0.05, 0.05, 1.026)
     for z in (0.948, 1.195, 1.442, 1.689):
         box(g, "Iron", steel, x, 0.372, z - 0.035, 0.026, 0.678, 0.023)
-pane(g, "Case", 0xD0E6DC, 1.73, -0.039, 1.383, 3.445, 1.021)
-for x in (0.592, 1.726, 2.871):
-    box(g, "Iron", steel, x, -0.042, 1.392, 0.014, 0.028, 1.013, 0.002)
+# Three pairs of hinged doors. A return on the outer stiles leaves
+# the middle of each panel transparent rather than cutting through the price card.
+for bay in range(3):
+    c = 0.592 + bay * 1.139
+    box(g, "Iron", steel, c, -0.042, 1.392, 0.014, 0.028, 1.013, 0.002)
+    for side in (-1, 1):
+        hinge = c + side * 0.537
+        sideEdge = c + side * 0.031
+        pane(g, "Case", 0xD0E6DC, c + side * 0.276, -0.039, 1.383, 0.533, 1.003)
+        box(g, "Iron", graphite, sideEdge, -0.046, 1.389, 0.031, 0.023, 0.981, 0.003)
+        for z in (1.039, 1.781):
+            box(g, "Iron", steel, hinge, -0.053, z, 0.058, 0.014, 0.047, 0.003)
+            rod(g, "Iron", graphite, (hinge, -0.064, z - 0.027), (hinge, -0.064, z + 0.027), 0.009, 7)
+        path(
+            g,
+            "Iron",
+            steel,
+            [
+                (sideEdge, -0.055, 1.193),
+                (sideEdge, -0.117, 1.193),
+                (sideEdge, -0.117, 1.384),
+                (sideEdge, -0.055, 1.384),
+            ],
+            0.009,
+        )
+        rod(g, "Iron", graphite, (sideEdge, -0.117, 1.225), (sideEdge, -0.117, 1.352), 0.0125, 9)
 for x in (0.026, 3.434):
     pane(g.at(x, 0, pi / 2), "Case", 0xCAD9D2, 0.341, 0, 1.39, 0.731, 1.028)
 for z in (0.915, 1.162, 1.409, 1.656, 1.873):
@@ -361,12 +385,13 @@ for k in range(4):
                     rng.uniform(0.848, 0.939),
                 )
         plaque(g, "cake" + str(kind), x, -0.066, z + 0.003, 0.176, 0.063, "Tag", 0x554941, 0.015, 0.003)
+        box(g, "Iron", graphite, x, -0.051, z + 0.003, 0.159, 0.021, 0.044)
+        box(g, "Iron", steel, x, -0.071, z - 0.028, 0.181, 0.018, 0.008)
 # Shallow oak return underneath the customer-side glass.
 for x in (0.012, 3.453):
     box(g, "Iron", graphite, x, 0.681, 1.382, 0.055, 0.063, 1.043)
     for j in range(4):
         box(g, "Iron", steel, x, 0.347, 0.915 + 0.247 * j, 0.052, 0.698, 0.028)
-sign(g, "tray", 3.059, -0.171, 0.923, 0.423, 0.054)
 box(g, "Iron", steel, -0.334, -0.064, 1.073, 0.076, 0.06, 0.066)
 plaque(g, "number", -0.334, -0.094, 1.141, 0.353, 0.115, "Print", steel, 0.042, 0.008)
 for i in range(4):
@@ -374,21 +399,32 @@ for i in range(4):
     source(g, 1.733, 0.09, z + 0.168, (1.73, 0.26, z), 13, 3.31, (1, 0.863, 0.62), length=0.059)
 # Grab-and-go stack, serving tongs and terminal on the return.
 section("05  Point of sale · service end")
-box(g, "Oak", 0xC99B74, 3.067, -0.078, 0.923, 0.463, 0.182, 0.066, 0.004)
-for j in range(5):
-    box(g, "Iron", 0xBEB9A9, 3.067, -0.081, 0.96 + j * 0.013, 0.382, 0.164, 0.013, 0.005)
-for x in (2.72, 2.835):
-    path(g, "Iron", alu, [(x - 0.02, -0.137, 0.891), (x, -0.128, 0.976), (x + 0.021, -0.136, 0.891)], 0.006)
-    for s in (-1, 1):
-        box(g, "Iron", steel, x + s * 0.02, -0.136, 0.893, 0.021, 0.062, 0.011)
+# A short side shelf on two knee braces, outside the door swing.
+box(g, "Oak", 0xC99B74, 2.91, -0.277, 0.854, 0.895, 0.389, 0.05, 0.006)
+for x in (2.554, 3.262):
+    box(g, "Iron", graphite, x, -0.211, 0.81, 0.043, 0.414, 0.04, 0.005)
+    rod(g, "Iron", graphite, (x, -0.369, 0.799), (x, 0.02, 0.548), 0.016)
+sign(g, "tray", 2.959, -0.474, 0.853, 0.387, 0.043)
+handled_trays(g, 3.071, -0.282, 0.879, 6, c=0x814434)
+tong_trough(g, 2.664, -0.261, 0.879, 2)
 box(g, "Oak", 0xB98F6B, -0.901, 0.384, 0.526, 1.795, 0.846, 0.926, 0.015)
 box(g, "Lacquer", 0xF7F2E5, -0.91, 0.305, 1.005, 1.817, 1.047, 0.08, 0.009)
 for x in [-0.5, -1.36]:
     box(g, "Iron", 0x504E48, x, 0.31, 1.168, 0.076, 0.096, 0.256, 0.008)
     box(g, "Object", 0x4A4846, x, 0.269, 1.333, 0.427, 0.078, 0.292, 0.008, -0.21)
     sign(g, "coffee", x, 0.218, 1.343, 0.381, 0.183, "Lit", -0.21)
-    box(g, "Object", 0xF7EEDE, x + 0.246, 0.207, 1.133, 0.132, 0.175, 0.176, 0.011)
-    box(g, "Object", 0x574B46, x + 0.246, 0.112, 1.163, 0.078, 0.014, 0.029)
+    box(g, "Iron", graphite, x, 0.31, 1.054, 0.235, 0.19, 0.018, 0.005)
+    receipt(g, x + 0.26, 0.247, 1.045, 0.056, pending=x < -1)
+    pinpad(g, x - 0.19, -0.063, 1.045, -0.09)
+    path(
+        g,
+        "Iron",
+        graphite,
+        [(x - 0.19, 0.013, 1.06), (x - 0.19, 0.144, 1.051), (x, 0.17, 1.05), (x, 0.237, 1.05)],
+        0.005,
+    )
+    box(g, "Lacquer", 0x653A32, x + 0.01, -0.078, 1.054, 0.186, 0.127, 0.018, 0.008)
+    box(g, "Lacquer", 0x9A6650, x + 0.01, -0.078, 1.064, 0.171, 0.112, 0.004, 0.002)
 sign(g, "coffee", -0.897, 0.312, 2.264, 1.466, 0.616, "Lit")
 box(g, "Iron", graphite, -0.897, 0.378, 2.263, 1.503, 0.114, 0.653, 0.009)
 for i in (-0.43, -1.36):
@@ -398,6 +434,8 @@ machine = O.at(7.58, 3.47, -pi / 2)
 box(machine, "Oak", 0xA67551, 0, -0.327, 0.49, 5.371, 0.65, 0.901)
 box(machine, "Iron", steel, 0, -0.345, 0.965, 5.431, 0.761, 0.06, 0.008)
 for x in (-1.76, -0.931):
+    for e in (-1, 1):
+        box(machine, "Iron", graphite, x + e * 0.264, -0.332, 1.004, 0.063, 0.498, 0.018, 0.004)
     box(machine, "Iron", graphite, x, -0.332, 1.29, 0.695, 0.57, 0.561, 0.014)
     box(machine, "Iron", steel, x, -0.627, 1.441, 0.68, 0.122, 0.212, 0.009)
     for j in (-0.167, 0.167):
@@ -413,7 +451,10 @@ for x in (-1.76, -0.931):
             [(0.092, 0), (0.133, 0.109), (0.133, 0.224), (0.128, 0.235)],
             12,
         )
-sign(machine, "promo2", 0.327, -0.016, 1.74, 0.548, 0.82)
+water_station(machine, 0.833, -0.396, 0.995, steel)
+box(machine, "Iron", graphite, 0.327, -0.046, 1.004, 0.426, 0.157, 0.018, 0.005)
+box(machine, "Iron", graphite, 0.327, -0.012, 1.196, 0.048, 0.043, 0.372, 0.004)
+plaque(machine, "promo2", 0.327, -0.048, 1.74, 0.548, 0.82, "Print", graphite, 0.05, 0.009)
 
 
 section("06  Side seating · timber screen")
@@ -422,9 +463,10 @@ for x in [0.26, 1.87]:
 box(O, "Iron", graphite, 1.058, 2.93, 2.595, 1.652, 0.076, 0.071)
 box(O, "Oak", 0xC28953, 1.07, 2.929, 0.549, 1.812, 0.215, 1.00, 0.007)
 pane(O, "Case", 0xCEDED7, 1.07, 2.933, 1.824, 1.628, 1.501)
-for y in (1.698, 4.118, 5.602):
+for y in (1.698, 3.961, 5.622):
     box(O, "Oak", 0xE3B37B, 1.03, y, 0.754, 1.104, 0.599, 0.056, 0.013)
     rod(O, "Iron", graphite, (1.03, y, 0.072), (1.03, y, 0.729), 0.048, 12)
+    turn(O, "Iron", graphite, 1.03, y, 0.047, [(0.235, 0), (0.235, 0.016), (0.072, 0.035)], 18)
     for s in (-1, 1):
         a = O.at(1.033, y + s * 0.545, 0 if s == 1 else pi)
         turn(
@@ -445,7 +487,7 @@ for y in (1.698, 4.118, 5.602):
                 "Oak",
                 0x956441,
                 (0.218 * cos(angle), 0.218 * sin(angle), 0.048),
-                (0.166 * cos(angle), 0.166 * sin(angle), 0.457),
+                (0.166 * cos(angle), 0.166 * sin(angle), 0.465),
                 0.022,
                 6,
             )
@@ -526,6 +568,8 @@ for z in (3.72, 4.793, 5.913, 7.057):
     for dx in (-0.15, 0.15):
         rod(O, "Iron", 0x504F4B, (0.667 + dx, 0.945, z + 0.014), (0.667 + dx, 0.961, z + 0.014), 0.009, 6)
 views = {
+    "pick": ((2.952, 1.671, 1.464), (4.375, 2.124, 1.117), 49),
+    "till": ((3.006, 5.015, 1.478), (4.669, 5.579, 1.246), 56),
     "front": ((3.92, -8.56, 1.664), (5, 0.1, 2.93), 48),
     "detail": ((2.750, -0.451, 1.589), (4.863, 2.55, 1.239), 51),
     "lobby": ((8.327, -2.033, 1.593), (9.004, 1.97, 1.493), 47),

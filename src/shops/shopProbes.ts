@@ -66,7 +66,6 @@ const dining: Record<string, [number, number, number]> = {
   bottles: [78.6053, -14.3478, -0.0377],
   skewers: [56.0078, -13.7793, -0.0461],
   wok: [53.7672, -17.3752, 3.117],
-  curry: [52.9898, -112.3252, 3.1205],
   patisserie: [58.424, 7.1709, -0.0515],
   restaurant: [8.029, -70.7577, -3.0543],
   parlor: [38.9252, -125.5853, -1.5919],
@@ -74,10 +73,11 @@ const dining: Record<string, [number, number, number]> = {
   belgaube: [-77.2603, -23.5636, 0.3828],
 }
 // Preserve the last cell (17) in the nine paired rows of the original
-// baked sheet. Retired stores occupy 15 and 16. These cannot be sampled.
+// baked sheet. Retired stores occupy 10, 15 and 16. These cannot be sampled.
 export const foodProbes = Object.values(dining)
 export const foodKeys = Object.keys(dining)
 export const foodSlots = [...foodKeys]
+foodSlots.splice(10, 0, '')
 foodSlots.splice(15, 0, '', '')
 export const foodFrames = foodSlots.map((name) => dining[name] ?? null)
 

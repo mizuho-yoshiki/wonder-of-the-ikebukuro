@@ -32,7 +32,8 @@ from architecture import (
     wall,
     window,
 )
-from model import O, add, bar, box, instance, key, letters, pane, rng, rod, section, sign, source, turn
+from service_tools import pinpad, receipt
+from model import path, O, add, bar, box, instance, key, letters, pane, rng, rod, section, sign, source, turn
 
 lightstone = 0xD6CFC3
 smoky = 0x3B3937
@@ -263,23 +264,64 @@ def stretch():
     plaque(O, "move", W - 0.253, -0.087, 1.333, 0.465, 1.956, "Print", black, 0.042, 0.007)
     sign(O, "vertical", 6.089, 0.661, 1.484, 0.216, 1.423, "Lit")
     letters(O, "Dr.stretch", 4.149, 0.602, 2.048, 1.256, 0.199, 0xFAF6EF, 0.012)
-    box(O, "Twill", black, 4.76, 0.438, 0.056, 2.653, 0.671, 0.023)
+    box(O, "Twill", black, 5.227, 0.343, 0.054, 2.002, 0.519, 0.021, 0.004)
+    letters(
+        lambda x, d, h: O(x, 0.341 + h, 0.065 - d),
+        "Dr.stretch",
+        5.205,
+        0,
+        0,
+        1.524,
+        0.281,
+        0xF1F1E9,
+        0.004,
+        "Twill",
+    )
+    for i in range(3):
+        box(O, "Iron", black, 4.136, 0.847 + i * 0.056, 0.049, 0.147, 0.016, 0.012)
     sign(O, "trial", 5.768, 0.641, 0.841, 0.531, 0.723)
     # Wheels and a stainless foot on the standing lightbox.
-    box(O, "Wall", black, 3.567, 0.096, 0.902, 0.819, 0.21, 1.577, 0.017)
-    for x in (3.25, 3.881):
-        rod(O, "Iron", graphite, (x, -0.033, 0.099), (x, 0.054, 0.099), 0.052, 12)
-    box(O, "Iron", 0x444444, 3.567, 0.092, 0.198, 0.874, 0.391, 0.062, 0.007)
-    sign(O, "run", 3.562, -0.015, 1.055, 0.679, 0.964, "Lit")
-    letters(O, "Dr.stretch", 3.57, -0.026, 0.425, 0.597, 0.091, day, 0.008)
+    stand = O.at(3.72, 0.25, -0.038, 0.044)
+    box(stand, "Wall", black, 0, 0, 0.958, 0.777, 0.188, 1.591, 0.015)
+    for x in (-0.306, 0.306):
+        for d in (-0.141, 0.141):
+            rod(stand, "Iron", graphite, (x - 0.018, d, 0.049), (x + 0.018, d, 0.049), 0.049, 12)
+            box(stand, "Iron", alu, x, d, 0.089, 0.058, 0.037, 0.068, 0.004)
+        box(stand, "Iron", steel, x, -0.099, 1.078, 0.012, 0.017, 0.963)
+    box(stand, "Iron", 0x555757, 0, 0, 0.141, 0.851, 0.397, 0.059, 0.005)
+    sign(stand, "run", 0, -0.098, 1.128, 0.566, 0.863, "Lit")
+    letters(stand, "Dr.stretch", 0, -0.101, 0.421, 0.562, 0.088, day, 0.014)
+    # The leaflet holder clips onto the display housing.
+    box(stand, "Iron", steel, 0, -0.13, 0.711, 0.58, 0.084, 0.018, 0.004)
+    for i in (-1, 0, 1):
+        u = i * 0.177
+        box(stand, "Wall", 0xDACCB2, u, -0.116, 0.808, 0.137, 0.033, 0.176, 0.003)
+        sign(stand, "consult" if i != 0 else "trial", u, -0.135, 0.818, 0.129, 0.157)
+    pane(stand, "Case", 0xD2E2DA, 0, -0.149, 0.756, 0.554, 0.091)
+    for x in (-0.275, 0.275):
+        box(stand, "Iron", alu, x, -0.127, 0.758, 0.011, 0.071, 0.096)
+    path(
+        stand,
+        "Iron",
+        0x17191C,
+        [
+            (-0.319, 0.09, 0.378),
+            (-0.327, 0.171, 0.102),
+            (-0.416, 0.205, 0.016),
+            (-0.488, 0.193, 0.012),
+            (-0.498, 0.192, 0.353),
+        ],
+        0.008,
+    )
     for x in (3.815, 4.952, 6.019):
         light(O, x, 0.22, 2.591, 18, day, 0.045)
     section("04  Reception · stretch beds behind the entry")
     box(O, "Oak", 0xCEAC8D, 3.676, 2.09, 0.559, 0.95, 0.578, 1.02, 0.011)
     box(O, "Lacquer", 0xEEEDE6, 3.676, 2.09, 1.086, 1.124, 0.647, 0.089, 0.013)
-    box(O, "Object", graphite, 3.72, 2.106, 1.346, 0.392, 0.08, 0.288, 0.008)
-    box(O, "Iron", alu, 3.72, 2.116, 1.221, 0.073, 0.076, 0.203)
-    for x in (3.775, 5.846):
+    # The display has one housing, a hinge, desk foot and back connection.
+    box(O, "Iron", alu, 3.715, 2.137, 1.232, 0.078, 0.071, 0.172, 0.008)
+    rod(O, "Iron", graphite, (3.714, 2.141, 1.287), (3.714, 2.072, 1.354), 0.029)
+    for x in (4.241, 5.956):
         for s in (-1, 1):
             bar(
                 O,
@@ -302,11 +344,17 @@ def stretch():
         light(O, x, 4.324, 2.683, 51, day)
     plaque(O, "move", 4.838, 5.911, 1.661, 0.792, 1.061, "Print", alu, 0.147)
     # Check-in tablet and the customer-side information holder.
-    box(O, "Iron", alu, 3.693, 2.035, 1.143, 0.241, 0.19, 0.023, 0.004)
+    box(O, "Iron", alu, 3.703, 2.123, 1.142, 0.241, 0.19, 0.023, 0.004)
+    letters(O, "Dr.stretch", 3.715, 2.023, 1.363, 0.26, 0.041, 0xD8DFE5, 0.006)
+    box(O, "Object", 0x708C76, 3.714, 2.341, 1.141, 0.352, 0.106, 0.021, 0.004)
+    for j in range(3):
+        for i in range(11):
+            box(O, "Object", 0xEFE7DE, 3.574 + i * 0.028, 2.31 + j * 0.029, 1.152, 0.023, 0.022, 0.005)
+    pinpad(O, 3.688, 1.895, 1.1305, -0.078)
+    path(O, "Iron", black, [(3.692, 1.977, 1.158), (3.617, 2.07, 1.167), (3.698, 2.128, 1.22)], 0.005)
     box(O, "Iron", graphite, 3.715, 2.053, 1.363, 0.371, 0.051, 0.246, 0.009, -0.081)
-    sign(O, "hall", 3.713, 2.004, 1.363, 0.212, 0.039)
     for i in range(3):
-        box(O, "Object", day, 3.349, 1.973, 1.142 + 0.012 * i, 0.177, 0.239, 0.01, 0.004)
+        box(O, "Object", day, 3.349, 1.973, 1.1355 + 0.01 * i, 0.177, 0.239, 0.01, 0.004)
     box(O, "Iron", alu, 4.039, 1.918, 1.138, 0.161, 0.132, 0.014, 0.003)
     plaque(O, "consult", 4.039, 1.892, 1.255, 0.151, 0.216, "Print", graphite, 0.013, 0.002)
     box(O, "Oak", 0x765D47, 3.256, 2.67, 1.367, 0.398, 0.445, 2.644)
@@ -352,7 +400,7 @@ def stretch():
                     rack,
                     "Object",
                     0x454446,
-                    (x, -0.064, 0.409 + 0.33 * i),
+                    (x, -0.064, 0.404 + 0.33 * i),
                     (x, -0.064, 0.431 + 0.33 * i),
                     0.021,
                     9,
@@ -363,12 +411,22 @@ def stretch():
             y = 1.384 + k * 0.79
             rod(O, "Iron", graphite, (i, y, 2.486), (i, y, 2.627), 0.047, 9)
             rod(O, "Glow", day, (i, y, 2.477), (i, y, 2.491), 0.039, 10)
-    for x in (3.682, 5.859):
-        # Fabric runner over each bench, clear of the head cushion.
-        box(O, "Wall", 0x36393D, x + 0.024, 4.87, 0.809, 0.763, 0.279, 0.019, 0.008)
-        box(O, "Wall", 0xDEE1DB, x + 0.024, 4.921, 0.826, 0.416, 0.251, 0.018, 0.007)
+    for x in (4.241, 5.956):
+        # Fabric runner follows each bench, with a folded towel and the seam over the edge.
+        box(O, "Twill", 0x36393D, x, 4.87, 0.806, 0.783, 0.314, 0.019, 0.008)
+        box(O, "Twill", 0xDEE1DB, x, 4.901, 0.827, 0.416, 0.239, 0.023, 0.007)
         for j in range(3):
-            box(O, "Iron", alu, x + 0.024, 4.839 + j * 0.031, 0.837, 0.407, 0.012, 0.005)
+            box(O, "Twill", 0xABB6B9, x, 4.839 + j * 0.031, 0.839, 0.407, 0.012, 0.005)
+        for e in (-1, 1):
+            y = 4.455 + e * 0.612
+            rod(O, "Iron", graphite, (x, y - 0.034, 0.356), (x, y + 0.034, 0.356), 0.039, 12)
+            for k in (-1, 1):
+                box(O, "Iron", black, x + k * 0.269, y, 0.059, 0.094, 0.089, 0.03, 0.005)
+            box(O, "Iron", black, x, y, 0.651, 0.696, 0.081, 0.037, 0.006)
+        rod(O, "Iron", graphite, (x, 3.836, 0.356), (x, 5.071, 0.356), 0.014)
+        rod(O, "Twill", 0xE3D9BF, (x - 0.222, 5.17, 0.87), (x + 0.222, 5.17, 0.87), 0.074, 16)
+        for e in (-1, 1):
+            rod(O, "Twill", 0xAB9976, (x + e * 0.222, 5.17, 0.87), (x + e * 0.227, 5.17, 0.87), 0.035, 11)
     for j in range(9):
         x = 3.293 + j * 0.385
         box(O, "Oak", 0xAB8659, x, 5.973, 1.183, 0.057, 0.112, 2.273)
@@ -376,6 +434,7 @@ def stretch():
     light(O, 5.285, 1.629, 2.683, 57, day)
     return {
         "front": ((2.773, -6.292, 1.568), (3.578, 0, 2.309), 51),
+        "consult": ((4.875, 1.085, 1.592), (3.857, 2.338, 1.213), 46),
         "detail": ((4.531, -2.614, 1.583), (2.244, 0.399, 1.605), 52),
     }
 
@@ -519,7 +578,8 @@ def printing():
     g = O.at(5.015, 2.249, pi / 2)
     box(g, "Oak", 0xAD876B, 0.887, 0.291, 0.901, 1.522, 0.553, 0.089, 0.012)
     for x in (0.229, 1.559):
-        box(g, "Iron", alu, x, 0.291, 0.441, 0.05, 0.419, 0.8)
+        box(g, "Iron", alu, x, 0.291, 0.455, 0.05, 0.419, 0.805)
+        box(g, "Iron", graphite, x, 0.291, 0.846, 0.079, 0.495, 0.026)
     for j in range(3):
         box(
             g,
@@ -533,6 +593,22 @@ def printing():
             0.121 + j * 0.08,
             0.004,
         )
+    for j in range(3):
+        x = 0.443 + j * 0.447
+        for e in (-1, 1):
+            box(
+                g,
+                "Object",
+                0x8EAFBC if j == 1 else 0x6881A7,
+                x + e * 0.121,
+                0.26,
+                1.006 + j * 0.04,
+                0.024,
+                0.256,
+                0.127 + j * 0.08,
+            )
+        for i in range(3 + j * 2):
+            box(g, "Object", 0xB8B6AE, x, 0.135, 0.964 + i * 0.03, 0.291, 0.006, 0.002)
     plaque(O, "photo", 0.321, 6.552, 2.609, 0.449, 0.588, "Print", alu, 0.047)
     for p in (O, corner):
         u = front if p is O else span
@@ -565,23 +641,69 @@ def printing():
     # Cabinets have two paper drawers and a dark finisher above. The pulpit
     # and control panel face the actual work aisle, away from the glass.
     for j in range(2):
-        f = corner.at(1.073 + j * 1.094, 1.248, pi)
+        # Allow for the service wall that returns diagonally immediately
+        # behind the first pane. Keep the loading side off the door mat.
+        f = corner.at(1.823 + j * 1.072, 1.115, pi)
         for i in (-1, 1):
             for a in (-1, 1):
-                box(f, "Iron", steel, i * 0.268, a * 0.228, 0.119, 0.064, 0.067, 0.107, 0.004)
+                box(f, "Iron", steel, i * 0.268, a * 0.228, 0.111, 0.064, 0.067, 0.116, 0.004)
         box(f, "Wall", 0xD3D4CE, 0, 0, 0.528, 0.737, 0.638, 0.734, 0.018)
         box(f, "Iron", 0x2C2B2A, 0.179, -0.019, 0.728, 0.402, 0.667, 0.591, 0.01)
         for k in range(3):
             framed(f, 0.061, -0.353, 0.265 + 0.137 * k, 0.576, 0.123, 0x3A383A, graphite, 0.009)
-            box(f, "Iron", 0x969BA0, 0.061, -0.399, 0.281 + 0.137 * k, 0.231, 0.021, 0.024)
+            box(f, "Wall", 0xCFCFCC, 0.056, -0.34, 0.265 + 0.137 * k, 0.596, 0.058, 0.117, 0.003)
+            for e in (-1, 1):
+                box(f, "Iron", alu, 0.061 + 0.096 * e, -0.384, 0.281 + 0.137 * k, 0.022, 0.038, 0.021)
+            box(f, "Iron", 0x969BA0, 0.061, -0.404, 0.281 + 0.137 * k, 0.231, 0.021, 0.024)
+            box(f, "Object", 0x697679, 0.296, -0.372, 0.256 + 0.137 * k, 0.066, 0.009, 0.041)
+            for e in (-1, 1):
+                box(f, "Object", day, 0.296, -0.378, 0.256 + 0.137 * k + 0.007 * e, 0.047, 0.004, 0.007)
         for k in (-1, 1):
             box(f, "Iron", steel, 0.334 * k, 0.003, 0.956, 0.072, 0.629, 0.229, 0.011)
         for z in (0.837, 1.102):
             box(f, "Iron", 0xE5E5DC, 0.009, 0.008, z, 0.813, 0.674, 0.094, 0.011)
         box(f, "Wall", 0x26282A, 0.081, -0.008, 1.185, 0.672, 0.587, 0.104, 0.022)
         box(f, "Iron", 0xDEDDD7, -0.139, 0.016, 1.248, 0.382, 0.615, 0.202, 0.021)
-        box(f, "Wall", 0xF3ECDC, 0.221, 0.033, 1.231, 0.368, 0.346, 0.036)
+        # Side guides with actual space for a short stack of originals.
+        box(f, "Iron", graphite, 0.236, 0.012, 1.254, 0.337, 0.444, 0.036, 0.008)
+        for e in (-1, 1):
+            box(f, "Iron", alu, 0.246, 0.012 + e * 0.181, 1.28, 0.313, 0.027, 0.072, 0.003)
+        if j == 0:
+            for k in range(4):
+                box(
+                    f.at(0.232, 0.017, 0.009 * sin(k)),
+                    "Object",
+                    0xFAF6EC,
+                    0,
+                    0,
+                    1.274 + k * 0.004,
+                    0.302,
+                    0.226,
+                    0.004,
+                )
+        # Rear ventilation grille, thin locking cover, and hinge tabs.
+        box(f, "Wall", 0xAAAFA6, 0, 0.321, 0.576, 0.633, 0.021, 0.611, 0.007)
+        for k in range(9):
+            box(f, "Iron", 0x626968, -0.117, 0.333, 0.641 + 0.015 * k, 0.23, 0.007, 0.007)
+        for e in (-1, 1):
+            box(f, "Iron", alu, 0.29 * e, 0.318, 1.132, 0.056, 0.067, 0.107, 0.006)
+        box(f, "Iron", graphite, -0.161, -0.338, 1.052, 0.123, 0.161, 0.121, 0.008)
         box(f, "Iron", 0x252426, -0.168, -0.394, 1.065, 0.342, 0.167, 0.095, 0.019, -0.29)
+        box(f, "Lacquer", 0x7EA6AA, -0.205, -0.38, 1.113, 0.217, 0.113, 0.008, 0.002, -0.29)
+        for k in range(3):
+            box(
+                f,
+                "Object",
+                0x4AA186 if not k else alu,
+                -0.042,
+                -0.423 + k * 0.036,
+                1.123 - 0.0105 * k,
+                0.036,
+                0.026,
+                0.011,
+                0.003,
+                -0.29,
+            )
         for i in range(4):
             box(f, "Iron", steel, -0.373, (i - 1.5) * 0.056, 0.716, 0.019, 0.021, 0.141)
     for x in (1.286, 2.673, 4.064):
@@ -589,17 +711,52 @@ def printing():
         box(f, "Oak", 0xB18E73, 0, -0.047, 0.826, 1.337, 0.593, 0.068, 0.009)
         for v in (-0.602, 0.602):
             box(f, "Iron", steel, v, -0.052, 0.439, 0.035, 0.499, 0.732)
+            box(f, "Iron", graphite, v, -0.052, 0.064, 0.062, 0.493, 0.023, 0.005)
         box(f, "Iron", graphite, 0, 0.049, 1.067, 0.083, 0.081, 0.407)
         box(f, "Iron", steel, 0, 0.028, 1.297, 0.657, 0.077, 0.392, 0.012)
         plaque(f, "display", 0, -0.018, 1.296, 0.602, 0.337, "Lit", graphite, 0.011, 0.003)
         box(f, "Iron", 0x4C4E51, -0.032, -0.219, 0.878, 0.471, 0.158, 0.034, 0.008)
+        for row in range(4):
+            for j in range(13):
+                box(
+                    f,
+                    "Iron",
+                    0x41454A if row > 0 else 0x67696D,
+                    -0.228 + 0.033 * j,
+                    -0.274 + row * 0.035,
+                    0.898,
+                    0.026,
+                    0.027,
+                    0.009,
+                    0.002,
+                )
+        box(f, "Object", 0x575454, 0.343, -0.196, 0.863, 0.199, 0.263, 0.006, 0.002)
+        box(f, "Object", 0xEDEFE8, 0.313, -0.187, 0.884, 0.064, 0.104, 0.041, 0.012)
+        box(f, "Iron", graphite, 0.313, -0.151, 0.904, 0.009, 0.027, 0.009)
+        path(
+            f,
+            "Iron",
+            graphite,
+            [
+                (0.312, -0.147, 0.891),
+                (0.316, -0.11, 0.867),
+                (0.261, 0.081, 0.866),
+                (0, 0.137, 0.863),
+                (0, 0.075, 0.932),
+            ],
+            0.006,
+        )
+        box(f, "Iron", graphite, -0.461, -0.014, 0.426, 0.176, 0.404, 0.423, 0.008)
+        box(f, "Iron", 0x41454A, -0.461, -0.014, 0.219, 0.197, 0.447, 0.029)
+        for v in (-1, 1):
+            box(f, "Iron", steel, -0.461, -0.164 * v, 0.212, 0.271, 0.044, 0.026)
         # Red upholstered chairs and black curved backrests.
         seat = f.at(-0.027, -0.851, 0.095 * x)
         rod(seat, "Iron", steel, (0, 0, 0.146), (0, 0, 0.494), 0.036)
         for i in range(4):
             g = seat.at(0, 0, pi * 0.5 * i)
             box(g, "Iron", steel, 0, 0.12, 0.17, 0.048, 0.271, 0.052)
-            box(g, "Iron", graphite, 0, 0.23, 0.113, 0.066, 0.081, 0.101, 0.01)
+            box(g, "Iron", graphite, 0, 0.23, 0.104, 0.066, 0.081, 0.102, 0.01)
         box(seat, "Cotton", 0xB4392D, 0, 0, 0.504, 0.464, 0.437, 0.099, 0.039)
         box(seat, "Iron", graphite, 0, -0.202, 0.743, 0.447, 0.086, 0.422, 0.035)
         plaque(f, "poster", 0, 0.344, 1.99, 0.947, 0.364, "Print", steel, 0.018)
@@ -633,6 +790,8 @@ def printing():
         light(side, x, -0.126, 2.994, 12)
     return {
         "front": ((5.774, -11.161, 1.867), (6.116, 0.17, 2.564), 42),
+        "copy": ((1.448, 3.556, 1.566), (-0.43, 2.757, 1.068), 47),
+        "pc": ((2.162, 4.146, 1.482), (2.712, 6.385, 1.117), 44),
         "detail": ((-5.297, -3.381, 1.676), (-0.516, 1.58, 2.241), 43),
     }
 

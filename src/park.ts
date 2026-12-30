@@ -560,10 +560,15 @@ export function park(w: World) {
   section = avenue
   for (const [x, z] of edge) tree(x, z, 8.7 + random() * 1.8, true)
   section = station
-  // Extra street trees use the same seasonal foliage as the park.
-  for (const [x, z] of [west(-16.17, 18.04), [63.42, -110.1], [67.96, -125.57], [73.16, -138.89]]) {
+  // The three provisional street trees here crossed the surveyed Hope
+  // Center stairs, booths and lamp. The tree by the taxi rank stays.
+  {
+    const [x, z] = west(-16.17, 18.04)
     tree(x * 11.27 + 860.5, z * 11.27 + 486.5, 7.32 + random() * 1.43, true)
   }
+  // Restart at the established seed for the clock walk. Moving station
+  // furniture must not rearrange established canopies in other blocks.
+  seed = 4269244038
   section = south
   for (const [x, z] of planeTrees) tree(x * 11.27 + 860.5, z * 11.27 + 486.5, 5.46 + random() * 0.9, true)
   section = north

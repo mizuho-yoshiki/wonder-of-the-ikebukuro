@@ -4,15 +4,7 @@ import type { Label } from './signs.ts'
 import { hours } from '../timetable.ts'
 
 export const storefront = [
-  [
-    'skewers',
-    '炭焼き　梢',
-    'やきとり　・　もつ煮込み',
-    '串焼き',
-    '一本　180円から',
-    '#342321',
-    '#ffde9b',
-  ],
+  ['skewers', '炭焼き　梢', 'やきとり　・　もつ煮込み', '串焼き', '一本　180円から', '#342321', '#ffde9b'],
   [
     'wok',
     '町 中 華　双 葉',
@@ -49,25 +41,11 @@ export const storefront = [
     '#f3faf8',
     '#047c72',
   ],
-  [
-    'curry',
-    'カレー食堂　太陽',
-    'TAIYO    /    SPICE  KITCHEN',
-    'カレー',
-    '本日のカレー　¥900',
-    '#ffc051',
-    '#4c3020',
-  ],
 ] as const
 export const heading = (i: number): Label => [(i % 2) * 768, Math.floor(i / 2) * 126, 768, 126]
 export const closed = (i: number): Label => [1536 + (i % 2) * 256, Math.floor(i / 2) * 126, 256, 126]
 export const flag = (i: number): Label => [i * 117, 382, 117, 207]
-export const offer = (i: number): Label => [
-  1072 + (i % 3) * 320,
-  382 + Math.floor(i / 3) * 100,
-  320,
-  100,
-]
+export const offer = (i: number): Label => [1072 + (i % 3) * 320, 382 + Math.floor(i / 3) * 100, 320, 100]
 export const drink = (i: number): Label => [i * 144, 600, 144, 195]
 export const price = (i: number, hot: boolean): Label => [(hot ? 6 : 0) * 144 + i * 144, 799, 144, 64]
 export const carton = (i: number): Label => [712 + i * 75, 384, 75, 119]

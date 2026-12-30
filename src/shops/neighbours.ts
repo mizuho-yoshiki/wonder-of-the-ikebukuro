@@ -18,7 +18,6 @@ const sites: [string, number, number][] = [
   ['7b6fd683', 61.37, 0],
   ['eb003c86', 40.94, 1],
   ['ef883f98', -20.81, 3],
-  ['e809d906', 49.42, 0],
   ...[...northSites, ...southSites].map(({ edge }) => edge),
 ]
 export function shopPlan(id: string, x: number, bay: number) {
@@ -52,9 +51,9 @@ export function streetside(w: World, camera: T.Camera) {
       F = s.small,
       box = B.box.bind(B),
       h = width / 2
-    const color = [0x38211a, 0xa62921, 0x1a403b, 0x73523a, 0x238474, 0xe89b34][i]
-    const frame = [0x4b3021, 0x712520, 0x1b3635, 0x665140, 0x939c9f, 0x4b3026][i]
-    const food = i === 0 || i === 1 || i === 5,
+    const color = [0x38211a, 0xa62921, 0x1a403b, 0x73523a, 0x238474][i]
+    const frame = [0x4b3021, 0x712520, 0x1b3635, 0x665140, 0x939c9f][i]
+    const food = i === 0 || i === 1,
       drug = i === 4
     const wall = i === 0 ? 0x9c805a : i === 1 ? 0xf7eee2 : i === 3 ? 0xded3c1 : 0xf3eee6
     const dark = i === 0 || i === 3
@@ -64,12 +63,10 @@ export function streetside(w: World, camera: T.Camera) {
     box(frame, 0, 0.05, 0.05, width, 0.104, 0.4)
     box(frame, 0, 2.727, 0.05, width, 0.188, 0.26)
     // A sliding entrance at left and a deep display on the right.
-    // Measure from the left reveal. Narrow bays have a short return,
-    // the spice kitchen needs a full 1.58 m for its display cabinet.
     const span = 1.26,
       jamb = 0.07,
       edge = -h + 0.134,
-      pocket = i === 5 ? 1.58 : i === 0 ? 0.2 : 0.265,
+      pocket = i === 0 ? 0.2 : 0.265,
       door = food ? edge + pocket + jamb + span / 2 : -1.14,
       left = door + span / 2 + jamb,
       right = h - 0.14

@@ -3,6 +3,7 @@ import { terrain } from './terrain.ts'
 import { reflectedView, pavingMask, ReflectionCadence, waterUV } from './pavementWater.ts'
 import { beds as parkBeds, boards as parkBoards } from './parkBoundary.ts'
 import { galleryLight, junctionHours, junctionPools, paintJunction, poolFragment } from './junctionPaint.ts'
+import { hopePaving } from './owlSites.ts'
 import { avenueCut } from './avenuePlan.ts'
 import { junctionCut, hoods } from './junctionAccess.ts'
 import { arcadeCut } from './arcadeSteps.ts'
@@ -455,6 +456,11 @@ function surface(
     stroke(line, 0.55, '#ccc0aa')
   }
   p.restore()
+  // Flush courses at the Hope Center, visible beneath the raised guides.
+  for (const { path: line, width } of hopePaving) {
+    stroke(line, width + 0.054, '#776055')
+    stroke(line, width, '#94685a')
+  }
   for (const { x, z, rows } of refugeTiles) {
     p.fillStyle = '#d2b773'
     const h = rows === 7 ? 0.64 : 0.32

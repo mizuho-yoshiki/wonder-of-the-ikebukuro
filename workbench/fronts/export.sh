@@ -12,6 +12,9 @@ for shop in "$@"; do
   # The editable files retain the original links.
   packing=("$out/$shop.glb" "src/models/fronts/f_$shop.glb")
   if [[ "$shop" == family || "$shop" == tower ]]; then packing+=(--merge); fi
+  case "$shop" in
+    donut|grill|sandwich|stretch|print|passage|media|notoya) packing+=(--ink) ;;
+  esac
   python3 workbench/pack.py "${packing[@]}"
   cp "$out/$shop.blend" "$base/"
   # Recreate the uncompressed intermediate with build.py when inspecting.

@@ -85,7 +85,68 @@ def verify(source, original, packed):
                 raise ValueError(f"Missing {name} vertex colours")
 
 
-def pack(source, dest, *, merge=False):
+def webp_ink(path):
+    """Replace only the street print sheet. Keep all meshopt streams byte-exact."""
+    from io import BytesIO
+    from PIL import Image
+
+    doc = model(path, packed=True)
+    raw = path.read_bytes()
+    data = raw[28 + struct.unpack_from("<I", raw, 12)[0] :]
+    extension = "EXT_texture_webp"
+    sheets = [(i, im) for i, im in enumerate(doc["images"]) if im["mimeType"] == "image/png"]
+    if len(sheets) != 1 or extension in doc["extensionsUsed"]:
+        raise ValueError("Expected a single PNG print sheet in the packed street model")
+    index, sheet = sheets[0]
+    view = doc["bufferViews"][sheet["bufferView"]]
+    if view["buffer"] != 0:
+        raise ValueError("Expected embedded print sheet")
+    start = view.get("byteOffset", 0)
+    end = start + view["byteLength"]
+    boundary = (end + 3) & ~3
+    pixel = Image.open(BytesIO(data[start:end])).convert("RGBA")
+    encoded = BytesIO()
+    pixel.save(encoded, "WEBP", lossless=True, exact=True, quality=100, method=4)
+    webp = encoded.getvalue()
+    check = Image.open(BytesIO(webp)).convert("RGBA")
+    if pixel.size != check.size or pixel.tobytes() != check.tobytes() or webp[12:16] != b"VP8L":
+        raise ValueError("Non-lossless print sheet")
+    payload = webp + bytes(-len(webp) % 4)
+    delta = len(payload) - (boundary - start)
+    if delta >= 0:
+        return
+    binary = data[:start] + payload + data[boundary:]
+    for buf in doc["bufferViews"]:
+        for v in (buf, buf.get("extensions", {}).get("EXT_meshopt_compression")):
+            if v is None or v is view or v.get("buffer") != 0:
+                continue
+            offset = v.get("byteOffset", 0)
+            if offset >= boundary:
+                v["byteOffset"] = offset + delta
+            elif offset + v["byteLength"] > start:
+                raise ValueError("Overlapping packed views")
+            pos = v.get("byteOffset", 0)
+            length = v["byteLength"]
+            if binary[pos : pos + length] != data[offset : offset + length]:
+                raise ValueError("Moved view changed")
+    view["byteLength"] = len(webp)
+    doc["buffers"][0]["byteLength"] += delta
+    sheet["mimeType"] = "image/webp"
+    for texture in doc["textures"]:
+        if texture.get("source") == index:
+            texture.setdefault("extensions", {})[extension] = {"source": texture.pop("source")}
+    for k in ("extensionsUsed", "extensionsRequired"):
+        doc.setdefault(k, []).append(extension)
+    header = json.dumps(doc, separators=(",", ":")).encode()
+    header += b" " * (-len(header) % 4)
+    size = 28 + len(header) + len(binary)
+    path.write_bytes(
+        struct.pack("<4sIII4s", b"glTF", 2, size, len(header), b"JSON")
+        + header + struct.pack("<I4s", len(binary), b"BIN\0") + binary
+    )
+
+
+def pack(source, dest, *, merge=False, ink=False):
     if source.resolve() == dest.resolve() or dest.suffix != ".glb":
         raise ValueError("Use a different output GLB")
     original = model(source)
@@ -122,6 +183,8 @@ def pack(source, dest, *, merge=False):
             ],
             check=True,
         )
+        if ink:
+            webp_ink(packed)
         verify(source, original, model(packed, packed=True))
         packed.replace(dest)
     print(
@@ -134,5 +197,6 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("dest", type=Path)
     parser.add_argument("--merge", action="store_true", help="combine small repeats instead of instancing")
+    parser.add_argument("--ink", action="store_true", help="store RGB signage in verified lossless WebP")
     args = parser.parse_args()
-    pack(args.source, args.dest, merge=args.merge)
+    pack(args.source, args.dest, merge=args.merge, ink=args.ink)

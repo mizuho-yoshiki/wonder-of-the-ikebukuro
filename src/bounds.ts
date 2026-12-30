@@ -1,3 +1,4 @@
+import { avenueStairs } from './avenuePlan.ts'
 import { outfitterLocal } from './shops/junctionSites.ts'
 import { belowStation } from './west.ts'
 export type Point = [number, number]
@@ -13,6 +14,13 @@ function inset(x: number, z: number, a: typeof area) {
 }
 export function edgeDistance(x: number, z: number) {
   const d = Math.max(inset(x, z, area), inset(x, z, junctionArea), inset(x, z, forecourtArea))
+  // The rectangular northern limit cuts through the 12 roof. Include only
+  // the surveyed pavement alongside the doughnut shop and the turning
+  // space in front of the stair, not the traffic lane or the next block.
+  if (x > 68 && x < 86 && z > -159 && z < -139) {
+    const [u, depth] = avenueStairs[4].local(x, z)
+    return Math.max(d, Math.min(u + 1.83, 6.52 - u, depth + 3.21, 10.84 - depth))
+  }
   if (x < -106 && x > -118 && z > -83 && z < -60) {
     const [u, v] = outfitterLocal(x, z)
     return Math.max(

@@ -12,7 +12,16 @@ import {
   westProbes,
   shopProbes,
 } from '../src/shops/shopProbes.ts'
-import { beanSample, curtainKeys, dish, drape, jacket, slip, specials, wallMenu } from '../src/shops/diningArt.ts'
+import {
+  beanSample,
+  curtainKeys,
+  dish,
+  drape,
+  jacket,
+  slip,
+  specials,
+  wallMenu,
+} from '../src/shops/diningArt.ts'
 import { menuInk, menuLamp } from '../src/shops/mesh.ts'
 import * as art from '../src/shops/parkArt.ts'
 import { retailStop, sections, retailMenu } from '../src/shops/retailViews.ts'
@@ -160,7 +169,7 @@ function checkAisle(shop, points, key) {
   }
 }
 for (const mobile of [false, true])
-  test((mobile ? '軽量' : '通常') + '　飲食店16人分の出退勤と16面のガラスの街路方向を検査', () => {
+  test((mobile ? '軽量' : '通常') + '　飲食店15人分の出退勤と15面のガラスの街路方向を検査', () => {
     const { w, shift } = surveyRetail(mobile)
     checkMenuLayers(w)
     // Match takeCover's clearance test with the full frontage loaded,
@@ -179,7 +188,7 @@ for (const mobile of [false, true])
     const staff = workers.filter(
       ([key]) => ['izakaya', 'ramen'].includes(key) || (key !== 'restaurant' && foodKeys.includes(key)),
     )
-    assert.equal(staff.length, 16)
+    assert.equal(staff.length, 15)
     for (const [key, x, z] of staff) {
       const shop = w.scene.getObjectByName('shop/' + key)
       assert.ok(shop, key)
@@ -220,8 +229,9 @@ for (const mobile of [false, true])
         )
       }
     }
-    assert.equal(foodKeys.length, 16)
+    assert.equal(foodKeys.length, 15)
     assert.equal(foodFrames.length, 18)
+    assert.equal(foodFrames[10], null)
     assert.equal(foodFrames[15], null)
     assert.equal(foodFrames[16], null)
     assert.equal(foodSlots[17], 'belgaube')
@@ -300,7 +310,7 @@ function checkMenuLayers(w) {
       assert.match(shader.fragmentShader, /texture2D\(diningMap,/)
       usesMenu.add(obj.parent.name)
     })
-    for (const id of [...curtainKeys, 'curry', 'patisserie', 'bakery', 'parlor', 'records']) {
+    for (const id of [...curtainKeys, 'patisserie', 'bakery', 'parlor', 'records']) {
       assert.ok(usesMenu.has('shop/' + (id === 'yakitori' ? 'restaurant' : id)), id)
     }
   } finally {

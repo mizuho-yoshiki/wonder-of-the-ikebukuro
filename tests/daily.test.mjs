@@ -118,7 +118,9 @@ test('警告ブロックは全て誘導路に接続し、マンホールを避�
     // The station flights connect from the end of the row instead of
     // detouring over the centre stud. Both edges must stay on the pavement.
     const [a, b] = station
-      ? station.tiles[station.head.code === '9' ? 0 : station.tiles.length - 1]
+      ? station.tiles[
+          station.head.code === '9' || station.head.code === '10' ? 0 : station.tiles.length - 1
+        ]
       : row
         ? row.head.outside
         : tile
