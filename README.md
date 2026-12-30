@@ -1,4 +1,4 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園・西口五差路　v1.6.4
+# Wonder of the Ikebukuro　池袋駅西口・西口公園・西口五差路　v1.6.5
 
 現代の池袋駅西口から西口公園と西口五差路までを、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
@@ -8,7 +8,7 @@
 
 [遊び方・操作・再現範囲](docs/play.md) ・ [五差路に立つ](https://wonder-of-the-ikebukuro.vercel.app/?spot=gosaro&sky=day&season=spring&at=12%3A20) ・ [タワーの軒下](https://wonder-of-the-ikebukuro.vercel.app/?retail=it-patio&sky=dusk&season=autumn&at=17%3A34) ・ [新旧比較と地図](docs/guides/v1.6.0.pdf) ・ [検証結果](design/reviews/v1.6.0.md)
 
-**今回の散策**　[マツモトキヨシと五差路の遠近表示](https://wonder-of-the-ikebukuro.vercel.app/?retail=drug&sky=day&season=autumn&at=12%3A04)　マツモトキヨシの棚と容器を立体化。五差路の外壁の明暗差を抑え、巡回で採用された4店を修正。[店頭の比較](design/views/1.6.4.html) ・ [五差路 PDF](docs/guides/v1.6.4-street.pdf) ・ [新旧を見比べる PDF](docs/guides/v1.6.4.pdf) ・ [検証](design/reviews/v1.6.4.md)
+**今回の散策**　[コンビニの売り場と納品側](https://wonder-of-the-ikebukuro.vercel.app/?retail=seven&sky=day&season=autumn&at=12%3A04)　セブンの連続した2区画で会計とコーヒーの向きを修正。PARK MARTの冷蔵ケースとファミマの裏口を見直した。[切替画像](design/views/1.6.5.html) ・ [新旧を見比べる PDF](docs/guides/v1.6.5.pdf) ・ [検証](design/reviews/v1.6.5.md)
 
 **[グローバルリングカフェを歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&sky=day&season=autumn&at=12%3A04)**　試遊いただいた店内を通常の街に採用しました。量り売りやコーヒー器具を横から見て、受け取り口から窓際まで歩けます。[スマホ用ガイド PDF](docs/guides/v1.6.3.pdf) ・ [採用時の検査](design/reviews/v1.6.3.md) ・ [既存店の改修順](docs/roadmap/stores.md)
 

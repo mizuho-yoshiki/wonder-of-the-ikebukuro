@@ -104,9 +104,9 @@ function gondola(s: Store, x: number, side: number) {
   }
   for (const sign of [-1, 1]) {
     g.box(0xb1aaa0, x + 0.448 * sign, 0.974, -2.152, 0.015, 1.572, 0.378, metal)
-    for (let k = 0; k < 9; k++)
-      f.box(blue, x + 0.459 * sign, 1.6 - k * 0.152, -2.245, 0.01, 0.046, 0.013)
+    for (let k = 0; k < 9; k++) f.box(blue, x + 0.459 * sign, 1.6 - k * 0.152, -2.245, 0.01, 0.046, 0.013)
   }
+  // The endcap cards are attached to the price channels, not to air.
   g.sign(
     side ? promotion.points : promotion.noodles,
     x + (side ? -0.238 : 0.241),
@@ -144,17 +144,7 @@ function readyMeals(s: Store) {
         g.box(0xf9f6e6, u, top + 0.078, 0.439, 0.059, 0.041, 0.222)
       }
     }
-    g.sign(
-      a < 0 ? promotion.rice : promotion.arrival,
-      a * 0.935,
-      2.038,
-      0.582,
-      0.51,
-      0.191,
-      0,
-      0,
-      wrapper,
-    )
+    g.sign(a < 0 ? promotion.rice : promotion.arrival, a * 0.935, 2.038, 0.582, 0.51, 0.191, 0, 0, wrapper)
   }
 }
 

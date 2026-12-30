@@ -32,8 +32,22 @@ export function cupNoodles(s: Store, x: number, top: number, row: number) {
       f.box(0xf2e1bc, u, y + rise - 0.002, z + 0.055, 0.027, 0.003, 0.021)
     }
     if (stack === 1 || !s.world.mobile) {
-      f.pot(0xe0dbd5, u, top + rise - 0.004, z - 0.132, 0.049, 2 * rise - 0.008, 1.054, satin, 8)
-      f.pot(colour, u, top + rise * 2 - 0.004, z - 0.132, rim, 0.009, 1, satin, 8)
+      const reserve = z - 0.132
+      const layers = (i + row) % 4 === 3 ? 1 : 2
+      for (let j = 0; j < layers; j++) {
+        const y = top + j * rise
+        f.pot(0xe8ddc5, u, y + h * 0.5, reserve, 0.0435, h, 1.245, satin, 8)
+        f.add(
+          tub,
+          0xffffff,
+          [u, y + h * 0.5, reserve],
+          [0.056, h, 0.056],
+          satin,
+          [0, -0.33 + j * 0.55, 0],
+          wrap,
+        )
+        f.pot(colour, u, y + rise - 0.004, reserve, rim, 0.008, 1, satin, 8)
+      }
     }
     if (i % 3 === 0) f.sign(prints.cupPrice, u, top - 0.022, front + 0.014, 0.067, 0.034)
   }
@@ -77,14 +91,7 @@ export function breakfast(s: Store, x: number, y: number, front: number, width: 
     if (j % 2 === 0) {
       const edge = u + pitch / 2
       f.box(0x837b74, edge, y - 0.023, front + 0.016, 0.089, 0.049, 0.006, metal)
-      f.sign(
-        nigiri ? prints.ricePrice : prints.sandwichPrice,
-        edge,
-        y - 0.023,
-        front + 0.02,
-        0.083,
-        0.046,
-      )
+      f.sign(nigiri ? prints.ricePrice : prints.sandwichPrice, edge, y - 0.023, front + 0.02, 0.083, 0.046)
     }
     if (j === (nigiri ? 9 : 3)) continue
     const z = front - 0.083 - (j % 4 === 2 ? 0.052 : 0)
@@ -106,15 +113,7 @@ export function breakfast(s: Store, x: number, y: number, front: number, width: 
         f.box(0xe9e2d7, ...at(0, 0.143, 0), 0.035, 0.012, 0.021, satin, lean)
         f.sign([830, 826 + id * 62, 202, 62], ...at(0, 0.067, 0.031), 0.075, 0.026, lean)
         for (let l = 0; l < 4; l++)
-          f.box(
-            0x504746,
-            ...at(0, 0.046 - 0.006 * l, 0.03),
-            0.036 - (l % 2) * 0.01,
-            0.002,
-            0.001,
-            0,
-            lean,
-          )
+          f.box(0x504746, ...at(0, 0.046 - 0.006 * l, 0.03), 0.036 - (l % 2) * 0.01, 0.002, 0.001, 0, lean)
       }
     } else {
       // Two slices in the same bag. The filling stays clear of its neighbour.
@@ -147,12 +146,18 @@ export function coffeeMachine(s: Store, x: number, y: number, z: number) {
   const { base: b, goods: g, small: f } = s
   const chrome = 0xbcb6b1,
     dark = 0x19161a
-  b.box(0x615c56, x, y + 0.312, z, 0.385, 0.624, 0.49, metal)
+  // Recess the lower casing behind the drip tray. A cup must actually
+  // fit under the spout, with space to slide in from the customer side.
+  b.box(0x615c56, x, y + 0.312, z - 0.056, 0.385, 0.624, 0.378, metal)
+  b.box(0x514d49, x, y + 0.445, z + 0.189, 0.385, 0.358, 0.112, metal)
+  for (const side of [-1, 1])
+    b.box(chrome, x + side * 0.166, y + 0.134, z + 0.169, 0.048, 0.268, 0.072, metal)
   for (const side of [-1, 1]) {
     g.box(chrome, x + side * 0.164, y + 0.327, z + 0.251, 0.048, 0.593, 0.096, metal)
     f.box(0xf7f0d2, x + side * 0.141, y + 0.428, z + 0.297, 0.004, 0.353, 0.009, metal)
-    g.pot(0x401f11, x + side * 0.078, y + 0.698, z + 0.025, 0.076, 0.148, 1.025, enamel)
-    g.pot(dark, x + side * 0.078, y + 0.779, z + 0.025, 0.081, 0.017, 1, satin)
+    // The Blender bands surround the hoppers. Keep both removable lids apart.
+    g.pot(0x401f11, x + side * 0.078, y + 0.698, z + 0.025, 0.071, 0.148, 1.025, enamel)
+    g.pot(dark, x + side * 0.078, y + 0.779, z + 0.025, 0.077, 0.017, 1, satin)
   }
   for (const side of [-1, 1]) {
     const u = x + 0.194 * side
@@ -163,7 +168,7 @@ export function coffeeMachine(s: Store, x: number, y: number, z: number) {
     for (const k of [-0.18, 0.18]) g.box(0x383536, u, y + 0.032, z + k, 0.02, 0.063, 0.041)
   }
   b.box(dark, x, y + 0.446, z + 0.248, 0.293, 0.359, 0.103, satin)
-  b.box(dark, x, y + 0.143, z + 0.256, 0.259, 0.278, 0.022)
+  b.box(dark, x, y + 0.142, z + 0.138, 0.284, 0.251, 0.012)
   g.box(0x4d4949, x, y + 0.595, z + 0.299, 0.238, 0.037, 0.008, satin)
   f.sign(promotion.coffee, x, y + 0.548, z + 0.305, 0.151, 0.069, 0, 0, wrapper)
   for (let i = 0; i < 2; i++) {
@@ -176,10 +181,10 @@ export function coffeeMachine(s: Store, x: number, y: number, z: number) {
       f.box(c, x + a, row - 0.036, z + 0.314, 0.021, 0.004, 0.002, light)
     }
   }
-  b.box(dark, x, y + 0.032, z + 0.277, 0.299, 0.064, 0.188, satin)
-  g.pot(chrome, x, y + 0.065, z + 0.282, 0.112, 0.012, 1, metal, 16)
+  b.box(dark, x, y + 0.032, z + 0.265, 0.283, 0.064, 0.246, satin)
+  g.pot(chrome, x, y + 0.065, z + 0.274, 0.109, 0.012, 1, metal, 16)
   f.pot(dark, x, y + 0.072, z + 0.278, 0.063, 0.006, 1, satin, 16)
-  g.pot(chrome, x, y + 0.249, z + 0.286, 0.034, 0.05, 0.87, metal)
+  g.pot(chrome, x, y + 0.249, z + 0.274, 0.024, 0.05, 0.87, metal)
   for (let k = 0; k < 11; k++)
     f.box(0x453835, x + (k - 5) * 0.016, y + 0.077, z + 0.285, 0.008, 0.003, 0.102)
 }

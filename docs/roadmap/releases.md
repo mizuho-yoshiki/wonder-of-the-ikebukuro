@@ -6,6 +6,7 @@
 
 | 公開版 | 主な変更 | 散策と記録 |
 | --- | --- | --- |
+| v1.6.5 | セブンの連続した2区画で会計とコーヒーの向きを修正。PARK MARTの冷蔵ケースとファミマの裏口を見直した | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=seven&sky=day&season=autumn&at=12%3A04) ・ [ガイド](../guides/v1.6.5.pdf) ・ [検証](../../design/reviews/v1.6.5.md) |
 | v1.6.4 | マツモトキヨシの棚と容器を立体化。五差路の外壁の明暗差を抑え、巡回で採用された4店を修正 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=drug&sky=day&season=autumn&at=12%3A04) ・ [ガイド](../guides/v1.6.4.pdf) ・ [検証](../../design/reviews/v1.6.4.md) |
 | v1.6.3 | カフェ改善版を通常散策と全店の制作基準に採用。旧版との比較は維持 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&sky=day&season=autumn&at=12%3A04) ・ [検証](../../design/reviews/v1.6.3.md) ・ [改修順](stores.md) |
 | v1.6.2 | グローバルリングカフェの店内試作。注文台・客席・側窓など13視点で歩いた位置のまま切り替え | [現行版](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=current&retail=serve&sky=day&season=autumn&at=12%3A04) ・ [改善版](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=counter&retail=serve&sky=day&season=autumn&at=12%3A04) ・ [検証](../../design/reviews/v1.6.2.md) |

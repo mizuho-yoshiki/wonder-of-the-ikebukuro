@@ -1,3 +1,4 @@
+import { furnish } from './fittings.ts'
 import { byteMaterial, linearTint, materialIds } from '../vertexData.ts'
 import { districtAt, extent } from '../detailStream.ts'
 import { trading, hours } from '../timetable.ts'
@@ -501,7 +502,15 @@ export class Store {
   }
   // Reuse the same lighting and streamed detail for shop-in-shop displays.
   // Their outer building still owns the collision volumes and the schedule.
+  private furnished = false
+  fit(key: string) {
+    if (!this.furnished) {
+      furnish(this, key)
+      this.furnished = true
+    }
+  }
   display(key: string, tex: T.Texture) {
+    this.fit(key)
     if (this.timedDetail && 'build' in this.timedDetail) {
       const { visible, build } = this.timedDetail
       this.timedDetail = { visible, fine: this.small.indexCount, glass: this.panes.indexCount }

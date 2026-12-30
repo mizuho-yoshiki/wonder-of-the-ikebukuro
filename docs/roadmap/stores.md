@@ -13,6 +13,7 @@
 ## 公開分
 
 - [v1.6.4　マツモトキヨシと五差路の遠近表示](../../design/reviews/v1.6.4.md)　[比較画像](../../design/views/1.6.4.html)　棚の列が階段・補充路に通じるか。容器の断面、段差、前後列のずれ、値札の固定具を開放口から見る。営業中も歩道側まで。
+- [v1.6.5　コンビニの売り場と納品側](../../design/reviews/v1.6.5.md)　[比較画像](../../design/views/1.6.5.html)　セブン‐イレブンの2区画を1店として、入口・レジ・コーヒー・冷蔵ケースをつなぐ。PARK MARTとファミリーマートは窓の塞ぎ方と納品側を別々に。
 
 ## 制作順
 
@@ -20,7 +21,6 @@
 
 | 予定版 | 対象 | 歩きながら確かめること |
 | --- | --- | --- |
-| v1.6.5 | [コンビニ](https://wonder-of-the-ikebukuro.vercel.app/?retail=fronts&sky=day&season=autumn&at=12%3A04) | セブン‐イレブンの2区画を1店として、入口・レジ・コーヒー・冷蔵ケースをつなぐ。PARK MARTとファミリーマートは窓の塞ぎ方と納品側を別々に。 |
 | v1.6.6 | [ゲームセンターと眼鏡店の角](https://wonder-of-the-ikebukuro.vercel.app/?retail=taito&sky=day&season=autumn&at=12%3A04) | タイトーの筐体の厚み、景品の落とし口と操作空間、OWNDAYSのフレームとトレイ、Di PUNTOの階段と立て看板。角を曲がって見切りを確認。 |
 | v1.6.7 | [公園・劇場と居酒屋](https://wonder-of-the-ikebukuro.vercel.app/?retail=brewery&sky=day&season=autumn&at=12%3A04) | ベル・オーブのテラス・ロビーと注ぎ口、西口や・焼鳥店・串焼き路地の配膳、足元、厨房、のれん。片付け前の一席と閉店を区別。 |
 | v1.6.8 | [麺・食堂・酒場](https://wonder-of-the-ikebukuro.vercel.app/?retail=ramen&sky=day&season=autumn&at=12%3A04) | 厨房から丼・皿を出せる高さ、丸椅子を引ける奥行き、券売機と列、湯気越しの手前と奥。引き戸・腰壁・格子で店ごとに見え方を変える。 |

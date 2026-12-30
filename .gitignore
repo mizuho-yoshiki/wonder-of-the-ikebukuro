@@ -17,3 +17,5 @@ __pycache__/
 workbench/atelier/output
 workbench/fronts/output
 .dev/
+
+workbench/bays/output/

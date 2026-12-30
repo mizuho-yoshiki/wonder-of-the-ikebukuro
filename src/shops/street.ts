@@ -144,15 +144,7 @@ function shell(s: Store, i: number) {
         overlap(s, door, span / 2, 2.546, 0.04, frame, 0.096, side)
         panel(s, [lo, hi, 1.884, 1.914], oak, wood, 0.054)
       }
-      b.box(
-        frame,
-        door + side * 0.027,
-        modern ? 1.38 : 1.316,
-        0.015,
-        0.048,
-        modern ? 2.59 : 2.458,
-        0.081,
-      )
+      b.box(frame, door + side * 0.027, modern ? 1.38 : 1.316, 0.015, 0.048, modern ? 2.59 : 2.458, 0.081)
       b.box(frame, dx, 0.177, 0.016, span * 0.5, 0.127, 0.078)
       if (!modern) {
         b.box(beam, dx, 0.485, 0.014, span * 0.5, 0.506, 0.066, wood)
@@ -229,8 +221,26 @@ function shell(s: Store, i: number) {
     angle,
   )
   s.obstacle(px, z, 0.841, 0.653)
-  for (const side of [-1, 1]) {
-    b.box(dark, px + 0.305 * side, 0.511, z - 0.201, 0.049, 1.056, 0.061, metal, 0, 0.34)
-    f.box(brass, px + 0.307 * side, tall * 0.968, z + 0.098, 0.016, 0.016, 0.052, metal)
-  }
+  // The foot and screw heads rotate with the board. Its support
+  // touches the rear face and stays inside the existing obstacle.
+  s.fixture(px, z, angle, () => {
+    const rise = tall * 0.81 - 0.019
+    for (const side of [-1, 1]) {
+      const x = side * 0.305
+      b.box(
+        dark,
+        x,
+        0.019 + rise * 0.5,
+        -0.147,
+        0.049,
+        Math.hypot(rise, 0.176),
+        0.048,
+        metal,
+        0,
+        Math.atan2(0.176, rise),
+      )
+      b.box(dark, x, 0.019, -0.235, 0.059, 0.038, 0.082, metal)
+      f.box(brass, x, tall * 0.956, 0.061, 0.017, 0.017, 0.028, metal)
+    }
+  })
 }

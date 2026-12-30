@@ -110,8 +110,7 @@ export function tavern(s: Store) {
   b.box(0x948d84, 0, 0.579, -3.835, 2.52, 1.013, 0.546, metal)
   g.box(iron, 0, 1.157, -3.824, 1.678, 0.172, 0.464, metal)
   g.box(black, 0, 1.242, -3.824, 1.59, 0.019, 0.412)
-  for (let j = 0; j < 26; j++)
-    f.box(0x969082, -0.76 + j * 0.061, 1.258, -3.824, 0.013, 0.014, 0.408, metal)
+  for (let j = 0; j < 26; j++) f.box(0x969082, -0.76 + j * 0.061, 1.258, -3.824, 0.013, 0.014, 0.408, metal)
   for (let j = 0; j < 5; j++) {
     const u = -0.656 + j * 0.328
     g.rod(black, [u, 1.158, -3.575], [u, 1.158, -3.61], 0.043, metal, 9)
@@ -364,22 +363,24 @@ export function ramen(s: Store) {
         g.box(j === 0 ? 0xe7ab30 : 0x6fcf89, u, y - 0.057, 0.726, 0.077, 0.012, 0.015, light)
       }
     // Coin return, vertical coin bezel and hooded note reader.
-    const steel = 0xc2c7c8, graphite = 0x454644
+    const steel = 0xc2c7c8,
+      graphite = 0x454644
     b.box(graphite, x, 0.915, 0.542, 0.656, 0.298, 0.126, metal)
     g.box(steel, x - 0.156, 0.915, 0.612, 0.29, 0.216, 0.014, stainless)
-    for (const [offset, radius] of [[-0.231, 0.052], [-0.09, 0.073]]) {
+    for (const [offset, radius] of [
+      [-0.231, 0.052],
+      [-0.09, 0.073],
+    ]) {
       const p = x + offset
       g.rod(black, [p, 0.915, 0.618], [p, 0.915, 0.638], radius, metal, 16)
-      g.rod(offset < -0.1 ? red : 0xe1e1d8, [p, 0.915, 0.638], [p, 0.915, 0.667],
-        radius - 0.01, metal, 16)
+      g.rod(offset < -0.1 ? red : 0xe1e1d8, [p, 0.915, 0.638], [p, 0.915, 0.667], radius - 0.01, metal, 16)
     }
     g.box(black, x - 0.09, 0.915, 0.669, 0.015, 0.091, 0.005)
     f.box(cream, x - 0.231, 0.915, 0.67, 0.039, 0.006, 0.006)
     b.box(0x131619, x + 0.154, 0.919, 0.612, 0.263, 0.146, 0.014)
     b.box(iron, x + 0.154, 0.972, 0.66, 0.263, 0.04, 0.082, metal)
     b.box(steel, x + 0.154, 0.863, 0.677, 0.263, 0.034, 0.116, stainless)
-    for (const side of [-1, 1])
-      g.box(graphite, x + 0.154 + side * 0.123, 0.916, 0.658, 0.017, 0.072, 0.078)
+    for (const side of [-1, 1]) g.box(graphite, x + 0.154 + side * 0.123, 0.916, 0.658, 0.017, 0.072, 0.078)
     g.box(0x69dc94, x + 0.154, 0.97, 0.703, 0.149, 0.011, 0.006, light)
     // A high back and a low front lip catch the ticket and loose change.
     b.box(0x171716, x, 0.562, 0.495, 0.528, 0.316, 0.032)
@@ -392,8 +393,7 @@ export function ramen(s: Store) {
     b.box(steel, x, 0.446, 0.837, 0.528, 0.084, 0.024, stainless)
     g.box(steel, x + 0.046, 0.515, 0.665, 0.018, 0.114, 0.308, stainless)
     f.box(silver, x, 0.671, 0.681, 0.504, 0.009, 0.005, metal)
-    for (let j = 0; j < 3; j++)
-      f.box(iron, x + 0.189, 0.301 + j * 0.027, 0.669, 0.21, 0.011, 0.006)
+    for (let j = 0; j < 3; j++) f.box(iron, x + 0.189, 0.301 + j * 0.027, 0.669, 0.21, 0.011, 0.006)
   })
   s.obstacle(x, 0.803, 0.807, 0.752)
 }
@@ -407,6 +407,8 @@ export function mart(s: Store) {
     const x = j * 1.429
     b.box(silver, x, 2.706, -2.151, 0.228, 0.1, 3.983, metal)
     for (let k = 0; k < 3; k++) b.box(0xf3ffff, x, 2.646, -0.82 - k * 1.303, 0.174, 0.034, 1.202, light)
+    // Leave the rear of the counter for staff and the microwave.
+    if (j < 0) continue
     b.box(0x8299a4, x, 1.285, -3.981, 1.396, 2.422, 0.292, metal)
     b.box(0xe6ffff, x, 2.341, -3.717, 1.39, 0.247, 0.204, light)
     b.box(turquoise, x, 2.382, -3.606, 1.361, 0.075, 0.028)
@@ -436,11 +438,12 @@ export function mart(s: Store) {
   }
   // Smaller, fictional corner mart. One short double-sided island faces
   // the aisle rather than forming a second shop window along the glass.
-  const run = 1.796
-  b.box(0x798589, 1.442, 0.155, -1.857, 0.784, 0.171, run)
-  b.box(cream, 1.442, 0.85, -1.857, 0.069, 1.407, run)
+  const run = 1.256,
+    centre = -1.587
+  b.box(0x798589, 1.442, 0.155, centre, 0.784, 0.171, run)
+  b.box(cream, 1.442, 0.85, centre, 0.069, 1.407, run)
   for (const side of [-1, 1])
-    s.fixture(1.442, -1.857, (side * Math.PI) / 2, () => {
+    s.fixture(1.442, centre, (side * Math.PI) / 2, () => {
       for (let j = 0; j < 5; j++) {
         fillShelf(s, {
           x: 0,
@@ -448,7 +451,7 @@ export function mart(s: Store) {
           front: 0.386,
           width: run,
           depth: 0.352,
-          count: 11,
+          count: 8,
           seed: 29 + j,
           strip: false,
           labels: j % 2 ? [22, 13, 21, 15] : [18, 23, 16, 19],
@@ -456,15 +459,27 @@ export function mart(s: Store) {
       }
     })
   for (const end of [-1, 1])
-    b.box(0xe8e4d9, 1.442, 0.863, -1.857 + end * 0.901, 0.815, 1.443, 0.023, metal)
-  g.sign(poster(3), 1.442, 1.089, -0.941, 0.48, 0.683)
-  s.fixture(3.524, -1.598, -Math.PI / 2, () => {
+    b.box(0xe8e4d9, 1.442, 0.863, centre + end * (run / 2 + 0.012), 0.815, 1.443, 0.023, metal)
+  // Stop before the arc of the final cooler door. Keep a full-height
+  // back against the wall and land both front and rear uprights on feet.
+  const sideWidth = 2.088
+  s.fixture(3.524, -1.514, -Math.PI / 2, () => {
+    b.box(0xe4e3db, 0, 1.018, -0.037, sideWidth + 0.038, 1.892, 0.077, metal)
+    b.box(0x747875, 0, 0.172, 0.168, sideWidth + 0.066, 0.191, 0.347, metal)
+    for (const side of [-1, 1]) {
+      const x = side * (sideWidth * 0.5 + 0.012)
+      b.box(cream, x, 1.108, 0.183, 0.024, 1.72, 0.369, metal)
+      for (const z of [0.009, 0.35]) b.box(silver, x, 0.999, z, 0.03, 1.85, 0.026, metal)
+    }
+    b.box(0xb7b1a6, 0, 1.942, 0.187, sideWidth + 0.05, 0.039, 0.371, metal)
+    g.box(turquoise, 0, 1.941, 0.377, sideWidth + 0.054, 0.026, 0.014, satin)
+
     for (let j = 0; j < 6; j++)
       packedRow(s, {
         x: 0,
         top: 0.311 + 0.271 * j,
         front: 0.374,
-        width: 2.349,
+        width: sideWidth,
         depth: 0.373,
         pitch: 0.105,
         height: 0.196,
@@ -478,14 +493,13 @@ export function mart(s: Store) {
   b.box(black, -1.401, 1.203, -2.065, 0.063, 0.403, 0.068)
   b.box(iron, -1.401, 1.456, -2.065, 0.492, 0.33, 0.082, metal)
   b.sign(payPad, -1.401, 1.459, -2.022, 0.438, 0.282, 0, 0, backlit)
-  b.box(iron, -1.437, 1.139, -2.024, 0.395, 0.23, 0.284, metal)
+  b.box(iron, -1.437, 1.1305, -2.024, 0.395, 0.23, 0.284, metal)
   g.box(black, -1.461, 1.169, -1.865, 0.282, 0.037, 0.045)
   f.box(0x42d989, -1.461, 1.177, -1.84, 0.205, 0.006, 0.006, light)
   g.box(cream, -1.104, 1.066, -2.018, 0.192, 0.101, 0.268, satin)
   f.box(0x551819, -1.104, 1.119, -2.018, 0.134, 0.008, 0.196)
   f.box(0xe82311, -1.104, 1.124, -2.049, 0.122, 0.005, 0.006, light)
-  g.box(0x253b51, -1.155, 1.03, -1.824, 0.269, 0.029, 0.152)
-  g.box(0x307186, -1.155, 1.046, -1.824, 0.248, 0.005, 0.135)
+
   for (let j = 0; j < 3; j++) {
     g.box(0xd7d1bd, -2.155 + 0.81 * (j - 1), 0.537, -1.749, 0.79, 0.785, 0.022)
     g.box(silver, -2.155 + 0.81 * (j - 1), 0.875, -1.733, 0.721, 0.042, 0.019, metal)
@@ -520,10 +534,8 @@ export function mart(s: Store) {
       f.sign(card(j < 0 ? 6 : 4), -2.285 + j * 0.164, y - 0.014, -1.824, 0.087, 0.042)
   }
   s.casePane(-2.285, 1.355, -1.821, 0.736, 0.561)
-  for (let i = 0; i < 9; i++) {
-    b.box(turquoise, 0.819, 0.216 + i * 0.064, -0.397, 0.409, 0.14, 0.461)
-    g.box(0x58ac99, 0.819, 0.278 + i * 0.064, -0.397, 0.433, 0.031, 0.474)
-  }
+  // Store fixtures precede the weather-dependent umbrella range.
+  s.fit('mart')
   // Umbrellas stay in a stand under the eaves.
   const x = -3.193
   b.box(iron, x, 0.151, 0.482, 0.711, 0.217, 0.474)

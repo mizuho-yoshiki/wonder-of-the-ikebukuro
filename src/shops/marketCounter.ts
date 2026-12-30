@@ -21,14 +21,12 @@ function register(s: Store, x: number, id: number) {
   g.sign(prints.display, u, 1.303, 0.299, 0.361, 0.231, 0, -0.33, backlit)
   g.box(black, u - 0.068, 1.074, 0.333, 0.194, 0.079, 0.029)
   f.box(0xa5ee90, u - 0.068, 1.079, 0.348, 0.155, 0.007, 0.003, light)
-  g.box(0x714e39, u + 0.125, 1.079, 0.352, 0.104, 0.058, 0.066, metal)
-  f.box(black, u + 0.125, 1.11, 0.357, 0.075, 0.006, 0.015)
+  // The recessed change hopper and card reader are separate fittings.
   // Scanner and change tray.
   g.box(0x56504e, x + 0.166, 1.016, 0.095, 0.162, 0.077, 0.214, satin)
   f.box(0x511910, x + 0.166, 1.056, 0.095, 0.126, 0.004, 0.16, enamel)
   f.box(0xec2514, x + 0.166, 1.06, 0.117, 0.124, 0.003, 0.003, light)
-  g.box(0x238576, x + 0.297, 0.989, 0.281, 0.253, 0.024, 0.167, satin)
-  f.box(0x184736, x + 0.297, 1.002, 0.281, 0.229, 0.003, 0.148)
+
   g.rod(steel, [u, 1.991, 0], [u, 2.693, 0], 0.009, metal)
   g.box(0x207050, u, 1.965, 0, 0.433, 0.281, 0.051)
   g.sign(id === 1 ? prints.one : prints.two, u, 1.965, 0.029, 0.421, 0.27, 0, 0, backlit)
@@ -50,19 +48,7 @@ function warmer(s: Store, x: number) {
     g.box(steel, x, y, -0.01, 0.697, 0.018, 0.427, metal)
     for (let j = 0; j < 6 - i; j++) {
       const u = x + j * 0.107 - 0.272
-      f.oval(
-        i === 0 ? 0xaf4b17 : 0xdc8129,
-        u,
-        y + 0.046,
-        0.095,
-        0.054,
-        0.042,
-        0.084,
-        0.015,
-        0,
-        satin,
-        true,
-      )
+      f.oval(i === 0 ? 0xaf4b17 : 0xdc8129, u, y + 0.046, 0.095, 0.054, 0.042, 0.084, 0.015, 0, satin, true)
       f.oval(0xe6a340, u + 0.011, y + 0.073, 0.104, 0.023, 0.019, 0.062)
     }
     f.sign(prints.hot, x, y - 0.005, 0.21, 0.439, 0.044)
@@ -102,20 +88,21 @@ export function checkout(s: Store) {
   for (let j = 0; j < 3; j++) {
     const u = -0.21 + j * 1.034
     b.box(0x545459, u, 1.656, -1.496, 1.028, 1.204, 0.222)
-    g.sign(prints.cartons, u, 1.669, -1.378, 1.003, 1.117)
+    // Separately numbered packs and dividers come from Blender.
     for (let k = 0; k < 8; k++) g.box(white, u, 1.112 + 0.157 * k, -1.358, 1.013, 0.018, 0.059)
   }
   for (const x of [-2.141, -1.704]) {
     footShade(f, white, [x, worktop, 0.04], 0.64, 0.85, satin)
     coffeeMachine(s, x, worktop, -0.057)
   }
-  g.box(black, -1.338, 1.191, 0.024, 0.246, 0.425, 0.219)
+  g.box(black, -1.338, 1.191, -0.069, 0.246, 0.425, 0.035)
   for (let j = 0; j < 3; j++) {
-    g.box(0x5f5852, -1.338, 0.998 + j * 0.138, 0.087, 0.257, 0.014, 0.144)
+    g.box(0x5f5852, -1.338, 0.998 + j * 0.138, 0.059, 0.257, 0.014, 0.225)
     for (const side of [-0.055, 0.055])
       for (let k = 0; k < 4; k++)
-        f.pot(white, -1.338 + side, 1.014 + j * 0.138 + 0.018 * k, 0.107, 0.051, 0.013, 1, satin, 9)
+        f.pot(white, -1.338 + side, 1.0115 + j * 0.138 + 0.013 * k, 0.107, 0.051, 0.013, 1, satin, 9)
   }
+  g.box(white, -1.889, 2.074, -1.266, 0.477, 0.664, 0.036)
   g.sign(prints.coffee, -1.889, 2.074, -1.242, 0.462, 0.65)
   warmer(s, -0.69)
   register(s, 0.329, 1)

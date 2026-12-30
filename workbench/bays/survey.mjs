@@ -1,0 +1,61 @@
+// The original survey, materials, footprints and even the closed backs of
+// shelves can be inspected in Blender before designing the replacement parts.
+import { writeFileSync, mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+import assert from 'node:assert/strict'
+import { surveyRetail } from '../../design/retail.mjs'
+import { Store } from '../../src/shops/mesh.ts'
+import { fitout } from '../../src/shops/fitout.ts'
+const output = process.env.BAYS || 'workbench/bays/output'
+mkdirSync(output, { recursive: true })
+const keys = new Set(process.argv.slice(2))
+assert(keys.size)
+// Avoid baking the replacement into its own reference mesh.
+for (const key of keys) delete fitout[key]
+const displays = Store.prototype.display
+Store.prototype.display = function (key, image) {
+  const result = displays.call(this, key, image)
+  if (!keys.delete(key)) return result
+  const meta = { key, origin: this.origin.toArray(), yaw: this.yaw, width: this.width, parts: [] }
+  const file = []
+  const group = ['base', 'goods', 'small', 'panes']
+  for (const name of group) {
+    const batch = this[name]
+    if (!batch.indexCount) continue
+    const g = batch.geometry()
+    const { position, uv, surface, color, normal } = g.attributes
+    const n = position.count
+    const colors = new Uint8Array(n * 4)
+    const normals = new Int8Array(n * 3)
+    for (let i = 0; i < n; i++) {
+      for (let c = 0; c < 3; c++) {
+        const v = [color.getX(i), color.getY(i), color.getZ(i)][c]
+        colors[4 * i + c] = Math.min(255, Math.round(255 * Math.max(v, 0) ** (1 / 2.2)))
+        normals[3 * i + c] = normal ? Math.round(normal.getComponent(i, c) * 127) : 0
+      }
+      colors[4 * i + 3] = Math.round(surface.getX(i))
+    }
+    const faces = Uint32Array.from(g.index.array)
+    const chunks = [position.array, uv.array, colors, normals, faces]
+    file.push(...chunks.map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength)))
+    meta.parts.push({ name, n, indices: faces.length })
+    g.dispose()
+  }
+  console.log(
+    key,
+    meta.origin,
+    meta.yaw,
+    meta.width,
+    meta.parts.map((x) => x.indices / 3),
+  )
+  assert(/^[a-z0-9_-]+$/i.test(key))
+  writeFileSync(join(output, key + '.json'), JSON.stringify(meta))
+  writeFileSync(join(output, key + '.bin'), Buffer.concat(file))
+  return result
+}
+try {
+  surveyRetail()
+} finally {
+  Store.prototype.display = displays
+}
+assert(!keys.size, 'Missing: ' + [...keys])
