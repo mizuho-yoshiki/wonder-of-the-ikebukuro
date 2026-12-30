@@ -1,4 +1,4 @@
-# Wonder of the Ikebukuro　池袋駅西口・西口公園・西口五差路　v1.6.2
+# Wonder of the Ikebukuro　池袋駅西口・西口公園・西口五差路　v1.6.3
 
 現代の池袋駅西口から西口公園と西口五差路までを、記録写真と照らし合わせて歩く WebGL 2 用の散策版です。新作専用のプロジェクトとして動作します。前作のセーブデータやログイン情報は使用しません。
 
@@ -8,7 +8,9 @@
 
 [遊び方・操作・再現範囲](docs/play.md) ・ [五差路に立つ](https://wonder-of-the-ikebukuro.vercel.app/?spot=gosaro&sky=day&season=spring&at=12%3A20) ・ [タワーの軒下](https://wonder-of-the-ikebukuro.vercel.app/?retail=it-patio&sky=dusk&season=autumn&at=17%3A34) ・ [新旧比較と地図](docs/guides/v1.6.0.pdf) ・ [検証結果](design/reviews/v1.6.0.md)
 
-**カフェの店内を見比べる**　[現行版から歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=current&retail=serve&sky=day&season=autumn&at=12%3A04) ・ [改善版から歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=counter&retail=serve&sky=day&season=autumn&at=12%3A04)。左上で切り替えながら注文台から右に歩き、タップ、青い皿、受け取り口、窓際の客席をたどれます。「戻す」で選んだ視点へ、「終了」で通常の街に戻ります。[比較ガイド](docs/guides/v1.6.2.pdf) ・ [写真との照合と検証](design/reviews/v1.6.2.md)
+**[グローバルリングカフェを歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&sky=day&season=autumn&at=12%3A04)**　試遊いただいた店内を通常の街に採用しました。量り売りやコーヒー器具を横から見て、受け取り口から窓際まで歩けます。[スマホ用ガイド PDF](docs/guides/v1.6.3.pdf) ・ [採用時の検査](design/reviews/v1.6.3.md) ・ [既存店の改修順](docs/roadmap/stores.md)
+
+**カフェの店内を見比べる**　[旧版から歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=current&retail=serve&sky=day&season=autumn&at=12%3A04) ・ [通常版から歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=counter&retail=serve&sky=day&season=autumn&at=12%3A04)。左上で切り替えながら注文台から右に歩き、タップ、青い皿、受け取り口、窓際の客席をたどれます。「戻す」で選んだ視点へ、「終了」で通常の街に戻ります。[試作時の比較ガイド](docs/guides/v1.6.2.pdf)の「現行版」が今の「旧版」、「改善版」が「通常版」です。[写真との照合](design/reviews/v1.6.2.md)
 
 **[西口公園の比較散策](https://wonder-of-the-ikebukuro.vercel.app/?trial=blind)**　水盤からカフェの窓際まで同じ道を4回歩きます。音を出せる環境で「自動で歩く」「音ありで開始」を選んでください。1回約1分20秒です。[遊び方と結果の見方](docs/immersion/play.md) ・ [検査と資料](design/reviews/v1.6.1.md)
 

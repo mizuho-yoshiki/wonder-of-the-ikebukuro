@@ -2,6 +2,8 @@
 
 [配置・実景・独立レビューの順序](../design/workflow.md) ・ [街路32棟](fronts/README.md) ・ [比較3店](atelier/README.md) ・ [OWNDAYS](owndays/README.md) ・ [既存の35部品](shopkit/README.md)
 
+新規・既存とも、通常版カフェの[小物の立体感と使える配置](../design/retail.md#counter-standard)を基準にする。[注文台と客席の制作例](atelier/README.md#cafe-counter)を参照し、器や棚の断面、動かす範囲、接地面をその店の寸法で決める。
+
 実測した間口の左端を基準に、右が x、店内が y、上が z。単位はメートル。地図の辺や台帳の採寸値を先に固定する。以下は街路の `build.py` から呼び出す処理の索引。角地は `frame(i)` で別々の面を使う。壁、搬入口、空き区画は用途のまま作る。
 
 | 作業 | 参照する処理 | 店ごとに決めること |

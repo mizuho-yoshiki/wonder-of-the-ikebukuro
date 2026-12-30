@@ -8,16 +8,36 @@
 
 [7視点ずつの比較ガイド](../docs/guides/v1.5.6.2.pdf) ・ [試作データと再生成手順](../workbench/atelier/README.md) ・ [実景との照合](sources.md#sources1562) ・ [数値・独立レビュー・制約](reviews/v1.5.6.2.md)
 
-v1.5.6.2の試遊を経て、下記4店を主要店舗の画質基準に決定した。店舗全体の形・材質はBlender、環境・動作・通行・負荷管理はThree.jsが担う。既存3店では引き続き比較できる。撮影地点を変えずに **旧版**（v1.5.6.1の店舗）、**新形状**（新しい形と印刷面、簡易照明）、**仕上げ**（木目・布・光沢・ガラス反射・個別の照明）を切り替える。新形状にも配色、商品ラベル、接地陰影は残る。旧版との比較は形状以外の差を含む。新形状と仕上げの比較では同じGLB、同じ扉と時計を使う。
+v1.5.6.2の試遊を経て、下記4店を主要店舗の画質基準に決定した。店舗全体の形・材質はBlender、環境・動作・通行・負荷管理はThree.jsが担う。当時の3店比較も残す。そこでのカフェの「仕上げ」は、店内比較の「旧版」にあたる。撮影地点を変えずに **旧版**（v1.5.6.1の店舗）、**新形状**（新しい形と印刷面、簡易照明）、**仕上げ**（木目・布・光沢・ガラス反射・個別の照明）を切り替える。新形状にも配色、商品ラベル、接地陰影は残る。旧版との比較は形状以外の差を含む。新形状と仕上げの比較では同じGLB、同じ扉と時計を使う。
 
 | 対象 | 店ごとに見る違い | 資料 | 入店範囲 | グラフィック |
 | --- | --- | --- | --- | --- |
 | [OWNDAYS](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&shopview=close&sky=dusk&people=off) | ガラスと黒い枠、斜めから見た棚、フレームや値札の重なり、歩行時の変化 | A | 窓越し | Lv.4・基準 |
-| [GLOBAL RING CAFÉ](https://wonder-of-the-ikebukuro.vercel.app/?retail=terrace&atelier=finish&sky=dusk&season=autumn&people=off) | 弧を描く外壁、斜材、パラソルと客席、[本棚](https://wonder-of-the-ikebukuro.vercel.app/?retail=library&atelier=finish&sky=dusk&season=autumn&people=off)、[注文台](https://wonder-of-the-ikebukuro.vercel.app/?retail=order&atelier=finish&sky=dusk&season=autumn&people=off)の層 | A | 注文台と窓際の通路 | Lv.4・基準 |
+| [GLOBAL RING CAFÉ](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&sky=day&season=autumn&at=12%3A04) | 弧を描くガラスと家具、[量り売り](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=counter&retail=nuts&sky=day&season=autumn&at=12%3A04)・注文台の立体感、受取口と客席を使える配置 | A | 注文台と窓際の通路 | Lv.4・基準 |
 | [マツモトキヨシ](https://wonder-of-the-ikebukuro.vercel.app/?retail=medfront&atelier=finish&sky=dusk&season=autumn&people=off) | 折れた壁面、開放口、棚の密度、[値札と容器](https://wonder-of-the-ikebukuro.vercel.app/?retail=cosme&atelier=finish&sky=dusk&season=autumn&people=off)、[階段までの通路](https://wonder-of-the-ikebukuro.vercel.app/?retail=drug-6&atelier=finish&sky=dusk&season=autumn&people=off) | B | 歩道から見る。入口は開放、入店不可 | Lv.4・基準 |
 | [居酒屋 西口や](https://wonder-of-the-ikebukuro.vercel.app/?retail=izakaya-1&atelier=finish&sky=dusk&season=autumn&people=off) | 格子とすりガラス、のれん、[厨房](https://wonder-of-the-ikebukuro.vercel.app/?retail=izakaya-6&atelier=finish&sky=dusk&season=autumn&people=off)、[17時34分の一席](https://wonder-of-the-ikebukuro.vercel.app/?retail=table&atelier=finish&sky=dusk&season=autumn&people=off)と片付け後 | C・創作 | 戸と窓の外まで | Lv.4・基準 |
 
 上部の一覧で視点、下部の矢印で店、天気ボタンで昼・夕・夜・雨を変更する。「戻す」で同じ位置に戻り、「標準／軽量」で描画解像度を変える。「終了」はその場で散歩に戻る。メニューの現在地コピーでも比較モードを共有できる。席の割付や商品など資料で確かめられない内容は現況の案内に使わない。
+
+<a id="counter-standard"></a>
+
+### v1.6.3からの共通基準　横から見た厚みと実際に使える配置
+
+[通常の街](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&sky=day&season=autumn&at=12%3A04)で見えるカフェを新規・[改修する既存店](../docs/roadmap/stores.md)の基準にする。[写真で分かる範囲](sources.md#sources162) → [Blenderでの作り方](../workbench/atelier/README.md#cafe-counter) → [13視点の比較](views/1.6.2.html) → [通常散策の検査](reviews/v1.6.3.md)。当時の資料の「現行版」は今の「旧版」、「改善版」は今の「通常版」。
+
+| 見る場面 | 合格の目安 |
+| --- | --- |
+| 道から近づく | 実景での入口、隣との境、開口の高さ、店内が見える割合が合う。のれんや腰壁、窓の目隠し、裏口も残す。 |
+| 窓や台の前を横切る | 手前の物が奥を隠し、角度を変えると側面と隙間が現れる。手の届く商品の底・縁・注ぎ口・取っ手、トレイや棚の断面を形にする。印刷面は形状に沿わせる。 |
+| 一つの作業をたどる | 客は取り出す・会計する・受け取る、店員は補充する・作る・渡す・片付ける。作業面・置き場・通路がつながり、扉や引き出しを開けられる。客席では腰掛ける余地と膝下も見る。 |
+| 立ち止まって見下ろす | 重い物は台や棚で支え、食器を重ねても底が貫通しない。流しの穴や台の接触陰影は形状と一致。補充量と向きには業態・使われ方に応じた差を持たせる。 |
+| 営業・閉店、再訪 | 空席に料理が並び続けない。閉店時に客・扉・陳列・照明が矛盾しない。近くで小物が一斉に消えず、比較終了や再読込で店が二重にならない。 |
+
+[工程](workflow.md)に沿い、写真と同じ視点に加えて[左右に一歩ずつ移動](views/1.6.3.html)し、圧縮したモデルを通常のゲーム画面で判定する。接地・開閉の干渉・通路は代表寸法とゲームの衝突判定でも確かめる。動作を追加しなくても、使うための空間は設計する。近くで見える商品・設備は基準店と同じ密度で仕上げ、外から見えない奥は資料と用途で判断する。
+
+カフェの量り売りとレジの位置関係、厨房奥・席数は推定を含む。配置は店ごとに調べ、同じ商品が繰り返し並ぶ棚では品種のまとまり、ラベルの向き、前後のずれも写真と比べる。
+
+各店で制作前に、近景GLBの容量・同時に読み込む店の数・再訪時のメモリを旧版の同じ道で測り、増やせる範囲を決める。カフェは通常散策で1店分（約2.39 MB）、比較している間だけ新旧2店分。複数の大型店が見える場所では、角を曲がった先も含めて測り、不要なモデルを解放する。各版でスマホ幅と実機の結果を分け、実機で引っかかりが出たら次の店へ広げる前に原因を調べる。
 
 ### グラフィックの評価
 
@@ -28,7 +48,7 @@ v1.5.6.2の試遊を経て、下記4店を主要店舗の画質基準に決定�
 | Lv.1 | 平面的な外観やテクスチャ | 遠景・背景 |
 | Lv.2 | 外形や建具、窓、入口などの立体 | 住宅、オフィス、既存のプログラム生成店 |
 | Lv.3 | 寸法と用途に合わせた店舗・建物専用のBlenderモデルをゲーム内で確認 | 接近できる路面店の目標 |
-| Lv.4 | 専用モデルの外装・内装・商品・什器が接近時も自然。現行OWNDAYSの密度、反射、見切り、LODが最低基準 | 主要店舗、飲食店の目標 |
+| Lv.4 | 専用モデルの外装・内装・商品・什器が接近時も自然。OWNDAYSの反射・見切り・LODと通常版カフェの立体感・配置が最低基準 | 主要店舗、飲食店の目標 |
 | Lv.5 | 写実的な外装と入店可能な内装・設備。人の目線で歩行、営業中と閉店、設備の動作まで確認 | 重要店舗、主要施設 |
 
 既存の平面・建具・窓越し・入店可の区分は継続。新しい専用モデルのない店舗は平面と建具の現状で暫定分類する。通りの全景と歩行距離で判断し、住宅、事務所、空きテナント、閉店中、通用口、搬入口を実景に合わせて作り分ける。看板や商品が少ない裏面を陳列窓に置き換えない。

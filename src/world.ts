@@ -6,6 +6,9 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { Bounds } from './bounds.ts'
 export class World extends Bounds {
   cafeTrial?: ReturnType<typeof import('./trial/light.ts').trialLighting>
+  // The visible café surface under pedestrians. The archived GLB and
+  // low-detail shell have a narrower timber deck than the adopted paving.
+  pavedCafe = false
   readonly detail = new DistrictStream()
   readonly business = new BusinessDay()
   gameOccupied = false

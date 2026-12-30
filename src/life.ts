@@ -234,7 +234,7 @@ export async function streets(
         root = model.root
       const [u, v] = front(p.u, p.d),
         d = Math.hypot(u - eye.x, v - eye.z)
-      root.position.set(u, elevation(u, v) + floorHeight(u, v), v)
+      root.position.set(u, elevation(u, v) + floorHeight(u, v, w.pavedCafe), v)
       root.rotation.y = p.yaw
       root.userData.activity = visit.phase
       const far = w.mobile ? 46 : 64
@@ -265,7 +265,7 @@ export async function streets(
       if (!trip) {
         if (!id) {
           const [u, v] = home()
-          root.position.set(u, model === readers[1] ? 0.108 : floorHeight(u, v), v)
+          root.position.set(u, model === readers[1] ? 0.108 : floorHeight(u, v, w.pavedCafe), v)
           root.rotation.y = facing()
         }
         continue
@@ -275,7 +275,7 @@ export async function streets(
       const [u, v] = trip.point,
         d = Math.hypot(u - eye.x, v - eye.z)
       const limit = w.mobile ? 56 : 84
-      root.position.set(u, elevation(u, v) + floorHeight(u, v) + 0.034 * trip.seat, v)
+      root.position.set(u, elevation(u, v) + floorHeight(u, v, w.pavedCafe) + 0.034 * trip.seat, v)
       root.rotation.y = trip.yaw
       root.visible = d < limit && d > 0.38 && trip.alpha > 0
       if (root.visible)
@@ -313,7 +313,7 @@ export async function streets(
       levels[i] = level + Math.sign(target - level) * Math.min(dt * 0.51, Math.abs(target - level))
       const density = levels[i] * (1 - ramp(d, limit - 14, limit))
       who.root.visible = d > 0.52 && density > 0
-      who.root.position.set(px, elevation(px, pz) + floorHeight(px, pz), pz)
+      who.root.position.set(px, elevation(px, pz) + floorHeight(px, pz, w.pavedCafe), pz)
       if (!who.root.visible) continue
       who.root.rotation.y = -a.angle
       who.root.userData.shoulder = visiting ? 0 : a.shoulder

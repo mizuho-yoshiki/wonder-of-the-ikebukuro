@@ -53,19 +53,26 @@ WebKitを使える環境では `npm run test:trial-controls -- --webkit blind` �
 
 <a id="cafe-pair"></a>
 
-## カフェの店内試作
+## 通常のカフェと旧版の比較
 
-[比較の観点と判定](../design/reviews/v1.6.2.md) ・ [Blenderの再生成](../workbench/atelier/README.md#cafe-counter)。Node 24 と上記の本番ビルド、Chromium、Python の画像検査環境が必要。WebKit は Playwright の Linux 版または `WEBKIT_EXECUTABLE_PATH` で指定。PCの縦画面はスマホ実機の発熱や処理速度を保証しない。
+[通常版への採用](../design/reviews/v1.6.3.md) ・ [店内試作の判定](../design/reviews/v1.6.2.md) ・ [Blenderの再生成](../workbench/atelier/README.md#cafe-counter)。Node 24 と上記の本番ビルド、Chromium、Python の画像検査環境が必要。WebKit は Playwright の Linux 版または `WEBKIT_EXECUTABLE_PATH` で指定。PCの縦画面はスマホ実機の発熱や処理速度を保証しない。
 
 ```sh
 node --test --test-isolation=none --test-name-pattern="café comparison" tests/study.test.mjs
+node tools/store-plan.mjs
+npm run test:cafe-street
+OUTPUT=.dev/cafe-street SEASON=winter SKY=rain node tests/cafe-street.mjs --phone --lite terrace
+OUTPUT=.dev/cafe-retry node tests/cafe-street.mjs --recovery serve
 node tests/cafe-controls.mjs
 node tests/cafe-controls.mjs --webkit --phone
 OUTPUT=.dev/cafe-touch SKIES=day node tests/cafe-pair.mjs --phone --hud --people serve coldcase seats hatch coffee
 ```
 
 - 形状検査では開口の幅方向5列×進行方向15点と、左右の固定枠の手前各9点の計93点で、改善版の圧縮済みの床と歩行面の差が14mm未満かを測る。入口中央から左右1.2m、半径18.20〜19.10mでは比較用の歩行面を縦横1cm刻みで走査し、隣との差が3mm未満であることを確認。引き戸は左右の移動域を一つの直方体で覆い、固定部材の三角形が入らないことを調べる。
-- 上の操作検査は取得失敗と再試行、歩いた位置・時刻とリンク、縦横切替、閉店時刻、駅を指定したURL、保存した自由視点からの起動、従来の3店比較との往復、通常の店巡りへの復帰を検査する。フレームの描画負荷は別に計測する。
+- `cafe-street` は実際の散策先 `counter` または引数で指定した各視点から、人物あり・比較指定なしで起動。改善版だけを取得し、同一フレームで通常の街 → 採用した比較モデル → 旧版 → 通常の街と切り替える。最初と採用版と復帰後の画素・カフェ描画回数、旧版の取得数と二重表示の有無を確認。四季・PCとスマホ・両画質の16条件に昼夕夜雨と入口・店内・テラスを割り振る。全視点・全環境の組み合わせは下の `cafe-pair` で検査する。
+- `--recovery` は営業中に実行する。通常の街でカフェのGLBだけ連続2回のHTTP 503を返し、組み込みの店内・入口の開閉・木の床と、5秒・10秒後の自動再試行、復旧後の表示を確認する。
+- `cafe-controls` は取得失敗と再試行、歩いた位置・時刻とリンク、縦横切替、閉店時刻、駅を指定したURL、保存した自由視点、比較対象のない古いURL、従来の3店比較との往復を検査。店巡りと「夕方の17時34分から巡る」の両方から通常版へ戻り、次の店と共有リンクが通常の順路に従うことも確かめる。フレームの描画負荷は別に計測する。
+- 保存地点の検査では、ケースの右へ一歩動いた `here` だけを使う場合と `atelier=finish` が残った場合で、同じ姿勢とカフェの取得先を確認する。`npm run test:trial-controls -- switch` では逆に、4条件の試遊に通常の位置と比較用の指定を重ねても、試験当時の店内と開始地点を使うことを確認する。
 - 同じゲームの同じ位置で `current` と `counter` を切り替える。次は全13視点の検査。通常と軽量、PCとスマホ縦画面、四季、昼・夕・夜・雨で計832組。画像解析の前に対象GLBの描画、カメラと環境の一致、雨だけの反射パス、歩行可否を検査する。人物は停止させず、同条件を保つため撮影時のみ非表示。比較用に `BASE` で固定した本番ビルドのフォルダーも指定できる。
 
 ```sh

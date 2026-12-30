@@ -4,24 +4,24 @@
 
 ## 現在地
 
-**フェーズ2　グローバルリングカフェの店内比較** ・ [v1.6.2](design/reviews/v1.6.2.md) ・ [現行版](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=current&retail=serve&sky=day&season=autumn&at=12%3A04) ・ [改善版](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=counter&retail=serve&sky=day&season=autumn&at=12%3A04) ・ [比較ガイド](docs/guides/v1.6.2.pdf) ・ [西口五差路](https://wonder-of-the-ikebukuro.vercel.app/?spot=gosaro)
+**フェーズ2　グローバルリングカフェを通常の街に採用** ・ [v1.6.3](design/reviews/v1.6.3.md) ・ [通常のカフェを歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&sky=day&season=autumn&at=12%3A04) ・ [旧版と見比べる](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=counter&retail=serve&sky=day&season=autumn&at=12%3A04) ・ [西口五差路](https://wonder-of-the-ikebukuro.vercel.app/?spot=gosaro)
 
 駅前・西口公園から劇場通りと五差路の各角まで歩けます。店巡りは53か所・159視点。地上の範囲は外接矩形で東西約254m・南北268mです。建物内に入れる範囲は限られます。駅中央の地下と広場側の地下通路はまだつながっていません。季節は東京の暦に合わせ、[自動進行](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&cycle=1)では朝・昼・夕・夜・雨が約3分で一巡します。
 
-[西口公園の4条件](docs/immersion/play.md)では体感差が小さく、音に可能性が残りました。今回はカフェ1店で、歩くと見える小物の奥行きと使いやすい配置を比較します。試遊と実機の負荷を見て、通常版や他店への採用範囲を決めます。
-
 ## 立体店舗の品質向上
 
-**店舗全体をBlenderで制作し、Three.jsで時間・天候・動き・通行・描画負荷を管理します。** v1.5.6.2の試遊を経て全域で採用しました。接近できる店舗は画質Lv.3以上、主要店はOWNDAYSと次の3店を基準にLv.4以上を目指します。[カフェ](https://wonder-of-the-ikebukuro.vercel.app/?retail=order&atelier=finish&sky=dusk&season=autumn&people=off)・[マツモトキヨシ](https://wonder-of-the-ikebukuro.vercel.app/?retail=medfront&atelier=finish&sky=dusk&season=autumn&people=off)・[西口や](https://wonder-of-the-ikebukuro.vercel.app/?retail=izakaya-1&atelier=finish&sky=dusk&season=autumn&people=off)の旧版、新形状、仕上げを比較できます。
+**西口大通りへ広げる前に、五差路までの既存店を仕上げます。** スマホでも試遊いただいたカフェを、今後の全店で「横から見ても厚みがある」「客や店員が実際に使える配置」の基準にします。実景に合わせて店内の見え方を変え、入口や通路を守ります。
 
-[店舗配置図と散策リンク](design/output/retail.md) ・ [店舗の制作基準](design/retail.md) ・ [写真と未確認箇所](design/sources.md)
+[店舗別の制作順・対象一覧・完了条件](docs/roadmap/stores.md) ・ [カフェと次の店を歩く PDF](docs/guides/v1.6.3.pdf) ・ [制作基準](design/retail.md#counter-standard) ・ [店舗配置図](design/output/retail.md) ・ [写真と未確認箇所](design/sources.md)
 
-| 予定版 | 作業 | 完了の目安 |
+| 予定版 | 対象 | 重点 |
 | --- | --- | --- |
-| v1.6系 | 西口大通りと横丁への接続 | カフェと五差路の試遊結果を反映し、駅へ戻る道と路地の入口を昼と雨の夜に往復 |
-| その次 | ロマンス通り・西一番街 | 角の目印、商店街の入口、裏道の明暗と見通しを実景で確認 |
-
-[西口の制作基準・資料待ち・地域別目標](docs/roadmap/west.md)
+| v1.6.4 | マツモトキヨシ | 商品と棚の奥行き、階段・補充通路、開放口からの見通し |
+| v1.6.5〜6 | コンビニ、タイトー、OWNDAYSと周辺 | 会計・陳列・操作の空間、角を回って見える側面 |
+| v1.6.7〜10 | 公園・劇場、飲食店街、物販と生活の店 | 配膳、空席と片付け、業態による見せ方の違い |
+| v1.6.11〜15 | 駅前・エソラ・駅北・五差路と周辺 | 同じ建物の各店、裏口、店巡りに出ない面、遠景との境界 |
+| v1.6.16 | 既存店の通し点検 | 台帳の82区画・地点と店巡り159視点を照合。実機の連続歩行と複数店の負荷を確認 |
+| 完了後 | [西口大通りと横丁](docs/roadmap/west.md)、続いてロマンス通り・西一番街 | 五差路の試遊指摘を反映し、昼と雨の夜に両方向から歩く |
 
 ## 全10フェーズ
 
@@ -30,7 +30,7 @@
 | フェーズ | 版の目安 | 到達目標 | 進捗 |
 | --- | --- | --- | --- |
 | [1　街のリアリティの確立](docs/roadmap/phases.md#フェーズ1-街のリアリティの確立) | v0.1〜v1.0 | 西口公園を今後の街づくりの基準にする | 初版公開済み。一部を継続 |
-| [2　池袋西口エリアの拡張](docs/roadmap/west.md) | v1.1〜v2.0 | 西口の街区をつなぎ、人と交通が行き交う街にする | **進行中。店舗を通し点検し、五差路まで公開** |
+| [2　池袋西口エリアの拡張](docs/roadmap/west.md) | v1.1〜v2.0 | 西口の街区をつなぎ、人と交通が行き交う街にする | **進行中。五差路まで公開。次の拡張前に既存店を改修** |
 | [3　池袋駅・地下空間](docs/roadmap/phases.md#フェーズ3-池袋駅と地下空間) | v2.1〜v3.0 | 地下で西口と東口を往復できるようにする | 予定。西口の一部を先行公開 |
 | [4　池袋東口エリア](docs/roadmap/phases.md#フェーズ4-池袋東口エリア) | v3.1〜v4.0 | 東口駅前からサンシャインシティまでをつなぐ | 予定 |
 | [5　池袋全域・施設内部](docs/roadmap/phases.md#フェーズ5-池袋全域と施設内部) | v4.1〜v5.0 | 現代の地上・地下・主要施設を一続きで歩けるようにする | 予定。劇場1階や一部店舗は入場可 |

@@ -94,7 +94,8 @@ async function capture(browser, label, build) {
           }
           world.frame(2, 0)
         },
-        { pose, floor: elevation(x, z) + (walk ? floorHeight(x, z) : 0), height: view.height ?? 1.61 },
+        // The archived A–D walk always uses the original timber deck.
+        { pose, floor: elevation(x, z) + (walk ? floorHeight(x, z, false) : 0), height: view.height ?? 1.61 },
       )
       // Real decoding time must not advance traffic, wind or rain between paired images.
       await p.waitForFunction(

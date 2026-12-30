@@ -3,6 +3,7 @@ import {
   retailTitle,
   retailFronts,
   retailStop,
+  tourStop,
   otherShop,
   retailViews,
   retailPose,
@@ -347,9 +348,13 @@ async function run() {
   const scene = w.scene
   const initialModel = versionOf(args.get('atelier'))
   let studying = !!initialModel
-  const studies = mountStudies(w, cam, initialModel ?? 'finish')
+  // Original A–D lighting and sound trials use the same room they were
+  // calibrated against. A regular walk has no comparison mode.
+  const studies = mountStudies(w, cam, study ? 'finish' : initialModel)
+  // Match the walking surface actually on screen while a shop loads or
+  // recovers. Only the two indoor comparison views pin a shared eye line.
   const floorAt = (ax: number, az: number) =>
-    floorHeight(ax, az, inCafeStudy(studies.mode)) + lift.floor(ax, az)
+    floorHeight(ax, az, w.pavedCafe || inCafeStudy(studies.mode)) + lift.floor(ax, az)
   const meter = performanceView(w, renderer, args.get('stats') === '1')
   const sheet = $<HTMLDialogElement>('sheet'),
     area = $('hud'),
@@ -424,7 +429,7 @@ async function run() {
   // Remember the last model of each comparison only while comparing.
   const lastModel: Record<'pair' | 'trio', ModelVersion> = { pair: 'counter', trio: 'finish' }
   function resumeStudy(which: 'pair' | 'trio') {
-    if (studying) lastModel[inCafeStudy(studies.mode) ? 'pair' : 'trio'] = studies.mode
+    if (studying && studies.mode) lastModel[inCafeStudy(studies.mode) ? 'pair' : 'trio'] = studies.mode
     studying = true
     studies.select(lastModel[which])
   }
@@ -432,7 +437,7 @@ async function run() {
     lastModel.pair = 'counter'
     lastModel.trio = 'finish'
     studying = false
-    studies.select('finish')
+    studies.select()
     atelier.present(undefined, false)
   }
   function toggleQuality() {
@@ -549,7 +554,7 @@ async function run() {
     else u.searchParams.delete('shopview')
     if (retail) u.searchParams.set('retail', retail.id)
     else u.searchParams.delete('retail')
-    if (studying) {
+    if (studying && studies.mode) {
       u.searchParams.set('atelier', studies.mode)
       studyQuality(u.searchParams, reduced, quality !== 1)
     } else {
@@ -672,10 +677,12 @@ async function run() {
     for (const id of ['prev', 'next']) $(id).setAttribute('aria-label', $(id).title)
   }
   function position(j: number, sky?: Weather, saved?: Pose, stop?: RetailView) {
+    // Only the legacy asset capture intentionally uses a free camera
+    // without a tour stop. Stale atelier flags must not hide an old room.
     if (
       studying &&
       !studyPoint(stop?.id, studies.mode) &&
-      (retail || stop || inCafeStudy(studies.mode))
+      (retail || stop || !saved || studies.mode !== 'old')
     )
       endStudy()
     if (studying && stop) {
@@ -921,7 +928,8 @@ async function run() {
   }
   for (const b of distances)
     b.onclick = () => {
-      if (retail) visitShop(retailViews[retail.store * ranges.length + Number(b.dataset.retailRange)])
+      const stop = retail && tourStop(retail, Number(b.dataset.retailRange))
+      if (stop) visitShop(stop)
     }
   function resetView() {
     if (retail) visitShop(retail)
@@ -1207,11 +1215,12 @@ async function run() {
  </section>
  <section class="climate">
   <h3>グローバルリングカフェの店内比較</h3>
-  <p>公園のカフェで「現行版」と「改善版」を同じ立ち位置で切り替えられます。左右の矢印で次の場所へ。「戻す」で歩く前の視点に戻ります。店内は7時から22時まで。</p>
+  <p>「通常版」は街を散策するときのカフェです。「旧版」（v1.6.1）と同じ位置で切り替えて、量り売りや瓶の並びを比べられます。左右の矢印で次の場所へ。「戻す」で選んだ視点に、「終了」で通常の散策に戻ります。店内は7時から22時まで。</p>
   <div class="clockSettings"><button data-cafe="serve">注文台</button><button data-cafe="coldcase">ケース</button><button data-cafe="seats">窓際の席</button></div>
  </section>
  <section class="climate">
   <h3>3店舗の新旧比較</h3>
+  <p>店舗全体をBlenderで作る前の「旧版」から、制作工程を順に見られます。カフェの「仕上げ」が店内比較の「旧版」（v1.6.1）です。</p>
   <p>「旧版」は従来の店、「新形状」はBlender版を均一な照明で、「仕上げ」は素材と店内照明を加えた状態で表示します。下の左右ボタンで店を、上の一覧で撮影地点を選べます。画質ボタンは、その場で解像度を100%と68%に変更します。メニューの「街の描画を計測」で選択中の店と表示の数値を確認できます。西口やは架空の店です。</p>
   <div class="clockSettings"><button data-atelier="terrace">カフェ</button><button data-atelier="medfront">マツキヨ</button><button data-atelier="izakaya-1">西口や</button></div>
  </section>
@@ -1262,17 +1271,20 @@ async function run() {
           section.querySelector('button')?.focus({ preventScroll: true })
         }
       }
-      for (const b of panel.querySelectorAll<HTMLButtonElement>('[data-retail]')) {
-        b.onclick = () => {
-          // A tour stop has its own framing even if two guides share the doorway.
-          if (inCafeStudy(studies.mode)) endStudy()
-          visitShop(retailStop(b.dataset.retail)!)
-        }
+      // Both ways into the street tour need an ordinary, shareable stop.
+      // Comparison-only cameras (e.g. serve) keep their shop and distance.
+      function tour(stop: RetailView) {
+        const destination = tourStop(stop)
+        if (!destination) return
+        if (studying) endStudy()
+        visitShop(destination)
       }
+      for (const b of panel.querySelectorAll<HTMLButtonElement>('[data-retail]'))
+        b.onclick = () => tour(retailStop(b.dataset.retail)!)
       $('tourDusk').onclick = () => {
         automatic = false
         setWeather('dusk', 1054)
-        visitShop(afterClosedDoor ?? retail ?? retailViews[0])
+        tour(afterClosedDoor ?? retail ?? retailViews[0])
       }
       sheet.scrollTop = 0
       $('tourDusk').focus({ preventScroll: true })
@@ -1750,7 +1762,7 @@ async function run() {
     if (len > 0.3 && edgeDistance(nx, nz) < 0.11 && tick - edgeTime > 4) {
       edgeTime = tick
       show(
-        floorHeight(nx, nz) < -4
+        floorHeight(nx, nz, w.pavedCafe) < -4
           ? 'ここまでが西口の散策範囲です。階段か上りエスカレーターで広場へ戻れます。'
           : '散策エリアの端です',
       )
@@ -1930,6 +1942,7 @@ async function run() {
     first = false
     w.business.step(w.minute, sheet.open || split ? 0 : dt)
     tick += dt
+    studies.prepareFloor(dt)
     if (following) following.camera(cam, w, dt)
     else camera(dt)
     life.update(

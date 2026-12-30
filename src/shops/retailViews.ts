@@ -571,6 +571,11 @@ export type RetailView = Omit<(typeof retailViews)[number], 'id' | 'pose'> & {
 export function retailStop(id?: string | null) {
   return retailViews.find((view) => view.id === id)
 }
+// Comparison-only cameras borrow a storefront and viewing distance. Resolve
+// the ordinary tour stop by that pair, even if the catalogue is reordered.
+export function tourStop(view: RetailView, range = view.range) {
+  return retailViews.find((entry) => entry.store === view.store && entry.range === range)
+}
 export function retailPose(view: RetailView, portrait: boolean) {
   const pose = view.pose
   if (!portrait) return pose

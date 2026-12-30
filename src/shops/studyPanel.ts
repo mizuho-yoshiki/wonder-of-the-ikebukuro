@@ -62,7 +62,7 @@ export function studyPanel(
     const record = mode === 'counter' ? control.counter : base
     const other = mode === 'counter' ? base : control.counter
     const shown =
-      pair && other?.gallery?.scene.visible ? (mode === 'counter' ? '現行版' : '改善版') : '遠景'
+      pair && other?.gallery?.scene.visible ? (mode === 'counter' ? '旧版' : '通常版') : '遠景'
     const state = mode === 'old' ? 'old' : record?.status
     const label =
       state === 'old'
@@ -89,8 +89,8 @@ export function studyPanel(
       if (!point) return ''
       const model = pair
         ? control.mode === 'counter'
-          ? '改善版'
-          : '現行版'
+          ? '通常版'
+          : '旧版'
         : control.mode === 'old'
           ? '旧版'
           : control.mode === 'form'

@@ -86,6 +86,12 @@ try {
             trio: !document.querySelector('#shopTrio').hidden,
             visible: !el.hidden,
             mounted: !!studies.counter.gallery,
+            street: current === studies.counter,
+            distance: studies.counter.distance,
+            mobile: world.mobile,
+            rooms: world.scene.children.filter((child) =>
+              ['study/cafe', 'study/cafeCounter'].includes(child.name),
+            ).length,
           }
         })
       // Camera smoothing ends within machine epsilon. Reject drift over a
@@ -103,7 +109,7 @@ try {
       )
       const fallback = await state()
       assert(fallback.inside && !fallback.original && !fallback.counter)
-      assert.match(fallback.feedback, /取得失敗・現行版/)
+      assert.match(fallback.feedback, /取得失敗・旧版/)
       assert.equal(fallback.numbers, String(cafePoints.length))
       assert(fallback.pair && !fallback.trio)
       await select('counter')
@@ -177,21 +183,50 @@ try {
       assert.equal(seat.value, 'seats')
       await click('#atelier [data-leave]')
       const walk = await state()
-      assert(!walk.visible && !walk.mounted && walk.inside && !walk.original)
-      assert.equal(walk.mode, 'finish')
+      assert(!walk.visible && walk.street && walk.counter && !walk.original)
+      assert.equal(walk.rooms, 1)
+      assert.deepEqual(walk.pose, seat.pose)
+      assert.equal(walk.mode, undefined)
       assert(!new URL(p.url()).searchParams.has('atelier'))
       assert.equal(assets.filter((a) => a.path.includes('cafeStudy-')).length, 1)
       assert.equal(assets.filter((a) => a.path.includes('ringStreet-')).length, 1)
+      // The dusk shortcut must also leave the comparison, even from a
+      // camera that exists only there, and resume the 53-stop arrow keys.
+      for (const [start, stop, next] of [
+        ['[data-cafe=serve]', 'order', 'pils'],
+        ['[data-atelier=terrace]', 'terrace', 'brewery'],
+      ]) {
+        await click('#how')
+        await click(start)
+        if (stop === 'order') await select('current')
+        await click('#how')
+        await click('#retailOpen')
+        await click('#tourDusk')
+        const view = await state()
+        assert(!view.visible && view.street)
+        assert.equal(view.day[0], 1054)
+        const url = new URL(p.url())
+        assert(!url.searchParams.has('atelier'))
+        assert.equal(url.searchParams.get('retail'), stop)
+        await click('#next')
+        assert.equal(new URL(p.url()).searchParams.get('retail'), next)
+      }
       // These two tour stops once shared ids with the café. Leaving a
       // comparison must land in the other shop, also on a portrait phone.
       for (const id of ['bottles', 'takeout']) {
         await click('#how')
         await click('[data-cafe=serve]')
+        await state()
+        await p.waitForFunction(() => window.shop.studies.counter.status === 'ready')
         await click('#how')
         await click('#retailOpen')
         await click('[data-retail="' + id + '"]')
         const next = await state()
-        assert(!next.visible && !next.mounted)
+        // The café is now part of the street. At 'bottles' it can be
+        // invisible but inside the desktop retention radius.
+        assert(!next.visible && next.street && !next.counter)
+        assert.equal(next.mounted, next.distance <= (next.mobile ? 55 : 65))
+        assert.equal(next.rooms, Number(next.mounted))
         const url = new URL(p.url())
         assert.equal(url.searchParams.get('retail'), id)
         assert(!url.searchParams.has('atelier'))
@@ -210,9 +245,15 @@ try {
   // Real cold launches, including a copied free camera and an unrelated
   // station bookmark with a leftover café flag. No interaction between tabs.
   const pose = cafePoints.find((p) => p.stop.id === 'nuts').stop.pose
+  // A step to the right of the case, away from every preset. Leaving a
+  // stale comparison must still apply the bookmark after closing the panel.
+  const saved = { view: 'here', pose: [19.05781, 5.11443, 1.7008, -0.265, 64] }
   for (const [label, options, expected] of [
     ['after hours', { retail: 'serve', clock: '22:10' }, 'terrace'],
     ['explicit station', { spot: 'station' }, null],
+    ['stale finish', { atelier: 'finish', retail: 'serve' }, null],
+    ['street bookmark', { ...saved, spot: null, atelier: null }, null],
+    ['stale finish with bookmark', { ...saved, atelier: 'finish' }, null],
     [
       'left jamb',
       {
@@ -246,10 +287,16 @@ try {
       const actual = new URL(p.url()).searchParams
       assert.equal(actual.get('retail'), expected, label)
       assert.equal(actual.get('atelier'), expected ? 'counter' : null, label)
-      if (!expected) {
+      if (!expected && options.spot !== 'station') {
+        if (options.spot !== null) assert.equal(actual.get('spot'), 'counter')
+        assert(await p.locator('#atelier').isHidden())
+        await p.waitForFunction(() => window.shop.studies.counter.status === 'ready')
+        assert.equal(await p.evaluate(() => window.shop.studies.mode), undefined)
+        assert(!assets.some(({ path }) => path.includes('cafeStudy-')))
+      } else if (!expected) {
         assert.equal(actual.get('spot'), 'station')
         assert.equal(
-          assets.some(({ path }) => path.includes('cafeCounter-')),
+          assets.some(({ path }) => /cafe(Counter|Study)-/.test(path)),
           false,
         )
       } else {

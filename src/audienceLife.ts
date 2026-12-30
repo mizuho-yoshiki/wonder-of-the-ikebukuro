@@ -110,7 +110,7 @@ export function audienceLife(w: World, eye: T.Vector3, parent: T.Group, sees: In
       }
       g.alpha = Math.min(1, g.alpha + dt * 1.88)
       const density = g.alpha * (1 - ramp(d, far - 12, far))
-      root.position.set(x, elevation(x, z) + floorHeight(x, z), z)
+      root.position.set(x, elevation(x, z) + floorHeight(x, z, w.pavedCafe), z)
       root.rotation.y = yaw
       root.userData.shoulder = g.lane.shoulder
       root.userData.lead = g.lane.lead

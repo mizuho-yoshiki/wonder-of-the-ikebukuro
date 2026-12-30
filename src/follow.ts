@@ -177,7 +177,7 @@ export class Following {
       ? safe
       : Math.min(safe, this.boom + (safe - this.boom) * (1 - Math.exp(-dt * 3.5)))
     this.first = false
-    let floor = elevation(x, z) + floorHeight(x, z)
+    let floor = elevation(x, z) + floorHeight(x, z, w.pavedCafe)
     if (stop) {
       // Leave the boarding door in view from the park side.
       const along = stage === 'riding' ? Math.min(1, Math.max(0, (this.trip.age - 1) / 4)) : 0

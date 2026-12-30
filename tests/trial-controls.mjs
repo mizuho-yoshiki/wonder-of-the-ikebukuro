@@ -14,7 +14,18 @@ const targets = process.argv.slice(2).filter((arg) => arg !== '--webkit')
 const suite = {
   blind: { phone: true, lite: true, measure: true, trial: 'blind', sky: 'rain' },
   free: { phone: true, trial: 'repeat', viewport: { width: 320, height: 568 } },
-  switch: { phone: false, trial: 'A', measure: true, viewport: { width: 940, height: 554 } },
+  switch: {
+    phone: false,
+    trial: 'A',
+    measure: true,
+    viewport: { width: 940, height: 554 },
+    // An old trial must retain its own room and starting place even if
+    // its link also has a newer café comparison or a saved street camera.
+    atelier: 'counter',
+    retail: 'serve',
+    view: 'here',
+    pose: [19.05781, 5.11443, 1.7008, -0.265, 64],
+  },
   night: { phone: true, trial: 'B', clock: '22:10', lite: true, viewport: { width: 568, height: 320 } },
   murmur: { phone: true, trial: 'C', lite: true, fail: (path) => path.includes('/cafeMurmur-') },
   atlas: { phone: true, trial: 'D', lite: true, fail: (path) => path.includes('/cafeLight-') },
@@ -124,6 +135,16 @@ async function run(id, opts) {
       assert.ok(await el('guide').isVisible())
     } else if (id === 'switch') {
       assert.ok(!assets.some((a) => a.path.includes('/cafeLight-')))
+      assert.ok(assets.some((a) => a.path.includes('/cafeStudy-')))
+      assert.ok(!assets.some((a) => a.path.includes('/cafeCounter-')))
+      assert.equal(await p.evaluate(() => window.shop.studies.mode), 'finish')
+      assert.equal(await p.evaluate(() => window.shop.world.pavedCafe), false)
+      assert.ok(
+        await p.evaluate(([x, z]) => {
+          const { position } = window.shop.cam
+          return Math.hypot(position.x - x, position.z - z) > 1
+        }, opts.pose),
+      )
       await click('silent')
       await p.evaluate(() => {
         window.step()

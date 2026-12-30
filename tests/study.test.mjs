@@ -28,7 +28,7 @@ import {
 } from '../src/shops/studyViews.ts'
 import { cafeArc, cafeEntry, cafeDoorAngle, slidingTravel, pubDoor, leafTravel } from '../src/shops/openings.ts'
 import { cafePickup, polar, terraceAt, terraceYaw } from '../src/cafeDeck.ts'
-import { retailStop, retailViews, retailPose } from '../src/shops/retailViews.ts'
+import { retailStop, retailViews, retailPose, tourStop } from '../src/shops/retailViews.ts'
 import { BusinessDay } from '../src/daylight.ts'
 import { placeLink, studyQuality, resolutionScale } from '../src/placeLink.ts'
 import { Bounds } from '../src/bounds.ts'
@@ -743,8 +743,8 @@ test('café comparison · floor height stays continuous across both ends of the 
   const rise = (radius, offset) =>
     floorHeight(...polar(radius, cafeDoorAngle + offset / cafeArc.radius), true)
   const corner = polar(18.4, -0.185)
-  assert.equal(floorHeight(...corner), 0) // Original plaza, outside the plank edge.
-  assert.equal(floorHeight(...corner, true), 0.066)
+  assert.equal(floorHeight(...corner, false), 0) // Historical timber deck.
+  assert.equal(floorHeight(...corner), 0.066) // Street and indoor comparisons.
   for (let across = -120; across <= 120; across++) {
     for (let step = 0; step <= 90; step++) {
       const offset = across / 100
@@ -881,6 +881,20 @@ test('café comparison · no aliasing of existing shop ids or portrait cameras',
     for (const portrait of [false, true])
       assert.deepEqual(studyPose(shop, portrait), retailPose(shop, portrait))
   }
+})
+
+test('café comparison · every indoor and three-shop camera can rejoin the street tour', () => {
+  const stops = [...cafePoints, ...studyPoints.flat()]
+  assert.equal(stops.length, 34)
+  for (const { stop } of stops) {
+    const destination = tourStop(stop)
+    assert(destination, stop.id)
+    assert.equal(destination.store, stop.store)
+    assert.equal(destination.range, stop.range)
+    assert.equal(retailStop(destination.id), destination)
+  }
+  for (const view of retailViews) assert.equal(tourStop(view), view)
+  assert.equal(tourStop(cafePoints[0].stop, -1), undefined)
 })
 
 test('café comparison · thirteen shared views, profile and pose after walking', () => {
@@ -1105,7 +1119,158 @@ test('café comparison · compressed prototype, service aisle, door leaves and w
   }
 })
 
-test('café comparison · native walk never loads the pilot, delayed and failed swaps leave exactly one café', async (t) => {
+test('café comparison · during slow recovery the visible floor wins halfway through the fade', async (t) => {
+  t.mock.method(console, 'warn', () => {})
+  const w = environment('cafe')
+  const cam = new T.PerspectiveCamera()
+  const room = new T.Group()
+  const attempts = []
+  let finish
+  const c = mountStudies(w, cam, undefined, async (_, site, counter) => {
+    attempts.push(counter)
+    if (attempts.length <= 2) throw Error('unavailable')
+    return new Promise((resolve) => {
+      finish = () => resolve({ scene: room, update() {}, dispose: () => room.removeFromParent() })
+    })
+  })
+  const { original, origin } = c.counter.site
+  cam.position.copy(origin)
+  const frame = async (dt) => {
+    w.frame(0, dt)
+    await new Promise((resolve) => setImmediate(resolve))
+  }
+  await frame(0.05)
+  for (const delay of [5, 10]) {
+    assert.equal(c.counter.status, 'fallback')
+    assert(original.visible && !w.pavedCafe)
+    assert.equal(c.counter.retry, delay)
+    await frame(delay)
+  }
+  assert.deepEqual(attempts, [true, true, true])
+  await frame(0.5) // Decode is still in progress.
+  finish()
+  await frame(0)
+  assert(original.visible && !room.visible && !w.pavedCafe)
+  await frame(0.2)
+  assert(original.visible && room.visible && !w.pavedCafe)
+  c.prepareFloor(0.05)
+  assert(w.pavedCafe) // Camera and walkers see the same transition as this render.
+  await frame(0.05)
+  assert(original.visible && room.visible && w.pavedCafe)
+  await frame(0.2)
+  assert(!original.visible && room.visible && w.pavedCafe)
+})
+
+test('café comparison · ordinary walks only load the accepted room and reuse it when leaving the pair', async (t) => {
+  t.mock.method(console, 'warn', () => {})
+  for (const mobile of [true, false]) {
+    const w = environment('cafe', mobile)
+    const cam = new T.PerspectiveCamera()
+    const calls = []
+    const c = mountStudies(w, cam, undefined, (_, site, counter) =>
+      new Promise((resolve, reject) => {
+        const scene = new T.Group()
+        const dispose = t.mock.fn(() => scene.removeFromParent())
+        calls.push({
+          counter,
+          reject,
+          dispose,
+          load: () => resolve({ scene, update() {}, dispose }),
+        })
+      }),
+    )
+    const adopted = c.stores.get('cafe')
+    const shell = adopted.site.original
+    const settle = () => new Promise((resolve) => setImmediate(resolve))
+    const move = (d, dt = 0.02) => {
+      cam.position.copy(adopted.site.origin)
+      cam.position.x -= d
+      w.frame(0, dt)
+    }
+    assert.equal(c.mode, undefined)
+    assert.equal(adopted, c.counter)
+    c.select('counter')
+    c.select() // stale comparison discarded before the saved camera is placed
+    assert.equal(calls.length, 0)
+    move(mobile ? 44 : 54)
+    assert.equal(calls.length, 0)
+    move(2)
+    assert.deepEqual(calls.map((r) => r.counter), [true])
+    calls[0].reject(Error('offline'))
+    await settle()
+    assert.equal(adopted.status, 'fallback')
+    assert(shell.visible)
+    move(2, 4.8)
+    assert.equal(calls.length, 1)
+    move(2, 0.3)
+    assert.deepEqual(calls.map((r) => r.counter), [true, true])
+    calls[1].load()
+    await settle()
+    const room = adopted.gallery.scene
+    // At the approach shared by the daily shopper and the appointment
+    // route, the archived deck ends 66 mm below the adopted paving.
+    const crossing = () => floorHeight(...terraceAt(17.31, -5.5), w.pavedCafe)
+    const street = () => {
+      assert.equal(c.stores.get('cafe'), adopted)
+      assert.equal(crossing(), 0.066)
+      assert.equal(adopted.gallery.scene, room)
+      assert.equal(room.name, 'study/cafe')
+      assert.equal(room.parent, w.scene)
+      assert(room.visible && !shell.visible)
+    }
+    street()
+    c.select('current')
+    assert.equal(calls[2].counter, false)
+    assert(room.visible && !shell.visible)
+    c.select()
+    calls[2].load() // late v1.6.1 download after the pair has closed
+    await settle()
+    assert.equal(calls[2].dispose.mock.callCount(), 1)
+    street()
+    c.select('current')
+    const prior = c.stores.get('cafe')
+    calls[3].load()
+    await settle()
+    assert(prior.gallery.scene.visible && !room.visible)
+    assert.equal(crossing(), 0)
+    c.select()
+    street()
+    assert.equal(calls[3].dispose.mock.callCount(), 1)
+    assert.equal(calls[1].dispose.mock.callCount(), 0)
+    assert.equal(prior.gallery, undefined)
+    move(mobile ? 34 : 42.5)
+    assert(room.visible && shell.visible)
+    move(mobile ? 54 : 64)
+    assert(!room.visible && shell.visible)
+    assert.equal(crossing(), 0)
+    move(mobile ? 56 : 66)
+    assert.equal(calls[1].dispose.mock.callCount(), 1)
+    assert.equal(adopted.status, 'outside')
+    move(2)
+    c.select('finish')
+    calls[4].load() // a street request cannot replace a historical comparison
+    await settle()
+    assert.equal(calls[4].dispose.mock.callCount(), 1)
+    assert.equal(c.stores.get('cafe'), prior)
+    assert(shell.visible)
+    calls[5].load()
+    await settle()
+    assert(prior.gallery.scene.visible && !shell.visible)
+    assert.equal(crossing(), 0)
+    c.select()
+    assert.equal(calls[5].dispose.mock.callCount(), 1)
+    assert(shell.visible)
+    move(72)
+    calls[6].load()
+    await settle()
+    assert.equal(calls[6].dispose.mock.callCount(), 1)
+    assert.equal(adopted.gallery, undefined)
+    assert(shell.visible)
+    assert.deepEqual(calls.map((r) => r.counter), [true, true, false, false, true, false, true])
+  }
+})
+
+test('café comparison · archived three-shop walk keeps its GLB, delayed and failed swaps leave exactly one café', async (t) => {
   t.mock.method(console, 'warn', () => {})
   for (const phone of [false, true]) {
     const w = environment('cafe', phone)

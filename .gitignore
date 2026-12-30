@@ -1,5 +1,6 @@
 node_modules/
-dist/
+# Vite output may also be linked to a separate build volume.
+dist
 .vercel/
 .env*
 *.log

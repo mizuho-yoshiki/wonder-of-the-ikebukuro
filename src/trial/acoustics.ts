@@ -14,7 +14,7 @@ export function path(ear: Listener, sx: number, sz: number, height = 0) {
   const { x, z, yaw, aperture } = ear
   const dx = sx - x,
     dz = sz - z
-  const dy = floorHeight(sx, sz) + height - floorHeight(x, z) - 1.61
+  const dy = floorHeight(sx, sz, false) + height - floorHeight(x, z, false) - 1.61
   const distance = Math.hypot(dx, dz, dy)
   const pan = (u: number, v: number, d: number) =>
     Math.max(-0.88, Math.min(0.88, (u * Math.cos(yaw) + v * Math.sin(yaw)) / Math.max(1, d)))
@@ -38,7 +38,7 @@ export function path(ear: Listener, sx: number, sz: number, height = 0) {
 // shoes quickly thins after coming inside, even while it still rains outside.
 export function contact(x: number, z: number, wet: number) {
   if (inCafe(x, z)) return { floor: 'oak', water: wet * 0.28 * Math.exp(-toDoor(x, z) / 2) } as const
-  const deck = x > 12 && x < 19 && floorHeight(x, z) > 0
+  const deck = x > 12 && x < 19 && floorHeight(x, z, false) > 0
   return {
     floor: deck ? 'timber' : 'stone',
     water: wet * (covered(x, z) ? 0.24 : deck ? 0.77 : 1),

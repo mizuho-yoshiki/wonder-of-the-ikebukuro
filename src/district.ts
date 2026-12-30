@@ -64,7 +64,9 @@ export function covered(x: number, z: number) {
     parasolCover(x, z)
   )
 }
-export function floorHeight(x: number, z: number, cafePair = false) {
+// Standalone geometry queries describe the published street. Live callers
+// pass the currently visible floor, including while on the built-in fallback.
+export function floorHeight(x: number, z: number, pavedCafe = true) {
   if (insideGame(x, z)) return arcadeFloor - elevation(x, z)
   if (x >= 109) return stationHeight(x, z)
   if (x > 55 && x < 65 && z < -64) return arcadeHeight(x, z)
@@ -90,9 +92,8 @@ export function floorHeight(x: number, z: number, cafePair = false) {
   const a = Math.atan2(z, x),
     r = Math.hypot(x, z)
   if (a <= -0.251 || a >= 0.515 || r > 25.16) return 0
-  // Keep the published deck and other walks intact. The two comparison
-  // modes share a camera path, even while only one asset has loaded.
-  if (!cafePair) {
+  // The fallback and historical experiments have the narrower timber deck.
+  if (!pavedCafe) {
     if (r >= 18.5) return 0.066 + 0.144 * Math.min(1, (r - 18.5) / 0.5)
     if (r > 13 && Math.abs(a - 0.13) < 0.3) return 0.066 * Math.min(1, (r - 13) * 2)
     return 0

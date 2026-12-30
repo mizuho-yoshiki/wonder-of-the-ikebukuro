@@ -17,7 +17,7 @@ export type TrialSound = {
 
 const [cupX, cupZ] = bar(cafePickup.x, cafePickup.z)
 const counter = { x: cupX, z: cupZ }
-const counterHeight = cafePickup.y - floorHeight(cupX, cupZ)
+const counterHeight = cafePickup.y - floorHeight(cupX, cupZ, false)
 
 // Only C/D import this module. The common ambience retains the six original
 // loops and routes the exterior ones through a single moving low-pass filter.

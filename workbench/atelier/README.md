@@ -2,7 +2,7 @@
 
 [現行の方針](../../design/workflow.md) ・ [写真と不確かな箇所](../../design/sources.md#sources1562) ・ [判定基準](../../design/retail.md#quality) ・ [v1.5.6.2の比較と検査](../../design/reviews/v1.5.6.2.md)
 
-**先にゲームで歩いてみる。** 路地から看板を見上げ、窓際を横切り、扉の奥を見る。隣棟・歩道・入口の位置が同じで、木口や光沢、商品の量、光の回り方がその店らしいかを確かめる。3店舗の試遊後に店舗全体のBlender制作を正式採用した。主要店はこの3店と[OWNDAYS](../owndays/README.md)が画質の最低目標。各店舗に必要な密度、仕上げ、見通しを[4店舗の基準](../../design/retail.md#quality)で照合する。
+**先にゲームで歩いてみる。** 路地から看板を見上げ、窓際を横切り、扉の奥を見る。隣棟・歩道・入口の位置が同じで、木口や光沢、商品の量、光の回り方がその店らしいかを確かめる。3店舗の試遊後に店舗全体のBlender制作を正式採用した。主要店はこの3店（カフェは下記の[通常版](#cafe-counter)）と[OWNDAYS](../owndays/README.md)が画質の最低目標。各店舗に必要な密度、仕上げ、見通しを[4店舗の基準](../../design/retail.md#quality)で照合する。
 
 | 店舗 | 編集データ | 組み立て | 配信用 | 形状の手がかり |
 | --- | --- | --- | --- | --- |
@@ -127,11 +127,11 @@ blender -b --factory-startup --disable-autoexec workbench/atelier/cafe.blend \
 
 <a id="cafe-counter"></a>
 
-## カフェの店内試作　v1.6.2
+## 通常版カフェの制作　v1.6.2で試作、v1.6.3で採用
 
 [現地写真の観察と推定](../../design/sources.md#sources162) ・ [13視点の検査](../../docs/testing.md#cafe-pair) ・ [新旧の画面](../../docs/guides/v1.6.2.pdf)
 
-[編集用の店舗](cafeCounter.blend)と[配信用GLB](../../src/models/cafeCounter.glb)を現行の2ファイルと分ける。上と同じ環境でリポジトリのルートから実行する。初回は上記の共通部品と店舗測量の確認も行う。
+[編集用の店舗](cafeCounter.blend)と[配信用GLB](../../src/models/cafeCounter.glb)を通常の街で使う。従来の `cafeStudy.glb` は店内比較の「旧版」、旧3店比較と4条件の散策に必要なので上書きしない。[店ごとの合否](../../design/retail.md#counter-standard)を圧縮後にも点検する。上と同じ環境でリポジトリのルートから実行する。初回は上記の共通部品と店舗測量の確認も行う。
 
 ```sh
 python3 workbench/atelier/counter_art.py

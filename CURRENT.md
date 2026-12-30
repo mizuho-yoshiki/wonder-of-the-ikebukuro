@@ -2,18 +2,15 @@
 
 ## 公開・開発状態
 
-- 公開版は **[v1.6.2　グローバルリングカフェの店内比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=counter&retail=serve&sky=day&season=autumn&at=12%3A04)**。フェーズ2、西口大通りに進む前の1店舗の試作。次の版は未着手。[通常の街](https://wonder-of-the-ikebukuro.vercel.app/?spot=gosaro)の範囲は駅前・公園から西口五差路まで。店巡り53店・159視点、通常のカフェはv1.6.1のまま。
-- [現行版](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=current&retail=serve&sky=day&season=autumn&at=12%3A04)と改善版を歩いて切り替える。13視点、営業中は店内、22時〜翌7時はテラスから。人物は動き続ける。[画像比較](design/views/1.6.2.html)と[ガイド](docs/guides/v1.6.2.pdf)は見た目の差を確かめるため人物を非表示にした。
-- [前回の4条件](docs/immersion/play.md)では池袋らしさ・暮らし・滞在意向にほぼ差がなく、音に可能性。静止画の細部を比べた後、歩くと目立つ平面感と実際に使えない配置を今回の主題にした。
+- 公開版は **[v1.6.3　グローバルリングカフェを通常の街に採用](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&sky=day&season=autumn&at=12%3A04)**。フェーズ2。歩ける範囲は駅前・西口公園から[西口五差路](https://wonder-of-the-ikebukuro.vercel.app/?spot=gosaro)まで。次は **v1.6.4 マツモトキヨシ**（計画、未着手）。西口大通り・横丁は既存店の見直し後。
+- カフェの試作はスマホを含む試遊で改善を確認いただいた。同じGLBを通常の散策と店巡りで使用。営業中は店内、22時〜翌7時はテラスから。[旧版と通常版を13視点で比較](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=counter&retail=serve&sky=day&season=autumn&at=12%3A04)できる。過去の[画像資料](design/views/1.6.2.html)の「改善版」が現在の通常版。従来の3店舗と4条件の実験は比較当時のカフェを維持。
 
 ## 制作と検証
 
-- 実景の位置・隣接と用途を優先。[Blenderで店舗全体を制作](workbench/atelier/README.md#cafe-counter)し、Three.jsで時刻・天候・通行・描画負荷を管理。主要店の基準はOWNDAYSとカフェ・マツモトキヨシ・西口や。[資料の確度、入店範囲、画質](design/retail.md#quality)を分ける。
-- [現地写真と推定](design/sources.md#sources162)から、客側と店員側に分けて器具を配置。改善版のGLBは比較中の近景のみ。旧3店舗の比較・4条件比較とも別に保つ。
-- [検査と独立レビュー](design/reviews/v1.6.2.md)と[再現手順](docs/testing.md#cafe-pair)を参照。店舗データの圧縮後も開口、床高、皿・カップ・流し台、店員の通路、引き戸と固定枠の干渉を確認。[開発手順](docs/development.md)で対象を抽出し、審査者同士の判定を伏せる。
+- [通常版カフェの制作基準](design/retail.md#counter-standard)を全店に適用する。優先は位置・隣接・用途。歩いて横から見たときの厚みと、店員や客が実際に使える設備・陳列・通路を確認。[店舗全体をBlender制作](workbench/README.md)し、Three.jsで時刻・天候・動作・通行・描画負荷を管理。資料の確度、入店範囲、画質は別々に判定。
+- [検証と独立レビュー](design/reviews/v1.6.3.md)と[再現手順](docs/testing.md#cafe-pair)を参照。通常起動時の旧版取得がなく、比較から通常に戻っても同じ店が見えることを検査。[開発手順](docs/development.md)で対象を抽出し、CodexとClaude Codeは判定を伏せて独立にレビュー。
 
-## 保留・次の作業
+## 次の作業・保留
 
-- 量り売りとレジの位置関係、厨房奥、座席数と現況は推定を含む。入口からレジ・受取口・客席まで入る最近の写真で照合したい。テラスの足音と舗装の対応も次の検討材料。
-- 今回のスマホはブラウザでの検査。以前のiPhone 17eの発熱・引っかかりなしはv1.5.7の結果。WebKitで再読込を重ねたときのメモリ増加を含め、実機の連続歩行・切替は別に確認する。
-- 試遊で奥行き・配置が改善して見えるか、実機の負荷に無理がないかを見て通常版や他店への適用を決める。[五差路](design/reviews/v1.6.0.md)の指摘も反映してから[西口大通りと横丁](docs/roadmap/west.md)へ。自動巡回は別作業。
+- [店舗別の順序と完了条件](docs/roadmap/stores.md)に沿い、[マツモトキヨシ](https://wonder-of-the-ikebukuro.vercel.app/?retail=drug&sky=day&season=autumn&at=12%3A04)の歩道・開放口・左右斜めから写真と照合。商品と棚、値札・POPの奥行き、階段・補充通路、閉店時を検査。入店不可を維持する。各版で `npm run survey` と `node tools/store-plan.mjs` により台帳82区画・地点と店巡り53か所・159視点の担当漏れを確認する。
+- [カフェの量り売りとレジの関係、厨房奥、席数](design/sources.md#sources162)は推定を含む。v1.6.2試作のスマホ試遊で動作上の問題なし。拡張前に通常の街で複数店を続けて歩き、再読込時のメモリ・発熱も確認する。自動巡回は別作業。

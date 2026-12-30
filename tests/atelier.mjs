@@ -313,7 +313,7 @@ try {
       assert.deepEqual(legacy.names, [])
       await click('#atelier [data-leave]')
       const walk = await tick()
-      assert.equal(walk.mode, 'finish')
+      assert.equal(walk.mode, undefined)
       assert.equal(walk.hidden, true)
       assert.deepEqual(walk.pose, legacy.pose)
       assert.ok(!new URL(p.url()).searchParams.has('atelier'))

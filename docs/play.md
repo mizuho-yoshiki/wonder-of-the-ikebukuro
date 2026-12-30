@@ -24,6 +24,14 @@ URL の spot は 1〜6 または cafe / meet / izakaya / mart / ramen / gyoza / 
 
 [新旧画像と経路図](guides/v1.6.0.pdf) ・ [8コースを含む散策路](../design/output/walks.md)。地下出口は地上部分のみです。信号の周期と通行人の動きはゲーム内の設定です。
 
+## グローバルリングカフェ
+
+[カフェ店内から開始](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&sky=day&season=autumn&at=12%3A04) ・ [通常版と旧版を切り替える](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=counter&retail=serve&sky=day&season=autumn&at=12%3A04)
+
+公園から入ると通常版が見えます。「操作方法と設定」→「グローバルリングカフェの店内比較」から、注文台・ケース・窓際を選べます。左上のボタンで歩いた位置を保ったまま切り替え、矢印で13視点を移動します。「戻す」は選択中の視点へ、「終了」はその場で通常の散策へ。22時から翌7時まではテラスからご覧ください。
+
+[試作ガイド](guides/v1.6.2.pdf)の「現行版」は今の「旧版」、「改善版」は今の「通常版」です。「3店舗の新旧比較」と「西口公園の4条件」は当時の店内を使います。
+
 ## 西口の店を巡る（53か所）
 
 [コンビニのレジ](https://wonder-of-the-ikebukuro.vercel.app/?retail=seven&sky=dusk&at=17:34&season=autumn&people=off) ・ [酒場の窓際](https://wonder-of-the-ikebukuro.vercel.app/?retail=table&sky=dusk&at=17:34&season=autumn&people=off) ・ [ゲームセンターの入口](https://wonder-of-the-ikebukuro.vercel.app/?retail=arcade&sky=dusk&at=17:34&season=autumn&people=off) ・ [マツキヨの売り場](https://wonder-of-the-ikebukuro.vercel.app/?retail=medfront&sky=dusk&at=17:34&season=autumn&people=off) ・ [新旧比較 PDF](../docs/guides/v1.5.4.1.pdf) ・ [実景照合と検証](../design/reviews/v1.5.4.1.md)

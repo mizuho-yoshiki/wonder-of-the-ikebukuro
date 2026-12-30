@@ -131,7 +131,7 @@ type RecordAtShop = {
 export function mountStudies(
   world: World,
   camera: T.PerspectiveCamera,
-  initial: ModelVersion,
+  initial?: ModelVersion,
   request = requestStudy,
 ) {
   const stores = new Map<Study, RecordAtShop>()
@@ -150,21 +150,33 @@ export function mountStudies(
         failures: 0,
       })
   }
-  // Two GLBs are resident only while comparing near this cafe. Both share
-  // the exact same doorway, business hours, collision and fallback model.
+  // No atelier flag means the street. The 3-shop comparison and the
+  // lighting experiment still need the original v1.6.1 Blender scene.
+  // Both records share the doorway, fallback, clock and collision map.
   const cafe = stores.get('cafe')
   const counter = cafe && { ...cafe }
+  const street = new Map(stores)
+  if (counter) street.set('cafe', counter)
   let mode = initial
   let height = 720
   let elapsed = 0
   const mobile = world.mobile
   const load = mobile ? 43 : 53
   const unload = mobile ? 55 : 65
+  function needed(r: RecordAtShop) {
+    if (r === counter) return mode === undefined || inCafeStudy(mode)
+    return r !== cafe || mode !== undefined
+  }
   function selected(r: RecordAtShop) {
-    if (r !== cafe || !counter || !inCafeStudy(mode)) return r
+    if (r !== cafe || !counter) return r
+    if (mode === undefined) return counter
+    if (!inCafeStudy(mode)) return r
     // Leave a complete shop on screen until the requested one is ready.
     const preferred = mode === 'counter' ? counter : r
     return preferred.gallery ? preferred : preferred === r ? counter : r
+  }
+  function arrival(r: RecordAtShop, dt: number) {
+    return Math.min(1, r.entered + dt * 2.25)
   }
   function show(base: RecordAtShop) {
     const r = selected(base)
@@ -173,8 +185,13 @@ export function mountStudies(
       g && mode !== 'old' ? r.entered * studyRange(r.distance, mobile) : 0,
     )
     if (base === cafe && counter) {
+      // A visitor follows the displayed surface, even while the preferred
+      // version is offline. Comparison cameras keep a common eye line.
+      world.pavedCafe = r === counter && share >= 0.5
       const other = r === counter ? cafe : counter
       if (other.gallery) other.gallery.scene.visible = false
+      // Keep the public scene name stable for the street inspection tools.
+      if (r === counter && g) g.scene.name = mode === undefined ? 'study/cafe' : 'study/cafeCounter'
     }
     if (!g) return
     g.scene.visible = share > 0
@@ -190,7 +207,7 @@ export function mountStudies(
     try {
       const next = await request(world, r.site, r === counter)
       r.loadMs = performance.now() - start
-      if (r.distance > unload || mode === 'old' || (r === counter && !inCafeStudy(mode))) {
+      if (r.distance > unload || mode === 'old' || !needed(r)) {
         next.dispose()
         r.status = 'outside'
         return
@@ -213,20 +230,25 @@ export function mountStudies(
     } catch (e) {
       r.gallery?.dispose()
       r.gallery = undefined
+      if (!needed(r) || r.distance > unload || mode === 'old') {
+        r.status = 'outside'
+        return
+      }
       show(r === counter ? cafe! : r)
       r.status = 'fallback'
       r.retry = Math.min(90, 5 * 2 ** Math.min(5, r.failures++))
-      console.warn('店舗の旧版を表示中', r.site.name, e)
+      console.warn('店舗モデルを取得できませんでした', r.site.name, e)
     }
   }
-  function advance(r: RecordAtShop, dt: number, manual: boolean, active = true) {
+  function advance(r: RecordAtShop, dt: number, manual: boolean) {
     const p = r.site.origin
     r.distance = Math.hypot(camera.position.x - p.x, camera.position.z - p.z)
-    if (!active || r.distance > unload) {
+    if (!needed(r) || r.distance > unload) {
       if (r.gallery) {
-        // The current GLB can still be offline when the user exits the
-        // comparison. Reveal the street shell if its last replacement leaves.
-        if (r !== counter || !cafe?.gallery) r.original(0, true)
+        // Releasing either interior must not expose a second shop or a hole.
+        const other = r === counter ? cafe : r === cafe ? counter : undefined
+        if (r === counter) world.pavedCafe = false
+        if (!other?.gallery) r.original(0, true)
         r.gallery.dispose()
         r.gallery = undefined
         r.status = 'outside'
@@ -234,7 +256,7 @@ export function mountStudies(
       return
     }
     if (r.gallery) {
-      r.entered = manual ? 1 : Math.min(1, r.entered + dt * 2.25)
+      r.entered = manual ? 1 : arrival(r, dt)
     } else if (r.status !== 'loading' && mode !== 'old') {
       r.retry -= dt
       if (r.distance < load && (r.retry <= 0 || (manual && performance.now() >= r.manualAfter)))
@@ -245,8 +267,7 @@ export function mountStudies(
     elapsed += dt
     for (const r of stores.values()) {
       advance(r, dt, manual)
-      if (r === cafe && counter && (inCafeStudy(mode) || counter.gallery))
-        advance(counter, dt, manual, inCafeStudy(mode))
+      if (r === cafe && counter) advance(counter, dt, manual)
       if (r.gallery || (r === cafe && counter?.gallery)) show(r)
     }
   }
@@ -254,16 +275,31 @@ export function mountStudies(
   // set of casters, including late loads, evictions and the ends of a fade.
   // Switching from form to finish doesn't move the opaque shell.
   let lastLayout = -1
-  world.tick((_, dt) => update(dt))
+  // A stale comparison parameter can be cleared while restoring a bookmark,
+  // before the first camera placement. Don't fetch shops near (0, 0).
+  let positioned = false
+  world.tick((_, dt) => {
+    positioned = true
+    update(dt)
+  })
   return {
     get mode() {
       return mode
     },
-    select(next: ModelVersion) {
+    select(next?: ModelVersion) {
       mode = next
-      update(0, true)
+      if (positioned) update(0, true)
     },
-    stores,
+    get stores() {
+      return mode === undefined ? street : stores
+    },
+    prepareFloor(dt: number) {
+      // When the GLB arrives underfoot after a network delay, the camera
+      // and pedestrians run before the render tick. Use this frame's fade
+      // for both. The distance weight is constant at walking distance.
+      if (mode === undefined && counter?.gallery && counter.entered < 1)
+        world.pavedCafe = arrival(counter, dt) * studyRange(counter.distance, mobile) >= 0.5
+    },
     counter,
     shadowsChanged() {
       let layout = counter?.gallery?.scene.visible ? 1 : 0

@@ -68,7 +68,7 @@ export function dailyLife(w: World, group: Group, eye: Vector3, road: Road) {
       person.paceFactor = width ? lane.pace : 1
       const x = bus ? person.x : lane.x,
         z = bus ? person.z : lane.z
-      const y = bus ? route.passenger.y : floorHeight(x, z)
+      const y = bus ? route.passenger.y : floorHeight(x, z, w.pavedCafe)
       const d = Math.hypot(x - eye.x, z - eye.z)
       const far = w.mobile ? 54 : 79
       root.position.set(x, y + elevation(x, z), z)

@@ -1,4 +1,4 @@
-# 西口の店先を歩く　v1.6.2
+# 西口の店先を歩く　v1.6.3
 
 [品質の基準と点検手順](../retail.md) ・ [写真の出典](../sources.md) ・ [開発ロードマップ](../../ROADMAP.md)
 
@@ -6,7 +6,7 @@
 
 創作店舗は地物の位置を基準にCとした。A・Bは主に外観の裏付け。入店範囲と[グラフィックの評価](../retail.md#quality)を別に記録。図の色は従来の入店範囲を示す。豊島会館の2区画は同じコンビニ。街路は地物と旧区画キーを維持。棟内の車路・シャッターや入口は実際の開口を中心に撮影し、幅欄の数値とは区別した。サブウェイは正面を駅側に改めたため、掲載順と幅を更新。写真と異なる部分や推定の内装は[制作記録](../shops.md)を参照。
 
-[店巡りの159視点](../retail.md#tour157)で店先と距離を選べる。[街路23棟の制作記録](../reviews/v1.5.7.md)も参照。東武の窓・三仲ビル・エソラに加えて、西口公園のカフェ、劇場のベル・オーブ、飲食店街も選べる。[駅前](../reviews/v1.5.5.md)と[公園・飲食店街](../reviews/v1.5.6.md)の制作記録に実景と推定の範囲を記載。創作の飲食・食品店19店は[通りからの見え方](../reviews/v1.5.6.1.md)も参照。
+[既存店の制作順](../../docs/roadmap/stores.md) ・ [店巡りの159視点](../retail.md#tour160)で店先と距離を選べる。[街路23棟の制作記録](../reviews/v1.5.7.md)も参照。東武の窓・三仲ビル・エソラに加えて、西口公園のカフェ、劇場のベル・オーブ、飲食店街も選べる。[駅前](../reviews/v1.5.5.md)と[公園・飲食店街](../reviews/v1.5.6.md)の制作記録に実景と推定の範囲を記載。創作の飲食・食品店19店は[通りからの見え方](../reviews/v1.5.6.1.md)も参照。
 
 ![建物と番号](retail.svg)
 
@@ -77,7 +77,7 @@
 | 63 | 炭焼き 梢 | 路面 | 外から見る | Lv.2（暫定） | C | 内 | skewers | 151d0830 | 4.34 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=skewers&sky=day&season=autumn&people=off) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=skewers&sky=rain&season=autumn&people=off) | 建物外形は地理資料に基づく。店名・用途・間取りは仮設定。 |
 | 64 | 餃子酒場 池ふく | 路面 | 外から見る | Lv.2（暫定） | C | 内 | gyoza | d3cfe29c | 6.31 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=gyoza&sky=day&season=autumn&people=off) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=gyoza&sky=rain&season=autumn&people=off) | 建物外形は地理資料に基づく。店名・用途・間取りは仮設定。 |
 | 65 | おむすび こめ屋 | 路面 | 外から見る | Lv.2（暫定） | C | 内 | rice | 9ca138c3 | 4.24 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=rice&sky=day&season=autumn&people=off) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=rice&sky=rain&season=autumn&people=off) | 建物外形は地理資料に基づく。店名・用途・間取りは仮設定。 |
-| 66 | GLOBAL RING CAFÉ | 専用 | 一部入店可 | Lv.4（基準） | A | 内 | cafe | 施設図 | — | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=cafe&sky=day&season=autumn&people=off) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=cafe&sky=rain&season=autumn&people=off) | 施設図面と店内写真を参照。注文台と窓際の通路を歩ける。表示の内容・商品は創作。 |
+| 66 | GLOBAL RING CAFÉ | 専用 | 一部入店可 | Lv.4（基準） | A | 内 | cafe | 施設図 | — | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=cafe&sky=day&season=autumn&people=off) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=cafe&sky=rain&season=autumn&people=off) | 施設図面・店内写真に基づき、量り売り、注文台と客席を立体化。会計の位置、席数、厨房奥は推定。表示内容・商品は創作。 |
 | 67 | 青い看板の中古ソフト店 | 街路 | 外から見る | Lv.3（制作） | B | 内 | bb03e954-0 | bb03e954 | 5.99 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=service&sky=day&season=autumn&people=off&here=84.9549%2C1.075%2C3.0948%2C0.045%2C70) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=service&sky=rain&season=autumn&people=off&here=84.9549%2C1.075%2C3.0948%2C0.045%2C70) | 2011年の通りから青い面と赤い庇を参照。現況未確認。商品と窓は創作。 |
 | 68 | 青果まるみ | 路面 | 外から見る | Lv.2（暫定） | C | 内 | produce | 9b5ccbf9 | 5.38 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=produce&sky=day&season=autumn&people=off) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=produce&sky=rain&season=autumn&people=off) | 建物外形は地理資料に基づく。店名・用途・間取りは仮設定。 |
 | 69 | 洋菓子 ミモザ | 路面 | 外から見る | Lv.2（暫定） | C | 内 | patisserie | 7b6fd683 | 5.83 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=patisserie&sky=day&season=autumn&people=off) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=patisserie&sky=rain&season=autumn&people=off) | 建物外形は地理資料に基づく。店名・用途・間取りは仮設定。 |
