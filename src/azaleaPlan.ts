@@ -89,3 +89,63 @@ export function stopWalk(west: Point, east: Point) {
   const points = [west, bankBend, ...rideNodes.map((pair) => pair[0]).reverse(), east]
   return [...points.slice(1).map((p, i) => [points[i], p]), ...rideNodes]
 }
+
+// The two north-side roofs run in the other direction. Local +z always
+// points inland and the first end is the one nearest the station.
+// The airport pole shares the stop with arriving Kokusai Kogyo buses.
+function northBay(id: string, a: Point, b: Point, r: number, height: number, airport: boolean) {
+  const { at, yaw, span } = stop(id, '', a, b, r, height, 0, [])
+  const back = r - 0.264
+  // The larger 9.62 m shelter has two alighting bays. A suitcase
+  // must be able to get out without passing through a bench or flag.
+  const uprights = airport ? [0.262, span - 0.289] : [0.284, span * 0.5, span - 0.284]
+  const post = airport ? -0.452 : span * 0.5
+  const inset = airport ? -r + 0.384 : back - 0.112
+  return {
+    id,
+    a,
+    b,
+    span,
+    yaw,
+    r,
+    height,
+    airport,
+    at,
+    back,
+    uprights,
+    post,
+    inset,
+    flag: at(post, inset),
+    drain: span - 0.176,
+  }
+}
+export const northBays = [
+  northBay('1b146d10', [18.18, -119.58], [13.64, -122.385], 1.066, 3.55, true),
+  northBay('18412284', [5.42, -127.48], [-2.84, -132.42], 1.247, 2.71, false),
+]
+export type NorthBay = (typeof northBays)[number]
+export const northByLot = new Map(northBays.map((s) => [s.id, s]))
+export function northBounds(w: Bounds, s: NorthBay) {
+  for (const u of s.uprights) w.disc(...s.at(u, s.back), 0.127)
+  w.disc(...s.at(s.drain, s.back), 0.047)
+  if (s.airport) {
+    w.disc(...s.flag, 0.196)
+    w.box(...s.flag, 0.181, 0.632, s.yaw)
+  } else w.box(...s.flag, 0.762, 0.161, s.yaw)
+}
+// Omit a kerbside chain across each boarding/alighting area. Preserve
+// the break for the side lane and the bend at the C9 exit.
+export const northGaps = [
+  [-16.03, -4.28],
+  [3.26, 11.21],
+  [23.43, 30.96],
+]
+export const avenueTrees = [-18.986, 1.155, 14.508, 34.632].map((u, i) =>
+  boulevard(u, i === 3 ? -19.954 : -19.65),
+)
+export const airJunction = boulevard(8.347, -22.447)
+export const airBoarding = boulevard(8.347, -18.949)
+export const arrivalsPath = boulevard(-26.88, -22.447)
+export const nearLane = boulevard(24.166, -22.447)
+export const farLane = boulevard(30.594, -22.447)
+export const northLandings = [airJunction, airBoarding, nearLane, farLane, arrivalsPath]

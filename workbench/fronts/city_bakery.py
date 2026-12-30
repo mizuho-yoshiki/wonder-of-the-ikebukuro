@@ -221,6 +221,12 @@ def coffee_station(f):
     p = f.at(5.196, 2.974)
     box(p, "Oak", teak, 0, 0.026, 0.488, 2.461, 0.676, 0.897, 0.014)
     box(p, "Iron", steel, 0, 0.018, 0.946, 2.479, 0.722, 0.036, 0.007)
+    espresso_set(p, 0.964)
+
+
+def espresso_set(frame, worktop):
+    """Two-group head, grinder and knock box. 964 mm is the original bench datum."""
+    p = frame.at(z=worktop - 0.964)
     for i in [-1, 1]:
         for j in [-1, 1]:
             box(p, "Iron", black, i * 0.349, j * 0.176, 0.991, 0.071, 0.078, 0.055)

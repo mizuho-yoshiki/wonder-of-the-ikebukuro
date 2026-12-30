@@ -2,10 +2,18 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import city from '../public/city.json' with { type: 'json' }
 import { Bounds, edgeDistance } from '../src/bounds.ts'
-import { corners, junctionRails } from '../src/junctionKerbs.ts'
+import { corners, junctionRails, lampType } from '../src/junctionKerbs.ts'
 import { shabuFlight } from '../src/junctionAccess.ts'
 import { junctionRibs, bankTurn } from '../src/junctionPlan.ts'
 import {
+  northBays,
+  northBounds,
+  avenueTrees,
+  arrivalsPath,
+  airJunction,
+  airBoarding,
+  nearLane,
+  farLane,
   avenueU,
   stopBounds,
   stopWalk,
@@ -16,7 +24,17 @@ import {
   tubs,
 } from '../src/azaleaPlan.ts'
 import { avenueStairs, stairBounds } from '../src/avenuePlan.ts'
-import { avenueRows, ribs, southBusFork, tactile, warning, landingYaw, relief } from '../src/tactile.ts'
+import { northSigns, northernRoof } from '../src/northBay.ts'
+import {
+  avenueRows,
+  northBusFork,
+  ribs,
+  southBusFork,
+  tactile,
+  warning,
+  landingYaw,
+  relief,
+} from '../src/tactile.ts'
 import { extraRoof } from '../src/shelterRoofs.ts'
 import { Batch } from '../src/shops/mesh.ts'
 import { platform } from '../src/azaleaStop.ts'
@@ -31,6 +49,11 @@ for (const { type, p } of city.roads) {
   if (type.startsWith('車')) road.polygon(p)
 }
 junctionRails(fixed)
+for (const s of northBays) northBounds(fixed, s)
+for (const p of avenueTrees) {
+  assert.ok(fixed.clear(...p, 0.824))
+  fixed.disc(...p, 0.61)
+}
 for (const a of avenueStairs) stairBounds(fixed, a)
 for (const s of southStops) stopBounds(fixed, s)
 
@@ -137,6 +160,139 @@ test('長い誘導ブロックを途中で埋めず、案内位置を鉢植え�
       const { x, z } = retailPose(v, portrait)
       if (z < -79 && x > -55 && x < 43) assert.ok(fixed.clear(x, z, 0.255), v.id)
     }
+})
+
+test('91番の両面を描き分け、羽田空港行と路線バスの降車場を混同しない', () => {
+  const lines = [[], [], []]
+  northSigns({
+    fillRect() {},
+    fillText(value, x, y) {
+      if (x >= 1000) lines[2].push(value)
+      else {
+        assert.ok(y >= 10 && y < 954)
+        lines[Number(x >= 478)].push(value)
+      }
+    },
+  })
+  const [hours, route, arrivals] = lines
+  for (const face of [hours, route]) {
+    assert.ok(face.includes('池袋駅西口　91'))
+    assert.ok(face.includes('羽田空港 行'))
+    assert.ok(face.includes('東京空港交通・国際興業'))
+    assert.ok(face.includes('（国際興業バス 池袋駅西口降車場）'))
+    assert.ok(!face.some((t) => /降\s*車\s*専\s*用/.test(t)))
+  }
+  assert.ok(arrivals.includes('降 車 専 用'))
+  assert.deepEqual(
+    route.filter((t) => t.includes('ターミナル')),
+    ['第２ターミナル', '第１ターミナル', '第３ターミナル'],
+  )
+  const ix = hours.indexOf('発車時刻　抜粋')
+  assert.ok(ix >= 0)
+  const departures = Array.from({ length: 13 }, (_, i) => {
+    const hh = hours[ix + 1 + 2 * i]
+    assert.equal(Number(hh), i + 6)
+    return hours[ix + 2 + 2 * i].split('　').map((mm) => hh + mm)
+  }).flat()
+  // Published weekday extract, Ikebukuro West Exit → Haneda (see the v1.6.14 source note).
+  assert.deepEqual(
+    departures,
+    '0645 0715 0745 0845 0930 1015 1115 1145 1215 1315 1415 1500 1600 1630 1700 1730 1815 1845'.split(' '),
+  )
+  assert.deepEqual(departures, [...new Set(departures)].sort())
+})
+test('駅に戻る北側。91番・降車場は実測の覆いの下に立ち、車道側へ歩ける', () => {
+  assert.deepEqual(
+    northBays.map((s) => s.airport),
+    [true, false],
+  )
+  for (const s of northBays) {
+    const source = city.buildings.find((x) => x.id.slice(5, 13) === s.id)
+    assert.equal(s.height, source.h)
+    for (const u of [0, s.span])
+      for (const d of [-s.r, s.r]) {
+        const [x, z] = s.at(u, d)
+        assert.ok(
+          source.p.some(([a, b]) => Math.hypot(x - a, z - b) < 0.036),
+          s.id + ' ' + [x, z],
+        )
+      }
+    for (const p of [s.flag, ...s.uprights.map((u) => s.at(u, s.back))]) {
+      assert.ok(
+        !fixed.clear(...p, 0.05) && !walk.clear(...p, 0.001) && road.clear(...p, 0.18),
+        s.id + ' ' + p,
+      )
+    }
+    assert.ok(extraRoof(...s.at(s.span / 2, 0)))
+    assert.ok(!extraRoof(...s.at(s.span / 2, s.r + 0.218)))
+    for (const u of [0.997, s.span - 0.997])
+      sample(s.at(u, -s.r + 0.087), s.at(u, s.r + 0.711), (p) =>
+        assert.ok(fixed.clear(...p, 0.41), s.id + ' ' + p),
+      )
+    for (const lite of [false, true]) {
+      const b = new Batch(0, lite)
+      const y = elevation(...s.at(s.span / 2, 0))
+      northernRoof(b, s, s.height - y)
+      assert.ok(b.position.length > 1000)
+      for (let k = 0; k < b.position.length; k += 3) {
+        const [x, h, d] = b.position.slice(k, k + 3)
+        assert.ok(Number.isFinite(x + h + d))
+        assert.ok(h + y < s.height + 0.003 && h > -0.029, s.id + ' ' + [x, h, d])
+        if (h < 1.993 && h > 0.015)
+          assert.ok(!fixed.clear(...s.at(x, d), 0.06), s.id + ' missing collision ' + [x, h, d])
+      }
+      // A diagonal can cross the walking envelope between a column and the roof
+      // even when its two ends are either high enough or inside the column.
+      for (let k = 0; k < b.indices.length; k++) {
+        const a = b.indices[k] * 3
+        const c = b.indices[k % 3 === 2 ? k - 2 : k + 1] * 3
+        const [x, h, d] = b.position.slice(a, a + 3)
+        const [dx, dh, dd] = [b.position[c] - x, b.position[c + 1] - h, b.position[c + 2] - d]
+        if (h > 2.01 && h + dh > 2.01) continue
+        const n = Math.ceil(Math.hypot(dx, dh, dd) / 0.04)
+        for (let j = 1; j < n; j++) {
+          const t = j / n
+          if (h + dh * t < 2.01 && h + dh * t > 0.045) {
+            const p = s.at(x + dx * t, d + dd * t)
+            assert.ok(!fixed.clear(...p, 0.255), s.id + ' headroom ' + [...p, h + dh * t])
+          }
+        }
+      }
+    }
+  }
+})
+test('北歩道。五差路から91番と9番出口、脇道を横切る誘導路と車止めの切れ目', () => {
+  const guides = Array.from(ribs())
+  for (const [a, b] of [
+    [arrivalsPath, airJunction],
+    [airJunction, nearLane],
+    [nearLane, farLane],
+    [farLane, northBusFork],
+    [airJunction, airBoarding],
+  ]) {
+    assert.ok(guides.some(([x, z, u, v]) => x === a[0] && z === a[1] && u === b[0] && v === b[1]))
+    assert.ok(warning.includes(b))
+    assert.equal(warning.filter(([x, z]) => x === b[0] && z === b[1]).length, 1)
+    sample(a, b, (p) => {
+      assert.ok(edgeDistance(...p) > 0.31 && fixed.clear(...p, 0.39), 'obstacle ' + p)
+      assert.ok(road.clear(...p, 0.368) && !walk.clear(...p, 0.001), 'pavement ' + p)
+    })
+  }
+  for (const p of [airJunction, airBoarding, nearLane, farLane]) assert.equal(landingYaw(p), azaleaYaw)
+  for (const { id, lamps } of corners.filter((c) => c.id === 'c8' || c.id === 'c9'))
+    assert.ok(lamps.filter((l) => lampType(id, ...l.at) === 'azalea').length >= 4)
+  const { stones } = corners.find((c) => c.id === 'c9')
+  for (let u = 25.1; u < 30.2; u += 0.23) {
+    sample(boulevard(u, -18.44), boulevard(u, -22.75), (p) =>
+      assert.ok(fixed.clear(...p, 0.39), 'lane ' + p),
+    )
+    assert.ok(stones.some((s) => s.low && avenueU(s.start) <= u && avenueU(s.end) > u))
+  }
+  assert.ok(stones.at(-1).low === false && avenueU(stones.at(-1).end) > 32.5)
+  for (const p of avenueTrees) {
+    assert.ok(road.clear(...p, 0.824) && !walk.clear(...p, 0.001), 'tree ' + p)
+    assert.ok(!extraRoof(...p))
+  }
 })
 
 test('南側の脇道と8番までの縁石が一列で、点字列を階段の穴から離す', () => {

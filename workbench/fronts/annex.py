@@ -20,28 +20,71 @@ from architecture import (
     wall,
     window,
 )
-from model import O, box, instance, letters, pane, rng, rod, section, sign, turn
+from handset import handset
+from model import O, path, box, instance, letters, pane, rng, rod, section, sign, turn
 
 stone, slate, cream = 0xBAAB9E, 0x47423E, 0xF4F1E7
 orange, scarlet, cherry = 0xF46910, 0xDF451D, 0x822F38
 
 
-def casing(f, x, side):
-    # An orange, an aluminium and a black demo handset. Each two rows high.
-    box(f, "Wall", cream, x, 0.32, 0.524, 1.18, 0.64, 0.937, 0.012)
-    pane(f, "Wall", orange, x, -0.005, 0.499, 1.126, 0.748)
-    for row in (0, 1):
-        y, z = 0.126 + row * 0.285, 1.004 + 0.244 * row
-        if row:
-            box(f, "Wall", 0xE4E1D8, x, y + 0.046, z - 0.128, 1.166, 0.304, 0.252)
+def price_card(f, x, y, z, i):
+    g = f.at(x, y, 0, z)
+    pitch = -0.492
+    box(g, "Iron", 0xD9D8D2, 0, 0.038, 0.004, 0.101, 0.086, 0.008, 0.002)
+    box(g, "Wall", cream, 0, 0.022, 0.046, 0.101, 0.009, 0.091, 0.003, pitch)
+    sign(g, "auOffer" + str(i % 3), 0, 0.016, 0.049, 0.098, 0.085, "Print", pitch)
+
+
+def demo(f, i, flat=False):
+    # Mount, locking puck and the physical length of cable stay together
+    # when the phone swivels. A lower cradle for the rear colour samples.
+    pitch = -0.521 if flat else -0.274
+    box(f, "Lacquer", cream, 0, 0.014, 0.012, 0.086, 0.097, 0.023, 0.006)
+    box(f, "Iron", alu, 0, 0.031, 0.071, 0.028, 0.027, 0.099, 0.004)
+    handset(f, 0, 0, 0.131, pitch, i)
+    path(
+        f,
+        "Iron",
+        0x8C8983,
+        [
+            (0.014, 0.038, 0.124),
+            (0.043, 0.056, 0.073),
+            (0.051, 0.083, 0.013),
+            (0.038, 0.102, 0.009),
+            (0.014, 0.106, 0.007),
+        ],
+        0.0038,
+    )
+    turn(f, "Iron", 0x605D5C, 0.014, 0.106, 0, [(0.012, 0), (0.012, 0.008)], 8)
+    price_card(f, 0.111, -0.096, 0, i)
+
+
+def casing(side):
+    f = O.at(0, -0.586, 0, 0.066)
+    box(f, "Wall", 0xB3B0AB, 0, 0.327, 0.04, 1.126, 0.496, 0.08)
+    box(f, "Wall", cream, 0, 0.401, 0.521, 1.18, 0.453, 0.885, 0.015)
+    for s in [-1, 1]:
+        box(f, "Wall", cream, 0.554 * s, 0.119, 0.475, 0.069, 0.244, 0.796, 0.011)
+    box(f, "Wall", orange, 0, 0.087, 0.302, 1.035, 0.179, 0.471, 0.007)
+    box(f, "Lacquer", cream, 0, 0.149, 0.559, 1.035, 0.179, 0.061, 0.006, 0.334)
+    box(f, "Iron", alu, 0, 0.046, 0.564, 1.036, 0.018, 0.093, 0.005)
+    for j in range(4):
+        x = (j - 1.5) * 0.239
+        box(f, "Wall", cream, x, 0.121, 0.62, 0.192, 0.029, 0.222, 0.004, -0.285)
+        sign(f, "try" if (j + side) % 3 == 1 else "family", x, 0.102, 0.625, 0.184, 0.213, "Print", -0.285)
+    box(f, "Wall", cream, 0, 0.304, 0.925, 1.187, 0.672, 0.082, 0.015)
+    box(f, "Wall", 0xEAE8E4, 0, 0.487, 1.082, 1.149, 0.298, 0.233, 0.005)
+    for row in range(2):
         for j in range(4):
-            u = x + (j - 1.5) * 0.271
-            c = [0x222327, 0xE0E0DF, 0x616B78, 0xC5A87C][(j + side) % 4]
-            box(f, "Iron", steel, u, y, z + 0.049, 0.041, 0.039, 0.106)
-            box(f, "Wall", c, u, y - 0.016, z + 0.146, 0.087, 0.016, 0.162, 0.005, -0.23)
-            box(f, "Lacquer", 0x172031, u, y - 0.026, z + 0.146, 0.079, 0.005, 0.153, 0, -0.23)
-            pane(f, "Wall", 0xFBF5D7, u + 0.084, y - 0.034, z + 0.045, 0.067, 0.081, -0.29)
-            rod(f, "Fine", graphite, (u + 0.013, y + 0.02, z + 0.025), (u + 0.013, y + 0.076, z), 0.003, 5)
+            if side and (row, j) == (0, 2):
+                continue
+            x = -0.453 + j * 0.269
+            if row == 1 and j == 1:
+                box(f, "Lacquer", 0x28262B, x + 0.064, 0.47, 1.319, 0.281, 0.019, 0.192, 0.007, -0.419)
+                sign(f, "bundle", x + 0.064, 0.458, 1.324, 0.267, 0.178, "Lit", -0.419)
+                box(f, "Iron", alu, x + 0.064, 0.497, 1.249, 0.184, 0.062, 0.102)
+            else:
+                demo(f.at(x, 0.136 + row * 0.364, 0, 0.966 + row * 0.2325), side + j + row, row == 0)
 
 
 def mobile():
@@ -115,17 +158,49 @@ def mobile():
         turn(O, "Wall", orange, x, y, z, [(r, 0), (r, h)], 40)
     turn(O, "Glow", day, x, y, 3.124, [(1.476, 0), (1.476, 0.016)], 36)
     turn(O, "Wall", cream, x, y, 3.095, [(1.355, 0), (1.355, 0.112)], 36)
-    for n in range(21):
-        a = n * pi * 2 / 21
-        f = O.at(x + sin(a) * 0.988, y - cos(a) * 0.988, a)
-        box(f, "Iron", steel, 0, 0, 1.013, 0.056, 0.066, 0.153)
-        box(f, "Wall", 0x16191E, 0, -0.021, 1.142, 0.094, 0.012, 0.175, 0.005, -0.25)
-        box(f, "Lacquer", 0x3C4051, 0, -0.029, 1.142, 0.083, 0.005, 0.157, 0, -0.25)
-        pane(f, "Wall", cream, 0.093, -0.029, 1.012, 0.068, 0.079, -0.25)
+    for row, count, r, h in [(0, 18, 0.983, 0.941), (1, 14, 0.659, 1.265)]:
+        for n in range(count):
+            # Clear a bay for a clip-on sign and a single vacant cradle.
+            if (row, n) in [(0, 10), (1, 5), (1, 9)]:
+                continue
+            a = (n + 0.443 * row) * pi * 2 / count
+            f = O.at(x + sin(a) * r, y - cos(a) * r, a, h)
+            if not row:
+                demo(f, n)
+            else:
+                colour = (slate, 0xB57861, 0x66809A, steel, 0xC6B693)[n % 5]
+                box(f, "Iron", steel, 0, 0.036, 0.063, 0.027, 0.055, 0.126)
+                box(f, "Object", colour, 0, 0.006, 0.13, 0.086, 0.014, 0.173, 0.006, -0.125)
+                for j in range(2):
+                    box(
+                        f,
+                        "Lacquer",
+                        graphite,
+                        0.023,
+                        0.001 + 0.003 * j,
+                        0.172 + j * 0.024,
+                        0.021,
+                        0.008,
+                        0.021,
+                        0.004,
+                        -0.125,
+                    )
+    for n in range(10):
+        a = n * pi / 5
+        t = O.at(x + sin(a) * 0.464, y - cos(a) * 0.464, a, 1.679)
+        box(t, "Iron", steel, 0, 0.009, 0.071, 0.019, 0.023, 0.142)
+        box(t, "Wall", cream, 0, -0.009, 0.235, 0.151, 0.044, 0.251, 0.007)
+        sign(t, "auCase" + str(n % 3), 0, -0.033, 0.235, 0.148, 0.244)
+    for j in range(12):
+        a = j * pi / 6
+        g = O.at(x + sin(a) * 0.518, y - cos(a) * 0.518, a)
+        rod(g, "Iron", alu, (0, 0, 2.659), (0, 0, 3.109), 0.007)
+        box(g, "Wall", cream, 0, 0, 2.55, 0.174, 0.061, 0.262, 0.011)
+        sign(g, "auCase" + str(j % 3), 0, -0.032, 2.55, 0.166, 0.251)
     for j, f in enumerate((O.at(4.761, 1.308, pi / 2), O.at(12.618, 6.546, -pi / 2))):
         for i in range(4):
             u = (i + 0.5) * 1.207
-            instance("Telephone bench " + str(j), f.at(u, 0), lambda: casing(O.at(0, -0.586), 0, j))
+            instance("Telephone bench " + str(j), f.at(u, 0), lambda: casing(j))
         plaque(f, "gallery", 2.412, -0.067, 2.491, 4.77, 0.36, "Lit", cream)
         for i in range(6):
             plaque(
@@ -147,7 +222,10 @@ def mobile():
             u = 5.195 + 0.261 * i
             if rng.random() < 0.12:
                 continue
-            box(O, "Wall", 0xEEE8D9, u, 8.261, 0.932 + 0.341 * j, 0.19, 0.076, 0.263)
+            box(O, "Wall", 0xEEE8D9, u, 8.261, 0.928 + 0.341 * j, 0.19, 0.076, 0.263)
+            sign(O, "auCase" + str((i + 2 * j) % 3), u, 8.211, 0.928 + 0.341 * j, 0.184, 0.252)
+            box(O, "Iron", steel, u, 8.193, 0.77 + 0.341 * j, 0.109, 0.067, 0.036)
+            sign(O, "auOffer" + str(i % 3), u, 8.158, 0.77 + 0.341 * j, 0.099, 0.031)
             pane(
                 O,
                 "Wall",
@@ -159,23 +237,49 @@ def mobile():
                 0.203,
             )
     wall(O, 8.745, 12.412, scarlet, 0.064, 2.709, 8.618, 0.086)
-    letters(O, "au", 10.568, 8.518, 2.045, 0.82, 0.426, cream, 0.077)
-    box(O, "Wall", cream, 10.579, 7.258, 0.476, 3.486, 0.763, 0.82, 0.031)
+    letters(O, "au", 10.568, 8.578, 2.313, 0.82, 0.426, cream, 0.077)
+    # Rear consultation seats use the side opening. Leave a staff passage
+    # behind the screens and allow the queue to pass between island and stools.
+    box(O, "Wall", cream, 10.592, 7.333, 0.869, 3.488, 0.666, 0.085, 0.023)
     for j in range(4):
-        x = 9.242 + 0.875 * j
-        box(O, "Wall", 0xF9F6ED, x, 7.23, 1.186, 0.077, 0.815, 0.651, 0.033)
+        x = 8.934 + 1.104 * j
+        box(O, "Wall", 0xFAF6EE, x, 7.251, 0.753, 0.087, 0.829, 1.374, 0.033)
+        box(O, "Wall", 0xF8F6F2, x, 7.313, 1.471, 0.084, 0.694, 0.177, 0.039)
         if j < 3:
+            sign(O, "num" + str(j), x, 6.834, 1.328, 0.081, 0.105)
+            u = x + 0.512
+            turn(
+                O,
+                "Iron",
+                steel,
+                u,
+                6.684,
+                0.066,
+                [(0.231, 0), (0.23, 0.023), (0.078, 0.064), (0.044, 0.098), (0.044, 0.447)],
+                18,
+            )
             turn(
                 O,
                 "Wall",
                 cream,
-                x + 0.44,
-                6.441,
-                0.068,
-                [(0.191, 0), (0.181, 0.364), (0.254, 0.42), (0.254, 0.506)],
-                16,
+                u,
+                6.684,
+                0.495,
+                [(0.198, 0), (0.207, 0.031), (0.207, 0.108), (0.189, 0.124)],
+                20,
             )
-            box(O, "Lacquer", graphite, x + 0.442, 7.31, 1.155, 0.438, 0.065, 0.295, 0.012)
+            g = O.at(u + 0.148, 7.321, 0.075 * j, 0.9115)
+            box(g, "Iron", steel, 0, 0, 0.014, 0.269, 0.169, 0.027, 0.007)
+            box(g, "Iron", alu, 0, 0.036, 0.136, 0.063, 0.049, 0.228)
+            box(g, "Lacquer", slate, 0, 0, 0.238, 0.411, 0.058, 0.263, 0.012, -0.081)
+            sign(g, "bundle", 0, -0.033, 0.24, 0.387, 0.237, "Lit", -0.081)
+            box(g, "Wall", 0xE2E0E2, -0.354, -0.029, 0.007, 0.23, 0.312, 0.012)
+            box(g, "Iron", slate, -0.334, -0.076, 0.024, 0.013, 0.143, 0.012)
+    for x in [6.141, 10.964]:
+        for dx in [-0.259, 0.259]:
+            rod(O, "Iron", graphite, (x + dx, 6.072, 2.604), (x + dx, 6.072, 3.32), 0.014)
+        box(O, "Lacquer", graphite, x, 6.072, 2.374, 0.916, 0.061, 0.527, 0.011, -0.083)
+        sign(O, "waitTime", x, 6.038, 2.377, 0.868, 0.493, "Lit", -0.083)
     for x in (5.884, 8.655, 11.454):
         for y in (1.212, 3.164, 5.542, 7.513):
             if x == 8.655 and y in (3.164, 5.542):

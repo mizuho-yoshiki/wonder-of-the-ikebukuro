@@ -8,6 +8,8 @@ from model import O, box, rod, turn, section, sign, letters, set_finish, source
 
 views = {
     "front": ((11.9, -24.9, 2.84), (4.13, 4.59, 17.89), 63),
+    "side": ((4.832, -1.229, 1.684), (1.185, 1.285, 1.233), 56),
+    "inside": ((4.217, 1.017, 1.658), (3.506, 5.769, 1.714), 64),
     "detail": ((2.72, -4.62, 1.57), (4.13, 1.47, 1.561), 69),
 }
 set_finish("Lacquer", roughness=0.18, metallic=0.16)
@@ -52,34 +54,107 @@ for j in range(5):
     box(O, "Iron", steel, x, 0.533, 0.239, 0.126, 0.088, 0.066, 0.006)
     rod(O, "Glow", day, (x, 0.523, 0.253), (x, 0.586, 0.343), 0.037, 10)
     rod(O, "Iron", 0x746B5A, (x, 0.521, 0.233), (x, 0.567, 0.302), 0.044, 10)
-# Contrasting polished granite. Chamfered bases, water vessels, bud vase.
-for j, (x, c, s) in enumerate([(1.261, 0x282D30, 0.76), (2.451, 0xB1ABA3, 1.0)]):
-    for a, b, w, d in [
-        (0, 0.148, 0.98, 0.792),
-        (0.148, 0.218, 1.0, 0.83),
-        (0.218, 0.386, 0.89, 0.618),
-        (0.386, 0.503, 0.76, 0.544),
-        (0.503, 1.156, 0.43, 0.425),
-    ]:
-        box(O, "Lacquer", c, x, 1.173, 0.206 + (a + b) * s * 0.5, w * s, d * s, (b - a) * s, 0.023)
-    for k in (-1, 1):
+
+
+# Contrasting polished granite. In the left-hand window of the office
+# a low dark specimen sits next to the taller, paler stone. The little
+# vessels are actually on the shelf, in front of the riser.
+def grit(x, y, z, w, h, c, seed):
+    # Only the cut faces have visible aggregate. Independent of the random
+    # stream used by the building. No photographic texture on a flat card.
+    from random import Random
+
+    r = Random(seed)
+    for i in range(round(w * h * 665)):
+        size = r.uniform(0.003, 0.011)
+        u = x + r.uniform(-w * 0.48, w * 0.48)
+        v = z + r.uniform(-h * 0.48, h * 0.48)
+        box(O, "Lacquer", r.choice(c), u, y - 0.0009, v, size, 0.0024, size * r.uniform(0.46, 1.133))
+
+
+def polish(x, tone, rise):
+    smooth = 0x3A3D43 if tone == 0x25292A else 0x98908A
+    fleck = [0x41413E, 0x515150, 0x202025] if tone == 0x25292A else [0x9B968F, 0xB3AAA3, 0xC3C1BB]
+    levels = [
+        # width, depth, centre, height, edge radius
+        (0.965, 0.934, 1.114, 0.141, 0.014),
+        (0.984, 0.921, 1.106, 0.039, 0.014),
+        (0.891, 0.809, 1.136, 0.123, 0.009),
+        (0.76, 0.507, 1.269, 0.109, 0.006),
+        (0.611, 0.446, 1.276, 0.087, 0.021),
+        (0.397, 0.371, 1.287, rise, 0.011),
+    ]
+    bottom = 0.206
+    for index, (w, d, y, h, b) in enumerate(levels):
+        box(O, "Lacquer", tone if index != 1 else smooth, x, y, bottom + 0.5 * h, w, d, h, b)
+        if index == 5:
+            grit(x, y - 0.5 * d, bottom + 0.5 * h, w - 0.023, h - 0.021, fleck, int(x * 101))
+        bottom += h
+    # The top, chamfered lip, recessed well and separate incense rail.
+    box(O, "Lacquer", smooth, x, 1.287, bottom + 0.012, 0.396, 0.369, 0.024, 0.011)
+    for dx in [-0.298, 0.298]:
         turn(
             O,
             "Lacquer",
-            c,
-            x + k * 0.283 * s,
-            0.939,
-            0.206 + 0.386 * s,
-            [(0.071, 0), (0.067, 0.061), (0.047, 0.124), (0.059, 0.154)],
+            tone,
+            x + dx,
+            0.887,
+            0.509,
+            [
+                (0.073, 0),
+                (0.077, 0.026),
+                (0.059, 0.038),
+                (0.063, 0.171),
+                (0.079, 0.184),
+                (0.079, 0.201),
+                (0.051, 0.201),
+                (0.051, 0.137),
+            ],
+            14,
+            False,
+        )
+        turn(
+            O,
+            "Iron",
+            0x757571,
+            x + dx,
+            0.887,
+            0.646,
+            [(0.053, 0), (0.053, 0.044), (0.059, 0.057), (0.048, 0.057)],
             14,
         )
-    box(O, "Lacquer", c, x, 0.797, 0.228 + 0.219 * s, 0.288, 0.152, 0.044, 0.007)
+    box(O, "Lacquer", tone, x, 0.873, 0.544, 0.321, 0.198, 0.07, 0.012)
+    turn(
+        O, "Iron", 0x7F827E, x, 0.873, 0.58, [(0.059, 0), (0.081, 0.009), (0.079, 0.019), (0.047, 0.019)], 18
+    )
+    for k in [-1, 1]:
+        box(O, "Iron", 0x979189, x + 0.111 * k, 0.833, 0.602, 0.027, 0.04, 0.048, 0.004)
+    rod(O, "Iron", steel, (x - 0.144, 0.832, 0.625), (x + 0.144, 0.832, 0.625), 0.007, 10)
+
+
+polish(1.374, 0x25292A, 0.571)
+polish(2.412, 0xB0ACA5, 0.816)
 for j in range(10):
     x = 0.754 + 0.092 * sin(1.7 * j)
     y = 0.988 + 0.114 * cos(1.7 * j)
     r = 0.016 + j * 0.001
     z = 0.46 + 0.021 * j
     rod(O, "Wall", 0x3D6631, (0.754, 0.989, 0.363), (x, y, z), 0.004)
+    for n in range(5):
+        a = n * tau / 5 + j * 0.47
+        box(
+            O.at(x, y, a),
+            "Cotton",
+            0xF2D577 if j % 3 == 0 else 0xFDF4DC,
+            r * 0.77,
+            0,
+            z + 0.031,
+            r * 1.087,
+            r * 0.68,
+            r * 0.55,
+            0.006,
+            pitch=0.31,
+        )
     turn(
         O,
         "Cotton",
@@ -90,9 +165,7 @@ for j in range(10):
         [(r * 0.3, 0), (r, 0.03), (r * 0.57, 0.06)],
         9,
     )
-turn(
-    O, "Iron", badge, 0.754, 0.989, 0.206, [(0.083, 0), (0.076, 0.031), (0.057, 0.192), (0.069, 0.208)], 14
-)
+turn(O, "Iron", badge, 0.754, 0.989, 0.206, [(0.083, 0), (0.076, 0.031), (0.057, 0.192), (0.069, 0.208)], 14)
 plaque(O, "ad", 1.772, 1.583, 2.062, 1.372, 0.741, "Lit", ink, 0.084, 0.026)
 box(O, "Twill", 0x332D29, 4.189, 1.031, 0.064, 1.817, 0.873, 0.019, 0.006)
 
@@ -108,7 +181,12 @@ for x in [1.432, 3.891, 6.173]:
 # Display stands behind the sample stone. Photos are represented by original landscape prints.
 def racks(f, x, y, count):
     w = count * 0.299 + 0.083
+    box(f, "Oak", 0x372D25, x, y - 0.071, 0.166, w - 0.105, 0.246, 0.232, 0.007)
     box(f, "Oak", 0x483A30, x, y, 1.3, w, 0.131, 2.366, 0.015)
+    box(f, "Oak", 0x392B21, x, y - 0.12, 2.574, w + 0.03, 0.377, 0.214)
+    box(f, "Glow", warm, x, y - 0.28, 2.458, w - 0.042, 0.047, 0.021)
+    for dx in [-1, 1]:
+        box(f, "Oak", 0x48392E, x + dx * (w / 2 - 0.018), y - 0.118, 1.341, 0.036, 0.368, 2.279, 0.004)
     for h in [0.364, 0.784, 1.204, 1.624]:
         box(f, "Oak", 0x352C25, x, y - 0.174, h, w, 0.277, 0.043, 0.005)
         box(f, "Iron", steel, x, y - 0.304, h + 0.042, w, 0.018, 0.051, 0.002)
@@ -121,13 +199,15 @@ def racks(f, x, y, count):
                 [0xD6CFC5, 0xBCBCB1, 0xDFDFE5][(i + j) % 3],
                 t,
                 y - 0.189,
-                0.546 + j * 0.42,
+                0.539 + j * 0.42,
                 0.226,
                 0.088,
                 0.307,
                 0.003,
             )
-            sign(f, "fly" + str((i + 3 * j) % 4), t, y - 0.237, 0.544 + j * 0.42, 0.223, 0.307)
+            sign(f, "fly" + str((i + 3 * j) % 4), t, y - 0.237, 0.539 + j * 0.42, 0.223, 0.307)
+            for dz in [-0.126, -0.117, -0.108]:
+                box(f, "Cotton", 0xDED7C8, t + 0.109, y - 0.178, 0.539 + j * 0.42 + dz, 0.011, 0.087, 0.004)
     n = count // 2
     for i in range(n):
         px = x + 0.584 * (i - 0.5 * (n - 1))
@@ -148,22 +228,16 @@ def racks(f, x, y, count):
 
 racks(O, 2.456, 8.587, 10)
 racks(O.at(0.222, 6.15, pi / 2), 0, 0, 6)
-wall(O, 5.04, 5.168, 0xAAA596, 0.03, 3.156, 2.121, 4.157)
-for iy in range(4):
-    for j in range(3):
-        box(O, "Iron", 0x2B302C, 5.014, 2.751 + iy * 0.858, 0.778 + j * 0.615, 0.068, 0.853, 0.616, 0.006)
-        box(
-            O,
-            "Lacquer",
-            [0x5F5959, 0x313233, 0x505152, 0x726762, 0x353A43][(iy + 2 * j) % 5],
-            4.964,
-            2.751 + iy * 0.858,
-            0.778 + j * 0.615,
-            0.047,
-            0.726,
-            0.496,
-            0.01,
-        )
+# The black grid beside the waiting table looks into the little meeting
+# room, above a plastered half wall. It is not a product rack.
+wall(O, 5.04, 5.168, 0xB3B3A8, 0.03, 0.924, 2.121, 4.157)
+wall(O, 5.04, 5.168, 0xB3B3A8, 2.501, 3.2, 2.121, 4.157)
+g = O.at(5.104, 2.121, pi * 0.5)
+for u in [0, 3.84]:
+    wall(g, u, u + 0.317, 0xB3B3A8, 0.924, 2.501, -0.064, 0.128)
+window(g, 0.317, 3.84, 4, -0.005, 0.924, 2.501, ink, glass=0x677975)
+for z in (1.443, 1.968):
+    box(g, "Iron", ink, 2.078, -0.005, z, 3.52, 0.112, 0.047, 0.004)
 
 
 def chair(f):
@@ -187,9 +261,7 @@ turn(
     [(0.282, 0), (0.272, 0.03), (0.059, 0.082), (0.035, 0.144), (0.031, 0.704)],
     20,
 )
-turn(
-    O, "Oak", 0x503D2C, 3.161, 3.967, 0.749, [(0.493, 0), (0.498, 0.01), (0.498, 0.031), (0.486, 0.047)], 32
-)
+turn(O, "Oak", 0x503D2C, 3.161, 3.967, 0.749, [(0.493, 0), (0.498, 0.01), (0.498, 0.031), (0.486, 0.047)], 32)
 turn(O, "Lacquer", cream, 3.161, 3.967, 0.796, [(0.044, 0), (0.069, 0.119), (0.037, 0.173)], 12)
 for j in range(6):
     h = 0.982 + j * 0.022
@@ -225,13 +297,54 @@ for x, y, z, r in [(3.269, 3.759, 2.052, 0.304), (2.39, 5.609, 2.279, 0.222)]:
 section("03 • Consultation room")
 for x in (5.937, 7.488):
     for y in (3.061, 3.854, 4.618):
-        chair(O.at(x, y, pi * 0.5 if x > 6 else -pi * 0.5))
+        chair(O.at(x, y, -pi * 0.5 if x > 6 else pi * 0.5))
 for j, y in enumerate([3.282, 4.401]):
     box(O, "Oak", 0xC09259, 6.718, y, 0.76, 1.007, 1.119, 0.053, 0.012)
     box(O, "Lacquer", ink, 6.718, y, 0.791, 0.632, 0.778, 0.009, 0.003)
     for x in [6.314, 7.139]:
         for d in [-0.431, 0.431]:
             box(O, "Iron", ink, x, y + d, 0.391, 0.059, 0.056, 0.681)
+    # Movable acrylic screen in a chrome foot, binder samples and a pen.
+    box(O, "Glass", 0xCDDAD4, 6.718, y, 1.139, 0.009, 0.894, 0.66)
+    for v in (y - 0.377, y + 0.377):
+        box(O, "Iron", steel, 6.718, v, 0.802, 0.147, 0.06, 0.016, 0.004)
+        for clip in [-1, 1]:
+            box(O, "Iron", steel, 6.718 + 0.011 * clip, v, 0.828, 0.012, 0.034, 0.061, 0.003)
+    if j == 0:
+        box(O, "Cotton", 0xBDADA0, 6.543, y - 0.055, 0.809, 0.237, 0.339, 0.021, 0.004)
+        # A sample stone inset into its own white holder.
+        for i in range(3):
+            box(
+                O,
+                "Lacquer",
+                [0x272A2E, 0x6C6260, 0xA49C96][i],
+                6.541,
+                y - 0.158 + 0.101 * i,
+                0.833,
+                0.174,
+                0.089,
+                0.027,
+                0.004,
+            )
+        rod(O, "Iron", badge, (6.953, y - 0.122, 0.801), (6.961, y + 0.044, 0.801), 0.006)
+    else:
+        turn(O, "Lacquer", cream, 6.327, y + 0.374, 0.787, [(0.037, 0), (0.048, 0.083), (0.052, 0.091)], 14)
+        for n in range(15):
+            a = n * 2.399
+            v = (6.327 + 0.076 * cos(a), y + 0.374 + 0.076 * sin(a), 0.927 + 0.0035 * n)
+            rod(O, "Wall", 0x5A7432, (6.327, y + 0.374, 0.871), v, 0.003)
+            box(
+                O.at(*v[:2], a),
+                "Cotton",
+                0x447335 if n % 2 else 0x799543,
+                0,
+                0,
+                v[2],
+                0.056,
+                0.025,
+                0.011,
+                0.004,
+            )
     rod(O, "Iron", ink, (6.716, y, 2.107), (6.716, y, 3.206), 0.006)
     for i in range(3):
         turn(O, "Glow", warm, 6.716, y, 2.057 + 0.07 * i, [(0.153 + 0.051 * i, 0), (0.059, 0.106)], 15)

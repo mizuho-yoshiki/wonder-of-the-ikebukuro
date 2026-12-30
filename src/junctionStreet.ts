@@ -122,7 +122,16 @@ function stones(b: StreetDetail, corner: Corner) {
 
 function lamp(b: StreetDetail, x: number, z: number, yaw: number, kind: Lamp) {
   const y = elevation(x, z)
-  const height = kind === 'tall' ? 7.49 : kind === 'triple' ? 6.27 : kind === 'lantern' ? 4.734 : 5.35
+  const height =
+    kind === 'azalea'
+      ? 8.616
+      : kind === 'tall'
+        ? 7.49
+        : kind === 'triple'
+          ? 6.27
+          : kind === 'lantern'
+            ? 4.734
+            : 5.35
   const local = (d: number, h: number, angle = yaw): V => [
     x + d * Math.cos(angle),
     y + h,
@@ -133,6 +142,48 @@ function lamp(b: StreetDetail, x: number, z: number, yaw: number, kind: Lamp) {
   for (const h of [0.098, 0.212, 0.72, 1.61, 2.413, height - 0.325, height - 0.11])
     b.pot(h < 3 ? 0x615f55 : iron, x, y + h, z, h < 0.76 ? 0.153 : 0.109, 0.053, 1, metal)
   b.oval(iron, x, y + height + 0.096, z, 0.097, 0.169, 0.097, 0, 0, 0, true)
+  if (kind === 'azalea') {
+    // A low hexagonal lantern over the pavement, on a triangular bracket
+    // with three open scrolls. A separate flat head lights the carriageway.
+    const a = yaw + Math.PI / 2
+    const p = (r: number, h: number) => local(r, h, a)
+    b.rod(iron, p(0, 3.645), p(0.946, 3.811), 0.031)
+    b.rod(iron, p(0.946, 3.677), p(0.946, 4.16), 0.036)
+    for (const [u, r] of [
+      [0.222, 0.144],
+      [0.514, 0.118],
+      [0.765, 0.096],
+    ]) {
+      const h = 3.645 + 0.176 * u + r
+      let prev = p(u, h - r)
+      for (let k = 1; k <= 10; k++) {
+        const phi = (k * Math.PI) / 5,
+          next = p(u + Math.sin(phi) * r, h - Math.cos(phi) * r)
+        b.rod(band, prev, next, 0.013, metal)
+        prev = next
+      }
+    }
+    b.pot(band, ...p(0.946, 3.654), 0.064, 0.105, 0.781, metal, 8)
+    b.pot(iron, ...p(0.946, 4.122), 0.139, 0.118, 0.881, 0, 6)
+    b.pot(0xffeed6, ...p(0.946, 4.401), 0.093, 0.461, 2.24, streetLens, 6)
+    b.pot(iron, ...p(0.946, 4.649), 0.239, 0.055, 1, 0, 6)
+    b.pot(iron, ...p(0.946, 4.755), 0.25, 0.188, 0.25, 0, 6)
+    b.pot(band, ...p(0.946, 4.911), 0.045, 0.177, 0.19, metal, 8)
+    for (let j = 0; j < 6; j++) {
+      const v = (j * Math.PI) / 3
+      const rib = (r: number, h: number): V => {
+        const [dx, dy, dz] = p(0.946, h)
+        return [dx + Math.cos(v) * r, dy, dz + Math.sin(v) * r]
+      }
+      b.rod(iron, rib(0.101, 4.164), rib(0.219, 4.648), 0.013)
+    }
+    b.rod(iron, p(0, height - 0.715), p(-1.474, height - 0.329), 0.052)
+    b.rod(iron, p(0, height - 1.125), p(-0.931, height - 0.471), 0.034)
+    b.box(iron, ...p(-1.64, height - 0.318), 0.892, 0.121, 0.382, 0, a)
+    b.box(band, ...p(-1.64, height - 0.258), 0.785, 0.083, 0.315, metal, a)
+    b.box(0xfff9dc, ...p(-1.738, height - 0.385), 0.558, 0.029, 0.298, streetLens, a)
+    return
+  }
   if (kind === 'tall') {
     const az = yaw - Math.PI / 2
     b.rod(iron, local(0, height - 0.51), local(1.92, height - 0.51, az), 0.056)

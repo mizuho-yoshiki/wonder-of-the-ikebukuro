@@ -44,11 +44,11 @@
 | 東京都豊島合同庁舎 | [civic](civic.blend) ・ [生成](gosaro_civic.py) | 双塔と縦リブ、カーブした玄関、折れた庇 |
 | 池袋西口センタービルとC8前 | [center](center.blend) ・ [生成](gosaro_center.py) | 階段、赤い靴店、喫煙所、買取店 |
 | IT tower TOKYOとC7前 | [tower](tower.blend) ・ [生成](gosaro_tower.py) | 上層から後退した壁、庇裏、席と食品棚、二段の瓶台 |
-| 三井住友銀行 | [sumitomo](sumitomo.blend) ・ [生成](gosaro_sumitomo.py) | 角を回る帯、共用部と窓口 |
-| エクセルシオール、新時代、センタービーフ | [sugiyama](sugiyama.blend) ・ [生成](gosaro_sugiyama.py) | 3つの間口、牛肉店の厨房と手元、テナント別の明かり |
-| WICSとセイムス | [wics](wics.blend) ・ [生成](gosaro_wics.py) | 角の窓、1階売場、2階調剤の表示、搬入口と居酒屋の地下階段 |
+| 三井住友銀行 | [sumitomo](sumitomo.blend) ・ [生成](gosaro_sumitomo.py) | 角を回る帯、[ATMと窓口の備品](bank_fittings.py) |
+| エクセルシオール、新時代、センタービーフ | [sugiyama](sugiyama.blend) ・ [生成](gosaro_sugiyama.py) | 3つの間口、[カウンター](sugiyama_counter.py)と厨房の鍋、テナント別の明かり |
+| WICSとセイムス | [wics](wics.blend) ・ [生成](gosaro_wics.py) | 角の窓、[会計・ワゴン](pharmacy_cart.py)、地下階段の横に置く看板 |
 | 須藤石材 | [stone](stone.blend) ・ [生成](gosaro_stone.py) | 石の見本、相談席と塔の帯 |
-| ホテルストリックス東京 | [strix](strix.blend) ・ [生成](gosaro_strix.py) | 過去の資料から作成。入口と窓際の陳列 |
+| ホテルストリックス東京 | [strix](strix.blend) ・ [生成](gosaro_strix.py) | 過去の資料で曲面玄関とフロントを作成。休館の掲示と残灯 |
 
 [印刷面](junction_print.py)はゲーム専用に描く。庁舎の2つの塔など、建物全体を1つの高さで扱えない場所では[地上部と上層の断面](../../src/shops/junctionSites.ts)を定義し、[外壁の帯](ribbon.py)・面別画像・歩行用の形状を同じ原点から作る。タワーの北辺は低層階の後退に応じて遠景のUVを切り直す。1bは建物側に含め、2aなど独立した設備の屋根と手すりは[地上の街路設備](../../src/junctionGates.ts)として扱う。
 

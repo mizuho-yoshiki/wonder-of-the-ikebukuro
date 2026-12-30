@@ -1,4 +1,4 @@
-import { azaleaYaw, boulevard, southStops, tubs } from './azaleaPlan.ts'
+import { azaleaYaw, boulevard, northBays, southStops, tubs } from './azaleaPlan.ts'
 import * as T from 'three'
 import { junctionCrossings } from './junctionPlan.ts'
 import { hoods, c9 } from './junctionAccess.ts'
@@ -183,6 +183,10 @@ export function paintJunction(ctx: CanvasRenderingContext2D, roads: { type: stri
     for (const u of uprights) contact(at(u, back), yaw, 0.315, 0.383, 0.57)
     contact(flag, yaw, 0.392, 0.393, 0.61)
     contact(at(bench, back - 0.269), yaw, 1.048, 0.481, 0.63)
+  }
+  for(const {at,uprights,yaw,back,flag} of northBays) {
+    for(const u of uprights) contact(at(u,back),yaw,.283,.297,.571)
+    contact(flag,yaw,.352,.442,.535)
   }
   for (const p of tubs) contact(p, azaleaYaw, 0.741, 0.56, 0.78)
   ctx.save()

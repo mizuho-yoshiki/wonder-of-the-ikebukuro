@@ -41,9 +41,11 @@ from model import (
     path,
 )
 from ribbon import Ribbon
+from pharmacy_cart import pay, cart, placard
 
 views = {
     "front": ((32, -36, 5.45), (11, 1.4, 17.57), 62),
+    "cart": ((14.827, -1.834, 1.54), (15.437, 0.437, 1.268), 48),
     "steps": ((2.431, -3.864, 1.65), (3.391, 0.29, 1.384), 54),
     "detail": ((18.2, -5.9, 1.64), (12.22, 0.89, 1.47), 48),
 }
@@ -144,20 +146,32 @@ wall(O, 1.42, 2.521, 0x443F3F, -1.83, 2.502, 0.953, 2.614)
 wall(O, 1.611, 4.806, 0x635F5B, -0.224, 0.04, 0.051, 0.912)
 for i in range(7):
     for j in range(2):
-        box(O, "Wall", 0x807A70 if (i + j) % 3 else 0x7B7670,
-            1.841 + 0.453 * i, 0.276 + 0.454 * j, 0.042, 0.446, 0.447, 0.016)
+        box(
+            O,
+            "Wall",
+            0x807A70 if (i + j) % 3 else 0x7B7670,
+            1.841 + 0.453 * i,
+            0.276 + 0.454 * j,
+            0.042,
+            0.446,
+            0.447,
+            0.016,
+        )
 # The first ten treads have strips on the exposed edges. The handrail
 # turns into the side walls and the last tread meets the rear wall.
 for i in range(10):
     y, h = 0.962 + 0.258 * i, 0.05 - 0.154 * (i + 1)
-    box(O, "Wall", 0x534C49 if i < 6 else 0x383333,
-        3.636, y + 0.129, h - 0.089, 2.242, 0.259, 0.178)
+    box(O, "Wall", 0x534C49 if i < 6 else 0x383333, 3.636, y + 0.129, h - 0.089, 2.242, 0.259, 0.178)
     if i < 9:
-        box(O, "Iron", 0xACA699 if i < 4 else 0x847C72,
-            3.637, y + 0.222, h + 0.004, 2.222, 0.052, 0.009)
+        box(O, "Iron", 0xACA699 if i < 4 else 0x847C72, 3.637, y + 0.222, h + 0.004, 2.222, 0.052, 0.009)
 for x0, x1 in ((2.668, 2.52), (4.608, 4.755)):
-    path(O, "Iron", alu, [(x0, 0.789, 0.909), (x0, 0.831, 0.91),
-         (x0, 0.917, 0.91), (x0, 3.284, -0.503), (x1, 3.284, -0.503)], 0.026)
+    path(
+        O,
+        "Iron",
+        alu,
+        [(x0, 0.789, 0.909), (x0, 0.831, 0.91), (x0, 0.917, 0.91), (x0, 3.284, -0.503), (x1, 3.284, -0.503)],
+        0.026,
+    )
     rod(O, "Iron", steel, (x0, 0.789, 0.052), (x0, 0.789, 0.91), 0.023)
     turn(O, "Iron", alu, x0, 0.789, 0.046, [(0.071, 0), (0.064, 0.019)], 12)
     for y in (1.188, 1.987, 2.829):
@@ -175,11 +189,11 @@ wall(O, 4.783, 5.16, stone, 0, base, 0.037, 0.803)
 wall(O, 1.657, 4.788, dark, 2.483, base, 0.012, 0.454)
 plaque(O, "teke", 3.221, 0.001, 2.926, 2.91, 0.678, "Lit", 0x61513B, 0.175, 0.036)
 plaque(O, "beer", 2.148, 0.097, 1.598, 0.934, 1.516, "Lit", steel, 0.623)
-plaque(O, "beer", 4.414, 0.204, 1.718, 0.649, 1.052, "Lit", dark, 0.271)
-box(O, "Iron", 0x64483D, 3.245, 0.41, 0.712, 0.691, 0.233, 1.337, 0.024)
-sign(O, "restaurant", 3.245, 0.288, 0.718, 0.632, 1.217, "Lit")
-box(O, "Iron", dark, 3.245, 0.428, 0.083, 0.729, 0.503, 0.077, 0.009)
-for x in (2.983, 3.509):
+plaque(O, "beer", 4.476, 0.204, 1.764, 0.492, 0.799, "Lit", dark, 0.271)
+box(O, "Iron", 0x64483D, 2.981, 0.41, 0.712, 0.616, 0.233, 1.337, 0.024)
+sign(O, "restaurant", 2.981, 0.288, 0.718, 0.565, 1.217, "Lit")
+box(O, "Iron", dark, 2.981, 0.428, 0.083, 0.648, 0.503, 0.077, 0.009)
+for x in (2.761, 3.201):
     rod(O, "Iron", alu, (x, 0.437, 0.121), (x, 0.437, 0.156), 0.014)
 for x in (1.865, 4.609):
     light(O, x, 0.592, 2.479, 37)
@@ -195,15 +209,27 @@ for j in range(12):
     box(O, "Iron", skin, x, 0.044, 3.161, 1.07, 0.172, 0.717, 0.008)
     pane(O, "Lacquer", deep, x, -0.044, 3.173, 0.931, 0.567)
 box(O, "Iron", alu, 11.53, 0.176, 2.752, 10.455, 0.354, 0.185)
-for x in (6.39, 16.716):
-    box(O, "Iron", 0x87867C, x, 0.203, 1.38, 0.076, 0.273, 2.726, 0.003)
 for i in range(3):
-    x = 6.561 + 0.35 * i
+    x = 6.583 + 0.325 * i
     for j in range(3):
-        z = 0.262 + j * 0.403
-        box(O, "Wall", 0xAC7950, x, 0.456, z, 0.337, 0.542, 0.387, 0.005)
-        box(O, "Rib", 0xDBB272, x, 0.451, z, 0.069, 0.548, 0.389)
-        pane(O, "Wall", 0x59412F, x + 0.053, 0.179, z - 0.094, 0.129, 0.07)
+        z = 0.2405 + j * 0.387
+        box(O, "Wall", 0xAC7950, x, 0.773, z, 0.322, 0.542, 0.387, 0.005)
+        box(O, "Rib", 0xDBB272, x, 0.773, z, 0.059, 0.546, 0.388)
+        sign(O, "bulk", x, 0.495, z - 0.052, 0.184, 0.093)
+    for m in range(3):
+        turn(
+            O,
+            "Object",
+            0xE6E2DD,
+            x - 0.102 + 0.102 * m,
+            0.613,
+            1.208,
+            [(0.045, 0), (0.045, 0.166), (0.024, 0.18), (0.024, 0.213)],
+            8,
+        )
+        turn(O, "Object", 0x948053, x - 0.102 + 0.102 * m, 0.613, 1.421, [(0.026, 0), (0.026, 0.027)], 8)
+        sign(O, "pack4", x - 0.102 + 0.102 * m, 0.566, 1.287, 0.065, 0.106)
+
 for i in range(5):
     y = 0.789 + i * 1.612
     for x in (7.494, 10.18, 12.866, 15.552):
@@ -231,27 +257,8 @@ palette = [
 ]
 
 
-def tub(i):
-    turn(
-        O,
-        "Object",
-        palette[i],
-        0,
-        0,
-        0,
-        [(0.043, 0), (0.047, 0.011), (0.047, 0.135), (0.042, 0.147), (0.024, 0.153)],
-        9,
-    )
-    turn(O, "Object", ivory, 0, 0, 0.153, [(0.026, 0), (0.025, 0.027)], 8)
-    if i == 5:
-        box(O, "Object", deep, 0, 0, 0.191, 0.013, 0.011, 0.031)
-        box(O, "Object", deep, 0, -0.011, 0.208, 0.014, 0.048, 0.011)
-    pane(O, "Object", 0xEEEFEF, 0, -0.047, 0.073, 0.058, 0.085)
-    pane(O, "Object", 0x8A9C90, 0, -0.049, 0.069, 0.043, 0.012)
-
-
-def shelf(f, w, h, index, near=False):
-    row_count = 5 if near else 6
+def shelf(f, w, h, index):
+    row_count = 6
     base = 0.224
     pitch = (h - base) / row_count
     box(f, "Iron", 0xACAC9D, 0, 0.324, (h + base) * 0.5, w, 0.037, h - base + 0.032)
@@ -259,20 +266,10 @@ def shelf(f, w, h, index, near=False):
     for j in (-1, 1):
         x = j * (w * 0.5 - 0.025)
         box(f, "Iron", steel, x, 0.307, (0.201 + h) * 0.5, 0.044, 0.072, h - 0.113)
-        if near:
-            for y in (0.047, 0.287):
-                rod(f, "Iron", dark, (x - 0.018, y, 0.115), (x + 0.018, y, 0.115), 0.053, 9)
-                rod(f, "Iron", steel, (x, y, 0.142), (x, y, 0.234), 0.017, 7)
-            for k in range(13):
-                pane(f, "Rib", dark, x, 0.269, 0.274 + 0.073 * k, 0.012, 0.021)
     for k in range(row_count):
         z = base + k * pitch
         box(f, "Wall", ivory, 0, 0.168, z, w, 0.37, 0.027)
         box(f, "Iron", 0xCCC8B4, 0, -0.016, z - 0.013, w, 0.034, 0.057)
-        if near:
-            box(f, "Rib", steel, 0, 0.009, z + 0.067, w, 0.012, 0.013)
-            for r in (-1, 1):
-                box(f, "Rib", steel, r * (w / 2 - 0.013), 0.148, z + 0.069, 0.013, 0.291, 0.013)
         n = int(w / 0.135)
         for j in range(n):
             i = (j // 3 + 4 * k + index * 7) % 10
@@ -281,35 +278,27 @@ def shelf(f, w, h, index, near=False):
                 continue
             y = rng.uniform(0.038, 0.089)
             h0 = min(pitch - 0.034, (0.176, 0.255, 0.145, 0.211)[i % 4])
-            if near and i in (1, 5, 7):
-                instance(
-                    f"Wash {i}",
-                    f.at(x, y + 0.051, rng.uniform(-0.078, 0.078), z + 0.014),
-                    lambda: tub(i),
-                    min(1, (pitch - 0.03) / 0.218),
-                )
-            else:
-                box(
-                    f,
-                    "Object",
-                    palette[i],
-                    x,
-                    y + 0.079,
-                    z + 0.014 + 0.5 * h0,
-                    (w - 0.064) / n - 0.006,
-                    0.148,
-                    h0,
-                )
-                sign(
-                    f,
-                    "pack" + str(i),
-                    x,
-                    y + 0.001,
-                    z + 0.014 + h0 * 0.5,
-                    (w - 0.064) / n - 0.011,
-                    h0 - 0.008,
-                    "Print",
-                )
+            box(
+                f,
+                "Object",
+                palette[i],
+                x,
+                y + 0.079,
+                z + 0.014 + 0.5 * h0,
+                (w - 0.064) / n - 0.006,
+                0.148,
+                h0,
+            )
+            sign(
+                f,
+                "pack" + str(i),
+                x,
+                y + 0.001,
+                z + 0.014 + h0 * 0.5,
+                (w - 0.064) / n - 0.011,
+                h0 - 0.008,
+                "Print",
+            )
             if j % 3 == 1:
                 sign(
                     f,
@@ -319,42 +308,33 @@ def shelf(f, w, h, index, near=False):
                     z - 0.015,
                     0.147,
                     0.066,
-                    "Tag" if not near else "Print",
+                    "Tag",
                 )
-    if near:
-        k = index % 4
-        x = w * (0.219 if index % 2 else -0.207)
-        box(f, "Iron", steel, x, 0.064, h + 0.019, 0.017, 0.017, 0.436)
-        box(f, "Wall", ivory, x, 0.035, h + 0.191, 0.418, 0.023, 0.259, 0.006)
-        sign(f, "event" + str(k), x, 0.021, h + 0.191, 0.415, 0.256)
 
 
 section("W04 • Separate gates to the aisles, mobile pavement racks and checkout")
 for j, x in enumerate([8.846, 10.017, 12.213, 13.386, 14.559, 16.046]):
     y = [0.342, 0.417, 0.329, 0.281, 0.355, 0.436][j]
-    shelf(
-        O.at(x, y, [0, 0.022, 0.028, 0, -0.031, -0.137][j]),
-        1.117,
-        [1.429, 1.567, 1.46, 1.891, 1.766, 1.624][j],
-        j,
-        True,
-    )
+    cart(O.at(x, y, [0, 0.022, 0.028, 0, -0.031, -0.137][j]), j, [1.429, 1.567, 1.46, 1.891, 1.766, 1.624][j])
     box(O, "Cotton", 0x17765D, x, 0.687, 0.056, 1.16, 1.087, 0.016, 0.004)
-for j, x in enumerate([7.898, 9.721, 12.412, 14.806, 16.287]):
+for j, x in enumerate([8.135, 10.017, 12.412, 14.721, 16.32]):
     for side in (-1, 1):
         shelf(O.at(x + side * 0.353, 4.134, side * pi / 2), 2.49, 1.767, j + side * 2)
 for j in range(7):
     shelf(O.at(6.513 + j * 1.713, 7.537), 1.584, 2.199, j + 2)
 # Front and rear entries remain visible between the gondolas.
-box(O, "Wall", ivory, 6.043, 4.22, 0.521, 0.821, 3.747, 0.931, 0.017)
-box(O, "Lacquer", deep, 6.043, 4.22, 0.997, 0.864, 3.789, 0.054, 0.013)
+till = 6.441
+box(O, "Wall", ivory, till, 4.22, 0.521, 0.821, 3.747, 0.931, 0.017)
+box(O, "Lacquer", deep, till, 4.22, 0.997, 0.864, 3.789, 0.054, 0.013)
 for y in (3.156, 5.07):
-    box(O, "Lacquer", dark, 6.146, y, 1.181, 0.221, 0.454, 0.348, 0.026)
-    box(O, "Iron", alu, 6.086, y, 1.342, 0.276, 0.054, 0.147)
-plaque(O.at(6.181, 4.328, pi / 2), "pay", 0, 0.001, 2.276, 1.599, 0.294, "Lit")
+    pay(till, y)
+placard()
+for dy in (-0.638, 0.638):
+    rod(O, "Iron", steel, (till + 0.127, 4.328 + dy, 2.432), (till + 0.127, 4.328 + dy, 2.819), 0.009, 6)
+plaque(O.at(till + 0.153, 4.328, pi / 2), "pay", 0, 0.001, 2.276, 1.599, 0.294, "Lit")
 for j, x in enumerate((9.285, 12.073, 15.837)):
     for dx in (-0.632, 0.632):
-        rod(O, "Rib", 0xE0D3B7, (x + dx, 0.483, 2.555), (x + dx, 0.483, 2.738), 0.006, 5)
+        rod(O, "Rib", 0xE0D3B7, (x + dx, 0.483, 2.555), (x + dx, 0.483, 2.817), 0.006, 5)
     plaque(
         O,
         "event" + str(j + 1) if j < 2 else "tax",
@@ -370,17 +350,6 @@ for j, x in enumerate((9.285, 12.073, 15.837)):
     )
 
 
-# Additional clipped offer cards hang from price rails at eye level.
-for j, x in enumerate((8.624, 10.226, 12.391, 13.184, 13.523, 14.497, 15.978)):
-    g = O.at(x, 0.172, (-0.095, 0.077, 0.12)[j % 3])
-    z = (0.895, 1.236, 0.565, 1.02, 1.566, 0.314, 0.935)[j]
-    box(g, "Rib", steel, 0, 0.114, z + 0.103, 0.018, 0.242, 0.016)
-    box(g, "Rib", dark, 0, 0.002, z + 0.097, 0.067, 0.017, 0.031)
-    angle = (j % 3 - 1) * 0.139
-    box(g, "Object", ivory, 0, 0.006, z, 0.314, 0.015, 0.202, 0.002, angle)
-    sign(
-        g, "yen" + str(j + 1) if j % 3 else "event" + str(j % 4), 0, -0.006, z, 0.311, 0.201, "Print", angle
-    )
 section("W05 • Side service lane, point banners and roll cages")
 g, L = frame(1)
 # Paving, ceiling and rear wall of the covered loading strip.
@@ -441,9 +410,7 @@ def trolley():
                 rod(O, "Iron", ivory, (-0.363, 0.276, h), (0.363, 0.276, h), 0.011, 6)
     rod(O, "Iron", ivory, (-0.363, 0.278, 1.796), (0.363, 0.278, 1.796), 0.017)
     for m in range(6):
-        rod(
-            O, "Iron", alu, (-0.278 + m * 0.109, 0.278, 0.214), (-0.278 + m * 0.109, 0.278, 1.797), 0.008, 5
-        )
+        rod(O, "Iron", alu, (-0.278 + m * 0.109, 0.278, 0.214), (-0.278 + m * 0.109, 0.278, 1.797), 0.008, 5)
 
 
 for k in range(2):

@@ -1,4 +1,5 @@
-import { stopsByLot } from './azaleaPlan.ts'
+import { installNorthBay } from './northBay.ts'
+import { northByLot, stopsByLot } from './azaleaPlan.ts'
 import { installStop } from './azaleaStop.ts'
 import { partitions, foundation, junctionSight } from './junctionSight.ts'
 import { pharmacyId, drugstoreEdge } from './shops/drugPlan.ts'
@@ -517,6 +518,8 @@ function building(
   if (id === '713c2da5') return arcadeStairs(world)
   const stop = stopsByLot.get(id)
   if (stop) return installStop(world, stop)
+  const bay = northByLot.get(id)
+  if (bay) return installNorthBay(world, bay)
   const gate = avenueByLot.get(id)
   if (gate) return installStair(world, gate)
   if (h < 3.6 && near && p.every(([, z]) => z < -30)) return shelter(world, out, p, h, id)

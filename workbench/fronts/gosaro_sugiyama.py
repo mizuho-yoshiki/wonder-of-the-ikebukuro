@@ -23,7 +23,8 @@ from architecture import (
     seal,
     meter,
 )
-from fittings import stool, cup_stack, snack_case, condiments
+from fittings import stool, cup_stack, condiments
+from sugiyama_counter import counter, menu_book, steel_pot
 from model import (
     O,
     artuv,
@@ -49,6 +50,7 @@ from model import (
 views = {
     "front": ((18.67, -17.9, 2.41), (9.17, 0.64, 6.56), 56),
     "detail": ((3.883, -5.787, 1.76), (4.166, 1.612, 1.721), 44),
+    "pastries": ((4.714, 0.707, 1.625), (7.124, 3.65, 1.363), 44),
     "seats": ((3.698, 0.567, 1.55), (5.251, 4.55, 1.417), 71),
     "grill": ((14.76, -3.376, 1.634), (14.09, 1.449, 1.322), 56),
     "return": ((27.873, -2.68, 1.71), (22.451, 4.19, 1.76), 61),
@@ -198,18 +200,21 @@ section("E02 • Communal table, planters, banquette and pastry counter")
 box(O, "Wall", 0xBB755E, 3.17, 3.445, 1.493, 0.908, 0.727, 2.895, 0.018)
 for z in (0.184, 1.952, 2.706):
     box(O, "Iron", alu, 3.17, 3.445, z, 0.922, 0.749, 0.021)
-box(O, "Wall", 0x846E5C, 5.316, 4.333, 0.527, 0.562, 2.717, 0.953, 0.014)
-box(O, "Wall", 0xF5EEDF, 5.316, 4.333, 1.02, 1.53, 3.302, 0.067, 0.016)
+box(O, "Wall", 0x846E5C, 4.51, 4.333, 0.527, 0.562, 2.717, 0.953, 0.014)
+box(O, "Wall", 0xF5EEDF, 4.51, 4.333, 1.02, 1.38, 3.302, 0.067, 0.016)
 for j in range(7):
     y = 3.017 + 0.438 * j
     instance(
-        "Table ferns", O.at(5.316, y, j * 1.481, 1.0535), lambda: ivy(O, 0, 0, 0), 0.635 + (j % 3) * 0.121
+        "Table ferns", O.at(4.51, y, j * 1.481, 1.0535), lambda: ivy(O, 0, 0, 0), 0.635 + (j % 3) * 0.121
     )
 for i in range(4):
     for s in (-1, 1):
+        # Leave the two stool positions by the structural pier free.
+        if s < 0 and i < 2:
+            continue
         instance(
             "Marine stools",
-            O.at(5.316 + 1.021 * s, 3.205 + 0.783 * i, -s * pi * 0.5, 0.051),
+            O.at(4.51 + 0.951 * s, 3.205 + 0.783 * i, -s * pi * 0.5, 0.051),
             lambda: chair(O, 0x263947, True),
         )
 # Bench by the far wall. Buttoned backrests, blank clean tables, no diners.
@@ -226,37 +231,17 @@ for j in range(4):
     if j != 1:
         painting(O, x, 9.18, 1.901)
 # Register on the right, facing the central aisle.
-b = O.at(7.677, 4.108, -pi / 2)
+b = O.at(7, 4.108, -pi / 2)
 box(b, "Oak", 0x966B47, 0, 0, 0.572, 4.198, 0.679, 1.048, 0.024)
 box(b, "Lacquer", milk, 0, 0, 1.106, 4.241, 0.779, 0.048, 0.012)
-snack_case(b, 0.844, 0, [1.171, 1.362, 1.553, 1.746], (0xD8A057, 0xCB8540, 0xDBBD7F), 6, 1.724, 0.559)
+counter(b)
 for j in range(3):
     h = 1.13
     cup_stack(b, -1.669 + j * 0.199, -0.068, h, 5, white)
-    part(b, "Pouch", "Object", [0x477049, 0xCA8331, 0x814D31][j], 0.919 + j * 0.19, -0.017, 1.774, 0.94)
 box(b, "Lacquer", 0x342F2B, -0.769, 0.011, 1.167, 0.484, 0.431, 0.071, 0.008)
 box(b, "Iron", ink, -0.769, 0.011, 1.269, 0.075, 0.132, 0.239)
 box(b, "Lacquer", ink, -0.769, -0.061, 1.416, 0.37, 0.042, 0.249, 0.019, -0.24)
 pane(b, "Glow", 0xB0CACB, -0.769, -0.086, 1.417, 0.328, 0.207, -0.24)
-box(b, "Iron", steel, 0, 1.034, 0.556, 4.224, 0.449, 1.023)
-for j in range(4):
-    part(b, "Demitasse", "Object", white, -0.312 + j * 0.165, 0.921, 1.073)
-    box(b, "Oak", 0xB78249, 0, 1.051, 1.857 + 0.21 * j, 3.821, 0.327, 0.026)
-    for k in range(5):
-        part(
-            b,
-            "Pouch",
-            "Object",
-            0x9D6D3D if (j + k) % 2 else 0x9A937A,
-            k * 0.206 - 0.471,
-            0.933,
-            1.87 + 0.21 * j,
-            0.84,
-        )
-for x in (-1.318, 1.317):
-    box(b, "Iron", charcoal, x, 1.034, 1.382, 0.618, 0.49, 0.617, 0.021)
-    box(b, "Iron", steel, x, 0.773, 1.556, 0.633, 0.075, 0.222, 0.011)
-    box(b, "Lacquer", ink, x, 0.728, 1.553, 0.411, 0.059, 0.086, 0.005)
 for j in range(5):
     for i in range(3):
         light(O, 1.25 + 0.512 * j + 2.187 * i, 1.241 + 1.738 * j, 2.934, 32, day, 0.052)
@@ -404,23 +389,12 @@ for i in range(4):
             stool(O, 12.342 + dx, y + j * 0.536, 0.054, "diner", 0x9C7142, ink)
     f = O.at(11.89, y, pi / 2, 0.791)
     instance("Bar caddies", f, lambda: condiments(O, charcoal))
-    plaque(
-        O.at(12.146, y + 0.203, pi / 2),
-        "denMenu",
-        0,
-        -0.009,
-        0.933,
-        0.178,
-        0.257,
-        "Print",
-        steel,
-        0.022,
-        0.006,
-    )
+    # One folding menu rests next to the tabletop set.
+    menu_book(O.at(12.235, y + 0.006, pi / 2 - 0.087 + 0.041 * i, 0.79), 0.49)
     light(O, 12.512, y, 3.164, 37)
     light(O, 15.13, y, 3.167, 52)
-box(O, "Oak", 0x73442C, 14.406, 4.127, 0.542, 0.68, 5.317, 0.979, 0.016)
-box(O, "Oak", 0xB77442, 14.345, 4.127, 1.051, 0.891, 5.401, 0.055, 0.014)
+box(O, "Oak", 0x73442C, 14.354, 4.127, 0.542, 0.58, 5.317, 0.979, 0.016)
+box(O, "Oak", 0xB77442, 14.291, 4.127, 1.051, 0.783, 5.401, 0.055, 0.014)
 box(O, "Iron", steel, 15.957, 4.262, 0.48, 0.593, 5.301, 0.872)
 box(O, "Iron", alu, 15.957, 4.262, 0.934, 0.613, 5.311, 0.057)
 box(O, "Iron", 0x484548, 15.981, 4.512, 2.147, 0.881, 3.435, 0.493, 0.064)
@@ -450,9 +424,9 @@ for j in range(5):
             for side in (-1, 1):
                 box(O, "Iron", charcoal, x, y + side * (radius + 0.026), 1.134, 0.152, 0.086, 0.037)
         # Angle menus towards the room, leaving space for tableware.
-        instance("Bar caddies", O.at(14.479, y, pi / 2, 1.078), lambda: condiments(O, ink))
+        instance("Bar caddies", O.at(14.408, y, -pi / 2, 1.078), lambda: condiments(O, ink))
         plaque(
-            O.at(14.429, y + (0.423 if j < 3 else -0.376), pi / 2 - 0.18),
+            O.at(14.429, y + (0.423 if j < 3 else -0.376), -pi / 2 + 0.18),
             "denMenu",
             0,
             0.03,
@@ -492,19 +466,10 @@ for j in range(6):
         box(O, "Glow", day, 13.756, y + 0.66, 2.539, 0.056, 0.771, 0.034)
 for j in range(4):
     y = 1.533 + j * 1.579
-    plaque(O, "denMenu", 12.041, y - 0.13, 0.928, 0.183, 0.254, "Print", ink, 0.015, 0.005)
-    box(O, "Oak", 0x673A24, 12.033, y - 0.047, 0.803, 0.23, 0.213, 0.023)
-    sign(
-        O.at(12.599, y - 0.136, (-1 if j % 2 else 1) * 0.093),
-        "denMenu",
-        0,
-        0,
-        0.797,
-        0.211,
-        0.293,
-        "Print",
-        pi / 2,
-    )
+    # The flat sheet on the table faces up, against a shallow vinyl cover.
+    t = O.at(12.599, y - 0.135, (-1 if j % 2 else 1) * 0.093)
+    box(t, "Object", 0x69321B, 0, 0, 0.794, 0.227, 0.309, 0.008, 0.003)
+    sign(t, "denMenu", 0, 0, 0.801, 0.211, 0.293, "Print", -pi / 2)
     # A narrow dark gap and a grab across the under-counter cabinet doors.
     for s in (-1, 1):
         qy = 1.979 + 1.25 * j + s * 0.263
@@ -546,21 +511,21 @@ for i in range(2):
         v = y + r * 0.102
         rod(O, "Iron", alu, (15.607, v, 1.092), (15.552, v, 1.092), 0.039, 10)
         rod(O, "Lacquer", red if r < 0 else ink, (15.553, v, 1.092), (15.538, v, 1.092), 0.023, 9)
-        path(O, "Iron", alu, [(15.685, v, 1.262), (15.684, v, 1.405), (15.497, v, 1.427)], 0.008, 6)
-        rod(O, "Iron", ink, (15.554, v, 1.42), (15.426, v, 1.433), 0.018, 7)
+        path(O, "Iron", alu, [(15.685, v, 1.262), (15.684, v, 1.417), (15.566, v, 1.51)], 0.008, 6)
+        rod(O, "Iron", ink, (15.634, v, 1.453), (15.54, v, 1.538), 0.018, 7)
         for k in range(5):
             box(O, "Iron", steel, 15.861, v + 0.04 * (k - 2), 1.266, 0.325, 0.008, 0.009)
         for k in (-1, 1):
             box(O, "Iron", alu, 15.859 + k * 0.161, v, 1.267, 0.011, 0.173, 0.011)
-for j, y in enumerate((3.018, 3.827, 4.08, 4.63, 5.306, 5.947)):
+for j, y in enumerate((3.023, 3.593, 3.77, 4.63, 5.306, 5.648)):
     r = 0.033 if j % 2 == 1 else 0.064
-    z = 1.472 + 0.165 * (j % 3 == 1)
-    rod(O, "Iron", ink, (15.556, y, 1.919), (15.515, y, 1.731), 0.012, 7)
-    rod(O, "Iron", alu, (15.515, y, 1.746), (15.515, y, z), 0.009, 6)
+    z = 1.584 + 0.073 * (j % 3 == 1)
+    rod(O, "Iron", ink, (15.609, y, 1.92), (15.623, y, 1.731), 0.012, 7)
+    rod(O, "Iron", alu, (15.623, y, 1.746), (15.623, y, z), 0.009, 6)
     if j % 2:
-        box(O, "Iron", 0xB0A698, 15.512, y, z, 0.021, 0.067, 0.089)
+        box(O, "Iron", 0xB0A698, 15.622, y, z, 0.021, 0.067, 0.089)
     else:
-        ellipse(O, "Iron", 0x968571, 15.5, y, z, r, 0.071, 0.074, 8)
+        ellipse(O, "Iron", 0x968571, 15.623, y, z, r, 0.071, 0.074, 8)
 for y in (3.186, 4.596, 5.698):
     box(O, "Glow", warm, 15.713, y, 1.892, 0.085, 0.663, 0.043)
 # Door at the end of the service aisle is a depth cue, not another exit.
@@ -716,9 +681,16 @@ for x in (1.513, 2.355):
     box(f, "Iron", bronze, x, 0.19, 1.088, 0.024, 0.054, 1.548)
 # Door folds back into edge panels, both a real threshold and an open view.
 for x in (4.116, 6.247):
-    box(f, "Iron", 0x555A51, x, 0.437, 1.268, 0.123, 0.573, 2.435)
-    for s in (-1, 1):
-        box(f, "Iron", 0xA4987B, x + s * 0.049, 0.427, 1.162, 0.031, 0.604, 2.182)
+    # The timber counter is shallow. Stack four slim hinged leaves back
+    # against each jamb to leave a continuous passage behind the chairs.
+    for k in range(4):
+        u = x + (k - 1.5) * 0.047
+        box(f, "Iron", 0x555A51, u, 0.226, 1.268, 0.034, 0.264, 2.435)
+        for d in (0.102, 0.349):
+            box(f, "Iron", 0xA4987B, u, d, 1.222, 0.043, 0.022, 2.321)
+            if k < 3 and (k % 2 == 0) == (d > 0.2):
+                for z in (0.284, 1.212, 2.138):
+                    rod(f, "Iron", bronze, (u + 0.023, d, z), (u + 0.023, d, z + 0.087), 0.011, 9)
 box(f, "Cotton", 0x822724, 5.198, 0.733, 0.066, 1.972, 1.074, 0.036)
 # One full-width illustrated poster in the right-hand reveal.
 plaque(f, "curry", 9.703, 0.134, 1.308, 1.19, 1.54, "Lit", milk, 0.037, 0.01)
@@ -760,21 +732,23 @@ box(f, "Iron", 0x534D45, 7.069, 3.819, 2.189, 5.23, 0.661, 0.044)
 
 # Square upholstered seats, curved stiles and three open horizontal rungs.
 # The storage baskets fit under the chairs, separate from the foot rail.
-def curry_chair():
+# Bake this small set into the parent material groups. Cake, foliage,
+# condiment and cafe furniture repeats stay instanced in the exported GLB.
+def curry_chair(t):
     timber = 0x735548
     for dx in (-0.179, 0.179):
-        bar(O, "Oak", timber, (dx, -0.216, 0), (dx, -0.183, 0.563), 0.035)
-        bar(O, "Oak", timber, (dx, -0.183, 0.556), (dx, -0.226, 0.989), 0.037)
-        bar(O, "Oak", timber, (dx, 0.204, 0), (dx, 0.18, 0.566), 0.036)
-        bar(O, "Oak", timber, (dx, -0.186, 0.263), (dx, 0.194, 0.263), 0.025)
-        box(O, "Oak", timber, dx, 0, 0.556, 0.037, 0.376, 0.064)
+        bar(t, "Oak", timber, (dx, -0.216, 0), (dx, -0.183, 0.563), 0.035)
+        bar(t, "Oak", timber, (dx, -0.183, 0.556), (dx, -0.226, 0.989), 0.037)
+        bar(t, "Oak", timber, (dx, 0.204, 0), (dx, 0.18, 0.566), 0.036)
+        bar(t, "Oak", timber, (dx, -0.186, 0.263), (dx, 0.194, 0.263), 0.025)
+        box(t, "Oak", timber, dx, 0, 0.556, 0.037, 0.376, 0.064)
     for y in (-0.181, 0.181):
-        box(O, "Oak", timber, 0, y, 0.556, 0.354, 0.037, 0.064)
+        box(t, "Oak", timber, 0, y, 0.556, 0.354, 0.037, 0.064)
     for j in range(3):
-        box(O, "Oak", timber, 0, -0.206 - 0.008 * j, 0.786 + 0.084 * j, 0.364, 0.026, 0.046, 0.007)
-    box(O, "Iron", 0x8D8073, 0, 0.199, 0.177, 0.366, 0.033, 0.023)
-    box(O, "Cotton", 0xE4D7C6, 0, 0.025, 0.628, 0.416, 0.382, 0.089, 0.036)
-    shade(O, 0, 0, 0.004, 0.459, 0.471)
+        box(t, "Oak", timber, 0, -0.206 - 0.008 * j, 0.786 + 0.084 * j, 0.364, 0.026, 0.046, 0.007)
+    box(t, "Iron", 0x8D8073, 0, 0.199, 0.177, 0.366, 0.033, 0.023)
+    box(t, "Cotton", 0xE4D7C6, 0, 0.025, 0.628, 0.416, 0.382, 0.089, 0.036)
+    shade(t, 0, 0, 0.004, 0.459, 0.471)
 
 
 def curry_basket(t):
@@ -790,18 +764,19 @@ def curry_basket(t):
 
 for i in range(8):
     x = 4.307 + i * 0.743
-    chair_position = f.at(x, 1.406 + 0.061 * sin(i * 2.7), 0.081 * sin(3.8 * i + 1), 0.048)
-    instance("Beech and parchment", chair_position, curry_chair)
+    # This is the till. Nobody sits facing the receipt printer.
+    if i == 2:
+        continue
+    chair_position = f.at(x, 1.511 + 0.049 * sin(i * 2.7), 0.081 * sin(3.8 * i + 1), 0.048)
+    curry_chair(chair_position)
     if i in (0, 3, 5, 7):
-        instance("Jade bus basket", chair_position, lambda: curry_basket(O))
+        curry_basket(chair_position)
     if i % 2 == 1:
         globe(f, x, 1.91, 2.202, 2.943, 0.127)
         instance("Rice seasonings", f.at(x, 2.226, 0, 0.954), lambda: condiments(O, bronze), 0.742)
         # Pairs of seats share pepper, cards and a clear menu stand.
         plaque(f, "curry", x - 0.29, 2.315, 1.079, 0.206, 0.243, "Print", 0x332923, 0.022, 0.003)
         box(f, "Iron", ink, x - 0.29, 2.282, 0.958, 0.244, 0.158, 0.008)
-        if i == 5:
-            part(f, "Bowl", "Object", milk, x, 3.831, 0.954)
     if i in (0, 4, 6):
         # Porcelain seasoning jar, a tissue box and the
         # silver utensil cup visible between the pairs of place settings.
@@ -927,6 +902,8 @@ for j in range(2):
     turn(f, "Iron", ink, x, 3.799, 1.298, [(0.036, 0), (0.049, 0.041)], 9)
     for k in (-1, 1):
         box(f, "Iron", ink, x + 0.227 * k, 3.79, 1.19, 0.072, 0.126, 0.042)
+# Clean bowl on the prep bench to the right, clear of both hot pots and handles.
+part(f, "Bowl", "Object", milk, 9.411, 3.831, 0.9495)
 # The shelf behind the till holds draining baskets, a folded towel,
 # dark tea cups and steel bowls. Keep its contents above the counter lip.
 for k, x in enumerate((4.128, 4.506, 4.868, 5.249)):
@@ -941,8 +918,18 @@ for k, x in enumerate((4.128, 4.506, 4.868, 5.249)):
         for j in range(-6, 7):
             box(f, "Object", white, x + j * 0.025, y - 0.131, h + 0.09, 0.011, 0.011, 0.126)
         for j in range(3):
-            box(f, "Cotton", 0xBEBCAC if j == 0 else milk,
-                x, y, h + 0.055 + 0.046 * j, 0.245, 0.192, 0.051, 0.017)
+            box(
+                f,
+                "Cotton",
+                0xBEBCAC if j == 0 else milk,
+                x,
+                y,
+                h + 0.055 + 0.046 * j,
+                0.245,
+                0.192,
+                0.051,
+                0.017,
+            )
     elif k == 2:
         for j in range(3):
             u = x - 0.117 + 0.105 * j
@@ -950,8 +937,16 @@ for k, x in enumerate((4.128, 4.506, 4.868, 5.249)):
             turn(f, "Iron", steel, u, y, h, [(0.053, 0), (0.052, 0.01)], 10)
     else:
         for j in range(3):
-            turn(f, "Iron", alu if j != 1 else steel, x, y, h + j * 0.029,
-                 [(0.063, 0), (0.122, 0.079), (0.127, 0.094), (0.127, 0.101)], 13)
+            turn(
+                f,
+                "Iron",
+                alu if j != 1 else steel,
+                x,
+                y,
+                h + j * 0.029,
+                [(0.063, 0), (0.122, 0.079), (0.127, 0.094), (0.127, 0.101)],
+                13,
+            )
 # Shelf guard rails, rim shadows and the brackets on either side.
 for z in (1.409, 1.794):
     box(f, "Iron", alu, 4.824, 3.772, z + 0.014, 1.831, 0.028, 0.026)
@@ -1015,15 +1010,20 @@ for y in (1.212, 1.847, 2.873):
 # A dark ticket printer and POS screen read clearly above the low divider.
 # Land the order slip, upright illustration, two metal cruets and
 # serving tray at separate places. These are clean, unoccupied settings.
-for x in (4.551, 7.514, 9.123):
-    box(f, "Oak", 0x644630, x, 2.146, 0.964, 0.201, 0.095, 0.02, 0.008)
-    box(f, "Object", 0xE8CC97, x, 2.179, 1.07, 0.194, 0.017, 0.19, 0.006)
-    sign(f, "beefDish", x, 2.168, 1.075, 0.121, 0.171, "Print")
+for x in (4.546, 7.514, 9.095):
+    box(f, "Oak", 0x644630, x, 2.132, 0.964, 0.201, 0.095, 0.02, 0.008)
+    box(f, "Object", 0xE8CC97, x, 2.15, 1.07, 0.194, 0.017, 0.19, 0.006)
+    sign(f, "beefDish", x, 2.139, 1.075, 0.121, 0.171, "Print")
     for dx in (-0.078, 0.078):
-        pane(f, "Object", 0xA03323, x + dx, 2.168, 1.071, 0.017, 0.164)
-for x in (6.044, 8.886):
-    turn(f, "Iron", steel, x, 2.111, 0.954, [(0.042, 0), (0.05, 0.107), (0.041, 0.138)], 12)
-    turn(f, "Iron", alu, x, 2.111, 1.092, [(0.04, 0), (0.032, 0.019), (0.011, 0.022)], 12)
+        pane(f, "Object", 0xA03323, x + dx, 2.139, 1.071, 0.017, 0.164)
+for x in (4.042, 6.91, 8.383, 9.825):
+    steel_pot(f.at(x, 2.232, 0.099 * sin(x), 0.954))
+# Tumblers, inverted on a draining mat, alongside the register.
+box(f, "Iron", steel, 6.177, 1.976, 0.962, 0.297, 0.219, 0.016, 0.006)
+for j in range(3):
+    turn(f, "Iron", alu, 6.078 + 0.099 * j, 1.981, 0.97, [(0.046, 0), (0.037, 0.108), (0.033, 0.114)], 11)
+sign(f, "coldDrink", 6.177, 1.858, 1.016, 0.091, 0.053)
+box(f, "Object", milk, 6.177, 1.867, 1.004, 0.105, 0.011, 0.099, 0.003)
 # Black lacquering and shallow raised lip on the tray beside the register.
 box(f, "Object", 0x272224, 5.81, 1.935, 0.967, 0.398, 0.25, 0.016, 0.008)
 for a in (-1, 1):

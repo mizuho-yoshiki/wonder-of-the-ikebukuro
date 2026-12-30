@@ -1,3 +1,4 @@
+import { airJunction, arrivalsPath, nearLane, farLane } from './azaleaPlan.ts'
 import { theatreTurn } from './west.ts'
 import { c9, escalators, parkStair } from './junctionAccess.ts'
 import type { Point } from './bounds.ts'
@@ -196,7 +197,16 @@ export const junctionRibs: Point[][] = [
   [d, [-19.67, -175.39], [-19.63, -176.56]],
   [c9e, e, f, c9s],
   [f, [-34.21, -152.28], elbow9, c9.outside],
-  [elbow9, [-30.42, -147.68], [-24.61, -146.21], [-20.52, -146.76], [13.66, -127.02]],
+  [
+    elbow9,
+    [-30.42, -147.68],
+    [-24.61, -146.21],
+    [-20.52, -146.76],
+    arrivalsPath,
+    airJunction,
+    nearLane,
+    farLane,
+  ],
   [c8s, g, [-52.14, -134.61], [-56.49, -132.98], h, c8w],
   [g, arm8, exit8.outside],
   [arm8, bankTurn, [-42.38, -125.03]],

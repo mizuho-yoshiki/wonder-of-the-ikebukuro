@@ -23,6 +23,7 @@ import {
 } from './treeSeasons.ts'
 import { fallenLeaves } from './fallenLeaves.ts'
 import { theatreLeaves } from './theatreGarden.ts'
+import { avenueTrees } from './azaleaPlan.ts'
 import { northTrees } from './northStreet.ts'
 import { crates, counterX, terraceAt } from './cafeDeck.ts'
 import { atDial, planeTrees, timepiece, dialShrub } from './clockWalk.ts'
@@ -772,6 +773,17 @@ export function park(w: World) {
       }
   }
   section = junction
+  seed = 25117
+  for (const [i, [x, z]] of avenueTrees.entries())
+    tree(
+      x * 11.27 + 860.5,
+      z * 11.27 + 486.5,
+      [6.91, 6.27, 6.534, 6.864][i],
+      true,
+      i === 1 ? 'bronze' : 'green',
+      0.61,
+      true,
+    )
   seed = 12026
   for (const [x, z, height, habit, spread] of junctionTrees)
     tree(x * 11.27 + 860.5, z * 11.27 + 486.5, height, true, habit, spread)

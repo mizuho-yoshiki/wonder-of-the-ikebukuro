@@ -1,4 +1,4 @@
-import { southStops } from './azaleaPlan.ts'
+import { northBays, southStops } from './azaleaPlan.ts'
 import { avenueStairs } from './avenuePlan.ts'
 import { front } from './nishiike.ts'
 import { cellarAwning, deckHeight, soyDeck, extension, laneAwningDepth, laneFront } from './shopRoofs.ts'
@@ -86,8 +86,7 @@ const north = [
   roof([-97.21, -113.725], [-93.41, -112.215], 1.544, 3),
   roof([-98.905, -114.01], [-97.34, -113.39], 1.183, 3),
   roof([-97.08, -117.41], [-91.555, -115.12], 1.256, 3),
-  roof([13.64, -122.385], [18.18, -119.58], 1.066, 3.55),
-  roof([-2.84, -132.42], [5.42, -127.48], 1.247, 2.71),
+  ...northBays.map(({ a, b, r, height }) => roof(a, b, r, height)),
   roof([-27.66, -161.065], [-27.47, -153.125], 2.281, 3),
 ]
 

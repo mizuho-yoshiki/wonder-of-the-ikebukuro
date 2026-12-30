@@ -1,4 +1,4 @@
-import { avenueU, azaleaYaw, boulevard, tubs } from './azaleaPlan.ts'
+import { avenueU, azaleaYaw, boulevard, northGaps, tubs } from './azaleaPlan.ts'
 import type { Bounds, Point } from './bounds.ts'
 import { junctionMasts, junctionCrossings, zebraWidths } from './junctionPlan.ts'
 
@@ -185,6 +185,34 @@ function extendC8(line: Point[], stones: Stone[], fence: Fence[], lamps: Fixture
   for (const u of [-3.96, 3.914, 12.124, 19.15, 28.92, 39.05])
     inlets.push({ at: boulevard(u, -0.237), yaw })
 }
+// North kerb follows the shallow deflection towards gate 9. Lay one
+// unbroken lowered course across the side lane. The rail resumes with
+// traffic/rails at the other lip, not across the pedestrian path.
+function extendC9(stones: Stone[], fence: Fence[], inlets: Fixture[]) {
+  const at = (u: number, inset: number) => boulevard(u, -18.11 - 0.022 * (u - 19.16) - inset)
+  let last = stones.at(-1)!.end
+  for (const [to, low] of [
+    [23.973, false],
+    [30.936, true],
+    [32.527, false],
+  ] as const) {
+    const from = avenueU(last),
+      n = Math.round(to - from)
+    for (let j = 1; j <= n; j++) {
+      const end = at(from + ((to - from) * j) / n, 0.109)
+      stones.push({ start: last, end, low })
+      last = end
+    }
+  }
+  let post = fence.at(-1)!.end
+  const from = avenueU(post)
+  for (let j = 1; j <= 3; j++) {
+    const end = at(from + ((23.3 - from) * j) / 3, 0.39)
+    fence.push({ start: post, end, first: false })
+    post = end
+  }
+  for (const u of [23.747, 31.144]) inlets.push({ at: at(u, -0.237), yaw: azaleaYaw + 0.022 })
+}
 type Stone = { start: Point; end: Point; low: boolean }
 type Fence = { start: Point; end: Point; first: boolean }
 type Fixture = { at: Point; yaw: number }
@@ -205,6 +233,7 @@ export const corners = Object.entries(kerbLines).map(([id, line]) => {
   const step = length / Math.round(length / 1.85)
   // Do not close off the side lane by the end of the showroom.
   const clear = (p: Point) =>
+    (id !== 'c9' || !northGaps.some(([lo, hi]) => avenueU(p) > lo && avenueU(p) < hi)) &&
     // Leave the #3 stop and the service lane clear of chains and lamps.
     (id !== 'c8' || avenueU(p) < -28.51 || (avenueU(p) > -15.42 && avenueU(p) < -11.1)) &&
     (id !== 'strix' || p[0] < -108.6) &&
@@ -230,6 +259,7 @@ export const corners = Object.entries(kerbLines).map(([id, line]) => {
     prev = base
   }
   if (id === 'c8') extendC8(line, stones, fence, lamps, inlets)
+  if (id === 'c9') extendC9(stones, fence, inlets)
   return { id, stones, fence, lamps, inlets }
 })
 export function junctionRails(w: Bounds) {
@@ -245,9 +275,10 @@ export function junctionRails(w: Bounds) {
   }
 }
 
-export type Lamp = 'pair' | 'tall' | 'lantern' | 'triple'
+export type Lamp = 'azalea' | 'pair' | 'tall' | 'lantern' | 'triple'
 export function lampType(id: string, x: number, z: number): Lamp {
   if ((id === 'c9' || id === 'east') && z < -158 && z > -180) return 'lantern'
+  if ((id === 'c9' || id === 'c8') && avenueU([x, z]) > -48.74) return 'azalea'
   if (id === 'strix' || id === 'wics' || (id === 'c7' && z < -149)) return 'triple'
   return id === 'c9' || id === 'c8' ? 'pair' : 'tall'
 }

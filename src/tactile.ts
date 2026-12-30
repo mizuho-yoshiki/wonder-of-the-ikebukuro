@@ -23,7 +23,17 @@ import {
 } from './west.ts'
 import { avenueStairs, avenueCrossings } from './avenuePlan.ts'
 import { c9, hoods, parkStair } from './junctionAccess.ts'
-import { azaleaYaw, bankBend, rideNodes, stopWalk } from './azaleaPlan.ts'
+import {
+  airBoarding,
+  airJunction,
+  azaleaYaw,
+  bankBend,
+  farLane,
+  nearLane,
+  northLandings,
+  rideNodes,
+  stopWalk,
+} from './azaleaPlan.ts'
 import { bankTurn, junctionRibs, junctionCrossings } from './junctionPlan.ts'
 import type { Point } from './bounds'
 
@@ -142,6 +152,8 @@ export const tactile: Point[][] = [
   [avenueCrossings[0][1], westFork, northFork, avenueCrossings[1][0]],
   [westFork, takeawayBend, northBusFork],
   [northBusFork, gate9.tiles[0]],
+  [farLane, northBusFork],
+  [airJunction, airBoarding],
   [northFork, rotaryCrossing[0]],
   [arcadeBend, avenueCrossings[1][1]],
 ]
@@ -159,6 +171,10 @@ export const warning: Point[] = [
   ...avenueRows.flatMap((r) => r.tiles),
   ...hopeTurns,
   takeawayBend,
+  // Interior vertices of the long run need explicit plates. The two
+  // ends (farLane and airBoarding) are already collected below.
+  airJunction,
+  nearLane,
   ...gateRows.flatMap((row) => row.tiles),
   annexBend,
   glassDoor,
@@ -199,7 +215,8 @@ export function landingYaw(p: Point) {
   for (const { head, tiles } of gateRows) if (tiles.includes(p)) return head.yaw
   for (const [a, b] of [...clockCrossings, ...junctionCrossings])
     if (p === a || p === b) return Math.atan2(a[1] - b[1], b[0] - a[0])
-  if (p === bankBend || rideNodes.some((row) => row.includes(p))) return azaleaYaw
+  if (p === bankBend || northLandings.includes(p) || rideNodes.some((row) => row.includes(p)))
+    return azaleaYaw
   if (p === southBusFork) return gate8.head.yaw
   if (p === northBusFork) return gate9.head.yaw
   if (p === rotaryCrossing[0] || p === rotaryCrossing[1] || p === rotaryElbow) {

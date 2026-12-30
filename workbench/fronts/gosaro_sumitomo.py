@@ -19,8 +19,11 @@ from architecture import (
 )
 from model import O, box, letters, pane, section, sign, turn, set_finish
 from ribbon import Ribbon
+from bank_fittings import atm_row, consultation, slip_rack, screen, vestibule, office_lobby
 
 views = {
+    "cash": ((2.649, -1.567, 1.62), (2.648, 2.344, 1.337), 48),
+    "lobby": ((15.88, -3.287, 1.62), (14.88, 0.322, 1.689), 55),
     "front": ((-21, -27, 5.9), (3.8, 5.4, 16.97), 66),
     "detail": ((-9, -8, 1.81), (-1.4, 2.47, 2.72), 57),
 }
@@ -74,8 +77,17 @@ sweep.band(-0.24, 0.05, 0x8D8980, 0.027, 2.9)
 corner = Ribbon([3, 4, 5, 6, 2, 7, 8, 9, 10])
 corner.band(2.91, 3.05, 0x928F85, 0.85, 0.163, "Iron")
 corner.band(0.055, 0.145, stone, 0.824, 0.18)
-corner.band(0.16, 5.89, 0x5D655F, 2.64, 0.112)
-corner.band(0.14, 2.7, 0x8B8D81, 2.4, 0.219)
+corner.band(2.729, 5.89, 0x5D655F, 2.64, 0.112)
+for indices in [[3, 4], [7, 8, 9, 10]]:
+    liner = Ribbon(indices)
+    # Mitre the free ends of the curved wainscot into the jambs rather
+    # than clipping the clear path through the second pair of doors.
+    if indices[0] == 3:
+        liner.seams[-1] = (liner.seams[-1][0], -0.091)
+    else:
+        liner.seams[0] = (0.128, liner.seams[0][1])
+    liner.band(0.05, 2.745, 0x8B8D81, 2.4, 0.219)
+vestibule(frame(6)[0])
 for k, ((f, w), (u, v)) in enumerate(zip(corner.path, corner.seams)):
     left, right = u * 0.916, w + v * 0.916
     x = (left + right) * 0.5
@@ -85,7 +97,7 @@ for k, ((f, w), (u, v)) in enumerate(zip(corner.path, corner.seams)):
         pane(f, "Glass", 0xB9CFCC, x, 0.916, 1.53, right - left, 2.79)
         box(f, "Iron", 0x858984, x, 0.889, 2.48, right - left, 0.111, 0.116)
         if k == 3:
-            sign(f, "handle", x, 0.893, 1.28, 0.229, 0.109)
+            sign(f, "handle", x + 0.164, 0.893, 1.34, 0.176, 0.087)
         for h in (1.16, 1.19, 1.268):
             pane(f, "Wall", 0xE6E6DF, x, 0.906, h, right - left - 0.029, 0.017)
     else:
@@ -108,7 +120,8 @@ for k, ((f, w), (u, v)) in enumerate(zip(corner.path, corner.seams)):
             turn(f, "Iron", 0x514E4D, x, 0.481, z, [(L * 0.485, 0), (L * 0.485, 0.018)], 28, False)
     if k in (0, 3, 5, 7):
         light(f, x, 1.77, 5.87, 82, day, 0.158)
-        box(f, "Glow", 0xF9EED5, x, 2.207, 3.409, 0.09, 0.2, 2.55)
+        if k != 3:
+            box(f, "Glow", 0xF9EED5, x, 2.207, 3.409, 0.09, 0.2, 2.55)
     if k in (0, 8):
         plaque(f, "smbc", x, -0.101, 2.08, 0.824, 1.48, "Lit", 0x8B8E83, 0.32 if k == 8 else 1.027)
 plaque(frame(2)[0], "head", 0.56, 0.778, 2.798, 1.19, 0.223, "Lit", alu, 0.127)
@@ -127,16 +140,7 @@ for f, w in (frame(0), frame(1)):
     a, b = (0.179, 3.76) if f.a == 0 else (w - 3.77, w - 0.178)
     room(f, a, b, 4.62, 3.14, 0.053, 0.442, 0x938A81, ivory, start=0.10)
     window(f, a + 0.079, b - 0.079, 2, 0.277, 0.128, 3.095, 0x777977, 1.266)
-    for j in range(3):
-        x = a + 0.661 + j * 1.109
-        box(f, "Wall", 0xB2B3AC, x, 2.724, 0.893, 0.912, 0.82, 1.672, 0.032)
-        box(f, "Lacquer", green, x, 2.30, 1.475, 0.91, 0.048, 0.314, 0.011)
-        sign(f, "cash", x, 2.27, 1.475, 0.685, 0.209, "Lit")
-        box(f, "Object", graphite, x, 2.196, 1.016, 0.61, 0.314, 0.354, 0.029, 0.30)
-        pane(f, "Glow", 0x96C4C4, x, 2.034, 1.059, 0.517, 0.231, 0.30)
-        box(f, "Iron", alu, x, 2.116, 0.771, 0.69, 0.415, 0.124, 0.022)
-        box(f, "Wall", 0xD1D2CB, x - 0.508, 2.15, 0.965, 0.058, 1.64, 1.824)
-        light(f, x, 1.645, 3.139, 53, day, 0.082)
+    atm_row(f, a)
     plaque(f, "smbc" if f.a == 0 else "bankCard", a + 1.27, 0.202, 1.565, 0.826, 1.374, "Lit", alu, 0.082)
     plaque(f, "bank", a + 1.766, 0.149, 2.8, 2.55, 0.329, "Lit", alu, 0.127)
 # The branch windows face Gekijo-dori. Across the return a recessed
@@ -149,13 +153,22 @@ for j in range(8):
     light(g, x, 1.75, 3.134, 36, day)
     box(g, "Oak", 0x795447, x, 2.88, 0.503, 1.44, 0.55, 0.911, 0.007)
     box(g, "Wall", ivory, x, 2.87, 0.975, 1.448, 0.59, 0.048, 0.009)
+    if j % 2 == 0:
+        slip_rack(g.at(x - 0.365, 2.771, 0.011, 0.999))
+        screen(g.at(x + 0.125, 2.865, 0.12, 0.999))
+    if j in (1, 2, 5, 6):
+        for h in range(17):
+            box(g, "Iron", 0xB8BBB0, x, 0.455, 2.892 - h * 0.049, 1.447, 0.054, 0.009, pitch=-0.49)
+        for u in (-0.523, 0.523):
+            box(g, "Lacquer", ivory, x + u, 0.439, 2.562, 0.011, 0.008, 1.121)
+        box(g, "Iron", alu, x, 0.453, 2.982, 1.452, 0.088, 0.331)
     if j % 2:
         plaque(g, "bankCard" + ("2" if j % 3 else ""), x, 0.18, 1.51, 0.672, 0.94, "Print", alu, 0.026)
     if j in (0, 4, 7):
         wall(g, x - 0.373, x + 0.373, stone, 0.047, 3.142, 0.023, 0.62)
 wall(O, 3.76, 4.31, ivory, 0.05, 3.15, 0.012, 1.099)
 room(O, 4.31, 12.08, 5.21, 3.14, 0.054, 0.674, 0x8B8B81, 0xB9B7AD, start=0.049)
-window(O, 4.372, 12.01, 6, 0.258, 0.189, 3.102, 0x90928C, 1.29)
+window(O, 4.372, 12.01, 6, 0.258, 0.189, 3.102, 0x90928C, 0.92)
 for j in range(5):
     x = 4.939 + 1.605 * j
     light(O, x, 1.22, 3.135, 51, day, 0.091)
@@ -165,8 +178,17 @@ for j in range(5):
         wall(O, x - 0.313, x + 0.313, stone, 0.051, 3.18, 0.022, 0.493)
     else:
         plaque(O, "desk", x, 0.132, 2.378, 1.4, 0.305, "Lit", alu, 0.134)
-    box(O, "Wall", 0x787365, x, 3, 0.547, 1.547, 0.57, 1.016, 0.019)
-    box(O, "Lacquer", ivory, x, 3, 1.069, 1.552, 0.64, 0.067, 0.015)
+# Aligned to the clear bays. Customer and staff have separate stools, with
+# enough room behind the chairs and beside the end of the row to pass.
+for j, x in enumerate((5.596, 7.425, 9.254)):
+    consultation(O, x, -1 if j == 1 else 1)
+    if j != 2:
+        box(O, "Oak", 0x986C4D, x + 0.897, 2.918, 0.687, 0.055, 1.917, 1.266, 0.006)
+        box(O, "Lacquer", 0x97A89F, x + 0.897, 2.918, 1.452, 0.026, 1.915, 0.264, 0.008)
+for i in range(3):
+    plaque(
+        O, "bankCard2" if i else "bankCard", 5.71 + 1.885 * i, 5.094, 1.893, 0.659, 0.934, "Print", alu, 0.036
+    )
 wall(O, 12.08, 13.12, ivory, 0.05, 3.19, 0.01, 1.094)
 room(O, 13.12, 16.64, 5.456, 3.14, 0.054, 0.536, 0x88857B, ivory, start=0.04)
 wall(O, 16.64, W - 0.162, ivory, 0.05, 3.158, 0.017, 1.293)
@@ -178,7 +200,7 @@ for x in (13.562, 16.197):
 entry(O, 13.977, 15.783, 0.847, 2.533, alu)
 letters(O, "住友不動産池袋西口ビル", 14.88, 0.789, 2.899, 2.71, 0.197, 0xECE7DA, 0.045, "Iron")
 sign(O, "suffix", 14.88, 0.801, 2.708, 1.99, 0.094)
-plaque(O, "tenant", 16.961, -0.049, 1.719, 0.603, 0.958, "Print", alu, 0.078)
+office_lobby(O, 17.114)
 lift(O, 14.914, 5.253)
 box(O, "Cotton", 0x434743, 14.868, 1.575, 0.064, 1.848, 1.146, 0.019)
 for j in range(6):
