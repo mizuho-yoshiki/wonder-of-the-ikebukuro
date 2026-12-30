@@ -15,8 +15,10 @@ import {marketSigns} from "./src/shops/marketSigns.ts"
 import {diningArt} from "./src/shops/diningArt.ts"
 import {productAtlas} from "./src/shops/packaging.ts"
 import {metroSigns} from "./src/shops/metroSigns.ts"
+import {prizeAtlas} from "./src/shops/prizeArt.ts"
+import {plazaArt} from "./src/shops/plazaArt.ts"
 const w={mobile:false}
-window.sample = () => Object.fromEntries(Object.entries({sign:paintedSigns(),eats:diningArt(false),street:printed(w),prices:productAtlas(false),food:marketSigns(),names:nameplates(w),west:metroSigns(false)}).map(([name,t])=>[name,t.image.toDataURL().split(',')[1]]))`,
+window.sample = () => Object.fromEntries(Object.entries({sign:paintedSigns(),eats:diningArt(false),street:printed(w),prices:productAtlas(false),food:marketSigns(),names:nameplates(w),west:metroSigns(false),cranes:prizeAtlas(false),plaza:plazaArt(w)}).map(([name,t])=>[name,t.image.toDataURL().split(',')[1]]))`,
   },
   write: false,
   bundle: true,

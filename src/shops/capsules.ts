@@ -113,10 +113,17 @@ export function capsuleIsland(s: Store) {
         base.sign(campaign(index + r), ...at(0, h + 0.589, 0.167), width - 0.08, 0.231, yaw)
         s.casePane(...at(0, h + 0.514, 0.027), width - 0.055, 0.43, yaw)
         const count = end ? 6 : 5
-        for (let a = 0; a < count; a++) {
+        // Mixed stock, with each capsule in the top layer supported by
+        // two underneath. Identical layout on phone and PC.
+        const lot=(3*i+2*face+r+1)%5
+        const sold=lot===0? 2 : lot<3?1:0
+        const start=face%2?sold:0
+        const stop=start+count-sold
+        const stack=[0,0,1,2,count-1][lot]
+        for (let a = start; a < stop; a++) {
           // Each ball has two differently coloured halves around a tipped seam.
           for (let row = 0; row < 2; row++) {
-            if (row && (a === count - 1 || (a + i + r + face) % 5 === 0)) continue
+            if(row&&(a===stop-1||a-start>=stack)) continue
             const point = at(
               (a - (count - 1 - row) * 0.5) * 0.085,
               h + 0.351 + 0.073 * row,

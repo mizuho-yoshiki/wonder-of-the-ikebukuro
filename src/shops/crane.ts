@@ -45,17 +45,18 @@ export function slideTube(b: Batch) {
   b.add(new T.TubeGeometry(coil, b.mobile ? 40 : 64, 0.006, 4), graphite, [0, 0, 0], [1, 1, 1], satin)
 }
 
-function rails(s: Store, active: boolean, twin: boolean, trim: number, index: number) {
+function rails(s: Store, active: boolean, trim: number, index: number) {
   const { base: b, goods: g, small: f } = s
   for (const z of [-0.261, 0.211]) {
     b.rod(steel, [-0.819, 1.982, z], [0.819, 1.982, z], 0.018, metal, 9)
     g.box(graphite, 0, 2.011, z, 1.64, 0.021, 0.058, metal)
   }
-  if (active) return
-  const anchors = twin ? [-0.443, 0.427] : [index % 2 ? 0.551 : -0.507]
+  // A carriage for both sets of buttons. In bay 2 the right head
+  // travels to the centre toy while the left one stays behind.
+  const anchors = active?[-.449]:[-.443,.427]
   for (const [i, x] of anchors.entries()) {
-    const z = (i + index) % 2 ? 0.211 : -0.261
-    const y = 1.849 - 0.022 * ((i + index) % 3)
+    const z = !active && (i + index) % 2 ? 0.211 : -0.261
+    const y = 1.851 - 0.011 * ((i + index) % 3)
     g.box(graphite, x, 1.978, z, 0.136, 0.062, 0.143, metal)
     g.rod(steel, [x, y, z], [x, 1.966, z], 0.018, metal, 8)
     if (!f.mobile) {
@@ -74,21 +75,60 @@ function rails(s: Store, active: boolean, twin: boolean, trim: number, index: nu
   }
 }
 
-function enclosure(s: Store, trim: number, index: number, active: boolean, twin: boolean) {
+// Both soft-toy chutes and both carton bridges drop directly above
+// their own lower hatch. There is no turn round a central divider.
+export const pockets=[-.415,.415] as const
+export const softCabinet=(index:number)=>[0,1,5,7].includes(index)
+function deck(
+  s: Store,
+  index: number,
+  color: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  finish: number,
+) {
+  const radius=softCabinet(index)?.202:.227
+  const spans=pockets.map(x=>[x-radius,x+radius])
+  let edge=-w/2
+  for (const [lo,hi] of spans){
+    baffle(edge,lo,z-d/2,z+d/2)
+    baffle(lo,hi,z-d/2,-.045)
+    baffle(lo,hi,.302,z+d/2)
+    edge=hi
+  }
+  baffle(edge,w/2,z-d/2,z+d/2)
+  function baffle(left:number,right:number,back:number,front:number){
+    s.base.box(color, (left + right) * 0.5, y, (back + front) * 0.5, right - left, h, front - back, finish)
+  }
+}
+function enclosure(s: Store, trim: number, index: number, active: boolean) {
   const { base: b, goods: g, small: f } = s
   // Levelling pads, a recessed plinth and the enamelled cabinet.
   b.box(0x706f73, 0, 0.102, -0.059, 1.559, 0.103, 0.933, metal)
   b.box(0x423839, 0, 0.094, 0.411, 1.553, 0.082, 0.009)
   for (const side of [-1, 1]) {
     // Slim vent in the kick plate and visible levelling feet near the aisle.
-    for (let j = 0; j < 4; j++)
-      f.box(graphite, side * 0.446, 0.067 + j * 0.016, 0.418, 0.364, 0.006, 0.006)
+    for (let j = 0; j < 4; j++) f.box(graphite, side * 0.446, 0.067 + j * 0.016, 0.418, 0.364, 0.006, 0.006)
     b.box(dark, side * 0.708, 0.028, 0.387, 0.116, 0.056, 0.096)
     g.box(steel, side * 0.708, 0.047, 0.419, 0.095, 0.018, 0.046, metal)
   }
-  b.box(ivory, 0, 0.45, -0.082, 1.699, 0.681, 0.974, satin)
-  b.box(0x908989, 0, 0.773, -0.081, 1.707, 0.053, 1.002, metal)
-  b.box(0xf2e7dc, 0, 0.859, -0.076, 1.701, 0.133, 0.989, satin)
+  // The rear return, sill and piers leave two clear 510 × 282 mm mouths.
+  // The two pairs of guide walls and the return ramps come from Blender.
+  b.box(ivory, 0, 0.428, -0.313, 1.699, 0.637, 0.512, satin)
+  b.box(ivory, 0, 0.19225, 0.174, 1.699, 0.1655, 0.462, satin)
+  for (const x of [-0.75975, 0.75975]) {
+    b.box(ivory, x, 0.429, 0.174, 0.1795, 0.308, 0.462, satin)
+    b.box(ivory, Math.sign(x) * 0.82475, 0.66475, 0.174, 0.0495, 0.1635, 0.462, satin)
+  }
+  for (const x of [-0.132, 0.132]) b.box(ivory, x, 0.429, 0.174, 0.056, 0.308, 0.462, satin)
+  b.box(ivory, 0, 0.51075, 0.354, 0.2079, 0.4715, 0.102, satin)
+  // Above the flap, keep only the front panel, avoiding the falling prize.
+  for (const x of [-0.415, 0.415]) b.box(ivory, x, 0.65175, 0.36, 0.51, 0.1895, 0.09, satin)
+  deck(s, index, 0x908989, 0.773, -0.081, 1.707, 0.053, 1.002, metal)
+  deck(s, index, 0xf2e7dc, 0.859, -0.076, 1.701, 0.133, 0.989, satin)
   b.box(trim, 0, 0.823, 0.423, 1.644, 0.021, 0.014, satin)
   for (const side of [-1, 1]) {
     for (const z of [-0.446, 0.297]) {
@@ -122,7 +162,7 @@ function enclosure(s: Store, trim: number, index: number, active: boolean, twin:
     g.box(steel, side * 0.039, 0.971, 0.435, 0.052, 0.079, 0.021, metal)
     g.box(0x4c4750, side * 0.039, 0.971, 0.447, 0.009, 0.03, 0.01)
   }
-  rails(s, active, twin, trim, index)
+  rails(s, active, trim, index)
   consolePair(s, trim, index)
 }
 
@@ -181,8 +221,14 @@ function placards(s: Store, index: number, theme: number) {
 // the parallel rods. A gap separates the bridge from the display stack.
 function bridge(s: Store, index: number, theme: number) {
   const { base: b, goods: g, small: f } = s
-  b.box(0x4c383c, 0, 0.928, -0.031, 1.597, 0.007, 0.834)
-  for (const z of [-0.035, 0.189]) {
+  deck(s,index,0x4c383c,0.928,-.031,1.597,.007,.834,satin)
+  for (const x of [-.415,.415]) {
+    for (const side of [-1,1]){
+      b.box(0x544049,x+.225*side,.724,.128,.004,.402,.342,satin)
+      b.box(0x372930,x,.744,.128+.17*side,.448,.362,.004,satin)
+    }
+  }
+  for (const z of [-0.028, 0.226]) {
     g.rod(index % 2 ? cherry : 0x319995, [-0.815, 0.986, z], [0.815, 0.986, z], 0.017, satin, 9)
     for (const x of [-0.77, 0.77]) g.box(steel, x, 0.968, z, 0.052, 0.091, 0.056, metal)
   }
@@ -217,15 +263,15 @@ function bridge(s: Store, index: number, theme: number) {
   }
   for (const scale of [-1, 1]) {
     parcel(
-      0.405 * scale,
+      0.415 * scale,
       1.003,
-      0.077,
+      0.099,
       index % 2 ? 0.272 : 0.298,
-      index % 2 ? 0.256 : 0.174,
+      index % 2 ? 0.197 : 0.174,
       0.332,
-      scale * ((index % 3) - 1) * 0.229,
+      scale * ((index % 3) - 1) * 0.137,
     )
-    g.box(steel, 0.402 * scale, 0.941, -0.177, 0.231, 0.047, 0.043, metal)
+    g.box(steel, 0.402 * scale, 0.953, -0.074, 0.231, 0.054, 0.056, metal)
   }
   for (let j = 0; j < 4; j++) {
     const x = (j - 1.5) * 0.368
@@ -236,55 +282,26 @@ function bridge(s: Store, index: number, theme: number) {
 function softPrizes(s: Store, style: number, index: number, active: boolean) {
   const { base: b, goods: g } = s
   const top = 0.956
-  b.box(feltPad, 0, top - 0.017, -0.052, 1.601, 0.034, 0.932, satin)
-  b.box(feltPad, 0, 1.038, -0.32, 1.601, 0.164, 0.39, satin)
+  deck(s, index, feltPad, top - 0.017, -0.052, 1.601, 0.034, 0.932, satin)
+  b.box(feltPad,0,1.0135,-.31,1.601,.115,.41,satin)
   g.box(0xe491a6, 0, top + 0.029, 0.388, 1.571, 0.058, 0.024, satin)
-  // An accessible prize well and a clear acrylic edge at the side. The
-  // darker opening is distinct from a second shelf of toys.
-  if (index === 0 || active) {
-    const x = index === 0 ? 0.644 : 0
-    g.box(0x433747, x, top + 0.003, 0.128, 0.258, 0.006, 0.312)
-    for (const sign of [-1, 1]) {
-      g.box(0xdaced1, x + 0.132 * sign, top + 0.029, 0.128, 0.009, 0.061, 0.321, satin)
-      g.box(0xdaced1, x, top + 0.029, 0.128 + 0.158 * sign, 0.255, 0.061, 0.008, satin)
+  for (const x of pockets) {
+    for (const side of [-1,1]) {
+      b.box(0x665368,x+side*.2,.74,.128,.004,.441,.343,satin)
+      b.box(side<0?0x503a50:0x97707c,x,.767,.128+side*.171,.4,.379,.004,satin)
+      g.box(0xdaced1,x+.206*side,top+.029,.128,.009,.061,.356,satin)
+      g.box(0xdaced1,x,top+.029,.128+.178*side,.405,.061,.008,satin)
     }
   }
-  const front = active ? [-0.391, 0.394] : index === 0 ? [-0.388, 0.264] : [-0.498, -0.058, 0.431]
-  for (const [k, u] of front.entries()) {
-    const size = active
-      ? k
-        ? 1.11
-        : 0.934
-      : index === 0
-        ? k
-          ? 1.218
-          : 1.005
-        : 0.89 + 0.193 * s.random()
-    const yaw = active
-      ? k
-        ? -0.651
-        : 0.318
-      : index === 0
-        ? k
-          ? 0.48
-          : -0.197
-        : (s.random() - 0.5) * 1.12
-    plushPrize(
-      s,
-      [u, top, 0.119 + 0.059 * s.random()],
-      yaw,
-      size,
-      style,
-      k % 2,
-      (s.random() - 0.5) * 0.488,
-    )
-  }
-  const rear = index === 0 ? [-0.476, -0.06, 0.436] : [-0.32, 0.298]
+  // A smaller centre prize can be lifted from the clear strip between
+  // the two drops. Its ears stay clear of the tips on the moving head.
+  plushPrize(s,[0,top,.114],active?-.21:.219,active?.69:.896,style,index%2,.071)
+  const rear = index===0 ? [-.451,-.048,.424]:[-.49,-.06,.421]
   for (const [k, u] of rear.entries()) {
-    const size = style === 2 ? 0.773 : 0.81 + 0.061 * s.random()
+    const size = style === 2 ? .718 : .767+.061*s.random()
     plushPrize(
       s,
-      [u, 1.12, -0.326],
+      [u, 1.071, -0.317],
       k === 1 ? -0.442 : 0.32,
       size,
       style,
@@ -299,8 +316,8 @@ export function craneCabinet(s: Store, i: number, j: number) {
   const active = !i && j === 1
   const trim = [cherry, 0xf46e92, 0x16a1ae, 0xb52949][(index + i) % 4]
   const theme = [0, 1, 3, 2, 3, 2, 0, 1][index]
-  enclosure(s, trim, index, active, index % 2 === 0)
+  enclosure(s, trim, index, active)
   placards(s, index, theme)
-  if ([0, 1, 5, 7].includes(index)) softPrizes(s, theme, index, active)
+  if (softCabinet(index)) softPrizes(s, theme, index, active)
   else bridge(s, index, theme)
 }

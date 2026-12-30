@@ -546,7 +546,14 @@ def frames():
             hinge = outer + 0.003
             brow = 0.006 + lift / 2
             # A metal pin and a folded temple with a darker ear tip.
-            pane(datum, role, 0xD2BC94, k * outer, -0.0004, brow, 0.009, 0.0035)
+            # A real brass hinge barrel and inset pin. A printed face here
+            # disappeared completely when looking along the counter from the side.
+            box(datum, role, 0x9C855F, k * outer, 0.0008, brow, 0.0067, 0.0058, 0.0049)
+            pane(datum, role, 0xE8CCA1, k * outer, -0.0024, brow, 0.0026, 0.0025)
+            if not folded:
+                # Nose supports sit behind the bridge, clear of the ticket.
+                box(datum, role, 0xB6A384, k * 0.0087, 0.004, -0.0008, 0.0016, 0.009, 0.0016)
+                box(datum, role, 0xE9D8B9, k * 0.0083, 0.0091, -0.003, 0.003, 0.005, 0.009, pitch=0.295)
             if folded:
                 # A second pair of hinges lies behind the lenses on a felt pad.
                 d = 0.014 + k * 0.003
@@ -619,19 +626,20 @@ def frames():
             0.0007,
             pitch=0.36,
         )
-    for h, w, col in [(-0.023, 0.067, 0xAB9D8A), (-0.022, 0.061, 0xDED1BD)]:
-        add(
-            'Slip',
-            col,
-            [(x, d, h) for x, d in [(-w, 0.002), (w, 0.002), (w * 0.95, 0.123), (-w * 0.95, 0.123)]],
-            [(0, 1, 2, 3)],
-        )
+    # Thin leather tray with turned edges. The sloping label is anchored
+    # to a foot. A felt lining meets the hinge tips and follows the tray.
+    box(datum,'Slip',0xAE9173,0,.0595,-.02215,.136,.127,.0027)
+    box(datum,'Slip',0xE8DBC7,0,.0595,-.0203,.126,.124,.001)
+    box(datum,'Slip',0xA79B86,0,-.015,-.023,.057,.032,.001)
+    box(datum,'Slip',0xAC9782,0,-.011,-.0193,.047,.002,.0064)
+    for k in [-1,1]:
+        box(datum,'Slip',0xD5BA93,.065*k,.059,-.02,.004,.126,.0025)
     # A thin darker strip beneath the rims gives contact through the glass.
     add(
         'Slip',
         0xBCA98E,
         [
-            (x, d, -0.021)
+            (x, d, -0.01965)
             for x, d in [(-0.058, 0.003), (0.058, 0.003), (0.053, 0.022), (-0.053, 0.022)]
         ],
         [(0, 1, 2, 3)],
@@ -967,6 +975,16 @@ def island(f, w, mirror=True):
                 )
     box(f, 'Wood', alabaster, (w - 0.046) / 2, *plane(0, 0.064), 0.014, 0.564, 0.042, pitch=slope)
 
+    # Return cap, thumb pulls and removable divider stops. There is a
+    # physical fascia under the bevel where the sloping tray meets its stand.
+    box(f, 'Metal',0xAF9072,0,*plane(-.281,.018),w-.009,.012,.047,pitch=slope)
+    for i in range(bay_count):
+        x=span*(i+.5-bay_count/2)
+        box(f,'Wood',0xC5A487,x,*plane(-.281,.066),.101,.009,.016,pitch=slope)
+        box(f,'Metal',0x8F7359,x,*plane(-.288,.066),.088,.007,.007,pitch=slope)
+        for side in [-1,1]:
+            box(f,'Metal',0xC6AD83,x+side*(span*.5-.04),*plane(-.277,.07),.017,.024,.021,pitch=slope)
+
     # Tall rear edge and metal-framed display case only on selected counters.
     box(f, 'Wood', 0xB49778, 0, 0.249, 0.972, w, 0.125, 0.249)
     if not mirror:
@@ -976,6 +994,9 @@ def island(f, w, mirror=True):
         return
     box(f, 'Metal', 0xB3A89B, 0, 0.242, 1.437, w + 0.009, 0.26, 0.046, 0.009)
     box(f, 'LED', ivory, 0, 0.132, 1.407, w - 0.04, 0.026, 0.026)
+    # Narrow bronze frame behind the top shelf and individual sample slots.
+    for h in [1.115,1.39]:
+        box(f,'Metal',0x9D927F,0,.259,h,w-.047,.018,.012)
     pane(f, 'Mirror', 0xAEBEC6, 0, 0.262, 1.249, w - 0.047, 0.323)
     for k in [-1, 1]:
         box(f, 'Metal', steel, (w / 2 - 0.019) * k, 0.222, 1.237, 0.038, 0.2, 0.417, 0.006)
@@ -983,6 +1004,13 @@ def island(f, w, mirror=True):
     count = int((w - 0.12) / 0.197)
     row = assortment(count // 2) + [None] + assortment(count - count // 2 - 1, True)
     for j in range(count):
+        if j!=0:
+            # The underside is embedded in the support channel. Keep the
+            # folded return visible from both ends of the window instead.
+            at=(w-.12)*(j/count-.5)
+            add('Metal',0xB1A18B,[f(at+u,d,z) for d in [.1045,.2595] for u,z in [
+                (-.002,1.149),(-.002,1.161),(.002,1.161),(.002,1.149)]],
+                [(3,2,1,0),(5,4,0,1),(6,5,1,2),(7,6,2,3)])
         x = (w - 0.12) * ((j + 0.5) / count - 0.5)
         if j == count // 2:
             card(f, x, 0.169, 1.149, 0xBA645A)
@@ -992,15 +1020,17 @@ def island(f, w, mirror=True):
 
 def planting(f):
     box(f, 'Wood', 0x344821, 0, 0, 1.239, 0.58, 0.369, 2.423)
+    # Vary growth in three axes. Preserve the anchor at the back of
+    # each tuft. Wrap the outer columns slightly around the return.
     for i in range(7):
         for j in range(19):
             placements.append(
                 (
                     'Ivy',
-                    f(-0.28 + i * 0.091 + rng.uniform(-0.02, 0.02), -0.197, 0.18 + j * 0.115),
-                    f.angle + rng.uniform(-0.24, 0.24),
-                    1.315,
-                    rng.uniform(0.78, 1.215),
+                    f(-.279 + i*.093 + rng.uniform(-.024,.024),-.198+.014*sin(3.45*i+2.21*j),.145+j*.119+.035*sin(i*17.23+j*7.34)),
+                    f.angle + rng.uniform(-.584,.584) + .572*(i-3)/3,
+                    1.346+.358*cos(i*4.14-j*17.93),
+                    rng.uniform(.83,1.205),
                 )
             )
 

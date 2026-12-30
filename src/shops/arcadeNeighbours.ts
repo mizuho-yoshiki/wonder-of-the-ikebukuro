@@ -71,15 +71,7 @@ function firstEntrance(s: Store) {
   b.box(0x1a3755, -1.403, 1.967, -1.834, 0.612, 0.157, 0.037, metal)
   for (let j = 0; j < 6; j++) {
     const width = 0.578 - ((j + 1) % 3) * 0.079
-    g.box(
-      j === 1 ? 0x3d72a6 : 0x626974,
-      -1.689 + width / 2,
-      1.777 - 0.116 * j,
-      -1.835,
-      width,
-      0.023,
-      0.026,
-    )
+    g.box(j === 1 ? 0x3d72a6 : 0x626974, -1.689 + width / 2, 1.777 - 0.116 * j, -1.835, width, 0.023, 0.026)
   }
   glazing(s, -1.807, -1.658, 2.011, 2.977, 2, 0.148, 0x58585e)
   b.box(steel, -1.812, 0.878, -1.619, 2.052, 0.039, 0.08, metal)
@@ -215,8 +207,14 @@ function nextDoor(s: Store) {
   }
   b.box(black, 3.717, 1.458, -1.796, 0.702, 3.043, 3.906, metal)
   b.sign(plate.cellar, 3.701, 1.979, 0.165, 0.571, 0.93, 0, 0, backlit)
-  b.sign(plate.grape, 3.7, 0.951, 0.165, 0.563, 0.822, 0, 0, backlit)
-  frame(g, 3.699, 0.95, 0.17, 0.603, 0.867, 0.023, 0x8e7759)
+  // The open A-board sits tight to the pier, beyond the stair opening.
+  // The illuminated wall strip above already carries the vertical name.
+  s.obstacle(3.56, 0.411, 0.463, 0.434)
+  for (const x of [3.438, 3.653, 3.864]) {
+    g.box(0x392e2f, x, 0.715, 0.162, 0.192, 1.371, 0.01, wood)
+  }
+  b.sign(plate.grape, 3.7, 0.952, 0.171, 0.555, 0.811, 0, 0, backlit)
+  frame(g, 3.7, 0.952, 0.175, 0.6, 0.866, 0.023, 0x8e7759)
   b.box(0x49403b, 2.449, 1.354, -1.649, 1.838, 3.027, 0.14)
   for (let i = 0; i < 7; i++) {
     const y = 0.882 + i * 0.245
@@ -246,14 +244,14 @@ function nextDoor(s: Store) {
   b.sign(plate.wine, x0, 1.129, -1.43, 0.882, 0.161, 0, 0, backlit)
   // Street datum hides the lower treads. Model only the raised landing,
   // reveal and descending handrail which are visible from the pavement.
-  b.box(0x786d62, 2.797, 0.07, -0.681, 1.131, 0.074, 1.457)
-  b.box(0x3a2d26, 2.214, 0.04, -0.705, 0.075, 0.103, 1.411)
-  b.box(0x211a1a, 1.865, 0.054, -0.698, 0.619, 0.053, 1.44)
+  b.box(0x786d62, 2.797, 0.105, -0.681, 1.131, 0.156, 1.457)
+  b.box(0x3a2d26, 2.214, 0.103, -0.705, 0.075, 0.147, 1.411)
+  b.box(0x211a1a, 1.865, 0.012, -0.698, 0.619, 0.024, 1.44)
   for (const z of [-1.361, -0.098]) {
     g.rod(0xab8561, [1.576, 0.522, z], [2.821, 1.022, z], 0.029, metal, 9)
     for (let i = 0; i < 3; i++) {
       const x = 1.643 + i * 0.568
-      g.rod(0x4d3e36, [x, 0.083, z], [x, 0.556 + i * 0.229, z], 0.021, metal, 8)
+      g.rod(0x4d3e36, [x, [0.046, 0.167, 0.183][i], z], [x, 0.556 + i * 0.229, z], 0.021, metal, 8)
     }
   }
   b.box(black, 1.559, 1.268, 0.021, 0.165, 2.494, 0.257, metal)
@@ -289,8 +287,7 @@ function nextDoor(s: Store) {
   const [end, depth] = local(joint.x, joint.z)
   s.fixture(end - (half + 2.9) / 2, depth, Math.PI - bearing, () => {
     b.box(0x292931, 0, 1.943, 0, joint.width, 4.162, 0.112, metal)
-    for (let i = 0; i < 6; i++)
-      g.box(0x414045, (i - 2.5) * 0.075, 1.823, 0.069, 0.029, 3.585, 0.056, metal)
+    for (let i = 0; i < 6; i++) g.box(0x414045, (i - 2.5) * 0.075, 1.823, 0.069, 0.029, 3.585, 0.056, metal)
     b.box(0x242429, 0, 0.113, 0.073, 0.503, 0.222, 0.052, metal)
   })
   s.world.box(joint.x, joint.z - 0.033, joint.width, 0.178)
@@ -299,13 +296,7 @@ export function arcadeNeighbours(w: World) {
   const tex = plazaArt(w)
   const station = windowAt(w, front((-half - 5.4) / 2, 0), bearing, half - 5.4, arcadeFloor)
   firstEntrance(station)
-  showWindow(
-    station,
-    'bank',
-    tex,
-    (m) => 0.21 + 0.79 * displayPower(m, 450, 1320),
-    '第一西池ビル / 駅側',
-  )
+  showWindow(station, 'bank', tex, (m) => 0.21 + 0.79 * displayPower(m, 450, 1320), '第一西池ビル / 駅側')
   const park = windowAt(w, front((2.9 + half) / 2, 0), bearing, half - 2.9, arcadeFloor)
   nextDoor(park)
   showWindow(park, 'cellar', tex, cellarLight, '三仲ビル / 公園側')

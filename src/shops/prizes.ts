@@ -7,6 +7,7 @@ import { footShade } from './fixtures.ts'
 const plush = new T.SphereGeometry(1, 14, 10)
 const soft = new T.SphereGeometry(1, 10, 7)
 const trim = new T.SphereGeometry(1, 8, 5)
+const seam = new T.SphereGeometry(1,7,4)
 const tiny = new T.SphereGeometry(1, 6, 4)
 const tip = new T.SphereGeometry(1, 10, 7)
 {
@@ -44,7 +45,9 @@ export function plushPrize(
     rabbit = style === 2
   const head = compact ? soft : plush,
     limb = compact ? trim : soft
-  const needle = compact ? tiny : trim
+  // The backs of the raised stitching disappear into the stuffed paw
+  // and head. Keep the full ears and outline, trim only those patches.
+  const needle = compact ? tiny : centre[2]<0?seam:trim
   const facing = new T.Quaternion().setFromAxisAngle(axis, angle)
   const base = new T.Vector3(...centre)
   const place = (point: V): V =>
@@ -100,7 +103,7 @@ export function plushPrize(
     const ear = cat ? tip : limb
     stitch(ear, shade, face(u, y, 0), [rabbit ? 0.045 : 0.064, h, 0.044], lean, fabric, true)
     stitch(
-      ear,
+      needle,
       cat ? 0xff8390 : 0xf69b99,
       face(u, y + 0.003, 0.025),
       [rabbit ? 0.024 : 0.037, 0.72 * h, 0.024],

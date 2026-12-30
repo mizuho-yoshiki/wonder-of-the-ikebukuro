@@ -37,6 +37,7 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
+| [v1.6.6](guides/v1.6.6.pdf) | ゲームの入口から、眼鏡店の角へ | [切替比較](../design/views/1.6.6.html) ・ [検証](../design/reviews/v1.6.6.md) |
 | [v1.6.5](guides/v1.6.5.pdf) | コンビニの窓から見る、三つの店の違い | [切替比較](../design/views/1.6.5.html) ・ [検証](../design/reviews/v1.6.5.md) |
 | [v1.6.4](guides/v1.6.4.pdf) | マツモトキヨシの棚を横から見る | [店頭比較](../design/views/1.6.4.html) ・ [五差路 PDF](guides/v1.6.4-street.pdf) ・ [検証](../design/reviews/v1.6.4.md) |
 | [v1.6.3](guides/v1.6.3.pdf) | 通常のカフェで量り売りとケースの左右を見比べ、既存店を改修予定順に訪ねる | [左右に一歩](../design/views/1.6.3.html) ・ [店舗別の計画](roadmap/stores.md) ・ [検証](../design/reviews/v1.6.3.md) |

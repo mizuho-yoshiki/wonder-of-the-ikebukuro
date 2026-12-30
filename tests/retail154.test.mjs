@@ -446,6 +446,10 @@ test('景品棚の昇降はレールとつながり、横移動の間は降下�
       step(i * 0.05, 1)
       assert.ok(Math.abs(rod.scale.y + head.position.y - 1.966) < 1e-5)
       assert.equal(rod.position.distanceTo(head.position), 0)
+      // The near rail dips just in front of the ears, not on the
+      // rear carriage. It returns to the right-hand pocket at rest.
+      assert.ok(Math.abs(head.position.x - aisles[0] - 0.211) < 1e-6)
+      if (i === 0 || i === 140) assert.ok(Math.abs(rows[1] - head.position.z - 0.447) < 1e-6)
       if (head.position.y < 1.8369) assert.ok(Math.abs(head.position.z - rows[1]) < 1e-6)
       assert.ok(head.position.y + bounds.min.y >= 1.3)
       assert.ok(head.position.y + bounds.max.y < 1.966)

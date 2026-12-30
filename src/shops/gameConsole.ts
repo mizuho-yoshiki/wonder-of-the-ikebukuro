@@ -7,7 +7,6 @@ import { arcadeArt as art } from './prizeArt.ts'
 // stays at the same level as the coin slot and the reader on all machines.
 const consoleEdge = new RoundedBoxGeometry(0.795, 0.124, 0.418, 1, 0.052)
 const whiteLip = new RoundedBoxGeometry(0.661, 0.069, 0.163, 1, 0.03)
-const ticketSlot = new RoundedBoxGeometry(0.571, 0.35, 0.037, 1, 0.015)
 const buttons = new T.CircleGeometry(1, 16)
 const chrome = 0xa09ca1,
   ink = 0x242029,
@@ -15,18 +14,22 @@ const chrome = 0xa09ca1,
 
 function chute(s: Store, x: number, trim: number) {
   const { base: b, goods: g, small: f } = s
-  // Recess and hinged translucent flap; leave a return under the lip.
-  b.add(ticketSlot, trim, [x, 0.414, 0.405], [1, 1, 1], satin)
-  b.box(0x543f4c, x, 0.414, 0.425, 0.529, 0.31, 0.014, satin)
-  b.box(0xd4cbc6, x, 0.38, 0.439, 0.493, 0.212, 0.016, satin)
-  g.box(0xe8dedd, x, 0.405, 0.499, 0.461, 0.187, 0.016, satin, 0, -0.514)
-  g.box(ink, x, 0.518, 0.47, 0.473, 0.03, 0.048)
-  g.box(chrome, x, 0.263, 0.503, 0.482, 0.014, 0.159, metal)
+  // Hinge at the top. The return flap swings in, behind the coloured
+  // surround. Offset the print along its own surface normal.
+  const angle = 0.274
+  const y = 0.529 - 0.109 * Math.cos(angle)
+  const z = 0.46 - 0.109 * Math.sin(angle)
+  b.box(0x9f8e97, x, y, z, 0.461, 0.218, 0.014, satin, 0, angle)
+  g.sign(art.drop, x, y - 0.009 * Math.sin(angle), z + 0.009 * Math.cos(angle), 0.309, 0.149, 0, angle)
+  g.rod(ink, [x - 0.246, 0.529, 0.46], [x + 0.246, 0.529, 0.46], 0.015, metal, 10)
   for (const side of [-1, 1]) {
-    g.box(pearl, x + side * 0.252, 0.398, 0.479, 0.023, 0.261, 0.119)
-    f.rod(chrome, [x + side * 0.216, 0.512, 0.5], [x + side * 0.172, 0.512, 0.5], 0.014, metal, 7)
+    b.box(trim, x + side * 0.265, 0.414, 0.415, 0.029, 0.35, 0.039, satin)
+    b.box(trim, x, 0.414 + side * 0.16, 0.414, 0.502, 0.03, 0.039, satin)
+    g.box(pearl, x + side * 0.246, 0.409, 0.444, 0.018, 0.273, 0.086, satin)
+    f.rod(chrome, [x + side * 0.221, 0.529, 0.46], [x + side * 0.183, 0.529, 0.46], 0.018, metal, 9)
   }
-  g.sign(art.drop, x, 0.406, 0.512, 0.324, 0.148, 0, -0.514)
+  b.box(0x41333e, x, 0.417, -0.049, 0.509, 0.282, 0.016)
+  g.box(chrome, x, 0.277, 0.414, 0.482, 0.012, 0.177, metal)
   // An undercut lower edge is visible even from a child's height.
   b.add(whiteLip, pearl, [x, 0.246, 0.477], [1, 1, 1], satin)
   for (let i = 0; i < 2; i++) g.box(trim, x, 0.157 + i * 0.029, 0.412, 0.564, 0.013, 0.008, satin)

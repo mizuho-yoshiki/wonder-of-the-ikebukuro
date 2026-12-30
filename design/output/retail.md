@@ -1,4 +1,4 @@
-# 西口の店先を歩く　v1.6.5
+# 西口の店先を歩く　v1.6.6
 
 [品質の基準と点検手順](../retail.md) ・ [写真の出典](../sources.md) ・ [開発ロードマップ](../../ROADMAP.md)
 
@@ -59,7 +59,7 @@
 | 45 | 公園北の焼鳥店 | 路面 | 外から見る | Lv.2（暫定） | C | 内 | restaurant | 42817aa8 | 4.02 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=yakitori&sky=day&season=autumn&people=off&here=7.689%2C-66.8725%2C0.0873%2C0.045%2C70) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=yakitori&sky=rain&season=autumn&people=off&here=7.689%2C-66.8725%2C0.0873%2C0.045%2C70) | 建物外形は地理資料に基づく。店名・用途・間取りは仮設定。 |
 | 46 | 好日山荘 池袋西口店 | 街路 | 外から見る | Lv.4（制作） | B | 内 | 69973567-0 | 69973567 | 5.42 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=westpark&sky=day&season=autumn&people=off&here=-103.371%2C-73.183%2C-1.53114%2C0.202%2C76) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=westpark&sky=rain&season=autumn&people=off&here=-103.371%2C-73.183%2C-1.53114%2C0.202%2C76) | 西池袋3-27-12。木の軒・石柱・植栽・右の地下階段。旧店内写真の靴・ザック・売場中央の通路を参考。奥行・陳列・階段寸法は推定。 |
 | 47 | OWNDAYS | 路面 | 外から見る | Lv.4（基準） | A | 内 | owndays | cfb5cd6d | — | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&sky=day&season=autumn&people=off) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=owndays&sky=rain&season=autumn&people=off) | 資料O1〜O3。ベルビルの角と左右の陳列窓をBlenderで制作。棚の配置と点灯は推定。 |
-| 48 | タイトーステーション | 専用 | 一部入店可 | Lv.2（暫定） | A | 内 | taito | c69e78b4 | — | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=taito&sky=day&season=autumn&people=off) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=taito&sky=rain&season=autumn&people=off) | 第一西池ビル。開店時の2か所の入口と1階売場を参照。1階の一部に入れる。台の割付、両替機と景品は推定・創作。 |
+| 48 | タイトーステーション | 専用 | 一部入店可 | Lv.4（制作） | A | 内 | taito | c69e78b4 | — | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=taito&sky=day&season=autumn&people=off) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=taito&sky=rain&season=autumn&people=off) | 第一西池ビル。開店時の2か所の入口と1階売場を参照。1階の一部に入れる。台の割付、両替機と景品は推定・創作。 |
 | 49 | セブン‐イレブン・レジ側 | 路面 | 外から見る | Lv.4（制作） | B | 内 | tea | 263ed88b | 5.34 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=sushi&sky=day&season=autumn&people=off&here=38.66%2C-47.6093%2C1.538%2C0.045%2C70) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=sushi&sky=rain&season=autumn&people=off&here=38.66%2C-47.6093%2C1.538%2C0.045%2C70) | 豊島会館。道案内⑧と店舗写真。1店を2区画で表現。レジ位置と棚割りは推定。 |
 | 50 | セブン‐イレブン・入口 | 路面 | 外から見る | Lv.4（制作） | B | 内 | sushi | 263ed88b | 5.34 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=sushi&sky=day&season=autumn&people=off) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=sushi&sky=rain&season=autumn&people=off) | 豊島会館。道案内⑧と店舗写真。1店を2区画で表現。レジ位置と棚割りは推定。 |
 | 51 | 居酒屋 西口や | 路面 | 外から見る | Lv.4（基準） | C | 内 | izakaya | 14329a65 | 7.39 | [昼](https://wonder-of-the-ikebukuro.vercel.app/?spot=izakaya&sky=day&season=autumn&people=off) ・ [雨夜](https://wonder-of-the-ikebukuro.vercel.app/?spot=izakaya&sky=rain&season=autumn&people=off) | 建物外形は地理資料に基づく。店名・用途・間取りは仮設定。 |

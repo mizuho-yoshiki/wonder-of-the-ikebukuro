@@ -5,6 +5,7 @@ import type { Label } from './signs.ts'
 // Street addresses occupy the left half. The department store shares the
 // same texture. Leave (968,512) white for Batch's untextured geometry.
 export const plate = {
+  chalk: [866, 736, 147, 275],
   upstairs: [866, 652, 132, 72],
   lobby: [4, 4, 514, 86],
   wine: [527, 4, 450, 86],
@@ -149,6 +150,24 @@ export function plazaArt(w: World) {
     type('生ハムとワイン', x, 201, 27, ink, 246)
     for (let i = 0; i < 8; i++) rect(24, 239 + 12 * i, i % 2 ? 164 : 218, 3, '#937f68')
     type('Di PUNTO', x, 352, 24, scarlet, 203, 'bold', true)
+  })
+  // A separate board on the street. Chalk lettering changes more often
+  // than the illuminated menu on the wall. No date, price or timetable.
+  field(plate.chalk, '#28202a', (x) => {
+    type('WINE BAR', x, 24, 23, straw, 132, '600', true)
+    rect(13, 44, 120, 2, '#b79a6e')
+    for (let j = 0; j < 2; j++) {
+      const u = x + (j - 0.5) * 42
+      ellipse(u, 83, 19, 25, 0.08, paper)
+      ellipse(u, 83, 17, 23, 0.08, '#28202a')
+      ellipse(u - 1, 91, 15, 13, 0.08, j ? '#d6a55b' : '#bb3448')
+      rect(u - 2, 106, 3, 30, paper)
+      ellipse(u, 137, 17, 2, 0, paper)
+    }
+    type('赤 と 白', x, 164, 23, paper, 130)
+    type('グラスワイン', x, 194, 18, straw, 134)
+    rect(13, 215, 120, 2, '#b79a6e')
+    type('B1 ・ B2', x, 244, 24, paper, 121)
   })
   field(plate.offer, '#ececec', (x) => {
     rect(0, 0, 296, 78, navy)

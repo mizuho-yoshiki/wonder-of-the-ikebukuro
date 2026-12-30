@@ -8,6 +8,7 @@
 | --- | --- | --- | --- |
 | [seven.blend](masters/seven.blend) | tea sushi | front case register | 冷蔵ケース、コーヒーの取り出し口、レジと店員の通路 |
 | [mart.blend](masters/mart.blend) | mart | entry baskets till | 出入口、かごの台車、袋の吊り金具と働く人の手元 |
+| [arcade.blend](masters/arcade.blend) | game cellar bank | player push stair tread | 二連の筐体・遊技と取出し、店の両隣の階段と持ち手 |
 
 ## 再生成と手直し
 
@@ -18,7 +19,9 @@ node workbench/bays/paper.mjs
 node workbench/bays/survey.mjs tea sushi mart
 blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- seven case register
 blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- mart entry baskets
-node workbench/bays/pack.mjs seven mart
+node workbench/bays/survey.mjs game cellar bank
+blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- arcade player push stair tread
+node workbench/bays/pack.mjs seven mart arcade
 ```
 
 - `paper.mjs` はローカルChromiumで既存の印刷面を生成する。必要に応じて `CHROME` で実行ファイルを指定する。外部の写真をテクスチャに含めない。原本用のPNGは元の配色を再現するために保存し、ゲームは既存の描画処理を再利用する。
