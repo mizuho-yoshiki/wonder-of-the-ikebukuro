@@ -10,7 +10,7 @@ type Staff = [string, number, number, number, string]
 // Counter positions in the same local frame as the shop model.
 export const workers: Staff[] = [
   ['gyoza', -0.688, -2.949, 12, '#eee3cd'],
-  ['rice', -0.923, -0.978, 11, '#f2e7ce'],
+  ['rice', -0.805, -1.173, 11, '#f2e7ce'],
   ['flowers', 0.886, -1.637, 17, '#ddd6c1'],
   ['izakaya', 1.6, -3.236, 8, '#e3e1d9'],
   ['ramen', 0.682, -2.69, 4, '#c9d4df'],

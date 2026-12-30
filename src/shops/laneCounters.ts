@@ -15,7 +15,7 @@ import { condiments, noodleBar } from './dining.ts'
 import { cups, dripStand, kettle, grinder, plates } from './crockery.ts'
 import { bottle, footShade } from './fixtures.ts'
 import { cabinet } from './windows.ts'
-import { jacket, dish } from './diningArt.ts'
+import { beanSample, jacket, dish } from './diningArt.ts'
 const oak = 0x94532c,
   dark = 0x33211e,
   coal = 0x272326,
@@ -287,9 +287,9 @@ export function roaster(s: Store) {
   vinylRack(s, 2.324, 1.264, -0.377, 1.231, 3)
   for (let j = 0; j < 4; j++) {
     const u = 1.871 + 0.294 * j
-    g.box(0x433028, u, 0.945, -0.081, 0.265, 0.379, 0.022)
+    // The beans below these cards are sealed samples. Drawers open inward.
     g.box(0x302524, u, 1.217, -0.083, 0.277, 0.069, 0.039, wood)
-    d.sign(dish('records', j), u, 1.217, -0.061, 0.265, 0.047, 0, 0, menuInk)
+    d.sign(beanSample(j), u, 1.217, -0.061, 0.265, 0.047, 0, 0, menuInk)
   }
   placard(s, 'records', 0.358, 1.357, -3.99, 0.418)
   footShade(g, 0x855739, [-0.546, top, -2.12], 1.124, 0.41, wood)

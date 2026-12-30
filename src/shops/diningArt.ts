@@ -61,6 +61,8 @@ export const slip = (key: Menu, k: number): Label => [(shops.indexOf(key) * 4 + 
 export const drape = (key: Curtain): Label[] =>
   [...lengths[key]].map((_, j) => bolt(fabricCells.findIndex((a) => a.id === key) + j))
 const bolt = (i: number): Label => [(i % 28) * 72, 756 + Math.floor(i / 28) * 126, 72, 126]
+// Roast range for the four sealed samples. These are not the four cafe menu items.
+export const beanSample = (k: number): Label => [870 + (k % 2) * 252, 886 + Math.floor(k / 2) * 56, 242, 46]
 export const jacket = (k: number): Label => [1392 + k * 126, 882, 122, 122]
 const paper = '#ffefce',
   black = '#2d221f',
@@ -275,6 +277,13 @@ export function diningArt(mobile: boolean) {
     rect(c, fg, x + 1, y + 111, w - 2, 1.4)
     rect(c, fg, x + 1, y + 116, w - 2, 1)
     if (id === 'gyoza') rect(c, gold, x + 2, y + 9, 68, 3)
+  }
+  const roastLabels = ['浅煎り', '中煎り', '中深煎り', '深煎り']
+  for (const [j, description] of roastLabels.entries()) {
+    const [x, y, w, h] = beanSample(j)
+    rect(c, '#302524', x, y, w, h)
+    dot(c, gold, x + 21, y + h / 2, 7, 11, -0.55)
+    ink(c, description, x + w / 2, y + h / 2, 30, paper, w - 60)
   }
   sleeves(c)
   const tex = new T.CanvasTexture(canvas)

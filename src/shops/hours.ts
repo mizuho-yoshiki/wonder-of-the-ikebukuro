@@ -177,6 +177,18 @@ export function nameplates(world: World) {
     c.font = 'bold 29px serif'
     c.fillText(word, x + w / 2, y + 47, w - 12)
   })
+  // Bottom-right of the nameplate sheet, outside all 12 price cells.
+  // The reverse wall of the produce shop has its own four handbills.
+  c.textAlign = 'center'
+  c.textBaseline = 'middle'
+  for (const [i, word] of ['朝 採 れ', '青 森 産', '旬 の 野 菜', '本 日 特 売'].entries()) {
+    const x = 1456 + 146 * i
+    c.fillStyle = ['#134539', '#fff0c1', '#e9d287', '#b13c29'][i]
+    c.fillRect(x, 944, 136, 72)
+    c.fillStyle = i % 3 === 0 ? '#fff0cd' : '#733426'
+    c.font = '900 30px serif'
+    c.fillText(word, x + 68, 982, 126)
+  }
   // Reserve the white swatch for all unprinted vertices.
   c.fillStyle = '#fff'
   c.fillRect(964, 511, 55, 51)

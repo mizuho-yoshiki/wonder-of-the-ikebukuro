@@ -12,7 +12,7 @@ import {
   westProbes,
   shopProbes,
 } from '../src/shops/shopProbes.ts'
-import { curtainKeys, dish, drape, jacket, slip, specials, wallMenu } from '../src/shops/diningArt.ts'
+import { beanSample, curtainKeys, dish, drape, jacket, slip, specials, wallMenu } from '../src/shops/diningArt.ts'
 import { menuInk, menuLamp } from '../src/shops/mesh.ts'
 import * as art from '../src/shops/parkArt.ts'
 import { retailStop, sections, retailMenu } from '../src/shops/retailViews.ts'
@@ -52,7 +52,7 @@ test('カフェの案内・劇場の印刷面と無地の参照領域を分け�
   ])
 })
 test('創作店の品書きと札・のれん・レコードジャケットが重ならない', () => {
-  const labels = [...cells(5, jacket), ...curtainKeys.flatMap(drape)]
+  const labels = [...cells(5, jacket), ...cells(4, beanSample), ...curtainKeys.flatMap(drape)]
   const menus = [...curtainKeys, 'curry', 'patisserie', 'bakery', 'parlor', 'records']
   assert.equal(menus.length, 14)
   for (const key of menus) {

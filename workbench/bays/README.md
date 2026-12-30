@@ -12,6 +12,8 @@
 | [belgian.blend](masters/belgian.blend) | belgaube restaurant | taps guest deck skewer pass | 透かしの切文字・タップ、卓上の器、焼き台と受け渡し口 |
 | [cook.blend](masters/cook.blend) | ramen noodles soba tsukemen | kit soup orders standing soba turn pickup | 食券機・湯切りと受け渡し、立ち食いの台と返却口 |
 | [hobs.blend](masters/hobs.blend) | gyoza wok curry skewers charcoal | pan case steam model spices back rail | 鉄板の蓋、炎と鍋の位置、串の仕込みと見本ケース |
+| [grocer.blend](masters/grocer.blend) | produce bottles rice | crates spring labels tray musubi wrapping | 通い箱の持ち手、長ねぎ・果実、酒棚とおむすびの道具 |
+| [coffee.blend](masters/coffee.blend) | records parlor bakery patisserie | wax cupping torch teas metal tray box gateau | 豆の見本・サイフォン、パンの盆とトング、洋菓子の箱 |
 
 ベル・オーブの切文字は Liberation Serif Bold（SIL OFL）からメッシュに変換する。Linux 標準位置にない場合は `BAY_SERIF` にフォントの絶対パスを指定。フォントファイル自体はゲームに含めない。
 
@@ -32,7 +34,11 @@ node workbench/bays/survey.mjs ramen noodles soba tsukemen
 blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- cook kit soup orders standing soba turn pickup
 node workbench/bays/survey.mjs gyoza wok curry skewers charcoal
 blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- hobs pan case steam model spices back rail
-node workbench/bays/pack.mjs seven mart arcade belgian cook hobs
+node workbench/bays/survey.mjs produce bottles rice
+blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- grocer crates spring labels tray musubi wrapping
+node workbench/bays/survey.mjs records parlor bakery patisserie
+blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- coffee wax cupping torch teas metal tray box gateau
+node workbench/bays/pack.mjs seven mart arcade belgian cook hobs grocer coffee
 ```
 
 - `paper.mjs` はローカルChromiumで既存の印刷面を生成する。必要に応じて `CHROME` で実行ファイルを指定する。外部の写真をテクスチャに含めない。原本用のPNGは元の配色を再現するために保存し、ゲームは既存の描画処理を再利用する。

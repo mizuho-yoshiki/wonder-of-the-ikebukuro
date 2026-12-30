@@ -122,14 +122,15 @@ export function parlor(s: Store) {
   for (const x of [-0.39, -0.09, 0.21]) {
     g.pot(brass, x, 1.094, -1.514, 0.118, 0.077, 0.73, metal)
     g.rod(brass, [x - 0.106, 1.095, -1.516], [x - 0.106, 1.581, -1.516], 0.013)
-    g.oval(0x392724, x, 1.27, -1.52, 0.1, 0.113, 0.1, 0, 0, 0, true)
+    // Keep the idle siphons transparent. The brass burner has no open flame.
+    s.panes.pot(paper, x, 1.267, -1.52, 0.096, 0.17, 0.756, 1, 16)
+    if (x === -0.09) g.oval(0x392724, x, 1.245, -1.52, 0.077, 0.067, 0.077, 0, 0, 0, true)
     s.panes.pot(paper, x, 1.454, -1.52, 0.078, 0.194, 1.24, 1, 16)
-    d.pot(0x58311c, x, 1.383, -1.52, 0.076, 0.057, 1.04)
+    if (x === -0.09) d.pot(0x58311c, x, 1.383, -1.52, 0.076, 0.057, 1.04)
     d.pot(brass, x, 1.448, -1.52, 0.086, 0.023, 1, metal)
     d.rod(silver, [x, 1.38, -1.52], [x, 1.524, -1.52], 0.008, metal)
     g.box(walnut, x - 0.124, 1.387, -1.521, 0.035, 0.262, 0.058, wood)
     d.pot(iron, x, 1.554, -1.52, 0.102, 0.029)
-    d.oval(0xffab4f, x, 1.152, -1.52, 0.023, 0.064, 0.023, 0, 0, light)
   }
   b.box(dark, 2.074, 0.22, -1.493, 0.525, 0.313, 2.252, wood)
   b.box(velvet, 2.074, 0.487, -1.493, 0.622, 0.33, 2.39, fabric)

@@ -161,8 +161,9 @@ function rice(s: Store) {
   riceCase(s)
   b.box(oak, 0, 0.519, -2.77, 4.038, 0.926, 0.759, wood)
   b.box(cream, 0, 0.994, -2.77, 4.084, 0.082, 0.8)
-  for (let j = 0; j < 8; j++)
-    g.box(oak, 1.481, 1.058 + j * 0.048, -2.742, 0.697, 0.041, 0.475, wood, 0.02 * j)
+  // Reserve the end of the worktop for lidded seaweed tins.
+  for (let j = 0; j < 4; j++)
+    g.box(oak, 1.482, 1.058 + j * 0.048, -3.033, 0.694, 0.041, 0.208, wood, 0.014 * j)
   for (let j = 0; j < 3; j++) {
     const x = -1.48 + j * 1.32
     b.pot(black, x, 2.593, -1.194, 0.011, 0.431)

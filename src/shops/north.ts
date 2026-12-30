@@ -124,15 +124,19 @@ export function northShops(w: World, camera: T.Camera) {
       }
     }
     // Pendants on differing drops, with narrow brass ferrules and luminous undersides.
-    const lamps = width > 6 ? 4 : 2
+    // Silver Chair has one shade over each table and one over the bar.
+    // The gap between the tables serves as the approach to the bench.
+    const lounge = key === 'parlor'
+    const lamps = lounge ? 3 : width > 6 ? 4 : 2
     for (let j = 0; j < lamps; j++) {
-      const u = left + (display * (j + 0.5)) / lamps,
-        y = i === 1 ? 2.01 : i === 4 ? 2.5 : 2.161
-      B.rod(iron, [u, 2.84, -1.28], [u, y + 0.12, -1.28], 0.012)
-      B.pot(brass, u, y + 0.145, -1.28, 0.049, 0.125, 1, metal)
-      B.pot(i === 1 ? 0x49715d : frame, u, y, -1.28, 0.185, 0.193, 0.33)
-      B.pot(0xffe0a1, u, y - 0.095, -1.28, 0.175, 0.018, 1, light)
-      G.oval(0xffefcd, u, y - 0.108, -1.28, 0.071, 0.052, 0.071, 0, 0, light)
+      const u = lounge ? (j ? 1.428 : -0.093) : left + (display * (j + 0.5)) / lamps,
+        v = lounge ? [-1.569, -0.795, -2.052][j] : -1.28,
+        y = lounge ? 2.119 : i === 4 ? 2.5 : 2.161
+      B.rod(iron, [u, 2.84, v], [u, y + 0.12, v], 0.012)
+      B.pot(brass, u, y + 0.145, v, 0.049, 0.125, 1, metal)
+      B.pot(i === 1 ? 0x49715d : frame, u, y, v, 0.185, 0.193, 0.33)
+      B.pot(0xffe0a1, u, y - 0.095, v, 0.175, 0.018, 1, light)
+      G.oval(0xffefcd, u, y - 0.108, v, 0.071, 0.052, 0.071, 0, 0, light)
     }
     if (i === 1 || i === 2) {
       const n = i === 1 ? 12 : 16

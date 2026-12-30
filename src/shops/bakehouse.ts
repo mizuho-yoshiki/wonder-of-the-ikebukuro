@@ -108,6 +108,9 @@ function breadRack(s: Store, x: number, z: number, span: number) {
         g.box(honey, u + 0.508 * a, top + 0.059, z, 0.021, 0.073, 0.585, wood)
         g.box(honey, u, top + 0.047, z + 0.284 * a, 1.014, 0.067, 0.02, wood)
       }
+      // Open shelf next to the door. A separate run of tongs and
+      // nested trays is fitted here, within a customer's reach.
+      if (!glass && k === 0 && side < 0) continue
       const cols = [2, 4, 5, 6][id]
       const rows = id === 1 || s.world.mobile ? 2 : 3
       for (let r = 0; r < rows; r++)
@@ -169,11 +172,8 @@ export function bakehouse(s: Store) {
       loaf(s, 1.772 + j * 0.287, y + 0.02, -3.245, ((i + (j % 2)) % 3) + 1)
   }
   for (const a of [-1, 1]) g.box(steel, 2.214 + 0.656 * a, 1.572, -3.267, 0.042, 1.451, 0.446, metal)
-  // Tongs, stacked trays and wrapping by the till.
-  for (let j = 0; j < 5; j++)
-    g.box(j % 2 ? oak : honey, -0.753, 1.129 + j * 0.034, -2.074, 0.56, 0.032, 0.375, wood, j * 0.011)
-  for (const q of [-1, 1])
-    g.rod(steel, [-0.906, 1.287, -2.063], [-0.578, 1.291, -2.064 + q * 0.049], 0.01, stainless)
+  // The trays and tongs are now at the entrance. Keep this side
+  // clear for the paper stock and bag sealer beside the till.
   for (let j = 0; j < 8; j++)
     g.box(0xd6ac73, 0.867, 1.235, -2.126 + j * 0.031, 0.232, 0.246, 0.023, 0, 0, 0.123)
 }

@@ -8,7 +8,7 @@ import { elevation } from '../pavement.ts'
 import { Store, materials, wood, metal, tile, light } from './mesh.ts'
 import { metroDoor, metroMarket } from './metroMarket.ts'
 import { metroSigns } from './metroSigns.ts'
-import { nameplates, ticket, title } from './hours.ts'
+import { nameplates, title } from './hours.ts'
 const oak = 0x936140,
   iron = 0x282524
 export const rowKeys = ['tea', 'sushi', 'produce', 'soba'] as const
@@ -45,8 +45,6 @@ export function shopRow(w: World, camera: T.Camera) {
     const h = width / 2,
       key = rowKeys[k],
       base = s.base,
-      g = s.goods,
-      f = s.small,
       box = base.box.bind(base)
     const color = k === 2 ? 0x843229 : 0x532f21,
       frame = k === 2 ? iron : oak
@@ -112,33 +110,8 @@ export function shopRow(w: World, camera: T.Camera) {
         box(j % 2 ? 0xe1c48e : 0x316046, u, 2.627, 0.546, width / 12, 0.107, 1.022, 0, 0, 0.232)
         box(j % 2 ? 0xe1c48e : 0x316046, u, 2.446, 1.038, width / 12, 0.225, 0.072)
       }
-      box(0x4c4539, 0.565, 0.512, -1.782, 3.17, 0.842, 0.62, wood)
-      for (let r = 0; r < 3; r++)
-        for (let j = 0; j < 4; j++) {
-          const u = j * 0.826 - 0.552,
-            y = 0.378 + r * 0.257,
-            z = -0.186 - r * 0.431
-          box(0x9e794c, u, y, z, 0.788, 0.159, 0.421, wood)
-          for (let q = 0; q < 10; q++) {
-            const xx = u - 0.281 + 0.144 * (q % 5),
-              zz = z - 0.096 + 0.165 * (q >> 2)
-            g.oval(
-              [0xec8a26, 0xba3a2b, 0x839856, 0xf0d17d][(j + r) % 4],
-              xx,
-              y + 0.133,
-              zz,
-              0.081,
-              0.082,
-              0.082,
-              0,
-              0,
-              0,
-              true,
-            )
-            f.box(0x3e5b2c, xx, y + 0.212, zz, 0.034, 0.008, 0.012)
-          }
-          g.sign(ticket(j), u, y, z + 0.217, 0.193, 0.103)
-        }
+      // The open produce stand, including supports and price cards,
+      // comes from the fitted Blender model. Keep the door track clear.
     }
     for (let j = 0; j < 4; j++) {
       const u = j * 1.01 - 1.54
