@@ -8,16 +8,24 @@ import { Store } from '../../src/shops/mesh.ts'
 import { fitout } from '../../src/shops/fitout.ts'
 import { brasserie, terraceSkin } from '../../src/brasserie.ts'
 import { DeckShade } from '../../src/shops/deckShade.ts'
+import { wingFeatures, stationStores, wingStore } from '../../src/shops/department.ts'
+import { extension } from '../../src/shopRoofs.ts'
+import { elevation } from '../../src/pavement.ts'
 const output = process.env.BAYS || 'workbench/bays/output'
 mkdirSync(output, { recursive: true })
 const keys = new Set(process.argv.slice(2))
 assert(keys.size)
 // Avoid baking the replacement into its own reference mesh.
 for (const key of keys) delete fitout[key]
+let wing = 0
 const displays = Store.prototype.display
 Store.prototype.display = function (key, image) {
   const result = displays.call(this, key, image)
-  if (!keys.delete(key)) return result
+  const ref = key === 'accessories' ? wingFeatures[wing++] : key
+  if (keys.delete(ref)) capture.call(this, ref)
+  return result
+}
+function capture(key) {
   const meta = { key, origin: this.origin.toArray(), yaw: this.yaw, width: this.width, parts: [] }
   const file = []
   if (key === 'belgaube') this.fixture(0, 3.16, 0, () => terraceSkin(this.base, new DeckShade()))
@@ -54,11 +62,10 @@ Store.prototype.display = function (key, image) {
   assert(/^[a-z0-9_-]+$/i.test(key))
   writeFileSync(join(output, key + '.json'), JSON.stringify(meta))
   writeFileSync(join(output, key + '.bin'), Buffer.concat(file))
-  return result
 }
 try {
   const { w } = surveyRetail()
-  if (keys.has('belgaube')) {
+  if (keys.size) {
     const ctx = new Proxy(
       {
         measureText: (t) => ({ width: String(t).length * 12 }),
@@ -69,7 +76,16 @@ try {
     const old = globalThis.document
     globalThis.document = { createElement: () => ({ getContext: () => ctx }) }
     try {
-      brasserie(w)
+      if (keys.has('belgaube')) brasserie(w)
+      if (['northGate', 'tobu', ...wingFeatures].some((k) => keys.has(k))) {
+        stationStores(w)
+        const datum = elevation(...extension.at(0, 0))
+        for (let i = 0; i < wingFeatures.length; i++) wingStore(w, i, datum)
+      }
+      if (keys.has('stationBar') || keys.has('railDesk')) {
+        const { stationReferences } = await import('./station.mjs')
+        await stationReferences(w, keys, capture)
+      }
     } finally {
       if (old === undefined) delete globalThis.document
       else globalThis.document = old

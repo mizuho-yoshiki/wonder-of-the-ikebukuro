@@ -17,6 +17,10 @@
 | [music.blend](masters/music.blend) | guitar barber | bridge amp wall chairs basin jack | 弦・駒と吊金具、アンプ、理容椅子の脚と昇降台・鏡の作業面 |
 | [paper.blend](masters/paper.blend) | film books | twin lenses print leaves folios wrap | 二眼・レンズの段差と作業台、古書の小口、平積みと書棚 |
 | [vessel.blend](masters/vessel.blend) | pottery pharmacy bouquet flowers | teabowl glaze pills consult stems paper pails vase | 茶碗の高台と内面、薬の受け渡し、2店の花器と包装台 |
+| [soy.blend](masters/soy.blend) | soya meet | case prep turn stock | 傾斜ケースの4品、豆乳と甘味で異なる作業台と容器 |
+| [wardrobe.blend](masters/wardrobe.blend) | salon hall clothing | tonic testers lobby pocket table shoe hanger | 物販、館入口、衣料ラックと島卓の折り畳み |
+| [tobu.blend](masters/tobu.blend) | northGate bridgeGate tobu tobuCloth tobuBag tobuJewels | pull double poster drape leather velvet | 東武の二つの扉、ポスター、布・鞄・装身具 |
+| [terminal.blend](masters/terminal.blend) | railDesk stationBar | chair forms wicket stamp paper sleeve machine | 旅行相談の机と椅子、コーヒー窓口用の作業機器と袋 |
 
 ベル・オーブの切文字は Liberation Serif Bold（SIL OFL）からメッシュに変換する。Linux 標準位置にない場合は `BAY_SERIF` にフォントの絶対パスを指定。フォントファイル自体はゲームに含めない。
 
@@ -47,7 +51,15 @@ node workbench/bays/survey.mjs film books
 blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- paper twin lenses print leaves folios wrap
 node workbench/bays/survey.mjs pottery pharmacy bouquet flowers
 blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- vessel teabowl glaze pills consult stems paper pails vase
-node workbench/bays/pack.mjs seven mart arcade belgian cook hobs grocer coffee music paper vessel
+node workbench/bays/survey.mjs soya meet
+blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- soy case prep turn stock
+node workbench/bays/survey.mjs salon hall clothing
+blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- wardrobe tonic testers lobby pocket table shoe hanger
+node workbench/bays/survey.mjs northGate bridgeGate tobu tobuCloth tobuBag tobuJewels
+blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- tobu pull double poster drape leather velvet
+node workbench/bays/survey.mjs railDesk stationBar
+blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- terminal chair forms wicket stamp paper sleeve machine
+node workbench/bays/pack.mjs seven mart arcade belgian cook hobs grocer coffee music paper vessel soy wardrobe tobu terminal
 ```
 
 - `paper.mjs` はローカルChromiumで既存の印刷面を生成する。必要に応じて `CHROME` で実行ファイルを指定する。外部の写真をテクスチャに含めない。原本用のPNGは元の配色を再現するために保存し、ゲームは既存の描画処理を再利用する。

@@ -28,8 +28,7 @@ for (const mobile of [false, true]) {
       }
       for (const [i, r] of riders.entries()) {
         if (previous[i]) assert.ok(Math.hypot(r.x - previous[i].x, r.z - previous[i].z) < 0.44)
-        for (const other of riders.slice(0, i))
-          assert.ok(Math.hypot(r.x - other.x, r.z - other.z) > 1)
+        for (const other of riders.slice(0, i)) assert.ok(Math.hypot(r.x - other.x, r.z - other.z) > 1)
         if (stopped && r.y > 0.06 && r.y < 0.42) {
           const enter = r.phase === 'boarding'
           assert.ok(!r.wet && (enter ? exchange.front : exchange.middle) > 0.99)
@@ -55,7 +54,9 @@ for (const mobile of [false, true]) {
     let total = 0,
       allWaiting = false,
       staggered = false
-    for (let j = 0; j < 2400; j++) {
+    // A full four-way cycle now includes two vehicle phases and an all-red hold
+    // until turning traffic clears. Allow 165 s for three *completed* crossings.
+    for (let j = 0; j < 3000; j++) {
       const old = people.map((w) => w.active)
       city.step(0.055, 100, 100, j > 960, 1070)
       const waiting = people.filter((w) => w.waiting).length

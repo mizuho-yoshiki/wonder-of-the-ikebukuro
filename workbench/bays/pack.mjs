@@ -38,7 +38,7 @@ for (const file of plan) {
   scene.traverse((o) => {
     if (!o.isMesh) return
     const { key, level, shape, tint, finish, ink, offset } = o.userData
-    assert(/^[a-z0-9_-]+$/.test(key) && [0, 1, 2].includes(level) && Number.isFinite(offset), o.name)
+    assert(/^[a-z0-9_-]+$/i.test(key) && [0, 1, 2].includes(level) && Number.isFinite(offset), o.name)
     const p = new Vector3(),
       q = new Quaternion(),
       size = new Vector3()

@@ -1,4 +1,5 @@
-import { fiveWay, fourWay, azaleaToStation, theatreRoute } from './junction.ts'
+import { avenueCrossings, avenueMasts, busArm, diagonal, stationArms } from '../avenuePlan.ts'
+import { fiveWay, fourWay, stationWay, azaleaToStation, theatreRoute } from './junction.ts'
 import {
   junctionMasts,
   junctionCrossings,
@@ -27,6 +28,7 @@ export const crossings: [Point, Point][] = [
   stationCrossing,
   rotaryCrossing,
   ...junctionCrossings,
+  ...avenueCrossings,
 ]
 export function signal(i: number) {
   const [[x, z], [u, v]] = crossings[i],
@@ -69,6 +71,8 @@ type Signal = ReturnType<typeof signal>
 export function signalPost(g: Signal, end: number): Point {
   // The road bends at both station approaches. A post perpendicular to
   // the straight pedestrian route would stand in a lane or on a guardrail.
+  if (g.i === 3 && !end) return avenueMasts[0][0]
+  if (g.i === busArm || g.i === diagonal) return avenueMasts[g.i - busArm][end]
   if (linkedArm(g.i)) return junctionMasts[g.i - firstArm][end]
   const h = end ? 2.6 : -2.6
   let s = end * g.length
@@ -107,7 +111,17 @@ const road: Point[] = [
   [13.3, 75],
   [-1, 110],
 ]
-const avenue = (sign: number): Point[] => road.map(([x, z]): Point => [x + sign * 1.32, z])
+// Offset the lane across the actual carriageway. Translating east
+// alone squeezed the two directions together on the diagonal bend.
+const avenue = (sign: number): Point[] =>
+  road.map(([x, z], i): Point => {
+    const a = road[Math.max(i - 1, 0)],
+      b = road[Math.min(road.length - 1, i + 1)]
+    const dx = b[0] - a[0],
+      dz = b[1] - a[1]
+    const k = (sign * 1.32) / Math.hypot(dx, dz)
+    return [x + dz * k, z - dx * k]
+  })
 const loop = (d: number): Point[] => [
   [berth[0], berth[1] - d],
   [-17, -41.56 - d],
@@ -157,8 +171,9 @@ function lane(points: Point[], ring: boolean, signals: Signal[]) {
   // A through lane can cross two junctions in either order. Bind each
   // entry to its own exit once, in the lane's direction of travel.
   const paired = new Map<(typeof stops)[number], (typeof stops)[number]>()
-  for (const match of [fiveArms, parkArms]) {
-    const pair = stops.filter(({ g }) => match(g.i))
+  for (const match of [fiveArms, parkArms, stationArms]) {
+    // The diagonal is in the middle of the junction, with no stop bar.
+    const pair = stops.filter(({ g }) => g.i !== diagonal && match(g.i))
     if (!pair.length) continue
     if (pair.length !== 2) throw new Error('Incomplete junction in traffic lane')
     paired.set(pair[0], pair[1])
@@ -214,8 +229,32 @@ function pedestrian(g: Signal, i: number) {
   // the zebra and pass behind the signal mast before turning along the kerb.
   const side = Math.sign(offset),
     // Less space to turn between West Park Building and the west mast.
-    run = g.i === 14 ? 0.694 : linkedArm(g.i) ? 1.22 : g.i === 5 ? 1.36 : i < 2 ? 3.53 : 5.18,
-    depth = linkedArm(g.i) ? 0.67 : g.i === 0 ? 0.86 : i < 2 ? 0.78 : 1.11
+    run =
+      g.i === busArm
+        ? 0.283
+        : g.i === diagonal
+          ? 0.762
+          : g.i === 14
+            ? 0.694
+            : linkedArm(g.i)
+              ? 1.22
+              : g.i === 5
+                ? 1.36
+                : i < 2
+                  ? 3.53
+                  : 5.18,
+    depth =
+      g.i === busArm
+        ? 0.34
+        : g.i === diagonal
+          ? 0.67
+          : linkedArm(g.i)
+            ? 0.67
+            : g.i === 0
+              ? 0.86
+              : i < 2
+                ? 0.78
+                : 1.11
   let away = 0,
     along = 0,
     rest = 0,
@@ -300,7 +339,7 @@ function pedestrian(g: Signal, i: number) {
 export function network(mobile = false) {
   const signals = crossings.map((_, i) => signal(i)),
     north = [signals[2]],
-    east = [signals[0], signals[1], signals[3], signals[5]]
+    east = [signals[0], signals[1], signals[3], signals[5], signals[diagonal]]
   const outer = lane(loop(0), true, north),
     inner = lane(loop(3.65), true, north)
   const cars = [
@@ -385,9 +424,10 @@ export function network(mobile = false) {
     vehicle(road, i === 1 ? 'cab' : 'car', 0.082 + i * 0.039),
     ...(mobile ? [] : [vehicle(road, i === 2 ? 'car' : 'cab', 0.804 + i * 0.019)]),
   ])
-  const clocks = ([fiveArms, parkArms] as const).map((match, i) => {
-    const advance = i === 0 ? fiveWay(signals) : fourWay(signals)
-    const spans = throughCars.flatMap((car) =>
+  cars.push(...throughCars)
+  const clocks = ([fiveArms, parkArms, stationArms] as const).map((match, i) => {
+    const advance = [fiveWay, fourWay, stationWay][i](signals)
+    const spans = cars.flatMap((car) =>
       Array.from(car.track.paired)
         .filter(([entry]) => match(entry.g.i))
         .map(([entry, exit]) => ({
@@ -398,7 +438,6 @@ export function network(mobile = false) {
     )
     return { advance, match, spans }
   })
-  cars.push(...throughCars)
   const walkers = signals.flatMap((g) =>
     Array.from(
       { length: g.i === 3 ? (mobile ? 6 : 8) : mobile ? 2 : g.i < 2 ? 4 : g.i === 2 ? 3 : 2 },
@@ -418,7 +457,7 @@ export function network(mobile = false) {
       advance(dt, occupied, match(extraCrossing) || pedestrians.some((a) => a.active && match(a.g.i)))
     }
     for (const g of signals) {
-      if (linkedArm(g.i)) continue
+      if (linkedArm(g.i) || stationArms(g.i)) continue
       const busy = cars.some((c) =>
         c.track.stops.some((stop) => stop.g === g && Math.abs(stop.s - c.s) < c.l / 2 + singleCommitment),
       )
@@ -433,7 +472,7 @@ export function network(mobile = false) {
           gap = Math.min(gap, c.distance(other.s) - (l + other.l) / 2 - 1.85)
       for (const stop of track.stops) {
         const { s, g } = stop
-        if (linkedArm(g.i)) {
+        if (linkedArm(g.i) || stationArms(g.i)) {
           // Only the entry stop bar governs a through vehicle. Once
           // committed, it must keep going even if the signal changes.
           const exit = track.paired.get(stop)

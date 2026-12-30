@@ -21,9 +21,12 @@ import {southSigns} from "./src/shops/southSigns.ts"
 import {northSigns} from "./src/shops/northSigns.ts"
 import {lettering} from "./src/shops/lettering.ts"
 import {northArt} from "./src/shops/northRow.ts"
+import {palette} from "./src/shops/esolaArt.ts"
+import {coffeeArt} from "./src/coffeeArt.ts"
+import {travelArt} from "./src/travel.ts"
 import {plazaArt} from "./src/shops/plazaArt.ts"
-const w={mobile:false}
-window.sample = () => Object.fromEntries(Object.entries({sign:paintedSigns(),eats:diningArt(false),street:printed(w),prices:productAtlas(false),food:marketSigns(),names:nameplates(w),west:metroSigns(false),cranes:prizeAtlas(false),plaza:plazaArt(w),north:northArt(w),park:parkArt(w),letters:lettering(w),upper:northSigns(false),south:southSigns(false)}).map(([name,t])=>[name,t.image.toDataURL().split(',')[1]]))`,
+const w={mobile:false,tick(){}}
+window.sample = () => Object.fromEntries(Object.entries({sign:paintedSigns(),eats:diningArt(false),street:printed(w),prices:productAtlas(false),food:marketSigns(),names:nameplates(w),west:metroSigns(false),cranes:prizeAtlas(false),plaza:plazaArt(w),north:northArt(w),park:parkArt(w),letters:lettering(w),upper:northSigns(false),south:southSigns(false),mall:palette(w).tex,train:travelArt(),brew:coffeeArt()}).map(([name,t])=>[name,t.image.toDataURL().split(',')[1]]))`,
   },
   write: false,
   bundle: true,

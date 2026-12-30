@@ -1,3 +1,4 @@
+import { furnish } from './shops/fittings.ts'
 import { stationAnchor } from './west'
 import * as T from 'three'
 import { Batch, metal, wood, light } from './shops/mesh'
@@ -16,7 +17,7 @@ const white = 0xf9f6ea,
   dark = 0x303637,
   green = 0x12815a
 // Original destination illustrations shared by the posters and folded brochures.
-function travelArt() {
+export function travelArt() {
   const sheet = document.createElement('canvas')
   sheet.width = 2048
   sheet.height = 1024
@@ -154,9 +155,11 @@ export function travelOffice(w: World) {
       )
     p.fragmentShader =
       'varying vec4 room;\n' +
-      p.fragmentShader.replace(
-        '#include <color_fragment>',
-        `
+      p.fragmentShader
+        .replace('#include <map_fragment>', 'if ( vMapUv.x > 0. ) {\n#include <map_fragment>\n}')
+        .replace(
+          '#include <color_fragment>',
+          `
     #include <color_fragment>
     vec3 v=room.xyz;
     float materialId=room.w;
@@ -174,7 +177,7 @@ export function travelOffice(w: World) {
     if(abs(materialId-5.)<.1||abs(materialId-3.)<.1)shade=1.;
     diffuseColor.rgb*=shade;
    `,
-      )
+        )
   }
   const pane = new T.MeshPhongMaterial({
     transparent: true,
@@ -248,58 +251,64 @@ export function travelOffice(w: World) {
     return { s, parts: [install(b, 'door'), install(g, 'window', pane)] }
   })
   for (let i = 0; i < 2; i++) {
-    const x = -3.52 + i * 2.215
+    // Leave a 710 mm staff entrance at the north return. The wheelchair
+    // approach to the public door and the ticket machine remain as surveyed.
+    const x = -3.18 + i * 1.94
     body.sign(counter(i), x, 2.544, -6.388, 1.02, 0.362)
     for (const sign of [-1, 1]) body.pot(steel, x + sign * 0.383, 3.044, -6.401, 0.012, 0.754, 1, metal)
     for (const dx of [-0.439, 0.439])
       body.sign(card(i * 2 + (dx > 0 ? 1 : 0)), x + dx, 1.945, -7.745, 0.812, 1.185)
-    box(0xc5ae8d, x, 0.497, -5.81, 2.181, 0.986, 0.914, wood)
-    box(white, x, 1.004, -5.81, 2.195, 0.069, 1.017)
-    box(green, x, 0.831, -5.344, 2.185, 0.048, 0.033)
-    box(dark, x + 0.337, 1.265, -5.923, 0.498, 0.337, 0.052)
-    box(dark, x + 0.337, 1.127, -5.92, 0.062, 0.194, 0.082)
-    box(steel, x + 0.337, 1.069, -5.921, 0.282, 0.027, 0.179)
+    box(0xc5ae8d, x, 0.379, -5.925, 1.869, 0.75, 0.578, wood)
+    box(white, x, 0.768, -5.81, 1.918, 0.069, 1.017)
+    box(green, x, 0.595, -5.619, 1.869, 0.048, 0.033)
+    box(dark, x + 0.337, 1.029, -5.923, 0.498, 0.337, 0.052)
+    box(dark, x + 0.337, 0.908, -5.92, 0.062, 0.194, 0.082)
+    box(steel, x + 0.337, 0.816, -5.921, 0.282, 0.027, 0.179)
     // Forms, pen, small PIN pad and the cable shroud behind the screen.
-    box(0x395f59, x + 0.152, 1.045, -5.54, 0.39, 0.012, 0.287)
-    box(0xe3eddd, x + 0.143, 1.057, -5.55, 0.321, 0.014, 0.233, 0, 0.07)
+    box(0x395f59, x + 0.152, 0.809, -5.54, 0.39, 0.012, 0.287)
+    box(0xe3eddd, x + 0.143, 0.821, -5.55, 0.321, 0.014, 0.233, 0, 0.07)
     for (let j = 0; j < 4; j++)
-      box(0x849d95, x + 0.132, 1.065, -5.63 + 0.036 * j, j ? 0.215 : 0.142, 0.002, 0.004)
-    body.rod(0x244462, [x + 0.335, 1.065, -5.603], [x + 0.373, 1.052, -5.45], 0.008)
-    box(0x53585c, x + 0.617, 1.063, -5.529, 0.148, 0.048, 0.201)
-    box(0xcde4d3, x + 0.617, 1.088, -5.585, 0.112, 0.006, 0.052)
+      box(0x849d95, x + 0.132, 0.829, -5.63 + 0.036 * j, j ? 0.215 : 0.142, 0.002, 0.004)
+    body.rod(0x244462, [x + 0.335, 0.819, -5.603], [x + 0.372, 0.819, -5.45], 0.008)
+    box(0x53585c, x + 0.617, 0.827, -5.529, 0.148, 0.048, 0.201)
+    box(0xcde4d3, x + 0.617, 0.852, -5.585, 0.112, 0.006, 0.052)
     for (let k = 0; k < 9; k++)
       box(
         k === 8 ? green : dark,
         x + 0.617 + ((k % 3) - 1) * 0.039,
-        1.09,
+        0.854,
         -5.53 + 0.033 * Math.floor(k / 3),
         0.032,
         0.009,
         0.021,
       )
-    box(0x676b68, x + 0.337, 1.249, -5.893, 0.219, 0.119, 0.037)
+    box(0x676b68, x + 0.337, 1.013, -5.893, 0.219, 0.119, 0.037)
     for (const leg of [-0.201, 0.201])
-      for (const dz of [-0.21, 0.21]) box(steel, x + leg, 0.238, -4.623 + dz, 0.038, 0.451, 0.038, metal)
-    box(0x317967, x, 0.466, -4.61, 0.521, 0.119, 0.538)
-    box(0x396b5c, x, 0.798, -4.364, 0.54, 0.515, 0.084)
-    hit(x, -4.603, 0.562, 0.609)
+      for (const dz of [-0.21, 0.21]) box(steel, x + leg, 0.196, -4.84 + dz, 0.038, 0.358, 0.038, metal)
+    box(0x317967, x, 0.397, -4.84, 0.521, 0.119, 0.538)
+    box(0x396b5c, x, 0.713, -4.594, 0.54, 0.515, 0.084)
+    hit(x, -4.84, 0.562, 0.609)
   }
-  hit(-2.417, -6.532, 4.68, 2.49)
+  // Staff wicket connects the consultation counter to the side return.
+  hit(-4.498, -5.596, 0.698, 0.081)
+  hit(-2.21, -6.532, 3.872, 2.49)
   for (let i = 0; i < 6; i++) {
     const x = -4.18 + i * 0.697
-    box(oak, x, 0.67, -7.253, 0.672, 1.35, 0.638, wood)
-    box(steel, x, 1.024, -6.917, 0.182, 0.023, 0.036, metal)
+    box(oak, x, 0.67, -7.445, 0.672, 1.35, 0.456, wood)
+    box(steel, x, 1.024, -7.202, 0.182, 0.023, 0.036, metal)
   }
+  hit(-2.441, -7.445, 4.17, 0.472)
+  box(0xe0d9c7, 0.021, 1.761, -5.672, 0.06, 3.514, 4.224)
   for (const z of [-6.61, -5.41, -4.21]) {
     body.sign(card(z < -6 ? 5 : z < -5 ? 3 : 1), -0.014, 1.788, z, 0.863, 1.226, -Math.PI / 2)
     body.sign(card(z < -6 ? 0 : z < -5 ? 2 : 4), -4.832, 1.788, z, 0.863, 1.226, Math.PI / 2)
   }
-  for (const x of [-3.995, -1.78]) {
-    box(0x1b2424, x, 1.061, -5.57, 0.321, 0.087, 0.145)
-    box(0xeee9d8, x, 1.117, -5.538, 0.22, 0.032, 0.086)
-    box(steel, x, 1.23, -5.777, 0.018, 0.407, 0.018, metal)
-    box(dark, x, 1.415, -5.765, 0.28, 0.171, 0.044)
-    body.sign(counter(2), x, 1.415, -5.735, 0.254, 0.107)
+  for (const x of [-3.655, -1.715]) {
+    box(0x1b2424, x, 0.847, -5.57, 0.321, 0.087, 0.145)
+    box(0xeee9d8, x, 0.906, -5.538, 0.22, 0.032, 0.086)
+    box(steel, x, 0.994, -5.777, 0.018, 0.407, 0.018, metal)
+    box(dark, x, 1.179, -5.765, 0.28, 0.171, 0.044)
+    body.sign(counter(2), x, 1.179, -5.735, 0.254, 0.107)
   }
   // Number dispenser, consultation area and tiered stands of individual brochures.
   box(white, -0.597, 0.674, -2.18, 0.423, 1.339, 0.454)
@@ -342,11 +351,15 @@ export function travelOffice(w: World) {
       box(steel, x, y - 0.117, dz + 0.049, width, 0.022, 0.012, metal)
     }
   }
+  const stationery = new Batch(0, w.mobile)
+  furnish({ base: body, goods: body, small: stationery }, 'railDesk')
+  const near = install(stationery, 'paperwork')
   install(body, 'office')
   install(glass, 'glazing', pane)
   let slide = 0
   w.tick((t, dt) => {
     const [a, z] = atStation(w.walker.x, w.walker.z)
+    near.visible = a * a + (z + 4) * (z + 4) < 30 * 30
     const can = trading('travel', w.minute) || inTravel(w.walker.x, w.walker.z)
     const target = can && Math.abs(a - u) < 1.614 && Math.abs(z - d) < 2.03 ? 1 : 0
     slide += Math.sign(target - slide) * Math.min(Math.abs(target - slide), dt * 3.4)

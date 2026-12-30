@@ -9,7 +9,9 @@ import { esola } from './shops/esola.ts'
 import { skyWindows, plazaSkyline } from './shops/southSkyline.ts'
 import { southTiers, southUpper, southReturn } from './shops/southReturns.ts'
 import { arcadeStairs } from './arcadeStairs.ts'
-import { westCanopy, westCorner } from './westCorner.ts'
+import { avenueByLot } from './avenuePlan.ts'
+import { installStair } from './avenue.ts'
+import { westCorner } from './westCorner.ts'
 import { eyewear, glassesCorner, glassesParapet } from './shops/eyewear.ts'
 import { shopPlan, streetside } from './shops/neighbours.ts'
 import { arcade, entrances } from './west.ts'
@@ -511,7 +513,8 @@ function building(
   const p = facadeOutline(id, clockwise(item.p))
   if (p.length < 3) return
   if (id === '713c2da5') return arcadeStairs(world)
-  if (id === 'a267374d') return westCanopy(world, p, h)
+  const gate = avenueByLot.get(id)
+  if (gate) return installStair(world, gate)
   if (h < 3.6 && near && p.every(([, z]) => z < -30)) return shelter(world, out, p, h, id)
   const games = id === nishiike
   if (id === annexId) return annex(world, out, p, h)

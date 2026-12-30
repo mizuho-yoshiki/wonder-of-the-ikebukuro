@@ -162,11 +162,11 @@ test('冬のイルミネーションの点灯と消灯', () => {
   for (const s of ['spring', 'summer', 'autumn']) assert.ok(!winterLights(s, 1200))
 })
 test('両画質で駅前までの信号と車、横断者を用意する', () => {
-  assert.equal(crossings.length, 15)
+  assert.equal(crossings.length, 17)
   for (const mobile of [false, true]) {
     const n = network(mobile)
     assert.equal(n.cars.length, mobile ? 21 : 27)
-    assert.equal(n.walkers.length, mobile ? 34 : 41)
+    assert.equal(n.walkers.length, mobile ? 38 : 45)
   }
 })
 

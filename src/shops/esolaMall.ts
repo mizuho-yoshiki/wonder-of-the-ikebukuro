@@ -2,7 +2,7 @@ import { PlaneGeometry } from 'three'
 import { type Store, metal, light, wood, vinyl, enamel, satin, print, fabric, tile } from './mesh.ts'
 import { prototypeMesh, footShade } from './fixtures.ts'
 import { frame, glazing, cabinet, spots, runner } from './windows.ts'
-import { label, mall, tonic, herb, gift, feature } from './esolaArt.ts'
+import { label, tonic, herb, gift, feature } from './esolaArt.ts'
 
 const dark = 0x221817,
   black = 0x201e24,
@@ -16,11 +16,7 @@ function bottle(s: Store, x: number, y: number, z: number, i: number, scale = 1)
   const angle = 0.128 * Math.sin(i * 46 + x * 22)
   const r = scale * 0.911,
     h = scale * 0.916
-  g.add(prototypeMesh(simple ? 'SakeLow' : 'Sake'), 0x251719, [x, y, z], [r, h, r], enamel, [
-    0,
-    angle,
-    0,
-  ])
+  g.add(prototypeMesh(simple ? 'SakeLow' : 'Sake'), 0x251719, [x, y, z], [r, h, r], enamel, [0, angle, 0])
   g.add(
     prototypeMesh(simple ? 'WrapLow' : 'Wrap'),
     0xffffff,
@@ -57,13 +53,7 @@ export function salon(s: Store) {
   g.sign(tonic, tower, 1.581, -0.843, 0.961, 1.349, 0, 0, light)
   g.box(gold, tower, 2.39, -0.937, 1.66, 0.029, 0.31, metal)
   g.box(0xffb44f, tower, 2.785, -0.961, 1.624, 0.017, 0.173, light)
-  for (let i = 0; i < 15; i++)
-    bottle(s, tower + 0.105 * (i - 7), 2.406, -0.875, [0, 0, 1, 2, 3][Math.floor(i / 3)], 0.985)
-  for (const u of [tower - 0.691, tower + 0.668]) {
-    g.pot(gold, u, 0.93, -0.759, 0.088, 0.24, 1, metal)
-    g.pot(0x381a22, u, 1.078, -0.759, 0.085, 0.054, 1, satin)
-    f.pot(gold, u, 1.111, -0.759, 0.081, 0.014, 1, metal)
-  }
+  // The illuminated bottle frieze and tester island are assembled in Blender.
   for (let i = 0; i < 3; i++) {
     const x = (i - 1) * 1.472
     cabinet(s, x, 0.082, -3.128, 1.406, 0.611, 0.565, 2, 0x3d241e, gold)
@@ -78,15 +68,7 @@ export function salon(s: Store) {
         if (j === 3 || (i === 1 && j % 2)) bottle(s, u, y + 0.019, -2.935, i * 5 + j + (k >> 2), 0.907)
         else {
           const height = 0.106 + 0.116 * ((j + k + 1) % 2)
-          g.box(
-            k % 4 === 3 ? 0x784329 : 0xffedcd,
-            u,
-            y + 0.019 + height / 2,
-            -2.988,
-            0.116,
-            height,
-            0.161,
-          )
+          g.box(k % 4 === 3 ? 0x784329 : 0xffedcd, u, y + 0.019 + height / 2, -2.988, 0.116, height, 0.161)
           f.box(gold, u, y + 0.061, -2.899, 0.107, 0.012, 0.01, metal)
         }
       }
@@ -96,11 +78,6 @@ export function salon(s: Store) {
   frame(g, -1.472, 1.346, -3.025, 1.224, 1.211, 0.023, gold)
   g.sign(feature(0), -1.472, 1.346, -3.016, 1.183, 1.168, 0, 0, light)
   cabinet(s, -1.793, 0.082, -1.593, 0.914, 0.737, 1.53, 1, dark, gold)
-  for (let i = 0; i < 4; i++) {
-    bottle(s, -1.981 + 0.122 * i, 0.822, -1.277, 4 + i)
-    g.pot(ivory, -1.929 + 0.145 * i, 0.892, -0.985, 0.056, 0.141, 1, satin)
-    f.pot(gold, -1.929 + 0.145 * i, 0.97, -0.985, 0.057, 0.019, 1, metal)
-  }
   footShade(g, 0xf2c994, [-1.793, 0.082, -1.59], 1.276, 1.986, vinyl)
   // Three clear rows suspended under the soffit, just like the shop photo.
   b.box(0x5a331b, -0.404, 2.787, -0.323, 2.766, 0.641, 0.059, wood)
@@ -132,7 +109,8 @@ export function lobby(s: Store) {
     const x = a * (side - 0.375)
     b.box(black, x, 1.378, -0.056, 0.749, 2.822, 0.278, metal)
     g.box(0x443b37, x, 1.35, 0.099, 0.644, 2.123, 0.043, metal)
-    g.sign(mall, x, 1.373, 0.128, 0.595, 1.833)
+    // On the left, three columns of small menus beneath the name.
+    // The right jamb has a lit directory. See wardrobe.py.
     b.box(0xbcb4a2, a * 2.281, 1.536, -2.551, 0.418, 3.158, 0.468, metal)
     g.box(0xffedc4, a * 2.281, 1.61, -2.308, 0.222, 2.469, 0.019, light)
     for (let i = 0; i < 4; i++) {

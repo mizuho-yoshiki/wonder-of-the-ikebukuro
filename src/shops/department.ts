@@ -72,13 +72,7 @@ function pendant(s: Store, x: number, y: number, z: number, i: number) {
       metal,
       6,
     )
-    f.rod(
-      gold,
-      [x + j * 0.05, y + 0.247, z + 0.002],
-      [x + j * 0.046, y + 0.263, z - 0.039],
-      0.0034,
-      metal,
-    )
+    f.rod(gold, [x + j * 0.05, y + 0.247, z + 0.002], [x + j * 0.046, y + 0.263, z - 0.039], 0.0034, metal)
   }
   f.oval(gold, x, y + 0.103, z + 0.086, 0.016, 0.022, 0.006, 0, 0, metal, true)
   f.oval(i % 2 ? 0x2f7585 : 0x9a2334, x, y + 0.102, z + 0.091, 0.011, 0.016, 0.005, 0, 0, satin, true)
@@ -257,13 +251,7 @@ function textiles(s: Store) {
     const x = -1.877 + i * 0.218,
       h = i % 3 === 1 ? 0.706 : 0.613 + 0.086 * Math.cos(i * 3.67)
     const colour = colours[(i + 1) % 7]
-    g.add(
-      part('Scarf'),
-      colour,
-      [x, 2.066 - h, -0.79],
-      [0.927, h / 0.331, 1],
-      i % 3 === 2 ? plaid : linen,
-    )
+    g.add(part('Scarf'), colour, [x, 2.066 - h, -0.79], [0.927, h / 0.331, 1], i % 3 === 2 ? plaid : linen)
     g.box(colour, x - 0.014, 2.037, -0.813, 0.124, 0.048, 0.086, linen)
     for (let j = 0; j < 5; j++)
       f.rod(
@@ -295,9 +283,12 @@ function leather(s: Store) {
     const x = -1.438 + 1.441 * i
     const high = i === 1 ? 2.493 : i === 0 ? 2.209 : 2.373
     b.box(i === 1 ? green : 0xdbb68f, x, 0.397 + high * 0.5, -1.52, 1.416, high, 0.148, wood)
-    for (const u of [-0.502, 0.502]) b.pot(brass, x + u, 2.041, -1.183, 0.012, 2.32, 1, metal)
+    const lower = 1.394 + (i === 1 ? 0.083 : -0.073)
+    const stop = lower - 0.068 // seat in the brass nut on the lower carrier
+    for (const u of [-0.502, 0.502])
+      b.pot(brass, x + u, (3.201 + stop) / 2, -1.183, 0.012, 3.201 - stop, 1, metal)
     for (let j = 0; j < 2; j++) {
-      const top = 1.394 + 0.693 * j + (i === 1 ? 0.083 : -0.073)
+      const top = lower + 0.693 * j
       b.box(0xba9062, x, top - 0.022, -1.179, 1.172, 0.044, 0.419, wood)
       b.box(0xffeabb, x, top - 0.055, -1.014, 1.103, 0.014, 0.038, light)
       for (let k = 0; k < (i === 1 ? 1 : 2); k++) {
@@ -367,6 +358,7 @@ export function stationStores(w: World) {
   rotaryCase(ads)
   showWindow(ads, 'tobu', tex, (m) => 0.18 + 0.82 * displayPower(m, 480, 1320), '東武 / 広場の掲示')
 }
+export const wingFeatures = ['bridgeGate', 'tobuCloth', 'tobuBag', 'tobuJewels'] as const
 const bays = ['扉', '服飾雑貨', 'バッグ', 'アクセサリー'] as const
 export function wingStore(w: World, i: number, grade: number) {
   if (i >= bays.length) return false
@@ -375,6 +367,8 @@ export function wingStore(w: World, i: number, grade: number) {
   const s = windowAt(w, extension.at(u, offset), along, pitch - 0.472, grade)
   if (!i) vestibule(s, false)
   else showcase(s, [textiles, leather, jewellery][i - 1])
+  // Four different installations share the same reflected plaza and opening hours.
+  s.fit(wingFeatures[i])
   showWindow(s, 'accessories', plazaArt(w), power, '東武 / 連絡橋側の' + bays[i])
   return true
 }

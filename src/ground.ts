@@ -3,6 +3,7 @@ import { terrain } from './terrain.ts'
 import { reflectedView, pavingMask, ReflectionCadence, waterUV } from './pavementWater.ts'
 import { beds as parkBeds, boards as parkBoards } from './parkBoundary.ts'
 import { galleryLight, junctionHours, junctionPools, paintJunction, poolFragment } from './junctionPaint.ts'
+import { avenueCut } from './avenuePlan.ts'
 import { junctionCut, hoods } from './junctionAccess.ts'
 import { arcadeCut } from './arcadeSteps.ts'
 import { booth } from './square.ts'
@@ -601,6 +602,7 @@ export function ground(w: World, city: any) {
    vec2 pt=plaza.xz;
    ${arcadeCut}
    ${junctionCut}
+   ${avenueCut}
    if(pt.x>74. && pt.y< -44.) {
       vec2 sf=pt-vec2(115.08,-107.31);
       vec2 axis=vec2(${Math.cos(gateYaw)},${-Math.sin(gateYaw)});
@@ -1015,7 +1017,8 @@ export function ground(w: World, city: any) {
     uni.rain.value = w.wetness
   })
   const cadence = new ReflectionCadence()
-  let reflectedLight = false, reflectedService = false
+  let reflectedLight = false,
+    reflectedService = false
   return function mirrorPass(renderer: T.WebGLRenderer, cam: T.PerspectiveCamera, t: number) {
     // A frozen comparison has no camera movement or elapsed time to
     // invalidate the old reflection when changing the selected condition.

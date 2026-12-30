@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type { Store, V } from './mesh.ts'
+import type { Batch, V } from './mesh.ts'
 import type { Label } from './signs.ts'
 import { cutwork, fitout } from './fitout.ts'
 
@@ -43,7 +43,7 @@ function unpack(id: number) {
   return (shared[id] = g)
 }
 const shade: Label = [2, 2, 2044, 1020]
-export function furnish(store: Store, key: string) {
+export function furnish(store: Record<'base' | 'goods' | 'small', Batch>, key: string) {
   if (!Object.hasOwn(fitout, key)) return
   const data = bytes(fitout[key])
   const layers = [store.base, store.goods, store.small]

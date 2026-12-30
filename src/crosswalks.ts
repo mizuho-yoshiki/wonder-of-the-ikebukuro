@@ -1,3 +1,4 @@
+import { avenueWidths, busArm } from './avenuePlan.ts'
 import { firstArm, zebraWidths } from './junctionPlan.ts'
 import { clockCrossings } from './clockWalk.ts'
 import type { Point } from './bounds.ts'
@@ -30,9 +31,7 @@ export const approachKerbs: Point[][] = [
   ],
   [
     [30, -89.79],
-    [40.49, -83.59],
-    [41.68, -82.54],
-    [42.03, -81.74],
+    [38.5, -84.76],
   ],
   [
     [36.44, -43.94],
@@ -44,9 +43,7 @@ export const approachKerbs: Point[][] = [
     [50.88, -71.2],
   ],
   [
-    [54.72, -74.54],
-    [56.19, -75.46],
-    [57.84, -75.82],
+    [59.02, -75.92],
     [62.19, -75.79],
     [65.82, -74.14],
     [68.72, -72.4],
@@ -88,6 +85,18 @@ export const droppedKerbs: Point[][] = [
     [72.39, -69.09],
   ],
   [west(44.73, 20.89), west(43.55, 26.14)],
+  [
+    [38.5, -84.76],
+    [40.49, -83.59],
+    [41.68, -82.54],
+    [42.03, -81.74],
+  ],
+  [
+    [54.72, -74.54],
+    [56.19, -75.46],
+    [57.84, -75.82],
+    [59.02, -75.92],
+  ],
 ]
 
 // Short, unsignalled crossings on the side roads.
@@ -126,6 +135,7 @@ const stops: Record<number, [number, number, number][]> = {
   12: [[9.28, 15.89, -4.08]],
   13: [[9.81, 16.94, -4.08]],
   14: [[5.36, 8.861, -4.08]],
+  15: [[12.42, 19.35, -4.08]],
 }
 
 // Intersect the zebra with the PLATEAU carriageways, excluding the rebuilt
@@ -143,7 +153,7 @@ export function crosswalks(roads: Road[], crossings: Crossing[]) {
       dz = (v - z) / length
     const angle = Math.atan2(dz, dx)
     let spans: Span[] = [[0, length]]
-    const depth = zebraWidths[i - firstArm] ?? 3.8
+    const depth = zebraWidths[i - firstArm] ?? avenueWidths[i - busArm] ?? 3.8
     const steps = i >= firstArm ? 24 : 4
     for (let sample = 0; sample <= steps; sample++) {
       const h = (sample / steps - 0.5) * depth

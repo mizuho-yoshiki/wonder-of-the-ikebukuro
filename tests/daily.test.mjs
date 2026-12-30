@@ -15,7 +15,7 @@ import {
 } from '../src/timetable.ts'
 import { times } from '../src/calendar.ts'
 import { frontage } from '../src/frontage.ts'
-import { ribs, warning, accessCovers, gateRows } from '../src/tactile.ts'
+import { ribs, warning, accessCovers, gateRows, avenueRows } from '../src/tactile.ts'
 import { readFileSync } from 'node:fs'
 
 test('噴水は8時から毎時3回、各11分間。19時40分が最終回', () => {
@@ -113,8 +113,15 @@ test('警告ブロックは全て誘導路に接続し、マンホールを避�
   for (const tile of warning) {
     // A single landing now spans both escalator lanes. Every tile must
     // be reachable from a rib endpoint over contiguous studded modules.
-    const row = gateRows.find((r) => r.tiles.includes(tile))
-    const [a, b] = row ? row.head.outside : tile
+    const station = avenueRows.find((r) => r.tiles.includes(tile))
+    const row = station ?? gateRows.find((r) => r.tiles.includes(tile))
+    // The station flights connect from the end of the row instead of
+    // detouring over the centre stud. Both edges must stay on the pavement.
+    const [a, b] = station
+      ? station.tiles[station.head.code === '9' ? 0 : station.tiles.length - 1]
+      : row
+        ? row.head.outside
+        : tile
     if (row) {
       assert.equal(row.tiles[Math.floor(row.tiles.length / 2)], row.head.outside)
       for (let i = 1; i < row.tiles.length; i++) {

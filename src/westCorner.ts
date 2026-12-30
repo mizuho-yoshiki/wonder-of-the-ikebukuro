@@ -1,6 +1,5 @@
 import * as T from 'three'
 import { finish } from './fixtures.ts'
-import { elevation } from './pavement.ts'
 import { Batch, metal, light } from './shops/mesh.ts'
 import type { Point } from './bounds'
 import type { World } from './world'
@@ -46,7 +45,6 @@ function artwork(w: World) {
     ['#227678', '貸 会 議 室', 'RENTAL SPACE'],
     ['#333943', '西 口  ビ ル', 'WEST  BUILDING'],
     ['#854039', '貸 事 務 所', 'OFFICE'],
-    ['#19313a', '↓　地下入口', 'UNDERGROUND'],
   ].entries()) {
     const x = i < 3 ? 128 : 588,
       y = (i % 3) * 166
@@ -68,16 +66,7 @@ function artwork(w: World) {
 const steel = 0xc1c8ca,
   frame = 0x363e49,
   stone = 0x898989
-function board(
-  b: Batch,
-  i: number,
-  x: number,
-  y: number,
-  z: number,
-  width: number,
-  h: number,
-  yaw = 0,
-) {
+function board(b: Batch, i: number, x: number, y: number, z: number, width: number, h: number, yaw = 0) {
   b.sign([(i < 3 ? 128 : 588) * 2, (i % 3) * 332, 860, 316], x, y, z, width, h, yaw)
 }
 
@@ -106,16 +95,7 @@ function stairwell(b: Batch, width: number, top: number, base: number) {
     const start = mid - (dir * run) / 2
     box(0x727981, mid - dir * (clear / 2 - 0.36), y, -0.896, 0.73, 0.129, 1.59)
     if (k < 16)
-      box(
-        0xfffadd,
-        mid - dir * (clear / 2 - 0.36),
-        y + dy * 2 - 0.096,
-        -0.88,
-        0.36,
-        0.058,
-        0.41,
-        light,
-      )
+      box(0xfffadd, mid - dir * (clear / 2 - 0.36), y + dy * 2 - 0.096, -0.88, 0.36, 0.058, 0.41, light)
     box(0x889291, mid, y + dy / 2 - 0.09, z, Math.hypot(run, dy), 0.12, 0.79, 0, 0, 0, dir * angle)
     // Keep stringers and handrails on upper levels even without individual treads.
     if (!b.mobile || k < 8)
@@ -177,10 +157,8 @@ function lobby(b: Batch, len: number, base: number) {
     for (let j = 0; j < 3; j++)
       box(steel, mid + side * (0.024 + j * 0.57), 1.61, -0.533, 0.049, 2.8, 0.069, metal)
     box(steel, mid + side * 0.19, 1.27, -0.425, 0.034, 0.59, 0.045)
-    for (const dy of [-0.25, 0.25])
-      box(steel, mid + side * 0.19, 1.27 + dy, -0.492, 0.034, 0.033, 0.134)
-    for (const dy of [0.33, 2.44, 2.93])
-      box(steel, mid + side * 0.575, dy, -0.526, 1.17, 0.086, 0.041)
+    for (const dy of [-0.25, 0.25]) box(steel, mid + side * 0.19, 1.27 + dy, -0.492, 0.034, 0.033, 0.134)
+    for (const dy of [0.33, 2.44, 2.93]) box(steel, mid + side * 0.575, dy, -0.526, 1.17, 0.086, 0.041)
     box(0x6f888d, mid + side * 0.58, 2.677, -0.529, 0.504, 0.361, 0.038)
   }
   box(0x645f55, mid, 0.19, -0.555, len - 1.79, 0.13, 1.25)
@@ -191,14 +169,7 @@ function lobby(b: Batch, len: number, base: number) {
   for (let j = 0; j < 5; j++) board(b, j % 5, 0.49, 2.65 - j * 0.36, 0.029, 0.786, 0.323)
 }
 
-function frontage(
-  b: Batch,
-  len: number,
-  base: number,
-  h: number,
-  cornermost: boolean,
-  side: boolean,
-) {
+function frontage(b: Batch, len: number, base: number, h: number, cornermost: boolean, side: boolean) {
   const box = b.box.bind(b),
     mid = len / 2
   const floors = cornermost ? 9 : 8
@@ -274,8 +245,7 @@ function frontage(
       board(b, side === 1 ? 0 : 2, x, 3.15, 0.221, 1.649, 0.487)
       box(0xfff1dd, x, 2.879, 0.181, 1.581, 0.039, 0.057, light)
     }
-    for (const u of [0.18, len - 0.18])
-      box(0xa8a6a2, u, (base + h) / 2, 0.11, 0.325, h - base, 0.32)
+    for (const u of [0.18, len - 0.18]) box(0xa8a6a2, u, (base + h) / 2, 0.11, 0.325, h - base, 0.32)
     for (let i = 0; i < 4; i++) {
       const y = 6 + i * 6.21
       box(frame, 0.52, y, 0.82, 0.29, 5.281, 1.68)
@@ -295,10 +265,7 @@ function frontage(
 
 export function westCorner(w: World, id: string, a: Point, end: Point, h: number, base: number) {
   const tower = id === '29c0a6a7'
-  if (
-    !base ||
-    !(tower ? [30.95, 35.36, 34.61].includes(a[0]) : id === 'f8055812' && a[0] === 27.56)
-  )
+  if (!base || !(tower ? [30.95, 35.36, 34.61].includes(a[0]) : id === 'f8055812' && a[0] === 27.56))
     return false
   const dx = end[0] - a[0],
     dz = end[1] - a[1],
@@ -325,57 +292,4 @@ export function westCorner(w: World, id: string, a: Point, end: Point, h: number
     w.tick(() => (pane.opacity = 0.49 - 0.33 * w.illumination))
   }
   return true
-}
-
-export function westCanopy(w: World, p: Point[], h: number) {
-  const [a, e, f, r] = p
-  // The short side visible from the station in 043 has a continuous white parapet.
-  const yaw = Math.atan2(e[1] - a[1], a[0] - e[0])
-  const len = Math.hypot(e[0] - a[0], e[1] - a[1]),
-    depth = Math.hypot(r[0] - a[0], r[1] - a[1])
-  const center: Point = [(a[0] + f[0]) / 2, (a[1] + f[1]) / 2]
-  const y = elevation(...center),
-    top = h - y
-  const b = new Batch(0, w.mobile),
-    box = b.box.bind(b)
-  const end = len / 2 - 0.31,
-    side = depth / 2 - 0.188
-  box(0xb4b2ac, 0, top - 0.118, 0, len, 0.206, depth)
-  box(0xd6d5ce, 0, top - 0.036, 0, len + 0.046, 0.071, depth + 0.046)
-  box(0xeceae1, 0, top - 0.223, 0, len - 0.132, 0.021, depth - 0.139)
-  for (const s of [-1, 1]) {
-    const z = s * side
-    box(0x928d84, 0, 0.495, z, 2 * end, 1, 0.15)
-    box(0xf2eee2, 0, 1.026, z, 2 * end + 0.062, 0.087, 0.219)
-    for (let i = 0; i < 12; i++)
-      box(0xe6e4d8, ((i - 5.5) * end) / 6, 0.55, z, end / 6 - 0.014, 0.844, 0.167)
-    for (const x of [-end + 0.094, 0, end - 0.094]) {
-      box(0xf1eee2, x, (top + 0.81) / 2, z, 0.157, top - 1.168, 0.149)
-      box(steel, x, 1.163, z, 0.178, 0.209, 0.166, metal)
-      box(0xd9d6c9, x, top - 0.347, z, 0.28, 0.228, 0.186)
-    }
-    for (const x of [-2, 0, 2]) box(0xfff8da, x, top - 0.26, z * 0.59, 1.27, 0.048, 0.115, light)
-    // Only the visible head of the flight is known. No underground link.
-    b.rod(steel, [-1.24, 0.106, s * 0.837], [0.64, 0.989, s * 0.837], 0.047, metal)
-    b.rod(steel, [0.64, 0.989, s * 0.837], [end - 0.176, 0.989, s * 0.837], 0.047, metal)
-    for (const x of [0.7, 1.87, end - 0.2]) box(frame, x, 0.91, s * 0.887, 0.05, 0.177, 0.097)
-    box(frame, 2.8, top - 0.43, s * 0.501, 0.036, 0.559, 0.039)
-  }
-  box(0xe2e0d6, -end, 0.515, 0, 0.17, 1.07, 2 * side)
-  box(0x15191b, 0, 0.025, 0, end * 2, 0.038, side * 2)
-  for (let i = 0; i < 7; i++)
-    box(
-      [0x999990, 0x787970, 0x65655f, 0x545149, 0x424240, 0x33312e, 0x242325][i],
-      end - 0.15 - i * 0.278,
-      0.051 - i * 0.0008,
-      0,
-      0.229,
-      0.012,
-      side * 2 - 0.182,
-    )
-  box(frame, 2.8, top - 0.811, 0, 0.073, 0.504, 1.625)
-  board(b, 5, 2.844, top - 0.811, 0, 1.59, 0.468, Math.PI / 2)
-  board(b, 5, 2.756, top - 0.811, 0, 1.59, 0.468, -Math.PI / 2)
-  w.box(...center, 2 * end + 0.082, 2 * side + 0.177, yaw)
-  finish(w, b, 'West corner / subway canopy', center, yaw, y, artwork(w))
 }

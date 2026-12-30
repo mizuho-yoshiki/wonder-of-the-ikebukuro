@@ -21,6 +21,7 @@ import {
   west,
   localWest,
 } from './west.ts'
+import { avenueStairs, avenueCrossings } from './avenuePlan.ts'
 import { c9, hoods, parkStair } from './junctionAccess.ts'
 import { junctionRibs, junctionCrossings } from './junctionPlan.ts'
 import type { Point } from './bounds'
@@ -52,6 +53,21 @@ export function plazaTile(x: number, z: number) {
   const [u, d] = localWest(x, z)
   return u > -20 && u < 46 && d > 1 && d < 32
 }
+// Narrow station heads have room for three or five plates. None extend onto the kerb.
+export const avenueRows = avenueStairs.map((head) => {
+  const r = Math.floor(((head.width - 0.43) / 0.55 - 1) / 2)
+  const tiles = Array.from({ length: r * 2 + 1 }, (_, i) =>
+    i === r ? head.outside : head.at((i - r) * 0.55, -0.73),
+  )
+  return { head, tiles }
+})
+const gate8 = avenueRows[0],
+  gate9 = avenueRows[1]
+export const southBusFork = gate8.head.at(2.45, -0.73)
+export const northBusFork = gate9.head.at(-3.35, -0.73)
+const westFork: Point = [53.95, -102.04],
+  northFork: Point = [55.59, -102.04]
+export const takeawayBend = gate9.head.at(-3.35, 8.72)
 export const tactile: Point[][] = [
   [
     theatreTurn,
@@ -98,10 +114,7 @@ export const tactile: Point[][] = [
   [cafeEast, cafeFork],
   [theatreTurn, [theatreCrossing[0][0], -39.79]],
   [theatreCrossing[1], northWalk[0]],
-  [
-    [60.6, -101.58],
-    [59, -103.94],
-  ],
+  [[60.6, -101.58], rotaryCrossing[0], [59, -103.94]],
   // Landing and return from the unsignalled street to the arcade.
   [[23.12, 36.94], [22.67, 39.9], annexBend, glassDoor, clockBend, [15.41, 54.57]],
   [dialLanding, dialFork, laneLanding],
@@ -111,6 +124,14 @@ export const tactile: Point[][] = [
   // Both walks share the last fork and the strip to the station crossing.
   [...southWalk].reverse().concat(metroWalk.slice(3, -2)),
   ...junctionRibs,
+  [machineTurn, avenueCrossings[0][0]],
+  [gate8.tiles.at(-1)!, southBusFork],
+  [southBusFork, machineTurn],
+  [avenueCrossings[0][1], westFork, northFork, avenueCrossings[1][0]],
+  [westFork, takeawayBend, northBusFork],
+  [northBusFork, gate9.tiles[0]],
+  [northFork, rotaryCrossing[0]],
+  [arcadeBend, avenueCrossings[1][1]],
 ]
 // Both lanes of the wide entrances or the full width of the 2a flight.
 // Keep the half modules within the cheeks. The same grid drives the
@@ -123,6 +144,8 @@ export const gateRows = hoods.map((head) => {
   return { head, tiles }
 })
 export const warning: Point[] = [
+  ...avenueRows.flatMap((r) => r.tiles),
+  takeawayBend,
   ...gateRows.flatMap((row) => row.tiles),
   annexBend,
   glassDoor,
@@ -156,10 +179,15 @@ const stationYaw = Math.atan2(
 )
 export function landingYaw(p: Point) {
   if (p === c9.outside) return c9.yaw - Math.PI / 2
+  for (const pair of avenueCrossings)
+    if (pair.includes(p)) return Math.atan2(pair[0][1] - pair[1][1], pair[1][0] - pair[0][0])
+  for (const { head, tiles } of avenueRows) if (tiles.includes(p)) return head.yaw
   for (const { head, tiles } of gateRows) if (tiles.includes(p)) return head.yaw
   for (const [a, b] of [...clockCrossings, ...junctionCrossings])
     if (p === a || p === b) return Math.atan2(a[1] - b[1], b[0] - a[0])
-  if (p === rotaryCrossing[1] || p === rotaryElbow) {
+  if (p === southBusFork) return gate8.head.yaw
+  if (p === northBusFork) return gate9.head.yaw
+  if (p === rotaryCrossing[0] || p === rotaryCrossing[1] || p === rotaryElbow) {
     const [a, b] = rotaryCrossing
     return Math.atan2(a[1] - b[1], b[0] - a[0])
   }

@@ -1,12 +1,6 @@
+import { avenueStairs } from './avenuePlan.ts'
 import { front } from './nishiike.ts'
-import {
-  cellarAwning,
-  deckHeight,
-  soyDeck,
-  extension,
-  laneAwningDepth,
-  laneFront,
-} from './shopRoofs.ts'
+import { cellarAwning, deckHeight, soyDeck, extension, laneAwningDepth, laneFront } from './shopRoofs.ts'
 import type { Point } from './bounds.ts'
 
 // Metres in the park frame. A and B are the centres of the short ends.
@@ -82,9 +76,8 @@ const north = [
   roof([8.205, -67.99], [13.395, -67.91], 0.86, 3.03),
   roof([-55.065, -73.005], [-50.28, -80.985], 1.395, 2.96),
   roof([-29.615, -81.61], [-27.915, -84.45], 0.762, 2.92),
-  roof([32.61, -86.73], [39.36, -82.46], 1.196, 3.46),
+  ...avenueStairs.map(({ a, b, width, height }) => roof(a, b, width / 2, height)),
   roof([18.24, -95.725], [22.09, -93.28], 0.807, 3.23),
-  roof([44.77, -105.805], [51.33, -102.005], 1.855, 3.3),
   roof([-1.99, -107.575], [1.9, -105.21], 0.85, 2.81),
   roof([63.73, -108.78], [66.585, -116.145], 1.773, 3.27),
   roof([-92.7, -108.205], [-90.525, -113.625], 0.574, 3),
@@ -167,8 +160,7 @@ export function extraRoof(x: number, z: number): boolean {
   for (const r of list) {
     const dx = x - r.x,
       dz = z - r.z
-    if (Math.abs(dx * r.c + dz * r.s) <= r.radius && Math.abs(dz * r.c - dx * r.s) <= r.half)
-      return true
+    if (Math.abs(dx * r.c + dz * r.s) <= r.radius && Math.abs(dz * r.c - dx * r.s) <= r.half) return true
   }
   return false
 }

@@ -108,6 +108,22 @@ export function palette(w: World) {
     c.fillRect(668, 682 + i * 68, 134, 2)
   }
   drawDisplays(c)
+  // Use the unused corner below the red seal, leaving the neutral
+  // patch and both phone and desktop menu graphics intact.
+  c.save()
+  c.textAlign = 'center'
+  c.textBaseline = 'middle'
+  for (const [i, title] of ['豚肉ネギパイ', 'ネギ蛋餅', '豆乳プリン', '油条'].entries()) {
+    const x = 835 + 92 * (i % 2),
+      y = 925 + 48 * Math.floor(i / 2)
+    c.fillStyle = '#f8efd8'
+    c.fillRect(x, y, 89, 45)
+    c.fillStyle = '#6e2917'
+    c.fillRect(x + 5, y + 34, 79, 3)
+    c.font = 'bold 20px sans-serif'
+    c.fillText(title, x + 45, y + 19, 77)
+  }
+  c.restore()
   const t = new T.CanvasTexture(sheet)
   t.colorSpace = T.SRGBColorSpace
   t.anisotropy = 4
@@ -165,9 +181,9 @@ function drawDisplays(c: CanvasRenderingContext2D) {
         46 + Math.cos(a) * r,
         y + Math.sin(a) * r,
         i ? 5 : 3.5,
-        (i
-          ? ['#f5ddb5', '#63291d', '#ffe6b9', '#c5944c']
-          : ['#87552e', '#fff1d6', '#568234', '#df572a'])[j % 4],
+        (i ? ['#f5ddb5', '#63291d', '#ffe6b9', '#c5944c'] : ['#87552e', '#fff1d6', '#568234', '#df572a'])[
+          j % 4
+        ],
       )
     }
     text(t, 46, y + 56, 18, ink, 73)
@@ -315,16 +331,9 @@ function drawDisplays(c: CanvasRenderingContext2D) {
     '仙 草',
   ].entries()) {
     const [x, y] = feature(i)
-    c.fillStyle = [
-      '#9d3822',
-      '#edd5ad',
-      '#593423',
-      '#f5e5cf',
-      '#431e14',
-      '#8f392b',
-      '#f5d6ac',
-      '#8e2922',
-    ][i]
+    c.fillStyle = ['#9d3822', '#edd5ad', '#593423', '#f5e5cf', '#431e14', '#8f392b', '#f5d6ac', '#8e2922'][
+      i
+    ]
     c.fillRect(...feature(i))
     const bg = i === 1 || i === 3 || i === 6
     disc(x + 60, y + 57, 32, bg ? '#5b3721' : '#fee8b6')

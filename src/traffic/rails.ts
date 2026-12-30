@@ -42,14 +42,12 @@ export const runs: Run[] = [
   [[32.51, -67.76], [37.27, -73.22], 'pipe'],
   [[37.27, -73.22], [39.35, -75.7], 'pipe'],
   [[39.35, -75.7], [39.97, -76.44], 'pipe'],
-  [[30, -89.35], [40.4, -83.35], 'frame'],
-  [[40.4, -83.35], [41.47, -82.4], 'frame'],
+  // No railing through stair 8. Its tiled cheek already encloses this edge.
+  [[28.67, -89.98], [31.27, -88.63], 'frame'],
   // PLATEAU traf_0784d63b. Interpret panel lengths between the two
   // crossings, following the return around the head of the stairs.
   [[47.93, -67.51], [50.94, -70.97], 'pipe'],
-  [[55.11, -74.31], [56.34, -75.07], 'pipe'],
-  [[56.34, -75.07], [57.86, -75.53], 'pipe'],
-  [[57.86, -75.53], [62.08, -75.53], 'pipe'],
+  [[59.11, -75.53], [62.08, -75.53], 'pipe'],
   [[62.08, -75.53], [65.47, -74.02], 'pipe'],
   [[65.47, -74.02], [67.48, -72.8], 'pipe'],
   [[30.57, -37.29], [31.32, -21.86], 'chain'],

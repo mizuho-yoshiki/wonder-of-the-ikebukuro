@@ -75,11 +75,7 @@ export function knit(b: Batch, x: number, y: number, z: number, i: number, n: nu
 function boot(s: Store, x: number, y: number, z: number, i: number) {
   for (const d of [-1, 1]) {
     const yaw = 0.32 + d * 0.175
-    s.goods.add(part('Pump'), hide[i % 5], [x + d * 0.065, y, z - 0.025 * d], [1, 1, 1], satin, [
-      0,
-      yaw,
-      0,
-    ])
+    s.goods.add(part('Pump'), hide[i % 5], [x + d * 0.065, y, z - 0.025 * d], [1, 1, 1], satin, [0, yaw, 0])
     s.small.oval(
       0x1a1517,
       x + d * 0.065 - 0.012,
@@ -145,13 +141,7 @@ function top(
       0.28,
       d * 0.419,
     )
-    f.rod(
-      color,
-      [d * 0.121, seam - 0.107, 0.136],
-      [d * 0.042, seam - 0.262, outer + 0.017],
-      0.018,
-      fabric,
-    )
+    f.rod(color, [d * 0.121, seam - 0.107, 0.136], [d * 0.042, seam - 0.262, outer + 0.017], 0.018, fabric)
     f.rod(edge, [d * 0.264, seam - 0.587, 0.105], [d * 0.271, seam - 0.611, 0.108], 0.043, fabric)
   }
   for (let j = 0; j < (coat ? 4 : 2); j++) {
@@ -204,16 +194,7 @@ function form(s: Store, x: number, z: number, floor: number, i: number, yaw: num
     g.pot(walnut, 0, seam + 0.098, 0, 0.071, 0.029, 1, wood)
     g.oval(brass, 0, seam + 0.145, 0, 0.026, 0.041, 0.026, 0, 0, metal, true)
     if (i % 2 === 0) {
-      bow(
-        f,
-        brass,
-        [-0.069, seam, 0.061],
-        [0, seam - 0.535, 0.268],
-        [0.069, seam, 0.061],
-        0.004,
-        metal,
-        14,
-      )
+      bow(f, brass, [-0.069, seam, 0.061], [0, seam - 0.535, 0.268], [0.069, seam, 0.061], 0.004, metal, 14)
       f.oval(brass, 0, seam - 0.277, 0.172, 0.019, 0.028, 0.01, 0, 0, metal)
     } else {
       // Draped scarf. The tails intentionally end at different heights.
@@ -239,8 +220,8 @@ function rail(s: Store, x: number, z: number, span: number, n: number, h: number
   const { base: b, goods: g, small: f } = s
   for (const d of [-1, 1]) {
     const u = x + (d * span) / 2
-    b.pot(ink, u, h / 2 + 0.03, z, 0.017, h, 1, metal)
-    b.box(ink, u, 0.114, z, 0.062, 0.071, 0.61, metal)
+    b.pot(ink, u, (h + 0.147) / 2, z, 0.017, h - 0.103, 1, metal)
+    b.box(ink, u, 0.148, z, 0.062, 0.046, 0.61, metal)
   }
   footShade(g, walnut, [x, 0.095, z], span + 0.328, 0.942, wood)
   b.rod(brass, [x - span / 2, h, z], [x + span / 2, h, z], 0.017, metal)
@@ -254,8 +235,7 @@ function rail(s: Store, x: number, z: number, span: number, n: number, h: number
       const long = (j + index) % 5 < 2 || i === 3
       top(s, g, seam, tones[i], long, true, 0.566)
       g.rod(brass, [0, h + 0.023, 0.018], [0, seam - 0.033, 0], 0.007, metal, 6)
-      for (const d of [-1, 1])
-        f.rod(walnut, [0, h - 0.088, 0], [d * 0.205, seam - 0.075, 0], 0.009, wood)
+      for (const d of [-1, 1]) f.rod(walnut, [0, h - 0.088, 0], [d * 0.205, seam - 0.075, 0], 0.009, wood)
       if (j % 4 === 0) f.box(ivory, -0.184, seam - 0.448, -0.042, 0.045, 0.091, 0.008, 0, 0, 0, 0.23)
     })
   }
@@ -284,9 +264,7 @@ function worktable(s: Store, x: number, z: number, ground: number) {
     b.box(ink, u, ground + 0.635, z, 0.08, 0.11, 0.676, metal)
   }
   b.rod(ink, [x - 0.776, ground + 0.375, z], [x + 0.776, ground + 0.375, z], 0.023, metal)
-  knit(g, x - 0.898, y, z + 0.134, 2, 4)
-  knit(g, x - 0.457, y, z + 0.13, 5, 3)
-  knit(g, x + 0.489, y, z - 0.103, 0, 6)
+  // The knit stacks follow the grain of the table. Cuffs and ties face the street.
   bag(s, x + 0.93, y, z + 0.141, 3, -0.25)
   bag(s, x + 0.117, y, z + 0.169, 2, 0.161)
   g.pot(0x365348, x - 0.208, y + 0.172, z - 0.174, 0.098, 0.344, 0.834, satin)

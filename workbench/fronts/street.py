@@ -92,15 +92,49 @@ def parking():
     for i in (-1, 1):
         rod(
             O,
-            "Glow" if i > 0 else "Lacquer",
-            0x1EDF85 if i > 0 else 0x592017,
+            "Glow" if i < 0 else "Lacquer",
+            0x1EDF85 if i < 0 else 0x362624,
             (7.566 + i * 0.157, 3.818, 2.593),
             (7.566 + i * 0.157, 3.91, 2.593),
             0.071,
             14,
         )
-    plaque(O, "pad", 9.415, 3.929, 1.252, 0.191, 0.303, "Lit", char, 0.153)
-    plaque(O, "notice", 9.435, 4.011, 1.724, 0.224, 0.315, "Print", alu, 0.076)
+    # Times' photograph has the illuminated lens on the left. A recessed
+    # control cabinet and a separate alarm are to the right of the lift.
+    for i in (-1, 1):
+        x = 7.566 + i * 0.157
+        rod(O, "Iron", 0x969895, (x, 3.837, 2.593), (x, 3.953, 2.593), 0.089, 14)
+        box(O, "Iron", 0x393D3B, x, 3.842, 2.696, 0.211, 0.153, 0.025, 0.006)
+    for x in (6.569, 8.515):
+        box(O, "Lacquer", 0x398650, x, 4.012, 0.203, 0.035, 0.011, 0.235)
+    box(O, "Iron", 0x525352, 9.272, 3.967, 1.283, 0.439, 0.152, 0.485, 0.015)
+    box(O, "Iron", 0x1C1D1E, 9.274, 3.881, 1.28, 0.383, 0.052, 0.425)
+    for i in (-1, 1):
+        box(O, "Iron", 0xB0ADA9, 9.27 + i * 0.217, 3.89, 1.28, 0.027, 0.258, 0.453)
+        box(O, "Iron", 0xB0ADA9, 9.27, 3.884, 1.278 + i * 0.225, 0.464, 0.242, 0.021)
+    plaque(O, "pad", 9.291, 3.836, 1.281, 0.191, 0.289, "Lit", char, 0.017)
+    box(O, "Lacquer", 0x295C8A, 9.128, 3.845, 1.178, 0.083, 0.033, 0.12, 0.011)
+    box(O, "Iron", 0x111212, 9.128, 3.822, 1.208, 0.069, 0.017, 0.012)
+    plaque(O, "notice", 9.273, 3.991, 1.783, 0.327, 0.264, "Print", alu, 0.076)
+    box(O, "Object", 0x952519, 9.74, 3.997, 1.345, 0.21, 0.121, 0.277, 0.012)
+    for x in (5.412, 5.578):
+        for j in range(2):
+            box(O, "Object", 0xE4AC43, x, 3.938, 1.587 + j * 0.073, 0.161, 0.026, 0.061)
+    # Green alignment strips on the lift, yellow and white approach markings,
+    # two different sets of fittings mounted on the side of the issuing box.
+    for i in (-1, 1):
+        box(O, "Wall", 0xD08C29, 7.543 + 1.254 * i, 2.451, 0.041, 0.071, 3.009, 0.01)
+        box(O, "Iron", 0x666162, 7.543 + 1.394 * i, 2.103, 0.039, 0.013, 3.528, 0.007)
+    for x in (5.225, 5.435):
+        rod(O, "Iron", 0x615F5D, (x, 0.507, 0.23), (x, 0.507, 0.864), 0.012)
+    box(O, "Lacquer", char, 5.333, 0.491, 0.743, 0.198, 0.061, 0.147, 0.016)
+    box(O, "Iron", alu, 5.333, 0.455, 0.748, 0.161, 0.069, 0.034, 0.008)
+    box(O, "Iron", 0x202022, 5.333, 0.414, 0.753, 0.129, 0.019, 0.012)
+    for sign_side in (-1, 1):
+        box(O, "Iron", graphite, 5.333 + sign_side * 0.145, 0.475, 0.647, 0.02, 0.077, 0.045)
+    for j in range(5):
+        box(O, "Iron", 0xB97A34, 5.55, 0.689, 1.183 + j * 0.042, 0.014, 0.285, 0.018)
+    box(O, "Iron", 0x3F3A37, 5.331, 0.694, 1.54, 0.502, 0.68, 0.035, 0.009)
     # Reeded protective cladding on the approach to the lift.
     for j in range(137):
         x = 5.003 + 0.036 * j

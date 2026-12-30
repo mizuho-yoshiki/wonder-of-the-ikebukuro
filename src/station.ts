@@ -1,4 +1,4 @@
-import {extension} from './shopRoofs.ts'
+import { extension } from './shopRoofs.ts'
 import { stationStores, wingStore, serviceBay } from './shops/department.ts'
 import { drugSigns } from './shops/drugSigns.ts'
 import { pharmacyShop } from './shops/drugstore.ts'
@@ -151,8 +151,7 @@ export function station(w: World, buildings: NorthParcel[]) {
     w.scene.add(mesh)
     return mesh
   }
-  const hit = (x: number, z: number, a: number, b: number) =>
-    w.box(...stationAt(x, z), a, b, gateYaw)
+  const hit = (x: number, z: number, a: number, b: number) => w.box(...stationAt(x, z), a, b, gateYaw)
   const post = (x: number, z: number, r: number) => w.disc(...stationAt(x, z), r)
   // Keep the window rhythm and lit rooms legible across the rotary. Only
   // recessed corners, narrow bolts and door/window bars are close detail.
@@ -202,10 +201,8 @@ export function station(w: World, buildings: NorthParcel[]) {
   box(0x26232a, tobuCenter, 4.036, 1.52, 15.52, 0.258, 0.08)
   box(0xbcb6b1, tobuCenter, 3.929, 1.884, 15.6, 0.175, 1.336, finish.trim)
   signs.sign(panel(0), tobuCenter, 5.422, 1.545, 13.23, 1.514, 0, 0, finish.name)
-  for (let k = -6; k <= 6; k++)
-    box(0x282a2d, tobuCenter + k * 1.103, 5.584, 1.525, 0.023, 2.846, 0.025)
-  for (let k = 0; k < 5; k++)
-    box(0x282a2d, tobuCenter, 4.161 + k * 0.717, 1.521, 15.43, 0.023, 0.028)
+  for (let k = -6; k <= 6; k++) box(0x282a2d, tobuCenter + k * 1.103, 5.584, 1.525, 0.023, 2.846, 0.025)
+  for (let k = 0; k < 5; k++) box(0x282a2d, tobuCenter, 4.161 + k * 0.717, 1.521, 15.43, 0.023, 0.028)
   entranceMark(body)
   // Narrow ceiling ribs and recessed fluorescent grilles over the takeout counter.
   box(0x94928a, 7.64, 3.787, -0.85, 8.52, 0.11, 6.12, 13)
@@ -440,15 +437,7 @@ export function station(w: World, buildings: NorthParcel[]) {
       b(silver, u, 2.931 + side * 0.342, d, 3.064, 0.039, 0.163, metal)
       b(silver, u + side * 1.487, 2.931, d, 0.04, 0.646, 0.157, metal)
       const face = d + side * 0.077
-      plaza.sign(
-        signArea(side > 0 ? front : back),
-        u,
-        2.931,
-        face,
-        2.88,
-        0.558,
-        side > 0 ? 0 : Math.PI,
-      )
+      plaza.sign(signArea(side > 0 ? front : back), u, 2.931, face, 2.88, 0.558, side > 0 ? 0 : Math.PI)
       if (!w.mobile)
         for (const x of [-1.486, 1.486])
           for (const y of [-0.281, 0.281]) b(coal, u + x, 2.931 + y, face, 0.022, 0.022, 0.018)
@@ -569,8 +558,7 @@ function approach(w: World, m: T.Material) {
     const grade = elevation(...extension.at(u, 0.78)) - datum
     box(0xb9b8b2, u - 2.551, 1.782 + grade / 2, 0.692, 0.498, 3.604 - grade, 0.566, tile)
     if (!wingStore(w, i, datum)) serviceBay(side, i, grade)
-    for (let k = 0; k < 7; k++)
-      box(0x858783, u - 2.76 + k * 0.797, 5.24, 0.723, 0.022, 2.709, 0.073, metal)
+    for (let k = 0; k < 7; k++) box(0x858783, u - 2.76 + k * 0.797, 5.24, 0.723, 0.022, 2.709, 0.073, metal)
     if (i === 1) side.sign(signArea(5), u, 5.18, 0.817, 5.321, 0.884)
   }
   const yaw = extension.yaw
@@ -579,41 +567,41 @@ function approach(w: World, m: T.Material) {
     const u = i * extension.span
     w.box(...extension.at(u, 0.416), 5.61, 0.976, yaw)
   }
-  // Bands of shops on the western edge of the junction.
+  // Above the short return of the corner west of exit 9 (92ab0403).
+  // Keep the adjacent corner lot, the service side and the alley clear.
+  // Public views show a projecting screen and the frame below it. No
+  // reliable tenant artwork or current advert for the screen.
   const boards = new Batch(0, w.mobile)
-  for (let j = 0; j < 3; j++) {
-    const x = j * 6.43
-    // Leave street level clear above the new entrance on parcel e809d906.
-    boards.box(iron, x, 9.985, -0.46, 6.39, 11.38, 1.16)
-    boards.box(0xced5d5, x, 4.43, 0.636, 6.382, 0.448, 1.21, metal)
-    if (j === 0) {
-      boards.box(iron, x, 2.13, -0.46, 6.39, 4.34, 1.16)
-      boards.box(0x32363b, x, 2.28, 0.248, 6.356, 4.454, 0.221)
-      boards.box(0xd8c7a5, x, 2.074, 0.387, 5.941, 3.866, 0.093, light)
-      for (let k = 0; k < 7; k++)
-        boards.box(coal, x - 2.781 + k * 0.916, 2.039, 0.477, 0.073, 4.18, 0.072)
-    }
-    for (let i = 0; i < 3; i++) {
-      boards.box(0x554e4b, x, 6.664 + i * 3.514, 0.316, 6.387, 3.486, 0.433)
-      for (const u of [-1.53, 0, 1.53]) {
-        boards.box(0x2b3648, x + u, 6.648 + i * 3.514, 0.539, 1.47, 2.587, 0.19)
-        boards.box(0xa6aca0, x + u, 7.476 + i * 3.514, 0.64, 1.39, 0.075, 0.031, light)
-      }
-    }
-    if (j !== 1) boards.sign(signArea(j ? 8 : 14), x, 7.977, 0.72, 4.422, 6.572)
-    boards.sign(signArea(j === 1 ? 13 : j ? 14 : 8), x, 4.557, 1.262, 5.943, 1.121)
+  const rail = boards.box.bind(boards)
+  for (const x of [-2.743, 2.743]) {
+    rail(0x6a6661, x, 8.234, 0.186, 0.129, 7.827, 0.572, metal)
+    for (const y of [4.57, 7.98, 11.87]) rail(0xb7b3aa, x, y, 0.48, 0.247, 0.142, 0.262, metal)
   }
-  mount(boards, 42.97, -112.07, 0, 'junction')
-  w.box(42.97, -112.09, 6.43, 1.132)
+  for (const h of [4.38, 7.41, 11.992]) rail(0xbfbdb1, 0, h, 0.41, 5.86, 0.15, 0.282, metal)
+  rail(coal, 0, 9.696, 0.593, 5.73, 4.415, 0.23)
+  rail(0x192128, 0, 9.7, 0.717, 5.525, 4.21, 0.036)
+  rail(0x9b9893, 0, 5.895, 0.471, 5.59, 2.85, 0.214)
+  for (let i = 0; i < 6; i++) {
+    const x = -2.3 + i * 0.92
+    rail(0x454749, x, 5.89, 0.586, 0.873, 2.717, 0.042, metal)
+    rail(0xd0c8b6, x, 5.84, 0.61, 0.793, 0.82, 0.042)
+  }
+  for (let i = 0; i < 4; i++) {
+    const x = -2.32 + 1.55 * i
+    rail(iron, x, 7.632, 0.816, 0.069, 0.092, 0.54, metal)
+    rail(coal, x, 7.55, 1.07, 0.278, 0.181, 0.179, metal)
+    rail(0xffecc0, x, 7.454, 1.07, 0.236, 0.022, 0.126, light)
+  }
+  mount(boards, 45.905, -112.885, -0.00152, 'junction')
   const lamps = new Batch(0, w.mobile)
   for (const [x, z] of [
     [30, -72.72],
-    [40.15, -82.92],
     [79.6, -84.35],
     [66.6, -118.93],
     [74.79, -138.4],
-    [34, -94.84],
-    [58.27, -99.09],
+    // The lamps previously stood in the bus lane and the new crossing.
+    [27.71, -90.41],
+    [42.18, -105.55],
   ]) {
     w.disc(x, z, 0.164)
     lamps.pot(coal, x, 2.86, z, 0.118, 5.82, 0.638, metal)

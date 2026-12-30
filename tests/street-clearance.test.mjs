@@ -1,3 +1,4 @@
+import { busArm } from '../src/avenuePlan.ts'
 import { northStreet, northTrees } from '../src/northStreet.ts'
 import { atDial, clockBollards, clockCrossings, planeTrees } from '../src/clockWalk.ts'
 import { finish } from '../src/fixtures.ts'
@@ -61,6 +62,12 @@ before(() => {
     for (const i of crossings.keys()) {
       for (const end of [0, 1]) {
         const p = signalPost(signal(i), end)
+        if (i === busArm && !end) {
+          // Two pedestrian signals at different heights, one physical pole.
+          assert.deepEqual(p, signalPost(signal(3), 0))
+          assert.ok(!w.clear(...p, 0.01))
+          continue
+        }
         const radius = 0.119 // install() in traffic/signals.ts
         assert.ok(w.clear(...p, radius), '信号柱 ' + i + ' が設備と重なる ' + coords(p))
         w.disc(...p, radius)

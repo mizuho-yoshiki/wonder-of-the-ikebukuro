@@ -330,7 +330,7 @@ test('3車線で交差点ごとの入口と出口を分離。停止と進入の�
     assert.deepEqual(
       tracks.map((t) => t.stops.map(({ g }) => g.i)),
       [
-        [6, 9, 5],
+        [6, 9, 15, 16, 5],
         [7, 10, 12, 13],
         [13, 12, 10, 7],
       ],
@@ -520,8 +520,10 @@ test('横断中に立ち止まると車が手前で待ち、プレイヤーが�
 
 test('局所信号も停止線を通過した車の後方まで歩行者青を待つ', () => {
   const w = network()
-  const car = w.cars.find((c) => c.track.paired.size && c.track.stops.some((s) => s.g.i === 5))
-  const stop = car.track.stops.find((s) => s.g.i === 5)
+  // Use the independent park signal. No. 5 now shares a clock with the
+  // diagonal and both other station arms, covered in avenue.test.mjs.
+  const car = w.cars.find((c) => c.track.stops.some((s) => s.g.i === 0))
+  const stop = car.track.stops.find((s) => s.g.i === 0)
   car.s = stop.s - car.l * 0.5 - 3.24
   car.v = 1.7
   car.locate()
@@ -543,9 +545,7 @@ test('好日山荘と1b。ひさし下は両側から歩け、石柱・金属手
     assert.ok(outfitterCover(...atOutfitter(u, 3.74)))
     assert.ok(!barriers.clear(...atOutfitter(u, 4.587), 0.17))
   }
-  sample([atOutfitter(1.64, 2.808), atOutfitter(9.47, 2.808)], (p) =>
-    assert.ok(barriers.clear(...p, 0.39)),
-  )
+  sample([atOutfitter(1.64, 2.808), atOutfitter(9.47, 2.808)], (p) => assert.ok(barriers.clear(...p, 0.39)))
   for (const [u, d] of [
     [5.63, 1.316],
     [3.672, 4.164],
@@ -659,8 +659,7 @@ test('街区の奥壁は実際の外形の内側を通り、屋上にもセン�
 test('五差路の遮蔽は投影全体が壁の向こうにある箱だけ。反対側、縁、雨、移動後も確認', () => {
   const core = ['a', [-11, -90], [-31, -90], 29]
   const vol = partitionVolume(core)
-  const at = (x, z, y = 1) =>
-    new Box3(new Vector3(x - 1, y - 1, z - 1), new Vector3(x + 1, y + 1, z + 1))
+  const at = (x, z, y = 1) => new Box3(new Vector3(x - 1, y - 1, z - 1), new Vector3(x + 1, y + 1, z + 1))
   const eye = new Vector3(-21, 1.6, -120)
   vol.update(eye)
   assert.ok(vol.contains(at(-21, -71)))
@@ -809,10 +808,7 @@ test('合同庁舎の庇と雨の境目、双塔の前の街路樹は歩道に�
       assert.equal(covered(x, z), dry)
     }
   for (const [x, z] of [...courtLamps, ...courtPosts]) {
-    assert.ok(
-      !walk.clear(x, z, 0) && road.clear(x, z, 0.11) && barriers.clear(x, z, 0.2),
-      `post ${x},${z}`,
-    )
+    assert.ok(!walk.clear(x, z, 0) && road.clear(x, z, 0.11) && barriers.clear(x, z, 0.2), `post ${x},${z}`)
     for (const [u, v] of courtTrees) assert.ok(Math.hypot(x - u, z - v) > 0.85)
   }
   for (const [x, z] of courtTrees) {
@@ -839,10 +835,7 @@ test('2aの植え込み・案内板・曲線柵。車道に出ず、階段と誘
     for (const i of [-0.5, 0.5])
       for (const j of [-0.5, 0.5]) {
         const p = parkStair.at(u + width * i, d + length * j)
-        assert.ok(
-          !walk.clear(...p, 0.001) && road.clear(...p, 0.075) && gate.clear(...p, 0.086),
-          p.join(),
-        )
+        assert.ok(!walk.clear(...p, 0.001) && road.clear(...p, 0.075) && gate.clear(...p, 0.086), p.join())
       }
   for (const i of [-0.721, 0.721]) {
     const p = parkStair.at(wardPanel.u + i, wardPanel.d)

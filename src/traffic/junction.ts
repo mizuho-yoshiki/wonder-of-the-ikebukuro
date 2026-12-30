@@ -1,3 +1,4 @@
+import { stationArms } from '../avenuePlan.ts'
 import { fiveArms, parkArms } from '../junctionPlan.ts'
 import type { Point } from '../bounds.ts'
 import type { signal } from './network.ts'
@@ -18,6 +19,14 @@ export function fourWay(all: Gate[]) {
   return cycle(
     all.filter((g) => parkArms(g.i)),
     [1, 0, 0, 1],
+  )
+}
+// The diagonal crosses both through movements. All pedestrians
+// start together once both the turning and through traffic are clear.
+export function stationWay(all: Gate[]) {
+  return cycle(
+    all.filter((g) => stationArms(g.i)),
+    [0, 0, 1, 1],
   )
 }
 function cycle(gates: Gate[], direction: number[]) {

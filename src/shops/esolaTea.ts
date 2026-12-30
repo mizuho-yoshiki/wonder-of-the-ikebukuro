@@ -17,25 +17,11 @@ function chair(s: Store, x: number, z: number, yaw: number) {
     g.add(part('Crest'), steel, [0, floor + 0.776, -0.17], [0.947, 1, 1], metal)
     for (const d of [-1, 1]) {
       for (const a of [-1, 1])
-        g.rod(
-          steel,
-          [d * 0.165, floor, a * 0.17],
-          [d * 0.132, floor + 0.436, a * 0.127],
-          0.014,
-          metal,
-          7,
-        )
+        g.rod(steel, [d * 0.165, floor, a * 0.17], [d * 0.132, floor + 0.436, a * 0.127], 0.014, metal, 7)
       g.rod(steel, [d * 0.136, floor + 0.423, -0.125], [d * 0.174, floor + 0.8, -0.161], 0.015, metal, 7)
       f.rod(steel, [d * 0.144, floor + 0.19, -0.149], [d * 0.144, floor + 0.19, 0.149], 0.011, metal)
       f.rod(steel, [-0.144, floor + 0.199, d * 0.149], [0.144, floor + 0.199, d * 0.149], 0.011, metal)
-      f.rod(
-        steel,
-        [d * 0.049, floor + 0.433, -0.154],
-        [d * 0.059, floor + 0.815, -0.219],
-        0.013,
-        metal,
-        6,
-      )
+      f.rod(steel, [d * 0.049, floor + 0.433, -0.154], [d * 0.059, floor + 0.815, -0.219], 0.013, metal, 6)
     }
     footShade(f, 0xbd966c, [0, floor, 0], 0.54, 0.514, wood)
   })
@@ -77,60 +63,7 @@ function coldCase(s: Store, x: number, z: number) {
   s.casePane(x, 0.621, z + 0.281, 1.453, 0.761)
   g.box(steel, x, 0.62, z + 0.294, 0.02, 0.745, 0.02, metal)
   g.box(iron, x, 0.149, z + 0.164, 1.514, 0.144, 0.308)
-  for (let j = 0; j < 4; j++)
-    f.box(0x77767b, x, 0.119 + j * 0.022, z + 0.323, 1.378, 0.006, 0.012, metal)
-}
-
-function equipment(s: Store, x: number, z: number, base: number) {
-  const { base: b, goods: g, small: f } = s
-  b.box(iron, x, base + 0.314, z, 0.852, 0.645, 0.487, metal)
-  g.box(steel, x, base + 0.478, z + 0.235, 0.876, 0.221, 0.151, metal)
-  g.box(0x211e1b, x, base + 0.226, z + 0.249, 0.781, 0.267, 0.043, satin)
-  g.box(steel, x, base + 0.087, z + 0.342, 0.856, 0.066, 0.224, metal)
-  for (const d of [-1, 1]) {
-    const u = x + d * 0.197
-    f.rod(0x3d3026, [u, base + 0.37, z + 0.301], [u, base + 0.303, z + 0.38], 0.027, metal)
-    g.box(0x20272a, u, base + 0.51, z + 0.321, 0.229, 0.101, 0.032)
-    for (let i = 0; i < 3; i++)
-      f.box(
-        i === 1 ? 0xffbf67 : 0xfff8d6,
-        u - 0.063 + i * 0.063,
-        base + 0.52,
-        z + 0.34,
-        0.035,
-        0.032,
-        0.009,
-        light,
-      )
-    g.pot(0x40332a, u, base + 0.704, z, 0.098, 0.137, 1.22, satin)
-    f.pot(iron, u, base + 0.783, z, 0.124, 0.026, 1, metal)
-  }
-}
-
-function tray(s: Store, x: number, y: number, z: number, count: number, food = false) {
-  const { goods: g, small: f } = s
-  for (let i = 0; i < count; i++) {
-    const u = x + 0.156 * (i - (count - 1) / 2),
-      h = 0.774 + 0.141 * (i % 2)
-    if (food) {
-      g.add(part('Bowl'), i % 2 ? cream : iron, [u, y, z], [0.83, 0.96, 0.83], enamel)
-      f.pot(0xd0b389, u, y + 0.057, z, 0.059, 0.009, 1, enamel)
-      for (let j = 0; j < 8; j++)
-        f.oval(
-          [0xe09d49, 0x6c2f18, 0xffde8c][(i + j) % 3],
-          u + 0.038 * Math.cos(j * 0.82),
-          y + 0.068,
-          z + 0.028 * Math.sin(j * 0.82),
-          0.012,
-          0.011,
-          0.011,
-        )
-    } else {
-      g.add(part('Flute'), cream, [u, y, z], [0.915, h, 0.915])
-      f.pot(iron, u, y + 0.143 * h, z, 0.043, 0.017, 1, satin)
-      f.sign(soySeal, u, y + 0.073 * h, z + 0.039, 0.039, 0.039)
-    }
-  }
+  for (let j = 0; j < 4; j++) f.box(0x77767b, x, 0.119 + j * 0.022, z + 0.323, 1.378, 0.006, 0.012, metal)
 }
 
 function counter(s: Store) {
@@ -167,25 +100,21 @@ function counter(s: Store) {
   }
   b.box(0x965b37, center, 1.096, z, span + 0.044, 0.079, 0.709, wood)
   coldCase(s, 1.074, -1.862)
-  // Slanted wooden A-frames above the display, cash terminal and straw bin.
-  for (let j = 0; j < 4; j++) {
-    const x = -3.75 + 0.593 * j
-    g.box(0x784027, x, 1.354, -1.812, 0.562, 0.421, 0.058, wood, 0, -0.536)
-    g.sign(j === 0 ? menu : feature(j + 1), x, 1.373, -1.777, 0.511, 0.384, 0, -0.536)
-    f.box(oak, x, 1.159, -1.725, 0.55, 0.041, 0.279, wood)
-  }
+  // The real counter has an inclined glass lid framed in walnut.
+  // Keep its panes in the glass pass. Service doors face the kitchen.
+  for (const x of [-3.824, -3.204, -2.584, -1.964]) s.casePane(x, 1.368, -1.72, 0.607, 0.454, 0, -0.477)
+  for (const end of [-1, 1])
+    s.casePane(-2.894 + 1.239 * end, 1.328, -1.965, 0.266, 0.331, (end * Math.PI) / 2)
   g.box(iron, -0.62, 1.237, -1.873, 0.37, 0.212, 0.221)
   g.box(0x413935, -0.62, 1.473, -1.89, 0.527, 0.341, 0.064, metal, 0, -0.243)
   f.box(0x90817b, -0.62, 1.49, -1.85, 0.258, 0.083, 0.011, 0, 0, -0.243)
-  tray(s, 2.31, 1.136, -1.698, 3)
   g.pot(0x5b3c2d, 0.14, 1.221, -1.721, 0.08, 0.173, 1, satin)
   for (let j = -4; j <= 4; j++)
     f.rod(cream, [0.141, 1.221, -1.721], [0.14 + 0.025 * j, 1.453, -1.721 + 0.029 * Math.sin(j)], 0.005)
   // Preparation bench and a brick back wall, with a full staff passage
   // between the two work surfaces.
-  b.box(steel, 0, 0.514, -3.194, 11.257, 0.903, 0.542, metal)
-  b.box(0x403936, 0, 0.989, -3.181, 11.296, 0.059, 0.594, metal)
-  for (const x of [-2.117, 2.687]) equipment(s, x, -3.146, 1.019)
+  b.box(steel, 0, 0.514, -3.207, 11.257, 0.903, 0.457, metal)
+  b.box(0x403936, 0, 0.989, -3.2, 11.296, 0.059, 0.504, metal)
   for (let j = 0; j < 6; j++) {
     const x = -4.873 + j * 1.932
     g.box(walnut, x, 1.966, -3.231, 1.833, 0.057, 0.373, wood)
@@ -218,8 +147,6 @@ function counter(s: Store) {
     g.box(walnut, u, 2.511, -3.405, 0.536, 0.471, 0.045, wood)
     g.sign(feature(1 + i), u, 2.511, -3.38, 0.503, 0.43)
   }
-  tray(s, -4.763, 1.019, -3.082, 4)
-  tray(s, 0.612, 1.019, -3.088, 5, true)
 }
 const walnut = 0x624333
 
@@ -260,8 +187,7 @@ export function tounyu(s: Store) {
   counter(s)
   // Offset the illuminated name behind the time painted on the glass.
   b.box(0x211c1a, -0.404, 2.887, -1.684, 4.064, 0.861, 0.122)
-  for (let j = 0; j < 31; j++)
-    g.box(0x3c3734, -2.357 + j * 0.13, 2.877, -1.618, 0.014, 0.802, 0.017, metal)
+  for (let j = 0; j < 31; j++) g.box(0x3c3734, -2.357 + j * 0.13, 2.877, -1.618, 0.014, 0.802, 0.017, metal)
   for (const x of [-2.091, 1.284]) g.pot(iron, x, 3.791, -1.664, 0.015, 1.035, 1, metal)
   b.sign(label(1), -0.665, 2.872, -1.592, 3.304, 0.351, 0, 0, light)
   b.sign(soySeal, 1.206, 2.88, -1.592, 0.414, 0.418, 0, 0, light)
@@ -362,14 +288,13 @@ export function fresh(s: Store) {
   b.sign(label(2), -0.617, 2.626, -0.445, 3.074, 0.515, 0, 0, light)
   b.sign(dessertSeal, 1.262, 2.63, -0.445, 0.66, 0.593, 0, 0, light)
   for (const x of [-1.96, 1.199]) g.pot(iron, x, 3.586, -0.513, 0.017, 1.373, 1, metal)
-  b.box(0xe0ccb4, -0.57, 0.548, -0.756, 4, 0.926, 0.626, tile)
-  b.box(0x653424, -0.575, 1.047, -0.754, 4.04, 0.082, 0.686, wood)
+  b.box(0xe0ccb4, -0.407, 0.548, -0.756, 4.246, 0.926, 0.626, tile)
+  b.box(0x653424, -0.384, 1.047, -0.754, 4.296, 0.082, 0.686, wood)
   b.box(steel, -0.199, 0.534, -2.773, 4.53, 0.927, 0.627, metal)
   b.box(0x372c25, -0.199, 1.021, -2.733, 4.528, 0.066, 0.726, metal)
   spots(s, 4.266, -1.292, 4.475, 5, 0, true)
-  equipment(s, 0.462, -2.724, 1.056)
   for (const x of [-1.984, -1.488, -0.963]) {
-    g.pot(0x99968b, x, 1.338, -2.742, 0.197, 0.55, 1, metal, 12)
+    g.pot(0x99968b, x, 1.329, -2.742, 0.197, 0.55, 1, metal, 12)
     g.pot(iron, x, 1.63, -2.742, 0.201, 0.061, 1, satin)
     f.box(0x242328, x, 1.232, -2.53, 0.091, 0.115, 0.086, metal)
   }
@@ -381,7 +306,6 @@ export function fresh(s: Store) {
     const y = 1.09 + j * 0.397
     b.box(0x784028, 1.636, y, -2.84, 1.238, 0.047, 0.527, wood)
     g.box(0x9b5a31, 1.636, y, -2.565, 1.23, 0.031, 0.029, wood)
-    if (j < 2) tray(s, 1.606, y + 0.024, -2.76, j === 0 ? 4 : 2, true)
   }
   for (const x of [-1.83, -1.24]) {
     g.box(walnut, x, 1.414, -0.746, 0.426, 0.664, 0.038, wood, 0, -0.202)
@@ -389,7 +313,9 @@ export function fresh(s: Store) {
   }
   g.box(iron, -0.402, 1.221, -0.721, 0.321, 0.268, 0.191)
   g.box(iron, -0.404, 1.39, -0.733, 0.424, 0.291, 0.054, metal, 0, -0.216)
-  tray(s, 0.964, 1.089, -0.562, 4, true)
+  // The corner return is a second counter. The two surfaces meet
+  // without overlapping the queue or the display trays.
+  s.casePane(0.921, 1.232, -0.447, 0.93, 0.277)
   // White rail with small spots and a terracotta pendant over the counter.
   g.rod(steel, [-2.23, 3.06, -1.63], [1.441, 3.06, -1.63], 0.036, metal)
   for (const x of [-2.112, -1.122, -0.13, 1.031]) {

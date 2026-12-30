@@ -1,3 +1,4 @@
+import { avenueCrossings, avenueWidths, avenueStairs } from './avenuePlan.ts'
 import { atPharmacy } from './shops/drugPlan.ts'
 import { vestibule, porchEnd } from './theatreCourt.ts'
 import { parkStair, c9, hoods } from './junctionAccess.ts'
@@ -16,6 +17,9 @@ import { insideGame, local as nishiikeLocal } from './nishiike.ts'
 import {
   west,
   stationAt,
+  cornerCrossing,
+  rotaryCrossing,
+  stationCrossing,
   median,
   beds,
   garage,
@@ -214,6 +218,12 @@ const groups = [
   ['公園沿いの通り', ['izakaya', 'mart', 'ramen', 'gyoza', 'rice', 'flowers']],
 ] as const
 function areaName(x: number, z: number) {
+  if (x > 25 && x < 90 && z < -76)
+    for (const gate of avenueStairs) {
+      const [u, d] = gate.local(x, z)
+      if (Math.abs(u) < gate.width * 0.5 + 1.14 && d > -2.6 && d < gate.run + 0.24)
+        return '池袋駅　' + gate.code + '番出口前'
+    }
   if (x < -102 && z > -83 && z < -62) {
     const [u, d] = outfitterLocal(x, z)
     if (u > 6.664 && u < 11.42 && d > 0 && d < 4.45) return '池袋駅　1b出口前'
@@ -337,10 +347,10 @@ function base(city: District) {
       )
       .join('') +
     '<path d="M-35,-36 L18,-36 Q30,-35 29,-20 L26,20 Q25,29 17,29 L-27,29 Z" fill="#214a46" opacity=".82"/>' +
-    junctionCrossings
+    [...junctionCrossings, ...avenueCrossings, cornerCrossing, rotaryCrossing, stationCrossing]
       .map(
         ([[x, z], [a, b]], i) =>
-          `<path d="M${x} ${z} L${a} ${b}" stroke="#7f99a4" stroke-width="${zebraWidths[i]}" stroke-dasharray="1.28 .94"/>`,
+          `<path d="M${x} ${z} L${a} ${b}" stroke="#7f99a4" stroke-width="${zebraWidths[i] ?? avenueWidths[i - junctionCrossings.length] ?? 3.8}" stroke-dasharray="1.28 .94"/>`,
       )
       .join('') +
     polygon(
@@ -356,7 +366,7 @@ function base(city: District) {
       ],
       '#64b2b3',
     ) +
-    [...hoods, c9]
+    [...hoods, c9, ...avenueStairs]
       .map(({ width, run, at }) => {
         const d = width / 2
         return polygon([at(-d, 0), at(d, 0), at(d, run), at(-d, run)], '#64b2b3')
@@ -374,6 +384,12 @@ function base(city: District) {
           '#7ebf8b',
         ),
       )
+      .join('') +
+    avenueStairs
+      .map(({ code, at }) => {
+        const [x, z] = at(0, 1.6)
+        return `<circle cx="${x}" cy="${z}" r="2.15" fill="#173234" /><text x="${x}" y="${z}" font-size="2.94" fill="#aaf6ea" text-anchor="middle" dy=".35em">${code}</text>`
+      })
       .join('') +
     stairs
       .map(({ x, z: d, destination }) =>
@@ -528,7 +544,9 @@ export function cartography(city: District) {
           )
         })
         .join('') +
-      '</div><div class="mapkey">地名を押すと移動します。金色の点線は公園から駅へ向かう2つの道です。劇場側で渡って北のバス停を通る道と、店沿いの道が駅前で合流します。水色の破線は広場の階段とエレベーターを結ぶ地下通路です。駅前の青は地下駐車場への階段、橙は地下通路の入口です。青緑は五差路のC6〜C9と公園前の1b・2aです。各入口の地上部分まで歩けます。</div>'
+      '</div><div class="mapkey">地名を押すと移動します。金色の点線は公園から駅へ向かう2つの道です。劇場側で渡って北のバス停を通る道と、店沿いの道が駅前で合流します。水色の破線は広場の階段とエレベーターを結ぶ地下通路です。駅前の青は地下駐車場への階段、橙は地下通路の入口です。青緑は五差路のC6〜C9、公園前の1b・2a、駅前の8〜' +
+      avenueStairs[avenueStairs.length - 1].code +
+      '番です。各入口の地上部分まで歩けます。</div>'
     )
   }
 }

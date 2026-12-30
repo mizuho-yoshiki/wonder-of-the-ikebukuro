@@ -490,8 +490,8 @@ export class Store {
   }
   // A recessed front door still faces the weather. Specify cabinet glass
   // explicitly even when the showcase projects out onto the pavement.
-  casePane(x: number, y: number, z: number, width: number, height: number, yaw = 0) {
-    this.panes.add(sheet, 0xffffff, [x, y, z], [width, height, 1], 1, [0, yaw, 0])
+  casePane(x: number, y: number, z: number, width: number, height: number, yaw = 0, tilt = 0) {
+    this.panes.add(sheet, 0xffffff, [x, y, z], [width, height, 1], 1, [tilt, yaw, 0])
   }
   private leaves: { batch: number; from: number; to: number; shift: number; gate: number }[] = []
   leaf(shift: number, gate = 0) {

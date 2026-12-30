@@ -1,3 +1,4 @@
+import { furnish } from './shops/fittings.ts'
 import { stationAnchor } from './west'
 import { actor } from './avatar/people'
 import * as T from 'three'
@@ -49,9 +50,11 @@ function finish(w: World) {
       )
     p.fragmentShader =
       'uniform float shopLight,sunset; varying vec4 room;\n' +
-      p.fragmentShader.replace(
-        '#include <color_fragment>',
-        `
+      p.fragmentShader
+        .replace('#include <map_fragment>', 'if ( vMapUv.x > 0. ) {\n#include <map_fragment>\n}')
+        .replace(
+          '#include <color_fragment>',
+          `
     #include <color_fragment>
     vec3 a=room.xyz;
     float k=room.w;
@@ -92,7 +95,7 @@ function finish(w: World) {
     }
     diffuseColor.rgb*=light*shade;
     `,
-      )
+        )
   }
   return m
 }
@@ -218,29 +221,24 @@ export function stationCafe(w: World) {
   }
   for (let i = 0; i < 4; i++) {
     const x = 7.489 + i * 0.137
-    detail.pot(i % 2 ? 0x804329 : 0xb37235, x, 1.186, front - 0.178, 0.053, 0.293, 0.81)
+    detail.pot(i % 2 ? 0x804329 : 0xb37235, x, 1.193, front - 0.178, 0.053, 0.293, 0.81)
     detail.pot(cream, x, 1.225, front - 0.178, 0.051, 0.113)
     detail.pot(steel, x, 1.389, front - 0.178, 0.017, 0.117, 1, metal)
     part(cream, x, 1.445, front - 0.202, 0.028, 0.02, 0.087)
   }
-  for (const [i, x] of [6.42, 6.57, 6.72, 8.155, 8.311, 8.48].entries()) {
+  for (const [i, x] of [6.42, 6.57, 6.72, 8.118, 8.27, 8.398].entries()) {
     const count = [7, 11, 8, 5, 7, 4][i]
     const h = [0.134, 0.164, 0.145][i % 3]
     const r = 0.043 + (i % 3) * 0.003
-    detail.pot(cream, x, 1.047 + h / 2, front + 0.073, r, h, 1.16)
-    detail.pot(green, x, 1.047 + h * 0.57, front + 0.073, r * 1.079, 0.024, 1.047)
+    detail.pot(cream, x, 1.047 + h / 2, front + 0.142, r, h, 1.16)
+    detail.pot(green, x, 1.047 + h * 0.57, front + 0.142, r * 1.079, 0.024, 1.047)
     for (let j = 0; j < count; j++)
-      detail.pot(cream, x, 1.055 + h + j * 0.019, front + 0.073, r * 1.11, 0.022, 1.072)
+      detail.pot(cream, x, 1.055 + h + j * 0.019, front + 0.142, r * 1.11, 0.022, 1.072)
   }
-  for (let j = 0; j < 4; j++) cup(8.85 + 0.204 * j, 1.043, front - 0.11, true)
-  box(0x262a27, 7.133, 1.114, front + 0.082, 0.084, 0.18, 0.09)
+  // Leave the handover bay free. The sleeve organiser sits behind the return.
+  box(0x262a27, 7.133, 1.136, front + 0.082, 0.084, 0.18, 0.09)
   box(iron, 7.133, 1.285, front + 0.098, 0.414, 0.261, 0.067, 0, 0, -0.188)
   detail.sign(welcome, 7.133, 1.287, front + 0.136, 0.373, 0.218, 0, -0.188)
-  for (let j = 0; j < 3; j++) {
-    const x = 7.555 + j * 0.16
-    part(0xb08259, x, 1.174, front + 0.102, 0.132, 0.218, 0.097)
-    detail.sign(bag(j), x, 1.174, front + 0.161, 0.132, 0.218)
-  }
   box(0x191918, 9.853, 1.249, front - 0.093, 0.494, 0.401, 0.397)
   main.sign(insert, 9.853, 1.268, front + 0.113, 0.359, 0.377)
   // Stainless queue stanchions and the freestanding drink board.
@@ -255,8 +253,7 @@ export function stationCafe(w: World) {
   box(iron, 10.024, 0.632, -2.627, 0.821, 1.016, 0.08, 0, -0.193, -0.155)
   main.sign(insert, 10.017, 0.66, -2.57, 0.748, 0.862, -0.193, -0.155)
   for (const x of [9.673, 10.374]) {
-    for (const side of [-1, 1])
-      main.rod(iron, [x, 1.129, -2.723], [x, 0.018, -2.727 + side * 0.269], 0.023)
+    for (const side of [-1, 1]) main.rod(iron, [x, 1.129, -2.723], [x, 0.018, -2.727 + side * 0.269], 0.023)
   }
   hit(10.01, -2.675, 0.879, 0.693)
   for (const [r, depth, color] of [
@@ -274,6 +271,9 @@ export function stationCafe(w: World) {
     [0, 0, 0],
     emblem,
   )
+  // The new fittings use the same platform as the till. Transform them
+  // only once with the hatch supports, never with the sliding doors.
+  furnish({ base: main, goods: main, small: detail }, 'stationBar')
   layers.forEach(({ position }, i) => {
     for (let j = starts[i]; j < position.length; j += 3) {
       const [u, d] = counterPoint(position[j], position[j + 2])
@@ -540,15 +540,7 @@ export function stationCafe(w: World) {
         (Math.abs(move) > 0.001 ? -Math.sign(move) * half : Math.PI) -
         root.rotation.y
       root.rotation.y += Math.atan2(Math.sin(angle), Math.cos(angle)) * (1 - Math.exp(-dt * 10))
-      person.pose(
-        slot.stride,
-        slot.pace,
-        0,
-        t,
-        Math.hypot(x - xx, z - zz),
-        false,
-        slot.pace < 0.1 ? 2 : 0,
-      )
+      person.pose(slot.stride, slot.pace, 0, t, Math.hypot(x - xx, z - zz), false, slot.pace < 0.1 ? 2 : 0)
     }
     const [u, d] = atStation(x, z)
     const permitted = trading('cafe', w.minute) || inRoastery(x, z)
