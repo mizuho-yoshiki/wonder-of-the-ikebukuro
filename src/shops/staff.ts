@@ -17,7 +17,7 @@ export const workers: Staff[] = [
   ['charcoal', -0.81, -2.91, 4, '#dfdad5'],
   ['records', 0.95, -2.89, 12, '#526556'],
   ['noodles', 0.45, -2.91, 17, '#d3c2b8'],
-  ['books', -0.38, -2.71, 5, '#e9ceaa'],
+  ['books', -0.38, -2.652, 5, '#e9ceaa'],
   ['bakery', -0.43, -2.704, 17, '#e3dbce'],
   ['bottles', -0.42, -2.74, 6, '#414d5a'],
   // The two registers are 1.435 m apart on the same wall. Coordinates
@@ -57,6 +57,7 @@ export function shiftRoute(key: string, shop: T.Object3D, x: number, z: number) 
   const lane = u === -1.185
   const arcade = ['bottles', 'bakery', 'books'].includes(key)
   const side = key === 'ramen' ? 1.825 : lane ? -2.39 : arcade ? -1.471 : u
+  const turn = key === 'books' ? -1.398 : -1.482
   const checkout = key === 'tea' || key === 'sushi'
   const points = [
     [1, x, z],
@@ -71,8 +72,8 @@ export function shiftRoute(key: string, shop: T.Object3D, x: number, z: number) 
     // Turn before the glazed cases, then follow the centre of the aisle.
     ...(arcade
       ? [
-          [0.645, side, -1.482],
-          [0.572, u, -1.482],
+          [0.645, side, turn],
+          [0.572, u, turn],
         ]
       : [[0.614, side, -0.53]]),
     [0.534, u, -0.44],

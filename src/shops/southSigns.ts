@@ -121,6 +121,33 @@ export function southSigns(mobile: boolean) {
       p.strokeRect(4, 4, w - 8, h - 8)
     })
   }
+  // Printed tabs on the felt ledges. All use the vacant part of the same
+  // shop atlas, avoiding the white swatch used by unprinted surfaces.
+  for (const [i, title] of ['一眼レフ', '二眼レフ', '距離計連動', '単焦点レンズ', 'ボディ', '標準レンズ'].entries()) {
+    const price = ['38,500', '26,400', '42,000', '16,800', '12,600', '19,800'][i]
+    panel([12+i*284,240,268,136], '#fffae7', (w,h)=>{
+      p.fillStyle = i%2 ? '#1e3543' : '#6a3123'
+      p.fillRect(0,0,w,48)
+      p.fillStyle = '#fffbe9'
+      p.font = '600 29px sans-serif'
+      p.fillText(title,w*.5,26,240)
+      p.fillStyle = '#2b2620'
+      p.font = 'bold 47px sans-serif'
+      p.fillText('¥'+price,w*.5,h-44,236)
+    })
+  }
+  for (const [i,hue] of ['#13573d','#dda228','#942520','#315069'].entries()){
+    panel([12+i*162,408,155,144],hue,(w,h)=>{
+      p.fillStyle = '#fff5dd'
+      p.font = 'bold 20px sans-serif'
+      p.fillText(i%2?'K O E I':'F I L M',w*.5,23)
+      p.fillRect(0,46,w,4)
+      p.font = 'bold 49px sans-serif'
+      p.fillText(['100','200','400','800'][i],w*.5,82)
+      p.font = 'bold 17px sans-serif'
+      p.fillText('135    /    36 EXP',w*.5,h-17)
+    })
+  }
   const tex = new T.CanvasTexture(sheet)
   tex.colorSpace = T.SRGBColorSpace
   tex.anisotropy = mobile ? 2 : 4

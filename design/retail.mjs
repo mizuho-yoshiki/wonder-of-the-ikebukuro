@@ -101,6 +101,7 @@ export function surveyRetail(mobile = false, camera = new T.PerspectiveCamera(),
 // Graphics is a production assessment, independent of the evidence grade
 // and the extent that can be visited. Unreviewed legacy stock is provisional.
 const graphicsReview = new Map([
+  ...['guitar', 'barber', 'bouquet', 'flowers', 'pharmacy', 'books', 'pottery', 'film'].map((key) => [key, { level: 4, verdict: '制作' }]),
   ...['records', 'parlor', 'bakery', 'patisserie', 'rice', 'bottles', 'produce'].map((key) => [key, { level: 4, verdict: '制作' }]),
   ['owndays', { level: 4, verdict: '基準' }],
   ...['ramen', 'soba', 'noodles', 'wok', 'gyoza', 'tsukemen', 'curry', 'charcoal', 'skewers'].map((key) => [key, { level: 4, verdict: '制作' }]),

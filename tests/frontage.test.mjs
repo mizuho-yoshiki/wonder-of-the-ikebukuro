@@ -131,6 +131,9 @@ for (const mobile of [false, true]) {
         if (!surface || !uv) return
         for (let i = 0; i < surface.count; i++) {
           if (surface.getX(i) !== enamel) continue
+          // Blender bays use the paired sentinel for an unwrapped solid.
+          // Never accept just one zero, or a UV on the menu border.
+          if (uv.getX(i) === 0 && uv.getY(i) === 0) continue
           const x = uv.getX(i) * 2048,
             y = (1 - uv.getY(i)) * 1024
           // The cylindrical seam overshoots the unprinted patch (up to

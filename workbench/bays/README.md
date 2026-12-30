@@ -14,6 +14,9 @@
 | [hobs.blend](masters/hobs.blend) | gyoza wok curry skewers charcoal | pan case steam model spices back rail | 鉄板の蓋、炎と鍋の位置、串の仕込みと見本ケース |
 | [grocer.blend](masters/grocer.blend) | produce bottles rice | crates spring labels tray musubi wrapping | 通い箱の持ち手、長ねぎ・果実、酒棚とおむすびの道具 |
 | [coffee.blend](masters/coffee.blend) | records parlor bakery patisserie | wax cupping torch teas metal tray box gateau | 豆の見本・サイフォン、パンの盆とトング、洋菓子の箱 |
+| [music.blend](masters/music.blend) | guitar barber | bridge amp wall chairs basin jack | 弦・駒と吊金具、アンプ、理容椅子の脚と昇降台・鏡の作業面 |
+| [paper.blend](masters/paper.blend) | film books | twin lenses print leaves folios wrap | 二眼・レンズの段差と作業台、古書の小口、平積みと書棚 |
+| [vessel.blend](masters/vessel.blend) | pottery pharmacy bouquet flowers | teabowl glaze pills consult stems paper pails vase | 茶碗の高台と内面、薬の受け渡し、2店の花器と包装台 |
 
 ベル・オーブの切文字は Liberation Serif Bold（SIL OFL）からメッシュに変換する。Linux 標準位置にない場合は `BAY_SERIF` にフォントの絶対パスを指定。フォントファイル自体はゲームに含めない。
 
@@ -38,7 +41,13 @@ node workbench/bays/survey.mjs produce bottles rice
 blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- grocer crates spring labels tray musubi wrapping
 node workbench/bays/survey.mjs records parlor bakery patisserie
 blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- coffee wax cupping torch teas metal tray box gateau
-node workbench/bays/pack.mjs seven mart arcade belgian cook hobs grocer coffee
+node workbench/bays/survey.mjs guitar barber
+blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- music bridge amp wall chairs basin jack
+node workbench/bays/survey.mjs film books
+blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- paper twin lenses print leaves folios wrap
+node workbench/bays/survey.mjs pottery pharmacy bouquet flowers
+blender -b --factory-startup -t 2 --python-exit-code 1 -P workbench/bays/studio.py -- vessel teabowl glaze pills consult stems paper pails vase
+node workbench/bays/pack.mjs seven mart arcade belgian cook hobs grocer coffee music paper vessel
 ```
 
 - `paper.mjs` はローカルChromiumで既存の印刷面を生成する。必要に応じて `CHROME` で実行ファイルを指定する。外部の写真をテクスチャに含めない。原本用のPNGは元の配色を再現するために保存し、ゲームは既存の描画処理を再利用する。

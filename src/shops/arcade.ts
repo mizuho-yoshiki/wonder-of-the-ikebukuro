@@ -88,10 +88,12 @@ export function addArcade(w: World, camera: T.Camera) {
     box(brass, -0.394, 1.151, -0.284, 0.035, 0.69, 0.037, metal)
     for (const y of [0.847, 1.45]) box(brass, -0.394, y, -0.35, 0.034, 0.047, 0.136, metal)
     closeLeaf()
-    box(0x5c3b29, 0, 0.53, -2.093, 2.19, 1.04, 0.636, wood)
-    box(0xc99d67, 0, 1.07, -2.093, 2.31, 0.081, 0.714, wood)
-    box(dark, 0.38, 1.22, -2.07, 0.413, 0.27, 0.085, metal, 0, -0.18)
-    box(0x7da6a5, 0.38, 1.216, -2.024, 0.36, 0.21, 0.016, light, 0, -0.18)
+    // A 0.70 m staff passage behind the book counter.
+    const till = i === 1 ? -2.011 : -2.093
+    box(0x5c3b29, 0, 0.53, till, 2.19, 1.04, i === 1 ? 0.49 : 0.636, wood)
+    box(0xc99d67, 0, 1.07, till, 2.31, 0.081, i === 1 ? 0.55 : 0.714, wood)
+    box(dark, 0.38, 1.22, till + 0.023, 0.413, 0.27, 0.085, metal, 0, -0.18)
+    box(0x7da6a5, 0.38, 1.216, till + 0.069, 0.36, 0.21, 0.016, light, 0, -0.18)
     if (i === 0) cellar(s)
     else if (i === 2) bakehouse(s)
     else {
@@ -116,33 +118,6 @@ export function addArcade(w: World, camera: T.Camera) {
           box(brass, x, y + 0.012, z + 0.245, span, 0.017, 0.023, metal)
           if (r === rows) continue
           box(0xffcb7a, x, y + dy - 0.032, z + 0.19, span - 0.113, 0.015, 0.049, light)
-          {
-            const count = Math.floor(span * (rear ? 6 : 9))
-            for (let k = 0; k < count; k++) {
-              const u = x + span * ((k + 0.5) / count - 0.5),
-                ht = 0.215 + s.random() * 0.154
-              const c = paper[Math.floor(s.random() * paper.length)]
-              const l = span / count - 0.009
-              stock.box(
-                c,
-                u,
-                y + 0.031 + ht / 2,
-                z + 0.051,
-                l,
-                ht,
-                0.241,
-                0,
-                0,
-                0,
-                (s.random() - 0.5) * 0.057,
-              )
-              if (!rear) {
-                for (const t of [0.077, ht - 0.048])
-                  small.box(cream, u, y + t, z + 0.174, l * 0.66, 0.007, 0.007)
-                small.box(dark, u, y + 0.159, z + 0.174, 0.018, 0.096, 0.005)
-              }
-            }
-          }
           if (!rear)
             for (const side of [-1, 1])
               small.sign(

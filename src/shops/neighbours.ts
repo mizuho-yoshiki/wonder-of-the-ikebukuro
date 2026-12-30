@@ -1,8 +1,8 @@
 import { pastry } from './patisserie.ts'
 import { kitchen, diningBay, diningLeaf } from './backstreet.ts'
 import * as T from 'three'
-import { Store, materials, wood, tile, light, metal, type Batch } from './mesh.ts'
-import { heading, lettering, flag, offer, closed, storefront, carton } from './lettering.ts'
+import { Store, materials, wood, tile, light, metal } from './mesh.ts'
+import { heading, lettering, flag, offer, closed, storefront } from './lettering.ts'
 import type { World } from '../world'
 import type { Point } from '../bounds.ts'
 import { elevation } from '../pavement.ts'
@@ -187,58 +187,14 @@ export function streetside(w: World, camera: T.Camera) {
     }
     if (food) kitchen(s, i, display, spanX, door)
     if (i === 2) pastry(s, display, spanX)
-    if (i === 3 || i === 4) shelving(s, i, display, spanX)
     // The dining rooms have the printer and till in their Blender layout.
     if (!food && i !== 2) {
       const register = left + 0.343
-      box(ink, register, 1.151, -1.744, 0.36, 0.111, 0.264)
+      box(ink, register, 1.1485, -1.744, 0.36, 0.111, 0.264)
       G.box(0x40474a, register, 1.324, -1.739, 0.312, 0.239, 0.054, metal, 0, -0.16)
       F.box(0x748886, register, 1.34, -1.703, 0.269, 0.191, 0.017, 0, 0, -0.16)
     }
     const group = s.finish(storefront[i][0], palette, camera, closed(i))
     group.userData.streetDoor = door
-  }
-}
-
-function shelving(s: Store, i: number, x: number, width: number) {
-  const b = s.base,
-    g = s.goods,
-    f = s.small
-  function stock(m: Batch, u: number, y: number, z: number, n: number) {
-    if (i === 4) {
-      m.box([0xf7f1d9, 0xcedee7, 0xefc4a1, 0xf6f7ea][n % 4], u, y + 0.112, z, 0.158, 0.209, 0.126)
-      f.sign(carton(n % 4), u, y + 0.116, z + 0.066, 0.15, 0.189)
-    } else {
-      const glaze = [0x305461, 0xe4dcca, 0x6d7060, 0x935d42, 0x383743][n % 5]
-      if (n % 3 === 0) {
-        m.pot(glaze, u, y + 0.129, z, 0.114, 0.248, 0.79)
-        f.pot(glaze, u, y + 0.274, z, 0.058, 0.049)
-      } else {
-        m.pot(glaze, u, y + 0.086, z, 0.075, 0.147, 1.86)
-        f.pot(0x292729, u, y + 0.156, z, 0.125, 0.009)
-      }
-    }
-  }
-  for (const [depth, max] of [
-    [-3.061, 5],
-    [-0.634, 4],
-  ]) {
-    const cnt = Math.floor(width / (i === 4 ? 0.202 : 0.388))
-    for (let j = 0; j < max; j++) {
-      const y = 0.44 + j * (i === 4 ? 0.334 : 0.393)
-      b.box(i === 4 ? cream : oak, x, y, depth, width, 0.052, 0.428, wood)
-      for (let k = 0; k < cnt; k++) stock(g, x + ((k + 0.5) / cnt - 0.5) * width, y + 0.021, depth, k + j)
-    }
-    for (const u of [-1, 0, 1])
-      b.box(
-        i === 4 ? aluminium : oak,
-        x + (width - 0.057) * 0.5 * u,
-        1.254,
-        depth,
-        0.054,
-        2.337,
-        0.438,
-        wood,
-      )
   }
 }

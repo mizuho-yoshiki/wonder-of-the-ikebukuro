@@ -373,7 +373,9 @@ export function retailOpaque(
        // Unprinted glass and enamel have no diffuse texture. Never sample
        // the atlas white patch on a steep bottle shoulder. Minification at
        // UV seams can otherwise pull in pixels of a neighbouring poster.
-       if(abs(vShop.w-8.)>.3 && abs(vShop.w-22.)>.3 && (vShop.w<63.5||vShop.w>95.5)) {
+       // Do not sample a single white texel with zero UV derivatives.
+       // On oblique unwrapped meshes this produced black horizontal bands.
+       if(vMapUv.x>0. && abs(vShop.w-8.)>.3 && abs(vShop.w-22.)>.3 && (vShop.w<63.5||vShop.w>95.5)) {
          if(vShop.w>16.5&&vShop.w<19.5) diffuseColor*=texture2D(diningMap,vMapUv);
          else ${labels ? 'if(vShop.w>=31.5) diffuseColor*=texture2D(productMap,vMapUv); else' : ''} {
           #include <map_fragment>

@@ -6,6 +6,7 @@
 
 | 公開版 | 主な変更 | 散策と記録 |
 | --- | --- | --- |
+| v1.6.10 | 弦楽器の吊り具からカメラの値札まで、手に取れる寸法で陳列。店ごとに作業台と通れる幅を確保した | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=guitar&sky=day&season=autumn&at=12%3A04) ・ [ガイド](../guides/v1.6.10.pdf) ・ [検証](../../design/reviews/v1.6.10.md) |
 | v1.6.9 | 喫茶店の豆見本と器具、パンやおむすびの盆、洋菓子の箱、酒棚と青果の通い箱を作り直した | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=records&sky=day&season=autumn&at=12%3A04) ・ [ガイド](../guides/v1.6.9.pdf) ・ [検証](../../design/reviews/v1.6.9.md) |
 | v1.6.8 | 麺の湯切り、餃子の焼き場、カレーの見本と串の返し方を店ごとに作り分け、作業台の裏を通れるようにした | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=ramen&sky=day&season=autumn&at=12%3A04) ・ [ガイド](../guides/v1.6.8.pdf) ・ [検証](../../design/reviews/v1.6.8.md) |
 | v1.6.7 | ベル・オーブの注ぎ口とテラス、焼鳥店の厨房、串焼き路地と西口やの一席を調整 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=pils&sky=night&season=autumn&at=19%3A44) ・ [ガイド](../guides/v1.6.7.pdf) ・ [検証](../../design/reviews/v1.6.7.md) |

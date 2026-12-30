@@ -36,6 +36,9 @@ function unpack(id: number) {
   g.setAttribute('position', p)
   g.setAttribute('normal', n)
   g.setAttribute('uv', uv)
+  // These instanced solids have no UV chart. Only the separate printed
+  // planes and shadow ovals above own texture coordinates.
+  g.userData.solidFitting = true
   g.setIndex(index)
   return (shared[id] = g)
 }
@@ -61,6 +64,18 @@ export function furnish(store: Store, key: string) {
       print = [unsigned(j), unsigned(j + 2), unsigned(j + 4), unsigned(j + 6)]
       j += 8
     }
+    // The tiny focus ticks on each lens are below one pixel behind
+    // the window. Keep all the rings and lettering on both settings.
+    if (
+      key === 'film' &&
+      flags === 2 &&
+      store.small.mobile &&
+      kind === 20 &&
+      size[0] === 0.0015 &&
+      size[1] === 0.0015 &&
+      size[2] === 0.005
+    )
+      continue
     layers[flags & 3].add(shape, colour, xyz, size, kind, rotation, print)
   }
 }

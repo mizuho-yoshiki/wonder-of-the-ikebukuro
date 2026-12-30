@@ -11,7 +11,7 @@ export const northSites: Site[] = [
     key: 'barber',
     edge: ['939dfd55', 39.86, 0],
     door: -1.46,
-    worker: [0.66, -2.16, 11, '#d8e3e7'],
+    worker: [0.54, -2.37, 11, '#d8e3e7'],
   },
   {
     key: 'parlor',
@@ -23,7 +23,7 @@ export const northSites: Site[] = [
     key: 'bouquet',
     edge: ['92ab0403', 39.83, 0],
     door: -3.05,
-    worker: [-0.71, -2.41, 5, '#626941'],
+    worker: [-0.71, -2.78, 5, '#626941'],
   },
   {
     key: 'tsukemen',

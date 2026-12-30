@@ -141,14 +141,21 @@ export class Batch {
       normal = shape.attributes.normal,
       uv = shape.attributes.uv
     const [x, y, w, h] = label
+    // Reserve (0,0) for plain, unwrapped solids. Every actual label has
+    // a two-pixel inset and the shadow planes retain their full UV range.
+    const solid = label === blank && shape.userData.solidFitting === true
     const tint = this.tint.setHex(color)
     for (let j = 0; j < p.count; j++) {
       v.fromBufferAttribute(p, j).applyMatrix4(this.transform)
       n.fromBufferAttribute(normal, j).applyNormalMatrix(this.normals)
       // Reeds use the resting pane as their coordinate frame, so they
       // slide with the leaf. Map the eight-metre span to a unit UV.
-      const u = kind === reeded ? 0.5 + (v.x - at[0]) / 8 : (x + 2 + (w - 4) * uv.getX(j)) / 2048
-      const t = 1 - (y + 2 + (h - 4) * (1 - uv.getY(j))) / 1024
+      const u = solid
+        ? 0
+        : kind === reeded
+          ? 0.5 + (v.x - at[0]) / 8
+          : (x + 2 + (w - 4) * uv.getX(j)) / 2048
+      const t = solid ? 0 : 1 - (y + 2 + (h - 4) * (1 - uv.getY(j))) / 1024
       const id = kind === tile && Math.abs(n.x) > 0.9 ? sideTile : kind
       let b = 0.74 + 0.26 * n.y + 0.1 * n.z - 0.17 * n.x
       if (!this.lit && kind === metal)
@@ -333,7 +340,7 @@ export class Recipe extends Batch {
         [...size],
         kind,
         rotation instanceof T.Quaternion ? rotation.clone() : [...rotation],
-        [...label],
+        label === blank ? blank : [...label],
       ],
       length,
       order: this.order,

@@ -178,49 +178,13 @@ function rice(s: Store) {
   s.obstacle(-0.784, -0.181, 2.58, 0.604)
 }
 function flowers(s: Store) {
-  const b = s.base,
-    g = s.goods,
-    f = s.small
-  const palette = [0xe58a9b, 0xfaf0ce, 0xeeb54c, 0xba3445, 0xa794d1, 0xffbb83]
-  function bouquet(x: number, y: number, z: number, k: number, small = false) {
-    const base = small ? 0.224 : 0.359
-    b.pot(k % 2 ? 0x687766 : 0xaba69c, x, y + base / 2, z, 0.119, base, 1.44, metal)
-    g.pot(0x424d36, x, y + base, z, 0.174, 0.024)
-    const n = small ? 5 : 11
-    for (let j = 0; j < n; j++) {
-      const a = 2.4 * j,
-        r = Math.sqrt(j / n) * 0.309
-      const xx = x + Math.cos(a) * r,
-        zz = z + Math.sin(a) * r,
-        h = y + base + 0.508 - (0.22 * j) / n - (small ? 0.153 : 0) + s.random() * 0.083
-      const color = palette[(k + (j % 5 === 0 ? 1 : 0)) % palette.length]
-      g.rod(0x476231, [x + (xx - x) * 0.21, y + base, z + (zz - z) * 0.21], [xx, h, zz], 0.008)
-      g.oval(j % 2 ? 0x618142 : 0x2f602f, xx, h - 0.116, zz, 0.066, 0.149, 0.033, Math.sin(a) * 1.03, a)
-      g.oval(color, xx, h, zz, 0.076, 0.07, 0.077)
-      if (!small)
-        for (let petal = 0; petal < (s.world.mobile ? 3 : 5); petal++) {
-          const u = (petal * 2 * Math.PI) / (s.world.mobile ? 3 : 5)
-          f.oval(
-            color,
-            xx + Math.cos(u) * 0.059,
-            h + 0.016 + 0.041 * Math.sin(u),
-            zz + 0.038,
-            0.042,
-            0.055,
-            0.036,
-            u,
-          )
-        }
-      f.oval(0xffcc67, xx, h + 0.034, zz + 0.083, 0.022, 0.024, 0.017)
-    }
-  }
+  const b = s.base, g = s.goods
   for (let j = 0; j < 4; j++) {
     const x = -2.71 + j * 1.8
     b.box(teak, x, 1.308, -3.382, 0.086, 2.51, 0.107, wood)
     for (let k = 0; k < 3; k++) {
       const y = 0.36 + 0.738 * k
       b.box(oak, x, y, -3.192, 1.73, 0.067, 0.663, wood)
-      for (let n = -1; n <= 1; n++) bouquet(x + n * 0.537, y + 0.034, -3.191, j + k + n + 3, true)
     }
     b.rod(black, [x, 2.824, -1.228], [x, 2.256, -1.228], 0.011)
     b.pot(cream, x, 2.192, -1.228, 0.129, 0.161, 0.38, light)
@@ -228,14 +192,12 @@ function flowers(s: Store) {
   for (const x of [-2.326, 1.947]) {
     b.box(teak, x, 0.479, -0.743, 2.213, 0.889, 0.689, wood)
     b.box(oak, x, 0.949, -0.743, 2.324, 0.08, 0.718, wood)
-    for (let j = -1; j <= 1; j++) bouquet(x + j * 0.721, 0.991, -0.782, Math.abs(j + Math.round(x)))
   }
   for (const x of [-2.352, -1.65, 0.807, 1.538, 2.266, 2.995]) {
     const h = x > 1.1 && x < 2.6 ? 0.454 : 0.237
     b.box(teak, x, h / 2, 0.519, 0.67, h, 0.568, wood)
     for (let j = 0; j < 3; j++)
       b.box(oak, x, 0.055 + j * (h - 0.08) * 0.5, 0.818, 0.629, 0.038, 0.033, wood)
-    bouquet(x, h, 0.523, Math.floor(x * 5 + 37))
     s.obstacle(x, 0.55, 0.704, 0.751)
     if (x > 0) g.sign(card(x > 2 ? 5 : 6), x, h + 0.19, 0.724, 0.224, 0.114)
   }
