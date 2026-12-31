@@ -1,0 +1,2757 @@
+{
+  "versions": [
+    "1.6.14",
+    "1.6.15"
+  ],
+  "perf": {
+    "pc-normal": {
+      "calls": [
+        [
+          186.0,
+          607,
+          983
+        ],
+        [
+          227.5,
+          623,
+          1055
+        ],
+        [
+          41.5,
+          16,
+          72
+        ]
+      ],
+      "triangles": [
+        [
+          1181944.5,
+          2361932,
+          3090063
+        ],
+        [
+          1298411.0,
+          2582676,
+          3307519
+        ],
+        [
+          116466.5,
+          220744,
+          217456
+        ]
+      ],
+      "geometries": [
+        [
+          506.0,
+          623,
+          624
+        ],
+        [
+          527.0,
+          719,
+          720
+        ],
+        [
+          21.0,
+          96,
+          96
+        ]
+      ],
+      "textures": [
+        [
+          105.0,
+          114,
+          117
+        ],
+        [
+          109.0,
+          139,
+          140
+        ],
+        [
+          4.0,
+          25,
+          23
+        ]
+      ]
+    },
+    "pc-lite": {
+      "calls": [
+        [
+          179.5,
+          594,
+          949
+        ],
+        [
+          213.0,
+          606,
+          1040
+        ],
+        [
+          33.5,
+          12,
+          91
+        ]
+      ],
+      "triangles": [
+        [
+          1054755.0,
+          2101961,
+          2755965
+        ],
+        [
+          1174222.0,
+          2272402,
+          3034309
+        ],
+        [
+          119467.0,
+          170441,
+          278344
+        ]
+      ],
+      "geometries": [
+        [
+          482.0,
+          595,
+          598
+        ],
+        [
+          500.0,
+          676,
+          679
+        ],
+        [
+          18.0,
+          81,
+          81
+        ]
+      ],
+      "textures": [
+        [
+          101.0,
+          111,
+          112
+        ],
+        [
+          107.0,
+          131,
+          132
+        ],
+        [
+          6.0,
+          20,
+          20
+        ]
+      ]
+    },
+    "phone-normal": {
+      "calls": [
+        [
+          131.5,
+          400,
+          809
+        ],
+        [
+          150.0,
+          424,
+          843
+        ],
+        [
+          18.5,
+          24,
+          34
+        ]
+      ],
+      "triangles": [
+        [
+          944121.0,
+          1783363,
+          2410726
+        ],
+        [
+          1035848.5,
+          1948237,
+          2710961
+        ],
+        [
+          91727.5,
+          164874,
+          300235
+        ]
+      ],
+      "geometries": [
+        [
+          439.0,
+          549,
+          569
+        ],
+        [
+          461.0,
+          616,
+          643
+        ],
+        [
+          22.0,
+          67,
+          74
+        ]
+      ],
+      "textures": [
+        [
+          97.0,
+          108,
+          112
+        ],
+        [
+          102.0,
+          128,
+          130
+        ],
+        [
+          5.0,
+          20,
+          18
+        ]
+      ]
+    },
+    "phone-lite": {
+      "calls": [
+        [
+          131.5,
+          400,
+          809
+        ],
+        [
+          150.0,
+          424,
+          843
+        ],
+        [
+          18.5,
+          24,
+          34
+        ]
+      ],
+      "triangles": [
+        [
+          944121.0,
+          1783363,
+          2410726
+        ],
+        [
+          1035401.0,
+          1948237,
+          2710961
+        ],
+        [
+          91280.0,
+          164874,
+          300235
+        ]
+      ],
+      "geometries": [
+        [
+          439.0,
+          546,
+          568
+        ],
+        [
+          461.0,
+          615,
+          642
+        ],
+        [
+          22.0,
+          69,
+          74
+        ]
+      ],
+      "textures": [
+        [
+          97.0,
+          108,
+          112
+        ],
+        [
+          102.0,
+          128,
+          130
+        ],
+        [
+          5.0,
+          20,
+          18
+        ]
+      ]
+    }
+  },
+  "views": {
+    "printshop": [
+      "pc-lite-spring-day-printshop",
+      11.9309,
+      25.71047
+    ],
+    "au": [
+      "pc-lite-spring-day-au",
+      1.9959,
+      1.58807
+    ],
+    "drug": [
+      "pc-normal-spring-day-drug",
+      0.0,
+      0.0
+    ],
+    "curry": [
+      "pc-lite-summer-day-curry",
+      9.3307,
+      5.5665450000000005
+    ],
+    "yakitori-lane": [
+      "pc-lite-spring-night-yakitori-lane",
+      87.4271,
+      91.59512000000001
+    ],
+    "koyashi": [
+      "pc-normal-summer-day-koyashi",
+      5.9264,
+      3.3685349999999996
+    ],
+    "iron": [
+      "phone-lite-spring-rain-iron",
+      8.6411,
+      21.37902
+    ],
+    "terrace": [
+      "pc-normal-spring-day-terrace",
+      0.0442,
+      0.04126
+    ],
+    "seims": [
+      "phone-normal-spring-rain-seims",
+      3.7725,
+      7.815435
+    ],
+    "ekview": [
+      "phone-lite-spring-day-ekview",
+      46.9474,
+      56.76863
+    ],
+    "drips": [
+      "phone-lite-spring-day-drips",
+      87.3094,
+      99.47433000000001
+    ],
+    "stand": [
+      "phone-lite-spring-day-stand",
+      51.564,
+      62.92573
+    ],
+    "atm": [
+      "phone-lite-spring-rain-atm",
+      85.9677,
+      84.64463
+    ],
+    "soba": [
+      "pc-lite-spring-rain-soba",
+      74.129,
+      78.22002
+    ],
+    "noodles": [
+      "phone-lite-spring-night-noodles",
+      120.9965,
+      99.342255
+    ],
+    "stepdown": [
+      "phone-lite-spring-day-stepdown",
+      109.9539,
+      94.83699
+    ],
+    "bell": [
+      "pc-normal-spring-day-bell",
+      64.4268,
+      85.97166
+    ],
+    "backroad": [
+      "pc-lite-winter-day-backroad",
+      21.6225,
+      34.988055
+    ],
+    "brandear": [
+      "pc-lite-spring-day-brandear",
+      51.1213,
+      57.726945
+    ],
+    "brandinside": [
+      "pc-lite-spring-night-brandinside",
+      72.0229,
+      93.25202
+    ],
+    "signbend": [
+      "phone-lite-spring-day-signbend",
+      96.8249,
+      81.66673
+    ],
+    "salt": [
+      "phone-lite-spring-day-salt",
+      51.7077,
+      74.72723500000001
+    ],
+    "phones": [
+      "phone-lite-spring-day-phones",
+      54.2483,
+      73.8117
+    ],
+    "classroom": [
+      "pc-lite-spring-night-classroom",
+      50.4173,
+      67.607395
+    ],
+    "arch": [
+      "phone-lite-spring-day-arch",
+      38.1066,
+      61.039789999999996
+    ],
+    "service": [
+      "pc-lite-summer-day-service",
+      62.7186,
+      72.48972499999999
+    ],
+    "workstation": [
+      "pc-lite-spring-day-workstation",
+      29.9702,
+      66.92344
+    ],
+    "truck": [
+      "pc-normal-spring-day-truck",
+      2.1399,
+      1.48567
+    ],
+    "roast": [
+      "pc-lite-spring-day-roast",
+      83.2004,
+      89.1582
+    ],
+    "bankatm": [
+      "phone-lite-spring-night-bankatm",
+      111.2073,
+      98.33888
+    ],
+    "drinks": [
+      "pc-lite-spring-day-drinks",
+      84.5506,
+      98.887175
+    ],
+    "dish": [
+      "phone-normal-spring-night-dish",
+      157.432,
+      99.94228000000001
+    ],
+    "pass": [
+      "phone-lite-spring-day-pass",
+      75.673,
+      98.29084499999999
+    ],
+    "grated": [
+      "phone-lite-spring-day-grated",
+      25.9055,
+      50.673154999999994
+    ],
+    "toward": [
+      "pc-lite-spring-day-toward",
+      16.2908,
+      33.05842
+    ],
+    "shinko": [
+      "phone-lite-spring-day-shinko",
+      54.9117,
+      58.594655
+    ],
+    "stair": [
+      "pc-lite-spring-day-stair",
+      62.5042,
+      85.60647499999999
+    ],
+    "booth": [
+      "pc-lite-spring-day-booth",
+      85.9791,
+      84.44479
+    ],
+    "brochure": [
+      "phone-normal-summer-day-brochure",
+      74.0049,
+      62.529205
+    ],
+    "postangle": [
+      "phone-lite-spring-day-postangle",
+      62.186,
+      55.603695
+    ],
+    "printer": [
+      "pc-lite-winter-day-printer",
+      19.6706,
+      43.47582
+    ],
+    "lift": [
+      "phone-lite-spring-night-lift",
+      40.2621,
+      75.67339
+    ],
+    "printside": [
+      "pc-lite-spring-day-printside",
+      20.5565,
+      46.508070000000004
+    ],
+    "printerlamp": [
+      "pc-lite-winter-day-printerlamp",
+      16.9895,
+      35.787345
+    ],
+    "fold": [
+      "pc-lite-autumn-day-fold",
+      8.8856,
+      12.06987
+    ],
+    "shutter": [
+      "pc-lite-spring-day-shutter",
+      19.687,
+      26.598495
+    ],
+    "frost": [
+      "phone-lite-spring-day-frost",
+      21.2171,
+      25.732445
+    ],
+    "glazing": [
+      "pc-lite-autumn-day-glazing",
+      15.2364,
+      17.703249999999997
+    ],
+    "azentry": [
+      "pc-lite-spring-day-azentry",
+      25.3058,
+      42.660615
+    ],
+    "azlobby": [
+      "pc-lite-spring-night-azlobby",
+      50.4805,
+      90.071275
+    ],
+    "westside": [
+      "pc-lite-spring-day-westside",
+      16.5965,
+      24.615119999999997
+    ],
+    "aislew": [
+      "pc-lite-spring-day-aislew",
+      37.9821,
+      61.959495000000004
+    ],
+    "lobby": [
+      "pc-lite-spring-day-lobby",
+      55.8186,
+      83.79471
+    ],
+    "stairsouth": [
+      "phone-lite-spring-day-stairsouth",
+      20.5714,
+      29.82813
+    ],
+    "milano": [
+      "phone-lite-spring-night-milano",
+      82.2137,
+      83.8452
+    ],
+    "directory": [
+      "phone-lite-spring-night-directory",
+      67.8519,
+      71.055475
+    ],
+    "daio": [
+      "phone-lite-spring-night-daio",
+      95.4909,
+      83.05227
+    ],
+    "lantern": [
+      "pc-lite-spring-rain-lantern",
+      90.6045,
+      95.02406500000001
+    ],
+    "table": [
+      "pc-lite-spring-night-table",
+      96.6617,
+      97.65625
+    ],
+    "yakiniku": [
+      "phone-lite-spring-night-yakiniku",
+      85.5753,
+      82.35257
+    ],
+    "duct": [
+      "phone-normal-spring-day-duct",
+      104.7122,
+      100.0
+    ],
+    "alley": [
+      "phone-lite-spring-night-alley",
+      57.0485,
+      73.49225999999999
+    ],
+    "corner": [
+      "phone-lite-spring-night-corner",
+      92.5167,
+      81.649325
+    ],
+    "tomo": [
+      "phone-lite-spring-rain-tomo",
+      107.0578,
+      96.61333
+    ],
+    "ticket": [
+      "pc-lite-spring-rain-ticket",
+      107.7404,
+      94.355485
+    ],
+    "diner": [
+      "pc-lite-spring-night-diner",
+      110.5492,
+      99.30695
+    ],
+    "approach": [
+      "pc-lite-spring-night-approach",
+      58.055,
+      71.687385
+    ],
+    "return": [
+      "pc-lite-summer-day-return",
+      56.146,
+      69.845505
+    ],
+    "coffee": [
+      "phone-lite-spring-day-coffee",
+      67.7921,
+      87.55676
+    ],
+    "far": [
+      "phone-lite-spring-day-far",
+      40.3873,
+      72.793245
+    ],
+    "hotelrow": [
+      "phone-lite-spring-day-hotelrow",
+      37.8598,
+      58.891035
+    ],
+    "oura": [
+      "phone-lite-spring-night-oura",
+      77.0508,
+      84.34533
+    ],
+    "menus": [
+      "pc-lite-spring-day-menus",
+      106.9379,
+      94.16196
+    ],
+    "folding": [
+      "phone-lite-spring-day-folding",
+      99.8289,
+      90.80219
+    ],
+    "yellow": [
+      "phone-lite-spring-night-yellow",
+      89.5959,
+      84.38543
+    ],
+    "spices": [
+      "pc-lite-spring-dusk-spices",
+      102.5641,
+      97.76769
+    ],
+    "twofront": [
+      "pc-lite-spring-night-twofront",
+      59.7693,
+      79.14831
+    ],
+    "awning": [
+      "pc-lite-spring-night-awning",
+      66.1215,
+      68.59209
+    ],
+    "cornerstones": [
+      "pc-lite-spring-night-cornerstones",
+      47.4585,
+      71.45610500000001
+    ],
+    "pantry": [
+      "pc-lite-spring-dusk-pantry",
+      105.7663,
+      97.729005
+    ],
+    "stools": [
+      "pc-lite-spring-dusk-stools",
+      96.4439,
+      98.905685
+    ],
+    "lattice": [
+      "phone-lite-spring-night-lattice",
+      94.6476,
+      93.96948
+    ],
+    "hearth": [
+      "phone-lite-spring-night-hearth",
+      81.9135,
+      99.671975
+    ],
+    "gokotower": [
+      "pc-normal-autumn-day-gokotower",
+      40.5544,
+      43.897765
+    ],
+    "gokowide": [
+      "pc-lite-autumn-day-gokowide",
+      45.3395,
+      47.06183
+    ],
+    "gokowest": [
+      "pc-lite-spring-day-gokowest",
+      48.3867,
+      54.03603
+    ],
+    "gokoeast": [
+      "phone-lite-summer-day-gokoeast",
+      44.3499,
+      48.34079
+    ],
+    "uqmobile": [
+      "pc-lite-spring-day-uqmobile",
+      79.6348,
+      69.67827
+    ],
+    "uqphones": [
+      "pc-lite-spring-dusk-uqphones",
+      119.5994,
+      72.108705
+    ],
+    "uqdesk": [
+      "pc-lite-spring-dusk-uqdesk",
+      119.9441,
+      62.68895
+    ],
+    "gokodoor": [
+      "pc-lite-spring-day-gokodoor",
+      62.6039,
+      90.68236999999999
+    ],
+    "gokolift": [
+      "pc-lite-spring-rain-gokolift",
+      99.3545,
+      99.480705
+    ],
+    "ymobile": [
+      "pc-lite-spring-day-ymobile",
+      75.7138,
+      71.366575
+    ],
+    "ymdesk": [
+      "pc-lite-spring-dusk-ymdesk",
+      124.7748,
+      80.132905
+    ],
+    "komachi": [
+      "phone-lite-spring-day-komachi",
+      54.5364,
+      76.165665
+    ],
+    "noren": [
+      "phone-lite-spring-day-noren",
+      65.969,
+      75.670565
+    ],
+    "gokoside": [
+      "phone-lite-spring-day-gokoside",
+      35.3023,
+      46.817965
+    ],
+    "gokoshop": [
+      "phone-lite-spring-day-gokoshop",
+      25.3853,
+      28.73717
+    ],
+    "tsukemen": [
+      "phone-lite-spring-night-tsukemen",
+      30.9176,
+      44.23493
+    ],
+    "katsuwide": [
+      "pc-normal-winter-day-katsuwide",
+      32.4078,
+      32.792365000000004
+    ],
+    "katsuarch": [
+      "phone-lite-spring-day-katsuarch",
+      63.3054,
+      67.58862500000001
+    ],
+    "stationsash": [
+      "phone-lite-spring-day-stationsash",
+      61.0098,
+      76.48464
+    ],
+    "katentry": [
+      "pc-lite-spring-night-katentry",
+      116.906,
+      99.42994999999999
+    ],
+    "officepanel": [
+      "phone-lite-spring-day-officepanel",
+      53.0488,
+      66.30916500000001
+    ],
+    "cornersteps": [
+      "phone-lite-spring-rain-cornersteps",
+      94.1388,
+      73.954035
+    ],
+    "toriul": [
+      "phone-lite-spring-rain-toriul",
+      109.6558,
+      99.42795000000001
+    ],
+    "katsuoutside": [
+      "phone-lite-summer-day-katsuoutside",
+      57.706,
+      59.61599
+    ],
+    "katsustreet": [
+      "phone-lite-spring-day-katsustreet",
+      68.5998,
+      77.582865
+    ],
+    "vendpair": [
+      "phone-lite-spring-day-vendpair",
+      85.0079,
+      87.46997999999999
+    ],
+    "katsutill": [
+      "pc-normal-spring-rain-katsutill",
+      82.455,
+      94.95318
+    ],
+    "cutletplate": [
+      "pc-normal-spring-rain-cutletplate",
+      100.077,
+      94.283965
+    ],
+    "islandseat": [
+      "pc-normal-spring-night-islandseat",
+      75.7326,
+      94.04366999999999
+    ],
+    "civictogate": [
+      "phone-lite-summer-day-civictogate",
+      17.8129,
+      14.432590000000001
+    ],
+    "civicbed": [
+      "pc-lite-autumn-day-civicbed",
+      42.4864,
+      36.645085
+    ],
+    "screenclose": [
+      "pc-lite-winter-day-screenclose",
+      65.3293,
+      57.23634
+    ],
+    "civicfromshop": [
+      "pc-normal-summer-day-civicfromshop",
+      47.8321,
+      40.489014999999995
+    ],
+    "civicshop": [
+      "pc-lite-winter-day-civicshop",
+      62.7429,
+      59.148995
+    ]
+  },
+  "warnings": {},
+  "pairs": 7488,
+  "issues": 341,
+  "counts": {
+    "white patch": 40,
+    "before: flat": 184,
+    "dark patch": 117
+  },
+  "engine": "WebKit",
+  "inspect": {
+    "stand": [
+      32,
+      "phone-normal-spring-day-stand"
+    ],
+    "arch": [
+      8,
+      "phone-normal-spring-rain-arch"
+    ],
+    "service": [
+      1,
+      "pc-lite-winter-rain-service"
+    ],
+    "brochure": [
+      7,
+      "phone-normal-winter-rain-brochure"
+    ],
+    "aislew": [
+      8,
+      "phone-normal-spring-rain-aislew"
+    ],
+    "table": [
+      64,
+      "pc-lite-spring-night-table"
+    ],
+    "yakiniku": [
+      8,
+      "phone-normal-spring-dusk-yakiniku"
+    ],
+    "duct": [
+      64,
+      "phone-normal-spring-day-duct"
+    ],
+    "return": [
+      4,
+      "pc-normal-summer-dusk-return"
+    ],
+    "yellow": [
+      16,
+      "phone-normal-spring-night-yellow"
+    ],
+    "uqphones": [
+      8,
+      "phone-normal-spring-night-uqphones"
+    ],
+    "uqdesk": [
+      32,
+      "pc-lite-spring-dusk-uqdesk"
+    ],
+    "ymdesk": [
+      40,
+      "pc-normal-spring-dusk-ymdesk"
+    ],
+    "noren": [
+      4,
+      "phone-normal-spring-dusk-noren"
+    ],
+    "toriul": [
+      8,
+      "phone-lite-spring-dusk-toriul"
+    ],
+    "katsuoutside": [
+      8,
+      "phone-normal-spring-night-katsuoutside"
+    ],
+    "civictogate": [
+      16,
+      "phone-lite-summer-rain-civictogate"
+    ],
+    "civicbed": [
+      2,
+      "pc-normal-winter-night-civicbed"
+    ],
+    "screenclose": [
+      6,
+      "pc-normal-winter-night-screenclose"
+    ],
+    "civicfromshop": [
+      2,
+      "pc-normal-winter-rain-civicfromshop"
+    ],
+    "civicshop": [
+      3,
+      "pc-lite-winter-night-civicshop"
+    ]
+  },
+  "otherCameras": {
+    "ekview": {
+      "pose": [
+        -15.76599,
+        -121.01389,
+        -2.62155,
+        0.11325,
+        59
+      ],
+      "portrait": [
+        -15.76599,
+        -121.01389,
+        -2.62155,
+        0.11325,
+        88.5
+      ],
+      "height": 1.61
+    },
+    "drips": {
+      "pose": [
+        -16.41415,
+        -110.37392,
+        -2.73494,
+        -0.02294,
+        38
+      ],
+      "portrait": [
+        -16.41415,
+        -110.37392,
+        -2.73494,
+        -0.02294,
+        57
+      ],
+      "height": 1.61
+    },
+    "stand": {
+      "pose": [
+        -15.52179,
+        -112.66274,
+        -3.13971,
+        0.03672,
+        64
+      ],
+      "portrait": [
+        -15.52179,
+        -112.66274,
+        -3.13971,
+        0.03672,
+        90
+      ],
+      "height": 1.61
+    },
+    "atm": {
+      "pose": [
+        -18.18048,
+        -113.16353,
+        -2.41483,
+        0.00486,
+        69
+      ],
+      "portrait": [
+        -18.18048,
+        -113.16353,
+        -2.41483,
+        0.00486,
+        90
+      ],
+      "height": 1.61
+    },
+    "soba": {
+      "pose": [
+        -20.2022,
+        -114.82265,
+        -2.16412,
+        -0.01454,
+        62
+      ],
+      "portrait": [
+        -20.2022,
+        -114.82265,
+        -2.16412,
+        -0.01454,
+        90
+      ],
+      "height": 1.61
+    },
+    "noodles": {
+      "pose": [
+        -22.6318,
+        -114.18825,
+        -2.69801,
+        -0.3155,
+        59
+      ],
+      "portrait": [
+        -22.6318,
+        -114.18825,
+        -2.69801,
+        -0.3155,
+        88.5
+      ],
+      "height": 1.61
+    },
+    "stepdown": {
+      "pose": [
+        -21.7279,
+        -113.41463,
+        -2.67165,
+        -0.58999,
+        56
+      ],
+      "portrait": [
+        -21.7279,
+        -113.41463,
+        -2.67165,
+        -0.58999,
+        84
+      ],
+      "height": 1.61
+    },
+    "bell": {
+      "pose": [
+        -25.26085,
+        -117.15093,
+        -2.79347,
+        -0.02106,
+        62
+      ],
+      "portrait": [
+        -25.26085,
+        -117.15093,
+        -2.79347,
+        -0.02106,
+        90
+      ],
+      "height": 1.61
+    },
+    "backroad": {
+      "pose": [
+        -17.97475,
+        -93.95521,
+        0.18728,
+        0.01805,
+        58
+      ],
+      "portrait": [
+        -17.97475,
+        -93.95521,
+        0.18728,
+        0.01805,
+        87
+      ],
+      "height": 1.61
+    },
+    "brandear": {
+      "pose": [
+        75.40229,
+        -155.89413,
+        -1.11442,
+        0.09438,
+        62
+      ],
+      "portrait": [
+        75.40229,
+        -155.89413,
+        -1.11442,
+        0.09438,
+        90
+      ],
+      "height": 1.61
+    },
+    "brandinside": {
+      "pose": [
+        75.47221,
+        -156.02665,
+        -1.43769,
+        -0.035,
+        32
+      ],
+      "portrait": [
+        75.47221,
+        -156.02665,
+        -1.43769,
+        -0.035,
+        48
+      ],
+      "height": 1.61
+    },
+    "signbend": {
+      "pose": [
+        74.69103,
+        -153.49935,
+        -0.98237,
+        0.11178,
+        71
+      ],
+      "portrait": [
+        74.69103,
+        -153.49935,
+        -0.98237,
+        0.11178,
+        90
+      ],
+      "height": 1.61
+    },
+    "salt": {
+      "pose": [
+        35.993,
+        -145.935,
+        0.60061,
+        -0.00948,
+        42
+      ],
+      "portrait": [
+        35.993,
+        -145.935,
+        0.60061,
+        -0.00948,
+        63
+      ],
+      "height": 1.61
+    },
+    "phones": {
+      "pose": [
+        37.877,
+        -145.489,
+        -0.4842,
+        0.00551,
+        32
+      ],
+      "portrait": [
+        37.877,
+        -145.489,
+        -0.4842,
+        0.00551,
+        48
+      ],
+      "height": 1.61
+    },
+    "classroom": {
+      "pose": [
+        34.827,
+        -144.37,
+        0.18744,
+        0.05836,
+        57
+      ],
+      "portrait": [
+        34.827,
+        -144.37,
+        0.18744,
+        0.05836,
+        85.5
+      ],
+      "height": 1.61
+    },
+    "arch": {
+      "pose": [
+        -44.71849,
+        63.60731,
+        3.04295,
+        0.20609,
+        58
+      ],
+      "portrait": [
+        -44.71849,
+        63.60731,
+        3.04295,
+        0.20609,
+        87
+      ],
+      "height": 1.61
+    },
+    "service": {
+      "pose": [
+        -65.45414,
+        -112.18449,
+        2.46037,
+        -0.01004,
+        61
+      ],
+      "portrait": [
+        -65.45414,
+        -112.18449,
+        2.46037,
+        -0.01004,
+        90
+      ],
+      "height": 1.61
+    },
+    "workstation": {
+      "pose": [
+        -93.29201,
+        -105.5483,
+        -1.28784,
+        -0.03963,
+        57
+      ],
+      "portrait": [
+        -93.29201,
+        -105.5483,
+        -1.28784,
+        -0.03963,
+        85.5
+      ],
+      "height": 1.61
+    },
+    "truck": {
+      "pose": [
+        -11.05345,
+        -165.37593,
+        2.40701,
+        0.00537,
+        58
+      ],
+      "portrait": [
+        -11.05345,
+        -165.37593,
+        2.40701,
+        0.00537,
+        87
+      ],
+      "height": 1.61
+    },
+    "roast": {
+      "pose": [
+        -14.73825,
+        -110.34195,
+        -3.08618,
+        -0.03153,
+        48
+      ],
+      "portrait": [
+        -14.73825,
+        -110.34195,
+        -3.08618,
+        -0.03153,
+        72
+      ],
+      "height": 1.61
+    },
+    "bankatm": {
+      "pose": [
+        -18.57663,
+        -111.9635,
+        -2.82,
+        -0.07534,
+        41
+      ],
+      "portrait": [
+        -18.57663,
+        -111.9635,
+        -2.82,
+        -0.07534,
+        61.5
+      ],
+      "height": 1.61
+    },
+    "drinks": {
+      "pose": [
+        -15.078,
+        -109.76329,
+        -2.87001,
+        -0.10878,
+        42
+      ],
+      "portrait": [
+        -15.078,
+        -109.76329,
+        -2.87001,
+        -0.10878,
+        63
+      ],
+      "height": 1.61
+    },
+    "dish": {
+      "pose": [
+        -22.63619,
+        -114.0778,
+        -2.65328,
+        -0.0678,
+        43
+      ],
+      "portrait": [
+        -22.63619,
+        -114.0778,
+        -2.65328,
+        -0.0678,
+        64.5
+      ],
+      "height": 1.61
+    },
+    "pass": {
+      "pose": [
+        -25.6607,
+        -116.09649,
+        -2.68789,
+        -0.03081,
+        43
+      ],
+      "portrait": [
+        -25.6607,
+        -116.09649,
+        -2.68789,
+        -0.03081,
+        64.5
+      ],
+      "height": 1.61
+    },
+    "grated": {
+      "pose": [
+        -19.56921,
+        -93.12131,
+        -0.77432,
+        -0.11853,
+        62
+      ],
+      "portrait": [
+        -19.56921,
+        -93.12131,
+        -0.77432,
+        -0.11853,
+        90
+      ],
+      "height": 1.61
+    },
+    "toward": {
+      "pose": [
+        -11.54435,
+        -104.42472,
+        -2.33758,
+        0.04161,
+        45
+      ],
+      "portrait": [
+        -11.54435,
+        -104.42472,
+        -2.33758,
+        0.04161,
+        67.5
+      ],
+      "height": 1.61
+    },
+    "shinko": {
+      "pose": [
+        -67.50786,
+        -112.66519,
+        2.13097,
+        0.16023,
+        62
+      ],
+      "portrait": [
+        -67.50786,
+        -112.66519,
+        2.13097,
+        0.16023,
+        90
+      ],
+      "height": 1.61
+    },
+    "stair": {
+      "pose": [
+        -64.49473,
+        -111.81278,
+        2.11576,
+        -0.03334,
+        60
+      ],
+      "portrait": [
+        -64.49473,
+        -111.81278,
+        2.11576,
+        -0.03334,
+        90
+      ],
+      "height": 1.61
+    },
+    "booth": {
+      "pose": [
+        -65.15387,
+        -110.01046,
+        2.17983,
+        -0.08272,
+        34
+      ],
+      "portrait": [
+        -65.15387,
+        -110.01046,
+        2.17983,
+        -0.08272,
+        51
+      ],
+      "height": 1.61
+    },
+    "brochure": {
+      "pose": [
+        -65.64102,
+        -110.49129,
+        2.81939,
+        -0.58319,
+        45
+      ],
+      "portrait": [
+        -65.64102,
+        -110.49129,
+        2.81939,
+        -0.58319,
+        67.5
+      ],
+      "height": 1.61
+    },
+    "postangle": {
+      "pose": [
+        -67.6902,
+        -108.88149,
+        1.28098,
+        0.05056,
+        61
+      ],
+      "portrait": [
+        -67.6902,
+        -108.88149,
+        1.28098,
+        0.05056,
+        90
+      ],
+      "height": 1.61
+    },
+    "printer": {
+      "pose": [
+        -91.50566,
+        -101.73055,
+        -0.68046,
+        0.09981,
+        53
+      ],
+      "portrait": [
+        -91.50566,
+        -101.73055,
+        -0.68046,
+        0.09981,
+        79.5
+      ],
+      "height": 1.61
+    },
+    "lift": {
+      "pose": [
+        -93.09968,
+        -106.02612,
+        -1.32255,
+        -0.02834,
+        39
+      ],
+      "portrait": [
+        -93.09968,
+        -106.02612,
+        -1.32255,
+        -0.02834,
+        58.5
+      ],
+      "height": 1.61
+    },
+    "printside": {
+      "pose": [
+        -110.46579,
+        -92.37081,
+        -0.43818,
+        0.08051,
+        62
+      ],
+      "portrait": [
+        -110.46579,
+        -92.37081,
+        -0.43818,
+        0.08051,
+        90
+      ],
+      "height": 1.61
+    },
+    "printerlamp": {
+      "pose": [
+        -94.52545,
+        -101.68396,
+        0.10506,
+        0.30524,
+        53
+      ],
+      "portrait": [
+        -94.52545,
+        -101.68396,
+        0.10506,
+        0.30524,
+        79.5
+      ],
+      "height": 1.61
+    },
+    "fold": {
+      "pose": [
+        -11.97178,
+        -140.73132,
+        1.57553,
+        0.04527,
+        62
+      ],
+      "portrait": [
+        -11.97178,
+        -140.73132,
+        1.57553,
+        0.04527,
+        90
+      ],
+      "height": 1.61
+    },
+    "shutter": {
+      "pose": [
+        -9.20347,
+        -138.35208,
+        0.69399,
+        -0.02264,
+        61
+      ],
+      "portrait": [
+        -9.20347,
+        -138.35208,
+        0.69399,
+        -0.02264,
+        90
+      ],
+      "height": 1.61
+    },
+    "frost": {
+      "pose": [
+        -5.06937,
+        -138.18953,
+        1.62915,
+        -0.08407,
+        54
+      ],
+      "portrait": [
+        -5.06937,
+        -138.18953,
+        1.62915,
+        -0.08407,
+        81
+      ],
+      "height": 1.61
+    },
+    "glazing": {
+      "pose": [
+        0.93495,
+        -132.18515,
+        1.64048,
+        0.0564,
+        59
+      ],
+      "portrait": [
+        0.93495,
+        -132.18515,
+        1.64048,
+        0.0564,
+        88.5
+      ],
+      "height": 1.61
+    },
+    "azentry": {
+      "pose": [
+        12.44723,
+        -125.04955,
+        0.52055,
+        0.06094,
+        59
+      ],
+      "portrait": [
+        12.44723,
+        -125.04955,
+        0.52055,
+        0.06094,
+        88.5
+      ],
+      "height": 1.61
+    },
+    "azlobby": {
+      "pose": [
+        13.67673,
+        -127.63916,
+        0.57888,
+        -0.09891,
+        51
+      ],
+      "portrait": [
+        13.67673,
+        -127.63916,
+        0.57888,
+        -0.09891,
+        76.5
+      ],
+      "height": 1.61
+    },
+    "westside": {
+      "pose": [
+        15.10296,
+        -125.41975,
+        -0.76196,
+        0.0289,
+        52
+      ],
+      "portrait": [
+        15.10296,
+        -125.41975,
+        -0.76196,
+        0.0289,
+        78
+      ],
+      "height": 1.61
+    },
+    "aislew": {
+      "pose": [
+        -45.23,
+        59.164,
+        2.76718,
+        0.0472,
+        59
+      ],
+      "portrait": [
+        -45.23,
+        59.164,
+        2.76718,
+        0.0472,
+        88.5
+      ],
+      "height": 1.61
+    },
+    "lobby": {
+      "pose": [
+        -44.08606,
+        62.34033,
+        1.91569,
+        -0.00914,
+        52
+      ],
+      "portrait": [
+        -44.08606,
+        62.34033,
+        1.91569,
+        -0.00914,
+        78
+      ],
+      "height": 1.61
+    },
+    "stairsouth": {
+      "pose": [
+        -44.821,
+        52.184,
+        2.73478,
+        0.0795,
+        48
+      ],
+      "portrait": [
+        -44.821,
+        52.184,
+        2.73478,
+        0.0795,
+        72
+      ],
+      "height": 1.61
+    },
+    "milano": {
+      "pose": [
+        37.877,
+        -145.489,
+        -0.8573,
+        0.11479,
+        50
+      ],
+      "portrait": [
+        37.877,
+        -145.489,
+        -0.8573,
+        0.11479,
+        75
+      ],
+      "height": 1.61
+    },
+    "directory": {
+      "pose": [
+        34.19,
+        -145.844,
+        -0.69309,
+        0.45814,
+        55
+      ],
+      "portrait": [
+        34.19,
+        -145.844,
+        -0.69309,
+        0.45814,
+        82.5
+      ],
+      "height": 1.61
+    },
+    "daio": {
+      "pose": [
+        35.87652,
+        -144.88516,
+        -1.47916,
+        0.07785,
+        61
+      ],
+      "portrait": [
+        35.87652,
+        -144.88516,
+        -1.47916,
+        0.07785,
+        90
+      ],
+      "height": 1.61
+    },
+    "lantern": {
+      "pose": [
+        33.99155,
+        -144.37693,
+        -1.15753,
+        0.2348,
+        63
+      ],
+      "portrait": [
+        33.99155,
+        -144.37693,
+        -1.15753,
+        0.2348,
+        90
+      ],
+      "height": 1.61
+    },
+    "table": {
+      "pose": [
+        33.70194,
+        -145.31888,
+        -1.75091,
+        -0.1264,
+        46
+      ],
+      "portrait": [
+        33.70194,
+        -145.31888,
+        -1.75091,
+        -0.1264,
+        69
+      ],
+      "height": 1.61
+    },
+    "yakiniku": {
+      "pose": [
+        36.266,
+        -141.09,
+        -1.48262,
+        0.03614,
+        58
+      ],
+      "portrait": [
+        36.266,
+        -141.09,
+        -1.48262,
+        0.03614,
+        87
+      ],
+      "height": 1.61
+    },
+    "duct": {
+      "pose": [
+        33.823,
+        -141.121,
+        -1.54181,
+        0.01435,
+        48
+      ],
+      "portrait": [
+        33.823,
+        -141.121,
+        -1.54181,
+        0.01435,
+        72
+      ],
+      "height": 1.61
+    },
+    "alley": {
+      "pose": [
+        38.22,
+        -137.757,
+        -0.59945,
+        0.09444,
+        58
+      ],
+      "portrait": [
+        38.22,
+        -137.757,
+        -0.59945,
+        0.09444,
+        87
+      ],
+      "height": 1.61
+    },
+    "corner": {
+      "pose": [
+        36.561,
+        -141.916,
+        0.93075,
+        0.2345,
+        62
+      ],
+      "portrait": [
+        36.561,
+        -141.916,
+        0.93075,
+        0.2345,
+        90
+      ],
+      "height": 1.61
+    },
+    "tomo": {
+      "pose": [
+        42.54525,
+        -140.49177,
+        0.01509,
+        0.07202,
+        57
+      ],
+      "portrait": [
+        42.54525,
+        -140.49177,
+        0.01509,
+        0.07202,
+        85.5
+      ],
+      "height": 1.61
+    },
+    "ticket": {
+      "pose": [
+        42.32698,
+        -142.41686,
+        0.04626,
+        -0.17906,
+        57
+      ],
+      "portrait": [
+        42.32698,
+        -142.41686,
+        0.04626,
+        -0.17906,
+        85.5
+      ],
+      "height": 1.61
+    },
+    "diner": {
+      "pose": [
+        38.628,
+        -145.627,
+        1.59633,
+        -0.05738,
+        60
+      ],
+      "portrait": [
+        38.628,
+        -145.627,
+        1.59633,
+        -0.05738,
+        90
+      ],
+      "height": 1.61
+    },
+    "approach": {
+      "pose": [
+        36.643,
+        -134.245,
+        -0.00427,
+        0.05096,
+        57
+      ],
+      "portrait": [
+        36.643,
+        -134.245,
+        -0.00427,
+        0.05096,
+        85.5
+      ],
+      "height": 1.61
+    },
+    "return": {
+      "pose": [
+        35.89,
+        -145.428,
+        3.13459,
+        0.03848,
+        63
+      ],
+      "portrait": [
+        35.89,
+        -145.428,
+        3.13459,
+        0.03848,
+        90
+      ],
+      "height": 1.61
+    },
+    "coffee": {
+      "pose": [
+        39.298,
+        -145.415,
+        -0.70009,
+        0.01285,
+        26
+      ],
+      "portrait": [
+        39.298,
+        -145.415,
+        -0.70009,
+        0.01285,
+        39
+      ],
+      "height": 1.61
+    },
+    "far": {
+      "pose": [
+        -43.556,
+        63.854,
+        -3.09886,
+        0.08624,
+        52
+      ],
+      "portrait": [
+        -43.556,
+        63.854,
+        -3.09886,
+        0.08624,
+        78
+      ],
+      "height": 1.61
+    },
+    "hotelrow": {
+      "pose": [
+        -47.131,
+        61.422,
+        2.62449,
+        0.11717,
+        61
+      ],
+      "portrait": [
+        -47.131,
+        61.422,
+        2.62449,
+        0.11717,
+        90
+      ],
+      "height": 1.61
+    },
+    "oura": {
+      "pose": [
+        38.87759,
+        -140.64272,
+        2.60318,
+        0.09478,
+        56
+      ],
+      "portrait": [
+        38.87759,
+        -140.64272,
+        2.60318,
+        0.09478,
+        84
+      ],
+      "height": 1.61
+    },
+    "menus": {
+      "pose": [
+        40.88683,
+        -138.46225,
+        2.84236,
+        -0.21754,
+        54
+      ],
+      "portrait": [
+        40.88683,
+        -138.46225,
+        2.84236,
+        -0.21754,
+        81
+      ],
+      "height": 1.61
+    },
+    "folding": {
+      "pose": [
+        39.66395,
+        -137.73062,
+        1.76995,
+        -0.49267,
+        36
+      ],
+      "portrait": [
+        39.66395,
+        -137.73062,
+        1.76995,
+        -0.49267,
+        54
+      ],
+      "height": 1.61
+    },
+    "yellow": {
+      "pose": [
+        37.41959,
+        -134.67779,
+        1.42258,
+        0.03742,
+        54
+      ],
+      "portrait": [
+        37.41959,
+        -134.67779,
+        1.42258,
+        0.03742,
+        81
+      ],
+      "height": 1.61
+    },
+    "spices": {
+      "pose": [
+        44.87986,
+        -139.26047,
+        -3.11738,
+        -0.09455,
+        41
+      ],
+      "portrait": [
+        44.87986,
+        -139.26047,
+        -3.11738,
+        -0.09455,
+        61.5
+      ],
+      "height": 1.61
+    },
+    "twofront": {
+      "pose": [
+        36.281,
+        -145.316,
+        2.41644,
+        0.04653,
+        63
+      ],
+      "portrait": [
+        36.281,
+        -145.316,
+        2.41644,
+        0.04653,
+        90
+      ],
+      "height": 1.61
+    },
+    "awning": {
+      "pose": [
+        36.774,
+        -136.241,
+        -0.08406,
+        0.22076,
+        62
+      ],
+      "portrait": [
+        36.774,
+        -136.241,
+        -0.08406,
+        0.22076,
+        90
+      ],
+      "height": 1.61
+    },
+    "cornerstones": {
+      "pose": [
+        39.631,
+        -140.47,
+        -1.56349,
+        -0.1229,
+        63
+      ],
+      "portrait": [
+        39.631,
+        -140.47,
+        -1.56349,
+        -0.1229,
+        90
+      ],
+      "height": 1.61
+    },
+    "pantry": {
+      "pose": [
+        43.89535,
+        -139.44906,
+        2.69619,
+        -0.07311,
+        32
+      ],
+      "portrait": [
+        43.89535,
+        -139.44906,
+        2.69619,
+        -0.07311,
+        48
+      ],
+      "height": 1.61
+    },
+    "stools": {
+      "pose": [
+        45.68818,
+        -138.62233,
+        -2.55721,
+        -0.22181,
+        32
+      ],
+      "portrait": [
+        45.68818,
+        -138.62233,
+        -2.55721,
+        -0.22181,
+        48
+      ],
+      "height": 1.61
+    },
+    "gokotower": {
+      "pose": [
+        13.28718,
+        -101.94196,
+        0.55454,
+        0.3543,
+        57
+      ],
+      "portrait": [
+        13.28718,
+        -101.94196,
+        0.55454,
+        0.3543,
+        92
+      ],
+      "height": 1.61
+    },
+    "gokowide": {
+      "pose": [
+        20.24354,
+        -113.62395,
+        0.58207,
+        0.19313,
+        69
+      ],
+      "portrait": [
+        20.24354,
+        -113.62395,
+        0.58207,
+        0.19313,
+        92
+      ],
+      "height": 1.61
+    },
+    "gokowest": {
+      "pose": [
+        14.64897,
+        -123.79848,
+        1.64228,
+        0.09403,
+        61
+      ],
+      "portrait": [
+        14.64897,
+        -123.79848,
+        1.64228,
+        0.09403,
+        87
+      ],
+      "height": 1.61
+    },
+    "gokoeast": {
+      "pose": [
+        32.42155,
+        -110.40338,
+        -0.43551,
+        0.1514,
+        59
+      ],
+      "portrait": [
+        32.42155,
+        -110.40338,
+        -0.43551,
+        0.1514,
+        89
+      ],
+      "height": 1.61
+    },
+    "uqmobile": {
+      "pose": [
+        18.58359,
+        -120.96235,
+        0.48983,
+        0.0575,
+        59
+      ],
+      "portrait": [
+        18.58359,
+        -120.96235,
+        0.48983,
+        0.0575,
+        92
+      ],
+      "height": 1.61
+    },
+    "uqphones": {
+      "pose": [
+        20.27787,
+        -122.98722,
+        -0.13499,
+        -0.13487,
+        36
+      ],
+      "portrait": [
+        20.27787,
+        -122.98722,
+        -0.13499,
+        -0.13487,
+        62
+      ],
+      "height": 1.61
+    },
+    "uqdesk": {
+      "pose": [
+        19.45167,
+        -123.51429,
+        0.6462,
+        -0.07165,
+        39
+      ],
+      "portrait": [
+        19.45167,
+        -123.51429,
+        0.6462,
+        -0.07165,
+        69
+      ],
+      "height": 1.61
+    },
+    "gokodoor": {
+      "pose": [
+        23.21647,
+        -119.6551,
+        0.92099,
+        0.0142,
+        59
+      ],
+      "portrait": [
+        23.21647,
+        -119.6551,
+        0.92099,
+        0.0142,
+        87
+      ],
+      "height": 1.61
+    },
+    "gokolift": {
+      "pose": [
+        24.74434,
+        -119.99318,
+        0.41872,
+        -0.00304,
+        39
+      ],
+      "portrait": [
+        24.74434,
+        -119.99318,
+        0.41872,
+        -0.00304,
+        62
+      ],
+      "height": 1.61
+    },
+    "ymobile": {
+      "pose": [
+        30.06549,
+        -113.88836,
+        -0.06843,
+        0.04419,
+        56
+      ],
+      "portrait": [
+        30.06549,
+        -113.88836,
+        -0.06843,
+        0.04419,
+        92
+      ],
+      "height": 1.61
+    },
+    "ymdesk": {
+      "pose": [
+        29.94337,
+        -117.3694,
+        0.0775,
+        -0.09161,
+        38
+      ],
+      "portrait": [
+        29.94337,
+        -117.3694,
+        0.0775,
+        -0.09161,
+        67
+      ],
+      "height": 1.61
+    },
+    "komachi": {
+      "pose": [
+        37.5974,
+        -117.63931,
+        -0.87489,
+        0.20483,
+        65
+      ],
+      "portrait": [
+        37.5974,
+        -117.63931,
+        -0.87489,
+        0.20483,
+        90
+      ],
+      "height": 1.61
+    },
+    "noren": {
+      "pose": [
+        35.37118,
+        -122.54715,
+        -1.4688,
+        0.02761,
+        67
+      ],
+      "portrait": [
+        35.37118,
+        -122.54715,
+        -1.4688,
+        0.02761,
+        86
+      ],
+      "height": 1.61
+    },
+    "gokoside": {
+      "pose": [
+        38.05052,
+        -137.13294,
+        -2.65227,
+        0.15289,
+        65
+      ],
+      "portrait": [
+        38.05052,
+        -137.13294,
+        -2.65227,
+        0.15289,
+        91
+      ],
+      "height": 1.61
+    },
+    "gokoshop": {
+      "pose": [
+        36.86122,
+        -134.26191,
+        -1.34985,
+        -0.03278,
+        62
+      ],
+      "portrait": [
+        36.86122,
+        -134.26191,
+        -1.34985,
+        -0.03278,
+        93
+      ],
+      "height": 1.61
+    },
+    "katsuwide": {
+      "pose": [
+        42.15636,
+        -92.10368,
+        0.18426,
+        0.36838,
+        55
+      ],
+      "portrait": [
+        42.15636,
+        -92.10368,
+        0.18426,
+        0.36838,
+        87
+      ],
+      "height": 1.61
+    },
+    "katsuarch": {
+      "pose": [
+        47.26784,
+        -108.18092,
+        -0.06652,
+        0.26456,
+        76
+      ],
+      "portrait": [
+        47.26784,
+        -108.18092,
+        -0.06652,
+        0.26456,
+        94
+      ],
+      "height": 1.61
+    },
+    "stationsash": {
+      "pose": [
+        48.474,
+        -110.26009,
+        -0.62244,
+        0.03726,
+        67
+      ],
+      "portrait": [
+        48.474,
+        -110.26009,
+        -0.62244,
+        0.03726,
+        92
+      ],
+      "height": 1.61
+    },
+    "katentry": {
+      "pose": [
+        46.30501,
+        -111.58239,
+        0.04279,
+        -0.08646,
+        43
+      ],
+      "portrait": [
+        46.30501,
+        -111.58239,
+        0.04279,
+        -0.08646,
+        72
+      ],
+      "height": 1.61
+    },
+    "officepanel": {
+      "pose": [
+        46.30502,
+        -111.58539,
+        0.9246,
+        -0.10832,
+        47
+      ],
+      "portrait": [
+        46.30502,
+        -111.58539,
+        0.9246,
+        -0.10832,
+        78
+      ],
+      "height": 1.61
+    },
+    "cornersteps": {
+      "pose": [
+        38.86192,
+        -110.74064,
+        0.65913,
+        0.06217,
+        64
+      ],
+      "portrait": [
+        38.86192,
+        -110.74064,
+        0.65913,
+        0.06217,
+        89
+      ],
+      "height": 1.61
+    },
+    "toriul": {
+      "pose": [
+        39.71559,
+        -113.87939,
+        1.01197,
+        -0.34581,
+        56
+      ],
+      "portrait": [
+        39.71559,
+        -113.87939,
+        1.01197,
+        -0.34581,
+        84
+      ],
+      "height": 1.61
+    },
+    "katsuoutside": {
+      "pose": [
+        36.51976,
+        -124.5833,
+        2.59044,
+        0.10956,
+        58
+      ],
+      "portrait": [
+        36.51976,
+        -124.5833,
+        2.59044,
+        0.10956,
+        91
+      ],
+      "height": 1.61
+    },
+    "katsustreet": {
+      "pose": [
+        34.05846,
+        -118.48045,
+        1.53079,
+        0.08058,
+        67
+      ],
+      "portrait": [
+        34.05846,
+        -118.48045,
+        1.53079,
+        0.08058,
+        92
+      ],
+      "height": 1.61
+    },
+    "vendpair": {
+      "pose": [
+        38.65496,
+        -122.66394,
+        2.46831,
+        -0.22876,
+        54
+      ],
+      "portrait": [
+        38.65496,
+        -122.66394,
+        2.46831,
+        -0.22876,
+        84
+      ],
+      "height": 1.61
+    },
+    "katsutill": {
+      "pose": [
+        38.70353,
+        -118.50481,
+        1.81041,
+        -0.10692,
+        38
+      ],
+      "portrait": [
+        38.70353,
+        -118.50481,
+        1.81041,
+        -0.10692,
+        66
+      ],
+      "height": 1.61
+    },
+    "cutletplate": {
+      "pose": [
+        38.70428,
+        -118.40481,
+        1.58056,
+        -0.00737,
+        34
+      ],
+      "portrait": [
+        38.70428,
+        -118.40481,
+        1.58056,
+        -0.00737,
+        64
+      ],
+      "height": 1.61
+    },
+    "islandseat": {
+      "pose": [
+        38.70982,
+        -117.42179,
+        1.25385,
+        -0.12438,
+        46
+      ],
+      "portrait": [
+        38.70982,
+        -117.42179,
+        1.25385,
+        -0.12438,
+        71
+      ],
+      "height": 1.61
+    },
+    "civictogate": {
+      "pose": [
+        -71.42811,
+        -99.76878,
+        0.64567,
+        0.031,
+        55
+      ],
+      "portrait": [
+        -71.42811,
+        -99.76878,
+        0.64567,
+        0.031,
+        82.5
+      ],
+      "height": 1.61
+    },
+    "civicbed": {
+      "pose": [
+        -69.42989,
+        -104.38744,
+        1.24448,
+        -0.156,
+        56
+      ],
+      "portrait": [
+        -69.42989,
+        -104.38744,
+        1.24448,
+        -0.156,
+        84.0
+      ],
+      "height": 1.61
+    },
+    "screenclose": {
+      "pose": [
+        -67.31052,
+        -107.47145,
+        1.80418,
+        -0.11,
+        59
+      ],
+      "portrait": [
+        -67.31052,
+        -107.47145,
+        1.80418,
+        -0.11,
+        88.5
+      ],
+      "height": 1.61
+    },
+    "civicfromshop": {
+      "pose": [
+        -64.94213,
+        -113.90748,
+        -2.97811,
+        0.042,
+        60
+      ],
+      "portrait": [
+        -64.94213,
+        -113.90748,
+        -2.97811,
+        0.042,
+        90.0
+      ],
+      "height": 1.61
+    },
+    "civicshop": {
+      "pose": [
+        -66.92713,
+        -110.74619,
+        2.37499,
+        0.108,
+        66
+      ],
+      "portrait": [
+        -66.92713,
+        -110.74619,
+        2.37499,
+        0.108,
+        93
+      ],
+      "height": 1.61
+    }
+  }
+}

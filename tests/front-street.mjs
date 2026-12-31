@@ -5,6 +5,11 @@ import { chromium } from 'playwright'
 import { shopPage } from '../tools/shop-page.mjs'
 import { retailStop, retailPose } from '../src/shops/retailViews.ts'
 import { elevation } from '../src/pavement.ts'
+import { frontLayout } from '../src/shops/frontSites.ts'
+import { frontRange, streetDistance, streetExposure } from '../src/shops/frontStreet.ts'
+import city from '../public/city.json' with { type: 'json' }
+
+const { sites } = frontLayout(city.buildings)
 
 const chrome = await chromium.launch({
   executablePath: process.env.CHROME || '/usr/bin/chromium',
@@ -31,7 +36,17 @@ const cases = [
   ['hotelcorner', 'strix'],
   ['pepper', 'civic'],
   ['outdoor', 'westpark'],
+  ['uqmobile', 'goko'],
+  ['katsustreet', 'katsu'],
+  ['katentry', 'katsu'],
 ]
+// Check both faces of 39 Building and the UQ entrance, which share
+// a public walking route but have no dedicated stops in the shop carousel.
+const streetPoses = new Map([
+  ['uqmobile', [18.58359, -120.96235, 0.48983, 0.0575, 59, 92]],
+  ['katentry', [46.30501, -111.58239, 0.04279, -0.08646, 43, 72]],
+  ['katsustreet', [34.05846, -118.48045, 1.53079, 0.08058, 67, 92]],
+])
 async function walk(phone) {
   let count = 0
   const { p, errors, assets } = await shopPage(chrome, {
@@ -48,6 +63,11 @@ async function walk(phone) {
   })
   try {
     const poseOf = (id) => {
+      const street = streetPoses.get(id)
+      if (street) {
+        const [x, z, yaw, pitch, fov, portrait] = street
+        return { x, z, y: elevation(x, z) + 1.61, yaw, pitch, fov: phone ? portrait : fov }
+      }
       const pose = retailPose(retailStop(id), phone)
       return { ...pose, y: elevation(pose.x, pose.z) + 1.61 }
     }
@@ -63,7 +83,8 @@ async function walk(phone) {
       () => {
         const { fronts: f } = window.shop
         return (
-          f.rows.find((r) => r.site.name === 'grill').status === 'fallback' && f.texture.loaded.value === 1
+          f.rows.find((r) => r.site.name === 'grill').status === 'fallback' &&
+          f.texture.loaded.value === 1
         )
       },
       null,
@@ -87,7 +108,18 @@ async function walk(phone) {
     })
     let grouped = 0
     let rejected = 0
+    const expectedAtStop = new Set()
     for (const [id, name] of cases) {
+      // Compare the live loader with the radii in the source plan at each
+      // pose. A correct trip total can hide early loads and late arrivals.
+      const { x, z } = poseOf(id)
+      for (const site of sites) {
+        const { load, unload } = frontRange(phone, site.distant, site.name)
+        const distance = streetDistance(site, x, z)
+        const front = streetExposure(site, x, z)
+        if (distance < load && front > -10) expectedAtStop.add(site.name)
+        if (distance > unload || front < -17) expectedAtStop.delete(site.name)
+      }
       await p.evaluate(({ x, y, z, yaw, pitch, fov }) => {
         const { world: w, cam } = window.shop
         cam.position.set(x, y, z)
@@ -161,6 +193,7 @@ async function walk(phone) {
           share: f.states[ix].x,
           power: f.states[ix].y,
           loaded: loaded.length,
+          buildings: loaded.map((r) => r.site.name).sort(),
           valid: valid && attached.length === loaded.length,
           clear: w.clear(cam.position.x, cam.position.z, 0.255),
           hasShutter: !!roller.children.length,
@@ -175,9 +208,13 @@ async function walk(phone) {
         }
         // Office service ends at 17:00 and the stone showroom at 17:30.
         // Verify the entire six-minute dimming interval, not just 17:34.
-        const until = name === 'stone' ? 1050 : name === 'civic' ? 1020 : 0
+        const until = { stone: 1050, civic: 1020, goko: 1140, katsu: 1380 }[name]
         if (until) {
-          for (const [offset, expected] of [[-6, 1], [-3, 0.5], [0, 0]]) {
+          for (const [offset, expected] of [
+            [-6, 1],
+            [-3, 0.5],
+            [0, 0],
+          ]) {
             w.minute = until + offset
             w.frame(3.5, 0.05)
             if (f.states[ix].y !== expected) throw Error(name + ' closing at ' + w.minute)
@@ -194,6 +231,7 @@ async function walk(phone) {
       assert.deepEqual(errors, [])
       assert.equal(check.error, 0)
       assert.deepEqual(check.loadFailed, [])
+      assert.deepEqual(check.buildings, [...expectedAtStop].sort(), id + ' loaded buildings')
       assert.ok(check.draws > 0 && check.plate && check.clear && check.valid, JSON.stringify(check))
       grouped += check.indexedGroups
       rejected += check.excluded
@@ -241,7 +279,11 @@ async function walk(phone) {
       const unloaded = await p.evaluate(() => {
         const { cam, world: w, fronts: f, gpu, scene } = window.shop
         gpu.render(scene, cam)
-        const mem = () => [gpu.info.memory.geometries, gpu.info.memory.textures, gpu.info.programs.length]
+        const mem = () => [
+          gpu.info.memory.geometries,
+          gpu.info.memory.textures,
+          gpu.info.programs.length,
+        ]
         const before = mem()
         const objects = f.rows.filter((r) => r.model).map((r) => r.model.scene)
         const mats = new Set(),
@@ -284,9 +326,20 @@ async function walk(phone) {
     }
     console.log('GPU geometries, textures, programs before/after unload', JSON.stringify(reclaimed))
     assert.deepEqual(errors, [])
-    assert.ok(reclaimed[1].after[2] <= reclaimed[0].after[2], 'shader count grew after identical unloads')
+    assert.ok(
+      reclaimed[1].after[2] <= reclaimed[0].after[2],
+      'shader count grew after identical unloads',
+    )
     const fetched = new Set(assets.filter((a) => loadPath.test(a.path)).map((a) => a.path))
-    assert.ok(fetched.size >= cases.length && fetched.size < 31, [...fetched].join(' '))
+    // At 22 stops both profiles prefetch the four side street
+    // addresses, including when the door itself is around the corner.
+    // Confirm the actual boundary rather than only limiting the file count.
+    const remote = new Set(['noodle', 'steps', 'hotel', 'arcade', 'lodge', 'offices', 'delivery'])
+    const names = await p.evaluate(() => window.shop.fronts.rows.map((r) => r.site.name))
+    assert.equal(names.length, 40)
+    const expected = names.filter((key) => !remote.has(key)).sort()
+    assert.equal(expected.length, 33)
+    assert.deepEqual([...fetched].map((path) => loadPath.exec(path)[1]).sort(), expected)
     assert.equal(assets.filter((a) => a.path.includes('frontStreet-')).length, 1)
     assert.deepEqual(errors, [])
     console.log('retry and release OK', fetched.size, 'unique files in', cases.length, 'stops')

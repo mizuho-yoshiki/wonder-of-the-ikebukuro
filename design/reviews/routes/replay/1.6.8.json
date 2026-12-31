@@ -1,0 +1,12 @@
+{
+  "tickets": "?spot=ramen&sky=day&season=autumn&at=12%3A04&here=41.27761%2C-22.59432%2C2.03399%2C-0.12755%2C58",
+  "passbowl": "?spot=ramen&sky=day&season=autumn&at=12%3A04&here=42.54213%2C-20.398%2C1.25776%2C-0.058%2C41",
+  "broth": "?spot=soba&sky=day&season=autumn&at=12%3A04&here=79.34197%2C-17.96756%2C-0.29549%2C-0.07664%2C40",
+  "pc-normal-autumn-night-indigo": "?spot=noodles&sky=night&season=autumn&at=19%3A44&here=74.83261%2C-16.58908%2C-0.73003%2C0.00243%2C57",
+  "plates": "?spot=tsukemen&sky=day&season=autumn&at=12%3A04&here=34.18649%2C-127.92588%2C-1.9798%2C-0.124%2C36",
+  "simmer": "?spot=wok&sky=day&season=autumn&at=12%3A04&here=55.44823%2C-16.98636%2C-0.43039%2C-0.09088%2C44",
+  "panrise": "?spot=gyoza&sky=day&season=autumn&at=12%3A04&here=42.66708%2C-9.03863%2C1.65778%2C-0.04142%2C36",
+  "samples": "?retail=samples&sky=day&season=autumn&at=12%3A04&here=49.41818%2C-111.41462%2C0.56933%2C-0.14062%2C49",
+  "pc-normal-autumn-night-charcoalgrill": "?spot=charcoal&sky=night&season=autumn&at=19%3A44&here=59.36851%2C-16.88963%2C0.14793%2C-0.03237%2C38",
+  "pc-normal-autumn-night-coal": "?spot=skewers&sky=night&season=autumn&at=19%3A44&here=55.07604%2C-14.31694%2C2.8841%2C-0.05601%2C48"
+}

@@ -639,7 +639,6 @@ def records():
         text("IKEBUKURO   LP   " + str(203 + i), 50, 119, 6, fg, "b", 89)
 
 
-
 def notoya():
     # Hand-drawn menu boards. Display food only on menu panels and packs.
     label("way", "お受け取り    PICK UP", "#584638", white, 344, 64)
@@ -649,71 +648,118 @@ def notoya():
     label("stairs", "2F   ↑      B1F   ↓", "#352d2b", white, 194, 54)
     label("notoya", "の と や ビ ル", "#423b31", white, 318, 79)
     label("upper", "英会話　　語学スクール", "#bd8727", white, 324, 58)
-    panel("offices",["6F　　 事務室","5F　　 SCHOOL","4F　　 OFFICE","3F　　 INFORMATION","2F　　 客席","1F　　 入口　"],ink,"フロアのご案内",211)
-    card("24",126,206,"#302c29")
-    text("24",62,81,74,white)
-    text("HOURS",63,144,22,white)
-    line(13,173,110,173,3,gold)
-    card("seats",170,141,"#3f3a36")
-    text("2F / B1F",84,33,30,white)
-    text("188",56,80,43,white)
-    text("SEATS",129,88,18,white)
-    rect(62,109,46,25,white)
-    text("↑",85,121,22,ink)
-    def burger(x,y,s,variant):
-        def pill(a,w,h,c):
-            art.d.rounded_rectangle((x-w*s*.5,y+a*s,x+w*s*.5,y+(a+h)*s),radius=7*s,fill=c)
-        pill(9,83,17,"#bc601e")
-        pill(12,85,11,"#ef9c43")
-        pill(1,89,12,"#552917" if not variant else "#914224")
-        pill(-3,81,6,"#ffb329")
+    panel(
+        "offices",
+        [
+            "6F　　 事務室",
+            "5F　　 SCHOOL",
+            "4F　　 OFFICE",
+            "3F　　 INFORMATION",
+            "2F　　 客席",
+            "1F　　 入口　",
+        ],
+        ink,
+        "フロアのご案内",
+        211,
+    )
+    card("24", 126, 206, "#302c29")
+    text("24", 62, 81, 74, white)
+    text("HOURS", 63, 144, 22, white)
+    line(13, 173, 110, 173, 3, gold)
+    card("seats", 170, 141, "#3f3a36")
+    text("2F / B1F", 84, 33, 30, white)
+    text("188", 56, 80, 43, white)
+    text("SEATS", 129, 88, 18, white)
+    rect(62, 109, 46, 25, white)
+    text("↑", 85, 121, 22, ink)
+
+    def burger(x, y, s, variant):
+        def pill(a, w, h, c):
+            art.d.rounded_rectangle(
+                (x - w * s * 0.5, y + a * s, x + w * s * 0.5, y + (a + h) * s), radius=7 * s, fill=c
+            )
+
+        pill(9, 83, 17, "#bc601e")
+        pill(12, 85, 11, "#ef9c43")
+        pill(1, 89, 12, "#552917" if not variant else "#914224")
+        pill(-3, 81, 6, "#ffb329")
         if variant:
-            pill(-12,87,10,"#56231a")
+            pill(-12, 87, 10, "#56231a")
         for j in range(7):
-            circle(x+(-36+12*j)*s,y-(6+6*variant+3*(j%2))*s,8*s,"#7e9e33")
-        pill(-16-6*variant,82,8,"#ffde88")
-        art.d.pieslice((x-43*s,y-(39+6*variant)*s,x+43*s,y+(9-6*variant)*s),180,359,fill="#da7123")
+            circle(x + (-36 + 12 * j) * s, y - (6 + 6 * variant + 3 * (j % 2)) * s, 8 * s, "#7e9e33")
+        pill(-16 - 6 * variant, 82, 8, "#ffde88")
+        art.d.pieslice(
+            (x - 43 * s, y - (39 + 6 * variant) * s, x + 43 * s, y + (9 - 6 * variant) * s),
+            180,
+            359,
+            fill="#da7123",
+        )
         for j in range(7):
-            circle(x+(j-3)*9*s,y-(24+(j%3)*3+6*variant)*s,1.7*s,"#fce393")
+            circle(x + (j - 3) * 9 * s, y - (24 + (j % 3) * 3 + 6 * variant) * s, 1.7 * s, "#fce393")
+
     for j in range(3):
-        card("menu"+str(j),429,216,("#fff8de","#8a2d1c","#fff6e5")[j])
-        col=ink if j!=1 else white
-        text(("バーガー","おすすめセット","ドリンク & サイド")[j],214,28,31,col)
-        line(16,53,412,53,2,col)
+        card("menu" + str(j), 429, 216, ("#fff8de", "#8a2d1c", "#fff6e5")[j])
+        col = ink if j != 1 else white
+        text(("バーガー", "おすすめセット", "ドリンク & サイド")[j], 214, 28, 31, col)
+        line(16, 53, 412, 53, 2, col)
         for i in range(3):
-            x=77+138*i
-            if j<2: burger(x,115,1.2,(i+j)%2)
-            elif i==0:
+            x = 77 + 138 * i
+            if j < 2:
+                burger(x, 115, 1.2, (i + j) % 2)
+            elif i == 0:
                 for a in range(11):
-                    rect(x-37+7*a,68+3*(a%4),6,56,gold)
-                rect(x-32,107,64,49,"#ba2521")
+                    rect(x - 37 + 7 * a, 68 + 3 * (a % 4), 6, 56, gold)
+                rect(x - 32, 107, 64, 49, "#ba2521")
             else:
-                rect(x-23,83,46,74,"#edc09b" if i==2 else "#ffffff")
-                rect(x-27,78,54,5,"#49332a")
-                rect(x-19,116,37,17,"#ebaa23")
-            text((("ハンバーガー","ダブル","てりやき"),("バリュー","ポテトセット","チーズ"),("ポテト","ドリンク","カフェラテ"))[j][i],x,182,17,col,"b",122)
+                rect(x - 23, 83, 46, 74, "#edc09b" if i == 2 else "#ffffff")
+                rect(x - 27, 78, 54, 5, "#49332a")
+                rect(x - 19, 116, 37, 17, "#ebaa23")
+            text(
+                (
+                    ("ハンバーガー", "ダブル", "てりやき"),
+                    ("バリュー", "ポテトセット", "チーズ"),
+                    ("ポテト", "ドリンク", "カフェラテ"),
+                )[j][i],
+                x,
+                182,
+                17,
+                col,
+                "b",
+                122,
+            )
     for j in range(2):
-        card("ad"+str(j),189,261,("#deac39","#912c1c")[j])
-        text(("お持ち帰り","できたて。")[j],94,44,31,white,"b",163)
-        burger(94,144,1.8,j)
-        text(("TAKE OUT","バーガーセット")[j],94,224,18,white)
-    card("select",183,307,white)
-    rect(0,0,183,42,"#413b30")
-    text("メニュー",91,20,20,paper)
+        card("ad" + str(j), 189, 261, ("#deac39", "#912c1c")[j])
+        text(("お持ち帰り", "できたて。")[j], 94, 44, 31, white, "b", 163)
+        burger(94, 144, 1.8, j)
+        text(("TAKE OUT", "バーガーセット")[j], 94, 224, 18, white)
+    card("select", 183, 307, white)
+    rect(0, 0, 183, 42, "#413b30")
+    text("メニュー", 91, 20, 20, paper)
     for j in range(6):
-        burger(49+86*(j%2),86+67*(j//2),.748,j%2)
-        rect(28+86*(j%2),113+67*(j//2),44,3,"#baa892")
-    rect(11,267,161,33,"#edba32")
-    text("お会計へ",91,283,18,ink)
+        burger(49 + 86 * (j % 2), 86 + 67 * (j // 2), 0.748, j % 2)
+        rect(28 + 86 * (j % 2), 113 + 67 * (j // 2), 44, 3, "#baa892")
+    rect(11, 267, 161, 33, "#edba32")
+    text("お会計へ", 91, 283, 18, ink)
+
 
 def signage(name):
     common()
-    if name in ("westpark","civic","sumitomo","wics","stone","strix","sugiyama","center","tower"):
+    if name in ("westpark", "civic", "sumitomo", "wics", "stone", "strix", "sugiyama", "center", "tower"):
         from junction_print import draw
+
         draw(name, label, stack, panel, poster)
+    if name == "katsu":
+        from katsu_print import draw
+
+        draw(label, stack, panel)
+    if name == "goko":
+        from goko_print import draw
+
+        draw(label, stack, panel)
     if name == "bic":
         from bic_print import shop
-        shop(label,poster,stack)
+
+        shop(label, poster, stack)
     if name == "notoya":
         notoya()
     if name == "donut":
@@ -806,29 +852,32 @@ def signage(name):
         poster("garden", "焼肉", "おひとりでも", red, white, "おしながき", "meal")
         label("closed", "本日終了", ink, white, 179, 65)
     if name == "supper":
-        porter()
-        label("store", "串 焼 き    炭 火", "#3a2821", "#f5e3c9", 540, 132, "sb")
-        stack("banner", "串焼き", red, white, 124, 404)
-        stack("catch", "持ち帰り", white, ink, 106, 434)
-        label("closed", "支度中", paper, ink, 180, 86)
-        poster("garden", "串盛り", "炭火で一本ずつ", red, white, "おすすめ", "meal")
-    if name == "noodle":
-        label("store", "豚骨らーめん", red, paper, 439, 123, "sb")
-        stack("flag", "替玉", ink, white, 94, 252)
-    if name == "quick":
-        label("store", "牛めし　定食", "#ffcf27", slate)
-        poster("garden", "期間限定", "春野菜の定食", blue, paper, "定食・丼", "meal")
-    if name == "steps":
-        panel("stack", ["お食事処", "音楽教室", "ダーツ", "B1  酒場"], title="お店のご案内")
-        stack("board", "地下酒場", red, white)
-    if name == "lanes":
-        stack("flag", "立ち呑み", red, white)
-        poster("garden", "生ビール", "毎日 夕方から", red, paper, "HAPPY  HOUR", "glass")
+        from oura_print import draw
+
+        draw(label)
+    if name in ("lanes", "quick", "noodle"):
+        from threshold_print import mizuki
+
+        mizuki(name, label, stack, panel, poster)
+    if name in ("steps", "hotel", "arcade", "lodge", "offices", "delivery"):
+        from south_print import draw
+
+        draw(name, label, stack, poster)
+    if name in ("milano", "daio", "en", "natori"):
+        from alley_print import draw
+
+        draw(name, label, stack, poster)
     if name == "phone":
-        label("store", "スマホ　受付", white, slate)
-        poster("plan", "のりかえ", "料金相談会", red, white, "MOBILE", "ring")
+        from threshold_print import cotti
+
+        cotti(label, poster)
     if name == "azalea":
-        label("title", "藤久ビル西１号館", slate, gold, 438, 96, "sb")
+        for panelname, c, word in [("entry_black", black, "ご案内"), ("entry_green", green, "入口")]:
+            card(panelname, 99, 137, paper)
+            rect(0, 0, 99, 73, c)
+            text("↑", 49, 32, 42, white)
+            text(word, 49, 91, 21, c)
+            text("西１号館", 49, 116, 12, c)
         panel(
             "floors",
             ["試験会場", "事務所", "ご相談窓口", "貸会議室", "OFFICE", "受付", "事務室", "貸区画"],
@@ -837,44 +886,52 @@ def signage(name):
         stack("name", "藤久ビル西１号館", "#732d31", "#dfcbb0", 101, 749, "sb")
         label("securities", "丸 三 証 券", red, white, 325, 107)
         label("annex", "藤久ビル別館", "#766f65", white, 265, 66, "sb")
-        for j,(colour,price) in enumerate([("#b19990","34,800"),("#226592","59,800"),("#386661","128,000")]):
-            card("display"+str(j),54,112,colour)
+        for j, (colour, price) in enumerate(
+            [("#b19990", "34,800"), ("#226592", "59,800"), ("#386661", "128,000")]
+        ):
+            card("display" + str(j), 54, 112, colour)
             for k in range(4):
-                circle(19,75,18-3*k,[white,"#ff9516",colour,"#f5c25c"][k])
-            text("14:07",27,24,12,paper)
-            rect(18,106,18,2,paper)
-            card("auOffer"+str(j),104,81,paper)
-            rect(2,2,100,21,"#e76814")
-            text("機種代金",52,12,14,white)
-            text(price+" 円",52,40,22,ink,"b",100)
-            rect(5,59,94,2,slate)
-            text("税込",81,70,11,slate)
-            card("auCase"+str(j),76,125,white)
-            rect(7,18,62,94,colour)
-            rect(14,25,17,24,white)
-            rect(28,6,20,3,slate)
-            text("au +1",43,119,10,ink)
-            label("num"+str(j),str(j+1),paper,slate,45,56,"b",.72)
-        card("bundle",183,102,"#fff8f1")
-        rect(0,0,183,27,"#ed6724")
-        text("au   スマートフォン",91,13,15,white)
-        for j,c in enumerate(["#ae8684","#387082","#906cb1",slate]):
-            rect(17+41*j,36,29,56,c)
-            circle(35+41*j,43,4,ink)
-        card("waitTime",230,134,"#192353")
-        rect(5,5,220,25,"#183784")
-        text("受付番号のご案内",115,17,17,white)
+                circle(19, 75, 18 - 3 * k, [white, "#ff9516", colour, "#f5c25c"][k])
+            text("14:07", 27, 24, 12, paper)
+            rect(18, 106, 18, 2, paper)
+            card("auOffer" + str(j), 104, 81, paper)
+            rect(2, 2, 100, 21, "#e76814")
+            text("機種代金", 52, 12, 14, white)
+            text(price + " 円", 52, 40, 22, ink, "b", 100)
+            rect(5, 59, 94, 2, slate)
+            text("税込", 81, 70, 11, slate)
+            card("auCase" + str(j), 76, 125, white)
+            rect(7, 18, 62, 94, colour)
+            rect(14, 25, 17, 24, white)
+            rect(28, 6, 20, 3, slate)
+            text("au +1", 43, 119, 10, ink)
+            label("num" + str(j), str(j + 1), paper, slate, 45, 56, "b", 0.72)
+        card("bundle", 183, 102, "#fff8f1")
+        rect(0, 0, 183, 27, "#ed6724")
+        text("au   スマートフォン", 91, 13, 15, white)
+        for j, c in enumerate(["#ae8684", "#387082", "#906cb1", slate]):
+            rect(17 + 41 * j, 36, 29, 56, c)
+            circle(35 + 41 * j, 43, 4, ink)
+        card("waitTime", 230, 134, "#192353")
+        rect(5, 5, 220, 25, "#183784")
+        text("受付番号のご案内", 115, 17, 17, white)
         for i in range(3):
-            rect(6,35+i*32,117,26,"#1b479c")
-            rect(129,35+i*32,95,26,"#415688")
-            text("－",64,48+32*i,15,paper)
-            text(str(i+1)+"番窓口",176,48+32*i,17,paper)
-        label("carrier", "au", "#f76314", white, 334, 149, "sb", .76)
+            rect(6, 35 + i * 32, 117, 26, "#1b479c")
+            rect(129, 35 + i * 32, 95, 26, "#415688")
+            text("－", 64, 48 + 32 * i, 15, paper)
+            text(str(i + 1) + "番窓口", 176, 48 + 32 * i, 17, paper)
+        label("carrier", "au", "#f76314", white, 334, 149, "sb", 0.76)
         label("desk", "au    池袋西口駅前", "#e5510c", white, 296, 52)
         label("side", "au     |    UQ mobile", "#fbfaf7", "#d64313", 444, 72)
         label("cases", "au +1 collection", paper, ink, 384, 56, "sb")
         stack("icbc", "中国工商銀行", white, "#333239", 84, 508)
-        panel("annex_list", ["サービス窓口", "事務室", "事務室", "貸事務所", "中国工商銀行", "オフィス", "auショップ"], slate, "藤久ビル別館", 226)
+        panel(
+            "annex_list",
+            ["サービス窓口", "事務室", "事務室", "貸事務所", "中国工商銀行", "オフィス", "auショップ"],
+            slate,
+            "藤久ビル別館",
+            226,
+        )
         poster("try", "のりかえ", "お見積り受付中", "#e45118", paper, "MOBILE", "ring")
         poster("family", "家族割", "いつものスマホ", "#14629c", white, "DATA PLAN", "map")
         label("parking", "車高制限  2.1 m", ink, white, 202, 40)
@@ -882,19 +939,24 @@ def signage(name):
         label("glass", "au", "#f1611e", white, 308, 92, "sb")
         poster("sign", "テスト会場", "８階へ ↑", slate, white, "INFORMATION")
     if name == "bank":
-        label("sbi", "SBI　 新生銀行", "#0c315e", white, 591, 116)
-        label("sash", "SBI 新生銀行      SBI 新生銀行", white, blue, 542, 43)
-        label("guide", "池袋フィナンシャルセンター", white, blue, 490, 66)
-        poster("info", "ご相談", "2階へ  ↑", blue, white, "BANK  /  INFORMATION")
-        poster("atm", "ATM", "ご案内はこちら", white, blue, "ATM  CORNER")
-        label("banker", "受付", white, blue, 105, 42)
-        label("service2", "夜 間 通 用 口", slate, white, 217, 58)
+        from threshold_print import equinia
+
+        equinia(label, stack, panel, poster)
     if name == "sandwich":
         subs()
     if name == "post":
-        panel("floors", ["事務室", "事務所", "管理室"], title="OFFICE")
-        label("number", "〒", white, red, 85, 85)
+        from threshold_print import shinko
+
+        shinko(label, poster)
     if name == "print":
+        label("goDown", "B1F  ↓", "#ab2017", "#ffce43", 108, 54, "sb")
+        card("down", 92, 146, paper)
+        text("地下１階", 46, 21, 19, "#b02129", "sb", 87)
+        rect(9, 44, 74, 4, "#91321a")
+        for i in range(4):
+            rect(9, 58 + i * 11, 65 if i % 3 else 52, 3, "#856f67")
+        text("↓", 46, 119, 36, "#af3928", "sb")
+        label("downB", "地下のご案内", red, white, 134, 81)
         card("brand", 432, 119, white)
         art.d.polygon([(0, 0), (336, 0), (212, 119), (0, 119)], fill="#1c87b7")
         circle(366, 50, 33, blue)
@@ -958,7 +1020,18 @@ def signage(name):
             rect(x + 21, y + 16, 56, 6, blue)
             rect(x + 21, y + 28, 49, 2, ink)
         text("ご注文は店内へ", 104, 253, 21, white)
-        label("warning", "駐 車 禁 止", slate, paper)
+        label("warning", "駐　　　 車　　　 禁　　　 止", "#34353a", paper, 477, 58)
+        label("vehicles", "指 定 車 以 外 駐 車 禁 止", "#97948d", ink, 341, 45)
+        for i in range(1, 4):
+            card("desk" + str(i), 76, 108, white)
+            rect(0, 0, 76, 41, blue)
+            text(str(i), 38, 22, 26, white)
+            text("受付", 38, 60, 16, ink)
+            for j in range(3):
+                line(10, 77 + 8 * j, 64, 77 + 8 * j, 2, blue)
+        card("door", 46, 49, paper)
+        art.d.polygon([(23, 3), (44, 42), (2, 42)], fill=blue)
+        text("!", 23, 29, 21, white)
     if name == "passage":
         label("store", "お 持 ち 帰 り", "#136049", white, 488, 88, size=0.69)
         stack("flag", "お弁当", paper, ink)
@@ -1086,15 +1159,36 @@ def signage(name):
         label("safety", "非常停止", red, white, 112, 42)
         label("pay", "精算機", ink, white, 92, 49)
         poster("rule", "ご案内", "車両制限あり", blue, white, "PARKING", "car")
-    if name in ["hotel", "lodge"]:
-        label("store", "H  O  T  E  L", slate, gold, 434, 102, "s")
-        label("sign", "ENTRANCE", ink, paper, 256, 69, "s")
-        label("car", "◀  P", slate, white, 164, 78)
-    if name in ["arcade", "delivery", "offices"]:
-        label("store", dict(arcade="エントランス", delivery="荷捌き口", offices="OFFICE")[name], slate, white)
     art.sheet(
         name,
-        1024 if name in ("bic","notoya","westpark","civic","sumitomo","wics","stone","strix","sugiyama","center","tower","family", "donut", "azalea", "sandwich", "stretch", "print", "bank") else 768,
+        (
+            1024
+            if name
+            in (
+                "bic",
+                "goko",
+                "katsu",
+                "notoya",
+                "westpark",
+                "civic",
+                "sumitomo",
+                "wics",
+                "stone",
+                "strix",
+                "sugiyama",
+                "center",
+                "tower",
+                "family",
+                "donut",
+                "azalea",
+                "arcade",
+                "sandwich",
+                "stretch",
+                "print",
+                "bank",
+            )
+            else 768
+        ),
         lossless=True,
     )
 
@@ -1104,7 +1198,7 @@ if __name__ == "__main__":
     common_letters = [
         (
             "b",
-            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz 0123456789.・’/藤久ビル西号館大衆焼肉コグマヤ串焼き炭火中古新生銀行住友不動産西口三井支店取貸査宝品時財石切貴金貨セイムス薬Éこやし屋葉しゃぶ靴新時代成城石井-＆イタリア食堂ミラネーゼ須藤材株式会社",
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz 0123456789.・’/藤久ビル西号館大衆焼肉コグマヤ串焼き炭火中古新生銀行住友不動産西口三井支店取貸査宝品時財石切貴金貨セイムス薬Éこやし屋葉しゃぶ靴新時代成城石井-＆イタリア食堂ミラネーゼ須藤材株式会社買大吉三原堂ブランディア日高廣瀬広五光!柳寿司",
         ),
         ("sb", "池袋"),
     ]
@@ -1113,6 +1207,8 @@ if __name__ == "__main__":
     # shop alphabet on disk throughout the export of the serif version.
     if "tower" in shops:
         art.letters([("sb", "ITtower")], filename="type-tower.json")
+    if "katsu" in shops:
+        art.letters([("sb", "かつや")], filename="type-katsu.json")
     art.letters(common_letters)
     for name in shops:
         signage(name)

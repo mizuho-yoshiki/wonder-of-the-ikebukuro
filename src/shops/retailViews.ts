@@ -320,8 +320,8 @@ export const retailFronts = [
     ],
   },
   {
-    title: '串焼きの路地',
-    caption: '創作店　／　木格子と小さな焼き台',
+    title: 'カレーの家',
+    caption: '大浦ビル　／　黄色い看板とコの字のカウンター',
     portrait: 98,
     views: [
       ['yakitori-lane', 'guitar', 45.47184, -142.28892, -3.1207, 0.03383, 56],

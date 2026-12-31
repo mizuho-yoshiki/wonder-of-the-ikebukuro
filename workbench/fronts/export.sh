@@ -11,9 +11,9 @@ for shop in "$@"; do
   # parts before quantizing the 140 m shaft and its small tabletop props.
   # The editable files retain the original links.
   packing=("$out/$shop.glb" "src/models/fronts/f_$shop.glb")
-  if [[ "$shop" == family || "$shop" == tower ]]; then packing+=(--merge); fi
+  if [[ "$shop" == family || "$shop" == tower || "$shop" == bank ]]; then packing+=(--merge); fi
   case "$shop" in
-    donut|grill|sandwich|stretch|print|passage|media|notoya|bic|westpark|civic|center|tower|wics|sumitomo|stone|strix|sugiyama|azalea) packing+=(--ink) ;;
+    supper|family|parking|donut|grill|sandwich|stretch|print|passage|media|notoya|bic|goko|katsu|westpark|civic|center|tower|wics|sumitomo|stone|strix|sugiyama|azalea|steps|lanes|quick|phone|noodle|bank|hotel|post|arcade|offices|delivery|lodge|milano|daio|en|natori) packing+=(--ink) ;;
   esac
   python3 workbench/pack.py "${packing[@]}"
   cp "$out/$shop.blend" "$base/"

@@ -6,39 +6,57 @@ import { waste } from './lettering.ts'
 // Each sack is closed geometry, including the foot and the gathered plastic.
 function sack(seed: number) {
   const p: number[] = [],
+    uv: number[] = [],
     idx: number[] = [],
     n = 22
   const rings = [
-    [0.001, 0.012],
-    [0.71, 0.015],
+    [0.71, 0],
     [0.98, 0.21],
     [0.95, 0.52],
     [0.78, 0.74],
     [0.38, 0.84],
     [0.087, 0.895],
     [0.19, 0.986],
-    [0.01, 1],
   ]
+  // Replace two front panels with the printed film. Both are part of the
+  // permanent shell, so walking away never opens a hole through the bag.
+  const front = 4
+  const label: number[] = []
   for (let j = 0; j < rings.length; j++) {
     const [r, y] = rings[j]
     for (let i = 0; i < n; i++) {
       const a = (i * Math.PI * 2) / n + 0.13 * y
       const bulge = 0.084 * Math.sin(a * 3 + seed + 2 * y) + 0.061 * Math.cos(a * 5 + 6 * y + seed)
-      const rad = r * (1 + bulge + (i % 2 ? 1 : -1) * (0.068 + 0.16 * y * y))
+      // The adhesive paper stiffens the film across the front two folds.
+      const printed = (j === 2 || j === 3) && i >= front && i <= front + 2
+      const fold = bulge + (i % 2 ? 1 : -1) * (0.068 + 0.16 * y * y)
+      const rad = r * (1 + (printed ? 0.18 : 1) * fold)
       p.push(
         rad * Math.cos(a) + y * y * 0.24,
-        y + (j > 1 ? 0.024 * Math.sin(a * 3 + j + seed) : 0),
+        y + (j > 0 ? 0.024 * Math.sin(a * 3 + j + 1 + seed) : 0),
         rad * Math.sin(a) * 0.94,
       )
-      if (!j) continue
+      // Give every fold, including the seam of the even-sided ring, an
+      // area inside the plain white tile. Constant UVs produced dark flecks.
+      uv.push(0.42 + 0.16 * (i % 2), 0.42 + (0.16 * j) / (rings.length - 1))
+      if (printed) label.push(...p.slice(-3))
+      if (!j || (j === 3 && (i === front || i === front + 1))) continue
       const k = (j - 1) * n + i,
         l = (j - 1) * n + ((i + 1) % n)
       idx.push(k, k + n, l, l, k + n, l + n)
     }
   }
+  const base = p.length / 3
+  const tip = base + 1
+  p.push(0, 0, 0, 0.24, 1, 0)
+  uv.push(0.5, 0.38, 0.5, 0.62)
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n
+    idx.push(base, i, j, tip, base - n + j, base - n + i)
+  }
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
-  g.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array((2 * p.length) / 3), 2))
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   g.setIndex(idx)
   g.computeVertexNormals()
   // Sharp folded ridges give the gathered film alternating highlights.
@@ -52,7 +70,12 @@ function sack(seed: number) {
     v.normalize()
     normal.setXYZ(k, v.x, v.y, v.z)
   }
-  return g
+  const sticker = new T.BufferGeometry()
+  sticker.setAttribute('position', new T.Float32BufferAttribute(label, 3))
+  sticker.setAttribute('uv', new T.Float32BufferAttribute([1, 0, 0.5, 0, 0, 0, 1, 1, 0.5, 1, 0, 1], 2))
+  sticker.setIndex([0, 3, 1, 1, 3, 4, 1, 4, 2, 2, 4, 5])
+  sticker.computeVertexNormals()
+  return { shell: g, sticker }
 }
 const sacks = [sack(0.48), sack(1.8), sack(5.2)]
 export function collection(m: Batch, x: number, seed: number) {
@@ -62,10 +85,10 @@ export function collection(m: Batch, x: number, seed: number) {
       r = j ? 0.248 : 0.292,
       h = j ? 0.556 : 0.662
     const i = (seed + j) % 3
-    m.add(sacks[i], [0xa9afa9, 0x83888c, 0xc1c2be][i], [u, 0, z], [r, h, r])
+    m.add(sacks[i].shell, [0xa9afa9, 0x83888c, 0xc1c2be][i], [u, 0, z], [r, h, r])
     m.pot(0xf1dfcf, u + 0.19 * r, h * 0.895, z, 0.046, 0.032)
     m.oval(0xdcdedb, u + 0.26 * r, h * 0.953, z, 0.072, 0.035, 0.047, j ? 0.41 : -0.42)
-    m.sign(waste(2), u + 0.046, h * 0.52, z + r * 1.097, 0.119, 0.107, 0, -0.13)
+    m.add(sacks[i].sticker, 0xfffcf3, [u, 0, z], [r, h, r], 0, [0, 0, 0], waste(2))
   }
 }
 // Empty bottle cases or tied delivery boxes left for collection.

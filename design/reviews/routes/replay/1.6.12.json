@@ -1,0 +1,20 @@
+{
+  "notoya": "?retail=curry&sky=day&season=autumn&at=12%3A04&here=60.53986%2C-104.82474%2C-0.38555%2C0.20833%2C69",
+  "arches": "?retail=spice&sky=day&season=autumn&at=12%3A04&here=63.86229%2C-117.18891%2C-1.70414%2C0.18262%2C49",
+  "bagged": "?retail=samples&sky=day&season=autumn&at=12%3A04&here=58.01504%2C-115.28898%2C-1.09307%2C-0.07174%2C27",
+  "kiosks": "?retail=spice&sky=day&season=autumn&at=12%3A04&here=61.23504%2C-118.8052%2C-0.86888%2C-0.09999%2C49",
+  "ten": "?spot=westview&sky=day&season=autumn&at=12%3A04&here=62.38906%2C-105.32081%2C0.36981%2C-0.04194%2C49",
+  "callboxes": "?spot=westview&sky=day&season=autumn&at=12%3A04&here=69.09117%2C-124.97389%2C0.62062%2C-0.06588%2C44",
+  "bronze": "?spot=station&sky=day&season=autumn&at=12%3A04&here=75.87887%2C-141.90556%2C0.74497%2C0.09299%2C41",
+  "tilltray": "?retail=glaze&sky=day&season=autumn&at=12%3A04&here=71.12854%2C-144.92683%2C-0.81651%2C-0.07754%2C38",
+  "overkeg": "?retail=barrels&sky=day&season=autumn&at=12%3A04&here=55.276%2C-141.792%2C-0.64571%2C-0.38089%2C49",
+  "topping": "?retail=topping&sky=day&season=autumn&at=12%3A04&here=64.23199%2C-130.5405%2C-0.65611%2C-0.0947%2C28",
+  "posmat": "?retail=reception&sky=day&season=autumn&at=12%3A04&here=-33.5032%2C-120.03951%2C-3.04733%2C-0.15676%2C29",
+  "routinetray": "?retail=copiers&sky=day&season=autumn&at=12%3A04&here=-97.41406%2C-96.42797%2C-1.84399%2C-0.15091%2C25",
+  "tillmeal": "?retail=boxlunch&sky=day&season=autumn&at=12%3A04&here=-12.01256%2C-97.73611%2C2.53811%2C-0.41274%2C44",
+  "covers": "?retail=discs&sky=day&season=autumn&at=12%3A04&here=85.65594%2C4.79632%2C-2.76095%2C-0.24194%2C44",
+  "vestibules": "?spot=westview&sky=day&season=autumn&at=12%3A04&here=63.11314%2C-124.59665%2C-2.9894%2C0.05713%2C72",
+  "ricecase": "?spot=rice&sky=day&season=autumn&at=12%3A04&here=41.31551%2C-3.39223%2C2.10927%2C-0.00377%2C54",
+  "parklinks": "?spot=parkchain&sky=day&season=autumn&at=12%3A04&here=28.98%2C-8.014%2C2.27009%2C-0.29143%2C52",
+  "cafelinks": "?spot=parkpath&sky=day&season=autumn&at=12%3A04&here=28.98%2C11.381%2C0.85511%2C-0.33662%2C54"
+}

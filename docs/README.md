@@ -1,5 +1,8 @@
 # Wonder of the Ikebukuro　開発資料
 
+- v1.6.3からv1.6.15までの変化　[散策ガイドと案内図](guides/v1.6.15-walk.pdf) ・ [昼夜と画面幅を切り替えて比較](../design/views/west-1.6.15.html) ・ [五差路を渡る動画](../design/views/1.6.15.mp4) ・ [各版の独立レビューと修正一覧](../design/reviews/west-1.6.15.md)
+- [写真で確かめたい３か所の位置と向き](guides/v1.6.15-photos.pdf) ・ [小町通りの朝と深夜](../design/views/1.6.15-komachi-hours.jpg)
+
 - [通常のカフェを歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&sky=day&season=autumn&at=12%3A04) ・ [v1.6.3での採用](../design/reviews/v1.6.3.md) ・ [左右から立体感を確認](../design/views/1.6.3.html) ・ [既存店の改修計画](roadmap/stores.md)
 - カフェの店内を歩いて比較　[旧版](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=current&retail=serve&sky=day&season=autumn&at=12%3A04) ・ [通常版](https://wonder-of-the-ikebukuro.vercel.app/?spot=counter&atelier=counter&retail=serve&sky=day&season=autumn&at=12%3A04) ・ [比べ方と写真資料](../design/reviews/v1.6.2.md)
 - [西口公園で4回歩く](immersion/play.md) ・ [比較散策の検証](../design/reviews/v1.6.1.md)
@@ -37,6 +40,7 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
+| [v1.6.15](guides/v1.6.15.pdf) | 大浦ビルの角から小町通りへ ・ [北と南の外観](guides/v1.6.15-boundary.pdf) | [切替比較](../design/views/1.6.15.html) ・ [検証](../design/reviews/v1.6.15.md) |
 | [v1.6.14](guides/v1.6.14.pdf) | 五差路の店から駅へ戻る道 | [切替比較](../design/views/1.6.14.html) ・ [検証](../design/reviews/v1.6.14.md) |
 | [v1.6.13](guides/v1.6.13.pdf) | 大通りの売り場とバス停 | [切替比較](../design/views/1.6.13.html) ・ [検証](../design/reviews/v1.6.13.md) |
 | [v1.6.12](guides/v1.6.12.pdf) | 駅の角から、北の商店へ | [切替比較](../design/views/1.6.12.html) ・ [検証](../design/reviews/v1.6.12.md) |

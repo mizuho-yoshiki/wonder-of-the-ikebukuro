@@ -1,0 +1,8 @@
+{
+  "cosme": "?retail=cosme&sky=day&season=autumn&at=12%3A04&here=119.06206%2C-142.13105%2C0.71088%2C-0.24681%2C55",
+  "drug-6": "?retail=medfront&sky=day&season=autumn&at=12%3A04&here=123.87476%2C-140.06418%2C0.44811%2C-0.02%2C49",
+  "pc-normal-autumn-dusk-tickets": "?spot=ramen&sky=dusk&season=autumn&at=17%3A34&here=41.27761%2C-22.59432%2C2.03399%2C-0.12755%2C58",
+  "pc-normal-autumn-night-indigo": "?spot=noodles&sky=night&season=autumn&at=19%3A44&here=74.83261%2C-16.58908%2C-0.73003%2C0.00243%2C57",
+  "cakes": "?spot=patisserie&sky=day&season=autumn&at=12%3A04&here=56.7638%2C7.01619%2C2.95592%2C-0.295%2C46",
+  "amber": "?retail=amber&sky=day&season=autumn&at=12%3A04&here=77.41071%2C-14.9783%2C-2.80975%2C-0.11783%2C46"
+}

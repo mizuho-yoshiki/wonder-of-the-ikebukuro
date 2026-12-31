@@ -6,11 +6,18 @@ import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { chromium, webkit } from 'playwright'
 import { shopPage } from '../tools/shop-page.mjs'
+import { towerProps, northPiers } from '../src/shops/junctionSites.ts'
 import { elevation } from '../src/pavement.ts'
 import { streetDistance, frontRange } from '../src/shops/frontStreet.ts'
 import { frontLayout } from '../src/shops/frontSites.ts'
 import city from '../public/city.json' with { type: 'json' }
 const layout = frontLayout(city.buildings)
+const piers = towerProps
+  .filter(({ kind }) => kind === 'pillar')
+  .map(({ center: [x, z], yaw }) => {
+    const front = northPiers.shaft.back - northPiers.shaft.depth / 2
+    return [x - Math.sin(yaw) * front, z - Math.cos(yaw) * front]
+  })
 const dir = process.env.OUTPUT || '.dev/approach'
 await mkdir(dir, { recursive: true })
 const b = process.env.WEBKIT_EXECUTABLE_PATH
@@ -38,7 +45,15 @@ try {
     for (const [name, start, angle, pitch] of [
       ['sumitomo', approach, yaw, 0.25],
       ['tower', phone ? [-53.3, -187.97] : [-43.85, -183.84], -2.29, 0.36],
+      [
+        'goko',
+        phone ? [46.745, -89.033] : [54.63, -84.34],
+        phone ? -0.559 : -0.649,
+        phone ? 0.243 : 0.204,
+      ],
+      ['katsu', phone ? [42.62, -81.39] : [42.62, -71.39], phone ? 0.101 : 0.076, phone ? 0.265 : 0.204],
     ]) {
+      if (baseline && ['goko', 'katsu'].includes(name)) continue // New full facades since v1.6.3.
       const site = layout.sites.find((s) => s.name === name)
       const { full, end } = frontRange(phone, site.distant, name)
       const [x, z] = start
@@ -65,8 +80,21 @@ try {
       )
       for (const sky of (process.env.SKIES || 'day,rain').split(',')) {
         const id = (phone ? 'phone' : 'pc') + '-' + name + '-' + sky
-        const { shots, dist, peak, drift, other, band } = await p.evaluate(
-          ({ name, sky }) => {
+        const {
+          shots,
+          dist,
+          peak,
+          drift,
+          other,
+          band,
+          exchange,
+          columns,
+          isolated,
+          obscured,
+          facades,
+          signs,
+        } = await p.evaluate(
+          ({ name, sky, piers }) => {
             const { scene, cam, world: w, fronts: f, gpu, mirror } = window.shop
             document.querySelector('[data-time="' + sky + '"]').click()
             w.business.step(w.minute, 12)
@@ -128,27 +156,246 @@ try {
 
             const far = px(0, 0, 'far')
             const depth = px(1, 0, 'depth')
+            // For a fixed lens, a half-masked pixel should match the far or
+            // near colour. MSAA at edges can mix them. Reject colours well
+            // outside both endpoints, e.g. a low atlas mip sampled after
+            // discarding the neighbouring fragments needed for derivatives.
+            const exchange = []
+            for (const cover of hasMix ? [0.25, 0.5, 0.75] : []) {
+              const image = px(cover, 0, 'cover-' + cover * 100)
+              let outliers = 0
+              for (let j = 0; j < image.length; j += 4) {
+                let error = 0
+                for (let k = j; k < j + 3; k++) {
+                  const low = Math.min(far[k], depth[k])
+                  const high = Math.max(far[k], depth[k])
+                  error += Math.max(0, low - image[k], image[k] - high)
+                }
+                if (error > 3 * 25) outliers++
+              }
+              exchange.push((outliers * 400) / image.length)
+            }
+            // The two endpoints can both be valid frames while the window
+            // is mistakenly printed on a pillar. Check the real projected
+            // centres of the eight fixed piers, high enough to clear tables.
+            const columns = [],
+              isolated = [],
+              obscured = []
+            if (name === 'tower' && hasMix) {
+              // A tree or a passing vehicle can hide a shaft in BOTH layers.
+              // Keep the full street for saved pictures and main checks. For
+              // validation only, draw two additional passes on a spare layer.
+              const plane = scene.getObjectByName('street/distant')
+              const masks = new Map([[cam, cam.layers.mask]])
+              let flat, solid
+              try {
+                for (const root of [plane, r.model.scene])
+                  root.traverse((o) => {
+                    masks.set(o, o.layers.mask)
+                    o.layers.enable(30)
+                  })
+                cam.layers.set(30)
+                flat = px(0, 0)
+                solid = px(1, 0)
+              } finally {
+                for (const [o, mask] of masks) o.layers.mask = mask
+              }
+              const { drawingBufferWidth: width, drawingBufferHeight: height } = gl
+              for (const [x, z] of piers) {
+                const diffs = [],
+                  close = []
+                let behind = 0
+                for (const heightAboveGround of [2.7, 3.4, 4.1, 4.8, 5.5]) {
+                  const point = cam.position
+                    .clone()
+                    .set(x, r.site.level + heightAboveGround, z)
+                    .project(cam)
+                  const a = Math.floor((point.x * 0.5 + 0.5) * width)
+                  const b = Math.floor((point.y * 0.5 + 0.5) * height)
+                  if (a < 0 || a >= width || b < 0 || b >= height || Math.abs(point.z) >= 1) continue
+                  const i = 4 * (b * width + a)
+                  const diffAt = (a, b) => {
+                    let delta = 0
+                    for (let c = i; c < i + 3; c++) delta += Math.abs(a[c] - b[c])
+                    return delta / 3
+                  }
+                  if (diffAt(flat, far) > 12) behind++
+                  close.push(diffAt(flat, solid))
+                  diffs.push(diffAt(far, depth))
+                }
+                if (diffs.length !== 0 && diffs.length !== 5) throw Error('Partial pillar')
+                const average = (values) =>
+                  values.length ? values.reduce((sum, x) => sum + x) / values.length : null
+                columns.push(average(diffs))
+                isolated.push(average(close))
+                obscured.push(behind)
+              }
+            }
             let prev = depth
             for (const t of hasMix ? steps.slice(1) : [1]) {
               const cur = px(1, t, t === 0.5 ? 'mid' : t === 1 ? 'full' : undefined)
               data.push(diff(prev, cur))
               prev = cur
             }
+            // An even crossfade can still take an entire wall from blue-black
+            // to pale grey. Compare matching upper floors in a fixed lens.
+            // Use actual wall coordinates: a whole-frame average hides a
+            // small building in a PC view and gives the sky too much weight.
+            const facades = [],
+              signs = []
+            const width = gl.drawingBufferWidth
+            const height = gl.drawingBufferHeight
+            const ray = cam.position.clone()
+            const luma = (image, i) => image[i] * 0.2126 + image[i + 1] * 0.7152 + image[i + 2] * 0.0722
+            function compare(cols, rows, point) {
+              let low = 0,
+                high = 0,
+                count = 0,
+                error = 0
+              const rgb = [0, 0, 0]
+              for (let u = 0; u < cols; u++)
+                for (let v = 0; v < rows; v++) {
+                  point(u / (cols - 1), v / (rows - 1)).project(cam)
+                  const a = Math.floor((ray.x * 0.5 + 0.5) * width),
+                    b = Math.floor((ray.y * 0.5 + 0.5) * height)
+                  if (ray.z < -1 || ray.z > 1 || a < 0 || a >= width || b < 0 || b >= height) continue
+                  const i = (b * width + a) * 4
+                  low += luma(far, i)
+                  high += luma(prev, i)
+                  error += Math.abs(luma(far, i) - luma(prev, i))
+                  for (let k = 0; k < 3; k++) rgb[k] += far[i + k] - prev[i + k]
+                  count++
+                }
+              // Removing the common channel shift separates tint from brightness.
+              return {
+                count,
+                far: low / count,
+                full: high / count,
+                abs: error / count,
+                cast: (Math.max(...rgb) - Math.min(...rgb)) / count,
+                rgb: rgb.map((n) => n / count),
+              }
+            }
+            const sampleWall = (face, from, to, bottom, top) => {
+              const { l, r: end } = r.site.faces[face]
+              const score = compare(26, 21, (u, v) => {
+                const t = from + (to - from) * u
+                return ray.set(
+                  l[0] + (end[0] - l[0]) * t,
+                  r.site.level + bottom + (top - bottom) * v,
+                  l[1] + (end[1] - l[1]) * t,
+                )
+              })
+              facades.push({ face, ...score })
+            }
+            if (name === 'goko') {
+              sampleWall(0, 0.08, 0.93, 7.5, 19.5)
+              sampleWall(1, 0.04, 0.62, 8.5, 19.1)
+              // Across the avenue we see both stacks. A tree obscures
+              // the return sign, whose position is checked on the GLB.
+              const { l, r: end, width: span } = r.site.faces[0]
+              const c = (end[0] - l[0]) / span,
+                s = (end[1] - l[1]) / span
+              const eye = (cam.position.x - l[0]) * c + (cam.position.z - l[1]) * s
+              for (const board of r.site.boards) {
+                if (board.face !== 0) continue
+                const x = board.x + 0.098 * Math.sign(eye - board.x)
+                const score = compare(5, 16, (u, v) => {
+                  const depth = board.y + (u - 0.5) * 0.7 * board.width
+                  return ray.set(
+                    l[0] + c * x + s * depth,
+                    r.site.level + board.z + (v - 0.5) * 0.84 * board.height,
+                    l[1] + s * x - c * depth,
+                  )
+                })
+                signs.push({ label: board.label, x, ...score })
+              }
+            }
+            if (name === 'katsu') sampleWall(0, 0.08, 0.92, 13.6, 24.4)
             const drift = diff(far, depth)
             const other = diff(far, prev)
             const peak = data.reduce((a, b) => (b[0] > a[0] ? b : a))
             w.frame(1, 0)
-            return { shots, dist: r.distance, peak, drift, other, band: hasMix }
+            return {
+              shots,
+              dist: r.distance,
+              peak,
+              drift,
+              other,
+              exchange,
+              columns,
+              isolated,
+              obscured,
+              facades,
+              signs,
+              band: hasMix,
+            }
           },
-          { name, sky },
+          { name, sky, piers },
         )
         for (const [k, image] of Object.entries(shots))
           await writeFile(join(dir, id + '-' + k + '.png'), Buffer.from(image, 'base64'))
-        const report = { id, dist, band, drift, other, peak }
-        console.log(id, [dist, ...drift, ...other, ...peak].map((v) => v.toFixed(3)).join(' '))
+        const report = {
+          id,
+          dist,
+          band,
+          drift,
+          other,
+          peak,
+          exchange,
+          columns,
+          isolated,
+          obscured,
+          facades,
+          signs,
+        }
+        console.log(
+          id,
+          [dist, ...drift, ...other, ...peak, ...exchange].map((v) => v.toFixed(3)).join(' '),
+        )
         reports.push(report)
         assert.equal(band, !baseline)
         if (baseline) continue
+        // Percent of the full frame, with margin for sample coverage at
+        // silhouettes and reflections. The original tower reached 7.16%.
+        assert.equal(exchange.length, 3)
+        assert.ok(
+          exchange.every((v) => v < 0.03),
+          'unexpected colours while transferring geometry: ' + id + ' ' + exchange.join(' / '),
+        )
+        if (name === 'tower') {
+          for (const series of [columns, isolated]) {
+            const visible = series.filter((v) => v !== null)
+            assert.equal(series.length, 8)
+            assert.equal(visible.length, phone ? 3 : 8, 'pillar framing: ' + id)
+            // Allow small differences at MSAA edges. Even under rain the
+            // projected shop used to shift some shafts by >20 on average.
+            assert.ok(
+              visible.every((v) => v < 12),
+              'pillar colour: ' + id + ' ' + visible,
+            )
+          }
+        }
+        if (name === 'goko') {
+          assert.equal(signs.length, 8)
+          for (const sign of signs) {
+            assert.equal(sign.count, 80)
+            assert.ok(sign.abs < 46, 'projecting sign: ' + id + ' ' + JSON.stringify(sign))
+          }
+        }
+        if (name === 'goko' || name === 'katsu') {
+          assert.equal(facades.length, name === 'goko' ? 2 : 1)
+          for (const wall of facades) {
+            assert.ok(wall.count >= 400, 'wall outside shot: ' + id)
+            assert.ok(wall.cast < 7, 'facade tint: ' + id + ' ' + JSON.stringify(wall))
+            // Before daylight compensation the walls differed by 36–50
+            // code values in the day and by 10–19 on a rainy night.
+            assert.ok(
+              Math.abs(wall.full - wall.far) < (sky === 'day' ? 11 : sky === 'rain' ? 8 : 15),
+              'upper facade: ' + id + ' ' + JSON.stringify(wall),
+            )
+          }
+        }
         assert.ok(drift[0] < other[0], 'geometry hand-off exceeds old step: ' + id)
         assert.ok(peak[0] < other[0] * 0.35, 'uneven approach: ' + id)
       }

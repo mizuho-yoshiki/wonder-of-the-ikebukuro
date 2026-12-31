@@ -3,7 +3,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
-import { surveyRetail } from '../../design/retail.mjs'
+import { sampleBouquet, surveyRetail } from '../../design/retail.mjs'
 import { Store } from '../../src/shops/mesh.ts'
 import { fitout } from '../../src/shops/fitout.ts'
 import { brasserie, terraceSkin } from '../../src/brasserie.ts'
@@ -65,6 +65,7 @@ function capture(key) {
 }
 try {
   const { w } = surveyRetail()
+  if (keys.has('bouquet')) sampleBouquet(w)
   if (keys.size) {
     const ctx = new Proxy(
       {

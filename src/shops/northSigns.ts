@@ -1,7 +1,7 @@
 import * as T from 'three'
 import type { Label } from './signs.ts'
 import { hours } from '../timetable.ts'
-import { northSites } from './northSites.ts'
+import { northSlot, northSites } from './northSites.ts'
 
 // Logical coordinates are shared with Batch's 2048 x 1024 atlas. Leave the
 // white material sample centred at (992,536) untouched.
@@ -49,7 +49,7 @@ const artwork = [
   ],
 ]
 
-export function northSigns(mobile: boolean) {
+export function northSigns(mobile: boolean, active = northSites) {
   const sheet = document.createElement('canvas')
   sheet.width = mobile ? 1024 : 2048
   sheet.height = sheet.width / 2
@@ -70,7 +70,8 @@ export function northSigns(mobile: boolean) {
     paint(w, h)
     p.restore()
   }
-  for (const [i, site] of northSites.entries()) {
+  for (const site of active) {
+    const i = northSlot(site)
     const [title, caption, headline, note, bg, ink] = artwork[i]
     const [from, to] = hours[site.key]
     panel(fascia(i), bg, (w, h) => {

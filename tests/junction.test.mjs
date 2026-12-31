@@ -7,6 +7,7 @@ import {
   parkArms,
   linkedArm,
   junctionRibs,
+  eastPavement,
   junctionCrossings,
   junctionMasts,
   fiveArms,
@@ -43,6 +44,7 @@ import {
   courtPosts,
   courtTrees,
   junctionTrees,
+  shinkoGarden,
   hedgeBounds,
   liftIvy,
 } from '../src/junctionGarden.ts'
@@ -141,7 +143,7 @@ test('西口五差路の歩道と横断口。誘導路を横切る樹木、車�
 })
 
 import { Batch } from '../src/shops/mesh.ts'
-import { streetFlight, streetVisor } from '../src/junctionGates.ts'
+import { shinkoScreen, streetFlight, streetVisor } from '../src/junctionGates.ts'
 
 test('ガラス庇と上下の縁が4か所とも同じ楕円でつながり、高さが一定', () => {
   for (const gate of hoods) {
@@ -816,6 +818,62 @@ test('合同庁舎の庇と雨の境目、双塔の前の街路樹は歩道に�
   }
   for (const [x, z] of courtTrees) {
     assert.ok(!walk.clear(x, z, 0) && road.clear(x, z, 0.82) && barriers.clear(x, z, 0.72))
+  }
+})
+test('新光ビル南端から合同庁舎までの植え込み・折板の見付と街路樹はC8への誘導路を空ける', () => {
+  const { at, yaw, beds } = shinkoGarden
+  const w = new Bounds()
+  hedgeBounds(w)
+  const buildings = new Bounds()
+  for (const { p } of city.buildings) buildings.polygon(p)
+  const [x, z] = courtTrees.at(-1)
+  const rail = new Bounds()
+  junctionRails(rail)
+  assert.ok(rail.clear(x, z, 0.824))
+  // The 824 mm pit and the nearest edge of a 320 mm guidance tile
+  // need space between them. Check the true closest point, not a sample
+  // that might fall on either side of the perpendicular from the tree.
+  const route = walks.find((walk) => walk.title === '西口公園の劇場寄りから五差路へ')
+  for (const path of [eastPavement, route.path]) {
+    for (let i = 1; i < path.length; i++) {
+      const [a, b] = path[i - 1]
+      const dx = path[i][0] - a
+      const dz = path[i][1] - b
+      const along = ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz)
+      const k = Math.max(0, Math.min(1, along))
+      const distance = Math.hypot(x - a - k * dx, z - b - k * dz)
+      assert.ok(distance - 0.824 - 0.16 > 0.1)
+    }
+  }
+  sample(eastPavement, (p) => assert.ok(w.clear(...p, 0.55)))
+  const base = elevation(...at(0, 0))
+  for (const { u, d, width, length } of beds)
+    for (const side of [-1, 1])
+      for (const end of [-1, 1]) {
+        const p = at(u + side * width * 0.49, d + end * length * 0.49)
+        assert.ok(Math.abs(elevation(...p) - base) < 0.005)
+        assert.ok(buildings.clear(...p, 0.02) && road.clear(...p, 0.24) && !w.clear(...p, 0.01))
+      }
+  // The solid screen shares C8's shaded batch. Check its transformed
+  // vertices against the shop line, including the folded return.
+  const gate = escalators.find((g) => g.code === 'C8')
+  for (const mobile of [false, true]) {
+    const batch = new Batch(0, mobile, true)
+    shinkoScreen(batch, gate)
+    assert.equal(batch.position.length, batch.color.length)
+    assert.ok(batch.color.every(Number.isFinite))
+    let end = false, front = false
+    for (let j = 0; j < batch.position.length; j += 3) {
+      const [px, pz] = gate.at(batch.position[j], -batch.position[j + 2])
+      const u = (px + 65) * Math.cos(yaw) - (pz + 108.3) * Math.sin(yaw)
+      const d = -(px + 65) * Math.sin(yaw) - (pz + 108.3) * Math.cos(yaw)
+      assert.ok(Math.abs(elevation(px, pz) - base) < 0.005)
+      const y = batch.position[j + 1] + elevation(gate.x, gate.z) - elevation(px, pz)
+      assert.ok(u > 0.02 && u < 4.85 && d > 0.07 && d < 3, [u, d].join())
+      if (y > 2.1 && d > 2.95 && u > 3.7) end = true
+      if (y > 2.1 && d < 1.06 && u < 0.1) front = true
+    }
+    assert.ok(front && end)
   }
 })
 test('2aの植え込み・案内板・曲線柵。車道に出ず、階段と誘導路に重ならない', () => {

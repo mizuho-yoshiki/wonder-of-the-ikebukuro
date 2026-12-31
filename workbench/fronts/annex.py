@@ -27,21 +27,10 @@ stone, slate, cream = 0xBAAB9E, 0x47423E, 0xF4F1E7
 orange, scarlet, cherry = 0xF46910, 0xDF451D, 0x822F38
 
 
-def price_card(f, x, y, z, i):
-    g = f.at(x, y, 0, z)
-    pitch = -0.492
-    box(g, "Iron", 0xD9D8D2, 0, 0.038, 0.004, 0.101, 0.086, 0.008, 0.002)
-    box(g, "Wall", cream, 0, 0.022, 0.046, 0.101, 0.009, 0.091, 0.003, pitch)
-    sign(g, "auOffer" + str(i % 3), 0, 0.016, 0.049, 0.098, 0.085, "Print", pitch)
-
-
-def demo(f, i, flat=False):
-    # Mount, locking puck and the physical length of cable stay together
-    # when the phone swivels. A lower cradle for the rear colour samples.
-    pitch = -0.521 if flat else -0.274
+def cradle(f):
+    """A single base, cable and price holder. Screens and tickets vary."""
     box(f, "Lacquer", cream, 0, 0.014, 0.012, 0.086, 0.097, 0.023, 0.006)
     box(f, "Iron", alu, 0, 0.031, 0.071, 0.028, 0.027, 0.099, 0.004)
-    handset(f, 0, 0, 0.131, pitch, i)
     path(
         f,
         "Iron",
@@ -56,7 +45,20 @@ def demo(f, i, flat=False):
         0.0038,
     )
     turn(f, "Iron", 0x605D5C, 0.014, 0.106, 0, [(0.012, 0), (0.012, 0.008)], 8)
-    price_card(f, 0.111, -0.096, 0, i)
+    g = f.at(0.111, -0.096)
+    pitch = -0.492
+    box(g, "Iron", 0xD9D8D2, 0, 0.038, 0.004, 0.101, 0.086, 0.008, 0.002)
+    box(g, "Wall", cream, 0, 0.022, 0.046, 0.101, 0.009, 0.091, 0.003, pitch)
+
+
+def demo(f, i, flat=False, *, linked=False):
+    # The phone swivels with its base and the lower cradle gets more tilt.
+    if linked:
+        instance("Alarm base and acrylic holder", f, lambda: cradle(O))
+    else:
+        cradle(f)
+    handset(f, 0, 0, 0.131, -0.521 if flat else -0.274, i)
+    sign(f, "auOffer" + str(i % 3), 0.111, -0.08, 0.049, 0.098, 0.085, "Print", -0.492)
 
 
 def casing(side):

@@ -567,32 +567,7 @@ function approach(w: World, m: T.Material) {
     const u = i * extension.span
     w.box(...extension.at(u, 0.416), 5.61, 0.976, yaw)
   }
-  // Above the short return of the corner west of exit 9 (92ab0403).
-  // Keep the adjacent corner lot, the service side and the alley clear.
-  // Public views show a projecting screen and the frame below it. No
-  // reliable tenant artwork or current advert for the screen.
-  const boards = new Batch(0, w.mobile)
-  const rail = boards.box.bind(boards)
-  for (const x of [-2.743, 2.743]) {
-    rail(0x6a6661, x, 8.234, 0.186, 0.129, 7.827, 0.572, metal)
-    for (const y of [4.57, 7.98, 11.87]) rail(0xb7b3aa, x, y, 0.48, 0.247, 0.142, 0.262, metal)
-  }
-  for (const h of [4.38, 7.41, 11.992]) rail(0xbfbdb1, 0, h, 0.41, 5.86, 0.15, 0.282, metal)
-  rail(coal, 0, 9.696, 0.593, 5.73, 4.415, 0.23)
-  rail(0x192128, 0, 9.7, 0.717, 5.525, 4.21, 0.036)
-  rail(0x9b9893, 0, 5.895, 0.471, 5.59, 2.85, 0.214)
-  for (let i = 0; i < 6; i++) {
-    const x = -2.3 + i * 0.92
-    rail(0x454749, x, 5.89, 0.586, 0.873, 2.717, 0.042, metal)
-    rail(0xd0c8b6, x, 5.84, 0.61, 0.793, 0.82, 0.042)
-  }
-  for (let i = 0; i < 4; i++) {
-    const x = -2.32 + 1.55 * i
-    rail(iron, x, 7.632, 0.816, 0.069, 0.092, 0.54, metal)
-    rail(coal, x, 7.55, 1.07, 0.278, 0.181, 0.179, metal)
-    rail(0xffecc0, x, 7.454, 1.07, 0.236, 0.022, 0.126, light)
-  }
-  mount(boards, 45.905, -112.885, -0.00152, 'junction')
+  // The recessed concourse, screen and frame at 1-19-1 are all in katsu.blend.
   const lamps = new Batch(0, w.mobile)
   for (const [x, z] of [
     [30, -72.72],

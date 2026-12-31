@@ -1,6 +1,7 @@
 // Decode the real meshopt data. Chromium separately tests image decoding.
 import { readFileSync } from 'node:fs'
 import * as T from 'three'
+import { streetCompression } from '../src/shops/streetCompression.ts'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { elevation } from '../src/pavement.ts'
@@ -11,9 +12,8 @@ export const layout = frontLayout(buildings)
 export function fileFor(name) {
   return readFileSync('src/models/fronts/f_' + name + '.glb')
 }
-export async function unpack(site, missing = false, inspect) {
-  const data = fileFor(site.name)
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+export async function unpack(site, missing = false, inspect, data = fileFor(site.name)) {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).register(streetCompression)
   loader.register(() => ({
     // Mock image decoding only. The browser runs the actual extension.
     name: 'EXT_texture_webp',

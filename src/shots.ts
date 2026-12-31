@@ -883,9 +883,10 @@ export const nearby = [
     place: look('', '喫茶 銀の椅子', 'COFFEE PARLOR', 'dusk', 34.43, -125.49, 39.63, -125.6, 1.62, 83),
   },
   {
+    // Preserve shared links to this view of 1-19-1, including the alley side.
     slug: 'bouquet',
-    icon: 'store',
-    place: look('', '花と枝 風', 'FLOWER SHOP', 'day', 34.62, -118.7, 39.82, -118.69, 1.55, 83),
+    icon: 'soup',
+    place: look('', 'かつや 池袋西口店', 'KATSUYA', 'day', 34.62, -118.7, 39.82, -118.69, 1.75, 83),
   },
   {
     slug: 'tsukemen',

@@ -1,0 +1,22 @@
+{
+  "seims": "?spot=seims&sky=day&season=autumn&at=12%3A04&here=-89.8008%2C-176.56755%2C0.07161%2C0.22539%2C72",
+  "wicssteps": "?retail=teke&sky=day&season=autumn&at=12%3A04&here=-96.59107%2C-179.75766%2C-0.06439%2C-0.05296%2C54",
+  "refills": "?retail=seims-case&sky=day&season=autumn&at=12%3A04&here=-87.25846%2C-185.36013%2C-0.76408%2C-0.32001%2C52",
+  "register": "?retail=seims-case&sky=day&season=autumn&at=12%3A04&here=-92.24037%2C-184.58674%2C-0.64834%2C-0.07507%2C31",
+  "excelsior": "?spot=excelsior&sky=day&season=autumn&at=12%3A04&here=-71.38568%2C-186.23932%2C0.39373%2C0.12766%2C59",
+  "tongs": "?retail=latte&sky=day&season=autumn&at=12%3A04&here=-66.20788%2C-190.25731%2C-0.35245%2C-0.04762%2C25",
+  "shinjidai": "?retail=shinjidai&sky=day&season=autumn&at=12%3A04&here=-55.30896%2C-188.00199%2C-0.77621%2C0.21722%2C62",
+  "bottle": "?retail=den&sky=day&season=autumn&at=12%3A04&here=-61.09484%2C-192.39755%2C-0.03406%2C-0.0881%2C28",
+  "teppan": "?retail=beef&sky=day&season=autumn&at=12%3A04&here=-53.6331%2C-198.7818%2C-0.8718%2C-0.06174%2C43",
+  "cash": "?retail=smbc&sky=day&season=autumn&at=12%3A04&here=-25.29673%2C-177.11618%2C0.08667%2C-0.03286%2C36",
+  "leaflets": "?retail=bankglass&sky=day&season=autumn&at=12%3A04&here=-17.78285%2C-176.73518%2C-0.08933%2C-0.08281%2C37",
+  "consult": "?retail=memorial&sky=day&season=autumn&at=12%3A04&here=-110.45399%2C-181.22714%2C0.5127%2C-0.08549%2C37",
+  "hotelentry": "?retail=hotel&sky=day&season=autumn&at=12%3A04&here=-116.19609%2C-181.74816%2C-0.22689%2C-0.01093%2C58",
+  "touch": "?retail=handset&sky=day&season=autumn&at=12%3A04&here=-12.8716%2C-143.64027%2C0.38636%2C-0.11525%2C17",
+  "arrive": "?spot=avenue&sky=day&season=autumn&at=12%3A04&here=7.08894%2C-126.16135%2C-0.87882%2C-0.02456%2C36",
+  "haneda": "?spot=avenue&sky=day&season=autumn&at=12%3A04&here=23.21895%2C-119.06153%2C-1.2985%2C0.03831%2C59",
+  "airboard": "?spot=avenue&sky=day&season=autumn&at=12%3A04&here=20.91795%2C-118.54054%2C-1.50303%2C-0.0429%2C46",
+  "schedule": "?spot=avenue&sky=day&season=autumn&at=12%3A04&here=19.3993%2C-118.17076%2C-1.1106%2C-0.23581%2C74",
+  "depart": "?spot=avenue&sky=day&season=autumn&at=12%3A04&here=17.11632%2C-119.49077%2C2.16009%2C-0.23943%2C74",
+  "facing": "?spot=avenue&sky=day&season=autumn&at=12%3A04&here=8.93153%2C-127.82014%2C-3.01403%2C0.15511%2C60"
+}

@@ -8,10 +8,7 @@ export function head(code: string, x: number, z: number, yaw: number, width: num
   const c = Math.cos(yaw),
     s = Math.sin(yaw)
   const at = (u: number, d: number): Point => [x + c * u - s * d, z - s * u - c * d]
-  const local = (px: number, pz: number): Point => [
-    (px - x) * c - (pz - z) * s,
-    -(px - x) * s - (pz - z) * c,
-  ]
+  const local = (px: number, pz: number): Point => [(px - x) * c - (pz - z) * s, -(px - x) * s - (pz - z) * c]
   const outside = at(0, -0.73)
   return { code, x, z, c, s, yaw, width, run, at, local, outside }
 }
@@ -137,6 +134,54 @@ const centerAngle = Math.atan2(-6.32, -20.93)
 const centerAxis = head('Center', -39.87, -124.38, centerAngle, 0, 0)
 export const shabuFlight = head('B1-C', ...centerAxis.at(3.691, 1.994), centerAngle, 1.368, 2.376)
 
+// Azalea-dori, clockwise edge 5 of Equinia. The first step is 1.338 m
+// behind the facade. This is the narrow descent to Takadaya, not the
+// adjacent building entrance or the bank stairs that run up to 2F.
+const equiniaAngle = Math.atan2(9.21, -15.37)
+const equinia = head('Equinia', -12.98, -107.57, equiniaAngle, 0, 0)
+export const sobaFlight = head('B1-E', ...equinia.at(10.67, 1.321), equiniaAngle, 1.205, 5.987)
+
+// 39 Building. Match the street-level opening, not the full descent under
+// the floor of the vestibule. Local depth runs along the street to the east.
+// Start 30 mm before the first tread, under the landing. The sides
+// overlap the wall returns (22 and 14 mm), not the tread centrelines.
+const katsuYaw = -Math.atan2(0.01, 6.57)
+const katsu = head('39', 42.62, -112.89, katsuYaw, 0, 0)
+export const toriFlight = head('B1-39', ...katsu.at(-1.055, 1.6305), katsuYaw - Math.PI / 2, 1.217, 3.436)
+
+// Fujikyu West 2 has a second staircase under the lift landing.
+const printAngle = Math.atan2(12.92, 4.94)
+const printAxis = head('Fujikyu', -98.88, -94.54, printAngle, 0, 0)
+export const printFlight = head('B1-F', ...printAxis.at(13.085, 2.384), printAngle, 1.312, 4.74)
+
+// 第7三宅ビル, 歩道 → 酒蕎麦てっぺん B1F. The next portal climbs to 2F.
+const miyakeAngle = Math.atan2(-10.49, -0.16)
+const miyake = head('Miyake', 40.46, -159.12, miyakeAngle, 0, 0)
+export const teppenFlight = head('B1-M', ...miyake.at(8.606, 1.094), miyakeAngle, 1.182, 4.387)
+
+// First exclude ground fragments outside the projected footprint. Derive
+// both tests from the same thresholds so a rotated opening cannot clip.
+export function flightEnvelope({ at, run, width }: Head) {
+  const points = [-width / 2, width / 2].flatMap((u) => [at(u, 0), at(u, run)])
+  const [x, z] = [0, 1].map((i) => points.map((p) => p[i]))
+  return [
+    Math.floor(Math.min(...x) - 0.01),
+    Math.ceil(Math.max(...x) + 0.01),
+    Math.floor(Math.min(...z) - 0.01),
+    Math.ceil(Math.max(...z) + 0.01),
+  ]
+}
+function basement(h: Head) {
+  const { x, z, c, s, width, run } = h
+  const [west, east, north, south] = flightEnvelope(h)
+  return `if(pt.x> ${west}. && pt.x< ${east}. && pt.y> ${north}. && pt.y< ${south}.){
+  vec2 u=pt-vec2(${x.toFixed(6)},${z.toFixed(6)});
+  vec2 n=vec2(${s.toFixed(8)},${c.toFixed(8)});
+  float d= -dot(u,n);
+  if(d>0.0 && d<${run.toFixed(6)} && abs(dot(u,vec2(n.y,-n.x)))<${(width / 2).toFixed(6)}) discard;
+}`
+}
+
 export const junctionCut = `if(pt.y< -49.0 && pt.x< -40.0 && pt.x> -97.0) {
   ${hoods
     .map(
@@ -149,20 +194,8 @@ export const junctionCut = `if(pt.y< -49.0 && pt.x< -40.0 && pt.x> -97.0) {
     )
     .join('\n')}
 }
-// WICS. Only cut the inside of the recessed stair, not the public walk.
-if(pt.x< -95. && pt.x> -100. && pt.y< -184. && pt.y> -189.){
-  vec2 u=pt-vec2(${wicsFlight.x.toFixed(6)},${wicsFlight.z.toFixed(6)});
-  vec2 n=vec2(${wicsFlight.s.toFixed(8)},${wicsFlight.c.toFixed(8)});
-  float d= -dot(u,n);
-  if(d>0.0 && d<${wicsFlight.run} && abs(dot(u,vec2(n.y,-n.x)))<${wicsFlight.width / 2}) discard;
-}
-// West Exit Center Building. This stair is not a public Metro stair.
-if(pt.x< -41. && pt.x> -44. && pt.y< -118. && pt.y> -122.){
-  vec2 u=pt-vec2(${shabuFlight.x.toFixed(6)},${shabuFlight.z.toFixed(6)});
-  vec2 n=vec2(${shabuFlight.s.toFixed(8)},${shabuFlight.c.toFixed(8)});
-  float d= -dot(u,n);
-  if(d>0.0 && d<${shabuFlight.run} && abs(dot(u,vec2(n.y,-n.x)))<${shabuFlight.width / 2}) discard;
-}
+// Restaurant openings stay behind the public sidewalk.
+${[wicsFlight, shabuFlight, sobaFlight, printFlight, teppenFlight, toriFlight].map(basement).join('\n')}
 // West Park Building. 1b is within the surveyed lot and has its own
 // stone cheeks and covered flight. The well stops beneath the far wall.
 if(pt.x< -106. && pt.x> -112. && pt.y< -75. && pt.y> -84.){

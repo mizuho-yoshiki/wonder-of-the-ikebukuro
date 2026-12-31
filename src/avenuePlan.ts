@@ -9,6 +9,19 @@ function stair(parcel: string, number: number, a: Point, b: Point, width: number
   const run = Math.hypot(a[0] - b[0], a[1] - b[1])
   return { ...head(String(number), ...a, yaw, width, run), a, b, parcel, height }
 }
+// On the two restaurant streets the lantern pairs hang from wall brackets,
+// not from posts in the clear walking strip. The semicircle and both lenses
+// turn with each elevation, including the north return of the Oura building.
+export const lanternReach = 0.986
+export const lanternBrackets = [
+  [32.65, -157.24, 1, 0, 3.79],
+  [40.24, -148.44, -1, 0, 3.92],
+  [32.673, -143.816, 1, 0, 3.81],
+  [47.897, -137.79, 0, -1, 3.965],
+  [40.19, -134.474, -1, 0, 4.014],
+  [33.013, -125.142, 1, 0, 4.26],
+] as const
+
 export const avenueStairs = [
   stair('a267374d', 8, [32.61, -86.73], [39.36, -82.46], 2.392, 3.46),
   stair('000094ef', 9, [44.77, -105.805], [51.33, -102.005], 3.71, 3.3),

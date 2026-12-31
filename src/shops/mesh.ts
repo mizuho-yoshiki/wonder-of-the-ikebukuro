@@ -79,6 +79,22 @@ function buffers(vertices: number, indices: number, byteIds: boolean, tier: numb
   }
 }
 
+// A printed lantern stretches the blank paper outside the lettering.
+// On a clamped corner both axes can be constant across a whole triangle.
+// Retain a small part of the original lathe unwrap so the anisotropic
+// sampler still has a footprint there. Do not modify the shared geometry.
+function paperUV(shape: T.LatheGeometry) {
+  const uv = shape.attributes.uv.clone()
+  const rows = shape.parameters.points.length
+  const slices = uv.count / rows - 1
+  for (let j = 0; j < uv.count; j++) {
+    const u = Math.floor(j / rows) / slices
+    const v = (j % rows) / (rows - 1)
+    uv.setXY(j, 0.97 * uv.getX(j) + 0.03 * u, 0.97 * uv.getY(j) + 0.03 * v)
+  }
+  return uv
+}
+
 // Local X follows the street, Z points out onto the pavement. Batch opaque
 // details by view range, not by colour or product type.
 export class Batch {
@@ -139,7 +155,10 @@ export class Batch {
     this.normals.getNormalMatrix(this.transform)
     const p = shape.attributes.position,
       normal = shape.attributes.normal,
-      uv = shape.attributes.uv
+      uv =
+        kind === lanternPaper && label !== blank && shape instanceof T.LatheGeometry
+          ? paperUV(shape)
+          : shape.attributes.uv
     const [x, y, w, h] = label
     // Reserve (0,0) for plain, unwrapped solids. Every actual label has
     // a two-pixel inset and the shadow planes retain their full UV range.

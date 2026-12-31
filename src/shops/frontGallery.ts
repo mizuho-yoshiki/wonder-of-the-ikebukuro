@@ -4,7 +4,7 @@ import { studioModel, studioResources, studioSurface } from './studioAsset.ts'
 import { studyUniforms, studyMaterial, lampGlow } from './studyMaterial.ts'
 import { batchFront } from './frontBatch.ts'
 import { tenantLights } from './frontHours.ts'
-import { storeIndex } from './frontLighting.ts'
+import { storeIndex } from './frontMatch.ts'
 import { setShopLight } from './retailLight.ts'
 import { junction, type FrontSite, type frontLayout } from './frontSites.ts'
 import type { World } from '../world.ts'
@@ -29,8 +29,8 @@ function openStreet(site: FrontSite, layout: Street) {
       if (!face.tier && face.width > 2.5) candidates.push({ face, level: other.level, score: 0 })
   }
   const faces = site.faces.filter((f) => !f.tier)
-  const returns = ['sugiyama', 'tower', 'azalea', 'strix', 'notoya'].includes(site.name)
-  const bays = returns ? [faces[0], faces[site.name === 'azalea' ? 3 : 1]] : [faces[0]]
+  const returns = ['sugiyama', 'tower', 'azalea', 'strix', 'notoya', 'goko', 'katsu'].includes(site.name)
+  const bays = returns ? [faces[0], faces[site.name === 'azalea' ? 3 : site.name === 'katsu' ? 2 : 1]] : [faces[0]]
   for (const [i, bay] of bays.entries()) {
     const ax = (bay.r[0] - bay.l[0]) / bay.width,
       az = (bay.r[1] - bay.l[1]) / bay.width

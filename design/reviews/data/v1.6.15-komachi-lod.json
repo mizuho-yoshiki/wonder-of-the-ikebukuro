@@ -1,0 +1,4159 @@
+{
+  "version": "1.6.15",
+  "source": "tests/street-approach.mjs",
+  "sampling": "26 x 21, Rec.709 coefficients, sRGB values, 0-255. PC normal and phone lite. Mean of magnitudes for absRGB. Absolute difference of means for gap. Prior from uncorrected v1.6.15 candidate. Sleeve signs: MAE of 80 projected luminance samples per visible sign (8) compared with the same near model. WallOnly is after rebalancing walls and before projecting the eight signs.",
+  "measurements": {
+    "pc-goko-day": {
+      "chromiumPrior": {
+        "m": 38.82,
+        "peak": [
+          0.336,
+          0.115
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 79.208,
+            "full": 123.008,
+            "gap": 43.799,
+            "absRGB": 49.021
+          },
+          {
+            "face": 1,
+            "points": 546,
+            "far": 91.199,
+            "full": 127.323,
+            "gap": 36.125,
+            "absRGB": 36.976
+          }
+        ]
+      },
+      "chromium": {
+        "m": 38.82,
+        "peak": [
+          0.164,
+          0.022
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 125.796,
+            "full": 123.831,
+            "gap": 1.965,
+            "absRGB": 31.083
+          },
+          {
+            "face": 1,
+            "points": 546,
+            "far": 119.418,
+            "full": 127.323,
+            "gap": 7.906,
+            "absRGB": 20.537
+          }
+        ],
+        "signs": [
+          {
+            "label": "eyelash",
+            "MAE": 8.366
+          },
+          {
+            "label": "gym",
+            "MAE": 12.963
+          },
+          {
+            "label": "japan",
+            "MAE": 9.233
+          },
+          {
+            "label": "sushi",
+            "MAE": 12.466
+          },
+          {
+            "label": "clinic",
+            "MAE": 15.513
+          },
+          {
+            "label": "gym",
+            "MAE": 12.456
+          },
+          {
+            "label": "japan",
+            "MAE": 7.695
+          },
+          {
+            "label": "models",
+            "MAE": 13.302
+          }
+        ],
+        "meanMAE": 11.499
+      },
+      "webkit": {
+        "m": 38.82,
+        "peak": [
+          0.168,
+          0.023
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 124.668,
+            "full": 125.384,
+            "gap": 0.716
+          },
+          {
+            "face": 1,
+            "points": 546,
+            "far": 119.082,
+            "full": 126.941,
+            "gap": 7.859
+          }
+        ],
+        "signs": [
+          {
+            "label": "eyelash",
+            "MAE": 10.738
+          },
+          {
+            "label": "gym",
+            "MAE": 14.435
+          },
+          {
+            "label": "japan",
+            "MAE": 10.159
+          },
+          {
+            "label": "sushi",
+            "MAE": 14.255
+          },
+          {
+            "label": "clinic",
+            "MAE": 14.945
+          },
+          {
+            "label": "gym",
+            "MAE": 11.608
+          },
+          {
+            "label": "japan",
+            "MAE": 7.827
+          },
+          {
+            "label": "models",
+            "MAE": 12.937
+          }
+        ],
+        "meanMAE": 12.113
+      },
+      "chromiumWallOnly": {
+        "signs": [
+          {
+            "label": "eyelash",
+            "MAE": 165.024
+          },
+          {
+            "label": "gym",
+            "MAE": 51.739
+          },
+          {
+            "label": "japan",
+            "MAE": 64.376
+          },
+          {
+            "label": "sushi",
+            "MAE": 68.023
+          },
+          {
+            "label": "clinic",
+            "MAE": 76.713
+          },
+          {
+            "label": "gym",
+            "MAE": 69.206
+          },
+          {
+            "label": "japan",
+            "MAE": 32.558
+          },
+          {
+            "label": "models",
+            "MAE": 85.109
+          }
+        ],
+        "meanMAE": 76.594
+      }
+    },
+    "pc-goko-rain": {
+      "chromiumPrior": {
+        "m": 38.82,
+        "peak": [
+          0.191,
+          0.089
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 30.137,
+            "full": 47.739,
+            "gap": 17.602,
+            "absRGB": 20.379
+          },
+          {
+            "face": 1,
+            "points": 546,
+            "far": 36.628,
+            "full": 46.842,
+            "gap": 10.214,
+            "absRGB": 11.333
+          }
+        ]
+      },
+      "chromium": {
+        "m": 38.82,
+        "peak": [
+          0.086,
+          0.003
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 43.762,
+            "full": 45.006,
+            "gap": 1.244,
+            "absRGB": 12.011
+          },
+          {
+            "face": 1,
+            "points": 546,
+            "far": 44.332,
+            "full": 46.842,
+            "gap": 2.51,
+            "absRGB": 7.035
+          }
+        ],
+        "signs": [
+          {
+            "label": "eyelash",
+            "MAE": 1.718
+          },
+          {
+            "label": "gym",
+            "MAE": 10.666
+          },
+          {
+            "label": "japan",
+            "MAE": 3.063
+          },
+          {
+            "label": "sushi",
+            "MAE": 9.993
+          },
+          {
+            "label": "clinic",
+            "MAE": 4.102
+          },
+          {
+            "label": "gym",
+            "MAE": 11.584
+          },
+          {
+            "label": "japan",
+            "MAE": 2.638
+          },
+          {
+            "label": "models",
+            "MAE": 3.796
+          }
+        ],
+        "meanMAE": 5.945
+      },
+      "webkit": {
+        "m": 38.82,
+        "peak": [
+          0.09,
+          0.003
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 43.269,
+            "full": 45.818,
+            "gap": 2.549
+          },
+          {
+            "face": 1,
+            "points": 546,
+            "far": 44.239,
+            "full": 46.712,
+            "gap": 2.473
+          }
+        ],
+        "signs": [
+          {
+            "label": "eyelash",
+            "MAE": 2.212
+          },
+          {
+            "label": "gym",
+            "MAE": 10.94
+          },
+          {
+            "label": "japan",
+            "MAE": 2.954
+          },
+          {
+            "label": "sushi",
+            "MAE": 10.877
+          },
+          {
+            "label": "clinic",
+            "MAE": 3.942
+          },
+          {
+            "label": "gym",
+            "MAE": 11.063
+          },
+          {
+            "label": "japan",
+            "MAE": 2.654
+          },
+          {
+            "label": "models",
+            "MAE": 3.708
+          }
+        ],
+        "meanMAE": 6.044
+      },
+      "chromiumWallOnly": {
+        "signs": [
+          {
+            "label": "eyelash",
+            "MAE": 39.049
+          },
+          {
+            "label": "gym",
+            "MAE": 59.244
+          },
+          {
+            "label": "japan",
+            "MAE": 17.56
+          },
+          {
+            "label": "sushi",
+            "MAE": 105.561
+          },
+          {
+            "label": "clinic",
+            "MAE": 144.865
+          },
+          {
+            "label": "gym",
+            "MAE": 38.845
+          },
+          {
+            "label": "japan",
+            "MAE": 11.192
+          },
+          {
+            "label": "models",
+            "MAE": 23.52
+          }
+        ],
+        "meanMAE": 54.98
+      }
+    },
+    "pc-katsu-day": {
+      "chromiumPrior": {
+        "m": 41.5,
+        "peak": [
+          0.25,
+          0.007
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 102.146,
+            "full": 147.842,
+            "gap": 45.697,
+            "absRGB": 43.778
+          }
+        ]
+      },
+      "chromium": {
+        "m": 41.5,
+        "peak": [
+          0.126,
+          0.006
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 143.425,
+            "full": 147.842,
+            "gap": 4.417,
+            "absRGB": 10.832
+          }
+        ]
+      },
+      "webkit": {
+        "m": 41.5,
+        "peak": [
+          0.126,
+          0.006
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 143.313,
+            "full": 147.626,
+            "gap": 4.313
+          }
+        ]
+      }
+    },
+    "pc-katsu-rain": {
+      "chromiumPrior": {
+        "m": 41.5,
+        "peak": [
+          0.122,
+          0.002
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 39.201,
+            "full": 52.484,
+            "gap": 13.283,
+            "absRGB": 12.884
+          }
+        ]
+      },
+      "chromium": {
+        "m": 41.5,
+        "peak": [
+          0.1,
+          0.013
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 49.407,
+            "full": 52.484,
+            "gap": 3.077,
+            "absRGB": 4.711
+          }
+        ]
+      },
+      "webkit": {
+        "m": 41.5,
+        "peak": [
+          0.089,
+          0.002
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 49.362,
+            "full": 52.339,
+            "gap": 2.977
+          }
+        ]
+      }
+    },
+    "phone-goko-day": {
+      "chromiumPrior": {
+        "m": 30.75,
+        "peak": [
+          2.037,
+          0.913
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 78.374,
+            "full": 124.158,
+            "gap": 45.784,
+            "absRGB": 49.99
+          },
+          {
+            "face": 1,
+            "points": 546,
+            "far": 71.795,
+            "full": 108.075,
+            "gap": 36.28,
+            "absRGB": 36.88
+          }
+        ]
+      },
+      "chromium": {
+        "m": 30.75,
+        "peak": [
+          1.093,
+          0.159
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 127.489,
+            "full": 124.744,
+            "gap": 2.746,
+            "absRGB": 33.357
+          },
+          {
+            "face": 1,
+            "points": 546,
+            "far": 100.76,
+            "full": 108.075,
+            "gap": 7.315,
+            "absRGB": 22.164
+          }
+        ],
+        "signs": [
+          {
+            "label": "eyelash",
+            "MAE": 4.982
+          },
+          {
+            "label": "gym",
+            "MAE": 12.965
+          },
+          {
+            "label": "japan",
+            "MAE": 9.083
+          },
+          {
+            "label": "sushi",
+            "MAE": 10.623
+          },
+          {
+            "label": "clinic",
+            "MAE": 14.059
+          },
+          {
+            "label": "gym",
+            "MAE": 9.848
+          },
+          {
+            "label": "japan",
+            "MAE": 9.299
+          },
+          {
+            "label": "models",
+            "MAE": 13.448
+          }
+        ],
+        "meanMAE": 10.538
+      },
+      "webkit": {
+        "m": 30.75,
+        "peak": [
+          1.098,
+          0.161
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 127.564,
+            "full": 124.507,
+            "gap": 3.058
+          },
+          {
+            "face": 1,
+            "points": 546,
+            "far": 100.628,
+            "full": 107.825,
+            "gap": 7.197
+          }
+        ],
+        "signs": [
+          {
+            "label": "eyelash",
+            "MAE": 4.973
+          },
+          {
+            "label": "gym",
+            "MAE": 12.817
+          },
+          {
+            "label": "japan",
+            "MAE": 8.872
+          },
+          {
+            "label": "sushi",
+            "MAE": 10.683
+          },
+          {
+            "label": "clinic",
+            "MAE": 14.039
+          },
+          {
+            "label": "gym",
+            "MAE": 9.915
+          },
+          {
+            "label": "japan",
+            "MAE": 9.219
+          },
+          {
+            "label": "models",
+            "MAE": 13.222
+          }
+        ],
+        "meanMAE": 10.467
+      },
+      "chromiumWallOnly": {
+        "signs": [
+          {
+            "label": "eyelash",
+            "MAE": 115.291
+          },
+          {
+            "label": "gym",
+            "MAE": 52.258
+          },
+          {
+            "label": "japan",
+            "MAE": 70.803
+          },
+          {
+            "label": "sushi",
+            "MAE": 78.131
+          },
+          {
+            "label": "clinic",
+            "MAE": 79.398
+          },
+          {
+            "label": "gym",
+            "MAE": 81.145
+          },
+          {
+            "label": "japan",
+            "MAE": 41.168
+          },
+          {
+            "label": "models",
+            "MAE": 80.525
+          }
+        ],
+        "meanMAE": 74.84
+      }
+    },
+    "phone-goko-rain": {
+      "chromiumPrior": {
+        "m": 30.75,
+        "peak": [
+          1.207,
+          0.557
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 29.112,
+            "full": 47.813,
+            "gap": 18.701,
+            "absRGB": 21.782
+          },
+          {
+            "face": 1,
+            "points": 546,
+            "far": 21.737,
+            "full": 32.648,
+            "gap": 10.912,
+            "absRGB": 11.907
+          }
+        ]
+      },
+      "chromium": {
+        "m": 30.75,
+        "peak": [
+          0.658,
+          0.038
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 44.032,
+            "full": 45.769,
+            "gap": 1.736,
+            "absRGB": 14.057
+          },
+          {
+            "face": 1,
+            "points": 546,
+            "far": 30.13,
+            "full": 32.648,
+            "gap": 2.518,
+            "absRGB": 8.084
+          }
+        ],
+        "signs": [
+          {
+            "label": "eyelash",
+            "MAE": 1.287
+          },
+          {
+            "label": "gym",
+            "MAE": 11.299
+          },
+          {
+            "label": "japan",
+            "MAE": 2.618
+          },
+          {
+            "label": "sushi",
+            "MAE": 10.408
+          },
+          {
+            "label": "clinic",
+            "MAE": 3.643
+          },
+          {
+            "label": "gym",
+            "MAE": 9.551
+          },
+          {
+            "label": "japan",
+            "MAE": 2.804
+          },
+          {
+            "label": "models",
+            "MAE": 3.827
+          }
+        ],
+        "meanMAE": 5.68
+      },
+      "webkit": {
+        "m": 30.75,
+        "peak": [
+          0.673,
+          0.035
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 44.099,
+            "full": 45.71,
+            "gap": 1.611
+          },
+          {
+            "face": 1,
+            "points": 546,
+            "far": 30.091,
+            "full": 32.542,
+            "gap": 2.451
+          }
+        ],
+        "signs": [
+          {
+            "label": "eyelash",
+            "MAE": 1.212
+          },
+          {
+            "label": "gym",
+            "MAE": 10.96
+          },
+          {
+            "label": "japan",
+            "MAE": 2.624
+          },
+          {
+            "label": "sushi",
+            "MAE": 10.368
+          },
+          {
+            "label": "clinic",
+            "MAE": 3.654
+          },
+          {
+            "label": "gym",
+            "MAE": 9.6
+          },
+          {
+            "label": "japan",
+            "MAE": 2.749
+          },
+          {
+            "label": "models",
+            "MAE": 3.76
+          }
+        ],
+        "meanMAE": 5.616
+      },
+      "chromiumWallOnly": {
+        "signs": [
+          {
+            "label": "eyelash",
+            "MAE": 29.163
+          },
+          {
+            "label": "gym",
+            "MAE": 66.815
+          },
+          {
+            "label": "japan",
+            "MAE": 21.843
+          },
+          {
+            "label": "sushi",
+            "MAE": 127.384
+          },
+          {
+            "label": "clinic",
+            "MAE": 156.771
+          },
+          {
+            "label": "gym",
+            "MAE": 38.328
+          },
+          {
+            "label": "japan",
+            "MAE": 15.125
+          },
+          {
+            "label": "models",
+            "MAE": 23.512
+          }
+        ],
+        "meanMAE": 59.868
+      }
+    },
+    "phone-katsu-day": {
+      "chromiumPrior": {
+        "m": 31.5,
+        "peak": [
+          1.599,
+          0.139
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 105.599,
+            "full": 155.431,
+            "gap": 49.832,
+            "absRGB": 48.341
+          }
+        ]
+      },
+      "chromium": {
+        "m": 31.5,
+        "peak": [
+          0.895,
+          0.093
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 152.259,
+            "full": 155.431,
+            "gap": 3.172,
+            "absRGB": 16.032
+          }
+        ]
+      },
+      "webkit": {
+        "m": 31.5,
+        "peak": [
+          0.89,
+          0.091
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 152.468,
+            "full": 155.425,
+            "gap": 2.956
+          }
+        ]
+      }
+    },
+    "phone-katsu-rain": {
+      "chromiumPrior": {
+        "m": 31.5,
+        "peak": [
+          0.813,
+          0.063
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 39.722,
+            "full": 55.082,
+            "gap": 15.36,
+            "absRGB": 15.357
+          }
+        ]
+      },
+      "chromium": {
+        "m": 31.5,
+        "peak": [
+          0.725,
+          0.328
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 52.133,
+            "full": 55.082,
+            "gap": 2.949,
+            "absRGB": 6.966
+          }
+        ]
+      },
+      "webkit": {
+        "m": 31.5,
+        "peak": [
+          0.646,
+          0.063
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 52.215,
+            "full": 55.081,
+            "gap": 2.866
+          }
+        ]
+      }
+    },
+    "pc-goko-night": {
+      "chromium": {
+        "m": 38.82,
+        "peak": [
+          0.08,
+          0.005
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 48.568,
+            "full": 54.277,
+            "gap": 5.709,
+            "absRGB": 16.12
+          },
+          {
+            "face": 1,
+            "points": 546,
+            "far": 43.408,
+            "full": 48.719,
+            "gap": 5.311,
+            "absRGB": 8.474
+          }
+        ],
+        "signs": [
+          {
+            "label": "eyelash",
+            "MAE": 2.281
+          },
+          {
+            "label": "gym",
+            "MAE": 13.929
+          },
+          {
+            "label": "japan",
+            "MAE": 3.901
+          },
+          {
+            "label": "sushi",
+            "MAE": 11.512
+          },
+          {
+            "label": "clinic",
+            "MAE": 13.383
+          },
+          {
+            "label": "gym",
+            "MAE": 13.419
+          },
+          {
+            "label": "japan",
+            "MAE": 3.032
+          },
+          {
+            "label": "models",
+            "MAE": 12.722
+          }
+        ],
+        "meanMAE": 9.272
+      },
+      "webkit": {
+        "m": 38.82,
+        "peak": [
+          0.082,
+          0.007
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 47.27,
+            "full": 55.816,
+            "gap": 8.546
+          },
+          {
+            "face": 1,
+            "points": 546,
+            "far": 43.315,
+            "full": 48.72,
+            "gap": 5.405
+          }
+        ],
+        "signs": [
+          {
+            "label": "eyelash",
+            "MAE": 2.82
+          },
+          {
+            "label": "gym",
+            "MAE": 14.217
+          },
+          {
+            "label": "japan",
+            "MAE": 3.813
+          },
+          {
+            "label": "sushi",
+            "MAE": 12.482
+          },
+          {
+            "label": "clinic",
+            "MAE": 13.063
+          },
+          {
+            "label": "gym",
+            "MAE": 12.755
+          },
+          {
+            "label": "japan",
+            "MAE": 3.121
+          },
+          {
+            "label": "models",
+            "MAE": 12.542
+          }
+        ],
+        "meanMAE": 9.352
+      }
+    },
+    "pc-goko-dusk": {
+      "chromium": {
+        "m": 38.82,
+        "peak": [
+          0.113,
+          0.016
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 73.005,
+            "full": 78.743,
+            "gap": 5.738,
+            "absRGB": 18.485
+          },
+          {
+            "face": 1,
+            "points": 546,
+            "far": 66.618,
+            "full": 74.125,
+            "gap": 7.507,
+            "absRGB": 11.413
+          }
+        ],
+        "signs": [
+          {
+            "label": "eyelash",
+            "MAE": 6.734
+          },
+          {
+            "label": "gym",
+            "MAE": 13.668
+          },
+          {
+            "label": "japan",
+            "MAE": 5.216
+          },
+          {
+            "label": "sushi",
+            "MAE": 11.817
+          },
+          {
+            "label": "clinic",
+            "MAE": 13.896
+          },
+          {
+            "label": "gym",
+            "MAE": 13.507
+          },
+          {
+            "label": "japan",
+            "MAE": 4.324
+          },
+          {
+            "label": "models",
+            "MAE": 12.86
+          }
+        ],
+        "meanMAE": 10.253
+      },
+      "webkit": {
+        "m": 38.82,
+        "peak": [
+          0.115,
+          0.016
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 71.77,
+            "full": 80.291,
+            "gap": 8.521
+          },
+          {
+            "face": 1,
+            "points": 546,
+            "far": 66.472,
+            "full": 74.036,
+            "gap": 7.565
+          }
+        ],
+        "signs": [
+          {
+            "label": "eyelash",
+            "MAE": 8.724
+          },
+          {
+            "label": "gym",
+            "MAE": 13.982
+          },
+          {
+            "label": "japan",
+            "MAE": 5.641
+          },
+          {
+            "label": "sushi",
+            "MAE": 12.992
+          },
+          {
+            "label": "clinic",
+            "MAE": 13.492
+          },
+          {
+            "label": "gym",
+            "MAE": 12.969
+          },
+          {
+            "label": "japan",
+            "MAE": 4.301
+          },
+          {
+            "label": "models",
+            "MAE": 12.639
+          }
+        ],
+        "meanMAE": 10.592
+      }
+    },
+    "pc-katsu-night": {
+      "chromium": {
+        "m": 41.5,
+        "peak": [
+          0.077,
+          0.003
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 49.77,
+            "full": 53.409,
+            "gap": 3.639,
+            "absRGB": 5.588
+          }
+        ]
+      },
+      "webkit": {
+        "m": 41.5,
+        "peak": [
+          0.077,
+          0.003
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 49.732,
+            "full": 53.265,
+            "gap": 3.533
+          }
+        ]
+      }
+    },
+    "pc-katsu-dusk": {
+      "chromium": {
+        "m": 41.5,
+        "peak": [
+          0.098,
+          0.003
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 76.766,
+            "full": 83.536,
+            "gap": 6.77,
+            "absRGB": 8.399
+          }
+        ]
+      },
+      "webkit": {
+        "m": 41.5,
+        "peak": [
+          0.097,
+          0.003
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 76.715,
+            "full": 83.359,
+            "gap": 6.644
+          }
+        ]
+      }
+    },
+    "phone-goko-night": {
+      "chromium": {
+        "m": 30.75,
+        "peak": [
+          0.525,
+          0.029
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 47.587,
+            "full": 54.966,
+            "gap": 7.379,
+            "absRGB": 18.761
+          },
+          {
+            "face": 1,
+            "points": 546,
+            "far": 30.092,
+            "full": 35.356,
+            "gap": 5.264,
+            "absRGB": 9.817
+          }
+        ],
+        "signs": [
+          {
+            "label": "eyelash",
+            "MAE": 1.528
+          },
+          {
+            "label": "gym",
+            "MAE": 13.544
+          },
+          {
+            "label": "japan",
+            "MAE": 3.133
+          },
+          {
+            "label": "sushi",
+            "MAE": 11.363
+          },
+          {
+            "label": "clinic",
+            "MAE": 12.497
+          },
+          {
+            "label": "gym",
+            "MAE": 10.545
+          },
+          {
+            "label": "japan",
+            "MAE": 3.075
+          },
+          {
+            "label": "models",
+            "MAE": 12.66
+          }
+        ],
+        "meanMAE": 8.543
+      },
+      "webkit": {
+        "m": 30.75,
+        "peak": [
+          0.527,
+          0.03
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 47.634,
+            "full": 54.861,
+            "gap": 7.227
+          },
+          {
+            "face": 1,
+            "points": 546,
+            "far": 30.062,
+            "full": 35.536,
+            "gap": 5.473
+          }
+        ],
+        "signs": [
+          {
+            "label": "eyelash",
+            "MAE": 1.594
+          },
+          {
+            "label": "gym",
+            "MAE": 13.219
+          },
+          {
+            "label": "japan",
+            "MAE": 3.108
+          },
+          {
+            "label": "sushi",
+            "MAE": 11.267
+          },
+          {
+            "label": "clinic",
+            "MAE": 12.467
+          },
+          {
+            "label": "gym",
+            "MAE": 10.576
+          },
+          {
+            "label": "japan",
+            "MAE": 3.084
+          },
+          {
+            "label": "models",
+            "MAE": 12.508
+          }
+        ],
+        "meanMAE": 8.478
+      }
+    },
+    "phone-goko-dusk": {
+      "chromium": {
+        "m": 30.75,
+        "peak": [
+          0.757,
+          0.112
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 71.097,
+            "full": 78.044,
+            "gap": 6.948,
+            "absRGB": 20.734
+          },
+          {
+            "face": 1,
+            "points": 546,
+            "far": 52.33,
+            "full": 59.692,
+            "gap": 7.363,
+            "absRGB": 12.794
+          }
+        ],
+        "signs": [
+          {
+            "label": "eyelash",
+            "MAE": 4.093
+          },
+          {
+            "label": "gym",
+            "MAE": 13.808
+          },
+          {
+            "label": "japan",
+            "MAE": 4.837
+          },
+          {
+            "label": "sushi",
+            "MAE": 11.518
+          },
+          {
+            "label": "clinic",
+            "MAE": 12.848
+          },
+          {
+            "label": "gym",
+            "MAE": 10.516
+          },
+          {
+            "label": "japan",
+            "MAE": 4.944
+          },
+          {
+            "label": "models",
+            "MAE": 12.804
+          }
+        ],
+        "meanMAE": 9.421
+      },
+      "webkit": {
+        "m": 30.75,
+        "peak": [
+          0.76,
+          0.113
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 71.162,
+            "full": 77.903,
+            "gap": 6.74
+          },
+          {
+            "face": 1,
+            "points": 546,
+            "far": 52.282,
+            "full": 59.781,
+            "gap": 7.5
+          }
+        ],
+        "signs": [
+          {
+            "label": "eyelash",
+            "MAE": 4.03
+          },
+          {
+            "label": "gym",
+            "MAE": 13.357
+          },
+          {
+            "label": "japan",
+            "MAE": 4.783
+          },
+          {
+            "label": "sushi",
+            "MAE": 11.429
+          },
+          {
+            "label": "clinic",
+            "MAE": 12.785
+          },
+          {
+            "label": "gym",
+            "MAE": 10.608
+          },
+          {
+            "label": "japan",
+            "MAE": 4.863
+          },
+          {
+            "label": "models",
+            "MAE": 12.604
+          }
+        ],
+        "meanMAE": 9.307
+      }
+    },
+    "phone-katsu-night": {
+      "chromium": {
+        "m": 31.5,
+        "peak": [
+          0.549,
+          0.076
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 52.448,
+            "full": 55.748,
+            "gap": 3.301,
+            "absRGB": 7.745
+          }
+        ]
+      },
+      "webkit": {
+        "m": 31.5,
+        "peak": [
+          0.549,
+          0.076
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 52.54,
+            "full": 55.75,
+            "gap": 3.21
+          }
+        ]
+      }
+    },
+    "phone-katsu-dusk": {
+      "chromium": {
+        "m": 31.5,
+        "peak": [
+          0.682,
+          0.07
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 79.816,
+            "full": 86.385,
+            "gap": 6.569,
+            "absRGB": 11.291
+          }
+        ]
+      },
+      "webkit": {
+        "m": 31.5,
+        "peak": [
+          0.68,
+          0.07
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "facades": [
+          {
+            "face": 0,
+            "points": 546,
+            "far": 79.925,
+            "full": 86.381,
+            "gap": 6.457
+          }
+        ]
+      }
+    }
+  },
+  "switches": {
+    "chromium": {
+      "samples": 32,
+      "maxOutliersInPercent": 0,
+      "maxSingleBoardMAE": 15.513,
+      "maxTintRange": 2.736,
+      "sites": [
+        {
+          "id": "pc-sumitomo-day",
+          "drift": [
+            0.05657,
+            0.03727
+          ],
+          "peak": [
+            0.20803,
+            0.00582
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-sumitomo-rain",
+          "drift": [
+            0.02542,
+            0.01106
+          ],
+          "peak": [
+            0.1141,
+            0
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-sumitomo-dusk",
+          "drift": [
+            0.04685,
+            0.0328
+          ],
+          "peak": [
+            0.20093,
+            0.02776
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-sumitomo-night",
+          "drift": [
+            0.04035,
+            0.02116
+          ],
+          "peak": [
+            0.18999,
+            0.03086
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-tower-day",
+          "drift": [
+            0.23469,
+            0.18847
+          ],
+          "peak": [
+            0.60252,
+            0.06735
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-tower-rain",
+          "drift": [
+            0.0915,
+            0.01825
+          ],
+          "peak": [
+            0.47829,
+            0
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-tower-dusk",
+          "drift": [
+            0.13989,
+            0.04173
+          ],
+          "peak": [
+            0.75986,
+            0.03707
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-tower-night",
+          "drift": [
+            0.10427,
+            0.06929
+          ],
+          "peak": [
+            0.79168,
+            0.01514
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-goko-day",
+          "drift": [
+            0.10377,
+            0.08967
+          ],
+          "peak": [
+            0.164,
+            0.02232
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-goko-rain",
+          "drift": [
+            0.09114,
+            0.08133
+          ],
+          "peak": [
+            0.08585,
+            0.00291
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-goko-dusk",
+          "drift": [
+            0.08513,
+            0.09336
+          ],
+          "peak": [
+            0.11304,
+            0.01553
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-goko-night",
+          "drift": [
+            0.06716,
+            0.07783
+          ],
+          "peak": [
+            0.07973,
+            0.00505
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-katsu-day",
+          "drift": [
+            0.04275,
+            0.0559
+          ],
+          "peak": [
+            0.12556,
+            0.00641
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-katsu-rain",
+          "drift": [
+            0.02777,
+            0.01533
+          ],
+          "peak": [
+            0.09956,
+            0.01281
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-katsu-dusk",
+          "drift": [
+            0.02841,
+            0.02834
+          ],
+          "peak": [
+            0.09793,
+            0.00272
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-katsu-night",
+          "drift": [
+            0.02465,
+            0.0196
+          ],
+          "peak": [
+            0.07695,
+            0.00272
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-sumitomo-day",
+          "drift": [
+            0.04824,
+            0.00659
+          ],
+          "peak": [
+            0.84729,
+            0.03754
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-sumitomo-rain",
+          "drift": [
+            0.02622,
+            0.00132
+          ],
+          "peak": [
+            0.44886,
+            0
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-sumitomo-dusk",
+          "drift": [
+            0.03429,
+            0.00593
+          ],
+          "peak": [
+            0.60558,
+            0.00659
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-sumitomo-night",
+          "drift": [
+            0.02886,
+            0.00198
+          ],
+          "peak": [
+            0.59337,
+            0.01449
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-tower-day",
+          "drift": [
+            0.35327,
+            0.16662
+          ],
+          "peak": [
+            1.46392,
+            0.14686
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-tower-rain",
+          "drift": [
+            0.14673,
+            0.04347
+          ],
+          "peak": [
+            1.397,
+            0.01515
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-tower-dusk",
+          "drift": [
+            0.2312,
+            0.15213
+          ],
+          "peak": [
+            2.03147,
+            0.10735
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-tower-night",
+          "drift": [
+            0.13734,
+            0.06586
+          ],
+          "peak": [
+            2.22364,
+            0.1383
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-goko-day",
+          "drift": [
+            0.55473,
+            0.47285
+          ],
+          "peak": [
+            1.09328,
+            0.15937
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-goko-rain",
+          "drift": [
+            0.64439,
+            0.59337
+          ],
+          "peak": [
+            0.65765,
+            0.0382
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-goko-dusk",
+          "drift": [
+            0.4755,
+            0.52158
+          ],
+          "peak": [
+            0.75697,
+            0.11196
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-goko-night",
+          "drift": [
+            0.34168,
+            0.33126
+          ],
+          "peak": [
+            0.52496,
+            0.02898
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-katsu-day",
+          "drift": [
+            0.31507,
+            0.3767
+          ],
+          "peak": [
+            0.89468,
+            0.09286
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-katsu-rain",
+          "drift": [
+            0.18846,
+            0.20745
+          ],
+          "peak": [
+            0.72533,
+            0.32797
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-katsu-dusk",
+          "drift": [
+            0.21345,
+            0.36353
+          ],
+          "peak": [
+            0.6818,
+            0.07047
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-katsu-night",
+          "drift": [
+            0.16655,
+            0.23379
+          ],
+          "peak": [
+            0.54908,
+            0.07639
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "webkit": {
+      "samples": 32,
+      "maxOutliersInPercent": 0,
+      "maxSingleBoardMAE": 14.945,
+      "maxTintRange": 2.83,
+      "sites": [
+        {
+          "id": "pc-sumitomo-day",
+          "drift": [
+            0.14378,
+            0.1745
+          ],
+          "peak": [
+            0.20886,
+            0.00466
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-sumitomo-rain",
+          "drift": [
+            0.06203,
+            0.02911
+          ],
+          "peak": [
+            0.11546,
+            0
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-sumitomo-dusk",
+          "drift": [
+            0.09734,
+            0.10578
+          ],
+          "peak": [
+            0.20034,
+            0.02776
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-sumitomo-night",
+          "drift": [
+            0.07847,
+            0.06502
+          ],
+          "peak": [
+            0.18958,
+            0.0297
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-tower-day",
+          "drift": [
+            0.27673,
+            0.33463
+          ],
+          "peak": [
+            0.60421,
+            0.07783
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-tower-rain",
+          "drift": [
+            0.10167,
+            0.02795
+          ],
+          "peak": [
+            0.47801,
+            0.00019
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-tower-dusk",
+          "drift": [
+            0.16659,
+            0.14227
+          ],
+          "peak": [
+            0.75338,
+            0.04445
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-tower-night",
+          "drift": [
+            0.11521,
+            0.09763
+          ],
+          "peak": [
+            0.78001,
+            0.02193
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-goko-day",
+          "drift": [
+            0.12606,
+            0.13781
+          ],
+          "peak": [
+            0.16756,
+            0.0229
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-goko-rain",
+          "drift": [
+            0.07874,
+            0.07143
+          ],
+          "peak": [
+            0.09036,
+            0.00291
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-goko-dusk",
+          "drift": [
+            0.09259,
+            0.11743
+          ],
+          "peak": [
+            0.1155,
+            0.01611
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-goko-night",
+          "drift": [
+            0.06902,
+            0.09142
+          ],
+          "peak": [
+            0.08198,
+            0.0066
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-katsu-day",
+          "drift": [
+            0.06057,
+            0.10637
+          ],
+          "peak": [
+            0.12632,
+            0.00621
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-katsu-rain",
+          "drift": [
+            0.03596,
+            0.02543
+          ],
+          "peak": [
+            0.08869,
+            0.00175
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-katsu-dusk",
+          "drift": [
+            0.03928,
+            0.05551
+          ],
+          "peak": [
+            0.09657,
+            0.00272
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pc-katsu-night",
+          "drift": [
+            0.03067,
+            0.03183
+          ],
+          "peak": [
+            0.07677,
+            0.00252
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-sumitomo-day",
+          "drift": [
+            0.00971,
+            0.00527
+          ],
+          "peak": [
+            0.84858,
+            0.03886
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-sumitomo-rain",
+          "drift": [
+            0.0103,
+            0.00198
+          ],
+          "peak": [
+            0.4486,
+            0
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-sumitomo-dusk",
+          "drift": [
+            0.00953,
+            0.00527
+          ],
+          "peak": [
+            0.60447,
+            0.00593
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-sumitomo-night",
+          "drift": [
+            0.00731,
+            0.00198
+          ],
+          "peak": [
+            0.58805,
+            0.01515
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-tower-day",
+          "drift": [
+            0.24532,
+            0.15213
+          ],
+          "peak": [
+            1.46565,
+            0.15279
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-tower-rain",
+          "drift": [
+            0.11512,
+            0.03886
+          ],
+          "peak": [
+            1.39321,
+            0.01712
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-tower-dusk",
+          "drift": [
+            0.17466,
+            0.14554
+          ],
+          "peak": [
+            2.02915,
+            0.11064
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-tower-night",
+          "drift": [
+            0.08634,
+            0.05861
+          ],
+          "peak": [
+            2.21739,
+            0.13303
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-goko-day",
+          "drift": [
+            0.49065,
+            0.461
+          ],
+          "peak": [
+            1.09761,
+            0.16069
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-goko-rain",
+          "drift": [
+            0.32022,
+            0.25882
+          ],
+          "peak": [
+            0.67301,
+            0.0349
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-goko-dusk",
+          "drift": [
+            0.43402,
+            0.50841
+          ],
+          "peak": [
+            0.76006,
+            0.11261
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-goko-night",
+          "drift": [
+            0.31286,
+            0.3194
+          ],
+          "peak": [
+            0.52743,
+            0.03029
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-katsu-day",
+          "drift": [
+            0.26797,
+            0.37604
+          ],
+          "peak": [
+            0.89012,
+            0.09088
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-katsu-rain",
+          "drift": [
+            0.15371,
+            0.21996
+          ],
+          "peak": [
+            0.64625,
+            0.06256
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-katsu-dusk",
+          "drift": [
+            0.17992,
+            0.36221
+          ],
+          "peak": [
+            0.67969,
+            0.07047
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "phone-katsu-night",
+          "drift": [
+            0.13486,
+            0.22852
+          ],
+          "peak": [
+            0.54884,
+            0.07574
+          ],
+          "exchange": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "nightChecks": {
+    "source": "tests/komachi-lights.mjs",
+    "description": "Fixed night sky, HHMM in the minutes field. Average display luma (0-255) from 5x16 positions per sign. Columns follow order, rows follow minutes. Depth is the loading hand-off with the wall match active.",
+    "data": {
+      "webkit": {
+        "pc": {
+          "front": {
+            "order": [
+              "eyelash",
+              "gym",
+              "japan",
+              "sushi",
+              "clinic",
+              "gym",
+              "japan",
+              "models"
+            ],
+            "minutes": [
+              1850,
+              1910,
+              1950,
+              2010,
+              2040,
+              2210,
+              2250,
+              2310
+            ],
+            "far": [
+              [
+                200.57,
+                104.09,
+                46.51,
+                142.64,
+                181.74,
+                100.04,
+                48.06,
+                171.63
+              ],
+              [
+                67.39,
+                104.09,
+                46.51,
+                142.64,
+                181.74,
+                100.04,
+                48.06,
+                171.63
+              ],
+              [
+                67.39,
+                104.09,
+                46.51,
+                142.64,
+                181.74,
+                100.04,
+                48.06,
+                171.63
+              ],
+              [
+                67.39,
+                104.09,
+                46.51,
+                142.64,
+                59.08,
+                100.04,
+                48.06,
+                171.63
+              ],
+              [
+                67.39,
+                104.09,
+                46.51,
+                142.64,
+                59.08,
+                100.04,
+                48.06,
+                55.62
+              ],
+              [
+                67.39,
+                32.81,
+                46.51,
+                142.64,
+                59.08,
+                29.73,
+                48.06,
+                55.62
+              ],
+              [
+                67.39,
+                32.81,
+                46.51,
+                142.64,
+                59.08,
+                29.73,
+                48.06,
+                55.62
+              ],
+              [
+                67.39,
+                32.81,
+                46.51,
+                47.35,
+                59.08,
+                29.73,
+                48.06,
+                55.62
+              ]
+            ],
+            "depth": [
+              [
+                200.36,
+                113.06,
+                47.3,
+                154.77,
+                193.43,
+                108.07,
+                48.85,
+                184.52
+              ],
+              [
+                65.62,
+                113.06,
+                47.3,
+                154.77,
+                193.43,
+                108.07,
+                48.85,
+                184.52
+              ],
+              [
+                65.62,
+                113.06,
+                47.3,
+                154.77,
+                193.43,
+                108.07,
+                48.85,
+                184.52
+              ],
+              [
+                65.62,
+                113.06,
+                47.3,
+                154.77,
+                61.6,
+                108.07,
+                48.85,
+                184.52
+              ],
+              [
+                65.62,
+                113.06,
+                47.3,
+                154.77,
+                61.6,
+                108.07,
+                48.85,
+                58.07
+              ],
+              [
+                65.62,
+                34.72,
+                47.3,
+                154.77,
+                61.6,
+                31.4,
+                48.85,
+                58.07
+              ],
+              [
+                65.62,
+                34.72,
+                47.3,
+                154.77,
+                61.6,
+                31.4,
+                48.85,
+                58.07
+              ],
+              [
+                65.62,
+                34.72,
+                47.3,
+                50.01,
+                61.6,
+                31.4,
+                48.85,
+                58.07
+              ]
+            ],
+            "full": [
+              [
+                200.36,
+                113.06,
+                47.3,
+                154.77,
+                193.43,
+                108.07,
+                48.85,
+                184.52
+              ],
+              [
+                65.62,
+                113.06,
+                47.3,
+                154.77,
+                193.43,
+                108.07,
+                48.85,
+                184.52
+              ],
+              [
+                65.62,
+                113.06,
+                47.3,
+                154.77,
+                193.43,
+                108.07,
+                48.85,
+                184.52
+              ],
+              [
+                65.62,
+                113.06,
+                47.3,
+                154.77,
+                61.6,
+                108.07,
+                48.85,
+                184.52
+              ],
+              [
+                65.62,
+                113.06,
+                47.3,
+                154.77,
+                61.6,
+                108.07,
+                48.85,
+                58.07
+              ],
+              [
+                65.62,
+                34.72,
+                47.3,
+                154.77,
+                61.6,
+                31.4,
+                48.85,
+                58.07
+              ],
+              [
+                65.62,
+                34.72,
+                47.3,
+                154.77,
+                61.6,
+                31.4,
+                48.85,
+                58.07
+              ],
+              [
+                65.62,
+                34.72,
+                47.3,
+                50.01,
+                61.6,
+                31.4,
+                48.85,
+                58.07
+              ]
+            ]
+          },
+          "corner": {
+            "order": [
+              "sushi"
+            ],
+            "minutes": [
+              2250,
+              2310
+            ],
+            "far": [
+              [
+                164.9
+              ],
+              [
+                50.78
+              ]
+            ],
+            "depth": [
+              [
+                162.42
+              ],
+              [
+                53.91
+              ]
+            ],
+            "full": [
+              [
+                162.42
+              ],
+              [
+                53.91
+              ]
+            ]
+          },
+          "lane": {
+            "order": [
+              "sushi"
+            ],
+            "minutes": [
+              2250,
+              2310
+            ],
+            "far": [
+              [
+                165.53
+              ],
+              [
+                51.21
+              ]
+            ],
+            "depth": [
+              [
+                172.53
+              ],
+              [
+                52.37
+              ]
+            ],
+            "full": [
+              [
+                172.53
+              ],
+              [
+                52.37
+              ]
+            ]
+          }
+        },
+        "phone": {
+          "front": {
+            "order": [
+              "eyelash",
+              "gym",
+              "japan",
+              "sushi",
+              "clinic",
+              "gym",
+              "japan",
+              "models"
+            ],
+            "minutes": [
+              1850,
+              1910,
+              1950,
+              2010,
+              2040,
+              2210,
+              2250,
+              2310
+            ],
+            "far": [
+              [
+                159.22,
+                105.24,
+                47.88,
+                177.49,
+                187.96,
+                109.46,
+                45.99,
+                173.01
+              ],
+              [
+                66.66,
+                105.24,
+                47.88,
+                177.49,
+                187.96,
+                109.46,
+                45.99,
+                173.01
+              ],
+              [
+                66.66,
+                105.24,
+                47.88,
+                177.49,
+                187.96,
+                109.46,
+                45.99,
+                173.01
+              ],
+              [
+                66.66,
+                105.24,
+                47.88,
+                177.49,
+                60.32,
+                109.46,
+                45.99,
+                173.01
+              ],
+              [
+                66.66,
+                105.24,
+                47.88,
+                177.49,
+                60.32,
+                109.46,
+                45.99,
+                55.36
+              ],
+              [
+                66.66,
+                32.19,
+                47.88,
+                177.49,
+                60.32,
+                32.39,
+                45.99,
+                55.36
+              ],
+              [
+                66.66,
+                32.19,
+                47.88,
+                177.49,
+                60.32,
+                32.39,
+                45.99,
+                55.36
+              ],
+              [
+                66.66,
+                32.19,
+                47.88,
+                56.56,
+                60.32,
+                32.39,
+                45.99,
+                55.36
+              ]
+            ],
+            "depth": [
+              [
+                159.05,
+                112.98,
+                49.19,
+                188.82,
+                197.2,
+                117.63,
+                47.63,
+                182.94
+              ],
+              [
+                65.53,
+                112.98,
+                49.19,
+                188.82,
+                197.2,
+                117.63,
+                47.63,
+                182.94
+              ],
+              [
+                65.53,
+                112.98,
+                49.19,
+                188.82,
+                197.2,
+                117.63,
+                47.63,
+                182.94
+              ],
+              [
+                65.53,
+                112.98,
+                49.19,
+                188.82,
+                61.91,
+                117.63,
+                47.63,
+                182.94
+              ],
+              [
+                65.53,
+                112.98,
+                49.19,
+                188.82,
+                61.91,
+                117.63,
+                47.63,
+                56.75
+              ],
+              [
+                65.53,
+                33.65,
+                49.19,
+                188.82,
+                61.91,
+                33.95,
+                47.63,
+                56.75
+              ],
+              [
+                65.53,
+                33.65,
+                49.19,
+                188.82,
+                61.91,
+                33.95,
+                47.63,
+                56.75
+              ],
+              [
+                65.53,
+                33.65,
+                49.19,
+                58.72,
+                61.91,
+                33.95,
+                47.63,
+                56.75
+              ]
+            ],
+            "full": [
+              [
+                159.05,
+                112.98,
+                49.19,
+                188.82,
+                197.2,
+                117.63,
+                47.63,
+                182.94
+              ],
+              [
+                65.53,
+                112.98,
+                49.19,
+                188.82,
+                197.2,
+                117.63,
+                47.63,
+                182.94
+              ],
+              [
+                65.53,
+                112.98,
+                49.19,
+                188.82,
+                197.2,
+                117.63,
+                47.63,
+                182.94
+              ],
+              [
+                65.53,
+                112.98,
+                49.19,
+                188.82,
+                61.91,
+                117.63,
+                47.63,
+                182.94
+              ],
+              [
+                65.53,
+                112.98,
+                49.19,
+                188.82,
+                61.91,
+                117.63,
+                47.63,
+                56.75
+              ],
+              [
+                65.53,
+                33.65,
+                49.19,
+                188.82,
+                61.91,
+                33.95,
+                47.63,
+                56.75
+              ],
+              [
+                65.53,
+                33.65,
+                49.19,
+                188.82,
+                61.91,
+                33.95,
+                47.63,
+                56.75
+              ],
+              [
+                65.53,
+                33.65,
+                49.19,
+                58.72,
+                61.91,
+                33.95,
+                47.63,
+                56.75
+              ]
+            ]
+          },
+          "corner": {
+            "order": [
+              "sushi"
+            ],
+            "minutes": [
+              2250,
+              2310
+            ],
+            "far": [
+              [
+                168.06
+              ],
+              [
+                51.94
+              ]
+            ],
+            "depth": [
+              [
+                170.2
+              ],
+              [
+                57.01
+              ]
+            ],
+            "full": [
+              [
+                170.2
+              ],
+              [
+                57.01
+              ]
+            ]
+          },
+          "lane": {
+            "order": [
+              "sushi"
+            ],
+            "minutes": [
+              2250,
+              2310
+            ],
+            "far": [
+              [
+                163.99
+              ],
+              [
+                50.62
+              ]
+            ],
+            "depth": [
+              [
+                170.27
+              ],
+              [
+                51.63
+              ]
+            ],
+            "full": [
+              [
+                170.27
+              ],
+              [
+                51.63
+              ]
+            ]
+          }
+        }
+      },
+      "chromium": {
+        "pc": {
+          "front": {
+            "order": [
+              "eyelash",
+              "gym",
+              "japan",
+              "sushi",
+              "clinic",
+              "gym",
+              "japan",
+              "models"
+            ],
+            "minutes": [
+              1850,
+              1910,
+              1950,
+              2010,
+              2040,
+              2210,
+              2250,
+              2310
+            ],
+            "far": [
+              [
+                200.6,
+                105.95,
+                46.54,
+                141.11,
+                181.49,
+                99.25,
+                48,
+                172.19
+              ],
+              [
+                67.42,
+                105.95,
+                46.54,
+                141.11,
+                181.49,
+                99.25,
+                48,
+                172.19
+              ],
+              [
+                67.42,
+                105.95,
+                46.54,
+                141.11,
+                181.49,
+                99.25,
+                48,
+                172.19
+              ],
+              [
+                67.42,
+                105.95,
+                46.54,
+                141.11,
+                58.94,
+                99.25,
+                48,
+                172.19
+              ],
+              [
+                67.42,
+                105.95,
+                46.54,
+                141.11,
+                58.94,
+                99.25,
+                48,
+                55.83
+              ],
+              [
+                67.42,
+                33.52,
+                46.54,
+                141.11,
+                58.94,
+                29.5,
+                48,
+                55.83
+              ],
+              [
+                67.42,
+                33.52,
+                46.54,
+                141.11,
+                58.94,
+                29.5,
+                48,
+                55.83
+              ],
+              [
+                67.42,
+                33.52,
+                46.54,
+                46.75,
+                58.94,
+                29.5,
+                48,
+                55.83
+              ]
+            ],
+            "depth": [
+              [
+                200.56,
+                111.61,
+                48.23,
+                155,
+                193.71,
+                108.25,
+                48.84,
+                185.17
+              ],
+              [
+                65.68,
+                111.61,
+                48.23,
+                155,
+                193.71,
+                108.25,
+                48.84,
+                185.17
+              ],
+              [
+                65.68,
+                111.61,
+                48.23,
+                155,
+                193.71,
+                108.25,
+                48.84,
+                185.17
+              ],
+              [
+                65.68,
+                111.61,
+                48.23,
+                155,
+                61.65,
+                108.25,
+                48.84,
+                185.17
+              ],
+              [
+                65.68,
+                111.61,
+                48.23,
+                155,
+                61.65,
+                108.25,
+                48.84,
+                58.31
+              ],
+              [
+                65.68,
+                35.23,
+                48.23,
+                155,
+                61.65,
+                31.49,
+                48.84,
+                58.31
+              ],
+              [
+                65.68,
+                35.23,
+                48.23,
+                155,
+                61.65,
+                31.49,
+                48.84,
+                58.31
+              ],
+              [
+                65.68,
+                35.23,
+                48.23,
+                50.1,
+                61.65,
+                31.49,
+                48.84,
+                58.31
+              ]
+            ],
+            "full": [
+              [
+                200.56,
+                111.61,
+                48.23,
+                155,
+                193.71,
+                108.25,
+                48.84,
+                185.17
+              ],
+              [
+                65.68,
+                111.61,
+                48.23,
+                155,
+                193.71,
+                108.25,
+                48.84,
+                185.17
+              ],
+              [
+                65.68,
+                111.61,
+                48.23,
+                155,
+                193.71,
+                108.25,
+                48.84,
+                185.17
+              ],
+              [
+                65.68,
+                111.61,
+                48.23,
+                155,
+                61.65,
+                108.25,
+                48.84,
+                185.17
+              ],
+              [
+                65.68,
+                111.61,
+                48.23,
+                155,
+                61.65,
+                108.25,
+                48.84,
+                58.31
+              ],
+              [
+                65.68,
+                35.23,
+                48.23,
+                155,
+                61.65,
+                31.49,
+                48.84,
+                58.31
+              ],
+              [
+                65.68,
+                35.23,
+                48.23,
+                155,
+                61.65,
+                31.49,
+                48.84,
+                58.31
+              ],
+              [
+                65.68,
+                35.23,
+                48.23,
+                50.1,
+                61.65,
+                31.49,
+                48.84,
+                58.31
+              ]
+            ]
+          },
+          "corner": {
+            "order": [
+              "sushi"
+            ],
+            "minutes": [
+              2250,
+              2310
+            ],
+            "far": [
+              [
+                164.84
+              ],
+              [
+                50.74
+              ]
+            ],
+            "depth": [
+              [
+                162.83
+              ],
+              [
+                54.04
+              ]
+            ],
+            "full": [
+              [
+                162.83
+              ],
+              [
+                54.04
+              ]
+            ]
+          },
+          "lane": {
+            "order": [
+              "sushi"
+            ],
+            "minutes": [
+              2250,
+              2310
+            ],
+            "far": [
+              [
+                165.35
+              ],
+              [
+                51.15
+              ]
+            ],
+            "depth": [
+              [
+                173.19
+              ],
+              [
+                52.62
+              ]
+            ],
+            "full": [
+              [
+                173.19
+              ],
+              [
+                52.62
+              ]
+            ]
+          }
+        },
+        "phone": {
+          "front": {
+            "order": [
+              "eyelash",
+              "gym",
+              "japan",
+              "sushi",
+              "clinic",
+              "gym",
+              "japan",
+              "models"
+            ],
+            "minutes": [
+              1850,
+              1910,
+              1950,
+              2010,
+              2040,
+              2210,
+              2250,
+              2310
+            ],
+            "far": [
+              [
+                161.68,
+                105.39,
+                47.98,
+                177.7,
+                188.25,
+                109.56,
+                46.09,
+                173.14
+              ],
+              [
+                67.35,
+                105.39,
+                47.98,
+                177.7,
+                188.25,
+                109.56,
+                46.09,
+                173.14
+              ],
+              [
+                67.35,
+                105.39,
+                47.98,
+                177.7,
+                188.25,
+                109.56,
+                46.09,
+                173.14
+              ],
+              [
+                67.35,
+                105.39,
+                47.98,
+                177.7,
+                60.39,
+                109.56,
+                46.09,
+                173.14
+              ],
+              [
+                67.35,
+                105.39,
+                47.98,
+                177.7,
+                60.39,
+                109.56,
+                46.09,
+                55.38
+              ],
+              [
+                67.35,
+                32.22,
+                47.98,
+                177.7,
+                60.39,
+                32.43,
+                46.09,
+                55.38
+              ],
+              [
+                67.35,
+                32.22,
+                47.98,
+                177.7,
+                60.39,
+                32.43,
+                46.09,
+                55.38
+              ],
+              [
+                67.35,
+                32.22,
+                47.98,
+                56.67,
+                60.39,
+                32.43,
+                46.09,
+                55.38
+              ]
+            ],
+            "depth": [
+              [
+                161.66,
+                113.37,
+                49.26,
+                189.26,
+                197.35,
+                117.88,
+                47.74,
+                183.24
+              ],
+              [
+                66.25,
+                113.37,
+                49.26,
+                189.26,
+                197.35,
+                117.88,
+                47.74,
+                183.24
+              ],
+              [
+                66.25,
+                113.37,
+                49.26,
+                189.26,
+                197.35,
+                117.88,
+                47.74,
+                183.24
+              ],
+              [
+                66.25,
+                113.37,
+                49.26,
+                189.26,
+                61.97,
+                117.88,
+                47.74,
+                183.24
+              ],
+              [
+                66.25,
+                113.37,
+                49.26,
+                189.26,
+                61.97,
+                117.88,
+                47.74,
+                56.89
+              ],
+              [
+                66.25,
+                33.77,
+                49.26,
+                189.26,
+                61.97,
+                34.06,
+                47.74,
+                56.89
+              ],
+              [
+                66.25,
+                33.77,
+                49.26,
+                189.26,
+                61.97,
+                34.06,
+                47.74,
+                56.89
+              ],
+              [
+                66.25,
+                33.77,
+                49.26,
+                58.87,
+                61.97,
+                34.06,
+                47.74,
+                56.89
+              ]
+            ],
+            "full": [
+              [
+                161.66,
+                113.37,
+                49.26,
+                189.26,
+                197.35,
+                117.88,
+                47.74,
+                183.24
+              ],
+              [
+                66.25,
+                113.37,
+                49.26,
+                189.26,
+                197.35,
+                117.88,
+                47.74,
+                183.24
+              ],
+              [
+                66.25,
+                113.37,
+                49.26,
+                189.26,
+                197.35,
+                117.88,
+                47.74,
+                183.24
+              ],
+              [
+                66.25,
+                113.37,
+                49.26,
+                189.26,
+                61.97,
+                117.88,
+                47.74,
+                183.24
+              ],
+              [
+                66.25,
+                113.37,
+                49.26,
+                189.26,
+                61.97,
+                117.88,
+                47.74,
+                56.89
+              ],
+              [
+                66.25,
+                33.77,
+                49.26,
+                189.26,
+                61.97,
+                34.06,
+                47.74,
+                56.89
+              ],
+              [
+                66.25,
+                33.77,
+                49.26,
+                189.26,
+                61.97,
+                34.06,
+                47.74,
+                56.89
+              ],
+              [
+                66.25,
+                33.77,
+                49.26,
+                58.87,
+                61.97,
+                34.06,
+                47.74,
+                56.89
+              ]
+            ]
+          },
+          "corner": {
+            "order": [
+              "sushi"
+            ],
+            "minutes": [
+              2250,
+              2310
+            ],
+            "far": [
+              [
+                168.14
+              ],
+              [
+                51.98
+              ]
+            ],
+            "depth": [
+              [
+                170.19
+              ],
+              [
+                56.95
+              ]
+            ],
+            "full": [
+              [
+                170.19
+              ],
+              [
+                56.95
+              ]
+            ]
+          },
+          "lane": {
+            "order": [
+              "sushi"
+            ],
+            "minutes": [
+              2250,
+              2310
+            ],
+            "far": [
+              [
+                164.18
+              ],
+              [
+                50.7
+              ]
+            ],
+            "depth": [
+              [
+                170.67
+              ],
+              [
+                51.81
+              ]
+            ],
+            "full": [
+              [
+                170.67
+              ],
+              [
+                51.81
+              ]
+            ]
+          }
+        }
+      }
+    }
+  }
+}

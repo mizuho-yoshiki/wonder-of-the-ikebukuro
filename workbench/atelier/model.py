@@ -634,10 +634,17 @@ def publish(views, *, stairwell=None):
         o = bpy.context.object
     else:
         # The proof floor must leave the same opening as the ground shader.
-        x0, y0, x1, y1 = stairwell
-        assert -44 < x0 < x1 < 44 and -44 < y0 < y1 < 44
         outer = [(-44, -44), (44, -44), (44, 44), (-44, 44)]
-        inner = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+        if isinstance(stairwell[0], tuple):
+            # A rotated shop can supply its actual four corners, counterclockwise
+            # starting at the lower left. Never enlarge the hole to its AABB.
+            inner = list(stairwell)
+            assert len(inner) == 4 and all(-44 < x < 44 and -44 < y < 44 for x, y in inner)
+            assert all(inner[i][axis] < inner[j][axis] for i,j,axis in [(0,1,0),(3,2,0),(0,3,1),(1,2,1)])
+        else:
+            x0, y0, x1, y1 = stairwell
+            assert -44 < x0 < x1 < 44 and -44 < y0 < y1 < 44
+            inner = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
         strip = [(i, (i + 1) % 4, (i + 1) % 4 + 4, i + 4) for i in range(4)]
         floor = bpy.data.meshes.new("Street with stairwell")
         floor.from_pydata([(x, y, ground_z) for x, y in outer + inner], [], strip)

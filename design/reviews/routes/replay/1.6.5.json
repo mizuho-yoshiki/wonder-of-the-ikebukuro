@@ -1,0 +1,10 @@
+{
+  "7coffee": "?retail=seven&sky=day&season=autumn&at=12%3A04&here=42.06%2C-47.43%2C1.152%2C-0.093%2C38",
+  "7till": "?retail=aisle&sky=day&season=autumn&at=12%3A04&here=41.98%2C-46.47%2C1.154%2C-0.072%2C39",
+  "7stock": "?retail=fronts&sky=day&season=autumn&at=12%3A04&here=42.26%2C-44.83%2C1.134%2C-0.151%2C43",
+  "parkright": "?spot=mart&sky=day&season=autumn&at=12%3A04&here=42%2C-26.08%2C1.956%2C-0.222%2C54",
+  "parkreg": "?spot=mart&sky=day&season=autumn&at=12%3A04&here=41.92%2C-29.66%2C1.218%2C-0.121%2C43",
+  "parkmart": "?spot=mart&sky=day&season=autumn&at=12%3A04&here=39.08%2C-28.45%2C1.599%2C0.05%2C77",
+  "fmglass": "?retail=martdoor&sky=day&season=autumn&at=12%3A04&here=78.7024%2C24.9514%2C-0.1012%2C0.045%2C70",
+  "fmservice": "?retail=family&sky=day&season=autumn&at=12%3A04&here=72.1074%2C25.6214%2C-0.1012%2C0.045%2C70"
+}

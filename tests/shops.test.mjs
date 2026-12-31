@@ -1,6 +1,6 @@
 import { BusinessDay } from '../src/daylight.ts'
 import { front, gameDoor } from '../src/nishiike.ts'
-import { storefront } from '../src/shops/lettering.ts'
+import { lettering, storefront, waste } from '../src/shops/lettering.ts'
 import { arcade } from '../src/shops/arcade.ts'
 import * as T from 'three'
 import { test } from 'node:test'
@@ -11,8 +11,11 @@ import { esolaLight } from '../src/shops/esola.ts'
 import { metroDoor } from '../src/shops/metroMarket.ts'
 import { shopDoor } from '../src/southWalk.ts'
 import { blocks } from '../src/blocks.ts'
+import { printFlight, sobaFlight, teppenFlight } from '../src/junctionAccess.ts'
 import { laneNames } from '../src/shops/lane.ts'
 import { shopKeys } from '../src/shops/street.ts'
+import { collection } from '../src/shops/collection.ts'
+import { StreetDetail } from '../src/streetDetail.ts'
 import { detailScale } from '../src/shops/mesh.ts'
 import { northSites } from '../src/shops/northSites.ts'
 import { southSites } from '../src/shops/southSites.ts'
@@ -37,6 +40,64 @@ test('通りの直通リンクと巡回は実景写真の6地点と独立', () =
   assert.equal(adjacent(shots.length, -1), shots.length - 1)
   assert.equal(adjacent(0, -1), shots.length - 1)
 })
+function checkServiceLabels(w) {
+  // Exercise the actual service LOD policy and fixture material. Labels
+  // must be present even if all optional near-detail cells are unloaded.
+  const shell = w.scene.getObjectByName('Service wall/fixtures')
+  assert.equal(shell.material.map, lettering(w))
+  const { position, uv } = shell.geometry.attributes
+  const [x, y, width, height] = waste(2)
+  const paper = []
+  const rest = new Set()
+  for (let i = 0; i < uv.count; i++) {
+    const u = uv.getX(i) * 2048
+    const v = (1 - uv.getY(i)) * 1024
+    const key = [position.getX(i), position.getY(i), position.getZ(i)].join(',')
+    if (x <= u && u <= x + width && y <= v && v <= y + height) paper.push(key)
+    else rest.add(key)
+  }
+  assert.ok(paper.length && paper.length % 12 === 0)
+  for (const key of paper) assert.ok(rest.has(key), 'シール頂点が常設の袋の折り目に接していない')
+}
+
+test('集積所の袋と事業系のシールは隙間なくつながり、折り目の全周に有効なUVを持つ', () => {
+  for (const mobile of [false, true])
+    for (const seed of [0, 1, 2]) {
+      const bags = new StreetDetail(mobile, (_, size) => Math.max(...size) < 0.32)
+      collection(bags, 0, seed)
+      const uv = Float32Array.from(bags.uv)
+      const vertex = (i) => bags.position.slice(3 * i, 3 * i + 3).join(',')
+      const directed = new Set()
+      const [x, y, width, height] = waste(2)
+      let paper = 0
+      for (let j = 0; j < bags.indices.length; j += 3) {
+        const tri = bags.indices.slice(j, j + 3)
+        const [a, b, c] = tri.map((k) => 2 * k)
+        const du = (uv[b] - uv[a]) * (uv[c + 1] - uv[a + 1])
+        const dv = (uv[c] - uv[a]) * (uv[b + 1] - uv[a + 1])
+        assert.ok(Math.abs(du - dv) > 1e-10, `bag ${seed} face ${j / 3}`)
+        const printed = [a, b, c].filter((k) => {
+          const u = 2048 * uv[k]
+          const v = 1024 * (1 - uv[k + 1])
+          return x <= u && u <= x + width && y <= v && v <= y + height
+        })
+        assert.ok(!printed.length || printed.length === 3)
+        if (printed.length) {
+          assert.ok(du > dv, 'シールの印刷が左右反転していない')
+          paper++
+        }
+        // Join seams by actual position, not the distinct UV vertex ids.
+        for (let k = 0; k < 3; k++) {
+          const key = [vertex(tri[k]), vertex(tri[(k + 1) % 3])].join('|')
+          assert.ok(!directed.has(key))
+          directed.add(key)
+        }
+      }
+      assert.equal(paper, 8)
+      for (const edge of directed) assert.ok(directed.has(edge.split('|').reverse().join('|')))
+    }
+})
+
 test('距離を離すと小物から連続的に省略する', () => {
   for (const mobile of [false, true]) {
     let previous = [1, 1]
@@ -181,7 +242,7 @@ function checkRelocatedShops(w, city) {
   }
   assert.ok(!w.clear(-70.95, -86.68, 0.35))
 }
-test('実際の建物から29軒生成し、都税事務所の接近・旧リンク、雨の在庫と10店の勤務を確認', (t) => {
+test('実際の建物から28軒生成し、都税事務所の接近・旧リンク、雨の在庫と9店の勤務を確認', (t) => {
   // Use the production geometry. Only canvas lettering is omitted in this test.
   const ctx = new Proxy(
     {
@@ -214,6 +275,60 @@ test('実際の建物から29軒生成し、都税事務所の接近・旧リン
     const camera = new T.PerspectiveCamera()
     blocks(w, city, camera)
     checkEsola(w)
+    checkServiceLabels(w)
+    // Constant UVs on even one eave can form opaque black stripes with
+    // anisotropic filtering, especially when looking up from a corner.
+    // The test world has no distance manager. All deferred returns are
+    // built into the near and far shells by edge(), so include both.
+    let horizontal = 0
+    for (const m of w.scene.children) {
+      if (!m.name.startsWith('西池袋・')) continue
+      const {
+        index,
+        attributes: { position: p, uv },
+      } = m.geometry
+      for (let i = 0; i < index.count; i += 3) {
+        const a = index.getX(i),
+          b = index.getX(i + 1),
+          c = index.getX(i + 2)
+        if (p.getY(a) !== p.getY(b) || p.getY(a) !== p.getY(c)) continue
+        const area =
+          (p.getX(b) - p.getX(a)) * (p.getZ(c) - p.getZ(a)) -
+          (p.getX(c) - p.getX(a)) * (p.getZ(b) - p.getZ(a))
+        if (Math.abs(area) < 1e-6) continue
+        const du = (uv.getX(b) - uv.getX(a)) * (uv.getY(c) - uv.getY(a))
+        const dv = (uv.getX(c) - uv.getX(a)) * (uv.getY(b) - uv.getY(a))
+        assert.ok(Number.isFinite(du - dv) && Math.abs(du - dv) > 1e-16, '庇・屋上のUV ' + m.name + ' ' + i)
+        for (const k of [a, b, c]) {
+          const u = uv.getX(k) * 2048
+          const v = (1 - uv.getY(k)) * 2048
+          assert.ok(u >= 1994 && u <= 2002 && v >= 2024 && v <= 2032, '無地タイルの内側に収める ' + [u, v])
+        }
+        horizontal++
+      }
+    }
+    assert.ok(horizontal > 0)
+    // The pavement shader removes a rectangle inside each blocked lot.
+    // Its threshold, far landing and edges must remain inaccessible, even
+    // when walking into the door with a large single frame displacement.
+    for (const [flight, apron] of [
+      [sobaFlight, 1.321],
+      [printFlight, 2.384],
+      [teppenFlight, 1.094],
+    ]) {
+      for (const side of [-0.47, 0, 0.47]) {
+        const u = side * flight.width
+        // Teppen is visible from the alley, beyond the north walking limit.
+        const start = flight === teppenFlight ? [35.993, -145.935] : flight.at(u, -apron - 1.04)
+        assert.ok(w.clear(...start), flight.code + ' pavement ' + side)
+        for (const depth of [0, 0.05, flight.run * 0.5, flight.run - 0.005]) {
+          assert.ok(!w.clear(...flight.at(u, depth), 0.01), flight.code + ' ' + [u, depth])
+        }
+        const end = flight.at(u, flight.run)
+        const pos = w.move(...start, end[0] - start[0], end[1] - start[1])
+        assert.ok(flight.local(...pos)[1] <= -apron, flight.code + ' collision ' + side)
+      }
+    }
     // The paired bays come from each PLATEAU edge. Require an unbroken
     // retail frontage and a clear pavement even at the exact mid-point.
     for (const [l, r, a, b] of [
@@ -280,17 +395,22 @@ test('実際の建物から29軒生成し、都税事務所の接近・旧リン
         'soba',
       ].sort(),
     )
-    assert.equal(w.scene.userData.frontage.models, 29)
+    assert.equal(w.scene.userData.frontage.models, 28)
 
     assert.ok(w.scene.getObjectByName('First Nishiike / 1F'))
     assert.equal(w.scene.userData.frontage.unassigned, 0)
-    assert.equal(w.scene.userData.frontage.fronts, 34)
-    assert.equal(w.scene.userData.frontage.addresses, 50)
+    assert.equal(w.scene.userData.frontage.fronts, 40)
+    assert.equal(w.scene.userData.frontage.addresses, 58)
     assert.equal(
       Object.values(w.scene.userData.services).reduce((a, b) => a + b, 0),
       // All three former service panels on the 21.10 m northern face of
       // ef883f98 are part of the two retail frontages (separate south edge).
-      58,
+      // The four alley frontages replace eight generic service panels.
+      // Oura's western return now has its own ticket machine and entrance.
+      // Goko replaces the three bays behind stop 91 and one around
+      // the corner. The two fitted shops farther up the lane remain.
+      // 39 Building replaces both service panels: restaurant and B1 return.
+      43,
     )
     assert.equal(spots.length, 181)
     checkRelocatedShops(w, city)

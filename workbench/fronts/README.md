@@ -52,6 +52,18 @@
 
 [印刷面](junction_print.py)はゲーム専用に描く。庁舎の2つの塔など、建物全体を1つの高さで扱えない場所では[地上部と上層の断面](../../src/shops/junctionSites.ts)を定義し、[外壁の帯](ribbon.py)・面別画像・歩行用の形状を同じ原点から作る。タワーの北辺は低層階の後退に応じて遠景のUVを切り直す。1bは建物側に含め、2aなど独立した設備の屋根と手すりは[地上の街路設備](../../src/junctionGates.ts)として扱う。
 
+## v1.6.15　大浦ビル・路地と街区のつなぎ目
+
+[実景写真・各面の対応表](../../design/reviews/v1.6.15.md)で対象の区画と資料を選ぶ。古い共有リンクとアセットのキーは維持。例えば `supper` は大浦ビルの「カレーの家」で、のとやビルのマクドナルドとは別。角の長さは [junctionSites.ts](../../src/shops/junctionSites.ts) の輪郭から取り出す。自転車や看板を動かすときは [frontSites.ts](../../src/shops/frontSites.ts) の通行幅も照合する。`bank`、`print`、`lanes` の地階は [junctionAccess.ts](../../src/junctionAccess.ts) の開口・踊り場とセットで点検する。
+
+- `katsu` は `EXTRA_VIEWS="wide street door basement detail counter drinks"`。駅側・角・小町通り側の順に `O`・`A`・`K` を配置。地上から見える最初の13段と `toriFlight` で切り取る舗装を合わせる。地下店、1階、ビルの仲介店、ビジョン、自販機の点灯を分ける。天板の重なり、卓上メニューの表裏や通路、段の頭上、看板脇の壁は復号後の検査対象。
+- `goko` は `EXTRA_VIEWS="detail corner side foyer hall sushi"`。交差する正面と小町通り側の軸を `O` と `K` に分けた。[路地側](goko.py)は手前1/3に階段を収め、残る2/3では既存店の上3.755mから外壁を始める。低層と上階の間に隙間が生じないように `frontStreet.ts` の遠景と合わせ、GLBの空き寸法と遠景の三角形を別に検査する。
+- 袖看板は正面の平行投影では小口しか写らない。五光ビルでは[寸法と取付位置](../../src/shops/gokoBoards.ts)から `node workbench/fronts/survey.mjs` で `survey.json` を再生成する。近景は `goko.py` が両面と腕を立体化。遠景は `atlas.py` が同じ店の印刷原稿から6種を切り出し、壁の余白に17×60pxずつ配置。遠景の9基は建物と同じ描画で、近景への移行中も文字を壁の画像で塗りつぶさない。位置を変更したら、[実際のGLBとの照合](../../tests/fronts.test.mjs)と[近づくときの表示](../../tests/street-approach.mjs)を確認する。
+- `supper` は `EXTRA_VIEWS="detail menu west"`、`print` は `EXTRA_VIEWS="detail stairs"`、`bank` は `EXTRA_VIEWS="detail basement"` を付けると、店先と段を見比べられる。`lanes` の階段と路地は `EXTRA_VIEWS="detail stairs bar"`、養老乃瀧池袋ビル `arcade` のテラスと厨房は `EXTRA_VIEWS="detail counter"` で確認する。`milano en daio natori` は路地側の4棟。各棟に専用の什器・掲示を用意し、[路地の部品](alley_parts.py)は寸法を合わせて使う。
+- `export.sh` の `--ink` で印刷原稿を可逆変換し、`src/models/fronts` に自己完結する GLB を置く。Vite の本番ビルドだけが [街路の配信用変換](../../tools/street-materials.mjs)で同じ木・布の画像2枚を外に出し、ジオメトリを再圧縮する。異なる木目は各店に残す。画像変更時は SHA、`vercel.json` の対象ファイル、[配信検査](../../tools/bundle.mjs)を再確認する。
+- `node --test tests/street-materials.test.mjs tests/fronts.test.mjs tests/junction-rooms.test.mjs` で、元と復号後の頂点・法線・索引・画像、通信中断、キャッシュ設定、階段と通路を検査する。印刷面、夜間の照明、窓の反射、遠近のつなぎ目はゲームでも見比べる。
+- 本番相当のビルド後、`SAMPLES=7 node workbench/fronts/decode.mjs` で街路40棟の復号前後の一致と、1棟あたりのCPU処理時間を比較する。別の出力は `BASE` にディレクトリを指定。Node上での同期復号のみを測るため、通信時間・画像展開・実機のフレーム時間は別に確認する。
+
 ## モデルと資料を再生成する
 
 リポジトリのルートで実行。Node.js 24、Blender 4.3.2、Python 3、Pillow、numpy、fonttools、Noto Sans CJK・Noto Serif CJK の和文TTC、gltfpack 0.23.0を使用。[3店舗の原型と環境](../atelier/README.md)の `model.py` と `artwork.py` も使う。印刷原稿は [printwork.py](printwork.py)、壁・建具や照明の原型は [architecture.py](architecture.py)。`GLTFPACK` に実行ファイルの場所を指定できる。
@@ -59,8 +71,16 @@
 ```bash
 node workbench/fronts/survey.mjs --check
 python3 workbench/fronts/printwork.py
-EXTRA_VIEWS=detail bash workbench/fronts/export.sh bic notoya donut family grill sandwich azalea supper stretch post print bank passage media parking hotel
-bash workbench/fronts/export.sh noodle steps quick lanes phone arcade lodge offices delivery
+EXTRA_VIEWS=detail bash workbench/fronts/export.sh bic notoya donut family grill sandwich azalea stretch post passage media parking hotel
+EXTRA_VIEWS="detail corner side foyer hall sushi" bash workbench/fronts/export.sh goko
+EXTRA_VIEWS="wide street door basement detail counter drinks" bash workbench/fronts/export.sh katsu
+EXTRA_VIEWS="detail menu west" bash workbench/fronts/export.sh supper
+EXTRA_VIEWS="detail stairs" bash workbench/fronts/export.sh print
+EXTRA_VIEWS="detail basement" bash workbench/fronts/export.sh bank
+EXTRA_VIEWS="detail stairs bar" bash workbench/fronts/export.sh lanes
+EXTRA_VIEWS="detail counter" bash workbench/fronts/export.sh arcade
+bash workbench/fronts/export.sh noodle steps quick phone lodge offices delivery
+bash workbench/fronts/export.sh milano en daio natori
 EXTRA_VIEWS=detail bash workbench/fronts/export.sh center sumitomo stone strix civic
 EXTRA_VIEWS="detail wine" bash workbench/fronts/export.sh tower
 EXTRA_VIEWS="detail steps" bash workbench/fronts/export.sh wics
@@ -72,7 +92,7 @@ npm run survey
 ```
 
 - まず1棟ずつ `blender -b --factory-startup -t 2 --python-exit-code 1 --python workbench/fronts/build.py -- print fronts front detail proof` のように実行し、`workbench/fronts/output/` の正面・斜めのレンダーを資料と比較。`print` を対象名に置換する。タイル、角、隣の入口、床段差、窓越しの棚の順も確認する。
-- 34棟の壁をまとめるときは `survey.mjs` の面の高さ順で配置し、`atlas.py` で縁を延長。遠景はWebP品質89、上限4,096px。印刷面の圧縮とは別に実際のゲーム画面で切り替わりを点検する。
+- 40棟の壁をまとめるときは `survey.mjs` の面の高さ順で配置し、`atlas.py` で縁を延長。遠景はWebP品質87、上限4,096px。印刷面の圧縮とは別に実際のゲーム画面で切り替わりを点検する。
 - 修正時は対象名を `printwork.py` と `export.sh` の末尾に絞れる。`atlas.py` は全棟の面別レンダーが必要。画角や壁の寸法を変えたら必ず遠景も作り直す。追加した面のパディングが重なると処理を止める。
 - `Shut_` で始まる部材を閉じ切った位置で作る。ゲームで時刻に合わせて巻き取る。確認用レンダーは開店状態。PBR・ガラス・布・金属・木材の区別は配信後も部材名に残す。印刷面の文字はPNG、質感はJPEG、遠景の正射投影は1枚のWebPに集約。配信用の [GLB](../../src/models/fronts/) はMeshopt圧縮。ファミリーマートは小さな反復の結合で描画回数を抑え、他の棟では繰り返し部材にGPUインスタンスを活用する。
 - 編集データと配信モデルは通常のGitで管理する。複製される大容量ファイルや履歴の増加が問題になった段階でLFSを検討する。配信物にはGLBと遠景の画像だけを含め、作業用原稿、原型と比較画像を除く。

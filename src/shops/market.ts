@@ -1,8 +1,9 @@
-import { Store, light, wood, metal, tile } from './mesh.ts'
+import { LatheGeometry, Vector2 } from 'three'
+import { Store, light, wood, metal, tile, lanternPaper } from './mesh.ts'
 import { dumplingShop, riceCase } from './kitchen.ts'
 import { brace, overlap, lattice, panel, sash } from './joinery.ts'
 import { noren, paperSlips } from './serviceware.ts'
-import { register } from './marketSigns.ts'
+import { lanternPrint, register } from './marketSigns.ts'
 import { board, card, fascia, poster } from './signs.ts'
 const black = 0x282523,
   oak = 0xc18a56,
@@ -131,25 +132,45 @@ export function market(s: Store, id: number) {
   else if (id === 1) rice(s)
   else flowers(s)
 }
+// The ink and paper share one surface, even from the far end of the street.
+// Wrap the lettering around the front 72 degrees and keep the back unprinted.
+function paperShell() {
+  const profile = [
+    [0.107, -0.261],
+    [0.154, -0.238],
+    [0.184, -0.197],
+    [0.196, -0.148],
+    [0.2, 0],
+    [0.196, 0.148],
+    [0.184, 0.197],
+    [0.154, 0.238],
+    [0.107, 0.261],
+  ]
+  const body = new LatheGeometry(
+    profile.map(([r, h]) => new Vector2(r, h)),
+    30,
+    -Math.PI,
+  )
+  const { uv, position } = body.attributes
+  const margin = (v: number) => Math.min(0.96, Math.max(0.04, v))
+  for (let i = 0; i < uv.count; i++) {
+    uv.setXY(i, margin(0.5 + (uv.getX(i) - 0.5) * 5), margin(0.5 + position.getY(i) / 0.426))
+  }
+  return body
+}
+const paper = paperShell()
+
 function dumplings(s: Store) {
   const b = s.base
-  for (let j = 0; j < 4; j++) {
-    const x = [-2.63, -1.95, 1.93, 2.626][j]
-    b.rod(black, [x, 2.76, 0.742], [x, 2.43, 0.742], 0.011)
-    b.pot(black, x, 2.179, 0.742, 0.107, 0.59, 1)
-    for (let k = -5; k <= 5; k++)
-      b.pot(
-        j % 2 ? 0xe6481b : 0xffcf7a,
-        x,
-        2.179 + 0.047 * k,
-        0.742,
-        0.204 - 0.003 * k * k,
-        0.045,
-        1,
-        light,
-        12,
-      )
-    b.sign(poster(0), x, 2.178, 0.95, 0.224, 0.371)
+  for (const [j, x] of [-2.63, -1.95, 1.93, 2.626].entries()) {
+    const y = 2.179,
+      z = 0.742
+    b.rod(black, [x, 2.76, z], [x, y + 0.29, z], 0.011, metal)
+    b.add(paper, 0xffffff, [x, y, z], [1, 1, 1], lanternPaper, [0, 0, 0], lanternPrint(j % 2))
+    for (const side of [-1, 1]) {
+      b.pot(black, x, y + side * 0.274, z, 0.122, 0.042, 1, metal, 20)
+      b.pot(0x966035, x, y + side * 0.261, z, 0.123, 0.006, 1, metal, 20)
+    }
   }
   dumplingShop(s)
   b.sign(poster(1), -1.605, 1.575, 0.062, 0.422, 0.624)

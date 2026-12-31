@@ -12,6 +12,21 @@ import bpy
 
 def check_details(scene, key, site):
     """Check the saved, assembled geometry, including studio-only occluders."""
+    if key == "bank":
+        # Measure the four saved corners in the Equinia street frame.
+        # An axis-aligned cut would leave a lip down one side of the stair.
+        ground = scene.objects["Ground · studio only"]
+        frame = site["faces"][1]
+        c, s = cos(frame["angle"]), sin(frame["angle"])
+        corners = ground.data.vertices[4:]
+        assert len(corners) == 4
+        for v, (u, d) in zip(corners, [(-.6025, 5.987), (-.6025, 0), (.6025, 0), (.6025, 5.987)]):
+            x, y, _ = ground.matrix_world @ v.co
+            x -= frame["at"][0]
+            y -= frame["at"][1]
+            assert abs(x*c + y*s - 10.67 - u) < .0001, (key, u)
+            assert abs(-x*s + y*c - 1.321 - d) < .0001, (key, d)
+        return
     if key not in ("wics", "westpark", "tower", "sugiyama"):
         return
     deps = bpy.context.evaluated_depsgraph_get()

@@ -6,7 +6,9 @@ export type Site = {
   door: number
   worker: [number, number, number, string]
 }
-export const northSites: Site[] = [
+// Preserve the atlas slot and the fittings for the unplaced flower shop.
+// Only the active locations below participate in placement and staff shifts.
+export const northDesigns: Site[] = [
   {
     key: 'barber',
     edge: ['939dfd55', 39.86, 0],
@@ -38,3 +40,10 @@ export const northSites: Site[] = [
     worker: [-0.76, -2.36, 12, '#4a5660'],
   },
 ]
+export const northSites = northDesigns.filter(({ key }) => key !== 'bouquet')
+
+export function northSlot(site: Site) {
+  const index = northDesigns.findIndex(({ key }) => key === site?.key)
+  if (index < 0) throw new Error('Unknown shop design')
+  return index
+}

@@ -1,3 +1,4 @@
+import { boardLight, circuits, projectBoards } from './gokoBoards.ts'
 import {
   atOutfitter,
   parkYaw,
@@ -7,6 +8,7 @@ import {
   arcadeSoffit,
   porchPiers,
   civicProps,
+  northPiers,
   towerEdge,
   towerSetback,
   towerSoffit,
@@ -15,14 +17,14 @@ import {
 } from './junctionSites.ts'
 import { AssetError, tracked, onReturn, retrySeconds, type Progress } from './transfer.ts'
 import * as T from 'three'
-import { maxStrips, plateLight } from './frontMatch.ts'
+import { maxStrips, plateLight, storeIndex } from './frontMatch.ts'
 import { reflectedView } from '../pavementWater.ts'
 import { elevation } from '../pavement.ts'
 import type { World } from '../world.ts'
 import { coverageMask } from './opticianLevel.ts'
 import { frontLayout, type FrontSite, junction } from './frontSites.ts'
 import { shopSight } from './shopSight.ts'
-import { streetHours } from './frontHours.ts'
+import { streetHours, tenantLights } from './frontHours.ts'
 import type { loadFront } from './frontGallery.ts'
 
 type Street = ReturnType<typeof frontLayout>
@@ -122,7 +124,7 @@ function priority(row: StreetRow, x: number, z: number, dir: T.Vector3) {
 // A single shadow caster and a single draw for the whole distant layer.
 // Discard the exact complementary pixels to the incoming Blender geometry.
 // The walls still exist if either the shared texture or a GLB isn't available.
-function streetPlanes(layout: Street, states: T.Vector3[]) {
+function streetPlanes(layout: Street, states: T.Vector4[]) {
   const xyz: number[] = [],
     uv: number[] = [],
     attr: number[] = [],
@@ -194,6 +196,12 @@ function streetPlanes(layout: Street, states: T.Vector3[]) {
           seam,
         )
         if (edge === 1) strip(towerReturn, r, bottom, seam)
+      } else if (name === 'goko' && !tier && edge === 5) {
+        // Leave both independent ground-floor shopfronts exposed even
+        // during a cold start or retry. Match the sill in goko.py.
+        const corner = [l[0] + (r[0] - l[0]) / 3, l[1] + (r[1] - l[1]) / 3]
+        strip(l, corner, bottom, high)
+        strip(corner, r, level + 3.755, high)
       } else if (name === 'westpark' && !tier && edge === 14) {
         const ceiling = level + arcadeSoffit
         strip(l, r, ceiling, high)
@@ -207,10 +215,11 @@ function streetPlanes(layout: Street, states: T.Vector3[]) {
         strip(atOutfitter(arcadeRight, 0), r, bottom, ceiling)
       } else strip(l, r, bottom, high)
     }
-    if (name !== 'tower' && name !== 'civic' && name !== 'westpark') continue
+    const site = layout.sites[index]
+    if (name !== 'tower' && name !== 'civic' && name !== 'westpark' && !site.boards) continue
     // Short prisms in the same indexed batch remain available even without
     // a network connection. Normals and paint are constant per face. Negative
-    // sheet heights below the foundations reserve the UV pair for linear RGB.
+    // heights below the foundations distinguish linear RGB from sign prints.
     function face(points: number[][], color: number, shade: number) {
       const i = xyz.length / 3
       const tint = new T.Color(color).multiplyScalar(shade)
@@ -255,6 +264,22 @@ function streetPlanes(layout: Street, states: T.Vector3[]) {
           )
         }
       }
+    }
+    if (site.boards) {
+      projectBoards(site, face, (points, label) => {
+        const print = layout.lettering.find((entry) => entry.label === label)
+        if (!print || circuits[label] === undefined) throw new Error('Missing projecting sign: ' + label)
+        const i = xyz.length / 3
+        points.forEach(([x, y, z], j) => {
+          xyz.push(x, y + level, z)
+          const u = print.u + 0.5 + (j === 1 || j === 2 ? print.w - 1 : 0)
+          const v = print.v + 0.5 + (j < 2 ? print.h - 1 : 0)
+          uv.push(u / width, 1 - v / height)
+          attr.push(index, circuits[label])
+        })
+        indices.push(i, i + 1, i + 2, i, i + 2, i + 3)
+      })
+      continue
     }
     if (name === 'westpark') {
       const inside = [
@@ -332,8 +357,8 @@ function streetPlanes(layout: Street, states: T.Vector3[]) {
     } of towerProps) {
       const piece = prism(x, z, yaw)
       if (kind === 'pillar') {
-        piece(0.832, 0.923, 0.132, 6.797, 0xc9c7c3, 0, -0.024)
-        piece(0.838, 0.987, -0.18, 0.136, 0x393739)
+        for (const part of [northPiers.shaft, northPiers.foot])
+          piece(part.width, part.depth, part.base, part.top, part.paint, 0, part.back)
       } else if (kind === 'table') {
         piece(0.426, 0.426, -0.16, 0.039, 0x282322, 0, 0, 8)
         piece(0.09, 0.09, 0.033, 0.709, 0x282322)
@@ -359,13 +384,20 @@ function streetPlanes(layout: Street, states: T.Vector3[]) {
     loaded: { value: 0 },
   }
   const night = { value: 0 }
+  const broadcast = { value: new T.Vector4() }
+  const upstairs = { value: new T.Vector4() }
   const mats = new T.MeshBasicMaterial({ side: T.DoubleSide })
-  mats.customProgramCacheKey = () => 'front-street-v3-' + states.length
+  mats.customProgramCacheKey = () => 'front-street-v5-' + states.length
   mats.onBeforeCompile = (s) => {
     s.uniforms.viewStates = { value: states }
     s.uniforms.plate = texture.map
     s.uniforms.available = texture.develop
     s.uniforms.night = night
+    s.uniforms.broadcast = broadcast
+    s.uniforms.upstairs = upstairs
+    s.uniforms.screenStrip = {
+      value: new T.Vector4().fromArray(sheets.get('katsu') ?? new Float32Array(12), 8),
+    }
     s.vertexShader =
       'varying vec4 sheet; attribute vec2 front;\n' +
       s.vertexShader.replace(
@@ -377,20 +409,24 @@ function streetPlanes(layout: Street, states: T.Vector3[]) {
       plateLight +
       `
       varying vec4 sheet;
-      uniform vec3 viewStates[${states.length}];
+      uniform vec4 viewStates[${states.length}];
       uniform sampler2D plate;
       uniform float available,night;
+      uniform vec4 broadcast,screenStrip,upstairs;
     ` +
       s.fragmentShader.replace(
         '#include <color_fragment>',
         `
-      vec3 state=viewStates[int(sheet.z+.5)];
+      vec4 state=viewStates[int(sheet.z+.5)];
+      // Both sides of the exchange need valid gradients before the mask.
+      vec2 sheetDx=dFdx(sheet.xy), sheetDy=dFdy(sheet.xy);
       if(belSample()<state.x)discard;
-      vec3 baked=mix(vec3(.324,.304,.27),texture2D(plate,sheet.xy).rgb,available);
-      if(sheet.w < -1.) baked=vec3(sheet.xy,-2.-sheet.w);
-      diffuseColor.rgb=streetPrint(baked,sheet.w,night,state.y,state.z,
-        int(sheet.z+.5)==${layout.sites.findIndex((s) => s.name === 'tower')},
-        int(sheet.z+.5)==${layout.sites.findIndex((s) => s.name === 'sumitomo')});
+      vec3 baked=mix(vec3(.324,.304,.27),textureGrad(plate,sheet.xy,sheetDx,sheetDy).rgb,available);
+      if(sheet.w < -1. && sheet.w > -3.5) baked=vec3(sheet.xy,-2.-sheet.w);
+      diffuseColor.rgb=streetPrint(baked,sheet.w,night,state.y,state.z,state.w,available);
+      ${boardLight}
+      if(state.w==${storeIndex.katsu}.)
+        diffuseColor.rgb=stationScreen(diffuseColor.rgb,baked,sheet.xy,screenStrip,sheet.w,broadcast.x);
     `,
       )
   }
@@ -400,7 +436,7 @@ function streetPlanes(layout: Street, states: T.Vector3[]) {
   // Front GLB meshes do not cast; fading this silhouette too would lose
   // shadows after a streaming update or require rebaking every transition.
   plane.castShadow = true
-  return { plane, night, texture }
+  return { plane, night, texture, broadcast, upstairs }
 }
 
 // Fetch the sheet separately from local decoding so a stalled transfer
@@ -440,8 +476,9 @@ export function mountFronts(
     retry: 0,
     loadMs: 0,
   }))
-  const states = rows.map((r) => new T.Vector3(0, 1, r.site.tone))
-  const { plane, night, texture } = streetPlanes(layout, states)
+  // Coverage, opening light, lamp tone, lighting key. Only x and y vary over time.
+  const states = rows.map(({ site }) => new T.Vector4(0, 1, site.tone, storeIndex[site.name] ?? 0))
+  const { plane, night, texture, broadcast, upstairs } = streetPlanes(layout, states)
   world.scene.add(plane)
   const mobile = world.mobile
   const ranges = rows.map((r) => frontRange(mobile, r.site.distant, r.site.name))
@@ -508,7 +545,8 @@ export function mountFronts(
       crossing ? T.MathUtils.smoothstep(r.exposure, -3.15, 0) : outward,
       1 - T.MathUtils.smoothstep(r.distance, range.full, range.end - (crossing ? 4 : 0)),
     )
-    states[i].set(share, power, r.site.tone)
+    states[i].x = share
+    states[i].y = power
     r.model?.update(
       world,
       camera,
@@ -603,6 +641,8 @@ export function mountFronts(
       }
     }
     night.value = world.illumination
+    tenantLights(broadcast.value, 'katsu', world.minute)
+    tenantLights(upstairs.value, 'goko', world.minute)
     // Transport readiness and on-screen intensity are independent, also on retry.
     texture.develop.value = Math.min(texture.loaded.value, texture.develop.value + dt * 1.4)
     const { x, z } = camera.position

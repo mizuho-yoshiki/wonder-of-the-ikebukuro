@@ -7,6 +7,7 @@ import {
   apronBeds,
   courtLamps,
   courtTrees,
+  shinkoGarden,
   exitHedge,
   junctionTrees,
   liftIvy,
@@ -516,7 +517,9 @@ export function park(w: World) {
       // down along the main leader with dappled gaps between the layers.
       for (let row = 0; row < 11; row++) {
         const t = row / 10,
-          h = height * (0.311 + 0.62 * t)
+          // Even a short, pruned tree starts above the shoulders of
+          // pedestrians. Do not scale the bottom tier down to eye level.
+          h = height * (0.311 + 0.62 * t) + Math.max(0, 2.89 - 0.311 * height) * (1 - t)
         const radius = 0.533 + 0.339 * Math.sin(t * 3.39)
         for (let j = 0; j < 5; j++) {
           const yaw = first + 2.395 * row + (tau * j) / 5
@@ -755,23 +758,24 @@ export function park(w: World) {
     tree(x * 11.27 + 860.5, z * 11.27 + 486.5, h, true, habit, spread)
   // Dense, clipped evergreen hedge below the district sign. Let a few
   // sprays extend past the soil, leaving the edge of the kerb visible.
-  for (const bed of apronBeds) {
-    const n = Math.ceil((bed.width - 0.31) / 0.226),
-      m = Math.ceil((bed.length - 0.31) / 0.226)
-    for (let i = 0; i < n; i++)
-      for (let j = 0; j < m; j++) {
-        const u = bed.u + (i - (n - 1) * 0.5) * 0.226 + delta() * 0.051,
-          d = bed.d + (j - (m - 1) * 0.5) * 0.226 + delta() * 0.051
-        const [x, z] = parkStair.at(u, d)
-        const y = elevation(x, z) + 0.487 + 0.066 * delta(),
-          a = 3.731 * j + 1.117 * i
-        const tone = new T.Color([0x2c4721, 0x455924, 0x50652d, 0x49612c, 0x687532][(i + j * 3) % 5])
-        const pt = new V(x, y, z)
-        frond(pt, 0.725, a, 0.087, tone)
-        frond(pt, 0.707, a + 1.6, -0.236, tone)
-        frond(pt.add(new V(0, 0.131, 0)), 0.674, a + 1.31, 1.216, tone)
-      }
-  }
+  for (const boundary of [{ ...parkStair, beds: apronBeds }, shinkoGarden])
+    for (const bed of boundary.beds) {
+      const n = Math.ceil((bed.width - 0.31) / 0.226),
+        m = Math.ceil((bed.length - 0.31) / 0.226)
+      for (let i = 0; i < n; i++)
+        for (let j = 0; j < m; j++) {
+          const u = bed.u + (i - (n - 1) * 0.5) * 0.226 + delta() * 0.051,
+            d = bed.d + (j - (m - 1) * 0.5) * 0.226 + delta() * 0.051
+          const [x, z] = boundary.at(u, d)
+          const y = elevation(x, z) + 0.487 + 0.066 * delta(),
+            a = 3.731 * j + 1.117 * i
+          const tone = new T.Color([0x2c4721, 0x455924, 0x50652d, 0x49612c, 0x687532][(i + j * 3) % 5])
+          const pt = new V(x, y, z)
+          frond(pt, 0.725, a, 0.087, tone)
+          frond(pt, 0.707, a + 1.6, -0.236, tone)
+          frond(pt.add(new V(0, 0.131, 0)), 0.674, a + 1.31, 1.216, tone)
+        }
+    }
   section = junction
   seed = 25117
   for (const [i, [x, z]] of avenueTrees.entries())

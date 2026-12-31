@@ -1,4 +1,4 @@
-// Live movement and selected WebGL frames on the eight new routes.
+// Live movement and WebGL frames on the park and junction routes and both station crossings.
 // Run against dist. No production hook, no public page or telemetry.
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
@@ -7,9 +7,32 @@ import { shopPage } from '../tools/shop-page.mjs'
 import { elevation } from '../src/pavement.ts'
 import { walks } from '../design/walks.mjs'
 import { crossings } from '../src/traffic/network.ts'
+import { avenueCrossings, busArm, diagonal } from '../src/avenuePlan.ts'
+import { firstArm, junctionCrossings } from '../src/junctionPlan.ts'
 
-const routes = walks.filter((r) => ['gosaro', 'it-tower', 'excelsior', 'westpark'].includes(r.spot))
-assert.equal(routes.length, 8)
+const districtRoutes = walks.filter((r) =>
+  ['gosaro', 'it-tower', 'excelsior', 'westpark'].includes(r.spot),
+)
+assert.equal(districtRoutes.length, 8)
+assert.equal(junctionCrossings.length, 9) // Five at the junction and four by the park.
+assert.deepEqual(avenueCrossings, [crossings[busArm], crossings[diagonal]])
+const routes = [...districtRoutes, ...avenueCrossings.map((path) => ({ path }))]
+// Keep the independent outbound order aligned with design/walks.mjs.
+// Verify each trip so a reverse-only failure cannot hide in the union.
+const outbound = [
+  [5], // Station
+  [2], // Theatre
+  [9, 10, 6, 7, 8], // Five-way junction, clockwise from C9
+  [], // IT tower from C7
+  [], // Hotel from C6
+  [11], // Theatre exit 2a
+  [12, 14, 13, 11], // Four corners by the park
+  [], // IT tower from the south
+  [busArm],
+  [diagonal],
+]
+assert.equal(outbound.length, routes.length)
+const requiredArms = [...junctionCrossings.map((_, i) => firstArm + i), busArm, diagonal]
 const out = process.env.OUT
 if (out) await mkdir(out, { recursive: true })
 const gap = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1])
@@ -60,18 +83,25 @@ async function check(phone, sky) {
   })
   try {
     await p.evaluate(
-      ({ sky, dt, phone }) => {
+      ({ sky, dt, phone, markings }) => {
         const { world: w, cam, gpu, mirror, scene, fronts, studies, optician } = window.shop
         const life = window.activeLife,
           road = window.roadTest
         if (
-          road?.signals?.length !== 15 ||
+          road?.signals?.length !== markings.length ||
           !life?.update ||
           life.blocks !== road.blocks ||
           w.mobile !== phone ||
           w.wetness > 0 !== (sky === 'rain')
         )
           throw Error('Scene hooks, sky or device')
+        // The motion test waits on indices in the live bundle. Check both
+        // ends so a reordered or reversed crossing cannot pass by count.
+        for (const [i, [[x, z], [u, v]]] of markings.entries()) {
+          const g = road.signals[i]
+          const error = Math.hypot(g.x - x, g.z - z, g.x + g.dx * g.length - u, g.z + g.dz * g.length - v)
+          if (g.i !== i || !(error < 1e-5)) throw Error('Signal alignment ' + i)
+        }
         let time = 0,
           x,
           z,
@@ -176,7 +206,32 @@ async function check(phone, sky) {
           loaded,
         }
       },
-      { sky, dt: cadence, phone },
+      { sky, dt: cadence, phone, markings: crossings },
+    )
+    // The map boundary alone does not contain building setbacks, handrails
+    // or trees. Sample the live world, including both ends of each segment,
+    // before simulating travel and waiting for traffic below.
+    const clearance = await p.evaluate(
+      (paths) => {
+        const { world } = window.shop
+        let samples = 0
+        for (const [i, path] of paths.entries()) {
+          for (let j = 1; j < path.length; j++) {
+            const [x, z] = path[j - 1]
+            const [u, v] = path[j]
+            const count = Math.max(1, Math.ceil(Math.hypot(u - x, v - z) / 0.08))
+            for (let k = 0; k <= count; k++) {
+              const t = k / count
+              const a = x * (1 - t) + u * t
+              const b = z * (1 - t) + v * t
+              if (!world.clear(a, b, 0.255)) throw Error('Blocked segment ' + [i, j, a, b])
+              samples++
+            }
+          }
+        }
+        return samples
+      },
+      routes.map(({ path }) => path),
     )
     const snapshots = [],
       trips = [],
@@ -210,6 +265,11 @@ async function check(phone, sky) {
           if (out) await writeFile(out + '/' + key + '-' + n + '.jpg', Buffer.from(image, 'base64'))
           snapshots.push({ i, back, ...data })
         }
+        assert.deepEqual(
+          entry.signals.map(([arm]) => arm),
+          back ? outbound[i].toReversed() : outbound[i],
+          key + ' route ' + (i + 1) + (back ? ' back' : ' out'),
+        )
         trips.push(entry)
         console.log(
           key,
@@ -237,21 +297,22 @@ async function check(phone, sky) {
     ])
       assert.ok(loaded.includes(m), key + ' ' + m)
     assert.deepEqual(
-      [...arms].filter((g) => g >= 6).sort((a, b) => a - b),
-      [6, 7, 8, 9, 10, 11, 12, 13, 14],
+      [...arms].filter((g) => g >= firstArm).sort((a, b) => a - b),
+      requiredArms,
     )
-    assert.equal(snapshots.length, 64)
+    assert.equal(snapshots.length, routes.length * 2 * 4)
     assert.deepEqual(errors, [])
     if (out)
       await writeFile(
         out + '/' + key + '.json',
-        JSON.stringify({ trips, snapshots, loaded }, null, 2) + '\n',
+        JSON.stringify({ trips, snapshots, loaded, clearance }, null, 2) + '\n',
       )
     console.log(
       'PASS',
       JSON.stringify({
         key,
         routes: trips.length,
+        clearance,
         frames: snapshots.length,
         metres: Math.round(trips.reduce((n, r) => n + r.meters, 0)),
         models: loaded.length,

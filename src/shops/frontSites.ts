@@ -1,3 +1,4 @@
+import { gokoBoards } from './gokoBoards.ts'
 import { civicProps, facadeOutline, itPodium, skyline, towerProjection } from './junctionSites.ts'
 import { elevation } from '../pavement.ts'
 import type { Bounds, Point } from '../bounds.ts'
@@ -30,7 +31,21 @@ function address(
 ): Address {
   // Weekday references with identifiable published times are listed in design/sources.md.
   const hoursSource = [
+    'arcade', // Ikkenme Sakaba, regular hours on the operator's site
+    'supper', // Oura building, Curry no Ie (regular weekday hours)
+    'noodle', // Miharado. Old keys retain asset and test continuity across tenant changes.
+    'steps', // Shinanoya, Monday through Thursday.
+    'natori', // New Tomochin Ramen, regular 24h operation
+    'milano', // Yaichattei, Mon/Tue
+    'daio', // Yakiton Daio, Mon–Thu
+    'en', // Yakiniku En, Mon–Thu
+    'post', // KAITORI DAIKICHI
+    'quick', // Brandear
+    'lanes', // Ichikakudo
+    'bank',
     'bic',
+    'goko',
+    'katsu',
     'donut',
     'stretch',
     'sandwich',
@@ -52,18 +67,18 @@ function address(
 // Opening hours drive local light, shades and blinds only. Access stays on
 // the pavement. A zero pair is a permanent service light or a 24-hour shop.
 export const addresses = [
-  address('noodle', '6b6be0fe', [0], [0], 16.7, 0.24, 660, 120, true),
-  address('steps', '0327b84f', [0], [0], 13.7, 0.62, 600, 1260, true),
-  address('quick', '0e70d2eb', [5], [0], 32.8, 0.78, 420, 1380, true),
-  address('lanes', '4896be16', [0], [0, 1], 18.4, 0.38, 1020, 60, true),
-  address('phone', 'ba7786af', [0], [0], 16.7, 0.89, 600, 1200, true),
+  address('noodle', '6b6be0fe', [0], [0], 16.7, 0.65, 600, 1080, true),
+  address('steps', '0327b84f', [0], [0], 13.7, 0.62, 720, 1260, true),
+  address('quick', '0e70d2eb', [5, 4, 6], [0], 32.8, 0.54, 600, 1140),
+  address('lanes', '4896be16', [0, 5], [0, 1], 18.4, 0.55, 0, 0),
+  address('phone', 'ba7786af', [0, 1], [0], 16.7, 0.89, 600, 1290),
   address('donut', 'db74685c', [4, 3], [0], 37.9, 0.48, 480, 1320),
   address('azalea', 'cd3d456d', [0, 8, 7, 6], [1, 2, 4, 5], 29.2, 0.7, 450, 1320),
   address('grill', '4d4b4fb9', [4], [0], 12.6, 0.08, 900, 1380),
   address('sandwich', 'e6d94105', [1, 2], [0], 24.7, 0.62, 510, 1260),
-  address('supper', '0ab57270', [4], [0], 11.8, 0.14, 990, 30),
+  address('supper', '0ab57270', [4, 0, 1], [0], 11.8, 0.76, 660, 1320),
   address('stretch', 'a9c6b538', [4], [0], 29.8, 0.68, 660, 1260),
-  address('post', 'f8f7157c', [2], [0], 16.2, 0.67, 510, 1170),
+  address('post', 'f8f7157c', [2], [0], 16.2, 0.67, 600, 1140),
   address('print', 'eea67645', [3, 2, 1], [0, 1], 31.2, 0.93, 540, 1320),
   address('bank', 'f32b2fc9', [4, 5], [0, 1], 29.1, 0.83, 540, 1020),
   address('passage', '2c98e62f', [3, 2], [1], 19.1, 0.36, 660, 1380),
@@ -71,10 +86,10 @@ export const addresses = [
   address('family', '6ab42d76', [4, 0, 1], [1, 2, 3], 10.6, 0.98),
   address('parking', 'b8d875a0', [2, 3, 1], [1], 5.7, 0.73),
   address('hotel', '17ab934b', [3], [0], 22.5, 0.3),
-  address('arcade', '4881a7d7', [3], [1], 27.5, 0.62, 540, 1320, true),
+  address('arcade', '4881a7d7', [3], [1], 27.5, 0.62, 480, 0, true),
   address('lodge', '77eed759', [8], [0], 23.5, 0.34, 0, 0, true),
-  address('offices', '05d98647', [5], [0], 17.3, 0.77, 510, 1155, true),
-  address('delivery', 'efecebd0', [6], [0], 27.3, 0.67, 390, 1080, true),
+  address('offices', '05d98647', [5], [0], 17.3, 0.35, 1020, 1380, true),
+  address('delivery', 'efecebd0', [6, 5, 4], [0], 27.3, 0.67, 420, 1320, true),
   // The five radiating streets. Bay IDs denote distinct functions, not
   // extra equal-width stores. A shared survey shell can contain two addresses.
   address('center', 'c8b7bd1b', [4, 3, 5, 6], [0, 1, 2], 29.88, 0.54, 660, 1200),
@@ -93,11 +108,23 @@ export const addresses = [
   address('notoya', 'e809d906', [0, 1], [0], 21, 0.91),
   // Edge 0 of 1-16-3 faces Azalea. The skyline and park-side delivery face
   // belong to northRow. Don't replace its roof sign with a second billboard.
+  // Four short frontages between the side street and the turning point
+  // of the existing walk. Only the chamfer at 1-20-2 turns the corner.
+  address('milano', 'c8e55262', [2], [0], 17.3, 0.36, 900, 0),
+  address('daio', 'd1639977', [4], [0], 12.2, 0.32, 780, 1410),
+  address('en', 'd4c2b73a', [2], [0], 9.5, 0.34, 690, 1410),
+  address('natori', 'd9f6e803', [1, 2, 3], [0], 9.4, 0.81),
   address('bic', 'ef883f98', [0], [0, 2], 26.98, 0.76, 600, 1260),
+  // Bus stop 91. The lower two bays at the back of edge 5 stay in northSites.
+  address('goko', '7e8c3f4c', [4, 5], [0, 1, 2], 20.8, 0.64, 600, 1140),
+  // One through restaurant, two entrances, a separate basement stair at the chamfer.
+  address('katsu', '92ab0403', [3, 2, 1], [0], 27.12, 0.76, 420, 1380),
 ]
 export const junction = new Set([
   'notoya',
   'bic',
+  'goko',
+  'katsu',
   'tower',
   'sumitomo',
   'center',
@@ -140,7 +167,9 @@ export function frontLayout(buildings: { id: string; p: Point[] }[]) {
     const c = Math.cos(angle),
       s = Math.sin(angle)
     const level = Math.max(
-      ...edges.flatMap((i) => [polygon[i], polygon[(i + 1) % polygon.length]]).map((p) => elevation(...p)),
+      ...edges
+        .flatMap((i) => [polygon[i], polygon[(i + 1) % polygon.length]])
+        .map((p) => elevation(...p)),
     )
     const height = roof - level
     const local = ([u, v]: Point): Point => [
@@ -179,19 +208,32 @@ export function frontLayout(buildings: { id: string; p: Point[] }[]) {
     for (const { sill, top, p, loop } of skyline(lot, polygon, roof))
       for (let i = 0; i < (loop ? p.length : p.length - 1); i++)
         faces.push(project(-i - 1, p[i], p[(i + 1) % p.length], sill, top))
-    return { ...address, origin: a, yaw: -angle, level, height, faces, outline: polygon.map(local) }
+    return {
+      ...address,
+      origin: a,
+      yaw: -angle,
+      level,
+      height,
+      faces,
+      outline: polygon.map(local),
+      ...(address.name === 'goko' ? { boards: gokoBoards() } : {}),
+    }
   })
   // Pack tall elevations first. Only sort a list of references, never
   // parcels, rooms or Blender frames: each keeps its source face index.
-  const rows: { used: number; y: number }[] = []
+  const rows: { used: number; y: number; h: number }[] = []
   let height = 0
   const panels = sites.flatMap((s) => s.faces).sort((a, b) => b.h - a.h)
-  for (const face of panels) {
+  // Reuse space at the end of the sheet. A pair of sign faces shares
+  // one print. Leave the UVs of all masonry and window strips intact.
+  const labels = new Set(sites.flatMap((s) => s.boards?.map((b) => b.label) ?? []))
+  const lettering = [...labels].map((label) => ({ label, w: 17, h: 60, u: 0, v: 0 }))
+  for (const face of [...panels, ...lettering]) {
     const width = face.w + 2 * plateGap
     if (width > plateWidth) throw new Error('Elevation wider than the street atlas')
-    let row = rows.find((r) => r.used + width <= plateWidth)
+    let row = rows.find((r) => r.h >= face.h && r.used + width <= plateWidth)
     if (!row) {
-      row = { used: 0, y: height }
+      row = { used: 0, y: height, h: face.h }
       rows.push(row)
       height += face.h + 2 * plateGap
     }
@@ -199,7 +241,7 @@ export function frontLayout(buildings: { id: string; p: Point[] }[]) {
     face.v = row.y + plateGap
     row.used += width
   }
-  return { sites, width: plateWidth, height, gap: plateGap }
+  return { sites, width: plateWidth, height, gap: plateGap, lettering }
 }
 export type FrontSite = ReturnType<typeof frontLayout>['sites'][number]
 
@@ -223,6 +265,35 @@ export function streetCap(site: Address | undefined, p: Point[]) {
 // Kept in the permanent collision layer: doors, queues and NPCs see them
 // even while the nearest file is loading or is no longer resident.
 export const projection: Record<string, [side: number, start: number, end: number, depth: number][]> = {
+  milano: [
+    [0, 1.42, 2.067, 0.474],
+    [0, 4.127, 4.963, 0.59],
+  ],
+  daio: [
+    [0, 0.094, 1.491, 0.49],
+    [0, 2.249, 2.697, 0.49],
+  ],
+  en: [
+    [0, 0.081, 0.979, 0.632],
+    [0, 2.142, 3.098, 0.491],
+  ],
+  natori: [
+    [0, 2.454, 2.953, 0.396],
+    [2, 0.081, 0.472, 0.28],
+    [1, 1.197, 1.693, 0.337],
+  ],
+  post: [
+    [0, 0, 0.406, 0.788],
+    [0, 3.492, 4.567, 0.87],
+  ],
+  phone: [
+    [1, 0.413, 1.013, 0.412],
+    [1, 4.037, 4.644, 0.412],
+  ],
+  lanes: [
+    [0, 3.974, 4.399, 0.303],
+    [1, 0.891, 1.514, 0.428],
+  ],
   bic: [
     [0, 10.318, 11.01, 0.31],
     [0, 20.437, 21.13, 0.31],
@@ -239,8 +310,8 @@ export const projection: Record<string, [side: number, start: number, end: numbe
     [0, 6.427, 7.249, 0.456],
   ], // returns along the raised sill, lantern and weighted sign
   supper: [
-    [0, 0.108, 0.951, 0.384],
-    [0, 1.361, 1.801, 0.597],
+    [0, 4.93, 5.51, 0.388],
+    [1, 0.207, 1.614, 0.474],
   ],
   sandwich: [
     [0, 0, 0.894, 0.438],

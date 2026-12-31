@@ -15,30 +15,46 @@ def assemble(here, dest):
     margin = meta["gap"]
     sheet = np.full((meta["height"], meta["width"], 3), 117, dtype=np.uint8)
     used = np.zeros(sheet.shape[:2], dtype=bool)
+
+    def paste(face, image, tag):
+        w, h = image.size
+        if (w, h) != (face["w"], face["h"]):
+            raise ValueError(f"Wrong plate size for {tag}")
+        x, y = face["u"], face["v"]
+        bounds = np.s_[y - margin : y + h + margin, x - margin : x + w + margin]
+        if (
+            x < margin
+            or y < margin
+            or x + w + margin > meta["width"]
+            or y + h + margin > meta["height"]
+            or np.any(used[bounds])
+        ):
+            raise ValueError(f"Atlas overlap or bounds error for {tag}")
+        used[bounds] = True
+        sheet[bounds] = np.pad(
+            np.asarray(image), [(margin, margin), (margin, margin), (0, 0)], mode="edge"
+        )
+
     for name, building in data.items():
         for i, face in enumerate(building["faces"]):
             image = Image.open(here / "output" / f"{name}-plane-{i}.png").convert("RGB")
-            w, h = image.size
-            if (w, h) != (face["w"], face["h"]):
-                raise ValueError(f"Wrong plate size for {name} face {i}")
-            x, y = face["u"], face["v"]
-            bounds = np.s_[y - margin : y + h + margin, x - margin : x + w + margin]
-            if (
-                x < margin
-                or y < margin
-                or x + w + margin > meta["width"]
-                or y + h + margin > meta["height"]
-                or np.any(used[bounds])
-            ):
-                raise ValueError(f"Atlas overlap or bounds error for {name} face {i}")
-            used[bounds] = True
-            sheet[bounds] = np.pad(
-                np.asarray(image), [(margin, margin), (margin, margin), (0, 0)], mode="edge"
-            )
-    # With the Azalea frontage the 3291-line WebP is 679 kB at Q89,
-    # vs 750 kB at Q90. Extra mean absolute error < 0.06 per 8-bit
-    # channel. This is the distant sheet; close-up type stays lossless.
-    Image.fromarray(sheet).save(dest, quality=89, method=6)
+            paste(face, image, f"{name} face {i}")
+
+    # The same original typography is used on both sides of the corner.
+    # Include the frame in the art so the thin sides never Z-fight the case.
+    if meta["lettering"]:
+        labels = json.loads((here / "output" / "goko.json").read_text())
+        page = Image.open(here / "output" / "goko.png").convert("RGB")
+        for panel in meta["lettering"]:
+            label = panel["label"]
+            x, y, w, h = labels[label]
+            rim = Image.new("RGB", (panel["w"], panel["h"]), (146, 142, 137))
+            art = page.crop((x, y, x + w, y + h))
+            rim.paste(art.resize((rim.width - 2, rim.height - 2), Image.Resampling.LANCZOS), (1, 1))
+            paste(panel, rim, label)
+    # Q87 keeps all orthographic faces at the original texel density.
+    # Close lettering is lossless and independent of these distant views.
+    Image.fromarray(sheet).save(dest, quality=87, method=6)
     print("street metres at 12 px/m", sheet.shape, dest.stat().st_size, "bytes")
 
 

@@ -6,6 +6,7 @@ import { corners } from './junctionKerbs.ts'
 import type { Point } from './bounds.ts'
 import { addresses } from './shops/frontSites.ts'
 import { streetHours } from './shops/frontHours.ts'
+import { lanternBrackets, lanternReach } from './avenuePlan.ts'
 
 const axes: Point[][] = [
   [
@@ -184,9 +185,9 @@ export function paintJunction(ctx: CanvasRenderingContext2D, roads: { type: stri
     contact(flag, yaw, 0.392, 0.393, 0.61)
     contact(at(bench, back - 0.269), yaw, 1.048, 0.481, 0.63)
   }
-  for(const {at,uprights,yaw,back,flag} of northBays) {
-    for(const u of uprights) contact(at(u,back),yaw,.283,.297,.571)
-    contact(flag,yaw,.352,.442,.535)
+  for (const { at, uprights, yaw, back, flag } of northBays) {
+    for (const u of uprights) contact(at(u, back), yaw, 0.283, 0.297, 0.571)
+    contact(flag, yaw, 0.352, 0.442, 0.535)
   }
   for (const p of tubs) contact(p, azaleaYaw, 0.741, 0.56, 0.78)
   ctx.save()
@@ -230,29 +231,34 @@ export function paintJunction(ctx: CanvasRenderingContext2D, roads: { type: stri
   }
 }
 
-const aura = ['wics', 'sugiyama', 'tower', 'center', 'stone'].map((n) =>
-  addresses.find((a) => a.name === n)!,
-)
-export function junctionHours(minute: number, v: T.Vector4) {
-  v.set(
-    streetHours(aura[0], minute),
-    streetHours(aura[1], minute),
-    streetHours(aura[2], minute),
-    streetHours(aura[3], minute),
-  )
+// Resolve once. If a tenant disappears on a future resurvey, leave just
+// that spill dark and keep the rest of the block (and the game) usable.
+function schedule(name: string) {
+  const site = addresses.find((a) => a.name === name)
+  if (!site) {
+    console.warn('Missing street lighting address', name)
+    return () => 0
+  }
+  return (minute: number) => streetHours(site, minute)
 }
-export function galleryLight(minute: number) {
-  return streetHours(aura[4], minute)
+const [wics, sugiyama, tower, center] = ['wics', 'sugiyama', 'tower', 'center'].map(schedule)
+export function junctionHours(minute: number, v: T.Vector4) {
+  v.set(wics(minute), sugiyama(minute), tower(minute), center(minute))
+}
+export const galleryLight = schedule('stone')
+const [curry, yakiniku, yakiton, milano] = ['supper', 'en', 'daio', 'milano'].map(schedule)
+export function alleyHours(minute: number, v: T.Vector4) {
+  return v.set(curry(minute), yakiniku(minute), yakiton(minute), milano(minute))
 }
 // Bake only the radii of the pools. The night, weather and trading factors
 // are supplied by the game, including the wet street below the light.
 export function junctionPools() {
   const c = document.createElement('canvas')
-  c.width = 352
+  c.width = 376
   c.height = 240
   const ctx = c.getContext('2d')!
   ctx.fillStyle = '#000'
-  ctx.fillRect(0, 0, 352, 240)
+  ctx.fillRect(0, 0, c.width, c.height)
   ctx.scale(2, 2)
   ctx.translate(132, 220)
   ctx.globalCompositeOperation = 'lighter'
@@ -282,16 +288,49 @@ export function junctionPools() {
   face(-91.83, -124.35, -103.57, -148.94, 12, '#910000')
   face(-104.28, -148.74, -119.18, -153.1, 7, '#9c0000')
   face(-41.16, -123.13, -60.74, -117.38, 9, '#009600')
+  // The restaurant lane reuses the channels off the eastern edge of the junction.
+  // No additional texture, draw or real-time point light. Lamp positions follow
+  // the brackets, while the service windows below switch off independently.
+  for (const [x, z, dx, dz] of lanternBrackets)
+    glow(x + dx * lanternReach, z + dz * lanternReach, 4.31, '#000066')
+  for (const x of [42.2, 43.97, 45.58, 47.67]) glow(x, -137.97, 3.54, '#8a0000')
+  for (const [x, z] of [
+    [40.08, -134.73],
+    [40.13, -136.13],
+    [41.04, -137.08],
+  ])
+    glow(x, z, 3.21, '#800000')
+  for (const [x, z] of [
+    [39.83, -146.34],
+    [39.81, -144.85],
+    [41.32, -143.18],
+    [43.16, -143.14],
+  ])
+    glow(x, z, 2.98, '#007700')
+  for (const z of [-147.6, -149.39, -151.2]) glow(32.84, z, 3.26, '#680000')
+  for (const z of [-144.22, -145.84]) glow(32.82, z, 3.32, '#008400')
+  for (const z of [-142.32, -140.47]) glow(32.97, z, 3.22, '#7d0000')
   const map = new T.CanvasTexture(c)
   map.flipY = false
   return map
 }
 
 export const poolFragment = `
-   if(pt.y< -100. && pt.x<44. && pt.x> -132. && pt.y> -220.){
-      vec3 pools=texture2D(gosaro,(pt+vec2(132.,220.))/vec2(176.,120.)).rgb;
+   if(pt.y< -100. && pt.x<56. && pt.x> -132. && pt.y> -220.){
+      vec3 pools=texture2D(gosaro,(pt+vec2(132.,220.))/vec2(188.,120.)).rgb;
       vec3 light=vec3(.59,.56,.487)*pools.b;
-      if(pt.y< -169.){
+      if(pt.x>28. && pt.y> -169.){
+        // No 24 h light from the curry counter after 22:00. The other
+        // side, New Tomochin, continues to serve through the night.
+        if(pt.x>36.52){
+          light+=pools.r*vec3(.9,.52,.17)*alleyHours.x + pools.g*vec3(.81,.666,.48);
+        }else{
+          float en=smoothstep(-145.48,-144.34,pt.y);
+          vec3 bar=mix(vec3(.92,.49,.19)*alleyHours.w,vec3(.84,.57,.34)*alleyHours.y,en);
+          light+=pools.r*bar+pools.g*vec3(.93,.381,.139)*alleyHours.z;
+        }
+      }
+      else if(pt.y< -169.){
         vec3 display=pt.x< -103. ? vec3(.82,.67,.49)*galleryHour : vec3(.62,.74,.87)*junctionHours.x;
         light+=pools.g*display+pools.r*vec3(.93,.51,.22)*junctionHours.y;
       }

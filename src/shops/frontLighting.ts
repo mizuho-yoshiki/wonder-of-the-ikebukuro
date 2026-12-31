@@ -1,29 +1,42 @@
-export const storeIndex: Record<string, number> = {
-  donut: 1,
-  family: 2,
-  grill: 3,
-  parking: 4,
-  azalea: 5,
-  bank: 6,
-  sandwich: 7,
-  stretch: 8,
-  supper: 9,
-  print: 10,
-  center: 11,
-  wics: 12,
-  sugiyama: 13,
-  sumitomo: 14,
-  tower: 15,
-  stone: 16,
-  strix: 17,
-  civic: 18,
-  westpark: 19,
-  bic: 20,
-}
+// The first 3.763 m belong to the corner phone shop, including its
+// back wall. The stair runs behind it from the side street (goko.py).
+const komachiStair = 'p.x>11.49 && p.z>3.80 && dot(p.xz-vec2(17.92253,0.),vec2(-.528,.849))>4.8'
 
 // Same zone selection on the glazing and the fittings behind it. Distances
 // are local Blender metres. p.y is the height above the pavement.
 export const tenantPower = `
+if(look.w==36.){
+  if(p.y>11.45)power=.05;
+  else if(p.y>7.21)power=tenants.x;
+  else if(p.y>3.94)power=p.x<0. && p.z<1.96?tenants.z:tenants.y;
+  else if(p.y<-.1 || (p.z<2.39 && (p.x<.03 || p.x<2.416 && p.y<2.58)))power=tenants.z;
+  else if(p.x< -1.97 && p.z>7.006 && p.z<9.1 && p.y<2.04)power=tenants.w;
+}
+if(look.w==35.){
+  // Front, lift and Komachi Street doorway share one model. Each of the
+  // upper leases keeps its weekday hours after the phone shops close.
+  if(p.y>17.02)power=tenants.w;
+  else if(p.y>13.76)power=.06; // Unconfirmed 5F, only the common light.
+  else if(p.y>10.49)power=tenants.z;
+  // The clinic blade on the street column advertises the other side of 3F.
+  else if(abs(p.x-15.889)<.11 && p.z<-.25 && abs(p.y-8.587)<1.33)power=tenants.x;
+  // Sushi occupies the right side of both floors. End its side
+  // frontage on the mullion, not halfway across a pane of glass.
+  else if(p.y>3.96 && p.x>10.36 && dot(p.xz-vec2(17.92253,0.),vec2(-.528,.849))<11.301)power=tenants.y;
+  else if(p.y>7.22)power=tenants.x;
+  else if(p.y<=3.96 && ${komachiStair})power=tenants.y;
+  // Keep the two bays of the front lobby off the long 2F side windows.
+  else if(p.z<6. && p.x>8.06 && p.x<10.59)power=.27+.55*max(max(tenants.x,tenants.w),max(tenants.y,tenants.z));
+  else if(p.z<6. && p.x>5.88 && p.x<=8.06)power=.16;
+  else power=shopPhase.y; // Phone shops and assumed 10–19 salon on 2F left.
+}
+if(look.w==34.){
+  if(p.x>9.32 && p.y<3.28)power=tenants.y;
+  if(p.y>4.55 && p.y<7.8)power=tenants.x;
+}
+if(look.w==10. && p.x>10.84 && p.z<7. && p.y<4.71)power=max(power,.46);
+if(look.w==24. && p.x<2.155 && p.z>.3 && p.y<5.719)power=.26;
+if(look.w==22. && p.x>=4.18 && p.y<3.53)power=p.x<7.51?tenants.x:tenants.y;
 if(look.w==20. && p.x>=4.01 && p.x<10.31 && p.y<8.02)power=tenants.x;
 // I.TOWER shares a lobby but the second floor belongs to the donut shop.
 // The department store shares a portico with a station entrance.
@@ -35,6 +48,18 @@ if(look.w==5.){
   if(p.y<3.4 && ((p.x>4.56 && p.x<12.76 && p.z<8.8) || (along>22.61 && along<30.58 && p.z>10.)))
     power=tenants.y;
   else if(p.y<3.4)power=tenants.x;
+}
+if(look.w==6. && p.y<3.78){
+  // The first mesh edge is the service lane. Resolve Azalea-dori from
+  // the actual angle of edge 5, including the projecting fascia.
+  vec2 offset=p.xz-vec2(20.919742,0.);
+  float u=dot(offset,vec2(.005164,.999987));
+  float d=dot(offset,vec2(-.999987,.005164));
+  if(d>8. && u<.4)power=.19;
+  else if(u<5.733)power=tenants.y;
+  else if(u<9.55)power=d>4.08?power:tenants.x;
+  else if(u<13.109)power=tenants.z;
+  else power=tenants.w;
 }
 if(look.w==7.){
   if(p.x>5.71 && p.y<3.64)power=tenants.y;
@@ -70,6 +95,17 @@ if(look.w==13.){
   else if(p.x>11.134 && p.y<6.32)power=tenants.y;
   else if(p.y>3.815)power=tenants.w;
 }
+if(look.w==30.){
+  // Separate leases above the pub. The stairs remain lit under every sign.
+  if(p.x>4.66 && p.x<4.944 && p.z<-.283 && p.y>3.913 && p.y<7.044)power=tenants.y;
+  else if (p.x<1.414 && p.y<4.01)power=tenants.x;
+  else if (p.y>5.611)power=tenants.z;
+  else if(p.y>3.8 || p.z<-.71)power=tenants.y;
+}
+// The service lobby stays lit after the separately let shop closes.
+if((look.w==27. && p.x<4.04 && p.y<3.32) ||
+   (look.w==28. && p.x>9.74 && p.y<3.84) ||
+   (look.w==26. && p.x<1.61 && p.y<3.19))power=.396;
 // The hotel frontage is historical. Keep an exterior marker light and
 // samples in an unstaffed, dim case without advertising opening hours.
 if(look.w==17. && p.y<3.7 && p.z>.01)power*=.23;
@@ -89,7 +125,90 @@ float depth=min(p.z,min(dot(vec3(p.xz,1.),returns[0]),dot(vec3(p.xz,1.),returns[
 float windows=1.-smoothstep(2.81,3.55,h);
 float spot=0.;
 float bay=1.82;
-if(look.w==20.){
+if(look.w==36.){
+  bool stair=p.x<2.42 && p.z<2.36;
+  lamp=stair?vec3(1.,.645,.348):vec3(1.,.842,.609);
+  float hatch=abs(p.x-4.41);
+  float island=length(vec2(max(0.,abs(p.x-1.245)-1.91),p.z-6.154));
+  spot+=stair?.38:.586+.296*exp(-.971*island);
+  wash+=stair?.37*exp(-1.066*abs(h-1.17)):.486*exp(-1.461*hatch-.186*abs(p.z-5.296));
+}else if(look.w==35.){
+  float foyer=step(8.06,p.x)*(1.-step(10.59,p.x));
+  float entrance=step(5.88,p.x)*(1.-step(8.06,p.x));
+  float side=${komachiStair} ? 1. : 0.;
+  lamp=mix(vec3(.969,.984,1.),vec3(1.,.872,.626),max(max(foyer,side),step(4.,h)));
+  spot+=(.74+.35*exp(-1.77*abs(p.z-1.857)))*(1.-entrance*.82);
+  wash+=.271*exp(-1.93*abs(h-2.617)-1.47*max(depth,0.));
+}else if(look.w==30.){
+  float lobby=1.-smoothstep(1.31,1.49,p.x);
+  lamp=mix(vec3(1.,.716,.427),vec3(1.,.884,.761),lobby);
+  spot+=mix(.31,.834,lobby)+.48*exp(-1.33*abs(p.z-1.44));
+  wash+=.216*exp(-2.431*abs(h-2.39)-2.34*abs(p.z-.2));
+}else if(look.w==31.){
+  lamp=vec3(1.,.746,.421);
+  float bulbs=abs(mod(p.x+.019,.548)-.274);
+  wash+=.693*exp(-3.417*abs(h-2.067)-2.116*abs(p.z+.283)-1.842*bulbs);
+  spot+=.561+.39*exp(-.756*abs(p.x-1.162));
+}else if(look.w==32.){
+  lamp=vec3(1.,.688,.327);
+  float hood=length(vec2(min(abs(p.x-.702),abs(p.x-2.55)),min(abs(p.z-1.343),abs(p.z-3.094))));
+  spot+=.291+.482*exp(-1.133*hood);
+  wash+=.469*exp(-1.612*hood-2.532*abs(h-.981));
+}else if(look.w==33.){
+  lamp=vec3(1.,.94,.829);
+  float ticket=length((p.xz-vec2(3.366,2.36))*vec2(.751,.927));
+  spot+=.91+.384*exp(-1.64*ticket);
+  wash+=.226*exp(-1.693*abs(h-2.311)-.953*max(0.,depth));
+}else if(look.w==34.){
+  float lobby=step(9.32,p.x);
+  lamp=mix(vec3(1.,.741,.473),vec3(1.,.916,.779),lobby);
+  spot+=.592+.475*exp(-.661*abs(p.z-2.2));
+  wash+=.374*exp(-.93*abs(h-1.635)-.925*abs(p.z-3.98));
+}else if(look.w==23.){
+  // East alley. Leave the metalwork and grilles subdued.
+  float porch=step(2.29,p.x)*(1.-step(5.87,p.x))*smoothstep(-.81,-.37,p.z);
+  spot+=porch*.73*exp(-.59*abs(p.z-1.616));
+  wash+=.28*exp(-2.72*abs(h-2.72)-1.41*abs(p.x-4.062));
+}else if(look.w==26.){
+  lamp=vec3(1.,.762,.442);
+  spot+=p.x>1.74 ? .58 : .2;
+  wash+=.28*exp(-1.9*abs(h-1.65)-1.35*abs(p.z-1.44));
+}else if(look.w==27.){
+  lamp=p.x<4.06 ? vec3(1.,.904,.782) : vec3(1.,.634,.239);
+  spot+=p.x<4.06 ? .41 : .634*exp(-.442*abs(p.x-9.97));
+  wash+=.56*exp(-2.514*abs(h-2.79)-3.58*abs(p.z))*step(4.06,p.x);
+}else if(look.w==28.){
+  lamp=vec3(1.,.836,.621);
+  spot+=(p.x>0.&&p.x<9.722) ? .62 : .35;
+  wash+=.64*exp(-2.176*length((p-vec3(2.073,.783,.32))*vec3(.658,.966,2.31)));
+}else if(look.w==29.){
+  spot+=.68*exp(-.315*abs(p.x-8.624));
+  wash+=.339*exp(-2.072*abs(p.z-.034)-.97*abs(h-3.145));
+}else if(look.w==25.){
+  lamp=vec3(1.,.912,.746);
+  spot+=.391+.657*exp(-.692*length((p.xz-vec2(2.566,2.539))*vec2(1.,.47)));
+  wash+=.529*exp(-1.97*abs(h-1.761)-2.499*abs(p.z-4.893));
+}else if(look.w==24.){
+  float lobby=smoothstep(.04,.43,p.z)*(1.-smoothstep(1.48,1.97,p.z));
+  float booth=smoothstep(2.14,2.29,p.x)*smoothstep(1.46,1.82,p.z);
+  lamp=vec3(1.,.913,.786);
+  spot+=lobby*.291+booth*(.53+.51*exp(-1.12*abs(p.z-4.01)));
+  wash+=.287*exp(-3.19*abs(h-2.51)-2.88*abs(p.z));
+}else if(look.w==21.){
+  float entry=smoothstep(2.21,2.58,p.x)*(1.-smoothstep(7.11,7.32,p.x));
+  float behind=entry*smoothstep(.202,.464,p.z);
+  lamp=vec3(.982,.852,.694);
+  float counter=length((p.xz-vec2(4.665,3.093))*vec2(.724,1.241));
+  spot+=behind*(.47+.7*exp(-.814*counter));
+  wash+=entry*.351*exp(-4.1*abs(h-3.08)-4.4*abs(p.z));
+  wash+=behind*.214*exp(-2.27*abs(h-1.74)-1.1*abs(p.z-4.433));
+}else if(look.w==22.){
+  lamp=vec3(1.,.699,.357);
+  if(p.x>4.173){
+    spot+=.304*exp(-.644*abs(p.z-1.358));
+    wash+=.352*exp(-2.629*abs(h-2.534)-2.98*abs(p.z));
+  }
+}else if(look.w==20.){
   // Three distinct pools behind the frontage. No blue phone light on the jackets.
   float aisle=1.-smoothstep(3.06,3.42,h);
   if(p.x>10.31){
@@ -158,12 +277,31 @@ if(look.w==20.){
     spot+=.31+.412*exp(-.51*length(p.xz-vec2(8.771,4.425)));
     wash+=.163*exp(-1.19*abs(h-2.544))*exp(-.49*abs(p.z));
   }else{
+    if(p.x>39.33 && p.z<7.427){
+      lamp=vec3(1.,.894,.732);
+      spot+=.491*exp(-.146*abs(p.z-1.934));
+      wash+=.252*exp(-1.766*abs(p.x-39.614)-.676*abs(h-3.212));
+    }
     windows*=.16+.84*max(smoothstep(39.1,39.64,p.x),1.-smoothstep(.05,2.4,p.x));
     power=max(power,.19);
   }
 }else if(look.w==6.){
-  // A bank branch faces the return. The alley gets only the night doorway light.
-  windows*=.16+.84*smoothstep(.88,1.89,p.z);
+  vec2 offset=p.xz-vec2(20.919742,0.);
+  float u=dot(offset,vec2(.005164,.999987));
+  float d=dot(offset,vec2(-.999987,.005164));
+  windows*=.13+.87*smoothstep(1.72,2.72,u);
+  if(u<5.733 && d<8.){
+    lamp=vec3(1.,.718,.427);
+    spot+=.47+.34*exp(-.82*abs(u-2.35))*smoothstep(.82,1.79,d);
+    wash+=.294*exp(-2.742*abs(h-3.112)-1.962*abs(d));
+  }else if(u<9.55 && u>=5.733){
+    lamp=vec3(1.,.916,.743);
+    spot+=.413;
+  }else if(u>=9.55 && u<13.109){
+    lamp=vec3(1.,.708,.429);
+    spot+=.198+.86*exp(-1.324*abs(u-11.619));
+    wash+=.498*exp(-1.6*abs(u-11.619)-.706*abs(h-1.63)-1.192*abs(d-.17));
+  }
 }else if(look.w==7.){
   if(p.x<5.71){
     lamp=vec3(1.,.729,.451);
@@ -192,6 +330,9 @@ if(look.w==20.){
   wash+=.96*exp(-2.608*length(p-vec3(1.59,1.859,-.374)));
 }else if(look.w==10.){
   // Lit workstations on the back wall, diffuse paper light across the splay.
+  float lobby=smoothstep(10.688,11.113,p.x);
+  spot+=lobby*(.392+.611*exp(-.523*abs(p.z-3.839)));
+  lamp=mix(lamp,vec3(.99,.901,.785),lobby);
   float copyRoom=1.-smoothstep(4.16,5.58,p.x);
   spot+=copyRoom*(.134+.392*exp(-1.06*abs(p.z-5.96)));
   wash+=copyRoom*.549*exp(-2.77*abs(depth-.326)-1.024*abs(h-1.44));
@@ -310,6 +451,32 @@ wash+=.119*exp(-3.28*abs(h-3.073))*(1.-smoothstep(.274,.711,depth));
 // Streetlamps light the civic building and the Center facade throughout the
 // night. Only the bakery's spill compensation depends on closing time.
 export const frontFinish = `
+if(look.w==36. && p.x>.085 && p.x<6.485 && p.z<-.474 && h>7.487 && h<11.007) {
+  // Switch off the pixels at midnight, even while the vending machines stay on.
+  ambient=vec3(0.);
+  lamps=vec3(0.);
+  spec=vec3(.013,.016,.022);
+}
+// Recesses beside the bright appraisal booth and below the soba shop's
+// white curtain. Keep the street-facing letters independent of the shade.
+if(look.w==24. && p.x<2.155 && p.z>.141 && p.z<5.37 && p.y<5.719){
+  float shade=smoothstep(.141,2.819,p.z);
+  ambient*=1.-.751*shade;
+  lamps+=vec3(.122,.096,.062)*exp(-1.902*abs(h-4.65)-1.36*abs(p.z-4.14));
+  spec*=1.-.69*shade;
+}
+if(look.w==6. && h<2.85){
+  vec2 delta=p.xz-vec2(20.919742,0.);
+  float along=dot(delta,vec2(.005164,.999987));
+  float inset=dot(delta,vec2(-.999987,.005164));
+  if(along>10.074 && along<11.295 && inset>.843){
+    float shadow=smoothstep(.843,3.024,inset);
+    ambient*=1.-.874*shadow;
+    lamps*=1.-.768*shadow;
+    spec*=1.-.76*shadow;
+    lamps+=power*vec3(.452,.254,.106)*exp(-2.2*abs(h+1.326)-.973*abs(inset-7.016));
+  }
+}
 // Outside the closed bakery the lit lobby spills onto the bronze
 // mullions and the first shelves. Retain the unlit pendants, dark rear
 // wall and dim upper corners. No borrowed light for the office block.

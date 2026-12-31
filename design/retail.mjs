@@ -3,6 +3,8 @@
 import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { retailViews, retailStop } from '../src/shops/retailViews.ts'
+import { northShops } from '../src/shops/north.ts'
+import { northDesigns } from '../src/shops/northSites.ts'
 import { frontLayout } from '../src/shops/frontSites.ts'
 import { atOutfitter, itPodium, superseded } from '../src/shops/junctionSites.ts'
 import { Bounds, area, junctionArea, forecourtArea, porchArea, edgeDistance } from '../src/bounds.ts'
@@ -24,6 +26,15 @@ const labels = {
   bakery: '小麦と月',
   restaurant: '公園北の焼鳥店',
 }
+// Editing and clearance checks only. Preserve the v1.6.10 working frame
+// even if the new 39 Building's allotment changes. Never add it to the map.
+export function sampleBouquet(w) {
+  const reserve = northDesigns.find(({ key }) => key === 'bouquet')
+  const place = northShops(w, new T.PerspectiveCamera(), [reserve], new T.CanvasTexture())
+  place(0, [39.83, -122.68], [39.81, -114.7])
+  return reserve
+}
+
 export function surveyRetail(mobile = false, camera = new T.PerspectiveCamera(), detail = undefined) {
   const ctx = new Proxy(
     {
@@ -102,7 +113,7 @@ export function surveyRetail(mobile = false, camera = new T.PerspectiveCamera(),
 // and the extent that can be visited. Unreviewed legacy stock is provisional.
 const graphicsReview = new Map([
   ['esola', { level: 4, verdict: '制作' }],
-  ...['guitar', 'barber', 'bouquet', 'flowers', 'pharmacy', 'books', 'pottery', 'film'].map((key) => [
+  ...['guitar', 'barber', 'flowers', 'pharmacy', 'books', 'pottery', 'film'].map((key) => [
     key,
     { level: 4, verdict: '制作' },
   ]),
@@ -187,6 +198,16 @@ const publicUrl = 'https://wonder-of-the-ikebukuro.vercel.app/'
 // along the registered edge, while preserving the bay key and survey width.
 const frontSites = frontLayout(city.buildings).sites
 const focus = {
+  '7e8c3f4c-0': 3.219,
+  '7e8c3f4c-1': 9.064,
+  '7e8c3f4c-2': 14.651,
+  'c8e55262-0': 3.078,
+  'd9f6e803-0': 2.426,
+  'ba7786af-0': 3.256,
+  '0e70d2eb-0': 4.235,
+  '4896be16-0': 2.09,
+  '4896be16-1': 7.62,
+  'f8f7157c-0': 2.947,
   'ef883f98-0': 7.04,
   'ef883f98-2': 15.28,
   '69973567-0': 4.2,
@@ -203,6 +224,7 @@ const focus = {
   'it-tokyo-0': 4.914,
   'it-tokyo-2': 23.541,
   'cd3d456d-1': (4.59 + 12.75) / 2,
+  'f32b2fc9-1': 7.649,
   'cd3d456d-2': (14.013 + 18.226) / 2,
   '51ffeb23-1': 5.34,
   'eea67645-0': 0,
@@ -215,12 +237,24 @@ function marker({ key, building, l, r }) {
     l: [x, z],
     r: [u, v],
     width,
-  } = faces[key === 'd82c30d8-2' || key === '51ffeb23-1' ? 1 : 0]
+  } = faces[key === 'f32b2fc9-1' || key === 'd82c30d8-2' || key === '51ffeb23-1' ? 1 : 0]
   const d = key === '69973567-1' ? 2.506 : building === 'tower' ? 4.864 : building === 'civic' ? -2.67 : 0
   const t = focus[key] / width
   return [x + (u - x) * t + ((v - z) * d) / width, z + (v - z) * t - ((u - x) * d) / width]
 }
 function viewpoint(w, l, r, [x, z], key) {
+  if (key === 'c8e55262-0' || key === 'd9f6e803-0') {
+    const [a, b] = key === 'c8e55262-0' ? [37.877, -145.489] : [36.612, -143.693]
+    if (w.clear(a, b, 0.355)) return [a, b, rounded(Math.atan2(x - a, b - z)), 0.068, 63]
+  }
+  if (key === 'ba7786af-0') {
+    const [a, b] = [37.877, -145.489]
+    if (w.clear(a, b, 0.355)) return [a, b, rounded(Math.atan2(x - a, b - z)), 0.061, 36]
+  }
+  if (key === '0e70d2eb-0' || key.startsWith('4896be16-')) {
+    const [a, b] = key === '0e70d2eb-0' ? [75.40229, -155.89413] : [35.993, -145.935]
+    if (w.clear(a, b, 0.355)) return [a, b, rounded(Math.atan2(x - a, b - z)), 0.06, 62]
+  }
   const stop = {
     '69973567-0': 'outdoor',
     '69973567-1': 'exit1b',
@@ -242,6 +276,10 @@ function viewpoint(w, l, r, [x, z], key) {
   }[key]
   if (stop) return Object.values(retailStop(stop).pose)
   if (key === 'eea67645-0') return Object.values(retailStop('printshop').pose)
+  if (key === 'f32b2fc9-1') {
+    const bank = frontSites.find((s) => s.name === 'bank')
+    ;({ l, r } = bank.faces[1])
+  }
   const a = Math.atan2(r[1] - l[1], r[0] - l[0]),
     sn = Math.sin(a),
     c = Math.cos(a)

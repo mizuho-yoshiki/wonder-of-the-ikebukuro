@@ -3,6 +3,9 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
+import city from '../public/city.json' with { type: 'json' }
+import { frontLayout } from '../src/shops/frontSites.ts'
+import { frontRange } from '../src/shops/frontStreet.ts'
 import { shopPage } from '../tools/shop-page.mjs'
 import {
   retailViews,
@@ -84,6 +87,7 @@ const paths = [
   [shopPoint(-3.86, 0.54), shopPoint(3.86, 0.54)],
   ...gameEntries.map((gate) => [front(gate, 1.847), front(gate, -7.254)]),
 ]
+const { sites } = frontLayout(city.buildings)
 const browser = await chromium.launch({
   executablePath: process.env.CHROME || '/usr/bin/chromium',
   args: ['--disable-dev-shm-usage', '--enable-unsafe-swiftshader'],
@@ -149,10 +153,12 @@ async function checkDetail(p, label) {
   }
 }
 async function tour(phone) {
-  const label = phone ? 'phone' : 'pc'
+  const lite = phone && process.argv.includes('--lite')
+  const label = phone ? (lite ? 'phone-lite' : 'phone') : 'pc'
   const viewport = phone ? { width: 390, height: 844 } : { width: 1008, height: 630 }
   const { p, errors } = await shopPage(browser, {
     phone,
+    lite,
     viewport,
     view: null,
     spot: null,
@@ -181,24 +187,56 @@ async function tour(phone) {
     assert.ok(lane.lots.length >= 10, 'missing street geometry')
     await writeFile(out + '/lane.json', JSON.stringify(lane))
   }
+  const streetBands = Object.fromEntries(
+    sites.map((s) => [s.name, frontRange(phone, s.distant, s.name)]),
+  )
+  p.on('console', (m) => {
+    if (m.type() === 'warning' && m.text().startsWith('街路の遠景モデルを維持'))
+      console.warn(label, m.text().split('\n')[0])
+  })
   const snap = async (key) => {
-    if (!out) return
-    // Measure the first frame above, but compare the loaded street in the
-    // contact sheets. The frozen game clock cannot finish a fade by itself.
-    await p.waitForFunction(
-      () => {
-        const { world, fronts, studies, optician } = window.shop
+    // The opening frame is measured separately. An empty request queue
+    // can also mean that a transfer timed out and is waiting for retry.
+    // Keep advancing the real loader in this paused browser. Check the
+    // arrival of the materials, which takes longer than the depth fade.
+    const ready = await p.waitForFunction(
+      ({ bands, eyewear }) => {
+        const { world, cam, fronts, studies, optician } = window.shop
+        const { x, z } = cam.position
+        world.detail.update(x, z)
         world.frame(2, 0.064)
-        return (
-          optician.status !== 'loading' &&
-          ![...fronts.rows, ...studies.stores.values()].some(
-            (r) => r.status === 'loading' || (r.model && r.weight < 1),
-          )
-        )
+        if (world.detail.stats().pending || fronts.texture.develop.value < 1) return false
+        if (optician.status === 'loading') return false
+        if (optician.status === 'fallback') throw Error('Missing optician model')
+        if (eyewear) {
+          // OWNDAYS may already report ready during the handover. The old
+          // mesh must still draw the upper floors, but none of the windows.
+          const named = (side) => window.shop.scene.getObjectByName('bel/' + side)
+          if (!named('model')?.visible) return false
+          for (const name of ['station', 'corner', 'park']) {
+            const side = named(name)
+            if (side.geometry.drawRange.start !== side.userData.upperStart) return false
+          }
+        }
+        for (const r of studies.stores.values()) {
+          if (r.status === 'loading' || (r.gallery && r.entered < 1)) return false
+          if (r.status === 'fallback') throw Error('Missing model ' + r.site.name)
+        }
+        return fronts.rows.every((r, i) => {
+          if (r.status === 'loading' || (r.model && (r.weight < 1 || r.arrival < 1))) return false
+          const range = bands[r.site.name]
+          if (r.exposure <= -10 || r.distance >= range.load) return true
+          if (r.status !== 'ready' || !r.model) return false
+          if (r.exposure < 0 || r.distance > range.full) return true
+          return r.model.scene.visible && r.detail === 1 && fronts.states[i].x === 1
+        })
       },
-      null,
+      { bands: streetBands, eyewear: retailViews.some((v) => v.id === key && v.spot === 'owndays') },
       { polling: 80, timeout: 120000 },
     )
+    await ready.dispose()
+    assert.deepEqual(errors, [], label + ' ' + key)
+    if (!out) return
     await p.evaluate(() => window.step(1))
     await p.screenshot({ path: out + '/' + label + '-' + key + '.jpg', quality: 93 })
   }
@@ -244,6 +282,7 @@ async function tour(phone) {
       return {
         query: location.search,
         mobile: world.mobile,
+        pixels: [gpu.domElement.width, gpu.domElement.height],
         at: [cam.position.x, cam.position.z, -cam.rotation.y, cam.rotation.x, cam.fov],
         name: document.querySelector('#name').textContent,
         click: tour.querySelector('[aria-pressed="true"]')?.textContent,
@@ -266,6 +305,11 @@ async function tour(phone) {
     assert.equal(params.get('retail'), id)
     assert.equal(params.get('spot'), stop.spot)
     assert.equal(state.mobile, phone)
+    assert.deepEqual(
+      state.pixels,
+      [viewport.width, viewport.height].map((n) => Math.floor(n * (lite ? 0.68 : 1))),
+      label + ' ' + id,
+    )
     assert.equal(state.name, title)
     assert.equal(state.click, retailLabel(store, range))
     assert.ok(state.exposed, 'tour controls obscured ' + label + ' ' + id)
@@ -378,6 +422,7 @@ async function tour(phone) {
   await p.close()
   const closed = await shopPage(browser, {
     phone,
+    lite,
     viewport,
     view: null,
     spot: 'prizes',

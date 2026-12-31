@@ -2,6 +2,25 @@ import type { Bounds, Point } from './bounds.ts'
 import type { Habit } from './treeSeasons.ts'
 import { c9, escalators, parkStair } from './junctionAccess.ts'
 
+// Origin at the south jamb of Shinko (f8f7157c). u runs towards the
+// theatre, d goes into the setback, positive on the building side.
+// The cropped hedge turns back to the civic wall. The tree on the kerb
+// is independent: the tactile strip runs between it and the shop.
+const angle = -Math.atan2(4, -2.3)
+export const shinkoGarden = {
+  yaw: angle,
+  at(u: number, d: number): Point {
+    return [
+      -65 + u * Math.cos(angle) - d * Math.sin(angle),
+      -108.3 - u * Math.sin(angle) - d * Math.cos(angle),
+    ]
+  },
+  beds: [
+    { u: 2.44, d: 0.55, width: 4.8, length: 0.94 },
+    { u: 4.45, d: 2.003, width: 0.78, length: 1.966 },
+  ],
+}
+
 // Tree sizes and locations are estimates. The short row at the foot of IT
 // tower follows the regular window bays. The evergreen at Fujikyu and the
 // low bed along C6 leave the landing and the approach from the zebra clear.
@@ -30,6 +49,7 @@ export const courtTrees: typeof junctionTrees = [
   [-52.49, -69, 10.52, 'green', 0.367],
   [-43.75, -68.8, 10.23, 'green', 0.381],
   [-34.92, -68.74, 9.43, 'green', 0.372],
+  [...shinkoGarden.at(-0.74, -3.988), 5.63, 'green', 0.382],
 ]
 export const courtLamps: Point[] = [
   [-65.6, -73.65],
@@ -102,6 +122,8 @@ export const exitHedge = {
   at: (u: number, d: number): Point => gate.at(-2.845 + u, 5.69 + d),
 }
 export function hedgeBounds(w: Bounds) {
+  // Closed recess. Its far edge meets the projecting masonry pier.
+  w.box(...shinkoGarden.at(2.44, 1.533), 4.8, 2.906, shinkoGarden.yaw)
   const { centre, width, length, yaw } = exitHedge
   w.box(...centre, width, length, yaw)
   for (const p of apronBeds) w.box(...parkStair.at(p.u, p.d), p.width, p.length, parkStair.yaw)

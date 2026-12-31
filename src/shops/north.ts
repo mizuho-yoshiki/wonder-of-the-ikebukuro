@@ -6,16 +6,23 @@ import { brace, overlap, boards, lattice, panel, reedBlind, reveal, sash } from 
 import { placard } from './serviceware.ts'
 import { Store, materials, wood, metal, light, tile, fabric } from './mesh.ts'
 import { fascia, closed, northSigns, motif, print } from './northSigns.ts'
-import { northSites } from './northSites.ts'
+import { northSlot, northSites } from './northSites.ts'
 import { barber, parlor, bouquet, tsukemen, guitar } from './northInteriors.ts'
 
 const iron = 0x292a2c,
   brass = 0xc7a16b,
   oak = 0x734631
 const tenants = [barber, parlor, bouquet, tsukemen, guitar]
-export function northShops(w: World, camera: T.Camera) {
-  const assets = materials(w, northSigns(w.mobile))
-  return (i: number, a: Point, b: Point) => {
+export function northShops(
+  w: World,
+  camera: T.Camera,
+  active = northSites,
+  texture = northSigns(w.mobile, active),
+) {
+  const assets = materials(w, texture)
+  return (index: number, a: Point, b: Point) => {
+    // Design slot, random seed and texture coordinates must survive a move.
+    const i = northSlot(active[index])
     const x = (a[0] + b[0]) / 2,
       z = (a[1] + b[1]) / 2
     const width = Math.hypot(b[0] - a[0], b[1] - a[1]),
@@ -27,7 +34,7 @@ export function northShops(w: World, camera: T.Camera) {
       width,
       841 + i * 991,
     )
-    const { door, key } = northSites[i]
+    const { door, key } = active[index]
     const B = shop.base,
       G = shop.goods,
       box = B.box.bind(B)
@@ -103,24 +110,9 @@ export function northShops(w: World, camera: T.Camera) {
     else if (i !== 2) {
       const count = i === 4 ? 3 : 2
       for (let j = 0; j < count; j++) {
-        shop.pane(
-          left + ((j + 0.5) * display) / count,
-          1.26 + sill / 2,
-          0.057,
-          display / count,
-          2.52 - sill,
-        )
+        shop.pane(left + ((j + 0.5) * display) / count, 1.26 + sill / 2, 0.057, display / count, 2.52 - sill)
         if (j)
-          box(
-            frame,
-            left + (j * display) / count,
-            1.26 + sill / 2,
-            0.075,
-            0.063,
-            2.52 - sill,
-            0.102,
-            wood,
-          )
+          box(frame, left + (j * display) / count, 1.26 + sill / 2, 0.075, 0.063, 2.52 - sill, 0.102, wood)
       }
     }
     // Pendants on differing drops, with narrow brass ferrules and luminous undersides.

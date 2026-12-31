@@ -72,13 +72,14 @@ vec3 localPoint(vec3 rel){
  return vec3(dot(rel.xz,vec2(anchor.z,-anchor.w)),rel.y,-dot(rel.xz,anchor.wz));
 }
 `
-const begin = `
-#include <color_fragment>
+const coverage = `
 if(look.x<1. && belSample()>=look.x) discard;
 if(finish.w>0.){
  float pixels=viewScale.w/max(.001,length(storePoint-viewScale.xyz));
  if(pixels<finish.w*1.8 && belSample()>=smoothstep(finish.w,finish.w*1.8,pixels)) discard;
 }
+`
+const begin = `
 vec3 p=localPoint(storePoint-vec3(anchor.x,datum,anchor.y));
 vec3 n=normalize(storeNormal);
 vec3 v=normalize(cameraPosition-storePoint);
@@ -438,10 +439,15 @@ export function studyMaterial(
       (street ? matchUniforms : '') +
       shader.fragmentShader.replace(
         '#include <color_fragment>',
-        begin +
+        // Complete the ray projection and sample the atlas before discarding
+        // any lanes of the fragment quad. Otherwise some drivers select a
+        // coarse grey mip across the interleaved near and far fragments.
+        '#include <color_fragment>\n' +
+          (street && !ao ? 'vec3 streetDx=dFdx(storePoint), streetDy=dFdy(storePoint);\n' : coverage) +
+          begin +
           (street ? tenantPower : '') +
           body +
-          (street ? (ao ? 'diffuseColor.a*=streetDetail;' : matchColor) : ''),
+          (street ? (ao ? 'diffuseColor.a*=streetDetail;' : matchColor + coverage) : ''),
       )
     if (!pane && !ao) trial?.surface(shader)
   }

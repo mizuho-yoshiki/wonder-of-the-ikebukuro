@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { surveyRetail } from '../design/retail.mjs'
+import { sampleBouquet, surveyRetail } from '../design/retail.mjs'
 import { retailOpaque } from '../src/shops/retailMaterial.ts'
 import { Vector3, Triangle, Ray, Texture } from 'three'
 import { shiftRoute, workers } from '../src/shops/staff.ts'
@@ -197,6 +197,11 @@ for (const mobile of [false, true]) {
     (mobile ? '軽量' : '通常') + '　店員の位置、歩道からカウンターまでの隙間、作業面を実メッシュで確認',
     () => {
       const { w, shift } = surveyRetail(mobile)
+      // The former west-facing bay is now the second entrance to Katsuya.
+      // Keep the reusable fixture under test, isolated from the playable street.
+      assert.equal(w.scene.getObjectByName('shop/bouquet'), undefined)
+      assert.ok(!workers.some(([key]) => key === 'bouquet'))
+      const reserve = sampleBouquet(w)
       const clear = (key, what, from, to) =>
         clearance(w.scene.getObjectByName('shop/' + key), what, from, to)
       for (const key of [
@@ -209,7 +214,7 @@ for (const mobile of [false, true]) {
         'bouquet',
         'film',
       ]) {
-        const [, x, z] = workers.find(([name]) => name === key)
+        const [, x, z] = key === 'bouquet' ? [key, ...reserve.worker] : workers.find(([name]) => name === key)
         clear(key, '店員', [x - 0.28, 0.135, z - 0.28], [x + 0.28, 1.83, z + 0.28])
       }
       const florist = w.scene.getObjectByName('shop/flowers')

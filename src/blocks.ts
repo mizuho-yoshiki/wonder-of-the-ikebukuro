@@ -286,7 +286,16 @@ class Walls {
   }
   cap(p: Pt[], y: number, tint: number, down = false) {
     const n = this.pos.length / 3
-    for (const v of p) this.vertex(v, y, 1998, 2028, tint)
+    // Sample the middle of the white tile over a small nonzero UV area.
+    // A single coordinate gives anisotropic filtering a degenerate footprint
+    // and causes flashing black bands under long eaves on WebKit.
+    const [x, z] = p[0]
+    let span = 0.001
+    for (const v of p) span = Math.max(span, Math.abs(v[0] - x), Math.abs(v[1] - z))
+    const [u, t, w, h] = stone
+    const scale = Math.min(w, h) / (4 * span)
+    for (const v of p)
+      this.vertex(v, y, u + w / 2 + (v[0] - x) * scale, t + h / 2 + (v[1] - z) * scale, tint)
     if (p.length === 4) {
       this.indices.push(...(down ? [n + 2, n + 1, n, n + 3, n + 2, n] : [n, n + 1, n + 2, n, n + 2, n + 3]))
       return
@@ -587,6 +596,17 @@ function building(
     // Keep the original PLATEAU outline for collisions. The complete edge,
     // including upper windows, belongs to the Blender layer or its baked view.
     if (frontSite?.edges.includes(i)) {
+      if (frontSite.name === 'goko' && i === 5) {
+        // The red corner occupies the first third only. Keep the two
+        // fitted shops, staff and signs below its shared upper storeys.
+        const { len, at } = edge(out, a, b)
+        for (const j of [1, 2]) {
+          const shop = shopPlan(id, a[0], j)
+          if (shop < 0) throw Error('Missing Komachi Street tenant')
+          local(shop, at(j * (len / 3)), at((j + 1) * (len / 3)))
+          stats.models++
+        }
+      }
       if (i === frontSite.edges[0]) {
         const { len, at } = edge(out, a, b)
         const width = len / Math.max(1, Math.round(len / 6.9))

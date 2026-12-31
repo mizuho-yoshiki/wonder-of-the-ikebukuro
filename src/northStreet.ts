@@ -1,9 +1,10 @@
 import * as T from 'three'
+import { lanternBrackets, lanternReach } from './avenuePlan.ts'
 import type { World } from './world'
 import type { Point } from './bounds.ts'
 import { finish } from './fixtures.ts'
 import { elevation } from './pavement.ts'
-import { Batch, light, metal, wood } from './shops/mesh.ts'
+import { Batch, light, metal, wood, streetLens, type V } from './shops/mesh.ts'
 import { shrub } from './squareGarden.ts'
 
 // Shelter bldg_902e01a2, measured from the centre pier along the front
@@ -123,24 +124,8 @@ function waiting(w: World, tex: T.CanvasTexture) {
   part(1.096, 2.08, 0.146)
   for (const s of [-1, 1]) {
     box(0xbbbdb5, 1.096, 1.386, s * 0.066, 1.981, 1.378, 0.024)
-    b.sign(
-      [0, 240, 676, 780],
-      1.096 - s * 0.487,
-      1.383,
-      s * 0.089,
-      0.918,
-      1.311,
-      s > 0 ? 0 : Math.PI,
-    )
-    b.sign(
-      [682, 244, 774, 780],
-      1.096 + s * 0.48,
-      1.383,
-      s * 0.089,
-      0.95,
-      1.311,
-      s > 0 ? 0 : Math.PI,
-    )
+    b.sign([0, 240, 676, 780], 1.096 - s * 0.487, 1.383, s * 0.089, 0.918, 1.311, s > 0 ? 0 : Math.PI)
+    b.sign([682, 244, 774, 780], 1.096 + s * 0.48, 1.383, s * 0.089, 0.95, 1.311, s > 0 ? 0 : Math.PI)
   }
   part(-1.1, 1.896, 0.54)
   for (const u of [-1.856, -0.344]) {
@@ -156,10 +141,90 @@ function waiting(w: World, tex: T.CanvasTexture) {
   finish(w, b, 'Service wall/North shelter', stopOrigin, stopYaw, base, tex)
 }
 
+function alleyFittings(b: Batch) {
+  const dark = 0x382f2c,
+    brass = 0x92724a,
+    rim = 0x514237
+  for (const [x, z, dx, dz, h] of lanternBrackets) {
+    const y = elevation(x, z) + h
+    const at = (d: number, u: number, t: number): V => [x + dx * d - dz * u, y + t, z + dz * d + dx * u]
+    b.box(rim, ...at(0.06, 0, 0), dx ? 0.25 : 0.19, 0.482, dx ? 0.19 : 0.25, metal)
+    b.rod(dark, at(0.062, 0, 0.144), at(1.063, 0, 0.144), 0.037, metal, 7)
+    b.rod(dark, at(0.116, 0, -0.187), at(0.724, 0, 0.144), 0.026, metal, 6)
+    const depth = lanternReach
+    b.rod(brass, at(depth, 0, 0.144), at(depth, 0, 0.376), 0.033, metal, 7)
+    b.rod(rim, at(depth, -0.516, 0.196), at(depth, 0.516, 0.196), 0.027, metal, 6)
+    for (let i = 0; i < 12; i++) {
+      const arc = (j: number) =>
+        at(depth, 0.264 * Math.cos((j * Math.PI) / 12), 0.216 + 0.264 * Math.sin((j * Math.PI) / 12))
+      b.rod(0xbfb29b, arc(i), arc(i + 1), 0.019, metal)
+    }
+    for (let i = -3; i <= 3; i++) {
+      b.rod(
+        0x914330,
+        at(depth, i * 0.055, 0.235),
+        at(depth, i * 0.055, 0.308 + 0.041 * Math.cos(i)),
+        0.014,
+        metal,
+      )
+    }
+    for (const side of [-1, 1]) {
+      const k = side * 0.467
+      b.rod(rim, at(depth, k, 0.228), at(depth, k, 0.08), 0.024, metal)
+      b.pot(rim, ...at(depth, k, 0.016), 0.251, 0.151, 0.164, metal, 6)
+      b.pot(dark, ...at(depth, k, -0.064), 0.25, 0.036, 0.95, metal, 6)
+      b.pot(0xfff2dc, ...at(depth, k, -0.253), 0.126, 0.35, 1.612, streetLens, 6)
+      b.pot(rim, ...at(depth, k, -0.434), 0.13, 0.047, 1.179, metal, 6)
+      b.pot(brass, ...at(depth, k, -0.486), 0.032, 0.072, 1.57, metal, 8)
+      for (let j = 0; j < 6; j++) {
+        const a = (j * Math.PI) / 3,
+          c = Math.cos(a),
+          s = Math.sin(a)
+        const base = at(depth, k, -0.422),
+          head = at(depth, k, -0.084)
+        b.rod(
+          dark,
+          [base[0] + s * 0.128, base[1], base[2] + c * 0.128],
+          [head[0] + s * 0.205, head[1], head[2] + c * 0.205],
+          0.011,
+          metal,
+        )
+      }
+    }
+  }
+  // Inspection covers seen from the corner, seated in the brick bond.
+  for (const [x, z, r] of [
+    [37.25, -139.661, 0.3],
+    [42.027, -141.586, 0.206],
+    [35.453, -151.628, 0.309],
+    [36.618, -127.833, 0.238],
+  ]) {
+    const y = elevation(x, z)
+    b.pot(0x514e4b, x, y + 0.001, z, r, 0.007, 1, metal, 24)
+    b.pot(0x777169, x, y + 0.006, z, r - 0.025, 0.005, 1, metal, 24)
+    for (let i = -3; i <= 3; i++) {
+      const u = i * r * 0.21
+      const w = 2 * Math.sqrt((r - 0.048) ** 2 - u ** 2)
+      b.box(0x5f5b54, x, y + 0.009, z + u, w, 0.003, 0.014, metal)
+    }
+    for (const d of [-1, 1]) b.box(0x323339, x + d * r * 0.731, y + 0.01, z, 0.042, 0.003, 0.071, metal)
+  }
+  const x = 35.027,
+    z = -142.933,
+    y = elevation(x, z)
+  b.box(0x5c5957, x, y, z, 0.932, 0.009, 0.73, metal)
+  for (let j = -1; j <= 1; j++) {
+    const u = x + j * 0.295
+    b.box(0x928a7e, u, y + 0.006, z, 0.281, 0.006, 0.682, metal)
+    for (const d of [-1, 1]) b.box(0x534c45, u, y + 0.01, z + d * 0.185, 0.073, 0.003, 0.026, metal)
+  }
+}
+
 export function northStreet(w: World) {
   const tex = streetArt()
   waiting(w, tex)
   const b = new Batch(0, w.mobile)
+  alleyFittings(b)
   const median = (x: number) => -58.31 + (x + 12) * 0.0135
   // Continue the planting over the unbroken PLATEAU traf_c43766 island.
   const start = -20.41,

@@ -213,9 +213,10 @@ def entry(f, a, b, y=0.20, h=2.85, c=0x756E66, auto=True, lit=False, *, film=Fal
         sign(f, "exit", x, y + 0.067, t - 0.103, 0.315, 0.12, "Hall_Lit")
 
 
-def framed(f, x, y, z, w, h, c, trim=steel, b=0.037, role="Wall"):
-    # Recess into the frame, not a plain coloured box.
-    box(f, role, c, x, y + 0.029, z, w, 0.054, h)
+def framed(f, x, y, z, w, h, c, trim=steel, b=0.037, role="Wall", *, inset=0):
+    # Inset the panel's cut edges inside the trim on exposed lintels.
+    assert 0 <= inset < b
+    box(f, role, c, x, y + 0.029, z, w - 2 * inset, 0.054, h - 2 * inset)
     for j in (-1, 1):
         box(f, "Iron", trim, x + j * (w - b) * 0.5, y, z, b, 0.084, h, 0.003)
         box(f, "Iron", trim, x, y - 0.002, z + j * (h - b) * 0.5, w, 0.085, b)

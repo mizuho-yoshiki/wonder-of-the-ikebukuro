@@ -43,6 +43,20 @@ export const towerSetback = glass
 export const towerSoffit = 6.224
 // Yaw follows Bounds.box. Positive local depth points into the shop.
 // Keep one placement for collisions, distant silhouettes and failed loads.
+// Eight shafts in front of the recessed window. The geometry and the
+// distance shader must agree even at the two shortened end bays.
+export const northPiers = {
+  start: [nx, nz],
+  axis: [u, v],
+  inset: 0.3865,
+  bays: 7,
+  spacing: northWidth / 7,
+  offset: 0.306,
+  first: 0.471,
+  last: northWidth - 0.482,
+  shaft: { width: 0.832, depth: 0.923, back: -0.024, base: 0.132, top: 6.797, paint: 0xc9c7c3 },
+  foot: { width: 0.838, depth: 0.987, back: 0, base: -0.18, top: 0.136, paint: 0x393739 },
+} as const
 export type TowerProp = { kind: 'table' | 'chair' | 'pillar'; center: Point; yaw: number }
 function forecourt(): TowerProp[] {
   const props: TowerProp[] = [],
@@ -58,11 +72,12 @@ function forecourt(): TowerProp[] {
   }
   // The dark foot projects 107 mm beyond the upper fascia and ends
   // 200 mm inside the recessed shop window. Keep its own full footprint.
-  for (let j = 0; j < 8; j++) {
-    const t = Math.max(0.471, Math.min(northWidth - 0.482, (j * northWidth) / 7 + 0.306))
+  const { bays, spacing, offset, first, last, inset } = northPiers
+  for (let j = 0; j <= bays; j++) {
+    const t = Math.max(first, Math.min(last, j * spacing + offset))
     props.push({
       kind: 'pillar',
-      center: [nx + t * u + 0.3865 * v, nz + t * v - 0.3865 * u],
+      center: [nx + t * u + inset * v, nz + t * v - inset * u],
       yaw: -Math.atan2(v, u),
     })
   }
@@ -74,7 +89,7 @@ export function towerBounds(world: Bounds) {
   for (const { kind, center, yaw } of towerProps) {
     if (kind === 'table') world.disc(...center, 0.35)
     else if (kind === 'chair') world.box(...center, 0.476, 0.54, yaw)
-    else world.box(...center, 0.838, 0.987, yaw)
+    else world.box(...center, northPiers.foot.width, northPiers.foot.depth, yaw)
   }
 }
 // A shallow reveal runs the full length of the northern return. Measure
@@ -256,6 +271,26 @@ export const superseded = new Set([
 // Two adjacent street buildings share one PLATEAU shell. Retain both ends of
 // each run, verifying the discarded survey splits are collinear to 1 cm.
 export function facadeOutline(lot: string, p: Point[]) {
+  // Oura, 1-19-3. In the reference the diagonal pane fits a menu placard,
+  // an open sign and a second poster side by side. The 1.18 m roof chamfer
+  // cannot fit them. Estimate the two jambs *on* the recorded exterior lines,
+  // leaving the party walls and the two rear corners untouched. One perimeter
+  // for the pavement, all three projection planes, the roof and the GLB.
+  if (lot === '0ab57270') {
+    const inset = (a: Point, b: Point, metres: number): Point => {
+      const x = b[0] - a[0],
+        z = b[1] - a[1],
+        t = metres / Math.hypot(x, z)
+      return [a[0] + x * t, a[1] + z * t]
+    }
+    if (
+      p.length !== 5 ||
+      Math.hypot(p[0][0] - 41.26, p[0][1] + 137.81) > 0.02 ||
+      Math.hypot(p[1][0] - 40.2, p[1][1] + 137.29) > 0.02
+    )
+      throw Error('Recheck Oura corner')
+    return [inset(p[0], p[4], 1.11), inset(p[1], p[2], 0.985), ...p.slice(2)]
+  }
   if (lot !== 'd82c30d8') return p
   if (p.length !== 11) throw Error('Recheck frontage of Ikebukuro 2-1-1')
   for (const [a, b] of [
@@ -287,6 +322,18 @@ export function skyline(lot: string, p: Point[], roof: number): Tier[] {
       s = (v - z) / w
     const at = (dx: number, depth: number): Point => [x + c * dx + s * depth, z + s * dx - c * depth]
     return { w, at }
+  }
+  if (lot === '7e8c3f4c') {
+    // The tiled shaft breaks the parapet above the two central doors.
+    const { at } = frame(4)
+    return [
+      {
+        sill: roof,
+        top: roof + 2.46,
+        loop: true,
+        p: [at(5.88, -0.19), at(8.06, -0.19), at(8.06, 2.25), at(5.88, 2.25)],
+      },
+    ]
   }
   if (lot === '69973567') {
     const { at } = frame(14)
@@ -323,7 +370,12 @@ export function skyline(lot: string, p: Point[], roof: number): Tier[] {
     // L-shaped corner sign on the roof, PLATEAU 405.
     const { at } = frame(3)
     return [
-      { sill: roof, top: roof + 10.65, loop: false, p: [at(0.057, 0.09), at(8.21, 0.09), at(8.16, 9.91)] },
+      {
+        sill: roof,
+        top: roof + 10.65,
+        loop: false,
+        p: [at(0.057, 0.09), at(8.21, 0.09), at(8.16, 9.91)],
+      },
     ]
   }
   if (lot === '18bed23d') {

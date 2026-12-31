@@ -17,6 +17,36 @@ export function streetHours(site: Address, minute: number) {
 // x is the unstaffed entrance light. y/z/w light the independently rented
 // units, regardless of the ground floor shutter. Sources in design/sources.md.
 export function tenantLights(out: Vector4, name: string, minute: number) {
+  if (name === 'katsu') {
+    // The dining room and vestibule keep site.hours in shopPhase.y (07–23).
+    // x: LED through midnight. y: rental office. z: basement. w: vending machines.
+    return out.set(power(420, 0, minute), power(600, 1080, minute), power(600, 0, minute), 1)
+  }
+  if (name === 'goko') {
+    // Dental clinic, Yanagi Sushi, boxing gym, model railway shop.
+    // Lighting hours are continuous through the clinic's midday break.
+    return out.set(
+      power(600, 1200, minute),
+      power(1020, 1380, minute),
+      power(720, 1320, minute),
+      power(600, 1230, minute),
+    )
+  }
+  if (name === 'milano') {
+    const izakaya = power(960, 0, minute)
+    const malatang = power(660, 1320, minute)
+    return out.set(0.25 + 0.63 * Math.max(izakaya, malatang, power(900, 0, minute)), izakaya, malatang, 0)
+  }
+  if (name === 'arcade') {
+    // Ikkenme opens in the morning. The dining room upstairs opens later.
+    return out.set(power(960, 0, minute), 0.32 + 0.42 * power(480, 0, minute), 0, 0)
+  }
+  if (name === 'lanes') return out.set(power(1080, 480, minute), power(1050, 300, minute), 0, 0)
+  if (name === 'bank') {
+    // The consultation counter upstairs closes long before street level:
+    // ATM (24 h), cafe and soba restaurant have separate entrances.
+    return out.set(1, power(420, 1350, minute), power(660, 1410, minute), 0.46)
+  }
   if (name === 'bic') return out.set(power(660, 1200, minute), 0, 0, 0)
   if (name === 'azalea') {
     return out.set(0.23 + 0.67 * power(438, 1290, minute), power(660, 1200, minute), 0, 0)

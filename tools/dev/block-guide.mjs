@@ -1,17 +1,20 @@
 // Use the actual checked cameras to build a portable trip guide, never a render.
 // node tools/dev/block-guide.mjs <content.json> <old-captures> <new-captures>
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { Bounds } from '../../src/bounds.ts'
 import { readPose } from '../../src/placeLink.ts'
+import { guideTarget } from './guide-target.mjs'
+import { closedEntry } from '../../src/daylight.ts'
 import { formatMinute } from '../../src/timetable.ts'
 
 const [config, old, current] = process.argv.slice(2)
-const { title, intro, version, cards, note } = JSON.parse(readFileSync(config, 'utf8'))
+const { title, intro, version, cards, note, area } = JSON.parse(readFileSync(config, 'utf8'))
 assert(/^1\.6\.\d+$/.test(version) && cards.length >= 4)
+assert.equal(new Set(cards.map(([key]) => key)).size, cards.length, 'Duplicate guide camera')
 const bounds = new Bounds()
 const html = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
 const num = (n) => String(n).padStart(2, '0')
@@ -25,7 +28,7 @@ const word = {
   night: '夜',
   rain: '雨',
 }
-const views = cards.map(([key, label, text]) => {
+const views = cards.map(([key, label, text, place = area]) => {
   const id = /^(pc|phone)-/.test(key) ? key : 'pc-normal-autumn-day-' + key
   const prefix = id.split('-').slice(0, 3).join('-')
   const rows = [old, current].map((root) => {
@@ -42,13 +45,12 @@ const views = cards.map(([key, label, text]) => {
   assert.equal(a.minute, b.minute)
   assert.equal(b.version, version)
   const here = b.pose.map((v) => +v.toFixed(5)).join(',')
-  assert(
-    readPose(here, (x, z) => bounds.clear(x, z)),
-    id,
-  )
+  const pose = readPose(here, (x, z) => bounds.clear(x, z))
+  assert(pose && !closedEntry(b.minute, 0, 0, pose.x, pose.z), id)
+  // The link restores the precise camera, but the game also displays the area's title.
   const url = new URL('https://wonder-of-the-ikebukuro.vercel.app/')
   url.search = new URLSearchParams({
-    spot: 'guitar',
+    ...guideTarget(place),
     sky: b.sky,
     season: b.season,
     at: formatMinute(b.minute),
@@ -157,6 +159,11 @@ try {
   })
   console.log(views.length, 'pairs', pages.length, 'pages', gaps.map(Math.floor), 'px to footer')
   writeFileSync('design/views/' + version + '.html', doc)
+  // Keep the exact saved destinations available to the deployment tests
+  // without shipping any of the embedded before/after images.
+  const replay = Object.fromEntries(views.map(({ url }, i) => [cards[i][0], new URL(url).search]))
+  mkdirSync('design/reviews/routes/replay', { recursive: true })
+  writeFileSync('design/reviews/routes/replay/' + version + '.json', JSON.stringify(replay, null, 2) + '\n')
 } finally {
   await browser.close()
 }

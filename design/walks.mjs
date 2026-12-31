@@ -493,6 +493,7 @@ export const walks = [
       [-77.16, -83.05],
       [-75.5, -92.58],
       [-72.19, -100.05],
+      [-69.16, -104.08], // follow the tactile strip inboard of the Shinko street tree
       [-65.37, -115.61],
       [-59.92, -127.87],
       [-57.15, -129.68],

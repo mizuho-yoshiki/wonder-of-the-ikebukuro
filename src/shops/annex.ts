@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { elevation } from '../pavement.ts'
-import { Batch, light } from './mesh.ts'
+import { Batch, light, metal } from './mesh.ts'
 import { blank, type Label } from './signs.ts'
 import { finish } from '../fixtures.ts'
 import type { World } from '../world'
@@ -80,15 +80,7 @@ export function annexSteps(p: Point[]) {
 }
 
 type Masonry = {
-  wall: (
-    a: Point,
-    b: Point,
-    y: number,
-    top: number,
-    uv?: Label,
-    tint?: number,
-    shade?: number,
-  ) => void
+  wall: (a: Point, b: Point, y: number, top: number, uv?: Label, tint?: number, shade?: number) => void
   cap: (p: Point[], y: number, tint: number) => void
 }
 // One opaque skin for all the folds. Approximate the park canopy, ring,
@@ -134,13 +126,7 @@ function reflectedStreet() {
         r = Math.sqrt(next())
       c.fillStyle = ['#435025', '#1b2e21', '#263424', '#343c21', '#536032'][j % 5]
       c.beginPath()
-      c.arc(
-        x + r * 22 * Math.cos(angle),
-        y + r * 28 * Math.sin(angle),
-        0.7 + next() * 4.6,
-        0,
-        Math.PI * 2,
-      )
+      c.arc(x + r * 22 * Math.cos(angle), y + r * 28 * Math.sin(angle), 0.7 + next() * 4.6, 0, Math.PI * 2)
       c.fill()
     }
   }
@@ -213,9 +199,7 @@ export function annex(w: World, out: Masonry, p: Point[], height: number) {
       if (i < first || i >= first + facets) {
         const drum = z < 38.95 && x < 2
         const color = drum
-          ? new T.Color(0xbcc2c6)
-              .multiplyScalar(0.54 + 0.46 * Math.exp(-5 * ((x + 1.5) / 4) ** 2))
-              .getHex()
+          ? new T.Color(0xbcc2c6).multiplyScalar(0.54 + 0.46 * Math.exp(-5 * ((x + 1.5) / 4) ** 2)).getHex()
           : 0x818283
         out.wall(a, b, bottom || -0.27, top, undefined, color, 0.84)
         if (drum)
@@ -304,7 +288,11 @@ const tenants: Label = [0, 0, 1344, 320],
 const basement: Label = [1024, 512, 300, 130],
   roofName: Label = [0, 510, 938, 133],
   title: Label = [1350, 920, 680, 98],
-  entrance: Label = [0, 652, 1320, 360],
+  garage: Label = [1105, 660, 216, 76],
+  parking: Label = [1105, 744, 83, 122],
+  availability: Label = [1198, 744, 54, 122],
+  safety: Label = [1105, 874, 156, 137],
+  entrance: Label = [0, 652, 1096, 360],
   menu: Label = [1724, 0, 318, 700]
 function annexBoards(mobile: boolean) {
   const sheet = document.createElement('canvas')
@@ -360,14 +348,7 @@ function annexBoards(mobile: boolean) {
   text('TOBU ANNEX', 1536, 48, 39, 312, ivory)
   for (let i = 0; i < 9; i++) {
     rect(1374, 94 + i * 67, 324, 1, '#b3ad9d')
-    text(
-      ['8F', '7F', '6F', '5F', '4F', '3F', '2F', '1F', 'B1'][i],
-      1409,
-      128 + i * 67,
-      23,
-      58,
-      ivory,
-    )
+    text(['8F', '7F', '6F', '5F', '4F', '3F', '2F', '1F', 'B1'][i], 1409, 128 + i * 67, 23, 58, ivory)
     for (let j = 0; j < 2; j++)
       rect(1463, 119 + i * 67 + j * 15, 151 + 43 * Math.sin(i + j * 21), 6, '#9b9d9a')
   }
@@ -375,14 +356,7 @@ function annexBoards(mobile: boolean) {
   text('ご案内', 1883, 61, 42, 255, ivory)
   for (let i = 0; i < 5; i++) {
     rect(1744, 111 + 115 * i, 277, 104, ivory)
-    text(
-      [...names, 'メガネドラッグ'][i],
-      1882,
-      164 + 115 * i,
-      37,
-      236,
-      i % 2 ? '#9d4239' : '#2d3131',
-    )
+    text([...names, 'メガネドラッグ'][i], 1882, 164 + 115 * i, 37, 236, i % 2 ? '#9d4239' : '#2d3131')
   }
   rect(...basement, ivory)
   text('くら寿司', 1174, 554, 59, 247, steel)
@@ -391,8 +365,26 @@ function annexBoards(mobile: boolean) {
   rect(...roofName, '#c1c3c2')
   text('住 宅 設 備 の 総 合 商 社', 468, 538, 32, 730, steel)
   text('小　泉', 468, 600, 88, 602, '#30364a')
+  rect(...garage, steel)
+  text('TOBU ANNEX', 1198, 671, 13, 179, ivory)
+  rect(1116, 684, 195, 1, ivory)
+  text('東武アネックスビル駐車場', 1213, 698, 18, 199, ivory)
+  text('東武百貨店 契約駐車場', 1213, 722, 18, 199, ivory)
+  rect(...parking, ivory)
+  text('高さ制限', 1147, 757, 14, 77, steel)
+  text('1.6 M', 1147, 778, 18, 77, steel)
+  text('P', 1147, 825, 66, 69, '#163e7c')
+  rect(...availability, ivory)
+  rect(1198, 744, 54, 61, '#982821')
+  text('満', 1225, 774, 41, 51, ivory)
+  text('空', 1225, 836, 41, 51, '#222734')
+  rect(...safety, ivory)
+  rect(1110, 880, 146, 36, '#ae2223')
+  text('止まれ', 1183, 899, 28, 134, ivory)
+  text('車高制限', 1183, 942, 21, 132, steel)
+  text('1.6M', 1183, 983, 39, 129, steel)
   rect(...entrance, '#11191a')
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 10; i++) {
     const x = i * 110
     rect(x, 660, 105, 337, ['#29353a', '#2d2e2c', '#34433a'][i % 3])
     for (let j = 0; j < 4; j++) {
@@ -437,6 +429,93 @@ export function annexBase(p: Point[]) {
   ]
 }
 
+// Channel sections are bedded into the door and terminate in rails or
+// jambs. Keep the relief, side bevels and sightlines, omit buried faces.
+function channel(axis: 'x' | 'y') {
+  const section = new T.BoxGeometry()
+  const indices = section.index!.array
+  const first = axis === 'x' ? 12 : 0
+  section.setIndex([...indices.slice(first, first + 12), ...indices.slice(24, 30)])
+  return section
+}
+
+const jamb = channel('y')
+const bead = channel('x')
+const edging = new T.PlaneGeometry()
+// Countersunk iron discs, flush with the cement and viewed from above.
+const grip = new T.CircleGeometry(1, 8).rotateX(-Math.PI / 2)
+// The back of each sample drink is behind the opaque display panel.
+const sample = new T.CylinderGeometry(0.905, 1, 1, 4, 1, false, -Math.PI / 2, Math.PI)
+
+// Southern end of the existing Annex. One recessed parking lift, directly
+// north of Yoro. All fixtures stay in the existing static batch. The limit
+// of the current walk is 9 m before this bay. There is no new player route.
+function annexGarage(b: Batch, pitch: number) {
+  const zinc = 0x93928e,
+    rail = 0x524e48,
+    dark = 0x383639,
+    cream = 0xe4dbce
+  const z = -5.78
+  b.box(0x696960, pitch / 2, -0.139, -2.913, pitch, 0.179, 5.891)
+  b.box(0x4a4848, pitch / 2, 3.044, (z - recess) / 2, pitch, 0.228, -z - recess + 0.025)
+  b.box(0x736e67, pitch / 2, 1.44, z - 0.09, pitch, 3.075, 0.16)
+  for (const x of [0.084, pitch - 0.074]) b.box(0x736e67, x, 1.441, z / 2, 0.154, 3.023, -z)
+  for (const x of [1.122, 2.018, 2.912, 3.807, 4.696])
+    for (const d of [-0.32, -1.202, -2.084, -2.966, -3.848, -4.73, -5.612])
+      b.add(grip, 0x53524e, [x, -0.0405, d], [0.091, 1, 0.091])
+  for (const x of [0.926, 2.752, 4.587]) {
+    b.box(rail, x, 2.909, -3.368, 0.112, 0.05, 1.073)
+    b.box(0xf1eadb, x, 2.872, -3.368, 0.071, 0.037, 1.037, light)
+  }
+  // Sliding leaf, inspection window, stop signal, control and staff door.
+  b.box(0x4d4a48, 2.051, 1.139, z + 0.063, 3.091, 2.373, 0.163)
+  b.box(0x96918d, 2.051, 1.066, z + 0.179, 2.899, 2.24, 0.092, metal)
+  b.box(0x797770, 2.051, 0.883, z + 0.231, 2.888, 0.021, 0.022)
+  b.box(0x413e3d, 2.878, 1.209, z + 0.238, 0.515, 0.283, 0.047)
+  b.sign(safety, 1.804, 1.442, z + 0.236, 0.834, 0.756)
+  b.box(dark, 2.063, 2.578, z + 0.102, 0.521, 0.277, 0.265)
+  b.box(0xc22c21, 2.063, 2.578, z + 0.237, 0.398, 0.164, 0.012, light)
+  b.box(0xb7ab9d, 4.563, 1.014, z + 0.064, 0.803, 2.14, 0.109)
+  b.box(0x292426, 4.819, 1.063, z + 0.168, 0.178, 0.047, 0.089)
+  b.box(zinc, 3.853, 1.244, z + 0.143, 0.394, 0.973, 0.316)
+  b.box(dark, 3.853, 1.413, z + 0.309, 0.311, 0.509, 0.035)
+  for (let i = 0; i < 3; i++)
+    b.box(i === 0 ? 0xd84b39 : cream, 3.861, 1.519 - i * 0.134, z + 0.335, 0.119, 0.038, 0.021)
+  // Small empty/full lightbox at the left of the clear driver view.
+  b.box(0x1d2124, 1.173, 2.604, -0.032, 2.112, 0.662, 0.184)
+  b.sign(garage, 1.314, 2.605, 0.065, 1.822, 0.619)
+  b.sign(availability, 0.262, 2.607, 0.063, 0.262, 0.613)
+  b.box(rail, 0.303, 1.179, -0.164, 0.332, 2.561, 0.333)
+  b.box(zinc, 0.307, 2.024, 0.053, 0.267, 0.412, 0.147, metal)
+  b.rod(zinc, [0.302, 2.176, 0.039], [0.302, 2.305, 0.039], 0.016, metal)
+  // Blue drinks machine against the left reveal. Lettering is on the side
+  // facing traffic. Rows, selection keys and the recessed flap have depth.
+  const x = 0.591
+  b.box(dark, x, 0.009, 0.358, 0.877, 0.166, 0.596)
+  b.box(0x1b4278, x, 0.919, 0.354, 0.898, 1.712, 0.686)
+  b.box(0xcaced1, x, 1.259, 0.704, 0.796, 0.853, 0.041)
+  b.sign(parking, x, 0.421, 0.718, 0.31, 0.434)
+  b.box(dark, x + 0.24, 0.302, 0.736, 0.148, 0.261, 0.092)
+  for (let row = 0; row < 3; row++) {
+    const y = 1.541 - row * 0.266
+    for (let j = 0; j < 7; j++) {
+      const u = x + (j - 3) * 0.102
+      b.add(
+        sample,
+        [0x5482a2, 0xb3473a, 0x536a38, 0xb69353][(j + row * 2) % 4],
+        [u, y, 0.724],
+        [0.034, 0.157, 0.043],
+      )
+      b.box(dark, u, y - 0.102, 0.743, 0.051, 0.018, 0.027)
+    }
+    b.box(cream, x, y - 0.124, 0.743, 0.768, 0.028, 0.056)
+  }
+  for (const x of [pitch - 0.26, 3.425]) {
+    b.box(rail, x, 2.839, 0.046, 0.314, 0.19, 0.331)
+    b.box(0x847864, x, 2.805, 0.218, 0.179, 0.068, 0.018)
+  }
+}
+
 function arcade(w: World, p: Point[], tex: T.CanvasTexture) {
   w.polygon(annexBase(p))
   // Both elevations use the same NE corner. Positive depth faces the road.
@@ -450,11 +529,13 @@ function arcade(w: World, p: Point[], tex: T.CanvasTexture) {
       pitch = (length - recess) / bays
     const setBack = front ? recess : 0
     const center = setBack + (length - recess) / 2
-    b.box(0x202026, center, 1.42, -0.12 - recess, length - recess, 3.41, 0.24)
+    const garageSpan = front ? 0 : pitch
+    if (!front) annexGarage(b, pitch)
+    b.box(0x202026, center + garageSpan / 2, 1.42, -0.12 - recess, length - recess - garageSpan, 3.41, 0.24)
     b.box(0x696362, length / 2, 3.06, 0.27 - recess / 2, length, 0.26, 0.57 + recess)
     b.box(0xaca999, length / 2, 2.972, 0.56, length, 0.059, 0.048)
     const endWall = front ? length - 0.08 : 0.08
-    b.box(0x645f58, endWall, 1.49, -recess / 2, 0.16, 3.08, recess)
+    if (front) b.box(0x645f58, endWall, 1.49, -recess / 2, 0.16, 3.08, recess)
     const accent = front ? 0.35 : length - 0.35
     b.box(0x343334, accent, 1.46, -0.35, 0.7, 3.06, 0.7)
     b.sign(basement, accent, 1.56, 0.006, 0.65, 1.13)
@@ -467,39 +548,33 @@ function arcade(w: World, p: Point[], tex: T.CanvasTexture) {
         0.72,
         yaw,
       )
-    for (let i = 0; i < bays; i++) {
+    for (let i = front ? 0 : 1; i < bays; i++) {
       const u = setBack + i * pitch
       const doors = front || i >= 5
       b.sign(entrance, u + pitch / 2, 1.52, 0.018 - recess, pitch - 0.19, 2.68)
       if (doors) {
         b.box(0x151b1d, u + pitch * 0.51, 1.34, 0.035 - recess, pitch * 0.73, 2.59, 0.02)
         for (let m = 0; m < 5; m++)
-          b.box(
+          b.add(
+            bead,
             0x605d4e,
-            u + pitch * 0.51,
-            0.08 + m * 0.069,
-            0.06 - recess,
-            pitch * 0.62,
-            0.029,
-            0.022,
+            [u + pitch * 0.51, 0.08 + m * 0.069, 0.056 - recess],
+            [pitch * 0.62, 0.029, 0.03],
           )
         for (let m = 0; m < 4; m++)
-          b.box(
+          b.add(
+            bead,
             0xb9a481,
-            u + pitch * 0.5,
-            2.24 - 0.15 * m,
-            0.073 - recess,
-            pitch * (0.49 - 0.081 * m),
-            0.029,
-            0.03,
+            [u + pitch * 0.5, 2.24 - 0.15 * m, 0.066 - recess],
+            [pitch * (0.49 - 0.081 * m), 0.029, 0.044],
             light,
           )
       }
       b.box(0x3c3833, u + pitch / 2, 0.08, 0.07 - recess, pitch, 0.15, 0.152)
       for (let j = 0; j < 5; j++) {
-        b.box(0x272627, u + (pitch * j) / 5, 1.47, 0.086 - recess, 0.091, 2.89, 0.134)
+        b.add(jamb, 0x272627, [u + (pitch * j) / 5, 1.47, 0.082 - recess], [0.091, 2.89, 0.142])
         if (!w.mobile)
-          b.box(0xb4b0a0, u + (pitch * j) / 5 + 0.022, 1.47, 0.157 - recess, 0.018, 2.89, 0.016)
+          b.add(edging, 0xb4b0a0, [u + (pitch * j) / 5 + 0.022, 1.47, 0.155 - recess], [0.018, 2.89, 1])
         if (j === 2 || j === 3)
           b.box(0xcdc6ae, u + (pitch * j) / 5 + 0.07, 1.13, 0.172 - recess, 0.033, 0.58, 0.058)
       }
@@ -509,7 +584,7 @@ function arcade(w: World, p: Point[], tex: T.CanvasTexture) {
       b.box(0x423f3a, u + 0.21, 0.115, 0.126 - recess, 0.437, 0.23, 0.268)
       if (!front && i < bays - 2) {
         b.box(0x1c2324, u + pitch * 0.5, 2.89, 0.22, pitch - 0.04, 0.69, 0.47)
-        if (i === 3 || i === 4) b.sign(optics, u + pitch / 2, 2.88, 0.461, pitch - 0.21, 0.68)
+        if (i === 1 || i === 2) b.sign(optics, u + pitch / 2, 2.88, 0.461, pitch - 0.21, 0.68)
         else b.sign(title, u + pitch / 2, 2.88, 0.461, 3.5, 0.41)
       }
     }
@@ -537,15 +612,7 @@ function arcade(w: World, p: Point[], tex: T.CanvasTexture) {
         b.sign(u < vaultCenter ? menu : directory, u, 1.42, 0.318 - recess, 1, 2.18)
       }
     }
-    finish(
-      w,
-      b,
-      front ? 'Service wall/Annex north' : 'Service wall/Annex east',
-      [x, z],
-      yaw,
-      0,
-      tex,
-    )
+    finish(w, b, front ? 'Service wall/Annex north' : 'Service wall/Annex east', [x, z], yaw, 0, tex)
     const line = 0.14 - recess
     w.box(
       x + Math.cos(yaw) * center + line * Math.sin(yaw),

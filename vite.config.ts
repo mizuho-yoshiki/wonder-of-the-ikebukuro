@@ -1,4 +1,5 @@
 import { pavementRuns } from './src/pavementWater.ts'
+import { streetMaterials } from './tools/street-materials.mjs'
 import { defineConfig } from 'vite'
 import { version as packageVersion } from './package.json'
 import { gameVersion } from './tools/version.mjs'
@@ -12,6 +13,7 @@ export default defineConfig({
     __PAVEMENT_RUNS__: JSON.stringify(pavementRuns()),
   },
   plugins: [
+    streetMaterials(),
     {
       name: 'game-version',
       generateBundle() {
@@ -27,6 +29,11 @@ export default defineConfig({
     chunkSizeWarningLimit: 700,
     rollupOptions: {
       output: {
+        // Distinct URL from previously embedded files, even if the master is unchanged.
+        assetFileNames: ({ names }) =>
+          names.some((n) => /^f_[a-z]+\.glb$/.test(n))
+            ? 'assets/[name]-m2-[hash][extname]'
+            : 'assets/[name]-[hash][extname]',
         manualChunks: {
           graphics: ['three'],
           shopkit: ['./src/shops/kitData.ts', './src/shops/diningArt.ts'],

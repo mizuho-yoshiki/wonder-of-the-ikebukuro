@@ -1,4 +1,4 @@
-import { apronBeds, wardPanel, hedgeBounds, exitHedge } from './junctionGarden.ts'
+import { shinkoGarden, apronBeds, wardPanel, hedgeBounds, exitHedge } from './junctionGarden.ts'
 import * as T from 'three'
 import type { World } from './world'
 import { Batch, type V } from './shops/mesh.ts'
@@ -406,6 +406,70 @@ function lift(b: Batch, glass: Batch, lit: Batch) {
   b.box(0x3b4336, -4.02, 4.13, -0.197, 10.892, 0.248, 0.435)
 }
 
+// Theatre-dori, the recessed strip between the blue corner sign and the
+// first civic window. Folded glazing above a bronze plinth, not a flat
+// panel. Share the lit street geometry, keeping the fins at all distances.
+export function shinkoScreen(b: Batch, head: Head) {
+  const { at, yaw, beds } = shinkoGarden
+  const base = elevation(...at(0, 0)) - elevation(head.x, head.z)
+  const p = (u: number, y: number, d: number): V => {
+    const [x, z] = head.local(...at(u, d))
+    return [x, base + y, -z]
+  }
+  const a = yaw - head.yaw
+  for (const { u, d, width, length } of beds) {
+    // Bed and curb share neither of their long vertical faces.
+    b.box(0x4d3c2e, ...p(u - 0.016, 0.048, d), width - 0.032, 0.116, length, 0, a)
+  }
+  b.box(0x827c71, ...p(2.44, 0.068, 0.109), 4.8, 0.163, 0.071, 0, a)
+  b.box(0x90897e, ...p(4.806, 0.068, 1.565), 0.068, 0.163, 2.841, 0, a)
+  // Each pair of facets has a recessed join and a bright folded lip.
+  // Turn the last five bays through 90 degrees to close the visible end.
+  // Sky, a narrow pale reflection and ground. End the highlights
+  // on each folded face; the silver mullions run straight through.
+  const levels = [0.5, 0.197, 0.126, 0.097, 0.071, -0.058, -0.5]
+  const intensity = [1.58, 1.06, 0.78, 1.63, 0.72, 0.59, 0.368]
+  const facet = new T.PlaneGeometry(1, 1, 1, levels.length - 1)
+  for (let i = 0; i < levels.length; i++) {
+    facet.attributes.position.setY(i * 2, levels[i])
+    facet.attributes.position.setY(i * 2 + 1, levels[i])
+  }
+  for (const side of [false, true]) {
+    const n = side ? 5 : 12
+    const angle = side ? a + Math.PI / 2 : a
+    const spot = (x: number, y: number, d: number) =>
+      side ? p(4.06 - d, y, 1.285 + x) : p(0.04 + x, y, 1.02 + d)
+    const pitch = side ? 0.34 : 0.335,
+      span = n * pitch
+    b.box(0x344044, ...spot(span / 2, 1.43, 0.238), span, 1.449, 0.043, 0, angle)
+    b.box(0x847f70, ...spot(span / 2, 0.36, 0.124), span, 0.74, 0.221, 0, angle)
+    b.box(0x485054, ...spot(span / 2, 0.742, 0.119), span, 0.065, 0.232, 0, angle)
+    b.box(0x939b99, ...spot(span / 2, 2.163, 0.129), span, 0.034, 0.259, 0, angle)
+    for (let j = 0; j < n; j++) {
+      const x = (j + 0.5) * pitch
+      for (const s of [-1, 1]) {
+        const tilt = angle + s * Math.atan2(0.195, pitch / 2)
+        const width = Math.hypot(0.195, pitch / 2)
+        const cx = x + s * pitch * 0.25
+        const start = b.color.length
+        const sky = 1 + 0.174 * Math.cos(j * 1.74 + s)
+        b.add(facet, s < 0 ? 0x657b80 : 0x28434b, spot(cx, 1.46, 0.107), [width, 1.38, 1], 0, [0, tilt, 0])
+        for (let i = start; i < b.color.length; i += 3) {
+          const row = Math.floor((i - start) / 6)
+          const v = intensity[row] * (row < 4 ? sky : 1)
+          b.color[i] *= v
+          b.color[i + 1] *= v
+          b.color[i + 2] *= v * (row < 4 ? 1 : 0.8)
+        }
+      }
+      b.box(0xa1aaaa, ...spot(x, 1.464, 0.014), 0.027, 1.379, 0.032, 0, angle)
+      b.box(0x56564f, ...spot(j * pitch, 0.381, 0.008), 0.011, 0.698, 0.018, 0, angle)
+    }
+  }
+  facet.dispose()
+  b.box(0x838b89, ...p(4.036, 1.442, 1.16), 0.047, 1.43, 0.26, 0, a)
+}
+
 export function gates(w: World, atlas: T.Texture) {
   accessBounds(w)
   hedgeBounds(w)
@@ -437,6 +501,7 @@ export function gates(w: World, atlas: T.Texture) {
       lit = new Batch(0, w.mobile, true)
     if (head === c9) lift(b, pane, lit)
     else echika(b, pane, lit, head)
+    if (head.code === 'C8') shinkoScreen(b, head)
     if (head === parkStair) {
       for (const { u, d, width, length } of apronBeds) {
         b.box(0x3b3529, u, 0.076, -d, width, 0.16, length)

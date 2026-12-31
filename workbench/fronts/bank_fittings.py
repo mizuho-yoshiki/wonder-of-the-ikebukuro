@@ -11,13 +11,13 @@ paper = 0xF3F0E8
 smoke = 0x414544
 
 
-def cashpoint():
+def cashpoint(lintel=jade):
     # Local floor at zero. The keypad is below the privacy hood and faces up;
     # the slot and envelope holder stand proud of the fascia.
     box(O, "Wall", smoke, 0, 0.104, 0.061, 0.741, 0.628, 0.117)
     box(O, "Wall", 0xB3B9B7, 0, 0.116, 0.857, 0.803, 0.613, 1.517, 0.027)
     box(O, "Wall", 0xF0EFE9, 0, -0.196, 0.458, 0.751, 0.072, 0.664, 0.022)
-    box(O, "Lacquer", jade, 0, -0.19, 1.534, 0.806, 0.055, 0.218, 0.014)
+    box(O, "Lacquer", lintel, 0, -0.19, 1.534, 0.806, 0.055, 0.218, 0.014)
     sign(O, "cash", 0, -0.22, 1.534, 0.385, 0.147, "Lit")
     box(O, "Iron", 0xBFC2BE, 0, -0.268, 0.813, 0.805, 0.486, 0.126, 0.021)
     box(O, "Iron", 0x6D7773, 0, -0.257, 1.166, 0.729, 0.151, 0.58, 0.019)

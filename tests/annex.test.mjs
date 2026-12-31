@@ -35,6 +35,26 @@ test('東武アネックスの北東角はPLATEAUの6断面と一致し、1階�
   }
 })
 
+// Local east face. Sweep triangles, including faces whose vertices all
+// lie outside the test volume. The signs are 63/65 mm proud of the wall.
+function checkEntrance(geometry) {
+  const points = geometry.getAttribute('position'),
+    index = geometry.index
+  const a = new T.Triangle()
+  for (const [name, x, y, z, u, v, w] of [
+    ['入庫表示の前', 0.14, 2.312, 0.069, 2.219, 2.91, 0.447],
+    ['青い自販機の背面内側', 0.16, 1.28, 0.014, 1.028, 1.771, 0.23],
+  ]) {
+    const space = new T.Box3(new T.Vector3(x, y, z), new T.Vector3(u, v, w))
+    for (let i = 0; i < index.count; i += 3) {
+      a.a.fromBufferAttribute(points, index.getX(i))
+      a.b.fromBufferAttribute(points, index.getX(i + 1))
+      a.c.fromBufferAttribute(points, index.getX(i + 2))
+      assert.ok(!space.intersectsTriangle(a), name + 'に設備が干渉 ' + i)
+    }
+  }
+}
+
 test('北面と東面の反射用法線、角柱の実寸、軒下の通り抜けと描画負荷を両端末で検査', (t) => {
   const ctx = new Proxy(
     { createLinearGradient: () => ({ addColorStop() {} }) },
@@ -72,6 +92,7 @@ test('北面と東面の反射用法線、角柱の実寸、軒下の通り抜�
     else desktop = triangles
     for (const side of ['east', 'north']) {
       const face = w.scene.getObjectByName('Service wall/Annex ' + side)
+      if (side === 'east') checkEntrance(face.geometry)
       const local = (x, z) => face.localToWorld(new T.Vector3(x, 0, z))
       const width = side === 'north' ? 5 : 34
       const a = local(width, 0),

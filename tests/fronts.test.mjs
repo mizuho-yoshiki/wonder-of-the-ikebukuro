@@ -1,3 +1,4 @@
+import { circuits } from '../src/shops/gokoBoards.ts'
 import {
   atOutfitter,
   outfitterLocal,
@@ -15,13 +16,23 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { setImmediate as settle } from 'node:timers/promises'
 import * as T from 'three'
 import { frontRange, mountFronts, streetExposure, streetDistance } from '../src/shops/frontStreet.ts'
+import { matchUniforms, storeIndex } from '../src/shops/frontMatch.ts'
+import { streetBundle } from '../tools/street-materials.mjs'
 import { reflected } from '../src/shops/frontGallery.ts'
 import { streetHours, tenantLights } from '../src/shops/frontHours.ts'
 import { byLot, streetCap, clockwise, frontLayout } from '../src/shops/frontSites.ts'
 import { Bounds } from '../src/bounds.ts'
 import { retailStop, retailViews } from '../src/shops/retailViews.ts'
 import { catalogue, surveyRetail } from '../design/retail.mjs'
-import { buildings, layout, unpack, fileFor, streetClips, measuredFixtures } from './fronts.check.mjs'
+import {
+  buildings,
+  layout,
+  unpack,
+  visitFace,
+  fileFor,
+  streetClips,
+  measuredFixtures,
+} from './fronts.check.mjs'
 
 const { sites, width, height, gap } = layout
 const site = (k) => sites.find((r) => r.name === k)
@@ -34,13 +45,23 @@ const setPose = (id, c = camera) => {
 }
 const filePath = 'workbench/fronts/'
 const parcels = [...buildings, itPodium]
-const corners = ['center', 'sugiyama', 'wics', 'sumitomo', 'tower', 'stone', 'strix', 'civic', 'westpark']
-test('西口50区画を34棟の実際の間口に対応付ける。品質と入店範囲は独立', async () => {
+const corners = [
+  'center',
+  'sugiyama',
+  'wics',
+  'sumitomo',
+  'tower',
+  'stone',
+  'strix',
+  'civic',
+  'westpark',
+]
+test('西口58区画を40棟の実際の間口に対応付ける。品質と入店範囲は独立', async () => {
   const rows = catalogue().filter((r) => r.building)
-  assert.equal(sites.length, 34)
+  assert.equal(sites.length, 40)
   assert.equal(new Set(sites.map((r) => r.name)).size, sites.length)
   assert.equal(byLot.size, sites.length)
-  assert.equal(rows.length, 50)
+  assert.equal(rows.length, 58)
   assert.deepEqual(
     rows.map((r) => r.key).sort(),
     sites.flatMap((s) => s.bays.map((j) => s.lot + '-' + j)).sort(),
@@ -99,11 +120,19 @@ test('西口50区画を34棟の実際の間口に対応付ける。品質と入�
             'westpark',
             'notoya',
             'bic',
+            'goko',
+            'katsu',
+            'bank',
+            'post',
+            'supper',
           ].includes(s.name)
         ? 4
         : 3
     assert.ok(facade.every((r) => r.graphics.level === target))
-    assert.ok(facade.every((r) => Boolean(r.here) !== s.distant))
+    assert.ok(
+      facade.every((r) => Boolean(r.here) !== s.distant),
+      s.name,
+    )
     for (const r of facade.filter((r) => r.here)) {
       assert.ok(street.clear(r.here[0], r.here[1]), r.key)
     }
@@ -136,6 +165,18 @@ test('藤久ビルの確認リンクは旧等分区画を離れて実際のau店
     Object.values(retailStop('printshop').pose),
   )
 })
+test('IT towerの柱の割り付けをGLSLの浮動小数点式として出力する', () => {
+  // Building dimensions are interpolated directly into float arithmetic.
+  // A new survey could yield an exact integer spacing, which JS prints
+  // without the decimal point. Catch a mixed GLSL expression before WebGL.
+  const projection = matchUniforms.split('float h=storePoint.y-datum;')[1].split('return mix')[0]
+  assert.match(projection, /float bay=/)
+  assert.doesNotMatch(projection, /NaN|Infinity|undefined/)
+  const formula = projection.replace(/\/\/.*/g, '')
+  const literals = formula.match(/(?<![\w.])(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi)
+  for (const literal of literals) assert.match(literal, /[.e]/i, projection)
+})
+
 test('角の上階セットバックと遠景の余白、各面と近景モデルの方位を照合', () => {
   const b = site('family')
   const p = buildings.find((k) => k.id.slice(5, 13) === b.lot).p
@@ -164,7 +205,8 @@ test('角の上階セットバックと遠景の余白、各面と近景モデ�
     for (const f of s.faces) {
       const box = [f.u - gap, f.v - gap, f.u + f.w + gap, f.v + f.h + gap]
       assert.ok(box[0] >= 0 && box[1] >= 0 && box[2] <= width && box[3] <= height)
-      for (const a of taken) assert.ok(a[0] >= box[2] || a[1] >= box[3] || a[2] <= box[0] || a[3] <= box[1])
+      for (const a of taken)
+        assert.ok(a[0] >= box[2] || a[1] >= box[3] || a[2] <= box[0] || a[3] <= box[1])
       taken.push(box)
       const px = s.level + (f.tier?.top ?? s.height) > 80 ? 5 : 12
       assert.equal(Math.round((f.plate?.span ?? f.width) * px), f.w)
@@ -178,6 +220,14 @@ test('角の上階セットバックと遠景の余白、各面と近景モデ�
       if (!f.tier) for (const q of [f.r, f.l]) assert.ok(streetDistance(s, ...q) < 1e-5)
     }
   }
+  assert.deepEqual(new Set(layout.lettering.map((x) => x.label)), new Set(Object.keys(circuits)))
+  for (const p of layout.lettering) {
+    const box = [p.u - gap, p.v - gap, p.u + p.w + gap, p.v + p.h + gap]
+    assert.ok(box[0] >= 0 && box[1] >= 0 && box[2] <= width && box[3] <= height)
+    for (const a of taken)
+      assert.ok(a[0] >= box[2] || a[1] >= box[3] || a[2] <= box[0] || a[3] <= box[1])
+    taken.push(box)
+  }
   const hall = site('azalea')
   assert.equal(streetDistance(hall, ...hall.origin), 0)
   // A point on the extension of a wall must be measured to its end.
@@ -186,18 +236,33 @@ test('角の上階セットバックと遠景の余白、各面と近景モデ�
   assert.ok(Math.abs(streetDistance(hall, ...beyond) - 10) < 0.001)
   const { x, z } = retailStop('kogumaya').pose
   assert.ok(streetExposure(site('grill'), x, z) > 4)
-  assert.ok(streetExposure(site('quick'), x, z) < -17)
+  // The two shorter sides of Brandear face us obliquely.
+  assert.ok(Math.abs(streetExposure(site('quick'), x, z) + 13.259) < 0.002)
+  assert.ok(streetExposure(site('noodle'), x, z) < -21)
 })
-test('34棟の実ファイルを展開。陳列・立て看板・機器が歩行者の中心に入らず、GLB解放に共有遠景を巻き込まない', async () => {
+test('40棟の実ファイルを展開。陳列・立て看板・機器が歩行者の中心に入らず、GLB解放に共有遠景を巻き込まない', async () => {
   const names = readdirSync('src/models/fronts').sort()
   assert.deepEqual(names, sites.map((s) => 'f_' + s.name + '.glb').sort())
-  let sum = 0,
-    expanded = 0
+  // Include the full cost of a cold HTTP cache in *each* district.
+  // A walk through all three can reuse the same pair of immutable JPEGs.
+  const base = new Map(),
+    junction = new Map(),
+    alley = new Map()
+  const infill = ['milano', 'daio', 'en', 'natori']
+  function charge(files, key, bytes) {
+    for (const [k, v] of bytes.files) files.set(k, v.length)
+    files.set(key, bytes.model.length)
+  }
+  const total = (files) => [...files.values()].reduce((a, b) => a + b, 0)
   for (const s of sites) {
     const data = fileFor(s.name)
-    if (s.name === 'notoya' || s.name === 'bic') assert.ok(data.length < 775000)
-    else if (corners.includes(s.name)) expanded += data.length
-    else sum += data.length
+    if (['notoya', 'bic', 'goko', 'katsu'].includes(s.name)) assert.ok(data.length < 775000)
+    else
+      charge(
+        corners.includes(s.name) ? junction : infill.includes(s.name) ? alley : base,
+        s.name,
+        streetBundle(data),
+      )
     assert.ok(data.length < 1550000, s.name)
     const gltf = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)))
     assert.ok(gltf.extensionsRequired.includes('EXT_meshopt_compression'))
@@ -248,16 +313,36 @@ test('34棟の実ファイルを展開。陳列・立て看板・機器が歩行
       if (!o.isMesh) return
       const [mat] = [o.material].flat()
       assert.ok(mat.isMeshBasicMaterial)
+      // On anisotropic hardware the sample itself must precede the first
+      // mask discard. Computing only its gradients early is insufficient.
+      const shader = {
+        uniforms: {},
+        vertexShader: '#include <begin_vertex>',
+        fragmentShader: '#include <color_fragment>',
+      }
+      mat.onBeforeCompile(shader)
+      const code = shader.fragmentShader
+      const mask = code.indexOf('discard;')
+      const match = code.indexOf('=streetMatch(')
+      assert.ok(mask >= 0, mat.name)
+      const label = s.name + '/' + mat.name
+      const contact = mat.name.split('_').at(-1) === 'Shade'
+      assert.equal(mat.customProgramCacheKey().endsWith('-foot'), contact, label)
+      if (contact) assert.equal(match, -1, label)
+      else assert.ok(match > 0 && match < mask, label)
       if (Array.isArray(o.material)) {
         assert.equal(o.material.length, 1)
         assert.equal(mat.name, 'Fixed')
-        assert.deepEqual(o.geometry.groups, [{ start: 0, count: o.geometry.index.count, materialIndex: 0 }])
+        assert.deepEqual(o.geometry.groups, [
+          { start: 0, count: o.geometry.index.count, materialIndex: 0 },
+        ])
       }
       watch(o.geometry)
       watch(mat)
       if (mat.map) watch(mat.map)
       if (o.isInstancedMesh) watch(o)
-      triangles += ((o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3) * (o.count || 1)
+      triangles +=
+        ((o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3) * (o.count || 1)
       count++
     })
     assert.ok(count <= 32 && triangles < 155000, s.name + ' ' + count + ' / ' + triangles)
@@ -284,13 +369,20 @@ test('34棟の実ファイルを展開。陳列・立て看板・機器が歩行
     assert.equal(layer.children.length, 0)
     assert.equal(disposed.size, disposable.size, s.name)
   }
-  assert.ok(sum < 9.5e6)
+  assert.ok(total(base) < 9.5e6, total(base))
+  // Four new, separately streamed addresses. Never draw on the allowance for the original 23.
+  assert.ok(total(alley) < 1.35e6, total(alley))
   // Five corners, two western neighbours and the two sides of Theatre-dori, all streamed.
-  assert.ok(expanded < 7.32e6 + 1.28e6)
+  assert.ok(total(junction) < 7.32e6 + 1.28e6, total(junction))
   await assert.rejects(() => unpack(site('family'), true), /Missing shop texture/)
 })
 test('日付を越える飲食店、24時間、営業中と消灯、シャッターの開閉幅', () => {
-  const s = site('supper')
+  // Preserve the overnight regression independently of leases.
+  const s = { ...site('supper'), hours: [990, 30] }
+  const curry = site('supper')
+  assert.deepEqual(curry.hours, [660, 1320])
+  assert.equal(streetHours(curry, 720), 1)
+  assert.equal(streetHours(curry, 1320), 0)
   assert.equal(streetHours(s, 0), 1)
   assert.equal(streetHours(s, 27), 0.5)
   assert.equal(streetHours(s, 30), 0)
@@ -319,7 +411,17 @@ function harness(mobile, request, read) {
   return { scene, cam, layer, frame }
 }
 test('狭い路地で背後の壁が近くても、軽量画質の最初の1件はカメラ正面にする', () => {
-  const shops = ['donut', 'grill', 'supper', 'sandwich', 'stretch', 'print', 'passage', 'media', 'family']
+  const shops = [
+    'donut',
+    'grill',
+    'supper',
+    'sandwich',
+    'stretch',
+    'print',
+    'passage',
+    'media',
+    'family',
+  ]
   const start = retailViews.findIndex((v) => v.id === 'donut')
   for (const [i, view] of retailViews.slice(start, start + shops.length * 3).entries()) {
     const requests = []
@@ -332,6 +434,147 @@ test('狭い路地で背後の壁が近くても、軽量画質の最初の1件�
     frame()
     assert.deepEqual(requests, [shops[Math.floor(i / 3)]], view.id)
   }
+})
+test('遠景も店舗の詳細モデルと同じ照明番号を持ち、移動中も番号と色温度が変わらない', async () => {
+  const { cam, frame, layer } = harness(
+    false,
+    () => new Promise(() => {}),
+    async () => new T.Texture(),
+  )
+  assert.equal(new Set(Object.values(storeIndex)).size, Object.keys(storeIndex).length)
+  assert.deepEqual(
+    ['sumitomo', 'tower', 'goko', 'katsu'].map((k) => storeIndex[k]),
+    [14, 15, 35, 36],
+  )
+  for (const view of ['curry', 'seims', 'cosme']) {
+    setPose(view, cam)
+    frame()
+    await settle()
+    for (const [i, { site }] of layer.rows.entries()) {
+      const state = layer.states[i]
+      assert.equal(state.z, site.tone, site.name)
+      assert.equal(state.w, storeIndex[site.name] ?? 0, site.name)
+    }
+  }
+})
+test('五光ビルの袖看板9基は遠景でも同じ高さ・向きに立ち、両面の印刷と消灯系統を保つ', async () => {
+  const shop = site('goko')
+  const { scene } = harness(
+    false,
+    () => assert.fail('unexpected model request'),
+    async () => new T.Texture(),
+  )
+  const { position, front, uv } = scene.getObjectByName('street/distant').geometry.attributes
+  const boards = shop.boards
+  assert.equal(boards.length, 9)
+  // Match 18 directed quads against the actual compressed GLB. Blender
+  // uses +y inwards, mesh coordinates -z and an outward-facing +z.
+  const actual = []
+  await unpack(shop, false, (mesh) => {
+    mesh.updateMatrixWorld(true)
+    for (const face of [0, 1])
+      visitFace(mesh, shop, face, ({ a, b, c }, mat) => {
+        if (mat !== 'Lit' && mat !== 'Print') return
+        if (
+          Math.abs(b.x - a.x) > 0.002 ||
+          Math.abs(c.x - a.x) > 0.002 ||
+          Math.abs(b.z - a.z) < 0.5 ||
+          Math.abs(b.y - a.y) > 0.002 ||
+          c.y - a.y < 2.38
+        )
+          return
+        actual.push({
+          face,
+          mat,
+          x: a.x,
+          y: -(a.z + b.z) / 2,
+          z: (a.y + c.y) / 2,
+          side: Math.sign(a.z - b.z),
+          width: Math.abs(a.z - b.z),
+          height: c.y - a.y,
+        })
+      })
+  })
+  const seen = new Set()
+  for (let i = 0; i < front.count; i++) {
+    const tag = front.getY(i)
+    if (tag >= -3.5) continue
+    assert.equal(front.getX(i), sites.indexOf(shop))
+    assert.ok(Array.from({ length: 4 }, (_, j) => front.getY(i + j) === tag).every(Boolean))
+    const a = new T.Vector3().fromBufferAttribute(position, i)
+    const b = new T.Vector3().fromBufferAttribute(position, i + 1)
+    const c = new T.Vector3().fromBufferAttribute(position, i + 2)
+    const center = a.clone().lerp(c, 0.5)
+    const matches = boards.filter((o) => {
+      if (circuits[o.label] !== tag) return false
+      const { l, r, width } = shop.faces[o.face]
+      const axis = new T.Vector3(r[0] - l[0], 0, r[1] - l[1]).divideScalar(width)
+      const local = center.clone().sub(new T.Vector3(l[0], shop.level, l[1]))
+      const x = axis.dot(local)
+      const out = new T.Vector3(-axis.z, 0, axis.x)
+      const side = Math.sign(x - o.x)
+      if (
+        Math.abs(Math.abs(x - o.x) - 0.098) > 0.001 ||
+        Math.abs(local.y - o.z) > 0.001 ||
+        Math.abs(local.dot(out) + o.y) > 0.001
+      )
+        return false
+      assert.ok(Math.abs(b.clone().sub(a).dot(out) + side * o.width) < 0.001)
+      assert.ok(Math.abs(c.y - a.y - o.height) < 0.001)
+      const print = layout.lettering.find((t) => t.label === o.label)
+      assert.ok(Math.abs(uv.getX(i) * layout.width - print.u - 0.5) < 0.001)
+      assert.ok(Math.abs((1 - uv.getY(i + 2)) * layout.height - print.v - 0.5) < 0.001)
+      assert.ok(uv.getY(i + 2) > uv.getY(i) && uv.getX(i + 1) > uv.getX(i))
+      const near = actual.filter(
+        (f) =>
+          f.face === o.face &&
+          Math.abs(f.x - x) < 0.002 &&
+          f.side === side &&
+          Math.abs(f.y - o.y) < 0.002 &&
+          Math.abs(f.z - o.z) < 0.002,
+      )
+      assert.equal(near.length, 1, o.label)
+      assert.equal(near[0].mat, o.label === 'japan' ? 'Print' : 'Lit')
+      assert.ok(Math.abs(near[0].width - o.width + 0.05) < 0.002)
+      assert.ok(Math.abs(near[0].height - o.height + 0.056) < 0.002)
+      seen.add(boards.indexOf(o) + '/' + side)
+      return true
+    })
+    assert.equal(matches.length, 1, String(tag))
+    i += 3
+  }
+  assert.equal(seen.size, 18)
+})
+test('五光ビルは初回読込・再試行中も小町通りのつけ麺店と弦楽器店を覆わない', () => {
+  const { scene } = harness(
+    false,
+    () => assert.fail('unexpected model request'),
+    async () => new T.Texture(),
+  )
+  const { index, attributes } = scene.getObjectByName('street/distant').geometry
+  const { front, position } = attributes
+  const { level, roof, faces } = site('goko')
+  const { l, r, width } = faces.find((f) => f.edge === 5)
+  const dx = (r[0] - l[0]) / width
+  const dz = (r[1] - l[1]) / width
+  const spans = []
+  for (let j = 0; j < index.count; j += 3) {
+    const ids = [0, 1, 2].map((k) => index.getX(j + k))
+    if (sites[front.getX(ids[0])].name !== 'goko') continue
+    const x = ids.map((i) => position.getX(i) - l[0])
+    const z = ids.map((i) => position.getZ(i) - l[1])
+    if (x.some((q, k) => Math.abs(q * dz - z[k] * dx) > 0.001)) continue
+    const u = x.map((q, k) => q * dx + z[k] * dz)
+    const h = ids.map((i) => position.getY(i) - level)
+    spans.push([Math.min(...u), Math.max(...u), Math.min(...h), Math.max(...h)])
+  }
+  // Four triangles. Every edge of a triangle stays in its strip, including
+  // the diagonal. Check coverage above the shopfronts as well as the gap.
+  const panel = (a, b, low) => [a, b, low, roof - level]
+  const first = panel(0, width / 3, -0.2)
+  const upper = panel(width / 3, width, 3.755)
+  const mm = (rows) => rows.map((values) => values.map((v) => Math.round(v * 1000) || 0))
+  assert.deepEqual(mm(spans), mm([first, first, upper, upper]))
 })
 test('距離切替、最大同時取得数と、移動後に遅れて到着したモデルの解放', async () => {
   for (const mobile of [false, true]) {
@@ -347,8 +590,8 @@ test('距離切替、最大同時取得数と、移動後に遅れて到着し�
     const paint = plane.geometry.attributes.front
     const index = plane.geometry.index
     const walls = Array.from(index.array).filter((i) => paint.getY(i) > -1)
-    // IT tower has four extra strips, the cut into the West Park entrance adds another three.
-    assert.equal(walls.length, 6 * (4 + 3 + sites.reduce((n, s) => n + s.faces.length, 0)))
+    // Four extra strips at IT, three at West Park and one over the two Komachi Street shops.
+    assert.equal(walls.length, 6 * (4 + 3 + 1 + sites.reduce((n, s) => n + s.faces.length, 0)))
     const perSite = new Map()
     for (const i of index.array)
       if (paint.getY(i) < -1) {
@@ -361,6 +604,7 @@ test('距離切替、最大同時取得数と、移動後に遅れて到着し�
       ['tower', 800],
       ['civic', 150],
       ['westpark', 180],
+      ['goko', 180], // Nine sign boxes including the two mounting arms
     ])
     assert.deepEqual(new Set(perSite.keys()), new Set(limit.keys()))
     for (const [key, count] of perSite) assert.ok(count <= 3 * limit.get(key), key + ' ' + count / 3)
@@ -371,6 +615,8 @@ test('距離切替、最大同時取得数と、移動後に遅れて到着し�
     }
     plane.material.onBeforeCompile(shader)
     assert.equal(shader.uniforms.viewStates.value, layer.states)
+    const far = shader.fragmentShader
+    assert.match(far, /dFdx\(sheet.xy\).*dFdy\(sheet.xy\)[^]*?discard;[^]*?textureGrad\(plate,/)
     setPose('kogumaya', cam)
     frame()
     frame()
@@ -555,7 +801,7 @@ test('街路の辺番号は輪郭を反転しても変わらず、角の切欠�
 test('テナントごとの閉店と日跨ぎ。共用玄関、地階、上階の灯りは独立', () => {
   const at = (name, m) => tenantLights(new T.Vector4(), name, m).toArray()
   assert.equal(site('stretch').hoursSource, 'official')
-  assert.equal(site('quick').hoursSource, 'assumed')
+  assert.equal(site('quick').hoursSource, 'official')
   assert.equal(streetHours(site('quick'), 1415), 0)
   assert.equal(streetHours(site('stretch'), 1290), 0)
   assert.deepEqual(at('stretch', 1290).slice(1), [1, 1, 0])
@@ -602,6 +848,8 @@ test('五差路で足を止めたら斑点は残らない。IT towerの待機中
     for (let j = 0; j < pos.count; j++)
       if (tag.getY(j) < -1) {
         const id = tag.getX(j)
+        // Sign boxes above Komachi-dori have their own placement test.
+        if (id === sites.indexOf(site('goko'))) continue
         assert.ok(id === i || id === k || id === portal)
         const points = id === i ? props : id === portal ? arcade : hall
         points.push([pos.getX(j), pos.getY(j) - sites[id].level, pos.getZ(j)])
@@ -673,7 +921,9 @@ test('五差路で足を止めたら斑点は残らない。IT towerの待機中
               const xx = x + c * width * a - s * (depth * b + offset),
                 zz = z - s * width * a - c * (depth * b + offset)
               assert.ok(
-                props.some(([u, h, v]) => Math.hypot(u - xx, v - zz) < 0.002 && Math.abs(h - top) < 0.002),
+                props.some(
+                  ([u, h, v]) => Math.hypot(u - xx, v - zz) < 0.002 && Math.abs(h - top) < 0.002,
+                ),
               )
               assert.ok(!street.clear(xx, zz, 0.005))
             }
@@ -740,7 +990,9 @@ test('五差路の映り込みには窓の向こうの建物を使い、真横�
   assert.deepEqual(faces('azalea').sort(), ['bank', 'bic'])
   assert.ok(faces('bic').includes('azalea'))
   const previous = { ...layout, sites: layout.sites.filter((s) => s.name !== 'bic') }
-  assert.ok(reflected(site('azalea'), previous).some(({ face }) => site('sumitomo').faces.includes(face)))
+  assert.ok(
+    reflected(site('azalea'), previous).some(({ face }) => site('sumitomo').faces.includes(face)),
+  )
   assert.ok(faces('sumitomo').includes('azalea'))
   for (const name of corners) assert.ok(faces(name).length <= 2)
 })
@@ -842,7 +1094,8 @@ test('転送元の切断・中断に追従してGLBのストリームを解放�
 
 test('通信断と復帰。初回のキャッシュ取得を妨げず、再取得の間隔に上限を設ける', async (t) => {
   t.mock.method(console, 'warn', () => {})
-  for (const code of [403, 404, 429]) assert.equal(retrySeconds(new AssetError('atlas', code), 25, 0), 90)
+  for (const code of [403, 404, 429])
+    assert.equal(retrySeconds(new AssetError('atlas', code), 25, 0), 90)
   for (const code of [408, 500, 502]) assert.equal(retrySeconds(new AssetError('GLB', code), 5, 0), 5)
   const before = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
   const connection = { onLine: false }
@@ -923,7 +1176,7 @@ test('本文を分割して読めない環境では、応答後の残り時間�
   assert.ok(initial[0].aborted && initial[1].aborted)
 })
 
-test('遠景の色を34棟の各面から引き継ぎ、角を曲がっても距離に沿って立体の素材が見える', async () => {
+test('遠景の色を40棟の各面から引き継ぎ、角を曲がっても距離に沿って立体の素材が見える', async () => {
   for (const mobile of [true, false]) {
     const { scene, layer, cam, frame } = harness(
       mobile,
@@ -944,7 +1197,8 @@ test('遠景の色を34棟の各面から引き継ぎ、角を曲がっても距
           count * 12,
           count * 12 + 12,
         )
-        const near = (l, r) => assert.ok(Math.abs(l - r) < 0.0001, s.name + ' face ' + count + ' ' + [l, r])
+        const near = (l, r) =>
+          assert.ok(Math.abs(l - r) < 0.0001, s.name + ' face ' + count + ' ' + [l, r])
         near(hScale * (top - bottom), 1)
         near(inverse * (dx * dx + dz * dz), 1)
         for (let k = 0; k < 4; k++) {

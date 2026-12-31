@@ -1,0 +1,1536 @@
+{
+  "legend": {
+    "scene": "v1.6.15, identical assets and view, before and after correction of shader coverage and projection on columns",
+    "test": "tests/street-approach.mjs",
+    "exchange": "Percent of frame with mean absolute channel error outside [min(far,depth),max(far,depth)] over 25/255. Order 25%,50%,75% of coverage, detail held at 0.",
+    "endpoint": "[mean difference, % above 25/255], far vs depth, fixed view",
+    "peak": "largest mean step over 10 increments of material detail at full coverage [mean difference, % above 25/255]",
+    "piers": "Projected points at front centre of eight IT tower shafts, 2.7,3.4,4.1,4.8,5.5 m. Mean absolute colour difference over heights and RGB channels, 0..255. Null outside the viewport. Some points can be occluded. BEFORE, gradients first and WebKit sample first use the recorded PNG and known camera, other runs use the live test. Isolated repeats the assessment with the near model and the distance shell alone. Obscured counts samples where the street scene changes distant colour by more than 12 units."
+  },
+  "runs": {
+    "WebKit BEFORE": [
+      {
+        "id": "pc-sumitomo-day",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 42.99935,
+        "endpoint": [
+          0.142426,
+          0.169061
+        ],
+        "peak": [
+          0.209011,
+          0.004658
+        ],
+        "exchange": [
+          0.453416,
+          0.947399,
+          1.10559
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "pc-sumitomo-rain",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 42.99935,
+        "endpoint": [
+          0.061728,
+          0.027368
+        ],
+        "peak": [
+          0.115593,
+          0
+        ],
+        "exchange": [
+          0.153921,
+          0.324146,
+          0.365101
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "pc-tower-day",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 69.6271,
+        "endpoint": [
+          0.483828,
+          0.579581
+        ],
+        "peak": [
+          0.636564,
+          0.133734
+        ],
+        "exchange": [
+          2.987189,
+          6.284356,
+          7.159356
+        ],
+        "piers": [
+          23.133333,
+          56.0,
+          109.666667,
+          66.4,
+          34.4,
+          108.866667,
+          114.0,
+          52.333333
+        ],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "pc-tower-rain",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 69.6271,
+        "endpoint": [
+          0.156443,
+          0.089092
+        ],
+        "peak": [
+          0.486764,
+          0.000194
+        ],
+        "exchange": [
+          0.051436,
+          0.114907,
+          0.13354
+        ],
+        "piers": [
+          2.466667,
+          14.866667,
+          28.533333,
+          16.266667,
+          6.866667,
+          24.066667,
+          23.8,
+          7.666667
+        ],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "phone-sumitomo-day",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 32.99963,
+        "endpoint": [
+          0.010195,
+          0.005927
+        ],
+        "peak": [
+          0.849636,
+          0.038855
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "phone-sumitomo-rain",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 32.99963,
+        "endpoint": [
+          0.010278,
+          0.001976
+        ],
+        "peak": [
+          0.448846,
+          0
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "phone-tower-day",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 64.02998,
+        "endpoint": [
+          0.792536,
+          0.768547
+        ],
+        "peak": [
+          1.547512,
+          0.250914
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [
+          78.4,
+          87.2,
+          62.933333,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "phone-tower-rain",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 64.02998,
+        "endpoint": [
+          0.292926,
+          0.271988
+        ],
+        "peak": [
+          1.414715,
+          0.017781
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [
+          21.466667,
+          24.866667,
+          16.066667,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "isolated": [],
+        "obscured": []
+      }
+    ],
+    "WebKit gradients first": [
+      {
+        "id": "pc-sumitomo-day",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 42.99935,
+        "endpoint": [
+          0.14244,
+          0.169061
+        ],
+        "peak": [
+          0.209011,
+          0.004658
+        ],
+        "exchange": [
+          0.453416,
+          0.947399,
+          1.10559
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "pc-sumitomo-rain",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 42.99935,
+        "endpoint": [
+          0.061735,
+          0.027368
+        ],
+        "peak": [
+          0.115593,
+          0
+        ],
+        "exchange": [
+          0.153921,
+          0.324146,
+          0.365101
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "pc-tower-day",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 69.6271,
+        "endpoint": [
+          0.483742,
+          0.579581
+        ],
+        "peak": [
+          0.636564,
+          0.133734
+        ],
+        "exchange": [
+          2.987189,
+          6.284356,
+          7.159356
+        ],
+        "piers": [
+          23.133333,
+          56.0,
+          109.666667,
+          66.4,
+          34.4,
+          108.866667,
+          114.0,
+          52.333333
+        ],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "pc-tower-rain",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 69.6271,
+        "endpoint": [
+          0.156421,
+          0.089092
+        ],
+        "peak": [
+          0.486764,
+          0.000194
+        ],
+        "exchange": [
+          0.051436,
+          0.114907,
+          0.13354
+        ],
+        "piers": [
+          2.466667,
+          14.866667,
+          28.533333,
+          16.266667,
+          6.866667,
+          24.066667,
+          23.8,
+          7.666667
+        ],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "phone-sumitomo-day",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 32.99963,
+        "endpoint": [
+          0.010032,
+          0.005927
+        ],
+        "peak": [
+          0.849636,
+          0.038855
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "phone-sumitomo-rain",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 32.99963,
+        "endpoint": [
+          0.010228,
+          0.001976
+        ],
+        "peak": [
+          0.448846,
+          0
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "phone-tower-day",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 64.02998,
+        "endpoint": [
+          0.792042,
+          0.768547
+        ],
+        "peak": [
+          1.547508,
+          0.250914
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [
+          78.4,
+          87.2,
+          62.933333,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "phone-tower-rain",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 64.02998,
+        "endpoint": [
+          0.292924,
+          0.271988
+        ],
+        "peak": [
+          1.414719,
+          0.017781
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [
+          21.466667,
+          24.866667,
+          16.066667,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "isolated": [],
+        "obscured": []
+      }
+    ],
+    "WebKit sample first": [
+      {
+        "id": "pc-sumitomo-day",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 42.99935,
+        "endpoint": [
+          0.14244,
+          0.169061
+        ],
+        "peak": [
+          0.209011,
+          0.004658
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "pc-sumitomo-rain",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 42.99935,
+        "endpoint": [
+          0.061735,
+          0.027368
+        ],
+        "peak": [
+          0.115593,
+          0
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "pc-tower-day",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 69.6271,
+        "endpoint": [
+          0.483742,
+          0.579581
+        ],
+        "peak": [
+          0.636564,
+          0.133734
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [
+          23.133333,
+          56.0,
+          109.666667,
+          66.4,
+          34.4,
+          108.866667,
+          114.0,
+          52.333333
+        ],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "pc-tower-rain",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 69.6271,
+        "endpoint": [
+          0.156421,
+          0.089092
+        ],
+        "peak": [
+          0.486764,
+          0.000194
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [
+          2.466667,
+          14.866667,
+          28.533333,
+          16.266667,
+          6.866667,
+          24.066667,
+          23.8,
+          7.666667
+        ],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "phone-sumitomo-day",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 32.99963,
+        "endpoint": [
+          0.010032,
+          0.005927
+        ],
+        "peak": [
+          0.849636,
+          0.038855
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "phone-sumitomo-rain",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 32.99963,
+        "endpoint": [
+          0.010228,
+          0.001976
+        ],
+        "peak": [
+          0.448846,
+          0
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "phone-tower-day",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 64.02998,
+        "endpoint": [
+          0.792042,
+          0.768547
+        ],
+        "peak": [
+          1.547508,
+          0.250914
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [
+          78.4,
+          87.2,
+          62.933333,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "phone-tower-rain",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 64.02998,
+        "endpoint": [
+          0.292924,
+          0.271988
+        ],
+        "peak": [
+          1.414719,
+          0.017781
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [
+          21.466667,
+          24.866667,
+          16.066667,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "isolated": [],
+        "obscured": []
+      }
+    ],
+    "Chromium sample first": [
+      {
+        "id": "pc-sumitomo-day",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 42.99935,
+        "endpoint": [
+          0.056567,
+          0.036685
+        ],
+        "peak": [
+          0.208142,
+          0.004852
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "pc-sumitomo-rain",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 42.99935,
+        "endpoint": [
+          0.025441,
+          0.011064
+        ],
+        "peak": [
+          0.114253,
+          0
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "pc-tower-day",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 69.6271,
+        "endpoint": [
+          0.440845,
+          0.434977
+        ],
+        "peak": [
+          0.634544,
+          0.121506
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [
+          23.066667,
+          56.666667,
+          108.666667,
+          65.8,
+          34.2,
+          108.733333,
+          114,
+          55.666667
+        ],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "pc-tower-rain",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 69.6271,
+        "endpoint": [
+          0.144924,
+          0.075893
+        ],
+        "peak": [
+          0.486885,
+          0
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [
+          2.466667,
+          14.866667,
+          28.2,
+          16.133333,
+          6.866667,
+          24.066667,
+          23.8,
+          8.4
+        ],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "phone-sumitomo-day",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 32.99963,
+        "endpoint": [
+          0.048146,
+          0.006586
+        ],
+        "peak": [
+          0.848005,
+          0.040173
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "phone-sumitomo-rain",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 32.99963,
+        "endpoint": [
+          0.026626,
+          0.001976
+        ],
+        "peak": [
+          0.449133,
+          0
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "phone-tower-day",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 64.02998,
+        "endpoint": [
+          0.897316,
+          0.780401
+        ],
+        "peak": [
+          1.545346,
+          0.244328
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [
+          79.4,
+          87.066667,
+          62.8,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "phone-tower-rain",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 64.02998,
+        "endpoint": [
+          0.324546,
+          0.273964
+        ],
+        "peak": [
+          1.41923,
+          0.01383
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [
+          21.8,
+          24.8,
+          15.933333,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "isolated": [],
+        "obscured": []
+      }
+    ],
+    "WebKit AFTER": [
+      {
+        "id": "pc-sumitomo-day",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 42.99935,
+        "endpoint": [
+          0.14244,
+          0.169061
+        ],
+        "peak": [
+          0.209011,
+          0.004658
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "pc-sumitomo-rain",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 42.99935,
+        "endpoint": [
+          0.061735,
+          0.027368
+        ],
+        "peak": [
+          0.115593,
+          0
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "pc-tower-day",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 69.6271,
+        "endpoint": [
+          0.274859,
+          0.325893
+        ],
+        "peak": [
+          0.603335,
+          0.076475
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "isolated": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "obscured": [
+          3,
+          2,
+          0,
+          2,
+          4,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "pc-tower-rain",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 69.6271,
+        "endpoint": [
+          0.101344,
+          0.026398
+        ],
+        "peak": [
+          0.47784,
+          0.000194
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "isolated": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "obscured": [
+          3,
+          2,
+          0,
+          2,
+          3,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "phone-sumitomo-day",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 32.99963,
+        "endpoint": [
+          0.010032,
+          0.005927
+        ],
+        "peak": [
+          0.849636,
+          0.038855
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "phone-sumitomo-rain",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 32.99963,
+        "endpoint": [
+          0.010228,
+          0.001976
+        ],
+        "peak": [
+          0.448846,
+          0
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "phone-tower-day",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 64.02998,
+        "endpoint": [
+          0.244927,
+          0.152787
+        ],
+        "peak": [
+          1.45998,
+          0.153446
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [
+          0,
+          0,
+          0,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "isolated": [
+          0,
+          0,
+          0,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "obscured": [
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "phone-tower-rain",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 64.02998,
+        "endpoint": [
+          0.115172,
+          0.039514
+        ],
+        "peak": [
+          1.390095,
+          0.017781
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [
+          0,
+          0,
+          0,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "isolated": [
+          0,
+          0,
+          0,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "obscured": [
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "Chromium AFTER": [
+      {
+        "id": "pc-sumitomo-day",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 42.99935,
+        "endpoint": [
+          0.056567,
+          0.036685
+        ],
+        "peak": [
+          0.208142,
+          0.004852
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "pc-sumitomo-rain",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 42.99935,
+        "endpoint": [
+          0.025441,
+          0.011064
+        ],
+        "peak": [
+          0.114253,
+          0
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "pc-tower-day",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 69.6271,
+        "endpoint": [
+          0.235582,
+          0.188859
+        ],
+        "peak": [
+          0.601293,
+          0.067935
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "isolated": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "obscured": [
+          3,
+          2,
+          0,
+          2,
+          4,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "pc-tower-rain",
+        "frame": [
+          920,
+          560
+        ],
+        "distance": 69.6271,
+        "endpoint": [
+          0.091489,
+          0.018245
+        ],
+        "peak": [
+          0.47796,
+          0
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "isolated": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "obscured": [
+          3,
+          2,
+          0,
+          2,
+          3,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "phone-sumitomo-day",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 32.99963,
+        "endpoint": [
+          0.048146,
+          0.006586
+        ],
+        "peak": [
+          0.848005,
+          0.040173
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "phone-sumitomo-rain",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 32.99963,
+        "endpoint": [
+          0.026626,
+          0.001976
+        ],
+        "peak": [
+          0.449133,
+          0
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [],
+        "isolated": [],
+        "obscured": []
+      },
+      {
+        "id": "phone-tower-day",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 64.02998,
+        "endpoint": [
+          0.353793,
+          0.166617
+        ],
+        "peak": [
+          1.458169,
+          0.150153
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [
+          0,
+          0,
+          0,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "isolated": [
+          0,
+          0,
+          0,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "obscured": [
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "phone-tower-rain",
+        "frame": [
+          265,
+          573
+        ],
+        "distance": 64.02998,
+        "endpoint": [
+          0.146931,
+          0.044124
+        ],
+        "peak": [
+          1.394527,
+          0.01383
+        ],
+        "exchange": [
+          0,
+          0,
+          0
+        ],
+        "piers": [
+          0,
+          0,
+          0,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "isolated": [
+          0,
+          0,
+          0,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "obscured": [
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  }
+}

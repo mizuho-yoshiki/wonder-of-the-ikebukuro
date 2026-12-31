@@ -2,7 +2,14 @@ import { towerCoord, belowTower } from './shops/junctionSites.ts'
 import { terrain } from './terrain.ts'
 import { reflectedView, pavingMask, ReflectionCadence, waterUV } from './pavementWater.ts'
 import { beds as parkBeds, boards as parkBoards } from './parkBoundary.ts'
-import { galleryLight, junctionHours, junctionPools, paintJunction, poolFragment } from './junctionPaint.ts'
+import {
+  alleyHours,
+  galleryLight,
+  junctionHours,
+  junctionPools,
+  paintJunction,
+  poolFragment,
+} from './junctionPaint.ts'
 import { hopePaving } from './owlSites.ts'
 import { avenueCut } from './avenuePlan.ts'
 import { junctionCut, hoods } from './junctionAccess.ts'
@@ -576,6 +583,7 @@ export function ground(w: World, city: any) {
     parkLights: { value: new T.Vector3() },
     gosaro: { value: junctionPools() },
     junctionHours: { value: new T.Vector4() },
+    alleyHours: { value: new T.Vector4() },
     galleryHour: { value: 0 },
     eastLights: { value: new T.Vector3() },
     lanes: { value: surface(city.roads, marks, true) },
@@ -600,7 +608,7 @@ export function ground(w: World, city: any) {
         '#include <project_vertex>\nplaza=(modelMatrix*vec4(transformed,1.)).xyz;',
       )
     s.fragmentShader =
-      `varying vec3 plaza; uniform sampler2D slab,lanes,grain,refMap,shelter,gosaro; uniform vec4 junctionHours; uniform float galleryHour; uniform mat4 proj;uniform float t,night,rain,flow,fall,level;uniform vec3 shops,laneLights,parkLights,eastLights;\n` +
+      `varying vec3 plaza; uniform sampler2D slab,lanes,grain,refMap,shelter,gosaro; uniform vec4 junctionHours,alleyHours; uniform float galleryHour; uniform mat4 proj;uniform float t,night,rain,flow,fall,level;uniform vec3 shops,laneLights,parkLights,eastLights;\n` +
       s.fragmentShader
         .replace(
           '#include <map_fragment>',
@@ -757,6 +765,47 @@ export function ground(w: World, city: any) {
        paving=mix(vec3(.348,.189,.161),vec3(.213,.218,.229),grey);
      }
    }
+   // Interlocking paving from the Cotti corner to the mouth beside I.TOWER.
+   // The inspection covers use the same metre grid as the near façades.
+   float laneDrain=0.;
+   if(pt.x>32.43 && pt.x<66.19 && pt.y> -159.76 && pt.y< -115.27){
+     float northEdge=-159.48-.03975*(pt.x-33.38);
+     float westEdge=32.52-.007*(pt.y+149.);
+     // Follow the new diagonal of the Oura shopfront, up to its west jamb.
+     float lip=pt.y< -137.815 ? 40.524 : clamp(42.435-(pt.y+137.815)*1.446,40.233,42.435);
+     bool arm=pt.x>40.43 && pt.y> -143.47 && pt.y< -137.76;
+     if(pt.x>westEdge && pt.y>northEdge && (arm||pt.x<=lip) && paving.r-paving.b<.29) {
+       vec2 p=pt-vec2(33.43,-143.52);
+       // Two adjoining sections of traf_98385a9 / traf_a0cfa17 and the
+       // transverse arm traf_09d760f. Kerb slots stop before the junction.
+       float left=p.x+.003*p.y;
+       float right=pt.y< -143.46 ? 39.56-.007*(pt.y+143.46)-pt.x :
+                    (pt.y> -136.74 ? 38.25-pt.x : 1.);
+       float kerb=min(left,right);
+       vec2 q=p;
+       if(pt.x>40.03 && pt.y> -143.47 && pt.y< -136.18){
+         q=p.yx;
+         float north=pt.y+142.19+.00315*(pt.x-40.98);
+         float south=-138.47+.00335*(pt.x-41.12)-pt.y;
+         kerb=pt.x>41.19 ? min(north,south) : 1.;
+       }
+       vec2 bond=q*vec2(5.,10.);
+       bond.x+=.5*mod(floor(bond.y),2.);
+       float luma=fract(dot(floor(bond),vec2(.415413,.27363)));
+       float inset=1.-smoothstep(.075,.106+aa,abs(mod(q.x+.31,1.24)-.62));
+       paving=mix(vec3(.195,.191,.182),vec3(.318,.303,.269),.27+.41*luma+.21*inset);
+       if(kerb<.22){
+         bond=q*vec2(9.,5.);
+         paving=kerb<0.?vec3(.252,.247,.234):vec3(.167,.166,.154);
+       }
+       laneDrain=1.-smoothstep(.032,.049+aa*.24,abs(kerb-.122));
+       float slit=(1.-smoothstep(.18,.39,abs(fract(q.y*24.)-.5)))*(1.-smoothstep(.009,.045,aa));
+       paving*=1.-laneDrain*(.35+.39*slit);
+       grid=bond;
+       setts=.72;
+       alleyApron=1.;
+     }
+   }
    if(pt.x< -84. && pt.y< -109. && pt.y> -164.){
      vec2 apr=${towerCoord('pt')};
      if(${belowTower}){
@@ -798,7 +847,7 @@ export function ground(w: World, city: any) {
      gravel*=.9+.15*med.r+.13*(fine.g-.5);
    }
    // Damp aggregate along the gutter and a worn strip below the door.
-   float gutter=0.;
+   float gutter=laneDrain;
    if(us>${taxiKerb[0].toFixed(3)} && us<${taxiKerb[2].toFixed(3)} && ws>25. && ws<29.){
      float offset=ws-mix(${drainD(taxiKerb[0]).toFixed(3)},${drainD(taxiKerb[2]).toFixed(3)},(us-${taxiKerb[0].toFixed(3)})/${(taxiKerb[2] - taxiKerb[0]).toFixed(3)});
      gutter=(1.-smoothstep(.17,.49,abs(offset)+.12*(med.r-.5)))*(1.-smoothstep(.19,.43,paving.r));
@@ -1010,6 +1059,7 @@ export function ground(w: World, city: any) {
   w.scene.add(floor)
   w.tick((t) => {
     junctionHours(w.minute, uni.junctionHours.value)
+    alleyHours(w.minute, uni.alleyHours.value)
     uni.galleryHour.value = galleryLight(w.minute)
     uni.flow.value = w.flow
     const on = (key: string) => w.business.light(key)
