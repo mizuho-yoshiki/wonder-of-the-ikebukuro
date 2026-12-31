@@ -23,6 +23,7 @@ type View = {
   lite?: boolean
   lowResolution?: boolean
   pose?: Pose
+  aspect?: number
 }
 // The low-detail startup profile also changes the renderer and draw distance.
 // A live resolution change must not silently switch that profile on reload.
@@ -65,10 +66,14 @@ export function placeLink(url: string, v: View) {
   if (v.pose) {
     const { x, z, yaw, pitch, fov } = v.pose
     if ((stop || tour) && !v.third) {
-      for (const portrait of [false, true]) {
+      // A manual zoom can coincide with a different screen's preset. Check
+      // only the source screen for live shares. Older offline callers omit it.
+      const aspects = v.aspect === undefined ? [1.6, 0.5] : [v.aspect]
+      for (const aspect of aspects) {
+        const portrait = aspect < 1
         const fixed = stop
           ? shopPose(stop, portrait)
-          : (point ? studyPose : retailPose)(tour!, portrait)
+          : (point ? studyPose : retailPose)(tour!, portrait, aspect)
         if (
           Math.hypot(
             x - fixed.x,

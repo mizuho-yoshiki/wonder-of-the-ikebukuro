@@ -40,6 +40,7 @@
 
 | 版とPDF | 確認できるもの | 画像・関連資料 |
 | --- | --- | --- |
+| [v1.6.16](guides/v1.6.16.pdf) | 駅北の入口と西口一周 | [比較](../design/views/1.6.16.html) ・ [点検記録](../design/reviews/v1.6.16.md) |
 | [v1.6.15](guides/v1.6.15.pdf) | 大浦ビルの角から小町通りへ ・ [北と南の外観](guides/v1.6.15-boundary.pdf) | [切替比較](../design/views/1.6.15.html) ・ [検証](../design/reviews/v1.6.15.md) |
 | [v1.6.14](guides/v1.6.14.pdf) | 五差路の店から駅へ戻る道 | [切替比較](../design/views/1.6.14.html) ・ [検証](../design/reviews/v1.6.14.md) |
 | [v1.6.13](guides/v1.6.13.pdf) | 大通りの売り場とバス停 | [切替比較](../design/views/1.6.13.html) ・ [検証](../design/reviews/v1.6.13.md) |

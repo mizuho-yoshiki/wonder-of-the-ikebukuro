@@ -119,3 +119,16 @@ node tools/dev/block-guide.mjs design/reviews/routes/1.6.4.json .dev/a .dev/b
 - ガイド生成時に[版ごとの試遊リンク](../design/reviews/routes/replay)を保存し、画像入りのHTMLと一緒にコミットする。[20地点の比較散策](../design/views/west-1.6.15.html)は[撮影ID・地点名・見出し](../design/reviews/routes/replay/west-1.6.15.json)を[73地点の撮影記録](../design/reviews/data/v1.6.15-tour.json)に対応させる。
 - `node --test --test-isolation=none tests/guide-links.test.mjs` で試遊先の表示名・通行・時刻・端末別の画角を照合する。手元では掲載順、全リンク、比較散策の画像寸法も確認する。配信の予行では `design/views` が空の状態と、ディレクトリごとない状態を試す。どちらも試遊先の検査は行う。一部のガイドだけが残る場合は欠落として検出する。
 - 原本と個別ログはローカルに保ち、公開は選定画像と測定要約に限る。独立審査には元写真の利用条件、人物・位置情報の扱いを確認してから資料を用意する。
+
+## 西口の往復と閉店時の復元
+
+[通し点検の結果と測定条件](../design/reviews/v1.6.16.md) ・ [並列作業の手順](parallel.md)。配布ビルドで次を順番に実行。Chromium は CHROME、WebKit は WEBKIT_EXECUTABLE_PATH で実行ファイルを指定できる。検査のフックはローカル応答だけに挿入する。
+
+```sh
+mkdir -p .dev/circuit/square
+BASE=dist OUTPUT=.dev/circuit PROFILES=pc-normal,phone-normal SKIES=day python3 tools/dev heavy west-day -- node tests/west-circuit.mjs
+BASE=dist OUTPUT=.dev/circuit PROFILES=pc-lite,phone-lite SKIES=rain python3 tools/dev heavy west-rain -- node tests/west-circuit.mjs
+BASE=dist SQUARE_DIR=.dev/circuit/square python3 tools/dev heavy station -- node tests/station-resume.mjs
+```
+
+同一ビルドでは重複撮影を避ける。比較版ごとに別の出力先を使う。OUTPUT を省くと往復画像は保存しない。SQUARE_DIR は任意で、既存のディレクトリに正方形の店先4枚を記録する。実機では同じ道を反対向きにも歩き、雨夜のエソラと角を曲がるときの負荷、再読込、発熱を確認する。

@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { World } from '../src/world.ts'
 import { inCafe, inHall } from '../src/district.ts'
+import { avenueStairs, stairBounds } from '../src/avenuePlan.ts'
 import { Bounds } from '../src/bounds.ts'
 import { spots, spotKey } from '../src/shots.ts'
 import { network } from '../src/traffic/network.ts'
@@ -173,10 +174,15 @@ test('3距離の共有は縦横で再構図し、歩いた時だけ実座標を�
     detail: true,
   }
   for (const stop of retailViews) {
-    for (const phone of [false, true]) {
-      const pose = retailPose(stop, phone)
+    for (const aspect of [0.5, 1, 1.6]) {
+      const pose = retailPose(stop, aspect < 1, aspect)
       assert.ok(pose.fov >= 16 && pose.fov <= 98)
-      const values = { ...settings, spot: stop.spot, retail: stop.id, pose }
+      const values = { ...settings, spot: stop.spot, retail: stop.id, pose, aspect }
+      if (aspect === 1.6 && ['spice', 'iced'].includes(stop.id)) {
+        const zoomed = { ...pose, fov: retailPose(stop, false, 1).fov }
+        const custom = new URL(placeLink(base, { ...values, pose: zoomed })).searchParams
+        assert.equal(readPose(custom.get('here'), () => true).fov, zoomed.fov)
+      }
       const q = new URL(placeLink(base, values)).searchParams
       assert.equal(retailStop(q.get('retail')), stop)
       assert.equal(q.get('at'), '17:34')
@@ -553,4 +559,48 @@ test('豊島会館は歩道勾配に沿って敷居を納め、入口・点字�
       }
     }
   }
+})
+
+test('駅北の店先は歩道から看板の両端と入口を縦横とも画面に収める', () => {
+  const { sites } = frontLayout(city.buildings)
+  const stairwells = new Bounds()
+  for (const stair of avenueStairs) stairBounds(stairwells, stair)
+  // Model-local extents including the projecting sign and the door sill.
+  // See workbench/fronts/notoya.py (east return) and donut.py (main face).
+  for (const [id, name, edge, ends, depth, top, door] of [
+    ['spice', 'notoya', 1, [0.25, 8.35], 0.34, 3.89, 2.9065],
+    ['iced', 'donut', 0, [1.37, 5.63], 0.23, 3.49, 3.3915],
+  ]) {
+    const { l, r, width } = sites.find((s) => s.name === name).faces[edge]
+    const [a, b] = r.map((v, i) => (v - l[i]) / width)
+    for (const aspect of [390 / 844, 360 / 800, 1, 1.2, 4 / 3, 920 / 560]) {
+      const { x, z, yaw, pitch, fov } = retailPose(retailStop(id), aspect < 1, aspect)
+      assert.ok(!street.clear(x, z, 0) && roadway.clear(x, z, 0.255), id)
+      assert.ok(stairwells.clear(x, z, 0.255), id)
+      const cam = new T.PerspectiveCamera(fov, aspect, 0.1, 200)
+      cam.rotation.set(pitch, -yaw, 0, 'YXZ')
+      cam.position.set(x, 1.61, z)
+      cam.updateMatrixWorld()
+      for (const [u, d, h] of [
+        [ends[0], depth, top],
+        [ends[1], depth, top],
+        // The upper letters and crown of the doughnut shop also enter the tall frame.
+        ...(aspect < 1 && name === 'donut'
+          ? [[0.89, 0.21, 3.07], [2.26, 0.2, 6.43], [7.18, 0.2, 5.8]]
+          : []),
+        [door, name === 'donut' ? -0.254 : -0.125, 0],
+      ]) {
+        const p = new T.Vector3(l[0] + a * u - b * d, h, l[1] + b * u + a * d).project(cam)
+        assert.ok(Math.abs(p.x) < 0.97 && Math.abs(p.y) < 0.96 && p.z < 1, [id, aspect, p.x, p.y])
+      }
+    }
+  }
+})
+
+test('閉店中の案内と店巡りのボタンが同じ視点を指す', () => {
+  const menu = retailMenu(undefined, true)
+  const stop = retailStop('claw')
+  assert.equal(retailLabel(stop.store, 2), '筐体')
+  assert.ok(menu.includes('タイトーステーションの筐体'))
+  assert.ok(menu.includes('閉店中のため「筐体」は店先に移動します。'))
 })

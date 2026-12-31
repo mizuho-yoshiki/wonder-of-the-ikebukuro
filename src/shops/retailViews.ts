@@ -295,7 +295,7 @@ export const retailFronts = [
     portrait: 86,
     views: [
       ['curry', 'curry', 60.53986, -104.82474, -0.38555, 0.20833, 69],
-      ['spice', 'curry', 63.86229, -117.18891, -1.70414, 0.18262, 49],
+      ['spice', 'curry', 63.86229, -117.18891, -1.46632, 0.142, 61],
       ['samples', 'curry', 58.314, -114.68504, -0.97249, -0.05605, 38],
     ],
   },
@@ -305,7 +305,7 @@ export const retailFronts = [
     portrait: 98,
     views: [
       ['donut', 'guitar', 75.70159, -143.75395, -0.91083, 0.31454, 69],
-      ['iced', 'guitar', 73.24999, -144.33414, -0.92117, 0.04801, 59],
+      ['iced', 'guitar', 74.31, -143.89, -1.01, 0.072, 63],
       ['glaze', 'guitar', 70.66608, -144.78518, -0.61167, -0.08447, 34],
     ],
   },
@@ -577,9 +577,19 @@ export function retailStop(id?: string | null) {
 export function tourStop(view: RetailView, range = view.range) {
   return retailViews.find((entry) => entry.store === view.store && entry.range === range)
 }
-export function retailPose(view: RetailView, portrait: boolean) {
+export function retailPose(view: RetailView, portrait: boolean, aspect = 1.6) {
   const pose = view.pose
+  // A square window still uses the landscape position. Widen just the lens
+  // so the ends remain visible without moving the walker on resize.
+  if (!portrait && aspect < 4 / 3 && (view.id === 'spice' || view.id === 'iced'))
+    return { ...pose, fov: 76 }
   if (!portrait) return pose
+  // Step back along the forecourt on narrow screens. The middle stops
+  // include the ends of the projecting letters, not the upper storeys.
+  if (view.id === 'spice')
+    return { ...pose, x: 67.9, z: -119.6, yaw: -1.76313, pitch: 0.066, fov: 90 }
+  if (view.id === 'iced')
+    return { ...pose, x: 75.65, z: -141.27, yaw: -0.787, pitch: 0.17, fov: 91 }
   // Keep the lower sign, the upper wordmark and both door leaves visible.
   if (view.id === 'donut')
     return { ...pose, x: 75.81159, z: -142.89695, yaw: -0.986, pitch: 0.256, fov: 98 }
@@ -629,6 +639,29 @@ export const sections = [
 // A third view is often a door or an architectural detail. The public
 // controls and the district list always use the same short label.
 const localLabels: Record<string, readonly string[]> = {
+  taito: ['全景', '店先', '筐体'],
+  fronts: ['全景', '店先', 'レジ'],
+  izakaya: ['全景', '店先', '客席'],
+  sannaka: ['全景', '店先', '案内'],
+  esolawest: ['全景', '店先', '客席'],
+  esolasouth: ['全景', '店先', '看板'],
+  terrace: ['全景', '店内', '注文口'],
+  brewery: ['全景', '店先', 'ビール'],
+  grill: ['全景', '店先', '客席'],
+  gyoza: ['全景', '店先', '鉄板'],
+  ramen: ['全景', '店先', '券売機'],
+  wok: ['全景', '店先', '厨房'],
+  skewers: ['全景', '店先', '焼き台'],
+  charcoal: ['全景', '店先', '厨房'],
+  records: ['全景', '店先', '抽出台'],
+  noodles: ['全景', '店先', '行灯'],
+  soba: ['全景', '店先', '立ち席'],
+  parlor: ['全景', '店先', '抽出器'],
+  tsukemen: ['全景', '店先', '客席'],
+  curry: ['全景', '入口', '注文口'],
+  kogumaya: ['全景', '店先', '冷凍庫'],
+  stretch: ['全景', '店先', '受付'],
+  printshop: ['全景', '店先', '複合機'],
   outdoor: ['全景', '売場', '1b入口'],
   tantan: ['双塔', '玄関', '扉'],
   taiyaki: ['全景', '入口', '案内'],
@@ -676,7 +709,9 @@ export function retailMenu(
           title +
           '</h3><p>' +
           caption +
-          (gameClosed && views[2][0] === 'claw' ? '<br>閉店中のため「陳列」は店先に移動します。' : '') +
+          (gameClosed && views[2][0] === 'claw'
+            ? '<br>閉店中のため「' + retailLabel(i, 2) + '」は店先に移動します。'
+            : '') +
           '</p>' +
           ((cafeClosed && views[0][0] === 'terrace') || (hallClosed && views[0][0] === 'brewery')
             ? '<br>営業時間外です。屋内の視点は「全景」に移動します。'

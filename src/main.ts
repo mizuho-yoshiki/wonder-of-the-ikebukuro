@@ -46,7 +46,7 @@ import {
 } from './west'
 import { station } from './station'
 import { railings } from './traffic/rails'
-import { closedEntry, closedText } from './daylight.ts'
+import { closedEntry, closedStationStop, closedText } from './daylight.ts'
 import {
   trading,
   clockAt,
@@ -494,7 +494,7 @@ async function run() {
     // sightseeing shot is a different camera, even at the same location.
     if ((retail || storefront) && !walking && !third && !split) {
       const lens = retail
-        ? (studying ? studyPose : retailPose)(retail, cam.aspect < 1)
+        ? (studying ? studyPose : retailPose)(retail, cam.aspect < 1, cam.aspect)
         : shopPose(storefront!, cam.aspect < 1)
       cam.fov = clamp(lens.fov + zoom, 16, 98)
       cam.updateProjectionMatrix()
@@ -909,7 +909,9 @@ async function run() {
       closed === 'game' ? 'arcade' : closed === 'cafe' ? 'terrace' : closed === 'desk' ? 'brewery' : undefined
     const destination = outside ? retailStop(outside)! : stop
     const camera =
-      outside || !saved ? (studying ? studyPose : retailPose)(destination, cam.aspect < 1) : saved
+      outside || !saved
+        ? (studying ? studyPose : retailPose)(destination, cam.aspect < 1, cam.aspect)
+        : saved
     const index = spots.findIndex((_, n) => spotKey(n) === destination.spot)
     position(index, weather, camera, destination)
     if (outside) {
@@ -918,7 +920,7 @@ async function run() {
       afterClosedDoor = closed === 'game' ? retailStop('claw') : stop
       show(
         closed === 'game'
-          ? 'タイトーは閉店中のため店先に移動しました。陳列は10時から24時まで見られます。'
+          ? 'タイトーは閉店中のため店先に移動しました。店内は10時から24時まで見られます。'
           : closed === 'cafe'
             ? '閉店中のためテラスからの全景に移動しました。店内は7時から22時まで見られます。'
             : '劇場は閉館中です。店の外観に移動しました。ロビーは9時から22時まで見られます。',
@@ -1299,6 +1301,7 @@ async function run() {
         return
       }
       const href = placeLink(location.href, {
+        aspect: cam.aspect,
         spot: spotKey(i),
         sky: weather,
         water: remaining,
@@ -2037,6 +2040,10 @@ async function run() {
       : readPose(args.get('here'), (ax, az) => lift.clear(w, ax, az))
   const shop = args.get('shopview')
   const startShop = initialStudyStop(args, initialModel, !!saved)
+  const direct = !initialSplit && !args.has('demo') && !args.has('journey')
+  // A player may have walked from a tour stop to either shop at the station.
+  // Resolve the saved position before the tour redirects a closed cafe to the park.
+  const stationDoor = direct && closedStationStop(w.minute, saved ?? startShop?.pose ?? spots[i])
   if (study && module) {
     trial = new module.Session(study, {
       world: w,
@@ -2048,8 +2055,12 @@ async function run() {
     controls = module.mountPanel(trial)
     setWeather(study.sky, study.time)
     if (!place('park')) throw Error('Trial start')
-  } else if (!initialSplit && startShop && !args.has('demo') && !args.has('journey'))
-    visitShop(startShop, saved)
+  } else if (stationDoor) {
+    const entranceIndex = spots.findIndex((_, n) => spotKey(n) === stationDoor.spot)
+    // If the catalogue changes, never pass an invalid index or the closed indoor pose.
+    position(entranceIndex < 0 ? i : entranceIndex, weather)
+    show(stationDoor.message + (entranceIndex < 0 ? '' : '　店先に移動しました'), 4100)
+  } else if (direct && startShop) visitShop(startShop, saved)
   else if (
     !initialSplit &&
     spotKey(i) === 'owndays' &&

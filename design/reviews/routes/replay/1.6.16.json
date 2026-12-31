@@ -1,0 +1,15 @@
+{
+  "gosaro": "?spot=gosaro&sky=day&season=autumn&at=12%3A04&here=-38.3%2C-151.79%2C-1.46181%2C0.1353%2C54.27223",
+  "corner": "?spot=avenue&sky=day&season=autumn&at=12%3A04&here=50.3%2C-107.6%2C-0.19%2C0.075%2C64",
+  "exit11": "?spot=avenue&sky=day&season=autumn&at=12%3A04&here=70.69629%2C-138.73672%2C-1.4%2C0.075%2C64",
+  "station": "?spot=station&sky=day&season=autumn&at=12%3A04&here=113.27945%2C-71.22664%2C1.96805%2C0.035%2C64",
+  "owndays": "?spot=owndays&sky=day&season=autumn&at=12%3A04&here=46.85%2C-64.65%2C2.53%2C0.075%2C64",
+  "esola": "?spot=esola&sky=day&season=autumn&at=12%3A04&here=52.33%2C55.79%2C0.02%2C0.075%2C64",
+  "cafe": "?spot=parkcafe&sky=day&season=autumn&at=12%3A04&here=28.98%2C11%2C-1.13%2C0.075%2C64",
+  "theatre": "?spot=geigeki&sky=day&season=autumn&at=12%3A04&here=-72.66%2C-43.45%2C2.68%2C0.075%2C64",
+  "passage": "?spot=avenue&sky=day&season=autumn&at=12%3A04&here=-4.48139%2C-106.22501%2C-2.88%2C0.075%2C64",
+  "pc-normal-autumn-day-spice": "?retail=spice&sky=day&season=autumn&at=12%3A04&here=63.86229%2C-117.18891%2C-1.46632%2C0.142%2C61",
+  "phone-normal-autumn-day-spice": "?retail=spice&sky=day&season=autumn&at=12%3A04&here=67.9%2C-119.6%2C-1.76313%2C0.066%2C90",
+  "pc-normal-autumn-day-iced": "?retail=iced&sky=day&season=autumn&at=12%3A04&here=74.31%2C-143.89%2C-1.01%2C0.072%2C63",
+  "phone-normal-autumn-day-iced": "?retail=iced&sky=day&season=autumn&at=12%3A04&here=75.65%2C-141.27%2C-0.787%2C0.17%2C91"
+}

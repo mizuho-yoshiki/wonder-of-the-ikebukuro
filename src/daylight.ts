@@ -65,3 +65,10 @@ export const closedText = {
   desk: '東京芸術劇場は閉館中です　9時〜22時',
   cafe: 'カフェは閉店中です　7時〜22時',
 }
+
+// Both cafes use the same hours. Only the station shop faces the concourse.
+export function closedStationStop(minute: number, { x, z }: { x: number; z: number }) {
+  const closed = closedEntry(minute, 0, 0, x, z)
+  if (closed === 'travel') return { spot: 'viewplaza', message: closedText.travel }
+  if (closed === 'cafe' && inRoastery(x, z)) return { spot: 'roastery', message: closedText.cafe }
+}

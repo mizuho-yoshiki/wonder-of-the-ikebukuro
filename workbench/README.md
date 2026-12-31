@@ -1,5 +1,7 @@
 # 店舗のBlender制作ライブラリ
 
+[並列制作の手順](../docs/parallel.md)に従い、店IDごとに寸法・隣棟・写真と推定、生成用Python、編集用blend、PBR素材、配信用GLB、比較画像、容量・描画負荷を分離する。角の表裏は同じ担当が扱う。共有ライブラリの変更、共通アトラスと遠景の再生成はメインへ。複数店の設計とスクリプトは並行し、Blender実行は `python3 tools/dev heavy 店ID -- blender …`（店IDは英数字）で一つずつ。
+
 [配置・実景・独立レビューの順序](../design/workflow.md) ・ [街路32棟](fronts/README.md) ・ [比較3店](atelier/README.md) ・ [OWNDAYS](owndays/README.md) ・ [既存の35部品](shopkit/README.md)
 
 新規・既存とも、通常版カフェの[小物の立体感と使える配置](../design/retail.md#counter-standard)を基準にする。[注文台と客席の制作例](atelier/README.md#cafe-counter)を参照し、器や棚の断面、動かす範囲、接地面をその店の寸法で決める。
