@@ -8,6 +8,30 @@ import { atGameShutter, front, gameDoor, insideGame } from '../src/nishiike.ts'
 import { Bounds } from '../src/bounds.ts'
 import { initialStudyStop } from '../src/shops/studyViews.ts'
 
+const root = 'design/reviews/routes'
+const files = readdirSync(root).filter((file) => /^\d+\.\d+\.\d+\.json$/.test(file))
+const walk = 'west-1.6.15'
+const requiredPages = [...files.map((file) => file.replace(/\.json$/, '.html')), walk + '.html']
+
+// A Git deployment can leave empty directories behind after .vercelignore.
+// Only omit the HTML cross-check for an entirely absent set of guides.
+function hasGuides(entries) {
+  const missing = requiredPages.filter((name) => !entries.includes(name))
+  if (missing.length === requiredPages.length) return false
+  assert.deepEqual(missing, [], 'Incomplete set of comparison guides')
+  return true
+}
+const hasPages = hasGuides(existsSync('design/views') ? readdirSync('design/views') : [])
+
+test('配信ビルドの空フォルダーと、比較資料の一部欠落を区別する', () => {
+  assert.equal(hasGuides([]), false)
+  assert.equal(hasGuides(['development']), false)
+  assert.equal(hasGuides(requiredPages), true)
+  for (const name of requiredPages) {
+    assert.throws(() => hasGuides(requiredPages.filter((file) => file !== name)), /Incomplete set/)
+  }
+})
+
 test('比較ガイドは区画か店舗を指定する。未指定のまま楽器店を表示しない', () => {
   for (const place of [undefined, null, 'not-a-place', {}, { retail: 'not-a-shop' }])
     assert.throws(() => guideTarget(place))
@@ -16,11 +40,8 @@ test('比較ガイドは区画か店舗を指定する。未指定のまま楽�
 })
 
 test('各版の比較ガイドから、表示名と保存した画角を保って街へ戻れる', (t) => {
-  const root = 'design/reviews/routes'
-  const files = readdirSync(root).filter((file) => /^\d+\.\d+\.\d+\.json$/.test(file))
   assert.ok(files.length)
   const bounds = new Bounds()
-  const hasPages = existsSync('design/views')
   let count = 0
   for (const file of files) {
     const { area, cards, version } = JSON.parse(readFileSync(root + '/' + file, 'utf8'))
@@ -76,49 +97,56 @@ test('ゲームセンターの入口はガラス戸の外でも閉店後のシ�
   assert.equal(closedEntry(0, 0, 0, ...front(gameDoor, 0.8)), undefined)
 })
 
-// The walk combines several editions. Check the real play links against
-// the recorded day/night cameras without opening the game or any photo site.
-if (existsSync('design/views')) {
-  test('西口の比較散策は保存した73地点から同じ目線・時刻・画質を開く', () => {
-    const archive = JSON.parse(readFileSync('design/reviews/data/v1.6.15-tour.json', 'utf8'))
-    const html = readFileSync('design/views/west-1.6.15.html', 'utf8')
-    const cards = JSON.parse(/const list = (\[.+\])/.exec(html)[1])
-    const bounds = new Bounds()
-    const used = new Set()
-    assert.equal(cards.length, 20)
-    for (const card of cards) {
-      const ids = new Set()
-      for (const [view, profile] of [
-        ['pc', 'pc-normal'],
-        ['phone', 'phone-lite'],
-      ]) {
-        for (const [sky, clock] of Object.entries(archive.conditions)) {
-          const [, , target, width, height] = card.pics[view][sky]
-          const { origin, searchParams: q } = new URL(target)
-          assert.equal(origin, 'https://wonder-of-the-ikebukuro.vercel.app')
-          guideTarget(q.get('spot'))
-          assert.equal(q.get('lite'), view === 'phone' ? '1' : null)
+// The gallery combines views from several releases. Keep the selected
+// camera, place and caption in Git even when the pictures are excluded.
+test('西口の比較散策は保存した73地点から同じ目線・時刻・画質を開く', (t) => {
+  const archive = JSON.parse(readFileSync('design/reviews/data/v1.6.15-tour.json', 'utf8'))
+  const stops = JSON.parse(readFileSync(root + '/replay/' + walk + '.json', 'utf8'))
+  assert.equal(Object.keys(archive.cameras).length, 73)
+  assert.deepEqual(archive.conditions, { day: '12:04', night: '19:44' })
+  assert.equal(stops.length, 20)
+  assert.equal(new Set(stops.map(([id]) => id)).size, stops.length)
+  let cards
+  if (hasPages) {
+    const html = readFileSync('design/views/' + walk + '.html', 'utf8')
+    cards = JSON.parse(/const list = (\[.+\])/.exec(html)[1])
+    assert.equal(cards.length, stops.length)
+  }
+  const bounds = new Bounds()
+  let count = 0
+  for (const [i, [id, spot, label]] of stops.entries()) {
+    const camera = archive.cameras[id]
+    assert.ok(camera, id)
+    assert.deepEqual(guideTarget(spot), { spot })
+    if (cards) assert.equal(cards[i].label, label)
+    for (const [view, profile] of [
+      ['pc', 'pc-normal'],
+      ['phone', 'phone-lite'],
+    ]) {
+      const pose = (camera[profile] ?? camera).slice(1)
+      assert.equal(pose.length, 5)
+      const here = pose.join(',')
+      const matches = Object.entries(archive.cameras)
+        .filter(([, other]) => (other[profile] ?? other).slice(1).join(',') === here)
+        .map(([key]) => key)
+      assert.deepEqual(matches, [id], label + ' ' + profile)
+      const place = readPose(here, (x, z) => bounds.clear(x, z))
+      assert.ok(place, label)
+      for (const [sky, at] of Object.entries(archive.conditions)) {
+        const [h, m] = at.split(':').map(Number)
+        assert.equal(closedEntry(h * 60 + m, 0, 0, place.x, place.z), undefined, label)
+        const link = new URL('https://wonder-of-the-ikebukuro.vercel.app/')
+        link.search = new URLSearchParams({ spot, sky, season: archive.season, at, here })
+        if (view === 'phone') link.searchParams.set('lite', '1')
+        if (cards) {
+          const [, , target, width, height] = cards[i].pics[view][sky]
+          assert.equal(target, link.href, label)
           assert.deepEqual([width, height], archive.profiles[profile].size)
-          assert.equal(q.get('at'), clock)
-          assert.equal(q.get('sky'), sky)
-          assert.equal(q.get('season'), archive.season)
-          const pose = q.get('here')
-          const place = readPose(pose, (x, z) => bounds.clear(x, z))
-          assert.ok(place, card.label)
-          const [h, m] = clock.split(':').map(Number)
-          assert.equal(closedEntry(h * 60 + m, 0, 0, place.x, place.z), undefined, card.label)
-          const expected = pose.split(',').map(Number)
-          assert.equal(expected.length, 5)
-          const matches = Object.entries(archive.cameras).filter(([, camera]) =>
-            (camera[profile] ?? camera).slice(1).every((n, i) => n === expected[i]),
-          )
-          assert.equal(matches.length, 1, card.label)
-          ids.add(matches[0][0])
         }
+        count++
       }
-      assert.equal(ids.size, 1, card.label)
-      used.add([...ids][0])
     }
-    assert.equal(used.size, cards.length)
-  })
-}
+  }
+  assert.equal(count, 80)
+  t.diagnostic(`比較散策の試遊先${count}件を検査。${hasPages ? 'HTMLと照合済み' : 'HTMLは配信ビルド対象外'}`)
+})

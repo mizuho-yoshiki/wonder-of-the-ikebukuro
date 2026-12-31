@@ -116,5 +116,6 @@ node tools/dev/block-guide.mjs design/reviews/routes/1.6.4.json .dev/a .dev/b
 - 小町通りの上階は五光ビルの2面と39ビルの正面を各26×21点で測る。カメラを固定し、遠景と近景の平均の明るさ、RGB各色の平均差、各点の絶対差を区別。袖看板は正面から見通せる8基を各5×16点で追加確認。昼・雨に薄暮・夜を加える場合は `SKIES=day,rain,dusk,night`。昼と夜で店の電源が違うので、実景と照合するときは時刻も記録する。
 - 小町通りの[看板の消灯検査](../tests/komachi-lights.mjs)は `BASE=.dev/after OUTPUT=.dev/lights node tests/komachi-lights.mjs`。夜の空の明るさを固定し、五光ビル正面の２列と、街路樹に隠れる柳寿司の側面を路地の両方向から確認。遠景、形状を切り替えた直後、近景で、消灯する看板と明るいままの看板をそれぞれ比べる。
 - [散策資料](../tools/dev/block-guide.mjs)にはゲーム内の画像から代表地点だけを採用する。街を開くときは保存位置と案内名を別々に確認する。カードの4項目目に地点名か `{"retail":"店巡りのID"}` を指定し、同一地区のときだけファイルの `area` にまとめる。HTMLとPDFの試遊リンクは同じ順で同じ場所に着くことを確認する。
-- ガイド生成時に[撮影地点ごとの試遊リンク](../design/reviews/routes/replay)も保存する。ガイドと一緒にコミットし、`node --test tests/guide-links.test.mjs` で案内先・画角・時刻・通行を検査する。画像入りのHTMLが除外される配信ビルドでも全地点を調べ、手元では20地点の比較散策の全80リンクを撮影座標・表示設定・時刻と照合し、版別HTMLの掲載順とリンクの一致まで確認する。
+- ガイド生成時に[版ごとの試遊リンク](../design/reviews/routes/replay)を保存し、画像入りのHTMLと一緒にコミットする。[20地点の比較散策](../design/views/west-1.6.15.html)は[撮影ID・地点名・見出し](../design/reviews/routes/replay/west-1.6.15.json)を[73地点の撮影記録](../design/reviews/data/v1.6.15-tour.json)に対応させる。
+- `node --test --test-isolation=none tests/guide-links.test.mjs` で試遊先の表示名・通行・時刻・端末別の画角を照合する。手元では掲載順、全リンク、比較散策の画像寸法も確認する。配信の予行では `design/views` が空の状態と、ディレクトリごとない状態を試す。どちらも試遊先の検査は行う。一部のガイドだけが残る場合は欠落として検出する。
 - 原本と個別ログはローカルに保ち、公開は選定画像と測定要約に限る。独立審査には元写真の利用条件、人物・位置情報の扱いを確認してから資料を用意する。

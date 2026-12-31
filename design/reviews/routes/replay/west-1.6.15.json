@@ -1,0 +1,22 @@
+[
+  ["westcross", "station", "駅前の横断歩道"],
+  ["drug-6", "station", "マツモトキヨシ"],
+  ["notoya", "curry", "駅前の角"],
+  ["bagged", "curry", "商品を受け取る窓口"],
+  ["bic", "avenue", "通りの始まり"],
+  ["nakanobus", "avenue", "３番のりば"],
+  ["refills", "seims", "セイムスのワゴン"],
+  ["lift", "gosaro", "藤久ビル西２号館"],
+  ["arrive", "avenue", "屋根の下から"],
+  ["haneda", "avenue", "91番のりば"],
+  ["oura", "avenue", "大浦ビル"],
+  ["ticket", "avenue", "隣の路地の券売機"],
+  ["casewell", "taito", "景品の落とし口"],
+  ["optleft", "owndays", "OWNDAYS"],
+  ["parkright", "mart", "PARK MART（創作）"],
+  ["tickets", "ramen", "中華そば 梟（創作）"],
+  ["cakes", "patisserie", "洋菓子 ミモザ（創作）"],
+  ["buckets", "flowers", "池袋 花日和（創作）"],
+  ["stove", "yakitori", "焼き台の小窓（創作）"],
+  ["brewery", "belgaube", "ベル・オーブ"]
+]
