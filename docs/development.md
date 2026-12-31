@@ -6,6 +6,8 @@
 
 ## 環境
 
+大きなビルドや撮影の前に `python3 tools/dev storage prepare` で容量を確認する。[検証出力の保管と自動整理](storage.md)に従い、比較用の出力には専用コマンドを使う。`run` も実行前に期限を過ぎた確認済み出力だけを整理する。
+
 - [開発・配信](../README.md#開発と検証)の環境に Python 3.10 以上を用意。`python3 tools/dev --help` と `npm run -s desk -- --help` は同じ。外部への送信処理はない。
 - 画像と開発ツールのテストには NumPy、Pillow（WebP対応）が必要。`python3 -m pip install "Pillow>=10" numpy` を仮想環境で実行する。撮影には `npm ci`、ビルド済みの2版、WebGL 2で動くChromiumが必要。標準は `/usr/bin/chromium`、変更は `CHROME` で指定。
 - Blender・gltfpackは[制作ライブラリ](../workbench/README.md)を参照。`npm run desk:check` は開発補助の回帰テスト。ゲームのテストと分け、Vercelに制作ツールをインストールさせない。

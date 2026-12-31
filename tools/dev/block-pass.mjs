@@ -2,7 +2,7 @@
 // Keep season construction, opening hours, reflections and the camera real.
 // Decode models while the clock stands still. Never navigate to a live site.
 import assert from 'node:assert/strict'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, statfs, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { chromium, webkit } from 'playwright'
 import { shopPage } from '../shop-page.mjs'
@@ -66,6 +66,11 @@ async function run(profile, season) {
       if (!fronts?.rows.length || !studies?.stores.size || !optician) throw Error('missing street hooks')
     })
     for (const [k, id] of ids.entries()) {
+      if (env.IKE_CAPTURE_RESERVE_MIB) {
+        const { bavail, bsize } = await statfs(output)
+        assert(bavail * bsize >= (Number(env.IKE_CAPTURE_RESERVE_MIB) + 16) * 1048576,
+          '容量が不足したため撮影を停止しました。途中の出力を保持します。')
+      }
       const [x, z] = pos[k]
       const h = elevation(x, z) + floorHeight(x, z)
       await p.evaluate(

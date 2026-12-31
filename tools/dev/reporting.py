@@ -10,6 +10,7 @@ import time
 
 from privacy import clean_line, clean_log_lines, MASKED
 from common import ROOT, load, local, save, small
+from storage import preflight
 
 ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 WARNING = re.compile(r"(?i)\b(?:warn(?:ings?)?|[a-z]+Warning|deprecated)\b|⚠|\(!\)")
@@ -201,6 +202,7 @@ def run(args):
             raise ValueError("既知の記録と実行コマンドが一致しません")
         known = set(ref["warnings"]) | set(ref["errors"])
         minimum = max(minimum, ref["checked"], ref.get("minimum", 0))
+    preflight(quiet=True)
     directory.mkdir(mode=0o700, parents=True, exist_ok=False)
     path = directory / "full.log"
     start = time.monotonic()

@@ -98,7 +98,7 @@ OUTPUT=.dev/cafe-print node workbench/atelier/counter_guide.mjs --pdf
 
 原則、1版ごとに変更前と候補版の本番ビルドを別のディレクトリに保存する。歩ける位置、時刻・天気と種、季節、端末、解像度をそろえる。巡回台帳から追加した店も含める。ブラウザの通信はローカル配信物に限定。計測用コードは検証側で一時挿入する。
 
-例としてv1.6.4の店舗比較を再現する。下の2つのディレクトリにそれぞれ `version.json` と `assets` を含むビルドを置く。
+通常は[容量管理手順](storage.md)の `storage build` と `storage capture` で版別に保存する。以下は管理外の既存ディレクトリを使ってv1.6.4の店舗比較を再現する例。下の2つのディレクトリにそれぞれ `version.json` と `assets` を含むビルドを置く。
 
 ```sh
 views="cosme medfront drug-6 drug-1 drug-2 drug-3 drug ramen brothbar tickets noodles indigo basket mimosa pastry cakes sakeya cellar amber"
