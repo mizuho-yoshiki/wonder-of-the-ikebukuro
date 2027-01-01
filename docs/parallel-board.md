@@ -4,15 +4,12 @@
 
 | ID | 版 | 担当 | 作業範囲 | 依存ID | 編集先 | 進捗 | 成果物 | 留意点 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| MAP | 1.6.16 | メイン | 位置基準と旧版保全 | — | — | 完了 | v1.6.15 基準 | 地図・歩行境界は固定 |
-| WAY | 1.6.16 | 経路担当 | 公園から五差路を往復 | MAP | tests/west-circuit.mjs tests/west-circuit-data.mjs | 完了 | 連続移動と再読込 | 端末の発熱は別計測 |
-| TAG | 1.6.16 | 巡回担当 | 採用済み2件の照合 | MAP | tests/patrol1616.test.mjs | 完了 | こめ屋、公園東の回帰検査 | 自動適用の保留を尊重 |
-| STA | 1.6.16 | 駅担当 | 閉店時の保存位置 | MAP | src/main.ts src/daylight.ts tests/station-resume.mjs tests/station-resume.test.mjs | 完了 | 2店舗の入口と復元検査 | main.tsは復元部分に限定 |
-| CAM | 1.6.16 | メイン | 視点と案内 | MAP | src/shops/retailViews.ts src/placeLink.ts tests/retail154.test.mjs | 完了 | 看板の投影検査 | 旧リンクを維持 |
-| JOB | 開発 | 検査環境担当 | 重い処理の排他 | — | tools/dev/parallel.py tools/dev/test_parallel.py | 完了 | 共通ロック、軽量試験 | CLI登録はメイン |
-| NEXT | N+1/N+2 | 地理担当 | 西端・横丁・北の候補 | MAP | docs/roadmap/west-preflight.md | 完了 | 共有辺と必要写真 | 道の呼称・境界未確定 |
-| QA | 1.6.16 | メイン | 統合と独立審査 | WAY TAG STA CAM JOB | design/reviews/v1.6.16.md design/views/1.6.16.html docs/guides/v1.6.16.pdf | 完了 | 比較と通し点検 | 実機確認待ち |
-| BASE | N+1 | メイン | 延伸の地理基準確定 | QA NEXT | — | 未着手 | 共有辺と店ID | 試遊結果、用途を照合 |
+| MAP | 1.6.16.1 | メイン | 公園発の旧版保全 | — | — | 完了 | v1.6.16 | 座標・地理・モデルは固定 |
+| PRINT | 1.6.16.1 | メイン | 看板原稿と距離管理 | MAP | src/mobilePrints.ts src/world.ts tests/mobile-prints.test.mjs | 完了 | 近景原寸・遠景縮小 | 各原稿の登録もメイン |
+| FINISH | 1.6.16.1 | 素材担当 | 店舗の下地画像の共有 | MAP | src/shops/studioAsset.ts src/shops/sharedFinish.ts tests/shared-finish.test.mjs | 完了 | 解放・再読込 | UVは店別 |
+| WALK | 1.6.16.1 | 復帰担当 | 中断時の再開と診断 | MAP | src/mobileRecovery.ts src/main.ts tests/mobile-recovery.test.mjs | 完了 | タブ内一時保存 | 閉店時の扱いとループを確認 |
+| QA | 1.6.16.1 | メイン | 統合、独立審査、配信 | PRINT FINISH WALK | design/reviews/v1.6.16.1.md design/views/1.6.16.1.html docs/guides/v1.6.16.1.pdf | 完了 | 同経路で比較 | 実機確認を区別 |
+| BASE | N+1 | メイン | 延伸の地理基準確定 | QA | — | 未着手 | 共有辺と店ID | 試遊結果、用途を照合 |
 | NORTH | N+1 | 北側担当 | C6側の間口と路地 | BASE | — | 未着手 | 店別原本と検証 | 対象確定後に編集先を記入 |
 | SOUTH | N+1 | 南側担当 | C7側の店と歩道 | BASE | — | 未着手 | 店別原本と検証 | 角の二面は同じ担当 |
 | CURB | N+1 | 設備担当 | 歩道の設備と植栽 | BASE | — | 未着手 | 点字と路縁の照合 | 境界の通行を再確認 |

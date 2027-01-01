@@ -1,4 +1,4 @@
-import * as T from 'three'
+import { streetSheet } from '../mobilePrints.ts'
 
 // Pixel bounds in the shared sign sheet. All lettering and graphics are fictional.
 export type Label = [number, number, number, number]
@@ -14,6 +14,10 @@ export const extraKey = (i: number): Label => [i * 64, 480, 64, 32]
 export const payPad: Label = [901, 936, 115, 80]
 export const blank: Label = [968, 512, 48, 48]
 export function paintedSigns() {
+  return streetSheet(paintSheet)
+}
+
+function paintSheet() {
   const sheet = document.createElement('canvas')
   sheet.width = 2048
   sheet.height = 1024
@@ -299,8 +303,5 @@ export function paintedSigns() {
     }
     rect(8, 68, 99, 3, '#73bab4')
   })
-  const tex = new T.CanvasTexture(sheet)
-  tex.colorSpace = T.SRGBColorSpace
-  tex.anisotropy = 4
-  return tex
+  return sheet
 }

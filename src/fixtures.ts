@@ -1,3 +1,4 @@
+import { streetSheet } from './mobilePrints.ts'
 import * as T from 'three'
 import { akariMark } from './shops/diningArt.ts'
 import { Batch, streetLens } from './shops/mesh.ts'
@@ -37,6 +38,12 @@ const paper = new WeakMap<World, T.CanvasTexture>()
 export function printed(world: World) {
   const stored = paper.get(world)
   if (stored) return stored
+  const tex = streetSheet(paintSheet)
+  paper.set(world, tex)
+  return tex
+}
+
+function paintSheet() {
   const sheet = document.createElement('canvas')
   sheet.width = 2048
   sheet.height = 1024
@@ -187,11 +194,7 @@ export function printed(world: World) {
   }
   c.fillStyle = '#fff'
   c.fillRect(968, 512, 48, 48)
-  const tex = new T.CanvasTexture(sheet)
-  tex.colorSpace = T.SRGBColorSpace
-  tex.anisotropy = 4
-  paper.set(world, tex)
-  return tex
+  return sheet
 }
 // Atlas-backed fixtures share by texture. Unprinted street furniture has
 // no UV dependency and can share one vertex-colour material per world.

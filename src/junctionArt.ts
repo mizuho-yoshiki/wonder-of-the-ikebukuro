@@ -1,4 +1,4 @@
-import * as T from 'three'
+import { streetSheet } from './mobilePrints.ts'
 import type { Batch } from './shops/mesh.ts'
 import type { Label } from './shops/signs.ts'
 
@@ -30,6 +30,10 @@ export function unprinted(b: Batch) {
     }
 }
 export function junctionArt() {
+  return streetSheet(paintSheet)
+}
+
+function paintSheet() {
   const sheet = document.createElement('canvas')
   sheet.width = 2048
   sheet.height = 1024
@@ -152,8 +156,5 @@ export function junctionArt() {
   text('Nishi-Ikebukuro, Toshima City', 87, 168, 10, 150, opal)
   text('劇 場 通 り', 60, 189, 12, 100, opal)
   c.restore()
-  const map = new T.CanvasTexture(sheet)
-  map.colorSpace = T.SRGBColorSpace
-  map.anisotropy = 4
-  return map
+  return sheet
 }

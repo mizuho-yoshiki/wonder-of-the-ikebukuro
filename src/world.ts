@@ -1,3 +1,4 @@
+import { mobilePrints } from './mobilePrints.ts'
 import { DistrictStream } from './detailStream.ts'
 import { BusinessDay } from './daylight.ts'
 import type { Season } from './calendar'
@@ -44,8 +45,13 @@ export class World extends Bounds {
   set(night: boolean, rain: boolean) {
     for (const f of this.moods) f(night, rain)
   }
+  private prints?: ReturnType<typeof mobilePrints>
   frame(t: number, dt: number) {
     for (const f of this.steps) f(t, dt)
+    if (this.mobile) {
+      this.prints ??= mobilePrints(this.scene)
+      this.prints(this.walker)
+    }
   }
   // Fold static primitives using shared materials. Preserve object-space UVs,
   // vertex colors, mirrored winding, and material references for lighting.

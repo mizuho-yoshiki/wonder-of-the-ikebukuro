@@ -1,17 +1,19 @@
 import { AssetError, tracked, type Progress } from './transfer.ts'
 import * as T from 'three'
+import { SharedFinishes } from './sharedFinish.ts'
 import { streetCompression } from './streetCompression.ts'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 
-// The two shared JPEGs are immutable HTTP responses. Each GLB still owns
-// its decoded bitmap: cancelling/unloading a facade must never affect another.
+const finishes = new WeakMap<T.Group, SharedFinishes>()
+
 // Workbench models and older releases are self-contained.
 export async function facadeImages(
   url: string,
   data: ArrayBuffer,
   signal: AbortSignal,
   progress?: Progress,
+  owner?: SharedFinishes,
 ) {
   const urls = new Map<string, string>()
   if (!url.includes('-m2-')) return urls
@@ -49,32 +51,7 @@ export async function facadeImages(
     relative.add(uri)
   }
   if (!relative.size) return urls
-  // Headers arrive independently, so start both transfers together. A
-  // failed request cancels its sibling but never another building's request.
-  const controller = new AbortController()
-  const stop = () => controller.abort()
-  if (signal.aborted) throw signal.reason
-  signal.addEventListener('abort', stop, { once: true })
-  try {
-    const images = await Promise.all(
-      [...relative].map(async (name) => {
-        const response = await fetch(new URL(name, base), { signal: controller.signal })
-        if (!response.ok) throw new AssetError('Street material', response.status)
-        const blob = await tracked(response, progress).blob()
-        return { name, blob }
-      }),
-    )
-    if (signal.aborted) throw signal.reason
-    // No blob URL is allocated before the entire set succeeds.
-    for (const { name, blob } of images) urls.set(name, URL.createObjectURL(blob))
-    return urls
-  } catch (error) {
-    stop()
-    urls.forEach((value) => URL.revokeObjectURL(value))
-    throw error
-  } finally {
-    signal.removeEventListener('abort', stop)
-  }
+  return (owner ?? new SharedFinishes()).acquire(base, relative, signal, progress, !!owner)
 }
 
 export async function studioModel(url: string, signal?: AbortSignal, progress?: Progress) {
@@ -85,13 +62,28 @@ export async function studioModel(url: string, signal?: AbortSignal, progress?: 
   if (!response.ok) throw new AssetError('Shop asset', response.status)
   const bytes = await tracked(response, progress).arrayBuffer()
   if (signal.aborted) throw signal.reason
-  const urls = await facadeImages(url, bytes, signal, progress)
+  const owner = new SharedFinishes()
+  const urls = await facadeImages(url, bytes, signal, progress, owner)
+  const stop = () => owner.release()
   try {
     if (signal.aborted) throw signal.reason
-    manager.setURLModifier((name) => urls.get(name) ?? name)
-    return (await loader.parseAsync(bytes, '')).scene
+    if (urls.size) {
+      signal.addEventListener('abort', stop, { once: true })
+      manager.setURLModifier((name) => urls.get(name) ?? name)
+      loader.register((parser) => owner.install(parser))
+    }
+    const { scene } = await loader.parseAsync(bytes, '')
+    if (urls.size) finishes.set(scene, owner)
+    if (signal.aborted || owner.error) {
+      studioResources(scene).dispose()
+      throw signal.aborted ? signal.reason : owner.error
+    }
+    return scene
+  } catch (error) {
+    owner.release()
+    throw error
   } finally {
-    urls.forEach((value) => URL.revokeObjectURL(value))
+    signal.removeEventListener('abort', stop)
   }
 }
 
@@ -99,14 +91,21 @@ export async function studioModel(url: string, signal?: AbortSignal, progress?: 
 // Cycles distance sheet belong to the neighbourhood, not the loaded model.
 // Capture originals before swapping materials, including failed image decodes.
 export function studioResources(scene: T.Group) {
+  const owner = finishes.get(scene)
   const materials = new Set<T.Material>()
   const meshes: T.Mesh[] = []
   scene.traverse((o) => {
     if (!(o instanceof T.Mesh)) return
     meshes.push(o)
-    for (const m of [o.material].flat()) materials.add(m)
+    for (const m of [o.material].flat()) {
+      materials.add(m)
+      if ('map' in m && m.map instanceof T.Texture) owner?.bind(m.map)
+    }
   })
+  let disposed = false
   function dispose() {
+    if (disposed) return
+    disposed = true
     scene.removeFromParent()
     const geometries = new Set<T.BufferGeometry>()
     const images = new Set<T.Texture>()
@@ -121,8 +120,9 @@ export function studioResources(scene: T.Group) {
     }
     for (const t of images) {
       t.dispose()
-      if (t.source.data?.close) sources.add(t.source.data)
+      if (!owner && t.source.data?.close) sources.add(t.source.data)
     }
+    owner?.release()
     sources.forEach((i) => i.close())
     geometries.forEach((g) => g.dispose())
   }

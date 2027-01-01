@@ -1,3 +1,4 @@
+import { streetSheet } from './mobilePrints.ts'
 import { furnish } from './shops/fittings.ts'
 import { stationAnchor } from './west'
 import * as T from 'three'
@@ -18,6 +19,10 @@ const white = 0xf9f6ea,
   green = 0x12815a
 // Original destination illustrations shared by the posters and folded brochures.
 export function travelArt() {
+  return streetSheet(paintSheet)
+}
+
+function paintSheet() {
   const sheet = document.createElement('canvas')
   sheet.width = 2048
   sheet.height = 1024
@@ -131,10 +136,7 @@ export function travelArt() {
   }
   p.fillStyle = '#fff'
   p.fillRect(965, 508, 58, 56)
-  const t = new T.CanvasTexture(sheet)
-  t.colorSpace = T.SRGBColorSpace
-  t.anisotropy = 4
-  return t
+  return sheet
 }
 
 export function travelOffice(w: World) {

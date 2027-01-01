@@ -1,3 +1,4 @@
+import { streetSheet } from '../mobilePrints.ts'
 import * as T from 'three'
 import { hours } from '../timetable.ts'
 import type { Label } from './signs'
@@ -124,6 +125,12 @@ const sheets = new WeakMap<World, T.CanvasTexture>()
 export function nameplates(world: World) {
   const old = sheets.get(world)
   if (old) return old
+  const tex = streetSheet(paintSheet)
+  sheets.set(world, tex)
+  return tex
+}
+
+function paintSheet() {
   const sheet = document.createElement('canvas')
   sheet.width = 2048
   sheet.height = 1024
@@ -192,9 +199,5 @@ export function nameplates(world: World) {
   // Reserve the white swatch for all unprinted vertices.
   c.fillStyle = '#fff'
   c.fillRect(964, 511, 55, 51)
-  const tex = new T.CanvasTexture(sheet)
-  tex.colorSpace = T.SRGBColorSpace
-  tex.anisotropy = 4
-  sheets.set(world, tex)
-  return tex
+  return sheet
 }

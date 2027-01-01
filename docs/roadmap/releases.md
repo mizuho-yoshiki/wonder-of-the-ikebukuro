@@ -6,6 +6,7 @@
 
 | 公開版 | 主な変更 | 散策と記録 |
 | --- | --- | --- |
+| v1.6.16.1 | 遠方の看板を縮小、店舗の画像を共有。中断後の散策再開と診断を追加 | [公園から歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=1&sky=night&season=winter&at=19%3A44) ・ [ガイド](../guides/v1.6.16.1.pdf) ・ [検証](../../design/reviews/v1.6.16.1.md) |
 | v1.6.16 | 西口の往復、駅北2店の構図と店巡りの案内、閉店後の駅前での再開 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=spice&sky=day&season=autumn&at=12%3A04) ・ [ガイド](../guides/v1.6.16.pdf) ・ [検証](../../design/reviews/v1.6.16.md) |
 | v1.6.15 | カレーの家と路地4棟、五光ビルと39ビルのかつや、大通りの共用階段・通用口、南北の境界に見える店舗を実景に合わせて改修。池ふくの提灯とポスターを修正 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=gosaro&sky=day&season=autumn&at=12%3A04&here=38.87759%2C-140.64272%2C2.60318%2C0.09478%2C56) ・ [ガイド](../guides/v1.6.15.pdf) ・ [検証](../../design/reviews/v1.6.15.md) |
 | v1.6.14 | 五差路の飲食店と薬局、銀行、石材店、携帯店、ホテル、91番と降車場を再制作 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=gosaro&sky=day&season=autumn&at=12%3A04&here=23.21895%2C-119.06153%2C-1.2985%2C0.03831%2C59) ・ [ガイド](../guides/v1.6.14.pdf) ・ [検証](../../design/reviews/v1.6.14.md) |

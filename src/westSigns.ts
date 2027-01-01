@@ -1,4 +1,4 @@
-import * as T from 'three'
+import { streetSheet } from './mobilePrints.ts'
 import type { Label } from './shops/signs'
 // Local u, d, then the two faces. +u is to the right when looking
 // towards the station. The same destination reads left on the reverse.
@@ -18,6 +18,10 @@ export const signArea = (i: number): Label =>
           ? [0, 512 + (i - 3) * 124, 800, 124]
           : [1024 + ((i - 7) % 2) * 512, Math.floor((i - 7) / 2) * 204, 512, i === 16 ? 80 : 204]
 export function lettering() {
+  return streetSheet(paintSheet)
+}
+
+function paintSheet() {
   const sheet = document.createElement('canvas')
   sheet.width = 2048
   sheet.height = 1024
@@ -95,8 +99,5 @@ export function lettering() {
     }
     p.restore()
   }
-  const tex = new T.CanvasTexture(sheet)
-  tex.colorSpace = T.SRGBColorSpace
-  tex.anisotropy = 4
-  return tex
+  return sheet
 }

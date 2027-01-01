@@ -1,4 +1,4 @@
-import * as T from 'three'
+import { streetSheet } from './mobilePrints.ts'
 import type { Label } from './shops/signs'
 export const board: Record<string, Label> = {
   garage: [0, 0, 1120, 262],
@@ -17,6 +17,10 @@ export const board: Record<string, Label> = {
 }
 // Original type and pictograms. Keep the blank swatch for untextured metal.
 export function rotaryArt() {
+  return streetSheet(paintSheet)
+}
+
+function paintSheet() {
   const c = document.createElement('canvas')
   c.width = 2048
   c.height = 1024
@@ -188,8 +192,5 @@ export function rotaryArt() {
   panel('thankYou', '#e3e0d6')
   for (const [i, c] of Array.from('ありがとう').entries()) text(c, 107, 32 + i * 37, 34, 39, navy)
   for (const [i, c] of Array.from('ございました').entries()) text(c, 53, 52 + i * 30, 26, 31, '#81817d')
-  const map = new T.CanvasTexture(c)
-  map.anisotropy = 4
-  map.colorSpace = T.SRGBColorSpace
-  return map
+  return c
 }

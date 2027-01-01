@@ -1,3 +1,4 @@
+import { streetSheet } from '../mobilePrints.ts'
 import * as T from 'three'
 import type { World } from '../world'
 import type { Label } from './signs.ts'
@@ -71,6 +72,12 @@ const pages = new WeakMap<World, T.CanvasTexture>()
 export function lettering(w: World) {
   const current = pages.get(w)
   if (current) return current
+  const t = streetSheet(paintSheet)
+  pages.set(w, t)
+  return t
+}
+
+function paintSheet() {
   const cv = document.createElement('canvas')
   cv.width = 2048
   cv.height = 1024
@@ -161,9 +168,5 @@ export function lettering(w: World) {
     text(label, x + 87, y + 81, 38, 152, '#272c32')
     text(['CAN', 'PET', '可燃ごみ', '取扱注意'][i], x + 87, y + 122, 19, 151, '#30383b')
   }
-  const t = new T.CanvasTexture(cv)
-  t.colorSpace = T.SRGBColorSpace
-  t.anisotropy = 4
-  pages.set(w, t)
-  return t
+  return cv
 }

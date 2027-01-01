@@ -1,4 +1,4 @@
-import * as T from 'three'
+import { streetSheet } from '../mobilePrints.ts'
 import { komeMark, specials } from './diningArt.ts'
 import { blank, board, card, cloth, fascia, poster, type Label } from './signs.ts'
 
@@ -10,6 +10,10 @@ export function lanternPrint(i: number): Label {
   return [x + (i * width) / 2, y, width / 2, h]
 }
 export function marketSigns() {
+  return streetSheet(paintSheet)
+}
+
+function paintSheet() {
   const canvas = document.createElement('canvas')
   canvas.width = 2048
   canvas.height = 1024
@@ -266,8 +270,5 @@ export function marketSigns() {
       }
     })
   }
-  const tex = new T.CanvasTexture(canvas)
-  tex.colorSpace = T.SRGBColorSpace
-  tex.anisotropy = 4
-  return tex
+  return canvas
 }

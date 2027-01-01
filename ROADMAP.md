@@ -4,13 +4,13 @@
 
 ## 現在地
 
-**フェーズ2　西口の通し点検** ・ [v1.6.16](design/reviews/v1.6.16.md) ・ [駅北から歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=spice&sky=day&season=autumn&at=12%3A04) ・ [一周ガイド](docs/guides/v1.6.16.pdf) ・ [新旧比較](design/views/1.6.16.html)
+**フェーズ2　スマホでの散策と中断後の復帰** ・ [v1.6.16.1](design/reviews/v1.6.16.1.md) ・ [公園を出発](https://wonder-of-the-ikebukuro.vercel.app/?spot=1&sky=night&season=winter&at=19%3A44) ・ [検証ガイド](docs/guides/v1.6.16.1.pdf) ・ [新旧比較](design/views/1.6.16.1.html)
 
 駅前・西口公園から劇場通りと五差路の各角まで歩けます。店巡りは53か所・159視点。地上の範囲は外接矩形で東西約254m・南北268mです。建物内に入れる範囲は限られます。駅中央の地下と広場側の地下通路はまだつながっていません。季節は東京の暦に合わせ、[自動進行](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&cycle=1)では朝・昼・夕・夜・雨が約3分で一巡します。
 
 ## 立体店舗の品質向上
 
-**拡張前に、[駅と五差路を結ぶ通り](docs/roadmap/stores.md#avenue)を含めた実機の往復と試遊結果を確認します。** 今後も各エリアの拡張時に[接続街路の制作・往復点検](docs/roadmap/west.md#links)を組み込み、各版で共有台帳の採用案も反映します。スマホでも試遊いただいたカフェを、今後の全店で「横から見ても厚みがある」「客や店員が実際に使える配置」の基準にします。実景に合わせて店内の見え方を変え、入口や通路を守ります。
+**次の延伸前に、公園からマクドナルドを経てかつやへ向かう経路をiPhoneのSafariで再確認します。** 今後の街区にも[看板の距離管理と店舗間の素材共有](docs/testing.md#mobile-stability)を適用し、接続街路を含む往復で画像の使用量を点検します。今後も各エリアの拡張時に[接続街路の制作・往復点検](docs/roadmap/west.md#links)を組み込み、各版で共有台帳の採用案も反映します。スマホでも試遊いただいたカフェを、今後の全店で「横から見ても厚みがある」「客や店員が実際に使える配置」の基準にします。実景に合わせて店内の見え方を変え、入口や通路を守ります。
 
 [店舗別の制作順・対象一覧・完了条件](docs/roadmap/stores.md) ・ [改修前後を見比べる散策ガイド](docs/guides/v1.6.15-walk.pdf) ・ [制作基準](design/retail.md#counter-standard) ・ [店舗配置図](design/output/retail.md) ・ [写真と未確認箇所](design/sources.md)
 

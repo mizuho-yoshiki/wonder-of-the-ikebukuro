@@ -1,4 +1,4 @@
-import * as T from 'three'
+import { streetSheet } from './mobilePrints.ts'
 import type { Label } from './shops/signs'
 
 // Original station graphics, set at print scale. The four narrow posters
@@ -11,6 +11,10 @@ export const panel = (i: number): Label =>
     : [(i % 2) * 1024, i < 2 ? 580 : i < 4 ? 728 : 876, 1024, 148]
 export const guideboard: Label = [1024, 368, 1024, 208]
 export function stationArt() {
+  return streetSheet(paintSheet)
+}
+
+function paintSheet() {
   const sheet = document.createElement('canvas')
   sheet.width = 2048
   sheet.height = 1024
@@ -218,8 +222,5 @@ export function stationArt() {
     box('#697477', x + 286, 20, 1, 167)
   }
   p.restore()
-  const tex = new T.CanvasTexture(sheet)
-  tex.colorSpace = T.SRGBColorSpace
-  tex.anisotropy = 4
-  return tex
+  return sheet
 }

@@ -1,4 +1,4 @@
-import * as T from 'three'
+import { streetSheet } from './mobilePrints.ts'
 import type { Label } from './shops/signs'
 
 // Local wayfinding, menu, package labels and botanical artwork. The
@@ -16,6 +16,10 @@ export const ticket: Label = [1526, 406, 516, 88]
 export const bag = (i: number): Label => [508 + (i % 3) * 145, 584, 144, 230]
 export const band: Label = [508, 823, 470, 126]
 export function coffeeArt() {
+  return streetSheet(paintSheet)
+}
+
+function paintSheet() {
   const sheet = document.createElement('canvas')
   sheet.width = 2048
   sheet.height = 1024
@@ -189,8 +193,5 @@ export function coffeeArt() {
     label('COFFEE  BEANS', 71, 213, 11, 125)
     p.restore()
   }
-  const tex = new T.CanvasTexture(sheet)
-  tex.colorSpace = T.SRGBColorSpace
-  tex.anisotropy = 4
-  return tex
+  return sheet
 }

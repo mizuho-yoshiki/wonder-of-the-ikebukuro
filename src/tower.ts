@@ -1,5 +1,5 @@
+import { streetSheet } from './mobilePrints.ts'
 import { finish, wing } from './westFinish'
-import * as T from 'three'
 import { northGraphics } from './northFront.ts'
 import { Batch, light, metal, tile } from './shops/mesh'
 
@@ -114,6 +114,10 @@ export function wings(b: Batch) {
 // Original event graphics, designed for the dimensions of the three banners.
 // Keep the shared 48 px white material swatch at (968,512) untouched.
 export function towerGraphic() {
+  return streetSheet(paintSheet)
+}
+
+function paintSheet() {
   const canvas = document.createElement('canvas')
   canvas.width = 2048
   canvas.height = 1024
@@ -208,10 +212,7 @@ export function towerGraphic() {
   }
   g.restore()
   northGraphics(g)
-  const t = new T.CanvasTexture(canvas)
-  t.colorSpace = T.SRGBColorSpace
-  t.anisotropy = 4
-  return t
+  return canvas
 }
 
 export function glassTower(b: Batch) {

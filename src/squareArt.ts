@@ -1,3 +1,4 @@
+import { streetSheet } from './mobilePrints.ts'
 import { localEye, toEye } from './westFinish.ts'
 import { paintDirectory } from './plazaDirectory.ts'
 import * as T from 'three'
@@ -18,6 +19,10 @@ export function stairBoard(destination: (typeof stairs)[number]['destination']) 
 export const plaque = (i: number): Label => [(i % 3) * 294, 500 + Math.floor(i / 3) * 203, 290, 201]
 export const panelSign = (i: number): Label => [1030 + i * 250, 508, 240, 440]
 export function squareArt() {
+  return streetSheet(paintSheet)
+}
+
+function paintSheet() {
   const page = document.createElement('canvas')
   page.width = 2048
   page.height = 1024
@@ -188,10 +193,7 @@ export function squareArt() {
     }
   }
   paintDirectory(c)
-  const t = new T.CanvasTexture(page)
-  t.colorSpace = T.SRGBColorSpace
-  t.anisotropy = 4
-  return t
+  return page
 }
 export const brick = 11,
   foliage = 12,

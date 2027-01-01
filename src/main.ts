@@ -16,6 +16,7 @@ import { studyPanel } from './shops/studyPanel.ts'
 import { mountFronts } from './shops/frontStreet.ts'
 import { inCafeStudy, mountStudies, versionOf, type ModelVersion } from './shops/study.ts'
 import { mountOptician, shopPose, type ShopView } from './shops/optician.ts'
+import { walkRecovery, type WalkReason } from './mobileRecovery.ts'
 import { performanceView } from './performanceView'
 import { Following, dailyMenu, closeDay } from './follow'
 import { chapter, type Chapter } from './errand'
@@ -279,9 +280,14 @@ async function run() {
       args.delete(k)
     args.set('season', study.season)
   }
+  const recovery = walkRecovery(args, history.state?.walkResume)
+  let nextSave = 0
+  let leaving = false
+  let recoveryStatus = '今回の起動では中断からの再開はありません。'
+  const checkpoint = recovery.resume
   const mobile = matchMedia('(pointer:coarse)').matches || innerWidth < 700
   bootStage = 'graphics'
-  const { canvas, renderer, reduced } = await initGraphics(args.get('lite') === '1')
+  const { canvas, renderer, reduced } = await initGraphics(checkpoint?.lite || args.get('lite') === '1')
   bootStage = 'map'
   $('status').textContent = '地図を読み込んでいます'
   const response = await fetch('./city.json')
@@ -317,10 +323,12 @@ async function run() {
   theatre(w)
   await progress(6, '木々とベンチを配置しています')
   const foliage = park(w)
-  let chosen = seasonChoice(
-    args.get('season') ??
-      (['lights', 'parkgate', 'parkcafe'].includes(args.get('spot') ?? '') ? 'winter' : null),
-  )
+  let chosen =
+    checkpoint?.chosen ??
+    seasonChoice(
+      args.get('season') ??
+        (['lights', 'parkgate', 'parkcafe'].includes(args.get('spot') ?? '') ? 'winter' : null),
+    )
   const current = tokyoSeason()
   let date = parkDate(chosen)
   const changeSeason = () => {
@@ -374,6 +382,12 @@ async function run() {
     study?.time ?? readMinute(args.get('at')) ?? (spotKey(i) === 'curtain' && !args.has('sky') ? 1120 : null)
   if (initialMinute !== null && !automatic && weather !== 'rain') weather = skyAt(initialMinute)
   w.minute = initialMinute ?? (remaining ? preset.rain : preset[weather])
+  if (checkpoint) {
+    w.minute = checkpoint.at
+    weather = checkpoint.sky
+    remaining = checkpoint.water
+    third = checkpoint.third
+  }
   let origin = weather
   let x = 0,
     z = 0,
@@ -396,7 +410,10 @@ async function run() {
     py = 0,
     split = false,
     hidden = false,
-    quality = resolutionScale(studying ? args.get('scale') : null, reduced)
+    quality =
+      checkpoint && reduced === checkpoint.lite
+        ? resolutionScale(checkpoint.lowResolution ? '68' : '100', reduced)
+        : resolutionScale(studying ? args.get('scale') : null, reduced)
   let tick = 0,
     then = 0,
     walking = false,
@@ -582,7 +599,8 @@ async function run() {
     else u.searchParams.delete('view')
     if (split) u.searchParams.set('compare', '1')
     else u.searchParams.delete('compare')
-    history.replaceState(null, '', u)
+    history.replaceState({ walkResume: recovery.entry }, '', u)
+    nextSave = 0
   }
   function replayStore(opening: boolean) {
     automatic = false
@@ -594,11 +612,13 @@ async function run() {
       spots.findIndex((_, n) => spotKey(n) === 'records'),
       weather,
     )
+    replaying = true
     w.business.replay('records', opening)
     life.replayShop(opening)
     updateUrl()
   }
 
+  let replaying = false
   let closingIn = 0
   function replayClosing(cafe: boolean) {
     automatic = false
@@ -632,7 +652,10 @@ async function run() {
     document
       .querySelectorAll<HTMLElement>('[data-time]')
       .forEach((b) =>
-        b.setAttribute('aria-pressed', String(b.dataset.time === (remaining > 0.002 ? 'after' : weather))),
+        b.setAttribute(
+          'aria-pressed',
+          String(b.dataset.time === (remaining > 0.002 ? 'after' : weather)),
+        ),
       )
   }
   function view() {
@@ -677,6 +700,8 @@ async function run() {
     for (const id of ['prev', 'next']) $(id).setAttribute('aria-label', $(id).title)
   }
   function position(j: number, sky?: Weather, saved?: Pose, stop?: RetailView) {
+    replaying = false
+    recovery.clear()
     // Only the legacy asset capture intentionally uses a free camera
     // without a tour stop. Stale atelier flags must not hide an old room.
     if (
@@ -777,7 +802,11 @@ async function run() {
     shopTitle()
     if (!automatic || split) {
       const timer = drying
-      setWeather(sky ?? s.weather, sky === weather ? w.minute : undefined, sky === weather ? remaining : 0)
+      setWeather(
+        sky ?? s.weather,
+        sky === weather ? w.minute : undefined,
+        sky === weather ? remaining : 0,
+      )
       if (remaining > 0) drying = timer
     } else advanceTime(0)
     w.business.compare(split ? w.minute : null)
@@ -1164,6 +1193,12 @@ async function run() {
  <button class="line" id="copyPlace"><i data-icon="link"></i>この場所のリンクをコピー</button>
  <p id="placeStatus" role="status" hidden></p>
  <input id="placeURL" aria-label="この場所のリンク" type="text" readonly hidden>
+ <section class="climate" id="walkDiagnostics" data-recovery="${checkpoint?.reason ?? 'none'}">
+  <h3>描画と散策の再開</h3>
+  <p>${recoveryStatus}<br>v${__GAME_VERSION__}　WebGL 2　${reduced ? '軽量' : '標準'}起動　解像度 ${Math.round(quality * 100)}%<br>
+  描画 ${canvas.width}×${canvas.height} px　テクスチャ ${renderer.info.memory.textures} 枚<br>
+  ${recovery.available ? '散策位置はこのタブだけに保存し、5分以内の記録から再開します。' : 'このタブでは位置を一時保存できません。'}</p>
+ </section>
  <button class="line" id="align"><i data-icon="reset"></i>この地点の構図に戻す</button>
  <button class="line" id="hide"><i data-icon="screen"></i>画面の表示を隠す</button>
  <p>${mobile ? '左のスティックで歩き、スワイプした方向を見ます。足あとのボタンで走りに切り替えます。' : 'W A S D・矢印キーで移動、Shift で走ります。ドラッグした方向を見て、ホイールでズーム、V で視点を切り替えます。'}<br>「実景と比較」で写真と同じ構図に戻り、境界線を動かして見比べられます。</p>
@@ -1991,6 +2026,40 @@ async function run() {
           : undefined,
       )
   }
+  function checkpointWalk(reason: WalkReason) {
+    if (
+      study ||
+      studying ||
+      split ||
+      following ||
+      automatic ||
+      aerial ||
+      closingIn > 0 ||
+      (replaying && !walking)
+    ) {
+      recovery.clear()
+      return
+    }
+    if (lift.basement || lift.transport || !lift.clear(w, x, z)) return recovery.save(undefined, reason)
+    recovery.save(
+      {
+        x,
+        z,
+        yaw,
+        pitch,
+        fov: cam.fov,
+        sky: weather,
+        water: remaining,
+        at: w.minute,
+        chosen,
+        third,
+        walking,
+        lite: reduced,
+        lowResolution: quality !== 1,
+      },
+      reason,
+    )
+  }
   function loop(now: number) {
     if (pause) return
     const start = trial?.profile ? performance.now() : 0
@@ -2024,20 +2093,60 @@ async function run() {
           '%'
         : ''
     meter.update(now, sheet.open || split, report)
+    if (!trial && !leaving && now >= nextSave) {
+      nextSave = now + 2000
+      checkpointWalk('interrupted')
+    }
     requestAnimationFrame(loop)
   }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && !pause && !leaving) {
+      resetInput()
+      checkpointWalk('interrupted')
+    }
+  })
+  window.addEventListener('pagehide', () => {
+    // WebKit may dispatch visibilitychange after pagehide.
+    leaving = true
+    if (!pause) checkpointWalk('reload')
+  })
+  window.addEventListener('pageshow', () => {
+    leaving = false
+    nextSave = 0
+  })
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault()
+    if (pause) return
     pause = true
+    checkpointWalk('context')
+    resetInput()
     audio?.silence()
-    show('描画を復旧しています')
+    sheet.close()
+    const autoReload = recovery.autoReload
+    if (autoReload)
+      canvas.addEventListener('webglcontextrestored', () => location.reload(), { once: true })
+    const status = $('status')
+    const notice = document.createElement('strong')
+    notice.textContent = 'WebGL の描画が中断されました'
+    const hint = document.createElement('p')
+    hint.textContent = autoReload
+      ? '復旧を待っています。画面が戻らない場合は再読み込みしてください。'
+      : '自動再読み込みを停止しました。下のボタンで再試行できます。'
+    const button = document.createElement('button')
+    button.textContent = '再読み込み'
+    button.onclick = () => location.reload()
+    status.replaceChildren(notice, hint, button)
+    $('boot').hidden = false
+    $('boot').classList.add('failed')
+    button.focus()
   })
-  canvas.addEventListener('webglcontextrestored', () => location.reload())
   resize()
   const saved =
     initialSplit || args.has('demo')
       ? undefined
-      : readPose(args.get('here'), (ax, az) => lift.clear(w, ax, az))
+      : checkpoint && lift.clear(w, checkpoint.x, checkpoint.z)
+        ? checkpoint
+        : readPose(args.get('here'), (ax, az) => lift.clear(w, ax, az))
   const shop = args.get('shopview')
   const startShop = initialStudyStop(args, initialModel, !!saved)
   const direct = !initialSplit && !args.has('demo') && !args.has('journey')
@@ -2068,6 +2177,18 @@ async function run() {
   )
     visitOptician(shop, saved)
   else position(i, weather, saved)
+  const resumed = checkpoint && saved === checkpoint && x === checkpoint.x && z === checkpoint.z
+  if (resumed && checkpoint.walking) {
+    walking = true
+    zoom = checkpoint.fov - (cam.aspect < 0.85 ? 77 : 64)
+  }
+  if (checkpoint)
+    recoveryStatus =
+      {
+        context: 'WebGL の描画が中断されました。',
+        interrupted: '前の散策が中断された可能性があります。',
+        reload: 'ページを再読み込みしました。',
+      }[checkpoint.reason] + (resumed ? '直前の位置から再開しました。' : '安全な地点から再開しました。')
   const demo = args.get('demo')
   if (spotKey(i) === 'records' && (demo === 'open' || demo === 'close')) replayStore(demo === 'open')
   if (demo === 'exit' && ['counter', 'atrium'].includes(spotKey(i))) replayClosing(spotKey(i) === 'counter')
@@ -2112,9 +2233,13 @@ async function run() {
       controls.failed()
     }
   }
+  if (pause) return
   loop(performance.now())
   await progress(10, '池袋西口公園')
+  if (pause) return
   $('boot').hidden = true
+  recovery.ready()
+  if (resumed) show(recoveryStatus, 4600)
   if (trial?.ready && controls) {
     trial.stats.ready = performance.now()
     controls.intro()
