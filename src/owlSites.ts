@@ -7,7 +7,7 @@ import { avenueStairs, type AvenueStair } from './avenuePlan.ts'
 export function hopeFixture(a: AvenueStair) {
   switch (a.code) {
     case '10':
-      return { type: 'lamp', x: 1.425, d: -0.694, w: 1.058, l: 1.183, turn: 0 } as const
+      return { type: 'lamp', x: 1.35, d: -1.858, w: 1.058, l: 1.183, turn: 0 } as const
     case '11':
       return { type: 'phones', x: 0.124, d: a.run + 0.843, w: 2.248, l: 1.089, turn: Math.PI } as const
     case '12':

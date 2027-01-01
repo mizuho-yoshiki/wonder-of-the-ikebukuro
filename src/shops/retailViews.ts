@@ -552,6 +552,156 @@ export const retailFronts = [
       ['baywindow', 'seims', -115.05, -181.34, -0.67355, 0.23665, 53],
     ],
   },
+  {
+    title: 'ホテル西側の横丁',
+    caption: 'ストリックス東京　／　煉瓦のアーチ',
+    portrait: 96,
+    views: [
+      ['hotel-west', 'yokocho', -127.189, -187.239, 0.26264, 0.33, 75],
+      ['archway', 'yokocho', -126.5973, -191.29095, 0.4281, 0.176, 62],
+      ['brickwork', 'yokocho', -125.84924, -198.82157, 1.14636, 0.279, 74],
+    ],
+  },
+  {
+    title: 'ドコモショップ',
+    caption: '池袋西口店　／　角の窓と相談席',
+    portrait: 96,
+    views: [
+      ['docomo', 'yokocho', -139.271, -186.66, -0.85701, 0.201, 71],
+      ['docomo-door', 'yokocho', -145.54497, -188.2282, 0.47289, 0.066, 70],
+      ['mobile', 'yokocho', -142.53964, -189.37069, 0.13053, -0.051, 59],
+    ],
+  },
+  {
+    title: '事務機のタケヤ',
+    caption: '文具の棚と事務機の並び',
+    portrait: 96,
+    views: [
+      ['takeya', 'kaneko', -148.199, -189.044, -0.73937, 0.126, 67],
+      ['office-shop', 'kaneko', -153.16643, -190.50296, 0.49465, 0.069, 67],
+      ['stationery', 'kaneko', -152.61585, -191.93751, -0.11304, -0.127, 57],
+    ],
+  },
+  {
+    title: '金子園',
+    caption: '葉の飾りと店先の袋茶',
+    portrait: 96,
+    views: [
+      ['kaneko-tea', 'kaneko', -155.292, -190.39, -0.66728, 0.137, 67],
+      ['green-tea', 'kaneko', -160.39032, -192.71557, 0.70537, 0.046, 65],
+      ['tea-tins', 'kaneko', -158.84514, -193.95632, 0.66975, -0.117, 56],
+    ],
+  },
+  {
+    title: 'グレートインディア',
+    caption: '路地の角のカレー店　／　厨房と客席',
+    portrait: 96,
+    views: [
+      ['greatindia', 'kaneko', -171.34729, -194.12841, -0.42455, 0.144, 65],
+      ['spices', 'kaneko', -175.3014, -197.2805, 0.47701, 0.054, 71],
+      ['spice-jar', 'kaneko', -173.27, -198.237, 0.10382, -0.05, 55],
+    ],
+  },
+  {
+    title: '池袋商店',
+    caption: '家系ラーメン　／　食券とカウンター',
+    portrait: 96,
+    views: [
+      ['shouten', 'kaneko', -172.59, -195.121, 1.01232, 0.181, 72],
+      ['ramen-door', 'kaneko', -170.08741, -195.8876, 0.70601, 0.072, 72],
+      ['ramen-stool', 'kaneko', -167.79103, -195.9841, 0.33401, -0.063, 53],
+    ],
+  },
+  {
+    title: 'スーパーホテル',
+    caption: '駅のC1b出口と新館のロビー',
+    portrait: 96,
+    views: [
+      ['superhotel', 'c1b', -191.689, -199.453, 1.07351, 0.299, 80],
+      ['c1b-stairs', 'c1b', -190.95593, -205.79629, 0.2749, -0.437, 71],
+      ['hotel-amber', 'c1b', -185.43074, -200.53644, 0.55185, 0.017, 62],
+    ],
+  },
+  {
+    title: 'カフェ・ベローチェ',
+    caption: '池袋西口店　／　日よけと窓際の席',
+    portrait: 96,
+    views: [
+      ['veloce', 'c1b', -196.50961, -200.73419, -0.68905, 0.174, 68],
+      ['maroon', 'c1b', -201.47268, -203.71561, 0.10452, 0.112, 74],
+      ['desserts', 'c1b', -201.5743, -205.8782, 0.397643, -0.047, 46],
+    ],
+  },
+  {
+    title: '日乃屋カレー',
+    caption: '交番の隣　／　角を回り込む窓と路地',
+    portrait: 96,
+    views: [
+      ['hinoya', 'futamata', -190.05638, -182.24726, -2.0126, 0.165, 69],
+      ['curry-shop', 'futamata', -194.38648, -182.13537, -2.6772, 0.049, 63],
+      ['backstreet', 'futamata', -198.66499, -165.35975, 0.09288, -0.051, 61],
+    ],
+  },
+  {
+    title: '福しん',
+    caption: 'バス通り店　／　店内中央を囲むカウンター',
+    portrait: 94,
+    views: [
+      ['fukushin', 'futamata', -197.54693, -183.40055, -2.48323, 0.217, 69],
+      ['fuku-door', 'futamata', -199.49196, -182.48985, -2.848185, 0.048, 64],
+      ['chuka', 'futamata', -200.25184, -181.41734, -3.085314, -0.048, 57],
+    ],
+  },
+  {
+    title: 'ラーメン豚山',
+    caption: '池袋西口店　／　黄色い看板と一列の丸椅子',
+    portrait: 94,
+    views: [
+      ['butayama', 'futamata', -201.32668, -184.20647, -2.492927, 0.184, 66],
+      ['buta-door', 'futamata', -202.57631, -183.09155, -2.710057, 0.069, 68],
+      ['noodle-bar', 'futamata', -203.18977, -181.94477, -2.82984, -0.061, 57],
+    ],
+  },
+  {
+    title: '大地屋書店',
+    caption: '立教通り　／　地下の飲食店と並ぶ書棚',
+    portrait: 96,
+    views: [
+      ['daichiya', 'rikkyo', -184.39282, -163.66527, -2.39467, 0.163, 64],
+      ['aitori', 'rikkyo', -187.21441, -161.44356, -3.09941, 0.033, 70],
+      ['bookcase', 'rikkyo', -191.5538, -159.8701, 2.58706, -0.05492, 61],
+    ],
+  },
+  {
+    title: '立教通りの飲食店ビル',
+    caption: '牛角・やきとんひなた　／　二つの入口',
+    portrait: 96,
+    views: [
+      ['campus', 'rikkyo', -196.79874, -158.59848, -2.8351, 0.184, 75],
+      ['dining-door', 'rikkyo', -198.5384, -155.6299, 2.77422, -0.13188, 61],
+      ['vendo', 'rikkyo', -197.1124, -156.7931, 2.41822, -0.12614, 51],
+    ],
+  },
+  {
+    title: '神田屋鞄製作所',
+    caption: '池袋ランドセル館　／　二又の角',
+    portrait: 96,
+    views: [
+      ['kandaya', 'futamata', -165.81, -170.165, -2.54978, 0.182, 73],
+      ['satchels', 'futamata', -167.10554, -165.57491, -2.23594, 0.054, 68],
+      ['leather', 'futamata', -168.44607, -164.69198, -2.11741, -0.099, 60],
+    ],
+  },
+  {
+    title: 'IT tower 西側',
+    caption: 'オフィスの玄関と地下・上階へ続くエスカレーター',
+    portrait: 96,
+    views: [
+      ['it-office', 'it-west', -158.06329, -164.78582, 2.539, 0.312, 84],
+      ['it-west-door', 'it-west', -155.75343, -160.70292, 1.92642, 0.165, 79],
+      ['escalators', 'it-west', -154.37966, -155.02159, 1.7732, 0.142, 64],
+    ],
+  },
 ] as const satisfies readonly Front[]
 export const retailTitle = `西口の店を巡る（${retailFronts.length}か所）`
 export const retailViews = retailFronts.flatMap(({ title, caption, views }, store) =>
@@ -583,13 +733,22 @@ export function retailPose(view: RetailView, portrait: boolean, aspect = 1.6) {
   // so the ends remain visible without moving the walker on resize.
   if (!portrait && aspect < 4 / 3 && (view.id === 'spice' || view.id === 'iced'))
     return { ...pose, fov: 76 }
+  if (view.id === 'escalators') {
+    // Keep a margin around the outer curves of both handrails. Maintain
+    // the horizontal angle on narrow windows, up to the game's 98° limit.
+    const frame = portrait
+      ? { ...pose, x: -156.56794, z: -157.2797, yaw: 1.99669, pitch: 0.09, fov: 96 }
+      : pose
+    const span = portrait ? 0.45 : 1.45
+    if (aspect >= span) return frame
+    const half = Math.tan((frame.fov * Math.PI) / 360)
+    return { ...frame, fov: Math.min(98, (Math.atan((half * span) / aspect) * 360) / Math.PI) }
+  }
   if (!portrait) return pose
   // Step back along the forecourt on narrow screens. The middle stops
   // include the ends of the projecting letters, not the upper storeys.
-  if (view.id === 'spice')
-    return { ...pose, x: 67.9, z: -119.6, yaw: -1.76313, pitch: 0.066, fov: 90 }
-  if (view.id === 'iced')
-    return { ...pose, x: 75.65, z: -141.27, yaw: -0.787, pitch: 0.17, fov: 91 }
+  if (view.id === 'spice') return { ...pose, x: 67.9, z: -119.6, yaw: -1.76313, pitch: 0.066, fov: 90 }
+  if (view.id === 'iced') return { ...pose, x: 75.65, z: -141.27, yaw: -0.787, pitch: 0.17, fov: 91 }
   // Keep the lower sign, the upper wordmark and both door leaves visible.
   if (view.id === 'donut')
     return { ...pose, x: 75.81159, z: -142.89695, yaw: -0.986, pitch: 0.256, fov: 98 }
@@ -606,6 +765,7 @@ export function retailPose(view: RetailView, portrait: boolean, aspect = 1.6) {
   // look between mullions at the service area across the stools.
   if (view.id === 'teke')
     return { ...pose, x: -95.05982, z: -180.06393, yaw: -0.405, pitch: 0.068, fov: 88 }
+  if (view.id === 'backstreet') return { ...pose, yaw: -0.146, pitch: -0.057, fov: 70 }
   if (view.id === 'wine') return { ...pose, yaw: -1.44, pitch: -0.053, fov: 62 }
   if (view.id === 'green') return { ...pose, yaw: -1.02, pitch: -0.055, fov: 55 }
   // The recessed door lines up with the column on a narrow screen.
@@ -634,7 +794,10 @@ export const sections = [
   ['outdoor', '劇場通り・C8'],
   ['tower', '五差路・IT tower'],
   ['seims', '五差路・C6とC9'],
-  ['stone', '要町通りの西側'],
+  ['stone', '須藤石材・ホテル'],
+  ['hotel-west', '横丁・金子園'],
+  ['superhotel', 'C1b・二又交番前'],
+  ['daichiya', '立教通り・鞄店'],
 ] as const
 // A third view is often a door or an architectural detail. The public
 // controls and the district list always use the same short label.
@@ -677,6 +840,21 @@ const localLabels: Record<string, readonly string[]> = {
   fujikyu: ['全景', '店先', '陳列'],
   stone: ['全景', '玄関', '見本'],
   hotel: ['全景', '角', '窓際'],
+  'hotel-west': ['全景', '玄関', '装飾'],
+  docomo: ['全景', '店先', '展示'],
+  takeya: ['全景', '店先', '文具'],
+  'kaneko-tea': ['全景', '軒先', '茶筒'],
+  greatindia: ['全景', '入口', '窓際'],
+  shouten: ['全景', 'のれん', '客席'],
+  superhotel: ['全景', '地下口', 'ロビー'],
+  veloce: ['全景', '店先', 'ケース'],
+  hinoya: ['全景', '店先', '路地側'],
+  fukushin: ['全景', '店先', '客席'],
+  butayama: ['全景', '店先', '厨房'],
+  daichiya: ['全景', '地下口', '書棚'],
+  campus: ['全景', '入口', '脇の設備'],
+  kandaya: ['全景', '店先', '鞄'],
+  'it-office': ['全景', '入口', '昇降口'],
 }
 export function retailLabel(store: number, k: number) {
   const id = retailFronts[store].views[0][0]

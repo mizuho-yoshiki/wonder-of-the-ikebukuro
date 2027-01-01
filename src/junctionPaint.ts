@@ -1,3 +1,4 @@
+import { paintFork } from './kanameSurface.ts'
 import { azaleaYaw, boulevard, northBays, southStops, tubs } from './azaleaPlan.ts'
 import * as T from 'three'
 import { junctionCrossings } from './junctionPlan.ts'
@@ -13,11 +14,6 @@ const axes: Point[][] = [
     [-81.15, -163.15],
     [-94.56, -164.86],
     [-118.04, -170.71],
-    [-143.03, -176.37],
-    [-165, -182.94],
-    [-189, -190.58],
-    [-233, -202.84],
-    [-284, -218],
   ],
   [
     [-45.67, -189.41],
@@ -61,12 +57,16 @@ export function paintJunction(ctx: CanvasRenderingContext2D, roads: { type: stri
   for (const { p, type } of roads) {
     if (!type.startsWith('車') || p.every(([x, z]) => x > 47 || z > -84)) continue
     const positive =
-      p.reduce((sum, [x, z], i) => sum + x * p[(i + 1) % p.length][1] - z * p[(i + 1) % p.length][0], 0) > 0
+      p.reduce(
+        (sum, [x, z], i) => sum + x * p[(i + 1) % p.length][1] - z * p[(i + 1) % p.length][0],
+        0,
+      ) > 0
     ctx.moveTo(...((positive ? p[0] : p.at(-1)!) as Point))
     for (const [x, z] of positive ? p : [...p].reverse()) ctx.lineTo(x, z)
     ctx.closePath()
   }
   ctx.clip()
+  paintFork(ctx)
   for (const [i, line] of axes.entries()) {
     const mizuki = i === 2
     const from = line[0],
@@ -245,6 +245,12 @@ const [wics, sugiyama, tower, center] = ['wics', 'sugiyama', 'tower', 'center'].
 export function junctionHours(minute: number, v: T.Vector4) {
   v.set(wics(minute), sugiyama(minute), tower(minute), center(minute))
 }
+const [veloce, ramen, bookshop, bagshop] = ['veloce', 'sato', 'rikkyo', 'kandaya'].map(schedule)
+const [phone, tea] = ['kishino', 'kaneko'].map(schedule)
+export function forkHours(minute: number, v: T.Vector4, north: T.Vector2) {
+  north.set(phone(minute), tea(minute))
+  v.set(veloce(minute), ramen(minute), bookshop(minute), bagshop(minute))
+}
 export const galleryLight = schedule('stone')
 const [curry, yakiniku, yakiton, milano] = ['supper', 'en', 'daio', 'milano'].map(schedule)
 export function alleyHours(minute: number, v: T.Vector4) {
@@ -254,13 +260,13 @@ export function alleyHours(minute: number, v: T.Vector4) {
 // are supplied by the game, including the wet street below the light.
 export function junctionPools() {
   const c = document.createElement('canvas')
-  c.width = 376
+  c.width = 538
   c.height = 240
   const ctx = c.getContext('2d')!
   ctx.fillStyle = '#000'
   ctx.fillRect(0, 0, c.width, c.height)
   ctx.scale(2, 2)
-  ctx.translate(132, 220)
+  ctx.translate(213, 220)
   ctx.globalCompositeOperation = 'lighter'
   function glow(x: number, z: number, r: number, tone: string) {
     const gradient = ctx.createRadialGradient(x, z, 0, x, z, r)
@@ -286,8 +292,20 @@ export function junctionPools() {
   face(-114.51, -182.16, -106.61, -181.82, 4, '#006100')
   face(-73.24, -189.36, -57.3, -193.53, 8, '#930000')
   face(-91.83, -124.35, -103.57, -148.94, 12, '#910000')
-  face(-104.28, -148.74, -119.18, -153.1, 7, '#9c0000')
+  face(-104.28, -148.74, -150.67, -161.97, 22, '#9c0000')
   face(-41.16, -123.13, -60.74, -117.38, 9, '#009600')
+  // Local pools from the pairs of high-contrast windows. The amber
+  // hotel and the cool subway bay have separate colour channels.
+  face(-153.1, -161.33, -155.09, -153.59, 4, '#0000a5')
+  face(-200.79, -205.98, -194.38, -204.28, 3, '#6a0000')
+  glow(-190.98, -204.033, 3.916, '#0000ba')
+  glow(-184.419, -202.086, 4.34, '#00e800')
+  face(-171.63, -198.59, -164.48, -196.53, 4, '#b40000')
+  face(-159.51, -194.87, -139.06, -189.88, 9, '#007700')
+  glow(-187.399, -174.141, 4.128, '#0000b4')
+  face(-172.12, -165.13, -166.96, -162.13, 3, '#007800')
+  face(-185.37, -159.23, -192.83, -156.13, 3, '#910000')
+  glow(-175.143, -163.209, 3.812, '#000077')
   // The restaurant lane reuses the channels off the eastern edge of the junction.
   // No additional texture, draw or real-time point light. Lamp positions follow
   // the brackets, while the service windows below switch off independently.
@@ -316,10 +334,15 @@ export function junctionPools() {
 }
 
 export const poolFragment = `
-   if(pt.y< -100. && pt.x<56. && pt.x> -132. && pt.y> -220.){
-      vec3 pools=texture2D(gosaro,(pt+vec2(132.,220.))/vec2(188.,120.)).rgb;
+   if(pt.y< -100. && pt.x<56. && pt.x> -213. && pt.y> -220.){
+      vec3 pools=texture2D(gosaro,(pt+vec2(213.,220.))/vec2(269.,120.)).rgb;
       vec3 light=vec3(.59,.56,.487)*pools.b;
-      if(pt.x>28. && pt.y> -169.){
+      if(pt.x< -130. && pt.y< -187.){
+        light+=pools.r*vec3(.98,.565,.27)*(pt.x< -180.?forkHours.x:forkHours.y);
+        light+=pools.g*(pt.x< -178.?vec3(1.,.47,.131):vec3(.92,.787,.565)*mix(northHours.x,northHours.y,smoothstep(153.3,154.7,-pt.x)));
+      }
+      else if(pt.x< -163. && pt.y> -173.)light+=pools.g*vec3(.893,.65,.418)*forkHours.w + pools.r*vec3(.943,.804,.668)*forkHours.z;
+      else if(pt.x>28. && pt.y> -169.){
         // No 24 h light from the curry counter after 22:00. The other
         // side, New Tomochin, continues to serve through the night.
         if(pt.x>36.52){
@@ -330,7 +353,7 @@ export const poolFragment = `
           light+=pools.r*bar+pools.g*vec3(.93,.381,.139)*alleyHours.z;
         }
       }
-      else if(pt.y< -169.){
+      else if(pt.y< -169. && pt.x> -128.){
         vec3 display=pt.x< -103. ? vec3(.82,.67,.49)*galleryHour : vec3(.62,.74,.87)*junctionHours.x;
         light+=pools.g*display+pools.r*vec3(.93,.51,.22)*junctionHours.y;
       }

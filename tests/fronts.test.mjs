@@ -1,6 +1,12 @@
 import { circuits } from '../src/shops/gokoBoards.ts'
 import {
   atOutfitter,
+  atAnnex,
+  annexLocal,
+  annexCeiling,
+  annexFront,
+  annexShops,
+  izumiPortal,
   outfitterLocal,
   arcadeLeft,
   arcadeRight,
@@ -9,7 +15,7 @@ import {
   porchPiers,
   civicProps,
 } from '../src/shops/junctionSites.ts'
-import { towerProps, itPodium, facadeOutline, skyline } from '../src/shops/junctionSites.ts'
+import { towerProps, infillBuildings, facadeOutline, skyline } from '../src/shops/junctionSites.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
@@ -20,7 +26,15 @@ import { matchUniforms, storeIndex } from '../src/shops/frontMatch.ts'
 import { streetBundle } from '../tools/street-materials.mjs'
 import { reflected } from '../src/shops/frontGallery.ts'
 import { streetHours, tenantLights } from '../src/shops/frontHours.ts'
-import { byLot, streetCap, clockwise, frontLayout } from '../src/shops/frontSites.ts'
+import {
+  kanameStores,
+  byLot,
+  streetCap,
+  clockwise,
+  frontLayout,
+  shellHeight,
+  bookshopRoof,
+} from '../src/shops/frontSites.ts'
 import { Bounds } from '../src/bounds.ts'
 import { retailStop, retailViews } from '../src/shops/retailViews.ts'
 import { catalogue, surveyRetail } from '../design/retail.mjs'
@@ -44,7 +58,7 @@ const setPose = (id, c = camera) => {
   c.rotation.set(pose.pitch, -pose.yaw, 0, 'YXZ')
 }
 const filePath = 'workbench/fronts/'
-const parcels = [...buildings, itPodium]
+const parcels = [...buildings, ...infillBuildings]
 const corners = [
   'center',
   'sugiyama',
@@ -56,12 +70,12 @@ const corners = [
   'civic',
   'westpark',
 ]
-test('西口58区画を40棟の実際の間口に対応付ける。品質と入店範囲は独立', async () => {
+test('西口73区画を52棟の実際の間口に対応付ける。品質と入店範囲は独立', async () => {
   const rows = catalogue().filter((r) => r.building)
-  assert.equal(sites.length, 40)
+  assert.equal(sites.length, 52)
   assert.equal(new Set(sites.map((r) => r.name)).size, sites.length)
   assert.equal(byLot.size, sites.length)
-  assert.equal(rows.length, 58)
+  assert.equal(rows.length, 73)
   assert.deepEqual(
     rows.map((r) => r.key).sort(),
     sites.flatMap((s) => s.bays.map((j) => s.lot + '-' + j)).sort(),
@@ -99,14 +113,25 @@ test('西口58区画を40棟の実際の間口に対応付ける。品質と入�
     }
     assert.ok(
       s.edges.length <=
-        ({ azalea: 4, center: 4, tower: 5, sumitomo: 11, strix: 5, civic: 12, westpark: 21 }[s.name] ??
-          3) && new Set(s.edges).size === s.edges.length,
+        ({
+          azalea: 4,
+          center: 4,
+          tower: 5,
+          sumitomo: 11,
+          strix: 6,
+          koban: 10,
+          ezawa: 5,
+          civic: 12,
+          westpark: 21,
+        }[s.name] ?? 3) && new Set(s.edges).size === s.edges.length,
     )
     assert.ok(s.height > 3.5)
     assert.ok(facade.length > 0 && facade.every((r) => r.level === 1 || r.level === 2))
     const target = s.distant
       ? 2
       : [
+            ...kanameStores,
+            'strix',
             'donut',
             'grill',
             'family',
@@ -199,7 +224,13 @@ test('角の上階セットバックと遠景の余白、各面と近景モデ�
   assert.equal(plate.readUInt16LE(26) & 16383, width)
   assert.equal(plate.readUInt16LE(28) & 16383, height)
   assert.ok(width <= 4096 && height <= 4096)
-  assert.ok(plate.length < 700000)
+  // Keep the 12 px/m plates and the same Q87 encoder. Growth since
+  // 151 faces (663,752 bytes) must stay below 1.25 times that budget.
+  assert.equal(
+    sites.reduce((n, s) => n + s.faces.length, 0),
+    190,
+  )
+  assert.ok(plate.length < 830000)
   const taken = []
   for (const s of sites) {
     for (const f of s.faces) {
@@ -240,13 +271,20 @@ test('角の上階セットバックと遠景の余白、各面と近景モデ�
   assert.ok(Math.abs(streetExposure(site('quick'), x, z) + 13.259) < 0.002)
   assert.ok(streetExposure(site('noodle'), x, z) < -21)
 })
-test('40棟の実ファイルを展開。陳列・立て看板・機器が歩行者の中心に入らず、GLB解放に共有遠景を巻き込まない', async () => {
+test('C1bの階段・エレベーター・ホテルの庇下へ歩き込んでも遠景に戻らない', () => {
+  for (const { l, r, depth } of annexShops)
+    for (const x of [l + 0.31, (l + r) / 2, r - 0.31])
+      for (let i = 0; i <= 48; i++)
+        assert.ok(streetExposure(site('superhotel'), ...atAnnex(x, (depth * i) / 48)) >= -1e-6)
+})
+test('52棟の実ファイルを展開。陳列・立て看板・機器が歩行者の中心に入らず、GLB解放に共有遠景を巻き込まない', async () => {
   const names = readdirSync('src/models/fronts').sort()
   assert.deepEqual(names, sites.map((s) => 'f_' + s.name + '.glb').sort())
   // Include the full cost of a cold HTTP cache in *each* district.
-  // A walk through all three can reuse the same pair of immutable JPEGs.
+  // A walk through all four can reuse the same pair of immutable JPEGs.
   const base = new Map(),
     junction = new Map(),
+    fork = new Map(),
     alley = new Map()
   const infill = ['milano', 'daio', 'en', 'natori']
   function charge(files, key, bytes) {
@@ -259,7 +297,13 @@ test('40棟の実ファイルを展開。陳列・立て看板・機器が歩行
     if (['notoya', 'bic', 'goko', 'katsu'].includes(s.name)) assert.ok(data.length < 775000)
     else
       charge(
-        corners.includes(s.name) ? junction : infill.includes(s.name) ? alley : base,
+        kanameStores.has(s.name)
+          ? fork
+          : corners.includes(s.name)
+            ? junction
+            : infill.includes(s.name)
+              ? alley
+              : base,
         s.name,
         streetBundle(data),
       )
@@ -350,7 +394,14 @@ test('40棟の実ファイルを展開。陳列・立て看板・機器が歩行
     layer.add(scene)
     const shutter = scene.getObjectByName('roller/' + s.name)
     for (const on of [1, 0]) {
-      model.update({ illumination: 0.7, wetness: 0 }, camera, 760, 1, on, 1 - on)
+      model.update(
+        { minute: on ? 1095 : 230, illumination: 0.7, wetness: 0 },
+        camera,
+        760,
+        1,
+        on,
+        1 - on,
+      )
       scene.updateMatrixWorld(true)
       const clips = streetClips(scene, street)
       assert.equal(clips.length, 0, s.name + ' ' + JSON.stringify(clips[0]))
@@ -374,6 +425,8 @@ test('40棟の実ファイルを展開。陳列・立て看板・機器が歩行
   assert.ok(total(alley) < 1.35e6, total(alley))
   // Five corners, two western neighbours and the two sides of Theatre-dori, all streamed.
   assert.ok(total(junction) < 7.32e6 + 1.28e6, total(junction))
+  // Twelve independently streamed lots, including both sides of the fork.
+  assert.ok(total(fork) < 10e6, total(fork))
   await assert.rejects(() => unpack(site('family'), true), /Missing shop texture/)
 })
 test('日付を越える飲食店、24時間、営業中と消灯、シャッターの開閉幅', () => {
@@ -457,93 +510,180 @@ test('遠景も店舗の詳細モデルと同じ照明番号を持ち、移動�
     }
   }
 })
-test('五光ビルの袖看板9基は遠景でも同じ高さ・向きに立ち、両面の印刷と消灯系統を保つ', async () => {
-  const shop = site('goko')
+test('五光ビル9基・ホテルとC1bの2基は遠景でも同じ高さ・向きに立ち、両面の印刷と消灯系統を保つ', async () => {
   const { scene } = harness(
     false,
     () => assert.fail('unexpected model request'),
     async () => new T.Texture(),
   )
   const { position, front, uv } = scene.getObjectByName('street/distant').geometry.attributes
-  const boards = shop.boards
-  assert.equal(boards.length, 9)
-  // Match 18 directed quads against the actual compressed GLB. Blender
-  // uses +y inwards, mesh coordinates -z and an outward-facing +z.
-  const actual = []
+  const applicable = sites.filter((s) => s.boards)
+  assert.deepEqual(
+    applicable.map((s) => s.name),
+    ['goko', 'superhotel'],
+  )
+  for (const shop of applicable) {
+    const boards = shop.boards
+    assert.equal(boards.length, shop.name === 'goko' ? 9 : 2)
+    // Match 22 directed quads against the actual compressed GLB. Blender
+    // uses +y inwards, mesh coordinates -z and an outward-facing +z.
+    const actual = []
+    await unpack(shop, false, (mesh) => {
+      mesh.updateMatrixWorld(true)
+      for (const face of [0, 1])
+        visitFace(mesh, shop, face, ({ a, b, c }, mat) => {
+          if (mat !== 'Lit' && mat !== 'Print') return
+          if (
+            Math.abs(b.x - a.x) > 0.002 ||
+            Math.abs(c.x - a.x) > 0.002 ||
+            Math.abs(b.z - a.z) < 0.5 ||
+            Math.abs(b.y - a.y) > 0.002 ||
+            c.y - a.y < (shop.name === 'goko' ? 2.38 : 0.98)
+          )
+            return
+          actual.push({
+            face,
+            mat,
+            x: a.x,
+            y: -(a.z + b.z) / 2,
+            z: (a.y + c.y) / 2,
+            side: Math.sign(a.z - b.z),
+            width: Math.abs(a.z - b.z),
+            height: c.y - a.y,
+          })
+        })
+    })
+    const seen = new Set()
+    for (let i = 0; i < front.count; i++) {
+      const tag = front.getY(i)
+      if (tag >= -3.5 || front.getX(i) !== sites.indexOf(shop)) continue
+      assert.ok(Array.from({ length: 4 }, (_, j) => front.getY(i + j) === tag).every(Boolean))
+      const a = new T.Vector3().fromBufferAttribute(position, i)
+      const b = new T.Vector3().fromBufferAttribute(position, i + 1)
+      const c = new T.Vector3().fromBufferAttribute(position, i + 2)
+      const center = a.clone().lerp(c, 0.5)
+      const matches = boards.filter((o) => {
+        if (circuits[o.label] !== tag) return false
+        const { l, r, width } = shop.faces[o.face]
+        const axis = new T.Vector3(r[0] - l[0], 0, r[1] - l[1]).divideScalar(width)
+        const local = center.clone().sub(new T.Vector3(l[0], shop.level, l[1]))
+        const x = axis.dot(local)
+        const out = new T.Vector3(-axis.z, 0, axis.x)
+        const side = Math.sign(x - o.x)
+        if (
+          Math.abs(Math.abs(x - o.x) - 0.098) > 0.001 ||
+          Math.abs(local.y - o.z) > 0.001 ||
+          Math.abs(local.dot(out) + o.y) > 0.001
+        )
+          return false
+        assert.ok(Math.abs(b.clone().sub(a).dot(out) + side * o.width) < 0.001)
+        assert.ok(Math.abs(c.y - a.y - o.height) < 0.001)
+        const print = layout.lettering.find((t) => t.label === o.label)
+        assert.equal(print.source, shop.name)
+        assert.ok(Math.abs(uv.getX(i) * layout.width - print.u - 0.5) < 0.001)
+        assert.ok(Math.abs((1 - uv.getY(i + 2)) * layout.height - print.v - 0.5) < 0.001)
+        assert.ok(uv.getY(i + 2) > uv.getY(i) && uv.getX(i + 1) > uv.getX(i))
+        const near = actual.filter(
+          (f) =>
+            f.face === o.face &&
+            Math.abs(f.x - x) < 0.002 &&
+            f.side === side &&
+            Math.abs(f.y - o.y) < 0.002 &&
+            Math.abs(f.z - o.z) < 0.002,
+        )
+        assert.equal(near.length, 1, o.label)
+        assert.equal(near[0].mat, o.label === 'japan' ? 'Print' : 'Lit')
+        assert.ok(Math.abs(near[0].width - o.width + 0.05) < 0.002)
+        assert.ok(Math.abs(near[0].height - o.height + 0.056) < 0.002)
+        seen.add(boards.indexOf(o) + '/' + side)
+        return true
+      })
+      assert.equal(matches.length, 1, String(tag))
+      i += 3
+    }
+    assert.equal(seen.size, boards.length * 2)
+  }
+  assert.equal(
+    Array.from({ length: front.count }, (_, i) => front.getY(i)).filter((y) => y < -3.5).length,
+    22 * 4,
+  )
+})
+test('立教通りの遠景は屋上看板の両脇を空け、隣の塔屋を本屋の3.487m奥に納める', async () => {
+  const { scene } = harness(
+    false,
+    () => assert.fail('unexpected model request'),
+    async () => new T.Texture(),
+  )
+  const { position, front } = scene.getObjectByName('street/distant').geometry.attributes
+  const shop = site('rikkyo')
+  const footprint = clockwise(buildings.find((b) => b.id.slice(5, 13) === shop.lot).p)
+  assert.equal(shop.roof, 20)
+  const roof = shellHeight(shop, footprint)
+  assert.ok(Math.abs(roof - 17.106) < 0.0001)
+  const cap = bookshopRoof(footprint[0], footprint[1])
+  const top = []
+  for (let i = 0; i < front.count; i++) {
+    if (front.getX(i) !== sites.indexOf(shop) || front.getY(i) < -1) continue
+    if (front.getY(i) < 17) {
+      assert.ok(position.getY(i) <= roof + 0.0001)
+      continue
+    }
+    const y = position.getY(i) - shop.level
+    if (y > 19.6)
+      assert.ok(cap.some(([x, z]) => Math.hypot(x - position.getX(i), z - position.getZ(i)) < 0.0001))
+    const { l, r, width } = shop.faces[y < 19.6 ? 0 : 1]
+    const x = position.getX(i) - l[0],
+      z = position.getZ(i) - l[1]
+    const c = (r[0] - l[0]) / width,
+      s = (r[1] - l[1]) / width
+    top.push([x * c + z * s, x * s - z * c, y])
+  }
+  // Recover both roof shapes from the compressed asset. The top flashing
+  // rises slightly above the block, and the board has a separate metal rim.
+  const board = [],
+    block = []
   await unpack(shop, false, (mesh) => {
     mesh.updateMatrixWorld(true)
     for (const face of [0, 1])
       visitFace(mesh, shop, face, ({ a, b, c }, mat) => {
-        if (mat !== 'Lit' && mat !== 'Print') return
-        if (
-          Math.abs(b.x - a.x) > 0.002 ||
-          Math.abs(c.x - a.x) > 0.002 ||
-          Math.abs(b.z - a.z) < 0.5 ||
-          Math.abs(b.y - a.y) > 0.002 ||
-          c.y - a.y < 2.38
-        )
-          return
-        actual.push({
-          face,
-          mat,
-          x: a.x,
-          y: -(a.z + b.z) / 2,
-          z: (a.y + c.y) / 2,
-          side: Math.sign(a.z - b.z),
-          width: Math.abs(a.z - b.z),
-          height: c.y - a.y,
-        })
+        for (const v of [a, b, c]) {
+          if (!face && mat === 'Lit' && v.y > 17) board.push([v.x, -v.z, v.y])
+          if (face && mat === 'Wall' && v.y > 19.5) block.push([v.x, -v.z, v.y])
+        }
       })
   })
-  const seen = new Set()
-  for (let i = 0; i < front.count; i++) {
-    const tag = front.getY(i)
-    if (tag >= -3.5) continue
-    assert.equal(front.getX(i), sites.indexOf(shop))
-    assert.ok(Array.from({ length: 4 }, (_, j) => front.getY(i + j) === tag).every(Boolean))
-    const a = new T.Vector3().fromBufferAttribute(position, i)
-    const b = new T.Vector3().fromBufferAttribute(position, i + 1)
-    const c = new T.Vector3().fromBufferAttribute(position, i + 2)
-    const center = a.clone().lerp(c, 0.5)
-    const matches = boards.filter((o) => {
-      if (circuits[o.label] !== tag) return false
-      const { l, r, width } = shop.faces[o.face]
-      const axis = new T.Vector3(r[0] - l[0], 0, r[1] - l[1]).divideScalar(width)
-      const local = center.clone().sub(new T.Vector3(l[0], shop.level, l[1]))
-      const x = axis.dot(local)
-      const out = new T.Vector3(-axis.z, 0, axis.x)
-      const side = Math.sign(x - o.x)
-      if (
-        Math.abs(Math.abs(x - o.x) - 0.098) > 0.001 ||
-        Math.abs(local.y - o.z) > 0.001 ||
-        Math.abs(local.dot(out) + o.y) > 0.001
-      )
-        return false
-      assert.ok(Math.abs(b.clone().sub(a).dot(out) + side * o.width) < 0.001)
-      assert.ok(Math.abs(c.y - a.y - o.height) < 0.001)
-      const print = layout.lettering.find((t) => t.label === o.label)
-      assert.ok(Math.abs(uv.getX(i) * layout.width - print.u - 0.5) < 0.001)
-      assert.ok(Math.abs((1 - uv.getY(i + 2)) * layout.height - print.v - 0.5) < 0.001)
-      assert.ok(uv.getY(i + 2) > uv.getY(i) && uv.getX(i + 1) > uv.getX(i))
-      const near = actual.filter(
-        (f) =>
-          f.face === o.face &&
-          Math.abs(f.x - x) < 0.002 &&
-          f.side === side &&
-          Math.abs(f.y - o.y) < 0.002 &&
-          Math.abs(f.z - o.z) < 0.002,
-      )
-      assert.equal(near.length, 1, o.label)
-      assert.equal(near[0].mat, o.label === 'japan' ? 'Print' : 'Lit')
-      assert.ok(Math.abs(near[0].width - o.width + 0.05) < 0.002)
-      assert.ok(Math.abs(near[0].height - o.height + 0.056) < 0.002)
-      seen.add(boards.indexOf(o) + '/' + side)
-      return true
-    })
-    assert.equal(matches.length, 1, String(tag))
-    i += 3
+  assert.equal(top.length, 10)
+  const close = ([x, d, h], points) =>
+    points.some(([u, v, y]) => Math.hypot(x - u, d - v, h - y) < 0.002)
+  for (const corner of top.slice(0, 4)) assert.ok(close(corner, board), String(corner))
+  for (const [x, d, h] of top.slice(4)) {
+    assert.ok(close([x, d, h - 0.057], block), String([x, d, h]))
   }
-  assert.equal(seen.size, 18)
+  for (const [x, d, h] of block) assert.ok(close([x, d, h + 0.057], top.slice(4)), String([x, d, h]))
+})
+test('C1bの遠景は左右のくぼみに沿い、カフェ側の常駐壁を二重に覆わない', () => {
+  const { scene } = harness(
+    false,
+    () => assert.fail('unexpected model request'),
+    async () => new T.Texture(),
+  )
+  const { index, attributes } = scene.getObjectByName('street/distant').geometry
+  const { front, position } = attributes
+  const shape = annexFront().map((p) => annexLocal(...p))
+  const visits = new Array(shape.length - 1).fill(0)
+  const backEast = annexLocal(...site('superhotel').faces.find((f) => f.edge === 1).r)
+  for (let j = 0; j < index.count; j += 3) {
+    const ids = [0, 1, 2].map((k) => index.getX(j + k))
+    if (sites[front.getX(ids[0])].name !== 'superhotel' || front.getY(ids[0]) < -1) continue
+    if (ids.every((i) => front.getY(i) >= annexCeiling - 0.001)) continue
+    const pts = ids.map((i) => annexLocal(position.getX(i), position.getZ(i)))
+    const has = ([a, b]) => pts.some(([x, z]) => Math.hypot(x - a, z - b) < 0.001)
+    if (has(backEast)) continue // The projecting east elevation.
+    const edge = shape.findIndex((p, i) => i + 1 < shape.length && has(p) && has(shape[i + 1]))
+    assert.ok(edge >= 0, JSON.stringify(pts))
+    visits[edge]++
+  }
+  assert.deepEqual(visits, Array(shape.length - 1).fill(2))
 })
 test('五光ビルは初回読込・再試行中も小町通りのつけ麺店と弦楽器店を覆わない', () => {
   const { scene } = harness(
@@ -590,8 +730,9 @@ test('距離切替、最大同時取得数と、移動後に遅れて到着し�
     const paint = plane.geometry.attributes.front
     const index = plane.geometry.index
     const walls = Array.from(index.array).filter((i) => paint.getY(i) > -1)
-    // Four extra strips at IT, three at West Park and one over the two Komachi Street shops.
-    assert.equal(walls.length, 6 * (4 + 3 + 1 + sites.reduce((n, s) => n + s.faces.length, 0)))
+    // Four extra strips at IT, three at West Park and one over the two Komachi Street shops,
+    // nine around C1b, one billboard and three penthouse walls at Rikkyo.
+    assert.equal(walls.length, 6 * (4 + 3 + 1 + 9 + 4 + sites.reduce((n, s) => n + s.faces.length, 0)))
     const perSite = new Map()
     for (const i of index.array)
       if (paint.getY(i) < -1) {
@@ -604,6 +745,8 @@ test('距離切替、最大同時取得数と、移動後に遅れて到着し�
       ['tower', 800],
       ['civic', 150],
       ['westpark', 180],
+      ['rikkyo', 10], // Izumi end wall and cap
+      ['superhotel', 90], // Projecting signs and two ceilings above the recessed thresholds
       ['goko', 180], // Nine sign boxes including the two mounting arms
     ])
     assert.deepEqual(new Set(perSite.keys()), new Set(limit.keys()))
@@ -791,7 +934,7 @@ test('街路の辺番号は輪郭を反転しても変わらず、角の切欠�
   const reversed = buildings.map((b) => ({ ...b, p: [...b.p].reverse() }))
   assert.deepEqual(frontLayout(reversed), layout)
   for (const s of sites) {
-    const polygon = [...reversed, itPodium].find((b) => b.id.slice(5, 13) === s.lot).p
+    const polygon = [...reversed, ...infillBuildings].find((b) => b.id.slice(5, 13) === s.lot).p
     assert.deepEqual(facadeOutline(s.lot, clockwise(polygon))[s.edges[0]], s.origin)
   }
   const corner = reversed.find((b) => b.id.slice(5, 13) === site('family').lot)
@@ -848,8 +991,15 @@ test('五差路で足を止めたら斑点は残らない。IT towerの待機中
     for (let j = 0; j < pos.count; j++)
       if (tag.getY(j) < -1) {
         const id = tag.getX(j)
+        if (id === sites.indexOf(site('rikkyo'))) {
+          const izumi = [pos.getX(j), pos.getZ(j)]
+          assert.ok(izumiPortal.some(([x, z]) => Math.hypot(x - izumi[0], z - izumi[1]) < 0.001))
+          const h = pos.getY(j) - sites[id].level
+          assert.ok(Math.abs(h + 0.18) < 0.001 || Math.abs(h - 16.05) < 0.001)
+          continue
+        }
         // Sign boxes above Komachi-dori have their own placement test.
-        if (id === sites.indexOf(site('goko'))) continue
+        if (id === sites.indexOf(site('goko')) || id === sites.indexOf(site('superhotel'))) continue
         assert.ok(id === i || id === k || id === portal)
         const points = id === i ? props : id === portal ? arcade : hall
         points.push([pos.getX(j), pos.getY(j) - sites[id].level, pos.getZ(j)])
@@ -1176,7 +1326,7 @@ test('本文を分割して読めない環境では、応答後の残り時間�
   assert.ok(initial[0].aborted && initial[1].aborted)
 })
 
-test('遠景の色を40棟の各面から引き継ぎ、角を曲がっても距離に沿って立体の素材が見える', async () => {
+test('遠景の色を52棟の各面から引き継ぎ、角を曲がっても距離に沿って立体の素材が見える', async () => {
   for (const mobile of [true, false]) {
     const { scene, layer, cam, frame } = harness(
       mobile,

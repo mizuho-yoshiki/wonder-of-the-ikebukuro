@@ -4,7 +4,6 @@ import { ramp } from '../daylight'
 import { elevation } from '../pavement'
 import type { World } from '../world'
 import { network } from './network'
-import { linkedArm } from '../junctionPlan'
 import { install } from './signals'
 import { vehicleModel, taxiDoor } from './vehicles'
 import { busExchange } from './busExchange.ts'
@@ -146,7 +145,7 @@ export function traffic(w: World, eye: T.Vector3, people: T.Group) {
       }
       const d = eye.distanceTo(c.p)
       const cutoff = c.kind === 'bus' ? 260 : w.mobile ? 92 : 122
-      const edge = linkedArm(c.track.stops[0]?.g.i) ? ramp(Math.min(c.s, c.track.length - c.s), 1, 15) : 1
+      const edge = c.track.paired.size ? ramp(Math.min(c.s, c.track.length - c.s), 1, 15) : 1
       o.visible = d < cutoff && edge > 0
       if (!o.visible) continue
       const { x: px, z: pz } = c.p,
@@ -182,7 +181,16 @@ export function traffic(w: World, eye: T.Vector3, people: T.Group) {
       m.root.visible = d < limit && d > 0.42 && density[i] > 0
       if (!m.root.visible || !people.visible) continue
       m.root.rotation.y = a.yaw
-      m.pose(a.stride, a.power, 0, t + i, d, wet, a.gesture, density[i] * (1 - ramp(d, limit - 14, limit)))
+      m.pose(
+        a.stride,
+        a.power,
+        0,
+        t + i,
+        d,
+        wet,
+        a.gesture,
+        density[i] * (1 - ramp(d, limit - 14, limit)),
+      )
     }
   }
   return {

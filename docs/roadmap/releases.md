@@ -6,6 +6,7 @@
 
 | 公開版 | 主な変更 | 散策と記録 |
 | --- | --- | --- |
+| [v1.6.17](../../design/reviews/v1.6.17.md) | 西口五差路の両歩道を池袋二又交番前まで延伸。C1b、横丁、立教通り入口とIT tower西面を接続 | [西へ歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=azalea-west&sky=day&season=spring&at=13%3A00) ・ [ガイド](../guides/v1.6.17.pdf) ・ [新旧比較](../../design/views/1.6.17.html) |
 | v1.6.16.1 | 遠方の看板を縮小、店舗の画像を共有。中断後の散策再開と診断を追加 | [公園から歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=1&sky=night&season=winter&at=19%3A44) ・ [ガイド](../guides/v1.6.16.1.pdf) ・ [検証](../../design/reviews/v1.6.16.1.md) |
 | v1.6.16 | 西口の往復、駅北2店の構図と店巡りの案内、閉店後の駅前での再開 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?retail=spice&sky=day&season=autumn&at=12%3A04) ・ [ガイド](../guides/v1.6.16.pdf) ・ [検証](../../design/reviews/v1.6.16.md) |
 | v1.6.15 | カレーの家と路地4棟、五光ビルと39ビルのかつや、大通りの共用階段・通用口、南北の境界に見える店舗を実景に合わせて改修。池ふくの提灯とポスターを修正 | [歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=gosaro&sky=day&season=autumn&at=12%3A04&here=38.87759%2C-140.64272%2C2.60318%2C0.09478%2C56) ・ [ガイド](../guides/v1.6.15.pdf) ・ [検証](../../design/reviews/v1.6.15.md) |

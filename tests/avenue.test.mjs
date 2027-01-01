@@ -18,7 +18,7 @@ import {
   avenueCrossings,
   avenueCut,
 } from '../src/avenuePlan.ts'
-import { avenueRows, ribs, warning, landingYaw } from '../src/tactile.ts'
+import { avenueRows, ribs, warning, landingYaw, hopeTurns, tactile } from '../src/tactile.ts'
 import { extraRoof } from '../src/shelterRoofs.ts'
 import { network, signalPost, signal, crossings } from '../src/traffic/network.ts'
 import { runs } from '../src/traffic/rails.ts'
@@ -97,7 +97,10 @@ test('駅前の三方向の進入車だけに灯器を向け、左折して出�
 test('共有柱には上下2面の歩行者灯と車道側だけの車灯。両順序でも柱は1本', async () => {
   const original = globalThis.document
   const ctx = new Proxy(
-    { createLinearGradient: () => ({ addColorStop() {} }), measureText: (s) => ({ width: 15 * s.length }) },
+    {
+      createLinearGradient: () => ({ addColorStop() {} }),
+      measureText: (s) => ({ width: 15 * s.length }),
+    },
     { get: (o, k) => o[k] ?? (() => {}) },
   )
   globalThis.document = { createElement: () => ({ getContext: () => ctx }) }
@@ -265,6 +268,25 @@ test('10の角灯は車道側、11の電話と12のふくろうは南側の背�
         assert.ok(fixed.clear(...pos, width / 2) && road.clear(...pos, width / 2), pos.join(','))
       }
 })
+test('10番出口の点字列は煉瓦台の店側で直角に曲がり階段の中央へ', () => {
+  const { head, tiles } = avenueRows[2]
+  const line = tactile.find((row) => row[0] === hopeTurns[0])
+  assert.equal(line.length, 3)
+  assert.equal(line[2], head.outside)
+  const [[a, b], [c, d], [u, v]] = line.map((q) => head.local(...q))
+  assert.ok(a < c && d < v && Math.abs(b - d) < 1e-6 && Math.abs(u - c) < 1e-6)
+  assert.ok(warning.includes(line[1]))
+  for (const p of tiles) assert.ok(barriers.clear(...p, 0.56), String(p))
+  for (let j = 1; j < line.length; j++) {
+    const [x, z] = line[j - 1],
+      [y, w] = line[j]
+    for (let i = 0; i <= 100; i++) {
+      const p = [x + ((y - x) * i) / 100, z + ((w - z) * i) / 100]
+      assert.ok(road.clear(...p, 0.5) && fixed.clear(...p, 0.5) && barriers.clear(...p, 0.5), String(p))
+    }
+  }
+})
+
 test('ビックカメラ側、駅前の斜め横断。白線と縁石・誘導路の間を柵が塞がない', () => {
   const marks = crosswalks(city.roads, crossings)
   for (const [i, pair] of avenueCrossings.entries()) {

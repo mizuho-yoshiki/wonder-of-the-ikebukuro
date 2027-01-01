@@ -1,6 +1,6 @@
 // Live movement and WebGL frames on the park and junction routes and both station crossings.
 // Run against dist. No production hook, no public page or telemetry.
-import { chromium } from 'playwright'
+import { chromium, webkit } from 'playwright'
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { shopPage } from '../tools/shop-page.mjs'
@@ -8,12 +8,25 @@ import { elevation } from '../src/pavement.ts'
 import { walks } from '../design/walks.mjs'
 import { crossings } from '../src/traffic/network.ts'
 import { avenueCrossings, busArm, diagonal } from '../src/avenuePlan.ts'
+import { firstFork, kanameMasts } from '../src/kanamePlan.ts'
 import { firstArm, junctionCrossings } from '../src/junctionPlan.ts'
 
 const districtRoutes = walks.filter((r) =>
-  ['gosaro', 'it-tower', 'excelsior', 'westpark'].includes(r.spot),
+  [
+    'gosaro',
+    'it-tower',
+    'excelsior',
+    'westpark',
+    'azalea-west',
+    'yokocho',
+    'kaneko',
+    'c1b',
+    'futamata',
+    'rikkyo',
+    'it-west',
+  ].includes(r.spot),
 )
-assert.equal(districtRoutes.length, 8)
+assert.equal(districtRoutes.length, 16)
 assert.equal(junctionCrossings.length, 9) // Five at the junction and four by the park.
 assert.deepEqual(avenueCrossings, [crossings[busArm], crossings[diagonal]])
 const routes = [...districtRoutes, ...avenueCrossings.map((path) => ({ path }))]
@@ -28,18 +41,33 @@ const outbound = [
   [11], // Theatre exit 2a
   [12, 14, 13, 11], // Four corners by the park
   [], // IT tower from the south
+  [], // The two faces of STRIX
+  [], // The side street and north crossing (no signal)
+  [], // Kaneko-en to the hotel
+  [17, 18], // C1b, across the fork, Rikkyo-dori
+  [], // West end and police box
+  [], // South side of Rikkyo-dori
+  [19], // IT tower to Kandaya
+  [], // C7 along the north wall
   [busArm],
   [diagonal],
 ]
 assert.equal(outbound.length, routes.length)
-const requiredArms = [...junctionCrossings.map((_, i) => firstArm + i), busArm, diagonal]
+const requiredArms = [
+  ...junctionCrossings.map((_, i) => firstArm + i),
+  busArm,
+  diagonal,
+  ...kanameMasts.map((_, i) => firstFork + i),
+]
 const out = process.env.OUT
 if (out) await mkdir(out, { recursive: true })
 const gap = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1])
-const chrome = await chromium.launch({
-  executablePath: process.env.CHROME || '/usr/bin/chromium',
-  args: ['--enable-unsafe-swiftshader', '--disable-dev-shm-usage'],
-})
+const chrome = process.env.WEBKIT_EXECUTABLE_PATH
+  ? await webkit.launch({ executablePath: process.env.WEBKIT_EXECUTABLE_PATH })
+  : await chromium.launch({
+      executablePath: process.env.CHROME || '/usr/bin/chromium',
+      args: ['--enable-unsafe-swiftshader', '--disable-dev-shm-usage'],
+    })
 const cadence = 0.065,
   speed = 1.62
 function steps(path) {
@@ -99,7 +127,12 @@ async function check(phone, sky) {
         // ends so a reordered or reversed crossing cannot pass by count.
         for (const [i, [[x, z], [u, v]]] of markings.entries()) {
           const g = road.signals[i]
-          const error = Math.hypot(g.x - x, g.z - z, g.x + g.dx * g.length - u, g.z + g.dz * g.length - v)
+          const error = Math.hypot(
+            g.x - x,
+            g.z - z,
+            g.x + g.dx * g.length - u,
+            g.z + g.dz * g.length - v,
+          )
           if (g.i !== i || !(error < 1e-5)) throw Error('Signal alignment ' + i)
         }
         let time = 0,
@@ -294,6 +327,18 @@ async function check(phone, sky) {
       'sumitomo',
       'westpark',
       'civic',
+      'koban',
+      'kishino',
+      'kaneko',
+      'sato',
+      'kandaya',
+      'superhotel',
+      'veloce',
+      'ezawa',
+      'rikkyo',
+      'campus',
+      'fukushin',
+      'yajima',
     ])
       assert.ok(loaded.includes(m), key + ' ' + m)
     assert.deepEqual(

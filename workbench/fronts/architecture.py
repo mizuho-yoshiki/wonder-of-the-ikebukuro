@@ -230,7 +230,7 @@ def shutter(f, a, b, y=0.065, h=2.78, c=0xA49D92, moves=False):
         box(f, "Iron", 0x686862, p, y + 0.018, h * 0.5, 0.083, 0.143, h, 0.004)
     if not moves:
         wall(f, a, b, 0x474743, -0.2, h, y + 0.08, 0.045)
-    role = "Shut_Iron" if moves else "Iron"
+    role = f"Shut_{moves}_Iron" if isinstance(moves,str) and moves else ("Shut_Iron" if moves else "Iron")
     wall(f, a + 0.065, b - 0.065, c, 0.035, h, y, 0.042, role)
     count = round(h / 0.064)
     for j in range(1, count):

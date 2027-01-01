@@ -124,6 +124,8 @@ test('西口大通り南側の3か所。PLATEAUの屋根、乗場、雨の当た
 })
 test('銀行脇から8番へ。縁石の鎖・番号標・鉢植えの間に乗車位置までの連続した誘導路', () => {
   const paths = stopWalk(bankTurn, southBusFork)
+  // Include the far end of the studded row, not only the guide from the bus.
+  for (const p of avenueRows[0].tiles) assert.ok(fixed.clear(...p, 0.56), 'exit 8 lamp ' + p)
   assert.ok(junctionRibs.some((line) => line.includes(bankTurn)))
   assert.ok(
     tactile.some((line) => line.includes(southBusFork) && line.includes(avenueRows[0].tiles.at(-1))),
@@ -197,7 +199,9 @@ test('91番の両面を描き分け、羽田空港行と路線バスの降車場
   // Published weekday extract, Ikebukuro West Exit → Haneda (see the v1.6.14 source note).
   assert.deepEqual(
     departures,
-    '0645 0715 0745 0845 0930 1015 1115 1145 1215 1315 1415 1500 1600 1630 1700 1730 1815 1845'.split(' '),
+    '0645 0715 0745 0845 0930 1015 1115 1145 1215 1315 1415 1500 1600 1630 1700 1730 1815 1845'.split(
+      ' ',
+    ),
   )
   assert.deepEqual(departures, [...new Set(departures)].sort())
 })

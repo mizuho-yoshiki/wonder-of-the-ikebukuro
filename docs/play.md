@@ -32,11 +32,17 @@ URL の spot は 1〜6 または cafe / meet / izakaya / mart / ramen / gyoza / 
 
 [試作ガイド](guides/v1.6.2.pdf)の「現行版」は今の「旧版」、「改善版」は今の「通常版」です。「3店舗の新旧比較」と「西口公園の4条件」は当時の店内を使います。
 
-## 西口の店を巡る（53か所）
+## 西口五差路から池袋二又交番前へ
+
+[ホテル脇の歩道](https://wonder-of-the-ikebukuro.vercel.app/?spot=azalea-west&sky=day&season=spring&at=13%3A00)を西へ歩くと、ドコモ、金子園、池袋商店の順に入口が並びます。白いホテルの足元のC1b出口で引き返すか、信号を渡って[二又交番](https://wonder-of-the-ikebukuro.vercel.app/?spot=futamata&sky=day&season=summer&at=14%3A10)を回り込んでみてください。日乃屋カレーと福しんの先で、豚山の黄色い看板が見えます。立教通り側に回ると上階へ続く別の階段があります。
+
+[立教通りの入口](https://wonder-of-the-ikebukuro.vercel.app/?spot=rikkyo&sky=dusk&season=winter&at=17%3A18)から東へ戻る道では、神田屋の角からIT tower西面を経てC7を目印に進みます。ホテルの庇の下へは歩けます。C1bの地下や店内、立教大学方面の奥は今回の散策範囲に含みません。
+
+## 西口の店を巡る（68か所）
 
 [コンビニのレジ](https://wonder-of-the-ikebukuro.vercel.app/?retail=seven&sky=dusk&at=17:34&season=autumn&people=off) ・ [酒場の窓際](https://wonder-of-the-ikebukuro.vercel.app/?retail=table&sky=dusk&at=17:34&season=autumn&people=off) ・ [ゲームセンターの入口](https://wonder-of-the-ikebukuro.vercel.app/?retail=arcade&sky=dusk&at=17:34&season=autumn&people=off) ・ [マツキヨの売り場](https://wonder-of-the-ikebukuro.vercel.app/?retail=medfront&sky=dusk&at=17:34&season=autumn&people=off) ・ [新旧比較 PDF](../docs/guides/v1.5.4.1.pdf) ・ [実景照合と検証](../design/reviews/v1.5.4.1.md)
 
-「操作方法と設定」から「西口の店を巡る（53か所）」を開きます。上の「全景」「店先」「陳列」で距離を選び、下の矢印で店を切り替えます。夕方の17時34分から巡ると、カフェの窓辺や路地の看板に灯りがともります。「終了」でその場から歩き出せます。
+「操作方法と設定」から「西口の店を巡る（68か所）」を開きます。上の「全景」「店先」「陳列」で距離を選び、下の矢印で店を切り替えます。夕方の17時34分から巡ると、カフェの窓辺や路地の看板に灯りがともります。「終了」でその場から歩き出せます。
 
 [![タイトーステーションの1階。赤い矢印ボタンと決済端末、ガラスの中のぬいぐるみと箱の景品](../design/views/1.5.4.1.jpg)](https://wonder-of-the-ikebukuro.vercel.app/?retail=claw&sky=dusk&at=17:34&season=autumn&people=off)
 
@@ -69,6 +75,6 @@ URL の spot は 1〜6 または cafe / meet / izakaya / mart / ramen / gyoza / 
 
 ## 再現範囲
 
-水盤を基準に東西約254m・南北268mの範囲にある地上の道に加え、西口の階段から地下1階の一部まで歩けます。劇場1階とカフェの一部にも入れます。区画寸法は地上の外接矩形です。出典と推定範囲は [ゲーム内資料](../public/credits.html)、地理データの処理方法と配置図の照合値は [地理データ](../design/data.md) に記載しました。写真と3Dではレンズ、撮影位置、舗装や外装、照明が異なります。記録写真に写る通行人、催事、雨の日の実測記録は含んでいません。
+水盤を基準に東西約334m・南北276mの範囲にある地上の道に加え、西口の階段から地下1階の一部まで歩けます。劇場1階とカフェの一部にも入れます。区画寸法は地上の外接矩形です。出典と推定範囲は [ゲーム内資料](../public/credits.html)、地理データの処理方法と配置図の照合値は [地理データ](../design/data.md) に記載しました。写真と3Dではレンズ、撮影位置、舗装や外装、照明が異なります。記録写真に写る通行人、催事、雨の日の実測記録は含んでいません。
 
 人物には新たに生成した架空の成人16人の顔素材を使用し、既存の歩行用骨格に輪郭や鼻筋、髪色、眼鏡を組み合わせています。春のシャツ、夏の半袖、秋の重ね着、冬の防寒着を季節に合わせて変更します。横断歩道を渡る人を含めて通行人は最大PC46人、スマホ30人です。うち16人には朝、昼、夕方、夜で変わる行き先を設定しました。店舗・案内所の人が18人、ベンチで冊子を読む人が2人います。同時に見える人数は場所や距離で変化します。個々の住人の丸一日の生活、全域の地上と主要な地下道、他の施設の屋内、昭和と未来、物語は今後の開発範囲です。

@@ -1,3 +1,4 @@
+import { firstFork, kanameWidths, kanameMasts, forkArms, kanameCrossings } from './kanamePlan.ts'
 import { avenueWidths, busArm } from './avenuePlan.ts'
 import { firstArm, zebraWidths } from './junctionPlan.ts'
 import { clockCrossings } from './clockWalk.ts'
@@ -107,7 +108,12 @@ const sideStreets: Crossing[] = [
     [23.132, 35.9],
   ],
   ...clockCrossings,
+  kanameCrossings[3],
 ]
+// Keep the park and clock side-street slots stable relative to the last
+// signal. Only the hotel side street takes the narrow western profile.
+export const hotelStripe = firstFork + kanameMasts.length + sideStreets.length - 1
+export const forkZebra = (i: number) => i === hotelStripe || forkArms(i)
 
 // Distance along each pedestrian route covered by the stopping lanes.
 // They are asymmetric at the corner where traffic turns into the bus loop.
@@ -136,6 +142,7 @@ const stops: Record<number, [number, number, number][]> = {
   13: [[9.81, 16.94, -4.08]],
   14: [[5.36, 8.861, -4.08]],
   15: [[12.42, 19.35, -4.08]],
+  [firstFork]: [[1.54, 7.64, 4.08]],
 }
 
 // Intersect the zebra with the PLATEAU carriageways, excluding the rebuilt
@@ -153,7 +160,10 @@ export function crosswalks(roads: Road[], crossings: Crossing[]) {
       dz = (v - z) / length
     const angle = Math.atan2(dz, dx)
     let spans: Span[] = [[0, length]]
-    const depth = zebraWidths[i - firstArm] ?? avenueWidths[i - busArm] ?? 3.8
+    const depth =
+      zebraWidths[i - firstArm] ??
+      avenueWidths[i - busArm] ??
+      (i === hotelStripe ? kanameWidths[3] : forkArms(i) ? kanameWidths[i - firstFork] : 3.8)
     const steps = i >= firstArm ? 24 : 4
     for (let sample = 0; sample <= steps; sample++) {
       const h = (sample / steps - 0.5) * depth
@@ -198,7 +208,8 @@ export function crosswalks(roads: Road[], crossings: Crossing[]) {
     for (const [a, b] of spans) {
       const count = Math.max(1, Math.round((b - a) / 0.94))
       const pitch = (b - a) / count
-      for (let k = 0; k < count; k++) mark(a + pitch * (k + 0.5), 0, Math.min(0.445, pitch * 0.49), depth)
+      for (let k = 0; k < count; k++)
+        mark(a + pitch * (k + 0.5), 0, Math.min(0.445, pitch * 0.49), depth)
     }
     for (const [a, b, h] of stops[i] ?? []) mark((a + b) / 2, h, b - a, 0.3)
   }

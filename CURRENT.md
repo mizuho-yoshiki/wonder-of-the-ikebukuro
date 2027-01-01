@@ -2,16 +2,15 @@
 
 ## 公開・開発状態
 
-- フェーズ2の公開版は **[v1.6.16.1　スマホでの散策と中断後の復帰](https://wonder-of-the-ikebukuro.vercel.app/?spot=1&sky=night&season=winter&at=19%3A44)**。西口公園・東京芸術劇場から駅・五差路まで。地図とモデルを維持。タッチ端末・小画面・軽量起動では遠方の静的看板だけを縮小し、店舗の木目と布の画像は全画質で共有。[ガイド](docs/guides/v1.6.16.1.pdf) ・ [新旧比較](design/views/1.6.16.1.html)
-- 次の版・延伸範囲は未確定。まずiPhoneのSafariで公園発、マクドナルドからかつやの角を曲がる散策を再点検。[西口大通りと横丁、その次の候補](docs/roadmap/west-preflight.md)では[間をつなぐ歩道・車道](docs/roadmap/west.md#links)まで対象とする。
+- フェーズ2の公開版は **[v1.6.17　西口五差路から池袋二又交番前へ](https://wonder-of-the-ikebukuro.vercel.app/?spot=azalea-west&sky=day&season=spring&at=13%3A00)**。駅・公園・劇場・五差路から地上で連続。駅側の8番と10番出口は点字と街灯の間隔も修正。C6側は横丁の入口とC1b、C7側はIT towerの西面、立教通りの入口と交番の両脇まで。[散策ガイド](docs/guides/v1.6.17.pdf) ・ [新旧比較](design/views/1.6.17.html) ・ [点検と独立審査](design/reviews/v1.6.17.md)
+- 次は[ロマンス通り・西一番街方面の接続を調査](docs/roadmap/west-preflight.md)。手前の歩道からの見通し、曲がった先の間口、信号と店先を同時に確かめて範囲を決める。新しい街区の入口で[既存側の通り](docs/roadmap/west.md#links)も往復する。
 
 ## 制作と検証
 
-- [メモリと再開の検査](docs/testing.md#mobile-stability)を拡張にも使用。WebKitの通常画質・約238mの画像割当推定ピークは485.1→403.5MiB。実機の総メモリと再読込の原因は未確定。通常散策は同じタブに位置・天候などを最大5分間保存。メニュー「描画と散策の再開」で起動理由の手掛かりを確認する。
-- [通常版カフェの制作基準](design/retail.md#counter-standard)を適用。[Blenderで店全体を制作](workbench/README.md)し、Three.jsで営業時間・環境・通行・負荷を管理。地理と実景を優先し、資料確度・入店範囲・画質を別に評価する。歴史的な店巡りIDは残し、現在の名称は台帳と実景で判断する。
-- [点検・検査と独立審査](design/reviews/v1.6.16.1.md) ・ [台帳91区画・地点と店巡り53か所・159視点](docs/roadmap/stores.md) ・ [既存店を見比べる](docs/guides/v1.6.15-walk.pdf) ・ [撮影手順](docs/testing.md#shop-pass)。PCとスマホ幅の通常・軽量、四季、昼夕夜雨、閉店を維持。実機の熱や引っかかりは自動検査とは別に確認する。
-- [並列制作](docs/parallel.md)を試行。[編集担当](docs/parallel-board.md)を確定し、共通仕様・地理・版と統合はメインが担う。重い処理は同じGitで1件ずつ。制作外のCodexとClaude Codeが独立に審査。
+- [実景と推定を分ける](design/references/kaname-west.md)。Blenderで店舗全体を作り、[カフェの基準](design/retail.md#counter-standard)で棚・商品・扉の厚みや使える配置を確かめる。街路の寸法はPLATEAUと改修資料を照合。立教通りの歩道拡幅とC1bの増築棟は元データを保って反映。店舗GLBは52棟、店巡りは68か所・204視点。
+- [並列制作](docs/parallel.md)の[分担と編集先](docs/parallel-board.md)を版ごとに更新。メインが地理・共有仕様・公開を管理。重い処理を直列化し、制作外のCodexとClaude Codeが独立に審査。
+- [撮影・モバイル安定性](docs/testing.md#mobile-stability)は両画質と四季・昼夕夜雨で確認。タッチ端末等は静的看板を遠方でさらに縮小し、手前で原寸へ。店を離れても既に読み取り中の画像のURLは復号が終わるまで有効にする。公園からかつやへの従来経路に加え、二又往復でも再訪時の画像増分と解放を検査。iPhoneの従来経路は前版で再発なしとの報告。今回の延伸区間の発熱・引っかかりは実機待ち。
 
 ## 次の作業・保留
 
-- 実機での連続歩行を確認後に延伸の街区を確定。既存店の見えない奥や境界の用途、代表営業時間に推定あり。保存した[花屋](workbench/bays/README.md#bouquet)は適地待ち。日次巡回はサイド側で実行。
+- ホテルストリックスの喫茶側の角窓は、休館後も残る装飾と掲示が未確認。IT towerの車路側は追加資料で設備箱・樹木の並びを照合済み。駅の地下接続は別工程。保存した[花屋](workbench/bays/README.md#bouquet)は適地待ち。日次巡回はサイド側で実行。

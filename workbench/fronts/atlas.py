@@ -31,21 +31,32 @@ def assemble(here, dest):
         ):
             raise ValueError(f"Atlas overlap or bounds error for {tag}")
         used[bounds] = True
-        sheet[bounds] = np.pad(
-            np.asarray(image), [(margin, margin), (margin, margin), (0, 0)], mode="edge"
-        )
+        sheet[bounds] = np.pad(np.asarray(image), [(margin, margin), (margin, margin), (0, 0)], mode="edge")
 
     for name, building in data.items():
         for i, face in enumerate(building["faces"]):
             image = Image.open(here / "output" / f"{name}-plane-{i}.png").convert("RGB")
+            # Blender clamps resolution_x to four pixels. The 19 cm
+            # return at Rikkyo uses only the two centre samples of the
+            # vertically fitted orthographic plate. Keep its metre scale.
+            if 0 < face["w"] < 4 and image.size == (4, face["h"]):
+                left = (4 - face["w"]) / 2
+                image = image.resize(
+                    (face["w"], face["h"]),
+                    Image.Resampling.BILINEAR,
+                    box=(left, 0, 4 - left, face["h"]),
+                )
             paste(face, image, f"{name} face {i}")
 
     # The same original typography is used on both sides of the corner.
     # Include the frame in the art so the thin sides never Z-fight the case.
     if meta["lettering"]:
-        labels = json.loads((here / "output" / "goko.json").read_text())
-        page = Image.open(here / "output" / "goko.png").convert("RGB")
+        source = None
         for panel in meta["lettering"]:
+            if source != panel["source"]:
+                source = panel["source"]
+                labels = json.loads((here / "output" / f"{source}.json").read_text())
+                page = Image.open(here / "output" / f"{source}.png").convert("RGB")
             label = panel["label"]
             x, y, w, h = labels[label]
             rim = Image.new("RGB", (panel["w"], panel["h"]), (146, 142, 137))

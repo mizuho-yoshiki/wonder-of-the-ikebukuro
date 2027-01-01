@@ -1,7 +1,7 @@
 // Exercise the local production bundle. Only the intercepted HTML/JS response
 // exposes scene state, never a public debug route. Use npm run test:fronts.
 import assert from 'node:assert/strict'
-import { chromium } from 'playwright'
+import { chromium, webkit } from 'playwright'
 import { shopPage } from '../tools/shop-page.mjs'
 import { retailStop, retailPose } from '../src/shops/retailViews.ts'
 import { elevation } from '../src/pavement.ts'
@@ -11,10 +11,12 @@ import city from '../public/city.json' with { type: 'json' }
 
 const { sites } = frontLayout(city.buildings)
 
-const chrome = await chromium.launch({
-  executablePath: process.env.CHROME || '/usr/bin/chromium',
-  args: ['--enable-unsafe-swiftshader', '--disable-dev-shm-usage'],
-})
+const chrome = process.env.WEBKIT_EXECUTABLE_PATH
+  ? await webkit.launch({ executablePath: process.env.WEBKIT_EXECUTABLE_PATH })
+  : await chromium.launch({
+      executablePath: process.env.CHROME || '/usr/bin/chromium',
+      args: ['--enable-unsafe-swiftshader', '--disable-dev-shm-usage'],
+    })
 const loadPath = /\/f_(\w+)-[^/]+\.glb$/
 const cases = [
   ['kogumaya', 'grill'],
@@ -34,6 +36,20 @@ const cases = [
   ['bankglass', 'sumitomo'],
   ['showstone', 'stone'],
   ['hotelcorner', 'strix'],
+  ['archway', 'strix'],
+  ['docomo-door', 'kishino'],
+  ['green-tea', 'kaneko'],
+  ['ramen-door', 'sato'],
+  ['c1b-stairs', 'superhotel'],
+  ['desserts', 'veloce'],
+  ['police-box', 'koban'],
+  ['curry-shop', 'ezawa'],
+  ['fuku-door', 'fukushin'],
+  ['buta-door', 'yajima'],
+  ['bookcase', 'rikkyo'],
+  ['dining-door', 'campus'],
+  ['satchels', 'kandaya'],
+  ['it-west-door', 'tower'],
   ['pepper', 'civic'],
   ['outdoor', 'westpark'],
   ['uqmobile', 'goko'],
@@ -43,6 +59,7 @@ const cases = [
 // Check both faces of 39 Building and the UQ entrance, which share
 // a public walking route but have no dedicated stops in the shop carousel.
 const streetPoses = new Map([
+  ['police-box', [-185.23, -173.03, -1.255, 0.052, 61, 82]],
   ['uqmobile', [18.58359, -120.96235, 0.48983, 0.0575, 59, 92]],
   ['katentry', [46.30501, -111.58239, 0.04279, -0.08646, 43, 72]],
   ['katsustreet', [34.05846, -118.48045, 1.53079, 0.08058, 67, 92]],
@@ -208,7 +225,18 @@ async function walk(phone) {
         }
         // Office service ends at 17:00 and the stone showroom at 17:30.
         // Verify the entire six-minute dimming interval, not just 17:34.
-        const until = { stone: 1050, civic: 1020, goko: 1140, katsu: 1380 }[name]
+        const until = {
+          fukushin: 120,
+          yajima: 120,
+          kaneko: 1110,
+          sato: 180,
+          veloce: 1350,
+          kandaya: 1080,
+          stone: 1050,
+          civic: 1020,
+          goko: 1140,
+          katsu: 1380,
+        }[name]
         if (until) {
           for (const [offset, expected] of [
             [-6, 1],
@@ -218,6 +246,33 @@ async function walk(phone) {
             w.minute = until + offset
             w.frame(3.5, 0.05)
             if (f.states[ix].y !== expected) throw Error(name + ' closing at ' + w.minute)
+            if (name === 'fukushin' || name === 'yajima') {
+              // Three minutes before closing, each slat is halfway into
+              // the hood. Raising it must leave the lintel in place.
+              const height = Math.max(0.001, 1 - expected)
+              if (roller.visible !== expected < 1 || Math.abs(roller.scale.y - height) > 1e-6)
+                throw Error(name + ' shutter at ' + w.minute)
+              if (expected === 1) {
+                if (roller.position.y < 2 || roller.position.y > 3) throw Error(name + ' lintel')
+                state.head = roller.position.y
+              }
+              if (Math.abs(roller.position.y - state.head * expected) > 1e-6)
+                throw Error(name + ' shutter travel at ' + w.minute)
+            }
+          }
+        }
+        if (name === 'rikkyo') {
+          const lower = model.scene.getObjectByName('roller/aitori')
+          if (!lower?.children.length) throw Error('Missing bar shutter')
+          for (const [at, clinic, bar] of [
+            [980, false, true],
+            [1054, false, false],
+            [1220, true, false],
+            [1390, true, true],
+          ]) {
+            w.minute = at
+            w.frame(3.8, 0.05)
+            if (roller.visible !== clinic || lower.visible !== bar) throw Error('Rikkyo shutters ' + at)
           }
         }
         w.minute = 170
@@ -236,15 +291,29 @@ async function walk(phone) {
       grouped += check.indexedGroups
       rejected += check.excluded
       const shut = ['stone', 'civic'].includes(name)
-      const allNight = ['family', 'wics', 'strix'].includes(name)
+      const allNight = ['family', 'wics', 'strix', 'superhotel', 'koban'].includes(name)
       assert.equal(check.share, 1)
       assert.equal(check.power, shut ? 0 : 1, id + ' at 17:34')
-      assert.equal(check.latePower, allNight ? 1 : 0, id + ' at 02:50')
+      assert.equal(check.latePower, allNight || name === 'sato' ? 1 : 0, id + ' at 02:50')
       // Every shop has an animated group, even where there are no blinds.
       // Assert both its state and which shops actually have moving geometry.
       assert.equal(check.shutterDown, shut, id + ' shutter state at 17:34')
       assert.equal(check.lateShutterDown, !allNight, id + ' shutter state at 02:50')
-      assert.equal(check.hasShutter, ['print', 'supper', 'media', 'passage'].includes(name), id)
+      assert.equal(
+        check.hasShutter,
+        [
+          'print',
+          'supper',
+          'media',
+          'passage',
+          'kaneko',
+          'sato',
+          'rikkyo',
+          'fukushin',
+          'yajima',
+        ].includes(name),
+        id,
+      )
       if (id === 'kogumaya') assert.equal(count, 2)
     }
     // Walk back twice into the same loaded area after unloading it. The GLB
@@ -306,7 +375,7 @@ async function walk(phone) {
         let atlas = true
         f.texture.map.value.addEventListener('dispose', () => (atlas = false))
         // Move beyond all frontage hysteresis ranges in a single tick.
-        cam.position.set(-184, 1.61, -224)
+        cam.position.set(-268, 1.61, -294)
         w.frame(5, 0.05)
         return {
           before,
@@ -331,14 +400,14 @@ async function walk(phone) {
       'shader count grew after identical unloads',
     )
     const fetched = new Set(assets.filter((a) => loadPath.test(a.path)).map((a) => a.path))
-    // At 22 stops both profiles prefetch the four side street
+    // Both profiles prefetch the four side street
     // addresses, including when the door itself is around the corner.
     // Confirm the actual boundary rather than only limiting the file count.
     const remote = new Set(['noodle', 'steps', 'hotel', 'arcade', 'lodge', 'offices', 'delivery'])
     const names = await p.evaluate(() => window.shop.fronts.rows.map((r) => r.site.name))
-    assert.equal(names.length, 40)
+    assert.equal(names.length, 52)
     const expected = names.filter((key) => !remote.has(key)).sort()
-    assert.equal(expected.length, 33)
+    assert.equal(expected.length, 45)
     assert.deepEqual([...fetched].map((path) => loadPath.exec(path)[1]).sort(), expected)
     assert.equal(assets.filter((a) => a.path.includes('frontStreet-')).length, 1)
     assert.deepEqual(errors, [])

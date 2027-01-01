@@ -484,7 +484,9 @@ def make_mesh(chunk, proto, role, b, data):
         faces.extend(tuple(n + i for i in face) for face in ff)
         colors.extend(c if isinstance(c, list) else [c] * len(v))
         uvs.extend(uv if uv else [(0.0, 0.0)] * len(v))
-        soft.extend(smooth and len(face) == 4 for face in ff)
+        # Keep the end caps of round fittings flat. An open surface such
+        # as a folded leaf can also smooth the triangles at its tips.
+        soft.extend(smooth == "all" or (smooth and len(face) == 4) for face in ff)
     geo.from_pydata(verts, [], faces)
     geo.update()
     if geo.validate(verbose=True):
@@ -639,13 +641,26 @@ def publish(views, *, stairwell=None):
             # A rotated shop can supply its actual four corners, counterclockwise
             # starting at the lower left. Never enlarge the hole to its AABB.
             inner = list(stairwell)
-            assert len(inner) == 4 and all(-44 < x < 44 and -44 < y < 44 for x, y in inner)
+            # Far wings of a deep podium can lie beyond the default
+            # 44 m studio. Centre its test floor on the actual aperture.
+            assert len(inner) == 4
+            if any(max(abs(x), abs(y)) >= 44 for x, y in inner):
+                cx, cy = (sum(p[j] for p in inner) / 4 for j in (0, 1))
+                outer = [(cx + x * 2, cy + y * 2) for x, y in outer]
+                assert all(abs(x-cx) < 88 and abs(y-cy) < 88 for x, y in inner)
             assert all(inner[i][axis] < inner[j][axis] for i,j,axis in [(0,1,0),(3,2,0),(0,3,1),(1,2,1)])
         else:
-            x0, y0, x1, y1 = stairwell
+            x0, y0, x1, y1 = stairwell[:4]
             assert -44 < x0 < x1 < 44 and -44 < y0 < y1 < 44
             inner = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
         strip = [(i, (i + 1) % 4, (i + 1) % 4 + 4, i + 4) for i in range(4)]
+        if len(stairwell) == 6:
+            # L-shaped return behind the lift. Retain the slab under the lift
+            # and join the two extra corners to the front and right strips.
+            u, d = stairwell[4:]
+            assert x0 < u < x1 and y0 < d < y1
+            inner.extend([(u, y0), (u, d), (x1, d)])
+            strip[:2] = [(0, 1, 5, 8, 4), (1, 2, 6, 10, 5), (8, 5, 10, 9)]
         floor = bpy.data.meshes.new("Street with stairwell")
         floor.from_pydata([(x, y, ground_z) for x, y in outer + inner], [], strip)
         floor.update()

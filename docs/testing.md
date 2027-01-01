@@ -12,15 +12,27 @@ Node.js 24 と npm を使います。地理データと資料写真を同梱し�
 - ビルド後の `npm run test:startup` で WebGL 無効時の案内、取得の遅延、手動再試行、描画器の初期化、軽量起動、通信・データ異常を検査します。成功時には WebGL 2 の実描画ができる Chromium が必要です。
 - ビルド後の npm run test:browser で Chromium による PC とスマホの操作・遷移を検査します。CHROME 環境変数で実行ファイルを指定できます。既定では描画命令を省略します。npm run test:browser -- --render で描画結果も保存できます。OUT で出力先を指定できます。
 - ビルド後の `node workbench/shopkit/compare.mjs seven crate mini` で同じ位置・視線のゲーム画面と描画量を保存。詳細は[陳列部品と撮影方法](../workbench/shopkit/README.md)を参照してください。
-- `npm run test:fronts` はPC通常・スマホ幅軽量で、40棟のうち21棟を22地点から確認。各位置で読み込む棟と残す棟を台帳の距離・向きから別計算し、取得した計33棟の名前、通信失敗後の再試行、離れた後の解放を照合します。`npm run test:sight` はファミリーマート3視点とセンタービル2視点の遮蔽前後を同じフレームで比較します。雨では窓や軒下を路面に映したときの色の違いも調べます。
-- `OUT=.dev/journey npm run test:junction` で公園前と五差路の[8経路](../design/walks.mjs)と[大通りの横断2本](../src/avenuePlan.ts)をPC幅・スマホ幅、夏の昼・秋の雨夜で往復します。建物・柵・樹木を配置したゲーム内で、線分の両端と8cm以下の間隔で通行可否を確認し、信号17本の両端と各経路で横断を待つ順番も照合します。`OUT` 指定時は画像と計測値を確認できます。
+- `npm run test:fronts` はPC通常・スマホ幅軽量で、52棟のうち33棟を36地点から確認。各位置で読み込む棟と残す棟を台帳の距離・向きから別計算し、実際に取得した棟の名前、通信失敗後の再試行、離れた後の解放を照合します。`npm run test:sight` はファミリーマート3視点とセンタービル2視点の遮蔽前後を同じフレームで比較します。雨では窓や軒下を路面に映したときの色の違いも調べます。
+- `OUT=.dev/journey npm run test:junction` で公園前・五差路・二又の[16経路](../design/walks.mjs)と[大通りの横断2本](../src/avenuePlan.ts)をPC幅・スマホ幅、夏の昼・秋の雨夜で往復します。建物・柵・樹木を配置したゲーム内で、線分の両端と8cm以下の間隔で通行可否を確認し、信号20本の両端と各経路で横断を待つ順番も照合します。`OUT` 指定時は画像と計測値を確認できます。
+- 五差路〜二又は[31地点の撮影位置](../tests/fixtures/kaname.json)をPC・縦画面それぞれに固定し、四季×昼夕夜雨×通常・軽量で各版1,984枚。[保存先](storage.md)に旧版と新版のビルドを用意し、同じ地点をまとめて撮る場合は以下を使います。旧版だけが散策範囲外となる地点と、新版で実際に歩けない地点を分けて確認します。
+
+```sh
+export POSES=tests/fixtures/kaname.json
+views=$(node -p "Object.keys(require('./'+process.env.POSES)).join(' ')")
+for tag in old new; do
+  BASE="$(python3 tools/dev storage path v1617-$tag)" python3 tools/dev heavy "capture-$tag" -- python3 tools/dev storage capture --fast "v1617-shots-$tag" $views
+done
+python3 tools/dev/block_diff.py "$(python3 tools/dev storage path v1617-shots-old)" "$(python3 tools/dev storage path v1617-shots-new)" .dev/compare1617.json $views
+unset POSES
+```
+
 - `python3 tools/dev matrix survey160 --plan workbench/fronts/junction.json --before .dev/build158 --after dist --compact` で旧範囲外も含む31視点を照合します。比較用にv1.5.8のビルド一式を先に保存します。旧版で歩けない地点は風景を撮影できても撮影位置の可否を別に記録します。
 - `python3 tools/dev matrix windows160 --plan workbench/fronts/windows.json --before .dev/build158 --after dist --compact` で最終の店巡り10視点と比較用の店内4視点を撮影します。主検査と重なる4視点で撮影条件と画素を確かめます。`wine` と `galley` は主検査が調整前の固定画角、こちらが新しい店巡りの画角です。どちらも一組の新旧でカメラを固定します。
 - `python3 tools/dev matrix pass --plan workbench/fronts/pass.json --before .dev/before --after dist --compact` で[全条件の画像比較](development.md#画像の比較)。旧版の配布物を先に保存し、比較中は入力に使うビルドと撮影処理を固定します。`PREVIOUS=.dev/before npm run measure:fronts` の計測はほかの描画処理と重ねません。
 - ビルド後の `npm run test:clock` は冬の17時34分に東武アネックス前から街時計を見て、針が動いた後も時計の柱・花壇・低木の色が保たれるか、PC幅とスマホ幅で検査します。
 - 3店の新旧比較はビルド後に `npm run test:atelier`。画角の保持、タッチ、戸口、旧版への復帰と再読込、遠近の切り替えを確認します。`npm run measure:atelier` で同じ画角の描画時間と形状容量を記録します。[撮影と測定の手順](../workbench/atelier/README.md)
 - 西口の街路は `npm run test:fronts` で取得失敗時の復旧、見え方、閉店後の変化と解放を確認します。`npm run measure:fronts` で同じ画角での描画量を比較できます。[制作・検証の手順](../workbench/fronts/README.md)
-- ビルド後の `npm run test:retail` はPCとスマホ幅を通常画質で、`npm run test:retail -- --mobile --lite` はスマホ幅を軽量画質で検査します。各53か所159視点、公園から路地の往復、距離の切り替え、天候、閉店時の移動、縦横の回転が対象です。OUT で画面の保存先を指定できます。
+- ビルド後の `npm run test:retail` はPCとスマホ幅を通常画質で、`npm run test:retail -- --mobile --lite` はスマホ幅を軽量画質で検査します。各68か所204視点、公園から路地の往復、距離の切り替え、天候、閉店時の移動、縦横の回転が対象です。OUT で画面の保存先を指定できます。
 - [店巡りの撮影](../tests/retail-tour.mjs)は端末区分と実際の描画サイズを別に照合します。初回の描画量を記録し、読み込み範囲の建物では再試行を含めてモデルの到着を待ちます。近景では奥行きと材質の切り替え、OWNDAYSの３視点では旧外壁に上階だけが残ったことを確認して撮影します。[通信失敗の再現例](../design/views/1.6.15-retry.jpg)
 - `OUT=.dev/tour npm run test:retail -- --pc` で路地の衝突形状も保存します。`LANE_BOUNDS=.dev/tour/lane.json node --test --test-isolation=none tests/rain-stops.test.mjs` で実際の形状を読み、PC・スマホ、立ち位置24か所、時間刻み6通り、雨が続く場合と途中で晴れてまた降る場合の計576条件で、すれ違い・滞留・雨宿り・行き先の維持を検査します。
 - ビルド後の `npm run test:optician` で店舗の読込・再訪・復旧と旧版の切り替えを実描画で検査します。負荷の比較は `npm run measure:optician` で再現できます。[制作データと測定方法](../workbench/owndays/README.md)を参照してください。
@@ -113,6 +125,7 @@ node tools/dev/block-guide.mjs design/reviews/routes/1.6.4.json .dev/a .dev/b
 - 実行環境は `CHROME` または `WEBKIT_EXECUTABLE_PATH` で切り替える。PC通常・軽量、スマホ相当通常・軽量、春夏秋冬、昼夕夜雨で1視点64条件。営業時間や人の確認を追加するときは別ディレクトリに `CLOCK=02:50 SKIES=night` や `PEOPLE=1` で撮影する。対象を絞る再検査用に `PROFILES=pc-normal,phone-lite SEASONS=autumn` も使用できる。
 - [差分](../tools/dev/block_diff.py)は全条件の過不足、目線、天候、時刻、当たり、未読込、黒・白の異常、差が大きい領域を検査する。部分比較には `--partial` が必要。小さな黒や白の塊は明部・暗部の変化と区別できないので新旧画像で判定する。画像が同じでも、接地、前後関係や実在の裏付けは別途見る。描画回数には雨の反射を含む。GPU資源の個数は使用バイト数や実機FPSを意味しない。
 - [五差路](../tests/street-approach.mjs)は `BASE=.dev/after OUTPUT=.dev/walk node tests/street-approach.mjs`。旧v1.6.3には `OLD=1` を追加する。IT towerと三井住友銀行を昼・雨の固定画角で検査。v1.6.15では接続街路の五光ビルと39ビルも同じ手順で検査。遠景と近景の切り替え途中（25・50・75％）に両端のどちらにもない色が混ざる不具合も調べます。IT towerの柱はPCで8本、スマホ幅で画面内の3本を各5点ずつ測定。保存する通常の街と、他の物が柱を隠さないよう検査時だけ対象を絞った描画の両方で確認します。奥行き差・材質差を分け、実際の表示管理で近づき、引き返し、停止する。撮影用の値をそのまま歩行時のフレーム間の差と解釈しない。
+- [五差路〜二又の14棟](../tests/kaname-lod.mjs)は `BASE=dist OUTPUT=.dev/kaname-lod python3 tools/dev heavy kaname-lod -- node tests/kaname-lod.mjs`。実際の散策線から各棟の切替距離の4m手前を選び、視点・時刻・照明を固定して遠景・中間・立体を3枚ずつ描く。PC通常の夕方と縦軽量の昼で、RGB各成分の平均絶対差と、明るさの差が45/255を超える画素の割合を確認。ホテルの袖看板と地下鉄の看板、C1bの階段とエレベーター周り、立教通りの屋上は範囲を囲って別に判定。基準を超えたら3枚を同時に見て、壁の見込みや凹凸、遠くから見たときの欠落を調べる。画像の保存が不要なら `OUTPUT` を省く。画面内の差の検出が目的で、距離に応じた実際の読み込み・移動中の描画は別途往復で確かめる。
 - 小町通りの上階は五光ビルの2面と39ビルの正面を各26×21点で測る。カメラを固定し、遠景と近景の平均の明るさ、RGB各色の平均差、各点の絶対差を区別。袖看板は正面から見通せる8基を各5×16点で追加確認。昼・雨に薄暮・夜を加える場合は `SKIES=day,rain,dusk,night`。昼と夜で店の電源が違うので、実景と照合するときは時刻も記録する。
 - 小町通りの[看板の消灯検査](../tests/komachi-lights.mjs)は `BASE=.dev/after OUTPUT=.dev/lights node tests/komachi-lights.mjs`。夜の空の明るさを固定し、五光ビル正面の２列と、街路樹に隠れる柳寿司の側面を路地の両方向から確認。遠景、形状を切り替えた直後、近景で、消灯する看板と明るいままの看板をそれぞれ比べる。
 - [散策資料](../tools/dev/block-guide.mjs)にはゲーム内の画像から代表地点だけを採用する。街を開くときは保存位置と案内名を別々に確認する。カードの4項目目に地点名か `{"retail":"店巡りのID"}` を指定し、同一地区のときだけファイルの `area` にまとめる。HTMLとPDFの試遊リンクは同じ順で同じ場所に着くことを確認する。
@@ -128,10 +141,12 @@ node tools/dev/block-guide.mjs design/reviews/routes/1.6.4.json .dev/a .dev/b
 mkdir -p .dev/circuit/square
 BASE=dist OUTPUT=.dev/circuit PROFILES=pc-normal,phone-normal SKIES=day python3 tools/dev heavy west-day -- node tests/west-circuit.mjs
 BASE=dist OUTPUT=.dev/circuit PROFILES=pc-lite,phone-lite SKIES=rain python3 tools/dev heavy west-rain -- node tests/west-circuit.mjs
+# 路面の舗装材と、顔・髪のテクスチャを使わない衣服の頂点色。上のWebKit指定を併用。
+BASE=dist python3 tools/dev heavy paving -- node tests/kaname-render.mjs
 BASE=dist SQUARE_DIR=.dev/circuit/square python3 tools/dev heavy station -- node tests/station-resume.mjs
 ```
 
-同一ビルドでは重複撮影を避ける。比較版ごとに別の出力先を使う。OUTPUT を省くと往復画像は保存しない。SQUARE_DIR は任意で、既存のディレクトリに正方形の店先4枚を記録する。実機では同じ道を反対向きにも歩き、雨夜のエソラと角を曲がるときの負荷、再読込、発熱を確認する。
+同一ビルドでは重複撮影を避ける。比較版ごとに別の出力先を使う。OUTPUT を省くと往復画像は保存しない。SQUARE_DIR は任意で、既存のディレクトリに正方形の店先6枚を記録する。実機では同じ道を反対向きにも歩き、雨夜のエソラと角を曲がるときの負荷、再読込、発熱を確認する。
 
 <a id="mobile-stability"></a>
 ## 街区を延ばす前のスマホ検査
@@ -139,7 +154,9 @@ BASE=dist SQUARE_DIR=.dev/circuit/square python3 tools/dev heavy station -- node
 [公園から小町通りの初回計測](../design/reviews/v1.6.16.1.md)を基準に、次の街区へ向かう接続街路でも往復と再訪を確認します。
 
 - 静止看板の原稿は `streetSheet(draw)` に登録。draw は同じ絵を毎回新しい原寸 Canvas に描きます。単一マテリアルの固定メッシュに map として付け、最初の World.frame より前にシーンに配置します。縮小時に古い原寸の画素は解放されます。別の用途で canvas を再利用したり、テクスチャを複製したりしません。動く表示、法線、GLB、ライブ更新する画像、後から読み込む区画は別管理です。
-- 画面幅の小さい端末、タッチ主体の端末、軽量起動では初回に使用場所ごとの外接範囲を収集します。初回は32m、接近時は26m未満で原寸、離れると38m以上で縦横を半分にします。距離は歩行者からの水平距離です。試験では文字の線の欠落、上下階のちらつき、急な視点移動と往復時の再読込を確認します。
+- 画面幅の小さい端末、タッチ主体の端末、軽量起動では初回に使用場所ごとの外接範囲を収集します。初回は32m、接近時は26m未満で原寸、離れると38m以上で縦横を半分にします。v1.6.17から初回72m以上、離れると84m以上で縦横を1/4にします。60m未満で保持済みの半分の画像に戻し、急な移動で原寸の再生成に失敗してもこの画像で補います。距離は歩行者から原稿を使う最も近い面までの水平距離です。試験では文字の線の欠落、上下階のちらつき、急な視点移動と往復時の再読込を確認します。
 - 店舗GLBは既存の配信工程を通し、共通の木目と布は同じURLで再利用します。店ごとのUVと看板は個別です。最後の利用者まで画像を保ち、移動・中止・読込失敗・再訪も試します。共有するファイルを増やす場合は許可名、同時保持数と解放のテストも一緒に更新します。
 - ビルド後に `python3 tools/dev heavy komachi -- node tests/mobile-route.mjs` を実行し、`LITE=1` でも繰り返します。PlaywrightのWebKitまたは `WEBKIT_EXECUTABLE_PATH` を使用。旧ビルドは `BASE`、保存先のJSONファイルは `OUTPUT` で指定できます。固定経路は58視点、推定ピーク420MiB未満、2周目の増分4MiB未満を回帰検査の目安とします。実機の限界値は別途確認します。対象を拡大するときは新経路と旧経路の両方を残し、単に上限を引き上げないでください。
+- ガラスや開口から室内を見通せる沿道では、雨の日に窓の内側と屋外を分けて点検する。今回の14棟は[店舗の完成時の外形](../src/shops/frontSites.ts)を[路面マスク](../src/pavementWater.ts)に重ね、赤の254で店内の雨を切る。赤の255は庇、緑は点字ブロック。プレイヤーが歩ける範囲は別に検査する。[境界と細い入口の検査](../tests/kaname.test.mjs)でマスクの余白と2チャンネルを確認し、拡張時は走長の22ビット上限にも注意。
+- `FORK=1` でも両画質で実行。五差路北側から二又の交番を回って南側へ戻る2周、約1.18km・59視点。再訪時の増分と上限を同じ基準で判定し、新12棟を2周とも読み込み・解放できたか確かめます。機器全体のメモリと区別するため、ここでは WebGL 2 の不変テクスチャの確保・解放だけを記録します。[新しい街路の実景・往復と四季の検査](../design/reviews/v1.6.17.md)を参照。
 - 復帰は `python3 tools/dev heavy resume -- node tests/mobile-interrupt.mjs` を `MODE=context`、`MODE=interrupted`、`MODE=reload` で実行します。WebKitの実行パスがないときはChromiumを使います。`PC=1` でPC幅、`LITE=1` で軽量起動。GPUの喪失、最後の保存処理が実行されない場合の模擬、手動再読込を区別します。iPhoneのSafariでの発熱・強制終了は実機で確認します。

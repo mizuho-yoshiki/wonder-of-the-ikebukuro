@@ -4,7 +4,38 @@ const komachiStair = 'p.x>11.49 && p.z>3.80 && dot(p.xz-vec2(17.92253,0.),vec2(-
 
 // Same zone selection on the glazing and the fittings behind it. Distances
 // are local Blender metres. p.y is the height above the pavement.
+// The west office is on the fourth return, 61.48 m from the
+// reference corner, beyond the two general-purpose reflection probes.
+const westOffice = 'dot(p.xz,vec2(-.65441,-.75614))+68.30278'
+const pubAlong = 'dot(p.xz,vec2(.59954,-.80035))+14.58495'
+const pubInside = 'dot(p.xz,vec2(.80035,.59954))'
+const pub = `(${pubAlong}>.16 && ${pubAlong}<2.5 && ${pubInside}<3.81 && p.y<3.75)`
 export const tenantPower = `
+if(look.w==37. && p.x<6.1 && p.y<3.9)power=tenants.x;
+if(look.w==37. && p.z>19.92 && p.y<3.45)power=tenants.y;
+if(look.w==38. && p.x<3.013 && p.y<3.62)power=tenants.x;
+if(look.w==39.){
+  if(p.x>=11.948 || p.y>=3.62)power=tenants.z;
+  else power=p.x<4.18?tenants.x:tenants.y;
+}
+if(look.w==40. && ${pub})power=tenants.x;
+if(look.w==41.){
+  float stair=.32+.46*max(tenants.x,max(tenants.y,tenants.z));
+  float frontage=p.x-.0196*p.z;
+  if(p.y>3.62)power=stair;
+  else if(p.x<8.35)power=tenants.x;
+  else if(p.x<9.72)power=stair;
+  else if(p.x<11.125)power=tenants.y;
+  else if(p.x<13.681)power=tenants.z;
+  else if(frontage>19.56)power=stair;
+  else if(frontage>17.29)power=tenants.w;
+  else if(p.x>13.8 && p.x<14.57 && p.z>.61 && p.z<3.318 && p.y<1.9)power=1.;
+}
+if(look.w==46. && p.x<2.53)power=tenants.x;
+if(look.w==48.){
+  if(p.z>12.)power=max(tenants.x,tenants.y);
+  else if(p.y>3.58)power=tenants.x;
+}
 if(look.w==36.){
   if(p.y>11.45)power=.05;
   else if(p.y>7.21)power=tenants.x;
@@ -110,8 +141,9 @@ if((look.w==27. && p.x<4.04 && p.y<3.32) ||
 // samples in an unstaffed, dim case without advertising opening hours.
 if(look.w==17. && p.y<3.7 && p.z>.01)power*=.23;
 if(look.w==15.){
-  if(p.x<11.626 && p.z<14.5 && p.y<6.1)power=tenants.y;
-  else if(p.x>17.195 && p.x<41. && p.y<6.1)power=tenants.z;
+  if(${westOffice}<14.224 && p.y<6.31)power=tenants.x;
+  else if(p.x<11.626 && p.z<14.5 && p.y<6.1)power=tenants.y;
+  else if(p.x>17.195 && p.y<6.1)power=tenants.z;
   else power=tenants.x;
 }
 `
@@ -125,7 +157,72 @@ float depth=min(p.z,min(dot(vec3(p.xz,1.),returns[0]),dot(vec3(p.xz,1.),returns[
 float windows=1.-smoothstep(2.81,3.55,h);
 float spot=0.;
 float bay=1.82;
-if(look.w==36.){
+if(look.w==45.){
+  // Half a metre apart, but very different colour temperatures: C1b
+  // white glazed tiles beside the smoked bronze walls of the hotel.
+  bool metro=p.x<6.055;
+  lamp=metro?vec3(.916,.969,1.):vec3(1.,.599,.263);
+  float rim=abs(p.x-(metro?1.587:7.56));
+  spot+=.391+.531*exp(-.86*rim);
+  // The flight turns at a lit intermediate landing behind the elevator.
+  // Preserve contrast on each tread as daylight falls away under the beam.
+  if(metro && h<.47 && p.z>2.79){
+    float down=smoothstep(2.79,7.56,p.z);
+    float hall=exp(-.61*abs(p.z-8.415));
+    lamp=mix(lamp,vec3(1.,.939,.826),down);
+    spot+=down*(.478+.329*hall);
+    wash+=.226*hall;
+  }
+  wash+=.294*exp(-2.21*abs(h-2.96)-1.182*abs(p.z))+.136*step(0.,p.z);
+}else if(look.w==46.){
+  lamp=p.x<2.53?vec3(.829,.903,.93):vec3(1.,.756,.489);
+  float caseLight=exp(-1.217*abs(p.x-4.517)-.514*abs(p.z-5.609));
+  float cafe=step(2.53,p.x);
+  spot+=.22+cafe*(.173+.722*caseLight);
+  wash+=cafe*(.31*exp(-2.48*abs(h-2.137)-2.31*abs(p.z-1.038))+.284*caseLight);
+}else if(look.w==37.){
+  lamp=p.x>6.1?vec3(.971,.986,1.):vec3(1.,.924,.805);
+  spot+=.38+.223*exp(-.659*abs(p.z-2.774));
+  wash+=.34*exp(-2.761*abs(h-2.32)-2.1*abs(p.z-.597));
+}else if(look.w==47.||look.w==48.){
+  bool yaji=look.w==48.;
+  float bar=abs(p.x-(yaji?1.82:1.895));
+  float board=exp(-2.48*abs(h-2.61)-2.18*abs(p.z-.32));
+  float seats=exp(-.744*bar-.293*abs(p.z-4.819));
+  lamp=yaji?vec3(1.,.748,.39):vec3(1.,.889,.746);
+  spot+=.246+.39*seats;
+  wash+=.391*board+.30*seats;
+}else if(look.w==38.){
+  lamp=p.x<3.013?vec3(.855,.896,.941):vec3(1.,.829,.526);
+  depth=p.z;
+  float rack=smoothstep(2.96,3.14,p.x)*exp(-1.31*abs(p.z-1.25));
+  spot+=.281+.52*rack;
+  wash+=.284*rack+.193*exp(-2.803*abs(h-2.396)-1.195*abs(p.z));
+}else if(look.w==39.){
+  lamp=p.x<4.18?vec3(1.,.718,.411):(p.x<11.948?vec3(1.,.861,.617):vec3(.964,.974,1.));
+  spot+=.31+.354*exp(-.961*abs(p.z-2.641));
+  wash+=.49*exp(-1.878*abs(h-2.709)-2.222*abs(p.z));
+}else if(look.w==40.){
+  bool tavern=${pub};
+  lamp=tavern?vec3(1.,.578,.248):vec3(1.,.87,.705);
+  float bayLight=exp(-1.83*abs(depth-1.139));
+  spot+=.235+bayLight*.456;
+  wash+=.325*bayLight;
+}else if(look.w==41.){
+  depth=p.z;
+  lamp=p.x<9.72?vec3(.947,.965,1.):vec3(1.,.774,.493);
+  spot+=.317+.215*exp(-.841*abs(p.z-1.751));
+  wash+=.29*exp(-2.96*abs(h-2.54)-2.592*abs(depth));
+}else if(look.w==42.){
+  lamp=vec3(.835,.921,.986);
+  spot-=.052;
+  wash+=.221*exp(-2.302*abs(h-1.8)-2.862*abs(depth));
+}else if(look.w==43. || look.w==44.){
+  if(look.w==43.) depth=min(p.z,dot(p.xz,vec2(.61209,-.79079))+9.37509);
+  lamp=look.w==43.?vec3(1.,.754,.395):vec3(1.,.63,.381);
+  spot+=.253+.431*exp(-.692*abs(depth-2.517));
+  wash+=.242*exp(-1.2*abs(h-2.77)-2.216*abs(depth));
+}else if(look.w==36.){
   bool stair=p.x<2.42 && p.z<2.36;
   lamp=stair?vec3(1.,.645,.348):vec3(1.,.842,.609);
   float hatch=abs(p.x-4.41);
@@ -386,10 +483,15 @@ if(look.w==13.){
 }else if(look.w==15.){
   // The concrete soffit extends nearly five metres beyond the glass.
   float side=dot(vec3(p.xz,1.),returns[0]);
-  depth=min(p.z-4.864,side-.68);
+  float officeWall=${westOffice};
+  depth=min(officeWall,min(p.z-4.864,side-.68));
   windows=1.-smoothstep(5.492,6.225,h);
   lamp=vec3(1.,.652,.312);
-  if(p.x>11.621 && p.x<17.184){
+  if(officeWall<14.224 && p.x>32.){
+    lamp=vec3(1.,.821,.601);
+    spot+=.329+.41*exp(-.857*abs(officeWall-4.36));
+    wash+=.21*exp(-1.377*abs(officeWall-1.389)-.889*abs(h-4.156));
+  }else if(p.x>11.621 && p.x<17.184){
     lamp=vec3(1.,.637,.293);
     spot+=.556+.393*exp(-.51*abs(p.x-14.415));
   }else if(p.x<11.621){
@@ -420,6 +522,7 @@ if(look.w==13.){
     spot+=.123+.784*exp(-.94*min(length(p.xz-vec2(3.269,3.759)),length(p.xz-vec2(2.39,5.609))));
   }
 }else if(look.w==17.){
+  depth=min(depth,dot(p.xz,vec2(.99982,-.01892))+5.97621);
   lamp=vec3(.593,.455,.338);
   spot-=.18;
 }else if(look.w==19.){

@@ -1,9 +1,10 @@
-import { towerCoord, belowTower } from './shops/junctionSites.ts'
+import { towerCoord, belowTower, annexCut, officeCut } from './shops/junctionSites.ts'
 import { terrain } from './terrain.ts'
-import { reflectedView, pavingMask, ReflectionCadence, waterUV } from './pavementWater.ts'
+import { reflectedView, ReflectionCadence, waterUV } from './pavementWater.ts'
 import { beds as parkBeds, boards as parkBoards } from './parkBoundary.ts'
 import {
   alleyHours,
+  forkHours,
   galleryLight,
   junctionHours,
   junctionPools,
@@ -35,8 +36,8 @@ import {
 import { drainD, taxiKerb } from './taxiSurface.ts'
 import { crossings } from './traffic/network'
 import { crosswalks } from './crosswalks.ts'
-import { stripeFragment } from './junctionStripes.ts'
-import { linkedArm } from './junctionPlan.ts'
+import { stripeFragment, sharpZebra } from './junctionStripes.ts'
+import { forkSetts, aitoriCut } from './kanameSurface.ts'
 import { accessCovers, plazaTile, refugeTiles, tactile } from './tactile.ts'
 import { lobby } from './atriumLayout.ts'
 import { angle, hall, well } from './district'
@@ -51,8 +52,8 @@ function surface(
   local = false,
 ) {
   const c = document.createElement('canvas')
-  c.width = local ? 2048 : 2176
-  c.height = local ? 1024 : 2560
+  c.width = local ? 2048 : 2688
+  c.height = local ? 1024 : 2304
   const p = c.getContext('2d')!
   if (local) {
     // A second, tightly cropped map resolves the painted characters and kerbs
@@ -62,7 +63,7 @@ function surface(
     p.rotate(gateYaw)
     p.translate(-115.08, 107.31)
   } else {
-    p.translate(1024, 1792)
+    p.translate(1584, 1712)
     p.scale(7.5, 7.5)
   }
   const path = (pts: number[][]) => {
@@ -76,7 +77,7 @@ function surface(
     p.stroke()
   }
   p.fillStyle = '#a19f9b'
-  p.fillRect(-148, -257, 318, 370)
+  p.fillRect(-225, -257, 395, 370)
   const arc = (r: number, w: number, color: string) => {
     p.beginPath()
     p.arc(0, 0, r, 0, Math.PI * 2)
@@ -436,7 +437,7 @@ function surface(
   paintRotary(p)
   paintParkCrossing(p)
   for (const { i, x, z, angle, width, depth } of marks) {
-    if (linkedArm(i)) continue
+    if (sharpZebra(i)) continue
     p.save()
     p.translate(x, z)
     p.rotate(angle)
@@ -517,7 +518,7 @@ function surface(
     asphalt()
     // The playable streets retain their full pitch. Reuse the outer
     // margins for the two long sight lines beyond the walking boundary.
-    // Piecewise linear remaps meet at exact pixel boundaries (76,172).
+    // Piecewise linear remaps meet at exact pixel boundaries (42,92).
     for (const [west, north] of [
       [true, false],
       [false, true],
@@ -525,11 +526,11 @@ function surface(
     ]) {
       p.save()
       p.beginPath()
-      p.rect(west ? -148 : -126.4, north ? -257 : -216, west ? 21.6 : 300, north ? 41 : 326)
+      p.rect(west ? -225 : -205.6, north ? -257 : -216, west ? 19.4 : 380, north ? 41 : 326)
       p.clip()
-      p.translate(-126.4, -216)
-      p.scale(west ? 0.064 : 1, north ? 0.34 : 1)
-      p.translate(126.4, 216)
+      p.translate(-205.6, -216)
+      p.scale(west ? 0.07 : 1, north ? 0.18 : 1)
+      p.translate(205.6, 216)
       p.fillStyle = '#a19f9b'
       p.fillRect(-320, -300, 510, 410)
       roadBed()
@@ -555,7 +556,6 @@ function surface(
   t.anisotropy = 4
   return t
 }
-declare const __PAVEMENT_RUNS__: readonly number[]
 
 function noise() {
   let s = 436
@@ -572,7 +572,7 @@ function noise() {
   t.needsUpdate = true
   return t
 }
-export function ground(w: World, city: any) {
+export function ground(w: World, city: any, shelter: T.DataTexture) {
   const rt = new T.WebGLRenderTarget(w.mobile ? 416 : 768, w.mobile ? 320 : 512)
   const mirror = new T.PerspectiveCamera()
   const m = new T.MeshPhongMaterial({ shininess: 12, specular: 0x101116 })
@@ -584,12 +584,14 @@ export function ground(w: World, city: any) {
     gosaro: { value: junctionPools() },
     junctionHours: { value: new T.Vector4() },
     alleyHours: { value: new T.Vector4() },
+    forkHours: { value: new T.Vector4() },
+    northHours: { value: new T.Vector2() },
     galleryHour: { value: 0 },
     eastLights: { value: new T.Vector3() },
     lanes: { value: surface(city.roads, marks, true) },
     slab: { value: surface(city.roads, marks) },
     grain: { value: noise() },
-    shelter: { value: pavingMask(__PAVEMENT_RUNS__) },
+    shelter: { value: shelter },
     shops: { value: new T.Vector3() },
     fall: { value: 0 },
     level: { value: 0 },
@@ -608,7 +610,7 @@ export function ground(w: World, city: any) {
         '#include <project_vertex>\nplaza=(modelMatrix*vec4(transformed,1.)).xyz;',
       )
     s.fragmentShader =
-      `varying vec3 plaza; uniform sampler2D slab,lanes,grain,refMap,shelter,gosaro; uniform vec4 junctionHours,alleyHours; uniform float galleryHour; uniform mat4 proj;uniform float t,night,rain,flow,fall,level;uniform vec3 shops,laneLights,parkLights,eastLights;\n` +
+      `varying vec3 plaza; uniform sampler2D slab,lanes,grain,refMap,shelter,gosaro; uniform vec4 junctionHours,alleyHours,forkHours; uniform vec2 northHours; uniform float galleryHour; uniform mat4 proj;uniform float t,night,rain,flow,fall,level;uniform vec3 shops,laneLights,parkLights,eastLights;\n` +
       s.fragmentShader
         .replace(
           '#include <map_fragment>',
@@ -616,6 +618,9 @@ export function ground(w: World, city: any) {
    vec2 pt=plaza.xz;
    ${arcadeCut}
    ${junctionCut}
+   ${annexCut}
+   ${officeCut}
+   ${aitoriCut}
    ${avenueCut}
    if(pt.x>74. && pt.y< -44.) {
       vec2 sf=pt-vec2(115.08,-107.31);
@@ -628,8 +633,8 @@ export function ground(w: World, city: any) {
       ${exits.map(([u, d]) => 'if(abs(u - (' + u.toFixed(2) + '))<3.78 && abs(d-' + d.toFixed(2) + ')<1.432) discard;').join('\n')}
    }
    if(distance(pt,vec2(${well[0]},${well[1]}))<${(lobby.radius + 0.03).toFixed(3)}) discard;
-   vec2 roadUV=pt+max(vec2(-126.4,-216.)-pt,vec2(0.))*vec2(.936,.66);
-   vec4 mapped=texture2D(slab,(roadUV*7.5+vec2(1024.,1792.))/vec2(2176.,2560.));
+   vec2 roadUV=pt+max(vec2(-205.6,-216.)-pt,vec2(0.))*vec2(.93,.82);
+   vec4 mapped=texture2D(slab,(roadUV*7.5+vec2(1584.,1712.))/vec2(2688.,2304.));
    vec3 paving=mapped.rgb;
    vec2 grid=mat2(.794,-.608,.608,.794)*pt*vec2(4.,3.8);
    // Plaza details from the JSCE overhead view and the ward's 019 / 027.
@@ -806,6 +811,7 @@ export function ground(w: World, city: any) {
        alleyApron=1.;
      }
    }
+   ${forkSetts}
    if(pt.x< -84. && pt.y< -109. && pt.y> -164.){
      vec2 apr=${towerCoord('pt')};
      if(${belowTower}){
@@ -817,6 +823,12 @@ export function ground(w: World, city: any) {
    float detail=1.-smoothstep(.095,.66,aa*mix(4.,6.4,step(17.42,radial)*step(radial,31.)));
    vec2 edge=abs(fract(grid)-.5);
    float joint=(1.-smoothstep(.465,.5,max(edge.x,edge.y)));
+   // Thin joints in the office flags have a physical width.
+   // Soften them with distance instead of scaling with the stone.
+   if(facadeSeam>.5) {
+      float width=max(.005,aa*.91);
+      joint=1.-(1.-smoothstep(.0,width,.5-max(edge.x,edge.y)))*min(.74,.010/width);
+   }
    vec4 fine=texture2D(grain,pt*.426);
    vec4 med=texture2D(grain,pt*.048);
    vec4 large=texture2D(grain,pt*.0029);
@@ -1060,6 +1072,7 @@ export function ground(w: World, city: any) {
   w.tick((t) => {
     junctionHours(w.minute, uni.junctionHours.value)
     alleyHours(w.minute, uni.alleyHours.value)
+    forkHours(w.minute, uni.forkHours.value, uni.northHours.value)
     uni.galleryHour.value = galleryLight(w.minute)
     uni.flow.value = w.flow
     const on = (key: string) => w.business.light(key)

@@ -1,6 +1,5 @@
 // The orthographic wall views see only the thin metal end of a projecting
-// sign. The survey sends these nine positions to Blender as well as the
-// distance layer. The two faces of a box read left-to-right from either side.
+// sign. The survey ties the Blender positions to the distance layer. The two faces of a box read left-to-right from either side.
 import type { FrontSite } from './frontSites.ts'
 
 export function gokoBoards() {
@@ -26,7 +25,16 @@ export function gokoBoards() {
   return boards
 }
 
-// Negative sheet.w reserves -2…-3 for plain metal, -4…-9 for these lights.
+// 24-hour hotel and the smaller station light box below, both outside
+// the tiled C1b opening. Match the case rather than just the letter plane.
+export function annexBoards() {
+  return [
+    { face: 0, label: 'blade', x: 0.21, y: -0.798, z: 14.127, width: 1.32, height: 8.04 },
+    { face: 0, label: 'subway', x: 0.241, y: -0.742, z: 4.169, width: 0.892, height: 1.061 },
+  ]
+}
+
+// Negative sheet.w reserves -2…-3 for plain metal, -4…-11 for these lights.
 // The clinic sign is above the sushi shop's, but switches off earlier.
 export const circuits: Record<string, number> = {
   eyelash: -4,
@@ -35,6 +43,8 @@ export const circuits: Record<string, number> = {
   gym: -7,
   models: -8,
   japan: -9,
+  blade: -10,
+  subway: -11,
 }
 export const boardLight = `
   if(sheet.w < -3.5){
@@ -42,7 +52,8 @@ export const boardLight = `
                 sheet.w > ${circuits.clinic - 0.5} ? upstairs.x :
                 sheet.w > ${circuits.sushi - 0.5} ? upstairs.y :
                 sheet.w > ${circuits.gym - 0.5} ? upstairs.z :
-                sheet.w > ${circuits.models - 0.5} ? upstairs.w : 0.;
+                sheet.w > ${circuits.models - 0.5} ? upstairs.w :
+                sheet.w > ${circuits.japan - 0.5} ? 0. : state.y;
     vec3 ambient=mix(vec3(.715,.707,.68),vec3(.071,.079,.119),night);
     vec3 lamp=mix(vec3(1.,.99,.96),vec3(.95,.913,.854),night);
     diffuseColor.rgb=baked*mix(ambient,lamp,power);

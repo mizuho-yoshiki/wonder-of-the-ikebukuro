@@ -43,7 +43,25 @@ class Finish {
     if (this.users.size) return
     for (const [key, value] of active) if (value === this) active.delete(key)
     this.controller.abort()
-    if (this.url) URL.revokeObjectURL(this.url)
+    if (this.url) {
+      // Retire this lease immediately, even if the browser has not opened
+      // the decoder's blob yet. Removing its URL before the read results in
+      // a spurious image error on WebKit during a quick turn or a map jump.
+      const url = this.url
+      if (this.decoded && !this.source) {
+        // A stalled browser decoder might never call either handler.
+        // Bound the orphan URL's lifetime without retaining any shop.
+        let done = false
+        const revoke = () => {
+          if (done) return
+          done = true
+          clearTimeout(expiry)
+          URL.revokeObjectURL(url)
+        }
+        const expiry = setTimeout(revoke, 120_000)
+        void this.decoded.then(revoke, revoke)
+      } else URL.revokeObjectURL(url)
+    }
     this.source?.data.close?.()
   }
 }
@@ -112,8 +130,9 @@ export class SharedFinishes {
       const pending = file ? file.decode(decode) : decode()
       pending.then(
         (source) => {
-          if (file) this.shared.set(source.data, source)
-          else if (source.data.close) {
+          if (file) {
+            if (!this.released) this.shared.set(source.data, source)
+          } else if (source.data.close) {
             if (this.released) source.data.close()
             else this.embedded.add(source.data)
           }

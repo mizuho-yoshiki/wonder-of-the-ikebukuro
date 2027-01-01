@@ -4,22 +4,22 @@
 
 ## 現在地
 
-**フェーズ2　スマホでの散策と中断後の復帰** ・ [v1.6.16.1](design/reviews/v1.6.16.1.md) ・ [公園を出発](https://wonder-of-the-ikebukuro.vercel.app/?spot=1&sky=night&season=winter&at=19%3A44) ・ [検証ガイド](docs/guides/v1.6.16.1.pdf) ・ [新旧比較](design/views/1.6.16.1.html)
+**フェーズ2　西口五差路から池袋二又交番前へ** ・ [v1.6.17](design/reviews/v1.6.17.md) ・ [五差路から歩く](https://wonder-of-the-ikebukuro.vercel.app/?spot=azalea-west&sky=day&season=spring&at=13%3A00) ・ [散策ガイド](docs/guides/v1.6.17.pdf) ・ [新旧比較](design/views/1.6.17.html)
 
-駅前・西口公園から劇場通りと五差路の各角まで歩けます。店巡りは53か所・159視点。地上の範囲は外接矩形で東西約254m・南北268mです。建物内に入れる範囲は限られます。駅中央の地下と広場側の地下通路はまだつながっていません。季節は東京の暦に合わせ、[自動進行](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&cycle=1)では朝・昼・夕・夜・雨が約3分で一巡します。
+駅前・西口公園から劇場通りと五差路を経て、二又交番、C1b出口、立教通りの入口まで歩けます。店巡りは68か所・204視点。地上の範囲は外接矩形で東西約334m・南北276mです。建物内に入れる範囲は限られます。駅中央の地下と広場側の地下通路はまだつながっていません。季節は東京の暦に合わせ、[自動進行](https://wonder-of-the-ikebukuro.vercel.app/?spot=2&cycle=1)では朝・昼・夕・夜・雨が約3分で一巡します。
 
-## 立体店舗の品質向上
+## 次の街区と制作基準
 
-**次の延伸前に、公園からマクドナルドを経てかつやへ向かう経路をiPhoneのSafariで再確認します。** 今後の街区にも[看板の距離管理と店舗間の素材共有](docs/testing.md#mobile-stability)を適用し、接続街路を含む往復で画像の使用量を点検します。今後も各エリアの拡張時に[接続街路の制作・往復点検](docs/roadmap/west.md#links)を組み込み、各版で共有台帳の採用案も反映します。スマホでも試遊いただいたカフェを、今後の全店で「横から見ても厚みがある」「客や店員が実際に使える配置」の基準にします。実景に合わせて店内の見え方を変え、入口や通路を守ります。
+西口五差路の西側は、交番前で分かれる2本の通りと横丁の入口まで[両歩道を制作](design/references/kaname-west.md)。次も[接続街路の制作・往復点検](docs/roadmap/west.md#links)と[スマホの画像使用量の計測](docs/testing.md#mobile-stability)を継続します。試遊の指摘と共有台帳の採用案を毎版確認し、カフェを基準に小物の厚み、店内の見通し、客と店員が使える配置を点検します。
 
 [店舗別の制作順・対象一覧・完了条件](docs/roadmap/stores.md) ・ [改修前後を見比べる散策ガイド](docs/guides/v1.6.15-walk.pdf) ・ [制作基準](design/retail.md#counter-standard) ・ [店舗配置図](design/output/retail.md) ・ [写真と未確認箇所](design/sources.md)
 
 | 予定版 | 対象 | 重点 |
 | --- | --- | --- |
-| 実機確認後 | [西口大通りと横丁](docs/roadmap/west.md) | 五差路と接続し、北側・南側・街路設備の分担を試す。昼と雨の夜に往復 |
-| その次 | ロマンス通り・西一番街 | 入口と隣棟、夜の営業、みずき通りとのつながり |
+| 次の拡張 | [ロマンス通り・西一番街](docs/roadmap/west-preflight.md) | 入口と隣棟、夜の営業、みずき通り側の接続街路を往復 |
+| その次 | [西口繁華街・飲食店街](docs/roadmap/west.md) | 表通りから路地、搬入口、閉店後の見え方まで確認 |
 
-[並列制作の試行](docs/parallel.md) ・ [担当と依存関係](docs/parallel-board.md) ・ [次の2区間の地理調査](docs/roadmap/west-preflight.md)
+[並列制作の試行](docs/parallel.md) ・ [担当と依存関係](docs/parallel-board.md) ・ [五差路の先と次の区間の地理調査](docs/roadmap/west-preflight.md)
 
 ## 全10フェーズ
 

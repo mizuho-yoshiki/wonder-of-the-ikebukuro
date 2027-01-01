@@ -40,6 +40,18 @@ export const storeIndex: Record<string, number> = {
   arcade: 34,
   goko: 35,
   katsu: 36,
+  kishino: 37,
+  kaneko: 38,
+  sato: 39,
+  kandaya: 40,
+  rikkyo: 41,
+  koban: 42,
+  ezawa: 43,
+  campus: 44,
+  superhotel: 45,
+  veloce: 46,
+  fukushin: 47,
+  yajima: 48,
 }
 
 // Reproject the *same* Cycles print through both representations. Reusing
@@ -181,6 +193,9 @@ if(streetDetail<1.){
     bool side=p.y<6.55 && abs(dot(delta,vec2(-.528,.849))-5.388)<.11 &&
       abs(dot(delta,vec2(-.849,-.528))+.638)<.36;
     board=avenue || side;
+  } else if(look.w==${storeIndex.superhotel}. && p.z<-.12){
+    board=(abs(p.x-.21)<.11 && abs(p.y-14.127)<4.03) ||
+          (abs(p.x-.241)<.11 && abs(p.y-4.169)<.54);
   }
   if(!board) diffuseColor.rgb=streetMatch(diffuseColor.rgb,streetDx,streetDy);
 }

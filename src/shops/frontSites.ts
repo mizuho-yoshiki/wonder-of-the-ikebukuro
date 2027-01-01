@@ -1,5 +1,15 @@
-import { gokoBoards } from './gokoBoards.ts'
-import { civicProps, facadeOutline, itPodium, skyline, towerProjection } from './junctionSites.ts'
+import { annexBoards, gokoBoards } from './gokoBoards.ts'
+import {
+  civicProps,
+  facadeOutline,
+  izumiPortal,
+  infillBuildings,
+  itPodium,
+  officeCases,
+  superAnnex,
+  skyline,
+  towerProjection,
+} from './junctionSites.ts'
 import { elevation } from '../pavement.ts'
 import type { Bounds, Point } from '../bounds.ts'
 
@@ -56,6 +66,15 @@ function address(
     'tower',
     'stone',
     'westpark',
+    'kishino',
+    'kaneko',
+    'sato',
+    'kandaya',
+    'rikkyo',
+    'veloce',
+    'ezawa',
+    'fukushin',
+    'yajima',
   ].includes(name)
     ? 'official'
     : from === to && name !== 'family'
@@ -98,7 +117,7 @@ export const addresses = [
   address('sumitomo', '4c87d14d', [11, 1, 6, 2, 3, 4, 5, 7, 8, 9, 10], [1], 39.82, 0.72, 450, 1215),
   address('tower', 'it-tokyo', [0, 1, 4, 3, 2], [0, 2], itPodium.h, 0.49, 480, 1320),
   address('stone', '74fcc1e2', [3, 0, 2], [0], 32.96, 0.53, 540, 1050),
-  address('strix', '18bed23d', [7, 0, 2, 5, 6], [0], 36.06, 0.25),
+  address('strix', '18bed23d', [7, 0, 2, 5, 6, 4], [0], 36.06, 0.25),
   // Service counter on the park approach, Nishi-Ikebukuro 1-17-1. The
   // two tall piers, not the drum window to their east, set the primary face.
   address('civic', '51ffeb23', [1, 0, 2, 3, 4, 5, 6, 7, 8, 9, 11, 10], [1], 35.89, 0.57, 540, 1020),
@@ -119,8 +138,37 @@ export const addresses = [
   address('goko', '7e8c3f4c', [4, 5], [0, 1, 2], 20.8, 0.64, 600, 1140),
   // One through restaurant, two entrances, a separate basement stair at the chamfer.
   address('katsu', '92ab0403', [3, 2, 1], [0], 27.12, 0.76, 420, 1380),
+  // Kaname-dori, from the two narrow lanes west of exits C6 and C7.
+  // One masonry shell can hold two different storefronts (Kishino, Rikkyo).
+  address('kishino', 'ccc35cf8', [9, 10, 0], [0, 1], 26.8, 0.83, 600, 1140),
+  address('kaneko', '1df8fe4f', [4], [0], 31, 0.62, 600, 1110),
+  address('sato', '3f3c2405', [0, 3], [0, 1], 13.2, 0.39, 660, 180),
+  address('kandaya', '6c14b33a', [0, 1, 4], [0], 23.4, 0.31, 600, 1080),
+  address('rikkyo', 'c8495a44', [13, 0, 14], [0, 1], 20, 0.82, 600, 1140),
+  address('koban', 'fd1e4078', [3, 8, 12, 4, 5, 6, 7, 1, 2, 11], [0], 7.2, 0.84),
+  address('ezawa', 'b342f771', [1, 2, 3, 5, 0], [0], 12.7, 0.68, 660, 1320),
+  address('campus', 'a9af7f43', [0], [0], 16.4, 0.52, 960, 1380),
+  address('superhotel', 'superann', [0, 1], [0], superAnnex.h, 0.81),
+  address('veloce', '9c7b3891', [11, 12, 0], [0], 32.7, 0.43, 405, 1350),
+  address('fukushin', '866a44bb', [1, 4], [0], 9.6, 0.43, 660, 120),
+  address('yajima', '3d41f8b1', [4, 0, 1], [0], 13.5, 0.28, 660, 120),
 ]
+export const kanameStores = new Set([
+  'kishino',
+  'kaneko',
+  'sato',
+  'kandaya',
+  'rikkyo',
+  'koban',
+  'ezawa',
+  'campus',
+  'superhotel',
+  'veloce',
+  'fukushin',
+  'yajima',
+])
 export const junction = new Set([
+  ...kanameStores,
   'notoya',
   'bic',
   'goko',
@@ -137,6 +185,18 @@ export const junction = new Set([
   'westpark',
 ])
 export const byLot = new Map(addresses.map((a) => [a.lot, a]))
+// These are the models checked together on Kaname-dori. Use their
+// actual footprint, never the rectangle enclosing a corner building.
+export function shopRoofs(parcels: readonly { id: string; p: Point[] }[]) {
+  const roofs: Point[][] = []
+  for (const { id, p } of [...parcels, ...infillBuildings]) {
+    const site = byLot.get(id.slice(5, 13))
+    if (site && (kanameStores.has(site.name) || site.name === 'tower' || site.name === 'strix'))
+      roofs.push(facadeOutline(site.lot, clockwise(p)))
+    if (site?.name === 'rikkyo') roofs.push(izumiPortal)
+  }
+  return roofs
+}
 export const plateWidth = 2048
 export const plateGap = 6
 // The model origin, permanent street fixtures, cap and generated walls must
@@ -147,30 +207,47 @@ export function clockwise(p: Point[]): Point[] {
     twiceArea += p[j][0] * p[i][1] - p[i][0] * p[j][1]
   return twiceArea < 0 ? p : p.slice().reverse()
 }
+function streetDatum(edges: number[], polygon: Point[]) {
+  return Math.max(
+    ...edges.flatMap((i) => [polygon[i], polygon[(i + 1) % polygon.length]]).map((p) => elevation(...p)),
+  )
+}
+
+// The building survey reaches the top of a small penthouse. Both the
+// street-facing projection and the persistent rear shell use its footprint.
+export const bookshopEaves = 16.756
+export function bookshopRoof(l: Point, r: Point): Point[] {
+  const span = Math.hypot(r[0] - l[0], r[1] - l[1])
+  const c = (r[0] - l[0]) / span,
+    s = (r[1] - l[1]) / span
+  const at = (x: number, d: number): Point => [l[0] + x * c + d * s, l[1] + x * s - d * c]
+  return [at(0.042, 3.487), at(6.182, 3.487), at(6.182, 10.031), at(0.042, 10.031)]
+}
+
+export function shellHeight(site: Address | undefined, p: Point[]) {
+  return site?.name === 'rikkyo' ? streetDatum(site.edges, p) + bookshopEaves : site?.roof
+}
+
 export function frontLayout(buildings: { id: string; p: Point[] }[]) {
-  const lots = new Map([...buildings, itPodium].map((b) => [b.id.slice(5, 13), b.p]))
+  const lots = new Map([...buildings, ...infillBuildings].map((b) => [b.id.slice(5, 13), b.p]))
   const sites = addresses.map((address) => {
     const { edges, lot, roof } = address
     const raw = lots.get(lot)
+    const polygon = raw && facadeOutline(lot, clockwise(raw))
     if (
-      !raw ||
+      !polygon ||
       !edges.length ||
       new Set(edges).size !== edges.length ||
-      edges.some((i) => !raw[i]) ||
-      (address.name === 'family' && raw.length !== 5)
+      edges.some((i) => !polygon[i]) ||
+      (address.name === 'family' && polygon.length !== 5)
     )
       throw new Error('Street model and parcel disagree: ' + lot)
-    const polygon = facadeOutline(lot, clockwise(raw))
     const a = polygon[edges[0]],
       b = polygon[(edges[0] + 1) % polygon.length]
     const angle = Math.atan2(b[1] - a[1], b[0] - a[0])
     const c = Math.cos(angle),
       s = Math.sin(angle)
-    const level = Math.max(
-      ...edges
-        .flatMap((i) => [polygon[i], polygon[(i + 1) % polygon.length]])
-        .map((p) => elevation(...p)),
-    )
+    const level = streetDatum(edges, polygon)
     const height = roof - level
     const local = ([u, v]: Point): Point => [
       (u - a[0]) * c + (v - a[1]) * s,
@@ -216,7 +293,11 @@ export function frontLayout(buildings: { id: string; p: Point[] }[]) {
       height,
       faces,
       outline: polygon.map(local),
-      ...(address.name === 'goko' ? { boards: gokoBoards() } : {}),
+      ...(address.name === 'goko'
+        ? { boards: gokoBoards() }
+        : address.name === 'superhotel'
+          ? { boards: annexBoards() }
+          : {}),
     }
   })
   // Pack tall elevations first. Only sort a list of references, never
@@ -226,8 +307,13 @@ export function frontLayout(buildings: { id: string; p: Point[] }[]) {
   const panels = sites.flatMap((s) => s.faces).sort((a, b) => b.h - a.h)
   // Reuse space at the end of the sheet. A pair of sign faces shares
   // one print. Leave the UVs of all masonry and window strips intact.
-  const labels = new Set(sites.flatMap((s) => s.boards?.map((b) => b.label) ?? []))
-  const lettering = [...labels].map((label) => ({ label, w: 17, h: 60, u: 0, v: 0 }))
+  const labels = new Map(
+    sites.flatMap((s) => (s.boards ?? []).map(({ label }) => [label, s.name] as const)),
+  )
+  const lettering = [...labels].map(([label, source]) => {
+    const [w, h] = label === 'blade' ? [12, 60] : label === 'subway' ? [16, 19] : [17, 60]
+    return { label, source, w, h, u: 0, v: 0 }
+  })
   for (const face of [...panels, ...lettering]) {
     const width = face.w + 2 * plateGap
     if (width > plateWidth) throw new Error('Elevation wider than the street atlas')
@@ -265,6 +351,52 @@ export function streetCap(site: Address | undefined, p: Point[]) {
 // Kept in the permanent collision layer: doors, queues and NPCs see them
 // even while the nearest file is loading or is no longer resident.
 export const projection: Record<string, [side: number, start: number, end: number, depth: number][]> = {
+  tower: officeCases.map(({ u, half, depth }) => [4, u - half, u + half, depth]),
+  strix: [
+    [0, 0.438, 3.271, 0.423],
+    [4, 3.204, 3.742, 0.3],
+  ],
+  koban: [
+    [5, -0.4, 1.4, 0.59],
+    [7, -0.48, 1.36, 0.57],
+    [2, -1.2, 0.25, 0.26],
+    [2, 0.66, 3.16, 0.31],
+  ],
+  kishino: [
+    [1, 0.393, 1.043, 0.335],
+    [1, 2.783, 3.443, 0.335],
+  ],
+  kaneko: [
+    [0, 0.106, 0.527, 0.257],
+    [0, 0.766, 1.262, 0.274],
+  ],
+  rikkyo: [
+    [1, 6.35, 6.52, 0.2],
+    [1, 7.21, 8.35, 0.31],
+  ],
+  sato: [
+    [0, 0, 1.009, 0.282],
+    [0, 4.245, 4.77, 0.352],
+    [0, 5.04, 6.467, 0.382],
+    [0, 6.944, 7.526, 0.448],
+    [0, 9.603, 10.102, 0.139],
+    [0, 9.993, 10.585, 0.448],
+    [0, 11.27, 11.784, 0.483],
+    [1, 0.086, 2.027, 0.159],
+    [1, 2.332, 4.449, 0.242],
+    [1, 4.479, 5.215, 0.263],
+  ],
+  fukushin: [
+    [0, 0.17, 0.697, 0.337],
+    [0, 0.706, 1.445, 0.49],
+    [1, 2.921, 3.879, 0.155],
+  ],
+  yajima: [[0, 0.002, 0.519, 0.521]],
+  ezawa: [
+    [0, -0.16, 0.39, 0.46],
+    [0, 1.79, 2.23, 0.51],
+    [3, 4.51, 5.76, 0.65],
+  ],
   milano: [
     [0, 1.42, 2.067, 0.474],
     [0, 4.127, 4.963, 0.59],
@@ -325,6 +457,29 @@ export const projection: Record<string, [side: number, start: number, end: numbe
   ],
 }
 export function frontFixtures(bounds: Bounds, site: Address, p: Point[]) {
+  if (site.name === 'rikkyo') bounds.polygon(izumiPortal)
+  if (site.name === 'koban') {
+    // PLATEAU outlines the two overlapping roof leaves. The recess
+    // between them is behind a ground-floor wall. Close only to the
+    // recessed sill (kaname_koban.py, on_arc(A, r - .278)) so the rest
+    // of the wedge remains part of the pavement.
+    const [x, z] = p[3],
+      [r, t] = p[4],
+      len = Math.hypot(r - x, t - z)
+    const c = (r - x) / len,
+      s = (t - z) / len
+    const u = 0.727 - 2.802 * Math.sin(0.935),
+      d = 3.07 - 2.802 * Math.cos(0.935)
+    bounds.polygon([p[16], p[17], p[18], p[0], p[1], [x + u * c + d * s, z + u * s - d * c]])
+    // Recess behind the chained bollards at the service door. Side 12
+    // gives the local frame of the wall and the landing in the GLB.
+    const [a, b] = p[12],
+      [e, f] = p[13],
+      span = Math.hypot(e - a, f - b)
+    const ca = (e - a) / span,
+      sa = (f - b) / span
+    bounds.box(a - 0.82 * ca + 0.445 * sa, b - 0.82 * sa - 0.445 * ca, 1.64, 0.89, -Math.atan2(sa, ca))
+  }
   if (site.name === 'civic') {
     const props = civicProps((side) => {
       const i = site.edges[side]

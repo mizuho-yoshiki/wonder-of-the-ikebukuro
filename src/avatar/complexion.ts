@@ -7,7 +7,7 @@ import { rng, texture } from './textures'
 export const atlasSize = 1280
 // A broad continuous band wraps once around the scalp. Below it are eight
 // narrower, transparent swatches for the fringe, sideburns and loose hairs.
-// All clothing samples the white gutter at UV (0,0), never a hair swatch.
+// The skin shader uses just vertex colours on this reserved UV (0,0).
 const scalp = 1264
 const cards = 1548
 const stripHeight = 272

@@ -29,8 +29,24 @@ function openStreet(site: FrontSite, layout: Street) {
       if (!face.tier && face.width > 2.5) candidates.push({ face, level: other.level, score: 0 })
   }
   const faces = site.faces.filter((f) => !f.tier)
-  const returns = ['sugiyama', 'tower', 'azalea', 'strix', 'notoya', 'goko', 'katsu'].includes(site.name)
-  const bays = returns ? [faces[0], faces[site.name === 'azalea' ? 3 : site.name === 'katsu' ? 2 : 1]] : [faces[0]]
+  const returns: Record<string, number> = {
+    sugiyama: 1,
+    tower: 1,
+    azalea: 3,
+    strix: 5,
+    notoya: 1,
+    goko: 1,
+    katsu: 2,
+    kandaya: 1,
+    ezawa: 3,
+    rikkyo: 1,
+    koban: 1,
+    kishino: 1,
+    fukushin: 1,
+    yajima: 1,
+  }
+  const side = returns[site.name]
+  const bays = side ? [faces[0], faces[side]] : [faces[0]]
   for (const [i, bay] of bays.entries()) {
     const ax = (bay.r[0] - bay.l[0]) / bay.width,
       az = (bay.r[1] - bay.l[1]) / bay.width
@@ -165,6 +181,11 @@ export function prepareFront(scene: T.Group, site: FrontSite, layout: Street, te
     const roller = new T.Group()
     roller.name = 'roller/' + name
     scene.add(roller)
+    const basement = name === 'rikkyo' ? new T.Group() : undefined
+    if (basement) {
+      basement.name = 'roller/aitori'
+      scene.add(basement)
+    }
     scene.updateMatrixWorld(true)
     const batches = new Map<string, ReturnType<typeof studyMaterial>>()
     const fixed: { mesh: T.Mesh; threshold: number }[] = []
@@ -175,7 +196,11 @@ export function prepareFront(scene: T.Group, site: FrontSite, layout: Street, te
       const m = studioSurface(mesh, name)
       const label = m.name
       const palette = palettes.get(mesh)
-      if (label.startsWith('Shut_')) roller.attach(mesh)
+      if (label.startsWith('Shut_')) {
+        const track = label.startsWith('Shut_Aitori_') ? basement : roller
+        if (!track) throw new Error('Unexpected roller at ' + name)
+        track.attach(mesh)
+      }
       const tinted = !!mesh.geometry.getAttribute('color')
       const key = label + Number(tinted)
       const batch = palette
@@ -192,7 +217,16 @@ export function prepareFront(scene: T.Group, site: FrontSite, layout: Street, te
     }
     // Recover the actual head of the roller from the unposed GLB. Its
     // slats scale towards that point even when different shops have taller doors.
-    const head = roller.children.length ? new T.Box3().setFromObject(roller, true).max.y : 0
+    function guide(track: T.Group) {
+      const head = track.children.length ? new T.Box3().setFromObject(track, true).max.y : 0
+      return (down: number) => {
+        track.visible = down > 0.001
+        track.position.y = head * (1 - down)
+        track.scale.y = Math.max(0.001, down)
+      }
+    }
+    const shutter = guide(roller)
+    const aitori = basement && guide(basement)
     scene.position.copy(at)
     scene.rotation.y = yaw
     scene.updateMatrixWorld(true)
@@ -261,7 +295,8 @@ export function prepareFront(scene: T.Group, site: FrontSite, layout: Street, te
         const scale = height * 0.5 * camera.projectionMatrix.elements[5]
         u.viewScale.value.set(p.x, p.y, p.z, scale)
         if (eye) main.setFromProjectionMatrix(matrix.multiplyMatrices(eye, scene.matrixWorld))
-        if (reflection) wet.setFromProjectionMatrix(matrix.multiplyMatrices(reflection, scene.matrixWorld))
+        if (reflection)
+          wet.setFromProjectionMatrix(matrix.multiplyMatrices(reflection, scene.matrixWorld))
         for (const { mesh, box, sphere, threshold, ranges } of bounds)
           mesh.visible = ranges
             ? ranges.apply(mesh.geometry, eye ? main : undefined, reflection ? wet : undefined)
@@ -269,9 +304,10 @@ export function prepareFront(scene: T.Group, site: FrontSite, layout: Street, te
               (!eye || main.intersectsBox(box) || (!!reflection && wet.intersectsBox(box)))
         // Top stays in the hood. Transform a wrapper, never the decoded
         // children which still carry meshopt's quantised transforms.
-        roller.visible = closed > 0.001
-        roller.position.y = head * (1 - closed)
-        roller.scale.y = Math.max(0.001, closed)
+        shutter(
+          name === 'sato' ? 1 - u.tenants.value.z : name === 'rikkyo' ? 1 - u.tenants.value.x : closed,
+        )
+        aitori?.(1 - u.tenants.value.z)
       },
     }
   } catch (error) {

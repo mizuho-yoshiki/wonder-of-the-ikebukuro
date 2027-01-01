@@ -17,6 +17,27 @@ export function streetHours(site: Address, minute: number) {
 // x is the unstaffed entrance light. y/z/w light the independently rented
 // units, regardless of the ground floor shutter. Sources in design/sources.md.
 export function tenantLights(out: Vector4, name: string, minute: number) {
+  if (name === 'kishino') return out.set(power(570, 1080, minute), 0.39, 0, 0)
+  if (name === 'kaneko') return out.set(0.34 + 0.51 * power(480, 1260, minute), 0, 0, 0)
+  if (name === 'sato') {
+    // A break in the curry counter's service. The stair on the right
+    // closes independently, even while the ramen counter is still lit.
+    const curry = Math.max(power(720, 930, minute), power(1080, 0, minute))
+    return out.set(curry, power(660, 180, minute), power(630, 1200, minute), 0.18)
+  }
+  if (name === 'kandaya') return out.set(power(1020, 1425, minute), 0.29, 0, 0)
+  if (name === 'rikkyo') {
+    // Clinic shutter, basement bar, Aitori shutter, takeout window.
+    // Day care keeps the clinic open between weekday consultations.
+    return out.set(
+      power(600, 1170, minute),
+      power(1050, 60, minute),
+      power(1020, 1370, minute),
+      power(960, 1410, minute),
+    )
+  }
+  if (name === 'yajima') return out.set(power(1050, 1350, minute), 0.26, 0, 0)
+  if (name === 'veloce') return out.set(0.31 + 0.54 * power(465, 1260, minute), 0, 0, 0)
   if (name === 'katsu') {
     // The dining room and vestibule keep site.hours in shopPhase.y (07–23).
     // x: LED through midnight. y: rental office. z: basement. w: vending machines.
@@ -35,7 +56,12 @@ export function tenantLights(out: Vector4, name: string, minute: number) {
   if (name === 'milano') {
     const izakaya = power(960, 0, minute)
     const malatang = power(660, 1320, minute)
-    return out.set(0.25 + 0.63 * Math.max(izakaya, malatang, power(900, 0, minute)), izakaya, malatang, 0)
+    return out.set(
+      0.25 + 0.63 * Math.max(izakaya, malatang, power(900, 0, minute)),
+      izakaya,
+      malatang,
+      0,
+    )
   }
   if (name === 'arcade') {
     // Ikkenme opens in the morning. The dining room upstairs opens later.

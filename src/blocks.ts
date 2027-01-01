@@ -25,13 +25,21 @@ import { nishiike, shopFootprint, walkway, local as gameLocal } from './nishiike
 import { firstNishiike } from './shops/gameFront.ts'
 import {
   facadeOutline,
-  itPodium,
+  infillBuildings,
+  annexBounds,
   superseded,
   towerBounds,
   parkLot,
   outfitterBounds,
 } from './shops/junctionSites.ts'
-import { byLot, clockwise, streetCap, frontFixtures } from './shops/frontSites.ts'
+import {
+  byLot,
+  clockwise,
+  streetCap,
+  frontFixtures,
+  bookshopRoof,
+  shellHeight,
+} from './shops/frontSites.ts'
 import { addArcade } from './shops/arcade.ts'
 import * as T from 'three'
 import type { World } from './world'
@@ -95,7 +103,16 @@ function sheets(mobile: boolean) {
       g.fillText(s, x, y, w)
     }
   }
-  const masonry = ['#456072', '#96604d', '#c6bdb0', '#8097a0', '#aaaeb4', '#e3dfd4', '#585a59', '#374551']
+  const masonry = [
+    '#456072',
+    '#96604d',
+    '#c6bdb0',
+    '#8097a0',
+    '#aaaeb4',
+    '#e3dfd4',
+    '#585a59',
+    '#374551',
+  ]
   for (let i = 0; i < 8; i++) {
     const [tx, ty] = front(i)
     rect(tx, ty, 512, 512, masonry[i])
@@ -181,7 +198,9 @@ function sheets(mobile: boolean) {
       'サウンド',
       '駅前薬局',
     ][i]
-    const bg = ['#ffcf40', '#be3042', '#47372d', '#f3e9d8', '#2c6a85', '#f5e4c8', '#15456e', '#378675'][i]
+    const bg = ['#ffcf40', '#be3042', '#47372d', '#f3e9d8', '#2c6a85', '#f5e4c8', '#15456e', '#378675'][
+      i
+    ]
     const fg = [0, 3, 5].includes(i) ? '#201b24' : '#f5eeda'
     rect(vx, vy, 72, 352, bg, bg)
     rect(vx + 4, vy + 4, 64, 3, fg, fg)
@@ -297,7 +316,9 @@ class Walls {
     for (const v of p)
       this.vertex(v, y, u + w / 2 + (v[0] - x) * scale, t + h / 2 + (v[1] - z) * scale, tint)
     if (p.length === 4) {
-      this.indices.push(...(down ? [n + 2, n + 1, n, n + 3, n + 2, n] : [n, n + 1, n + 2, n, n + 2, n + 3]))
+      this.indices.push(
+        ...(down ? [n + 2, n + 1, n, n + 3, n + 2, n] : [n, n + 1, n + 2, n, n + 2, n + 3]),
+      )
       return
     }
     for (const [a, b, c] of T.ShapeUtils.triangulateShape(
@@ -442,7 +463,15 @@ function theatreLane(w: Walls, a: Pt, b: Pt, top: number) {
     if (j < 4) {
       block(x + 0.14, 1.06 + bottom, 0.43, 0.67, 0.137, 0.016, 0xdce1da)
       for (let i = 0; i < 3; i++)
-        block(x + 0.16, 1.14 + bottom + i * 0.239, 0.39, 0.072, 0.153, 0.008, i === 1 ? 0x708691 : 0x487f6f)
+        block(
+          x + 0.16,
+          1.14 + bottom + i * 0.239,
+          0.39,
+          0.072,
+          0.153,
+          0.008,
+          i === 1 ? 0x708691 : 0x487f6f,
+        )
       block(x + 0.18, 2.52 + bottom, 0.32, 0.11, 0.136, 0.113, 0x63635e)
       block(x + 0.193, 2.49 + bottom, 0.293, 0.06, 0.136, 0.124, 0xe7e6df, lamp)
     }
@@ -503,6 +532,64 @@ export type FrontageAudit = {
 }
 const rib = 0xb7bab8
 const trim = [0x364047, 0x995d44, 0xd2c9bb, 0x9a9da2, 0xaaaeb4, 0xeee9d5, 0x676664, 0x373e44]
+// The blind end wall beyond the three narrow restaurants is the large
+// light backdrop of the fork. It has a single stair slit per floor. Keep
+// these details in the permanent PLATEAU batch, outside the walking area.
+function forkGable(out: Walls, a: Pt, b: Pt, h: number) {
+  const { len, at, block } = edge(out, a, b)
+  const inset = 1.26
+  const panel = len - inset * 2
+  const bay = (h - 0.42) / 8
+  out.wall(a, b, -0.22, h, stone, 0xd8d3c9, 0.76)
+  // Shallow, closely spaced ridges. Low contrast limits shimmer when
+  // seen from the old boundary at the hotel.
+  const n = Math.round(panel / 0.232)
+  for (let i = 0; i < n; i++) {
+    const u = inset + (panel * i) / n
+    block(u, 0, 0.11, h - 0.37, 0, 0.039, 0xe8e4da)
+  }
+  const slit = len * 0.205
+  for (let floor = 1; floor < 8; floor++) {
+    const y = floor * bay
+    block(inset, y, panel, 0.096, 0.031, 0.048, 0xd9d5c9)
+    block(slit - 0.07, y + 0.11, 0.724, 1.594, 0.029, 0.107, 0xc7c2b4)
+    out.wall(at(slit, 0.146), at(slit + 0.53, 0.146), y + 0.205, y + 1.648, stone, 0x3c4244)
+    block(slit - 0.082, y + 0.139, 0.755, 0.067, 0.132, 0.076, 0x999589)
+  }
+  block(0, h - 0.39, len, 0.39, 0, 0.071, 0xbab8af)
+}
+
+// The Dec 2024 infill is absent from PLATEAU. The side facing Veloce
+// is a plain party wall, visible through the gap even at street level.
+// Keep the base in the permanent batch when the two GLBs unload.
+function hotelReturn(out: Walls, a: Pt, b: Pt, h: number, west: boolean) {
+  const { len, at, block } = edge(out, a, b)
+  // One continuous finish on the Veloce side. Clear the west face of
+  // the detailed stair jamb, whose alignment differs by only 1.3 mm.
+  // The raised sheet sits behind the plinth and the bronze lintel.
+  const face = west ? 0.016 : 0
+  out.wall(at(0, face), at(len, face), -0.26, 4.019, stone, 0x393737)
+  if (west) {
+    out.wall(a, at(0, face), -0.26, 4.019, stone, 0x393737)
+    out.wall(at(len, face), b, -0.26, 4.019, stone, 0x393737)
+  }
+  out.wall(a, b, 4.019, h, stone, 0xc4c0ba)
+  block(0, -0.21, len, 0.371, 0, 0.027, 0x262628)
+  block(0, 3.001, len, 0.066, 0, 0.028, 0x242325)
+  block(0, 3.96, len, 0.062, 0, 0.044, 0x696462)
+  const n = Math.round(len / 1.19)
+  for (let i = 1; i < n; i++) {
+    const u = (len * i) / n
+    out.wall(at(u, face + 0.008), at(u + 0.012, face + 0.008), 0.16, 3.966, stone, 0x242325)
+    out.wall(at(u, 0.008), at(u + 0.014, 0.008), 4.019, h, stone, 0xbab6b0)
+  }
+  for (let k = 1; k < 6; k++) {
+    const y = 4.019 + ((h - 4.019) * k) / 6
+    out.wall(at(0, 0.007), at(len, 0.007), y, y + 0.019, stone, 0xb1aca4)
+  }
+  block(0, h - 0.08, len, 0.08, 0, 0.041, 0x918e8b)
+}
+
 function building(
   world: World,
   out: Walls,
@@ -521,9 +608,9 @@ function building(
   audit?: FrontageAudit,
 ) {
   const frontSite = byLot.get(id)
-  const h = frontSite?.roof ?? northTop(id, item.h)
   const p = facadeOutline(id, clockwise(item.p))
   if (p.length < 3) return
+  const h = shellHeight(frontSite, p) ?? northTop(id, item.h)
   if (id === '713c2da5') return arcadeStairs(world)
   const stop = stopsByLot.get(id)
   if (stop) return installStop(world, stop)
@@ -535,6 +622,7 @@ function building(
   const games = id === nishiike
   if (id === annexId) return annex(world, out, p, h)
   if (id === 'it-tokyo') towerBounds(world)
+  else if (id === 'superann') annexBounds(world)
   else if (id === parkLot) outfitterBounds(world, p)
   else if (id !== '33ee260d') world.polygon(games ? shopFootprint(p) : p)
   if (frontSite) frontFixtures(world, frontSite, p)
@@ -551,6 +639,12 @@ function building(
   const tiers = base ? southTiers(id, p, h) : undefined
   if (tiers) southUpper(id, tiers, base, out, (a, b) => edge(out, a, b))
   else out.cap(streetCap(frontSite, p), h, 0x77797e)
+  if (frontSite?.name === 'rikkyo') {
+    // Leave the gap behind the clinic sign open even in the base block.
+    // The inset lid sits under the three-dimensional flashing.
+    const attic = bookshopRoof(p[0], p[1])
+    out.cap(attic, frontSite.roof - 0.088, 0x77797e)
+  }
   if (id === 'e809d906') roofElements(out, id, p)
   // Both PLATEAU volumes share one frontage. No random ground-floor
   // tenants, condensers or upper hoardings on the real shop windows.
@@ -593,6 +687,14 @@ function building(
   for (let i = 0; i < p.length; i++) {
     const a = p[i],
       b = p[(i + 1) % p.length]
+    if (id === 'superann' && i >= 2) {
+      hotelReturn(out, a, b, h, i === 3)
+      continue
+    }
+    if (id === '6c6934bf' && i === 0) {
+      forkGable(out, a, b, h)
+      continue
+    }
     // Keep the original PLATEAU outline for collisions. The complete edge,
     // including upper windows, belongs to the Blender layer or its baked view.
     if (frontSite?.edges.includes(i)) {
@@ -690,7 +792,15 @@ function building(
           const detailed = tiers && southReturn(id, i, j, edge(out, l, r))
           if (street && service) {
             stats.utility++
-            out.wall(l, r, -0.27, base + 0.01, stone, [0x96938a, 0x95867a, 0x827e7a, 0xaaa9a6][n % 4], 0.84)
+            out.wall(
+              l,
+              r,
+              -0.27,
+              base + 0.01,
+              stone,
+              [0x96938a, 0x95867a, 0x827e7a, 0xaaa9a6][n % 4],
+              0.84,
+            )
             if (focal && !detailed) {
               block(u, 0.012, w, 0.183, 0, 0.047, 0x534f4e)
               block(u, 0.18, 0.093, 3.61, 0.01, 0.09, 0x69675e)
@@ -787,7 +897,16 @@ function building(
     if (rng() < 0.76) {
       const w = Math.min(9, len * 0.73)
       const y = h - 3.8
-      block((len - w) * 0.5, y, w, Math.min(3.2, w * 0.41), 0, 0.27, 0xffffff, panel(Math.floor(rng() * 8)))
+      block(
+        (len - w) * 0.5,
+        y,
+        w,
+        Math.min(3.2, w * 0.41),
+        0,
+        0.27,
+        0xffffff,
+        panel(Math.floor(rng() * 8)),
+      )
     }
     if (len > 6) {
       const ht = Math.min(11, h - 6)
@@ -911,7 +1030,8 @@ function roofElements(out: Walls, id: string, p: Pt[]) {
         block(0, y, len, 3.84, 0.01, 0.08, 0xffffff, front(7))
         block(0, y, len, 0.43, 0.03, 0.21, 0xb5b7b8)
       }
-      for (let j = 0; j <= 12; j++) block((j * (len - 0.11)) / 12, 9.83, 0.11, 8.11, 0.06, 0.164, 0xb7bcc2)
+      for (let j = 0; j <= 12; j++)
+        block((j * (len - 0.11)) / 12, 9.83, 0.11, 8.11, 0.06, 0.164, 0xb7bcc2)
     }
     solid(p, 17.85, 18.26, 0xd5d7d9)
     return
@@ -1056,12 +1176,14 @@ export function blocks(
     if (!row) near.set(key, (row = new Walls()))
     return row
   }
-  for (const parcel of [...city.buildings, itPodium]) {
+  for (const parcel of [...city.buildings, ...infillBuildings]) {
     const id = parcel.id.slice(5, 13)
     if (superseded.has(id)) continue
     // Model the theatre and its canopies together. A parcel extrusion would
     // turn the empty space under the western drop-off roof into a solid wall.
-    if (['c99df6f4', '98b7ddab', 'b81b6dfb', '9de1668d', '77aafc1c', 'b3a249ef', '95f29087'].includes(id))
+    if (
+      ['c99df6f4', '98b7ddab', 'b81b6dfb', '9de1668d', '77aafc1c', 'b3a249ef', '95f29087'].includes(id)
+    )
       continue
     if (entrances.has(id)) continue
     if (id === walkway || id === nishiike || id === glassesCorner)

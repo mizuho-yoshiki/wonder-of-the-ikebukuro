@@ -1,5 +1,8 @@
 import { linkedArm } from './junctionPlan.ts'
-import type { crosswalks } from './crosswalks.ts'
+import { type crosswalks, forkZebra } from './crosswalks.ts'
+
+import { firstFork } from './kanamePlan.ts'
+export const sharpZebra = (i: number) => linkedArm(i) || forkZebra(i)
 
 type Marks = ReturnType<typeof crosswalks>
 type Mark = Marks[number]
@@ -11,7 +14,7 @@ type Run = { first: Mark; pitch: number; count: number }
 export function stripeRuns(marks: Marks) {
   const runs: Run[] = []
   for (const m of marks) {
-    if (!linkedArm(m.i)) continue
+    if (!sharpZebra(m.i)) continue
     const last = runs.at(-1)
     if (last) {
       const { first: a, count, pitch } = last
@@ -47,7 +50,8 @@ const pair = (x: number, y: number) => `vec2(${f(x)},${f(y)})`
 // Above one cycle per pixel the coverage tends to the local duty ratio.
 // No extra ground mesh, depth bias, draw, texture allocation or sampler.
 export function stripeFragment(marks: Marks) {
-  const lines = stripeRuns(marks).map(({ first: m, pitch, count }) => {
+  const runs = stripeRuns(marks)
+  const lines = runs.map(({ first: m, pitch, count }) => {
     const dx = Math.cos(m.angle),
       dz = Math.sin(m.angle)
     const r = (count - 1) * pitch * 0.5
@@ -73,9 +77,13 @@ export function stripeFragment(marks: Marks) {
   if (!lines.length) return ''
   return `
     vec2 spanX=dFdx(pt), spanY=dFdy(pt);
-    if(pt.x> -113. && pt.x< -26. && pt.y> -197. && pt.y< -57.){
+    if(pt.x> -196. && pt.x< -26. && pt.y> -202. && pt.y< -57.){
       float film=0.;
-      ${lines.join('\n')}
+      if(pt.x< -119.){
+        ${lines.filter((_, i) => runs[i].first.i >= firstFork).join('\n')}
+      }else{
+        ${lines.filter((_, i) => runs[i].first.i < firstFork).join('\n')}
+      }
       // Aggregate and scattered exposed grains of asphalt, strongest at
       // the tyre tracks. Do not turn the white coating into paving.
       float pores=smoothstep(.71,.97,.66*fine.b+.34*med.g);

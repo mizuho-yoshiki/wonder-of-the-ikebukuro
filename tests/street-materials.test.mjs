@@ -66,7 +66,7 @@ function inspect(bytes, files = new Map()) {
   }
 }
 
-test('街路40棟の配信形で全画像と圧縮データを照合。看板や地形を変えず、素材を先読みしない', async () => {
+test('街路52棟の配信形で全画像と圧縮データを照合。看板や地形を変えず、素材を先読みしない', async () => {
   let before = 0,
     after = 0
   const shipped = new Map()
@@ -232,7 +232,11 @@ test('共通画像の相対参照は現在のページを基準にモデルの�
     ['./', '#bank'],
     ['/assets/', '?v=3#bank'],
   ]) {
-    const urls = await facadeImages(path + 'f_bank-m2-xy3.glb' + suffix, body, new AbortController().signal)
+    const urls = await facadeImages(
+      path + 'f_bank-m2-xy3.glb' + suffix,
+      body,
+      new AbortController().signal,
+    )
     urls.forEach((v) => URL.revokeObjectURL(v))
     assert.deepEqual(
       seen.splice(0).sort(),

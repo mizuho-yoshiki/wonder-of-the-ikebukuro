@@ -8,12 +8,26 @@ export const area = { west: -99, east: 129, north: -146, south: 64 }
 export const junctionArea = { west: -125.3, east: -10.5, north: -204, south: -112 }
 export const forecourtArea = { west: -110.5, east: -86, north: -114, south: -57 }
 export const porchArea = { left: -0.21, right: 11.07, front: -3.72, back: 4.471 }
-export const overview = { ...area, west: junctionArea.west, north: junctionArea.north }
+// Separate the two through pavements from the alley mouths. Avoid
+// opening the blocks behind Sato and the rear of the IT construction lot.
+export const westAreas = [
+  { west: -178.5, east: -121, north: -201.2, south: -157 },
+  { west: -204.6, east: -171, north: -208.25, south: -153.33 },
+  { west: -136.9, east: -122, north: -212, south: -182.5 },
+  { west: -181.12, east: -173.01, north: -209.1, south: -198 },
+  { west: -167.5, east: -152, north: -165, south: -146.6 },
+]
+export const overview = {
+  ...area,
+  west: Math.min(...westAreas.map((a) => a.west)),
+  north: Math.min(...westAreas.map((a) => a.north)),
+}
 function inset(x: number, z: number, a: typeof area) {
   return Math.min(x - a.west, a.east - x, z - a.north, a.south - z)
 }
 export function edgeDistance(x: number, z: number) {
-  const d = Math.max(inset(x, z, area), inset(x, z, junctionArea), inset(x, z, forecourtArea))
+  let d = Math.max(inset(x, z, area), inset(x, z, junctionArea), inset(x, z, forecourtArea))
+  if (x < -105 && z < -132) for (const a of westAreas) d = Math.max(d, inset(x, z, a))
   // The rectangular northern limit cuts through the 12 roof. Include only
   // the surveyed pavement alongside the doughnut shop and the turning
   // space in front of the stair, not the traffic lane or the next block.

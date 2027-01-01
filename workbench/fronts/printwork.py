@@ -743,8 +743,25 @@ def notoya():
 
 
 def signage(name):
+    # A full rebuild and a one-shop rebuild must select the same sheet.
+    # The hotel and the corner reuse older masters with additional faces.
+    if name in ("strix", "kishino", "kaneko", "sato"):
+        from kaname_north_print import render
+
+        return render([name])
+    if name in ("kandaya", "rikkyo", "koban", "ezawa", "campus"):
+        import kaname_south_print
+
+        return getattr(kaname_south_print, name)()
+    if name in ("fukushin", "yajima"):
+        import kaname_counter_print
+        return getattr(kaname_counter_print, name)()
+    if name in ("superhotel", "veloce"):
+        from kaname_hotel_print import render
+
+        return render([name])
     common()
-    if name in ("westpark", "civic", "sumitomo", "wics", "stone", "strix", "sugiyama", "center", "tower"):
+    if name in ("westpark", "civic", "sumitomo", "wics", "stone", "sugiyama", "center", "tower"):
         from junction_print import draw
 
         draw(name, label, stack, panel, poster)
@@ -1190,6 +1207,7 @@ def signage(name):
             else 768
         ),
         lossless=True,
+        compact=name == "tower",
     )
 
 
@@ -1211,4 +1229,6 @@ if __name__ == "__main__":
         art.letters([("sb", "かつや")], filename="type-katsu.json")
     art.letters(common_letters)
     for name in shops:
+        if name not in sites:
+            raise SystemExit(f"Unknown street master {name}")
         signage(name)

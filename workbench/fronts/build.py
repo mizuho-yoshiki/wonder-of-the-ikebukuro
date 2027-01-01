@@ -11,7 +11,13 @@ from model import args, camera, key, output, publish, scene, site
 from studio import render_lod
 
 stairwell = None
-if key == "katsu":
+if key in ("kishino", "kaneko", "sato", "kandaya", "rikkyo", "koban", "ezawa", "campus", "superhotel", "veloce", "fukushin", "yajima"):
+    from importlib import import_module
+
+    shop = import_module("kaname_" + key)
+    views = shop.views
+    stairwell = getattr(shop, "stairwell", None)
+elif key == "katsu":
     from katsu import views, stairwell
 elif key == "goko":
     from goko import views

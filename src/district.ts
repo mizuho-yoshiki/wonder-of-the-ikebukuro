@@ -1,4 +1,11 @@
-import { civicCanopy, towerCanopy, outfitterCover, nearOutfitter } from './shops/junctionSites.ts'
+import {
+  civicCanopy,
+  towerCanopy,
+  annexCanopy,
+  annexLocal,
+  outfitterCover,
+  nearOutfitter,
+} from './shops/junctionSites.ts'
 import { shelteredEntrance } from './junctionAccess.ts'
 import { cafeArc } from './shops/openings.ts'
 import { atPharmacy } from './shops/drugPlan.ts'
@@ -47,6 +54,7 @@ export function inCafe(x: number, z: number) {
   return r >= 18.88 ** 2 && r < 25.16 ** 2 && a > -0.251 && a < 0.515
 }
 export function covered(x: number, z: number) {
+  if (x < -179 && z < -201 && annexCanopy(x, z)) return true
   if (nearOutfitter(x, z) && outfitterCover(x, z)) return true
   if (x < -65 && x > -75 && z < -81 && z > -93 && civicCanopy(x, z)) return true
   if (x < -24 && z < -49 && (shelteredEntrance(x, z) || (z < -119 && towerCanopy(x, z)))) return true
@@ -67,6 +75,10 @@ export function covered(x: number, z: number) {
 // Standalone geometry queries describe the published street. Live callers
 // pass the currently visible floor, including while on the built-in fallback.
 export function floorHeight(x: number, z: number, pavedCafe = true) {
+  if (x < -179 && z < -201 && annexCanopy(x, z)) {
+    const [, d] = annexLocal(x, z)
+    return Math.min(0.028, Math.max(0, d * 0.18))
+  }
   if (insideGame(x, z)) return arcadeFloor - elevation(x, z)
   if (x >= 109) return stationHeight(x, z)
   if (x > 55 && x < 65 && z < -64) return arcadeHeight(x, z)

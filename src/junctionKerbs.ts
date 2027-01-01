@@ -1,6 +1,8 @@
 import { avenueU, azaleaYaw, boulevard, northGaps, tubs } from './azaleaPlan.ts'
 import type { Bounds, Point } from './bounds.ts'
 import { junctionMasts, junctionCrossings, zebraWidths } from './junctionPlan.ts'
+import { extendKanameKerbs, forkSetback } from './kanameKerbs.ts'
+import { approachMast, kanameMasts } from './kanamePlan.ts'
 
 // Surveyed PLATEAU footway edges, in walking order, with intermediate
 // vertices within 24 mm of a straight run suppressed. Offset all stones,
@@ -136,8 +138,11 @@ const kerbLines: Record<string, Point[]> = {
 }
 
 export function setback(x: number, z: number) {
-  return junctionCrossings.some((pair, i) =>
-    pair.some(([u, v]) => Math.hypot(x - u, z - v) < zebraWidths[i] / 2 + 0.79),
+  return (
+    forkSetback([x, z]) ||
+    junctionCrossings.some((pair, i) =>
+      pair.some(([u, v]) => Math.hypot(x - u, z - v) < zebraWidths[i] / 2 + 0.79),
+    )
   )
 }
 function distance(p: Point, q: Point) {
@@ -181,7 +186,9 @@ function extendC8(line: Point[], stones: Stone[], fence: Fence[], lamps: Fixture
     }
   }
   const yaw = azaleaYaw + Math.PI
-  for (const u of [4.198, 18.48, 37.791]) lamps.push({ at: boulevard(u, 0.717), yaw })
+  // Keep the last post between the chain end and the studded row
+  // at exit 8. The pole base must stay off the outer tactile module.
+  for (const u of [4.198, 18.48, 37.246]) lamps.push({ at: boulevard(u, 0.717), yaw })
   for (const u of [-3.96, 3.914, 12.124, 19.15, 28.92, 39.05])
     inlets.push({ at: boulevard(u, -0.237), yaw })
 }
@@ -213,10 +220,11 @@ function extendC9(stones: Stone[], fence: Fence[], inlets: Fixture[]) {
   }
   for (const u of [23.747, 31.144]) inlets.push({ at: at(u, -0.237), yaw: azaleaYaw + 0.022 })
 }
-type Stone = { start: Point; end: Point; low: boolean }
-type Fence = { start: Point; end: Point; first: boolean }
-type Fixture = { at: Point; yaw: number }
-export const corners = Object.entries(kerbLines).map(([id, line]) => {
+export type Stone = { start: Point; end: Point; low: boolean }
+export type Fence = { start: Point; end: Point; first: boolean }
+export type Fixture = { at: Point; yaw: number }
+const allMasts = [...junctionMasts.flat(), ...kanameMasts.flat(), approachMast]
+export const junctionCourses = Object.entries(kerbLines).map(([id, line]) => {
   const { at, length } = course(line)
   const low = (p: Point) => setback(...p) || (id === 'c8' && avenueU(p) > -10.201)
   const stones = Array.from({ length: Math.round(length) }, (_, i) => {
@@ -238,7 +246,7 @@ export const corners = Object.entries(kerbLines).map(([id, line]) => {
     (id !== 'c8' || avenueU(p) < -28.51 || (avenueU(p) > -15.42 && avenueU(p) < -11.1)) &&
     (id !== 'strix' || p[0] < -108.6) &&
     !low(p) &&
-    junctionMasts.every((pair) => pair.every((q) => distance(q, p) > 1.03))
+    allMasts.every((q) => distance(q, p) > 1.03)
   for (let t = 0.89; t < length - 0.32; t += step) {
     const base = at(t, 0.39),
       [x, z] = at(t + 0.07, 0.39)
@@ -262,6 +270,24 @@ export const corners = Object.entries(kerbLines).map(([id, line]) => {
   if (id === 'c9') extendC9(stones, fence, inlets)
   return { id, stones, fence, lamps, inlets }
 })
+// The two courses continue into the western mesh. Share the same positions
+// for collisions and road paint, but keep the original meshes' culling radii.
+export const kanameCourses = junctionCourses.flatMap(({ id, fence, stones }) =>
+  id === 'c7' || id === 'strix'
+    ? [extendKanameKerbs(id, id === 'c7' ? fence.at(-1)!.end : stones[0].start)]
+    : [],
+)
+export const corners = junctionCourses.map((c) => {
+  const west = kanameCourses.find(({ id }) => id === c.id)
+  if (!west) return c
+  return {
+    id: c.id,
+    stones: c.stones.concat(west.stones),
+    fence: c.fence.concat(west.fence),
+    lamps: c.lamps.concat(west.lamps),
+    inlets: c.inlets.concat(west.inlets),
+  }
+})
 export function junctionRails(w: Bounds) {
   for (const p of tubs) w.box(...p, 0.811, 0.694, azaleaYaw)
   for (const { fence, lamps } of corners) {
@@ -275,8 +301,11 @@ export function junctionRails(w: Bounds) {
   }
 }
 
-export type Lamp = 'azalea' | 'pair' | 'tall' | 'lantern' | 'triple'
+export type Lamp = 'azalea' | 'pair' | 'tall' | 'lantern' | 'triple' | 'frame' | 'folded' | 'hood'
 export function lampType(id: string, x: number, z: number): Lamp {
+  if (id === 'c7' && x < -171 && z > -172) return 'folded'
+  if (id === 'strix' && x < -130 && z < -192 && x > -140) return 'hood'
+  if (id === 'strix' && x < -152) return 'frame'
   if ((id === 'c9' || id === 'east') && z < -158 && z > -180) return 'lantern'
   if ((id === 'c9' || id === 'c8') && avenueU([x, z]) > -48.74) return 'azalea'
   if (id === 'strix' || id === 'wics' || (id === 'c7' && z < -149)) return 'triple'

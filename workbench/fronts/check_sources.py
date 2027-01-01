@@ -12,6 +12,15 @@ import bpy
 
 def check_details(scene, key, site):
     """Check the saved, assembled geometry, including studio-only occluders."""
+    if key == "superhotel":
+        # Check the proof floor on its own. C1b turns behind the lift at
+        # d=7.713. A rectangular opening leaves pavement in the line of sight.
+        ground = scene.objects["Ground · studio only"]
+        for x in (0.18, 1.78, 3.38, 3.425, 4.93, 5.87):
+            for d in (2.76, 2.81, 5, 7.63, 7.72, 8.51, 9.49, 9.55):
+                opening = 2.78 < d < 9.523 and (x < 3.4 or d > 7.713)
+                covered = ground.ray_cast((x, d, 5), (0, 0, -1))[0]
+                assert covered != opening, (x, d, covered)
     if key == "bank":
         # Measure the four saved corners in the Equinia street frame.
         # An axis-aligned cut would leave a lip down one side of the stair.
@@ -78,6 +87,17 @@ def check_details(scene, key, site):
             foot, role = hit((15.991, 2.55, -2.78))
             assert role == "Wall" and abs(foot.z - height) < 0.002, (foot, role)
         return
+
+    # Three B1 runs are below grade. Test from the lid of the street
+    # model, including the studio floor, independently of the GLB tests.
+    f = site["faces"][4]
+    c, s = cos(f["angle"]), sin(f["angle"])
+    for x in (4.812, 6.292, 7.772):
+        for i in range(27):
+            d = 5.23 + i * .3
+            p = (f["at"][0] + x*c - d*s, f["at"][1] + x*s + d*c, .052)
+            face, role = hit(p, limit=5)
+            assert role == "Iron" and abs(face.z - (.033 - (i+1)*.173)) < .002, (key, x, i, face, role)
 
     # The upper wine deck has to rest on the carcass. Check its rear riser
     # below each end, and the backing of every shelf ticket from the window.

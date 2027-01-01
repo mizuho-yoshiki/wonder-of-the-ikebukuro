@@ -115,15 +115,14 @@ test('警告ブロックは全て誘導路に接続し、マンホールを避�
     // be reachable from a rib endpoint over contiguous studded modules.
     const station = avenueRows.find((r) => r.tiles.includes(tile))
     const row = station ?? gateRows.find((r) => r.tiles.includes(tile))
-    // The station flights connect from the end of the row instead of
-    // detouring over the centre stud. Both edges must stay on the pavement.
-    const [a, b] = station
-      ? station.tiles[
-          station.head.code === '9' || station.head.code === '10' ? 0 : station.tiles.length - 1
-        ]
-      : row
-        ? row.head.outside
-        : tile
+    // At exit 10 the last rib beside the brick plinth meets the centre.
+    // The other avenue landings are fed from an end of the strip.
+    const [a, b] =
+      station && station.head.code !== '10'
+        ? station.tiles[station.head.code === '9' ? 0 : station.tiles.length - 1]
+        : row
+          ? row.head.outside
+          : tile
     if (row) {
       assert.equal(row.tiles[Math.floor(row.tiles.length / 2)], row.head.outside)
       for (let i = 1; i < row.tiles.length; i++) {

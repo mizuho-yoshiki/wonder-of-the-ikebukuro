@@ -51,7 +51,7 @@ async function check(mobile) {
     const url = new URL(r.request().url())
     if (url.origin !== 'https://game.invalid') return r.abort()
     const path = url.pathname === '/' ? 'index.html' : url.pathname.slice(1)
-    let body = await readFile('dist/' + path)
+    let body = await readFile((process.env.BASE || 'dist') + '/' + path)
     // Observe only in the test server response. WebGL discards unused uniforms on some GPUs.
     if (path.startsWith('assets/index-') && path.endsWith('.js')) {
       body = body
@@ -210,7 +210,8 @@ async function check(mobile) {
           [path[j], path[j - 1]],
         ]) {
           const end = w.move(...a, b[0] - a[0], b[1] - a[1])
-          if (!w.clear(...a) || Math.hypot(end[0] - b[0], end[1] - b[1]) > 0.001) return { i, j, a, b, end }
+          if (!w.clear(...a) || Math.hypot(end[0] - b[0], end[1] - b[1]) > 0.001)
+            return { i, j, a, b, end }
         }
       }
     }
@@ -254,22 +255,22 @@ async function check(mobile) {
           Math.sin(b.rotation.y) > 0.65,
         visible: layer.visible,
         valid: walkers.every(
-          (a) => world.clear(a.position.x, a.position.z) && Math.hypot(a.position.x, a.position.z) > 5.48,
+          (a) =>
+            world.clear(a.position.x, a.position.z) && Math.hypot(a.position.x, a.position.z) > 5.48,
         ),
         litter: world.scene.getObjectByName('Trees / litter').geometry.drawRange.count,
         leaves: world.scene.getObjectByName('Zelkova / crowns').geometry.drawRange.count,
       }
     })
   const initial = await residents()
-  assert.equal(initial.count, mobile ? 23 : 33)
-  // Four simulated counters were replaced by the joint government
-  // offices and West Center Building. Do not leave orphan staff behind.
+  assert.equal(initial.count, mobile ? 27 : 37)
+  // Retired shop links now lead to the actual premises. Do not leave orphan staff behind.
   const counters = [...workers.map(([name]) => name), 'cafe', 'desk'].sort()
   assert.deepEqual(initial.counters, counters)
-  for (const name of ['cycles', 'tantan', 'taiyaki', 'capsule', 'curry'])
+  for (const name of ['cycles', 'tantan', 'taiyaki', 'capsule', 'curry', 'bouquet'])
     assert.ok(!initial.counters.includes(name))
-  assert.equal(initial.staff, 29)
-  assert.equal(initial.models, 29)
+  assert.equal(initial.staff, counters.length)
+  assert.equal(initial.models, 28)
   assert.ok(initial.axles)
   for (const type of ['wall', 'plant', 'drinks', 'bins']) assert.ok(initial.bays[type] > 0, type)
   assert.ok(initial.valid)
@@ -494,7 +495,7 @@ async function check(mobile) {
   assert.equal(new URL(page.url()).searchParams.get('season'), 'autumn')
   console.log(mode, 'people', initial.count, 'staff', initial.staff, 'shops', distance.toFixed(2), 'm')
   await click('#gallery')
-  assert.equal(await page.locator('.plan [data-pin]').count(), 10)
+  assert.equal(await page.locator('.plan [data-pin]').count(), 11)
   assert.ok((await page.locator('.locator').textContent()).includes('現在地'))
   const mapFits = async () => {
     const result = await page.evaluate(() => {
@@ -539,6 +540,13 @@ async function check(mobile) {
   await mapFits()
   assert.match(await page.locator('.locator').textContent(), /池袋西口五差路/)
   await snap('gosaro-map')
+  await click('[data-pin="' + spots.findIndex((_, i) => spotKey(i) === 'futamata') + '"]')
+  await step()
+  assert.equal(new URL(page.url()).searchParams.get('spot'), 'futamata')
+  await click('#gallery')
+  await mapFits()
+  assert.match(await page.locator('.locator').textContent(), /池袋二又交番前/)
+  await snap('futamata-map')
   await click('[data-pin="14"]')
   await step()
   assert.equal(new URL(page.url()).searchParams.get('spot'), 'atrium')
@@ -587,7 +595,8 @@ async function check(mobile) {
         [88, -16.78],
       ])
       const rotary = w.scene.getObjectByName('station/rotary')
-      if (!rotary?.geometry.attributes.position.array.every(Number.isFinite)) failed.push('rotary geometry')
+      if (!rotary?.geometry.attributes.position.array.every(Number.isFinite))
+        failed.push('rotary geometry')
       const source = w.scene.getObjectByName('Atrium / 1F')
       const pos = source.geometry.attributes.position
       for (let k = 0; k < pos.count; k++) {
@@ -815,6 +824,13 @@ async function check(mobile) {
     'seims',
     'excelsior',
     'mizuki',
+    'azalea-west',
+    'yokocho',
+    'kaneko',
+    'c1b',
+    'futamata',
+    'rikkyo',
+    'it-west',
   ]) {
     await step(2)
     assert.equal(new URL(page.url()).searchParams.get('spot'), label)
@@ -879,7 +895,8 @@ async function check(mobile) {
       const during = await push(31)
       assert.ok(
         Math.abs(entered[1] - during[1]) > 0.3 &&
-          Math.hypot(...atStation(during[0], during[2]).map((n, i) => n - [booth.u, booth.d][i])) < 0.125,
+          Math.hypot(...atStation(during[0], during[2]).map((n, i) => n - [booth.u, booth.d][i])) <
+            0.125,
         JSON.stringify([entered, during]),
       )
       const arrival = await step(56)
@@ -1074,7 +1091,8 @@ async function check(mobile) {
       window.cityWorld.residents.children.every((obj) => {
         let valid = true
         obj.traverse((m) => {
-          if (m.isSkinnedMesh && !m.geometry.attributes.position.array.every(Number.isFinite)) valid = false
+          if (m.isSkinnedMesh && !m.geometry.attributes.position.array.every(Number.isFinite))
+            valid = false
         })
         return valid
       }),
@@ -1224,7 +1242,8 @@ async function check(mobile) {
         ).length,
         flow: audience.map((a) => a.userData.flow),
         progress: audience.reduce((s, a) => s + a.userData.progress, 0),
-        open: w.scene.children.filter((a) => a.name === 'closed/desk' && a.userData.aperture > 0.3).length,
+        open: w.scene.children.filter((a) => a.name === 'closed/desk' && a.userData.aperture > 0.3)
+          .length,
       }
     })
   async function scene(n, frames = 58) {
@@ -1306,7 +1325,10 @@ async function check(mobile) {
     JSON.stringify(stop.at(-1)),
   )
   const [[back, waiting]] = await rainState([54, 12], 1, 157)
-  assert.ok(back.open === 1 && !back.wait && back.moving && waiting.wait, JSON.stringify([back, waiting]))
+  assert.ok(
+    back.open === 1 && !back.wait && back.moving && waiting.wait,
+    JSON.stringify([back, waiting]),
+  )
   await click('[data-time=night]')
   const [[dry]] = await rainState([12], 1, 43)
   assert.ok(!dry.wait && dry.moving, JSON.stringify(dry))

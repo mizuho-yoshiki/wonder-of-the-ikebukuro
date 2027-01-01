@@ -1,3 +1,4 @@
+import { forkArms } from '../kanamePlan.ts'
 import { stationArms } from '../avenuePlan.ts'
 import { fiveArms, parkArms } from '../junctionPlan.ts'
 import type { Point } from '../bounds.ts'
@@ -27,6 +28,12 @@ export function stationWay(all: Gate[]) {
   return cycle(
     all.filter((g) => stationArms(g.i)),
     [0, 0, 1, 1],
+  )
+}
+export function forkWay(all: Gate[]) {
+  return cycle(
+    all.filter((g) => forkArms(g.i)),
+    [0, 1, 0],
   )
 }
 function cycle(gates: Gate[], direction: number[]) {
@@ -107,3 +114,22 @@ export function theatreRoute(d: number): Point[] {
   const points = theatreAxis.map(([x, z]): Point => [x + d * 2.49, z + d * 0.93])
   return d === 1 ? points : points.reverse()
 }
+
+// Outside northbound lane along the theatre. Make a left turn on
+// the C7 side of the five-way and take the near lane towards Kaname.
+export const toKaname: Point[] = [
+  ...theatreRoute(-2.04).slice(0, 7),
+  [-70.39, -143.232],
+  [-70.49, -147.059],
+  [-72.683, -151.642],
+  [-77.384, -154.658],
+  [-91.157, -158.628],
+  [-110, -163.045],
+  [-135.57, -169.85],
+  [-149.6, -173.49],
+  [-161.02, -176.028],
+  [-175.23, -182.41],
+  [-189.87, -188.08],
+  [-203.71, -192.061],
+  [-237, -201.73],
+]

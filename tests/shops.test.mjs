@@ -298,11 +298,17 @@ test('実際の建物から28軒生成し、都税事務所の接近・旧リン
         if (Math.abs(area) < 1e-6) continue
         const du = (uv.getX(b) - uv.getX(a)) * (uv.getY(c) - uv.getY(a))
         const dv = (uv.getX(c) - uv.getX(a)) * (uv.getY(b) - uv.getY(a))
-        assert.ok(Number.isFinite(du - dv) && Math.abs(du - dv) > 1e-16, '庇・屋上のUV ' + m.name + ' ' + i)
+        assert.ok(
+          Number.isFinite(du - dv) && Math.abs(du - dv) > 1e-16,
+          '庇・屋上のUV ' + m.name + ' ' + i,
+        )
         for (const k of [a, b, c]) {
           const u = uv.getX(k) * 2048
           const v = (1 - uv.getY(k)) * 2048
-          assert.ok(u >= 1994 && u <= 2002 && v >= 2024 && v <= 2032, '無地タイルの内側に収める ' + [u, v])
+          assert.ok(
+            u >= 1994 && u <= 2002 && v >= 2024 && v <= 2032,
+            '無地タイルの内側に収める ' + [u, v],
+          )
         }
         horizontal++
       }
@@ -343,7 +349,8 @@ test('実際の建物から28軒生成し、都税事務所の接近・旧リン
           const u = (i + (sign + 1) / 2) / 2
           const edge = shop.localToWorld(new T.Vector3((sign * span) / 4, 0, 0))
           assert.ok(
-            Math.hypot(edge.x - (a[0] + (b[0] - a[0]) * u), edge.z - (a[1] + (b[1] - a[1]) * u)) < 0.00001,
+            Math.hypot(edge.x - (a[0] + (b[0] - a[0]) * u), edge.z - (a[1] + (b[1] - a[1]) * u)) <
+              0.00001,
           )
         }
         assert.ok(!w.clear(shop.position.x, shop.position.z))
@@ -399,8 +406,8 @@ test('実際の建物から28軒生成し、都税事務所の接近・旧リン
 
     assert.ok(w.scene.getObjectByName('First Nishiike / 1F'))
     assert.equal(w.scene.userData.frontage.unassigned, 0)
-    assert.equal(w.scene.userData.frontage.fronts, 40)
-    assert.equal(w.scene.userData.frontage.addresses, 58)
+    assert.equal(w.scene.userData.frontage.fronts, 52)
+    assert.equal(w.scene.userData.frontage.addresses, 73)
     assert.equal(
       Object.values(w.scene.userData.services).reduce((a, b) => a + b, 0),
       // All three former service panels on the 21.10 m northern face of
@@ -412,7 +419,7 @@ test('実際の建物から28軒生成し、都税事務所の接近・旧リン
       // 39 Building replaces both service panels: restaurant and B1 return.
       43,
     )
-    assert.equal(spots.length, 181)
+    assert.equal(spots.length, 188)
     checkRelocatedShops(w, city)
     for (const p of spots.slice(59)) assert.ok(w.clear(p.x, p.z), p.name)
     const frame = (x) => {

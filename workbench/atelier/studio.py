@@ -1,5 +1,8 @@
 """Shared Blender export, render passes and distant façades for the street atlas."""
 
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
 import bpy
 
 
@@ -27,6 +30,20 @@ def export_glb(scene, path):
         raise RuntimeError(f"GLB export failed for {path}")
 
 
+def render_still(scene):
+    # Older builds can share a cached PNG via hard links. Always write
+    # a fresh inode before replacing this build's path.
+    dest = Path(scene.render.filepath)
+    with TemporaryDirectory(dir=dest.parent) as folder:
+        path = Path(folder) / dest.name
+        scene.render.filepath = str(path)
+        try:
+            bpy.ops.render.render(write_still=True)
+            path.replace(dest)
+        finally:
+            scene.render.filepath = str(dest)
+
+
 def render_views(scene, cams, args, output, key):
     for name in args[1:]:
         if name not in cams:
@@ -39,7 +56,7 @@ def render_views(scene, cams, args, output, key):
         if "quick" in args[1:]:
             scene.render.resolution_percentage = 50
             scene.cycles.samples = 5
-        bpy.ops.render.render(write_still=True)
+        render_still(scene)
 
 
 def render_lod(scene, camera, frame, faces, height, output, key, samples=64):
@@ -64,4 +81,4 @@ def render_lod(scene, camera, frame, faces, height, output, key, samples=64):
         scene.render.resolution_x = fac["w"]
         scene.render.resolution_y = fac["h"]
         scene.render.filepath = str(output / (key + "-plane-" + str(i) + ".png"))
-        bpy.ops.render.render(write_still=True)
+        render_still(scene)

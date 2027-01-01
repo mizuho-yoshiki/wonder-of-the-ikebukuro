@@ -6,7 +6,7 @@ import { Batch, streetLens, metal, type V } from './shops/mesh.ts'
 import { elevation } from './pavement.ts'
 import { finish } from './fixtures.ts'
 import { StreetDetail } from './streetDetail.ts'
-import { corners, junctionRails, lampType, type Lamp } from './junctionKerbs.ts'
+import { junctionCourses, kanameCourses, junctionRails, lampType, type Lamp } from './junctionKerbs.ts'
 import { junctionArt, avenueTile, nameboard, unprinted } from './junctionArt.ts'
 import { gates } from './junctionGates.ts'
 import { apronLamps, apronBounds, busEdge, courtLamps, courtPosts } from './junctionGarden.ts'
@@ -16,7 +16,7 @@ const iron = 0x282b2c,
   band = 0x494946,
   cap = 0x1c2021,
   rimTone = 0x282f2f
-type Corner = (typeof corners)[number]
+type Corner = (typeof junctionCourses)[number]
 const link = new T.TorusGeometry(0.022, 0.006, 3, 6)
 
 // Keep the silhouette and the full chain permanent. Individual links,
@@ -74,9 +74,11 @@ function stones(b: StreetDetail, corner: Corner) {
     const px = (x + u) * 0.5,
       pz = (z + v) * 0.5
     const y = elevation(px, pz)
-    b.box(0x9d998e, px, y + (low ? -0.037 : 0.003), pz, width - 0.009, 0.1, 0.229, 0, yaw)
+    const college = px < -174.45 && pz > -172.95
+    const lip = college ? 0xc1b6a1 : px < -127 && pz > -172 ? 0xa6a59e : 0x9d998e
+    b.box(lip, px, y + (low ? -0.037 : 0.003), pz, width - 0.009, 0.1, 0.229, 0, yaw)
     b.box(
-      0x777673,
+      college ? 0x938f80 : 0x777673,
       px + 0.279 * Math.sin(yaw),
       y - 0.016,
       pz + 0.279 * Math.cos(yaw),
@@ -86,6 +88,19 @@ function stones(b: StreetDetail, corner: Corner) {
       0,
       yaw,
     )
+    // Narrow slot in the rebuilt street's rainwater collection blocks.
+    if (college && !low)
+      b.box(
+        0x3a3834,
+        px + 0.181 * Math.sin(yaw),
+        y + 0.008,
+        pz + 0.181 * Math.cos(yaw),
+        width - 0.051,
+        0.004,
+        0.024,
+        metal,
+        yaw,
+      )
   }
   for (const {
     at: [x, z],
@@ -120,18 +135,55 @@ function stones(b: StreetDetail, corner: Corner) {
   }
 }
 
+// The rebuilt avenue has a pleated lantern, with alternate crests and
+// troughs cut into the rim. Its ribs stay visible against the opal panes.
+function collegeLamp(b: StreetDetail, x: number, y: number, z: number, yaw: number) {
+  const low: V[] = [],
+    high: V[] = []
+  for (let j = 0; j < 12; j++) {
+    const a = yaw + (Math.PI * j) / 6
+    const at = (r: number, h: number): V => [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r]
+    low.push(at(0.102, 4.512))
+    high.push(j % 2 ? at(0.258, 5.268) : at(0.368, 5.43))
+  }
+  const panes = new T.BufferGeometry()
+  const faces: number[] = []
+  for (let j = 0; j < 12; j++) {
+    const k = (j + 1) % 12
+    faces.push(...low[j], ...high[j], ...high[k], ...low[j], ...high[k], ...low[k])
+    faces.push(x, y + 5.316, z, ...high[k], ...high[j])
+    b.rod(cap, low[j], high[j], 0.012, 0, 4)
+    b.rod(iron, high[j], high[k], 0.018, 0, 4)
+    b.rod(band, high[j], [x, y + 5.316, z], 0.012, metal, 4)
+  }
+  panes.setAttribute('position', new T.Float32BufferAttribute(faces, 3))
+  panes.setAttribute('uv', new T.Float32BufferAttribute((faces.length / 3) * 2, 2))
+  panes.computeVertexNormals()
+  b.add(panes, 0xffefd4, [0, 0, 0], [1, 1, 1], streetLens)
+  panes.dispose()
+  b.pot(iron, x, y + 4.444, z, 0.056, 0.16, 2.084, 0, 10)
+  b.box(iron, x, y + 3.331, z, 1.291, 0.029, 0.031, 0, yaw)
+  for (const r of [-0.575, -0.133, 0.133, 0.575])
+    b.add(link, band, [x + r * Math.cos(yaw), y + 3.298, z - r * Math.sin(yaw)], [0.866, 1, 1], metal, [
+      0,
+      yaw,
+      0,
+    ])
+}
+
+const lampHeight: Record<Lamp, number> = {
+  azalea: 8.616,
+  tall: 7.49,
+  triple: 6.27,
+  lantern: 4.734,
+  frame: 4.683,
+  hood: 4.119,
+  folded: 4.401,
+  pair: 5.35,
+}
 function lamp(b: StreetDetail, x: number, z: number, yaw: number, kind: Lamp) {
   const y = elevation(x, z)
-  const height =
-    kind === 'azalea'
-      ? 8.616
-      : kind === 'tall'
-        ? 7.49
-        : kind === 'triple'
-          ? 6.27
-          : kind === 'lantern'
-            ? 4.734
-            : 5.35
+  const height = lampHeight[kind]
   const local = (d: number, h: number, angle = yaw): V => [
     x + d * Math.cos(angle),
     y + h,
@@ -141,6 +193,62 @@ function lamp(b: StreetDetail, x: number, z: number, yaw: number, kind: Lamp) {
   b.pot(band, x, y + 0.373, z, 0.14, 0.746, 0.847, 0, 10)
   for (const h of [0.098, 0.212, 0.72, 1.61, 2.413, height - 0.325, height - 0.11])
     b.pot(h < 3 ? 0x615f55 : iron, x, y + h, z, h < 0.76 ? 0.153 : 0.109, 0.053, 1, metal)
+  if (kind === 'folded') return collegeLamp(b, x, y, z, yaw)
+  if (kind === 'hood') {
+    // Square hipped lights in the narrow lane behind the chamfer.
+    const tip: V = [x, y + height + 0.287, z]
+    b.box(cap, ...local(0, height - 0.055), 0.619, 0.034, 0.619, 0, Math.PI / 4)
+    b.box(0xfff2da, ...local(0, height + 0.013), 0.521, 0.119, 0.521, streetLens, Math.PI / 4)
+    b.pot(iron, ...local(0, height + 0.169), 0.479, 0.222, 0.053, 0, 4)
+    for (let j = 0; j < 4; j++) {
+      const a = (j * Math.PI) / 2
+      b.rod(band, local(0.482, height + 0.052, a), tip, 0.019, 0, 4)
+      b.rod(cap, local(0.431, height - 0.057, a), local(0.431, height + 0.077, a), 0.016)
+    }
+    b.rod(iron, local(0, 3.163), local(-0.79, 3.163), 0.022)
+    b.rod(band, local(0, 3.393), local(-0.74, 3.163), 0.009, metal)
+    return
+  }
+  if (kind === 'frame') {
+    // A twin lantern across the pavement, enclosed by a rectangular
+    // cage with clipped corners. Several carry brackets below the arm.
+    const at = (d: number, h: number, u = 0): V => [
+      x + Math.sin(yaw) * d + Math.cos(yaw) * u,
+      y + h,
+      z + Math.cos(yaw) * d - Math.sin(yaw) * u,
+    ]
+    b.box(0x473a32, ...at(0, 4.548), 0.067, 0.068, 1.613, 0, yaw)
+    b.pot(0x45362e, ...at(0, 4.774), 0.073, 0.216, 0.104, 0, 6)
+    for (const s of [-1, 1]) {
+      const d = s * 0.792
+      b.box(0x4c372d, ...at(d, 4.553), 0.083, 0.311, 0.078, 0, yaw)
+      b.pot(0x44372f, ...at(d, 4.687), 0.197, 0.049, 1, 0, 6)
+      b.pot(0xffe7c5, ...at(d, 4.885), 0.191, 0.351, 1, streetLens, 6)
+      b.pot(0x5a493a, ...at(d, 5.093), 0.207, 0.063, 0.878, 0, 6)
+      const frame = [
+        [-0.265, 4.674],
+        [-0.265, 5.011],
+        [-0.155, 5.142],
+        [0.155, 5.142],
+        [0.265, 5.011],
+        [0.265, 4.674],
+        [-0.265, 4.674],
+      ].map(([r, h]) => at(d + r, h))
+      for (let i = 1; i < frame.length; i++) b.rod(0x49372e, frame[i - 1], frame[i], 0.024, 0, 5)
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3,
+          rib = (h: number) => at(d + 0.191 * Math.cos(a), h, 0.191 * Math.sin(a))
+        b.rod(0x3c302a, rib(4.703), rib(5.073), 0.012, 0, 4)
+      }
+    }
+    if (x > -163) {
+      b.pot(0xddd8cd, ...at(0, 4.294), 0.148, 0.108, 1, 0, 10)
+      b.oval(0x242223, ...at(0, 4.21), 0.139, 0.077, 0.139, 0, 0, 0, true)
+      b.rod(cap, at(-0.104, 4.239), at(-0.173, 4.034), 0.012, metal)
+      b.rod(cap, at(-0.173, 4.034), at(0, 3.978), 0.012, metal)
+    }
+    return
+  }
   b.oval(iron, x, y + height + 0.096, z, 0.097, 0.169, 0.097, 0, 0, 0, true)
   if (kind === 'azalea') {
     // A low hexagonal lantern over the pavement, on a triangular bracket
@@ -322,12 +430,26 @@ function streetTubs(b: StreetDetail) {
     }
   }
 }
+function railsAndLights(b: StreetDetail, corner: Corner) {
+  railing(b, corner)
+  for (const {
+    at: [x, z],
+    yaw,
+  } of corner.lamps)
+    lamp(b, x, z, yaw, lampType(corner.id, x, z))
+}
+export function kanameStones(b: StreetDetail) {
+  for (const corner of kanameCourses) {
+    stones(b, corner)
+    railsAndLights(b, corner)
+  }
+}
 export function junctionStreet(w: World) {
   court(w)
   const atlas = junctionArt()
   gates(w, atlas)
   junctionRails(w)
-  for (const corner of corners) {
+  for (const corner of junctionCourses) {
     const b = new StreetDetail(w.mobile, (_, size, k) => k === metal)
     stones(b, corner)
     if (corner.id === 'c8') streetTubs(b)
@@ -372,13 +494,7 @@ export function junctionStreet(w: World) {
           angle,
         )
     }
-    railing(b, corner)
-    for (const {
-      at: [x, z],
-      yaw,
-    } of corner.lamps) {
-      lamp(b, x, z, yaw, lampType(corner.id, x, z))
-    }
+    railsAndLights(b, corner)
     const obj = finish(w, b, 'Service wall/Gosaro/' + corner.id, [0, 0], 0, 0, null)
     obj.castShadow = true
     // The 12 mm wire and drain detail fall below one pixel before

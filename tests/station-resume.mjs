@@ -114,7 +114,7 @@ try {
       console.log('PASS', label, retail, '→', spot, clock, sky)
 
       // Exercise the public menu after the redirect, not just the offline camera.
-      for (const id of ['spice', 'iced']) {
+      for (const id of ['spice', 'iced', 'escalators']) {
         const view = retailStop(id)
         for (const square of [false, true]) {
           if (square) await p.setViewportSize({ width: 620, height: 620 })
@@ -173,7 +173,7 @@ try {
         }
       }
       assert.deepEqual(errors, [])
-      console.log('PASS', label, 'north storefronts and square lens')
+      console.log('PASS', label, 'station, tower and square lens')
     } finally {
       await p.close()
     }

@@ -16,10 +16,121 @@ export const itPodium = {
   ] as Point[],
 }
 
+// The subway lift and 12-storey annex (opened Dec 2024) fill what
+// the source layer still records as a gap beside the older hotel. Its
+// alignment follows the two party walls, not the old rear tower's front.
+export const superAnnex = {
+  id: '2024-superann',
+  h: 37.5,
+  p: [
+    [-193.05, -204.8],
+    [-181.37, -201.63],
+    [-176.93, -218.2],
+    [-188.55, -221.35],
+  ] as Point[],
+}
+// The Izumi entrance continues across the 65 cm survey seam up to
+// the party wall of Umemoto. Keep it closed even on a cold load.
+export const izumiPortal: Point[] = [
+  [-194.539, -155.632],
+  [-195.138, -155.387],
+  [-193.926, -152.426],
+  [-193.339, -152.667],
+]
+export const infillBuildings = [itPodium, superAnnex]
+
+// Landing of C1b (west), central mullion, hotel entrance (east).
+// Both recesses stay accessible when only the distance plate is present.
+const [[ax, az], [bx, bz]] = superAnnex.p
+const annexWidth = Math.hypot(bx - ax, bz - az)
+const ac = (bx - ax) / annexWidth,
+  as = (bz - az) / annexWidth
+export const annexYaw = -Math.atan2(as, ac)
+export const annexCeiling = 3.012
+export const annexShops = [
+  { l: 0.16, r: 5.927, depth: 2.78 },
+  { l: 6.231, r: annexWidth - 0.411, depth: 2.19 },
+]
+export const atAnnex = (u: number, d: number): Point => [ax + ac * u + as * d, az + as * u - ac * d]
+export function annexLocal(x: number, z: number): Point {
+  return [(x - ax) * ac + (z - az) * as, (x - ax) * as - (z - az) * ac]
+}
+// Trace both pockets from the street. Reuse the returns for collision,
+// the distant wall and the projection onto the incoming detailed model.
+export function annexFront(): Point[] {
+  return [
+    superAnnex.p[0],
+    ...annexShops.flatMap(({ l, r, depth }) => [
+      atAnnex(l, 0),
+      atAnnex(l, depth),
+      atAnnex(r, depth),
+      atAnnex(r, 0),
+    ]),
+    superAnnex.p[1],
+  ]
+}
+export function annexBounds(bounds: Bounds) {
+  // The double handrails extend half a metre in front of the first step.
+  // Bounds.box takes the full length. The leading end is d = 2.2715.
+  for (const u of [0.259, 3.298]) bounds.box(...atAnnex(u, 2.537), 0.055, 0.531, annexYaw)
+  bounds.polygon([...annexFront(), ...superAnnex.p.slice(2)])
+}
+// The first riser meets the public landing at the collision line. The
+// visible flight continues under the building, past the edge of the awning.
+export const annexFlight = { left: 0.129, right: 3.419, near: annexShops[0].depth, far: 9.523 }
+// The divider beside the lift ends at 7.713 m. Open the return behind it
+// too. Overlap the two cutouts under the wall to avoid a sliver of pavement.
+export const annexLanding = { ...annexFlight, right: 5.892, near: 7.704 }
+const awning = { left: 0, right: annexWidth, near: -0.151, far: annexFlight.near + 0.03 }
+export function annexCanopy(x: number, z: number) {
+  const [u, d] = annexLocal(x, z)
+  return u >= awning.left && u <= awning.right && d >= awning.near && d < awning.far
+}
+export function annexCoord(pt: string) {
+  return `mat2(${[ac, as, as, -ac].map((n) => n.toFixed(8)).join(',')})*(${pt}-vec2(${ax},${az}))`
+}
+// Generate both fast world-space rejection and exact UV tests from the
+// same rectangles. A change to a recess must also move its rain shadow.
+function annexRegion(rects: (typeof awning)[], axes: [string, string], open: boolean) {
+  const corners = rects.flatMap(({ left, right, near, far }) =>
+    [left, right].flatMap((u) => [atAnnex(u, near), atAnnex(u, far)]),
+  )
+  const limits = (axis: number) => {
+    const p = corners.map((v) => v[axis])
+    const k = axes[axis]
+    return `${k}>${Math.floor(Math.min(...p))}. && ${k}<${Math.ceil(Math.max(...p))}.`
+  }
+  const eq = open ? '' : '='
+  return {
+    within: limits(0) + ' && ' + limits(1),
+    local: rects
+      .map(
+        ({ left, right, near, far }) =>
+          `(st.x>${eq}${left.toFixed(5)} && st.x<${eq}${right.toFixed(5)} && st.y>${eq}${near.toFixed(5)} && st.y<${far.toFixed(5)})`,
+      )
+      .join(' || '),
+  }
+}
+const stairs = [annexFlight, annexLanding]
+const flight = annexRegion(stairs, ['pt.x', 'pt.y'], true)
+// Rain particles also pass behind the playable boundary. Keep the separate
+// public canopy test above confined to the pavement and street-level lobby.
+const roof = annexRegion([awning, ...stairs], ['world.x', 'world.z'], false)
+export const annexCut = `if(${flight.within}){
+  vec2 st=${annexCoord('pt')};
+  if (${flight.local}) discard;
+}`
+export const dryAnnex = (
+  level: number,
+) => `if(!dry && ${roof.within} && world.y<${(annexCeiling + level).toFixed(3)}) {
+  vec2 st=${annexCoord('world.xz')};
+  dry=${roof.local};
+}`
+
 // The first floor has a 4.864 m sheltered forecourt. Match the Blender
 // storefront and each individual outside table, including before GLB load.
 // Derived only from the footprint, so rainfall and navigation stay aligned.
-const [[ox, oz], [nx, nz], [wx, wz], , [sx, sz]] = itPodium.p
+const [[ox, oz], [nx, nz], [wx, wz], [swx, swz], [sx, sz]] = itPodium.p
 const width = Math.hypot(nx - ox, nz - oz)
 const c = (nx - ox) / width,
   s = (nz - oz) / width
@@ -97,6 +208,79 @@ export function towerBounds(world: Bounds) {
 const along = (wx - nx) * c + (wz - nz) * s
 const dx = along / northWidth,
   dy = back / northWidth
+// The slim steel hood of the office lobby is much lower than the
+// commercial forecourt on the opposite side. Use the actual fourth return
+// of the Blender model for both that awning and the paired directory.
+const westLength = Math.hypot(swx - wx, swz - wz)
+const westX = (swx - wx) / westLength,
+  westZ = (swz - wz) / westLength
+export const officeYaw = -Math.atan2(westZ, westX)
+export const atOffice = (u: number, d: number): Point => [
+  wx + westX * u + westZ * d,
+  wz + westZ * u - westX * d,
+]
+// Along the west frontage from the office lobby to the garage. Dimensions
+// include the plinths. Stand the equipment against the wall, not the kerb.
+export const officeCases = [
+  ...[13.574, 14.936, 16.298].map((u) => ({
+    u,
+    half: 0.537,
+    depth: 0.81,
+    base: -0.047,
+    top: 1.571,
+    paint: 0x464951,
+  })),
+  { u: 17.175, half: 0.257, depth: 0.345, base: 0.326, top: 1.513, paint: 0x888889 },
+  { u: 20.629, half: 0.428, depth: 0.75, base: -0.03, top: 0.64, paint: 0x303234 },
+]
+const hood = { l: 0.044, r: 5.928, d: 1.941, h: 3.371 }
+export function officeCanopy(x: number, z: number) {
+  const u = (x - wx) * westX + (z - wz) * westZ
+  const d = (x - wx) * westZ - (z - wz) * westX
+  return u >= hood.l && u <= hood.r && d >= -hood.d && d <= 0
+}
+// The B1 escalators seen through the lobby point away from the entrance.
+// Keep the street slab in front of the comb plates, under the upper pair
+// and behind the last riser. Use the same local frame for the rain shadow.
+const westMatrix = [westX, westZ, westZ, -westX].map((x) => x.toFixed(8)).join(',')
+export const westUV = (p: string) => `mat2(${westMatrix})*(${p}-vec2(${wx},${wz}))`
+export const liftWell = { left: 4.118, near: 5.08, right: 8.467, far: 13.184 }
+const aperture = [liftWell.left, liftWell.right].flatMap((u) => [
+  atOffice(u, liftWell.near),
+  atOffice(u, liftWell.far),
+])
+const windowLimit = (axis: number, key: string) => {
+  const points = aperture.map((p) => p[axis])
+  return `${key}>${Math.floor(Math.min(...points))}. && ${key}<${Math.ceil(Math.max(...points))}.`
+}
+export const officeCut = `if(${windowLimit(0, 'pt.x')} && ${windowLimit(1, 'pt.y')}){
+   vec2 st=${westUV('pt')};
+   if(st.x>${liftWell.left} && st.x<${liftWell.right} && st.y>${liftWell.near} && st.y<${liftWell.far}) discard;
+}`
+// Rain can be seen through the open lobby doors. The interior of the
+// building is not a second walkable rain shelter.
+const westHall = { w: 12.948, d: 15.824, h: 8.027 }
+export function officeShade(level: number) {
+  const points = [
+    atOffice(0, westHall.d),
+    atOffice(0, 0),
+    atOffice(hood.l, -hood.d),
+    atOffice(westHall.w, westHall.d),
+    atOffice(westHall.w, 0),
+    atOffice(hood.r, -hood.d),
+  ]
+  const [l, r, n, s] = [0, 1]
+    .flatMap((i) => [
+      Math.min(...points.map((p) => p[i])) - 0.01,
+      Math.max(...points.map((p) => p[i])) + 0.01,
+    ])
+    .map((x) => x.toFixed(4))
+  return `if(!dry && world.x > ${l} && world.x < ${r} && world.z > ${n} && world.z < ${s} && world.y < ${(level + westHall.h).toFixed(3)}){
+    vec2 uvw=${westUV('world.xz')};
+    dry=(world.y < ${(level + hood.h).toFixed(3)} && uvw.x>=${hood.l} && uvw.x<=${hood.r} && uvw.y>=-${hood.d} && uvw.y<=0.)
+        || (uvw.x>=0. && uvw.x<=${westHall.w} && uvw.y>=0. && uvw.y<=${westHall.d});
+  }`
+}
 export function towerCanopy(x: number, z: number) {
   const t = (x - ox) * c + (z - oz) * s,
     d = (x - ox) * s - (z - oz) * c
@@ -104,7 +288,8 @@ export function towerCanopy(x: number, z: number) {
   const inset = -(t - width) * dy + d * dx
   return (
     (d >= 0 && d <= glass && t >= (d * left) / glass && t <= width + rate * d) ||
-    (across >= 0 && across <= northWidth && inset >= 0 && inset <= 0.68)
+    (across >= 0 && across <= northWidth && inset >= 0 && inset <= 0.68) ||
+    (x < wx && z < wz + 6 && officeCanopy(x, z))
   )
 }
 
@@ -266,11 +451,26 @@ export const superseded = new Set([
   '851c4869',
   'da811957',
   '8d1c0565',
+  // Street-end returns of the two through lots behind the police box.
+  // Keep their surveyed area in facadeOutline so the rear stair is visible.
+  'c792c4a4',
+  'f95bb87b',
 ])
 
 // Two adjacent street buildings share one PLATEAU shell. Retain both ends of
 // each run, verifying the discarded survey splits are collinear to 1 cm.
 export function facadeOutline(lot: string, p: Point[]) {
+  // Along Rikkyo-dori two separately recorded infills are parts of
+  // the buildings on the opposite street. Keep the ends of the return
+  // walls and carry the outer lip at the angle of the footway.
+  if (lot === '866a44bb') {
+    if (p.length !== 4 || p[0][0] !== -202.31) throw Error('Recheck Fukushin corner')
+    return [...p, [-206.62, -163.6] as Point]
+  }
+  if (lot === '3d41f8b1') {
+    if (p.length !== 6 || p[0][0] !== -209.82) throw Error('Recheck Yajima stair')
+    return [[-210.17, -162.1] as Point, [-206.74, -163.48] as Point, ...p.slice(2)]
+  }
   // Oura, 1-19-3. In the reference the diagonal pane fits a menu placard,
   // an open sign and a second poster side by side. The 1.18 m roof chamfer
   // cannot fit them. Estimate the two jambs *on* the recorded exterior lines,

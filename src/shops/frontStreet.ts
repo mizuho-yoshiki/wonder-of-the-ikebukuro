@@ -1,6 +1,13 @@
 import { boardLight, circuits, projectBoards } from './gokoBoards.ts'
 import {
+  izumiPortal,
   atOutfitter,
+  atOffice,
+  officeCases,
+  annexShops,
+  annexCeiling,
+  annexFront,
+  annexYaw,
   parkYaw,
   arcadeLeft,
   arcadeRight,
@@ -22,7 +29,7 @@ import { reflectedView } from '../pavementWater.ts'
 import { elevation } from '../pavement.ts'
 import type { World } from '../world.ts'
 import { coverageMask } from './opticianLevel.ts'
-import { frontLayout, type FrontSite, junction } from './frontSites.ts'
+import { bookshopRoof, bookshopEaves, frontLayout, type FrontSite, junction } from './frontSites.ts'
 import { shopSight } from './shopSight.ts'
 import { streetHours, tenantLights } from './frontHours.ts'
 import type { loadFront } from './frontGallery.ts'
@@ -89,11 +96,15 @@ export function frontRange(mobile: boolean, distant: boolean, name = '') {
 // Maximum outward distance over every return. A side entrance can stay
 // visible after the main door passes behind the corner. Keep projecting
 // signs in 3D for another two metres, then cross-fade into the same atlas.
+const annexSetback = Math.max(...annexShops.map((b) => b.depth))
 export function streetExposure({ name, faces }: FrontSite, x: number, z: number) {
   let exposure = -Infinity
   for (const { l, r, width, tier, edge } of faces) {
     if (tier) continue
-    const setback = name === 'tower' && edge === 0 ? towerSetback : 0
+    // The camera can cross the old building line in either C1b lobby.
+    // Do not fade the stairs or the lift while standing under their hood.
+    const setback =
+      edge !== 0 ? 0 : name === 'tower' ? towerSetback : name === 'superhotel' ? annexSetback : 0
     exposure = Math.max(
       exposure,
       setback + ((z - l[1]) * (r[0] - l[0]) - (x - l[0]) * (r[1] - l[1])) / width,
@@ -196,6 +207,36 @@ function streetPlanes(layout: Street, states: T.Vector4[]) {
           seam,
         )
         if (edge === 1) strip(towerReturn, r, bottom, seam)
+      } else if (name === 'rikkyo' && !tier) {
+        // Kaname_rikkyo.py: the survey folds between the white facade
+        // and the bookseller. The upper masses don't meet at this crease.
+        const parapet = level + bookshopEaves
+        strip(l, r, bottom, parapet)
+        const c = (r[0] - l[0]) / span,
+          s = (r[1] - l[1]) / span
+        const at = (x: number, d: number) => [l[0] + x * c + d * s, l[1] + x * s - d * c]
+        if (edge === 13) {
+          // The Life Support sign is on legs. Keep the slit of sky below it.
+          strip(at(0.196, 0.049), at(8.398, 0.049), level + 17.3145, level + 19.5495)
+        } else if (edge === 0) {
+          // Move only the penthouse back 3.49 m. Its two cheeks sample
+          // the same plate at their outer edges when seen up the avenue.
+          const [a, b, backB, backA] = bookshopRoof(l, r)
+          strip(a, b, parapet, high)
+          strip(backA, a, parapet, high)
+          strip(b, backB, parapet, high)
+        }
+      } else if (name === 'superhotel' && !tier && edge === 0) {
+        strip(l, r, level + annexCeiling, high)
+        // The face of a jamb is bronze but the wall behind it is tiled.
+        // Keep the turns in the ray table as well as the distance mesh.
+        // Otherwise the image seen through the lift replaces half the
+        // central mullion when approaching from the opposite pavement.
+        const profile = annexFront()
+        for (let j = 1; j < profile.length; j++)
+          strip(profile[j - 1], profile[j], bottom, level + annexCeiling)
+        // The outer face along Veloce is the permanent hotelReturn in
+        // blocks.ts. A second strip there is nearly coplanar at the corner.
       } else if (name === 'goko' && !tier && edge === 5) {
         // Leave both independent ground-floor shopfronts exposed even
         // during a cold start or retry. Match the sill in goko.py.
@@ -216,7 +257,15 @@ function streetPlanes(layout: Street, states: T.Vector4[]) {
       } else strip(l, r, bottom, high)
     }
     const site = layout.sites[index]
-    if (name !== 'tower' && name !== 'civic' && name !== 'westpark' && !site.boards) continue
+    if (
+      name !== 'tower' &&
+      name !== 'civic' &&
+      name !== 'westpark' &&
+      name !== 'superhotel' &&
+      name !== 'rikkyo' &&
+      !site.boards
+    )
+      continue
     // Short prisms in the same indexed batch remain available even without
     // a network connection. Normals and paint are constant per face. Negative
     // heights below the foundations distinguish linear RGB from sign prints.
@@ -279,6 +328,30 @@ function streetPlanes(layout: Street, states: T.Vector4[]) {
         })
         indices.push(i, i + 1, i + 2, i, i + 2, i + 3)
       })
+      if (name === 'goko') continue
+    }
+    if (name === 'rikkyo') {
+      const lo = izumiPortal.map(([x, z]) => [x, -0.18, z]),
+        hi = izumiPortal.map(([x, z]) => [x, 16.05, z])
+      face(hi, 0x847d71, 1)
+      for (let i = 0; i < lo.length; i++) {
+        const next = (i + 1) % lo.length
+        face([lo[i], lo[next], hi[next], hi[i]], 0x847d71, i === 0 ? 0.96 : 0.75)
+      }
+      continue
+    }
+    if (name === 'superhotel') {
+      const piece = prism(...site.origin, annexYaw)
+      for (const { l, r, depth } of annexShops)
+        piece(
+          r - l,
+          depth,
+          annexCeiling,
+          annexCeiling + 0.04,
+          l < 1 ? 0xcac7c2 : 0xa88247,
+          (l + r) / 2,
+          depth / 2,
+        )
       continue
     }
     if (name === 'westpark') {
@@ -338,6 +411,25 @@ function streetPlanes(layout: Street, states: T.Vector4[]) {
       }
       continue
     }
+    // Three sides and a lid on the visible part of each case. The back is
+    // buried in the wall. Stay in the existing 800-triangle distance budget.
+    for (const { u, half, depth, base, top, paint } of officeCases) {
+      const corner = (side: number, d: number, h: number) => {
+        const [x, z] = atOffice(u + side * half, d)
+        return [x, h, z]
+      }
+      const rim = (h: number) => [
+        corner(-1, 0, h),
+        corner(-1, -depth, h),
+        corner(1, -depth, h),
+        corner(1, 0, h),
+      ]
+      const lo = rim(base),
+        hi = rim(top)
+      for (let n = 0; n < 3; n++)
+        face([lo[n], lo[n + 1], hi[n + 1], hi[n]], paint, n === 1 ? 0.88 : 0.62)
+      face(hi, paint, 1)
+    }
     const frontage = faces.find((f) => !f.tier && f.edge === 0)!
     face(
       [frontage.l, frontage.r, towerEdge[1], towerEdge[0]].map(([x, z]) => [x, towerSoffit, z]),
@@ -360,9 +452,9 @@ function streetPlanes(layout: Street, states: T.Vector4[]) {
         for (const part of [northPiers.shaft, northPiers.foot])
           piece(part.width, part.depth, part.base, part.top, part.paint, 0, part.back)
       } else if (kind === 'table') {
-        piece(0.426, 0.426, -0.16, 0.039, 0x282322, 0, 0, 8)
+        piece(0.426, 0.426, -0.16, 0.039, 0x282322, 0, 0, 6)
         piece(0.09, 0.09, 0.033, 0.709, 0x282322)
-        piece(0.684, 0.684, 0.703, 0.757, 0x594338, 0, 0, 12)
+        piece(0.684, 0.684, 0.703, 0.757, 0x594338, 0, 0, 10)
       } else {
         piece(0.424, 0.425, 0.444, 0.492, 0x754528)
         piece(0.431, 0.052, 0.676, 0.832, 0x573426, 0, 0.232)

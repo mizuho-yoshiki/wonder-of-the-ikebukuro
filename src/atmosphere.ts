@@ -1,8 +1,12 @@
+import { shopRain } from './pavementWater.ts'
 import { entranceShade } from './junctionAccess.ts'
 import {
   outfitterShade,
   atOutfitter,
   dryCivic,
+  atAnnex,
+  dryAnnex,
+  officeShade,
   towerCoord,
   belowTower,
   towerSoffit,
@@ -29,7 +33,12 @@ const skies = {
   night: [0x302c34, 0x080d17, 0x928c91, 0xb7d5ff, 0.49, 0.14, 0.006, 0, 1, 0],
   rain: [0x293044, 0x0b1425, 0x9b8da7, 0xb7d5ff, 0.43, 0.155, 0.011, 0, 1, 1],
 }
-export function atmosphere(w: World, renderer: T.WebGLRenderer, camera: T.PerspectiveCamera) {
+export function atmosphere(
+  w: World,
+  renderer: T.WebGLRenderer,
+  camera: T.PerspectiveCamera,
+  shelter: T.DataTexture,
+) {
   const sky = new T.HemisphereLight(0xe9f3ff, 0xffeed7, 2.16)
   const sun = new T.DirectionalLight(0xfff3d8, 2.18)
   sun.position.set(-25, 75, -29)
@@ -116,8 +125,8 @@ export function atmosphere(w: World, renderer: T.WebGLRenderer, camera: T.Perspe
     new T.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      uniforms: { time: { value: 0 }, strength: { value: 0 } },
-      vertexShader: `uniform float time,strength;varying float fade;
+      uniforms: { time: { value: 0 }, strength: { value: 0 }, roofMask: { value: shelter } },
+      vertexShader: `uniform sampler2D roofMask;uniform float time,strength;varying float fade;
  void main(){vec3 p=position;p.y=mod(p.y-time*11.,18.)-1.;p.x+=1.1*sin(time*.91);
  vec4 world=modelMatrix*vec4(p,1.);
  vec2 q=world.xz-vec2(-41.88,-11.97);
@@ -145,6 +154,9 @@ export function atmosphere(w: World, renderer: T.WebGLRenderer, camera: T.Perspe
     vec2 apr=${towerCoord('world.xz')};
     dry = ${belowTower};
  }
+ ${dryAnnex(elevation(...atAnnex(0, 0)))}
+ ${shopRain}
+ ${officeShade(elevation(...atTower(0, 0)))}
  ${entranceShade(elevation)}
  ${outfitterShade(elevation(...atOutfitter(0, 0)))}
  if(!dry && world.y<3.133 && world.z< -81. && world.z> -93. && world.x< -65. && world.x> -75.) ${dryCivic}

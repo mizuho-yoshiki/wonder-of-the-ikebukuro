@@ -332,6 +332,79 @@ export const districtWalks: Tour[] = [
   },
   parkWalk,
 ]
+// Shopfront errands stay on one kerb. The signal network owns the
+// crossings. Use the bends beside the trees and the bicycle rank also
+// on the return, without taking a shortcut through a planted bed.
+export const forkWalks: Tour[] = [
+  {
+    actor: 61,
+    coat: '#825956',
+    stops: [
+      [-153.86, -191.31],
+      [-163.17, -193.978],
+      [-170.028, -195.82],
+      [-170.156, -197.244, 6, 0.32],
+      [-169.66, -195.97],
+      [-147.364, -189.52],
+      [-142.66, -188.12],
+      [-141.77, -189.28, 4, -0.48],
+      [-143.12, -188.339],
+    ],
+  },
+  {
+    actor: 62,
+    coat: '#405265',
+    stops: [
+      [-185.69, -201.22],
+      [-194.164, -203.488],
+      [-199.78, -205.12],
+      [-200.68, -205.826, 8, 0.27],
+      [-199.1, -204.793],
+      [-191.835, -202.774],
+      [-191.442, -204.674, 5, 0.25],
+      [-191.855, -202.743],
+      [-186.42, -201.312],
+      [-185.851, -202.797, 6, 0.17],
+    ],
+  },
+  {
+    actor: 63,
+    coat: '#998363',
+    stops: [
+      [-189.066, -160.378],
+      [-178.298, -164.159],
+      [-173.92, -165.558, 6, 2.672],
+      [-176.38, -164.79],
+      [-190.907, -159.732],
+      [-198.64, -156.461, 3, 2.85],
+      [-191.294, -159.496],
+      [-190.154, -158.443, 7, 2.983],
+    ],
+  },
+  {
+    actor: 64,
+    coat: '#294754',
+    stops: [
+      [-132.54, -163.397],
+      [-145.458, -166.904],
+      [-149.186, -167.893],
+      [-152.985, -164.924],
+      [-155.79, -162.66],
+      [-154.64, -159.811, 4, 1.91],
+      [-155.75, -162.56],
+      [-152.975, -164.902],
+      [-148.33, -167.697],
+      [-136.35, -164.426],
+      [-126.7, -162.009],
+      [-123.8, -161.217],
+      [-115.82, -159.038],
+      [-113.201, -158.34, 3, 2.867],
+      [-115.82, -159.038],
+      [-123.8, -161.217],
+      [-126.7, -162.009],
+    ],
+  },
+]
 // Different destinations and dwell times at lunch, last orders and rush hour.
 const extras: Tour[] = [
   {
@@ -421,6 +494,14 @@ export function footfall(id: number, m: number) {
   const hour = m / 60
   const between = (a: number, b: number) => Number(a < b ? hour >= a && hour < b : hour >= a || hour < b)
   switch (id) {
+    case 61:
+      return between(9, 23.5)
+    case 62:
+      return between(6, 24)
+    case 63:
+      return between(9.5, 21)
+    case 64:
+      return between(7, 22)
     case 51:
     case 55:
       return between(6, 10) || between(16, 20)
@@ -488,7 +569,8 @@ function alongShops(p: Point, target: Point, w: Bounds, observer?: Point) {
       const side = p[1] < z ? -1 : 1
       for (const k of [side, -side]) {
         const around = z + k * 1.055
-        if (w.clear(x, around, 0.305)) return Math.atan2(Math.sign(dx) * Math.max(0.5, ahead), p[1] - around)
+        if (w.clear(x, around, 0.305))
+          return Math.atan2(Math.sign(dx) * Math.max(0.5, ahead), p[1] - around)
       }
     }
   }
@@ -546,6 +628,7 @@ export function procession(world: Bounds, mobile: boolean) {
     ...tours.slice(0, mobile ? 12 : 18),
     ...districtWalks,
     ...extras.slice(0, mobile ? 4 : 8),
+    ...forkWalks,
   ].map((tour, i) => {
     const stops = tour.stops.map(([x, z, wait = 0, gaze]) => ({ p: w.land(x, z), wait, gaze }))
     const p: Point = [...stops[0].p]
@@ -705,7 +788,8 @@ export function procession(world: Bounds, mobile: boolean) {
       agents[0].index === 1 && agents[1].index === 1 && agents[0].standing && agents[1].standing
     for (const [i, a] of agents.entries()) {
       if (paused?.has(a.tour.actor)) continue
-      if ((visit.stage() !== 'done' && a === customer) || (a === friendVisitor && visit.together())) continue
+      if ((visit.stage() !== 'done' && a === customer) || (a === friendVisitor && visit.together()))
+        continue
       const stop = a.stops[a.index],
         friend = agents[1 - i]
       a.chat = i < 2 && together
@@ -734,7 +818,10 @@ export function procession(world: Bounds, mobile: boolean) {
           a.held = 0
         } else a.held += dt
         const occupied =
-          viewer && a.path.length === 1 && distance(p, a.path[0]) < 2.35 && distance(viewer, a.path[0]) < 1.27
+          viewer &&
+          a.path.length === 1 &&
+          distance(p, a.path[0]) < 2.35 &&
+          distance(viewer, a.path[0]) < 1.27
         if (occupied || a.held > 2.2) {
           a.held = 0
           const destination = a.refuge ?? a.stops[a.index].p
@@ -813,7 +900,8 @@ export function procession(world: Bounds, mobile: boolean) {
       }
       const d = a.speed * dt
       let next = w.move(...p, Math.sin(a.angle) * d, -Math.cos(a.angle) * d)
-      if (distance(p, next) < 0.45 * d) next = w.move(...p, Math.sin(desired) * d, -Math.cos(desired) * d)
+      if (distance(p, next) < 0.45 * d)
+        next = w.move(...p, Math.sin(desired) * d, -Math.cos(desired) * d)
       // The last few centimetres matter when two routes end at the
       // same window. Never displace the person already standing there.
       const { sx, sz } = space.clearance('walker/' + a.tour.actor, ...next, dt, false)

@@ -155,8 +155,10 @@ def pack(source, dest, *, merge=False, ink=False):
     if not re.fullmatch(r"gltfpack 0\.23(?:\.0)?", version):
         raise ValueError(f"Expected gltfpack 0.23.0, found {version}")
     dest.parent.mkdir(parents=True, exist_ok=True)
-    # Leave incomplete GLBs with the Blender intermediates, outside the asset import tree.
-    with tempfile.TemporaryDirectory(dir=source.parent) as tmp:
+    # The workbench output may be on a separate temporary mount. Keep
+    # the final replacement atomic, even when the two volumes differ.
+    stage = source.parent if source.stat().st_dev == dest.parent.stat().st_dev else dest.parent
+    with tempfile.TemporaryDirectory(dir=stage, prefix=".pack-") as tmp:
         packed = Path(tmp) / dest.name
         subprocess.run(
             [

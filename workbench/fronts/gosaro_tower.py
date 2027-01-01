@@ -9,7 +9,7 @@ store they replaced. All coordinates are local metres on the dated survey.
 import json
 from random import Random
 from math import atan2, cos, hypot, pi, sin
-from architecture import H, W, frame, wall, light, plaque, seal, warm, vent
+from architecture import H, W, frame, wall, plaque, seal, warm, vent
 from model import (
     O,
     box,
@@ -35,6 +35,7 @@ from model import (
     set_finish,
 )
 from ribbon import Ribbon
+from kaname_tower import well, casing, channel, transom, light, west_offices, west_entry, west_skin
 
 ivory, silver, soot, coal = 0xCDCBC4, 0xA8A59E, 0x282628, 0x18191C
 teak, cedar, clay = 0x4C2B1B, 0x855537, 0xB7936F
@@ -71,7 +72,9 @@ def high():
                 wall(f, u - 0.663, u + 0.663, 0xE1E3E3, H + 0.044, top - 0.266, -0.302, 0.469)
                 wall(f, u - 0.472, u + 0.472, 0x666964, H + 0.038, H + 1.201, -0.313, 0.128, "Iron")
             wall(f, 0, w, ivory, top - 6.356, top - 0.218, 0.055, 0.14)
-        if k in (5, 6, 10):
+        if k == 7:
+            west_offices(f, w, top, rise)
+        elif k in (5, 6, 10):
             nx = 12 if k == 5 else (28 if k == 6 else 4)
             # Model only the silhouette, mullions and metal cover strips
             # at this height. Blind colours are per window, no per-room light.
@@ -96,10 +99,10 @@ def high():
                             w / nx - 0.091,
                             t,
                         )
-                box(f, "Iron", 0x5C6774, w / 2, 0.061, h + 0.067, w, 0.161, 0.154)
+                transom(f, 0x5C6774, w / 2, 0.061, h + 0.067, w, 0.161, 0.154)
                 pane(f, "Wall", 0x31455B, w / 2, 0.011, h + 0.454, w, 0.583)
             for i in range(nx + 1):
-                box(f, "Iron", 0x2C3543, i * w / nx, 0.012, H + rise * 9.5, 0.052, 0.195, rise * 19.012)
+                channel(f, 0x2C3543, i * w / nx, 0.012, H + rise * 9.5, 0.052, 0.195, rise * 19.012)
             if k in (5, 10):
                 wall(f, 0, w, 0xCCCAC3, top - 8.918, top - 0.198, -0.044, 0.294)
                 seal(f, 0.01, w - 0.01, top - 8.891, top - 0.249, -0.05, 0x969896, 1.81, 2.09)
@@ -133,11 +136,20 @@ def cladding():
     seams.band(H - 0.334, H, 0xABA9A4, -0.178, 0.387, "Iron")
     for i, n in enumerate([6, 7, 2, 10, 4]):
         f, w = frame(i)
+        if i == 4:
+            west_skin(f, w, soffit)
+            continue
         stride = w / n
         for j in range(n):
             x = (j + 0.5) * stride
             z0 = soffit + 0.301 if i != 1 else 8.774
             dz = H - z0 - 0.555
+            if i == 1 and j == 6:
+                # The black frame carries on above the glass at the office end.
+                wall(f, j * stride, w, 0x272D33, 6.451, H-.489, -.054, .217, "Iron")
+                for k in range(5):
+                    pane(f,"Upper_Wall",0x355163, w - stride*(k+.5)/5,-.057,10.849,stride/5-.066,8.764)
+                continue
             if i == 1:
                 pane(f, "Upper_Wall", 0x415567, x, 0.046, 7.587, stride - 0.091, 2.367)
                 box(f, "Iron", 0x23252B, x, 0.001, 7.587, 0.076, 0.165, 2.367)
@@ -153,7 +165,7 @@ def cladding():
                     for h in range(1, 10):
                         pane(f, "Wall", 0x878887, (a + b) / 2, -0.086, z0 + dz * h / 10, b - a - 0.022, 0.019)
                     for x1 in [a + 0.012, b - 0.012]:
-                        box(f, "Iron", 0x827E78, x1, -0.086, z0 + dz / 2, 0.024, 0.038, dz - 0.017)
+                        channel(f, 0x827E78, x1, -0.086, z0 + dz / 2, 0.024, 0.038, dz - 0.017)
                 for ax in [-0.349, 0.349] if i else [0.5]:
                     u = x + ax * stride
                     if i == 0 and j + 1 == n:
@@ -169,7 +181,7 @@ def cladding():
                             0.117 * stride if i else 0.151 * stride,
                             dz / 6 - 0.045,
                         )
-                        box(f, "Iron", 0x2D3036, u, 0.035, z0 + dz * r / 6, stride * 0.142, 0.109, 0.061)
+                        transom(f, 0x2D3036, u, 0.035, z0 + dz * r / 6, stride * 0.142, 0.109, 0.061)
             else:
                 wall(
                     f,
@@ -233,7 +245,17 @@ def storefront(f, a, b, y, n, h=soffit):
     width = b - a
     for i in range(n + 1):
         x = a + width * i / n
-        box(f, "Iron", coal, x, y, (h - 0.103) * 0.5, 0.078, 0.178, h + 0.182, 0.006)
+        # The two end caps used to be bevelled *inside* the canopy and
+        # plinth. Extrude the same 6 mm corner cuts along the exposed post.
+        corners = [
+            (-.033, -.089), (.033, -.089), (.039, -.083), (.039, .083),
+            (.033, .089), (-.033, .089), (-.039, .083), (-.039, -.083),
+        ]
+        add(
+            "Iron", coal,
+            [f(x + u, y + d, z) for z in (-.1425, h + .0395) for u, d in corners],
+            [(j, (j + 1) % 8, (j + 1) % 8 + 8, j + 8) for j in range(8)],
+        )
     for z, t in ((0.043, 0.114), (3.294, 0.079), (4.755, 0.062), (h - 0.043, 0.095)):
         box(f, "Iron", soot, mid, y - 0.032, z, width, 0.158, t)
     pane(f, "Glass", 0xAACBCD, mid, y, 0.501 * h, width - 0.055, h - 0.096)
@@ -245,8 +267,11 @@ def escalator(f):
     for j in range(33):
         x = 0.126 + j * 0.295
         z = 0.063 + j * 0.167
-        box(f, "Iron", 0x4F5050, 0, x, z, 1.079, 0.297, 0.169)
-        box(f, "Wall", 0xE5B537, 0, x - 0.147, z + 0.083, 1.067, 0.021, 0.006)
+        # As at the west entrance, each tread runs between closed
+        # balustrades. Join the tread and riser, including both yellow
+        # edges. No duplicate blocks buried behind the previous step.
+        casing(f, "Iron", 0x4F5050, 0, x, z, 1.079, 0.297, 0.169, (1, 2))
+        casing(f, "Wall", 0xE5B537, 0, x - 0.147, z + 0.083, 1.067, 0.021, 0.006, (1, 2))
     for side in (-1, 1):
         x = 0.62 * side
         for dz, r, role, c in ((0.389, 0.191, "Iron", silver), (1.106, 0.051, "Wall", soot)):
@@ -420,9 +445,12 @@ def cellar():
                 u = x + 0.276 * k + 0.126
                 c = rng.choice([0xD9C9AE, 0x714730, 0x615E3B, 0x822A25])
                 h = rng.uniform(0.26, 0.388)
-                box(O, "Wall", c, u, 13.597, z + 0.0205 + h / 2, 0.233, 0.292, h)
+                # The underside sits flush on the shelf and the rear
+                # face enters the oak back by 6 mm. Retain both returns,
+                # the top and the raised seal on every carton.
+                casing(O, "Wall", c, u, 13.597, z + 0.0205 + h / 2, 0.233, 0.292, h, (1, 2, 3, 5))
                 pane(O, "Wall", milk, u, 13.45, z + 0.188, 0.142, 0.127)
-                box(O, "Wall", c, u, 13.597, z + 0.036 + h, 0.207, 0.036, 0.031)
+                casing(O, "Wall", c, u, 13.597, z + 0.036 + h, 0.207, 0.036, 0.031, (1, 2, 3, 5))
                 if k % 2 == 0:
                     sign(O, "tid" + str((k + j + i) % 3), u, 13.363, z, 0.138, 0.046, "Tag")
     wall(O, 20.135, 30.346, teak, 2.952, 3.813, 13.439, 0.675, "Oak")
@@ -548,12 +576,15 @@ def cellar():
                 (radius, shoulder),
                 (radius - 0.007, shoulder + 0.015),
                 (0.014, 0.269),
-                (0.014, 0.284),
+                # The opaque collar closes the neck. No hidden ring
+                # inside it, nor duplicate faces touching the oak base.
+                (0.014, 0.275),
             ],
             10,
+            False,
         )
         turn(O, "Iron", foil, 0, 0, 0.274, [(0.016, 0), (0.016, 0.04)], 8)
-        turn(O, "Iron", brass, 0, 0, 0.303, [(0.018, 0), (0.018, 0.006)], 8)
+        turn(O, "Iron", brass, 0, 0, 0.303, [(0.018, 0), (0.018, 0.006)], 8, False)
         h = (0.108, 0.087, 0.111, 0.098)[t]
         r = radius + 0.004
         grid(
@@ -736,10 +767,19 @@ def returns():
         r = t * (j + 1) - 0.117
         if j == 6:
             r = nw - 0.871
-        if j not in (3, 6):
+        if j == 6:
+            # Return glass beside the C4 access. This is not a second
+            # independent street entrance, see the public 1F plan.
+            storefront(north, l, r, .68, 5)
+            continue
+        if j != 3:
             storefront(north, l, r, 0.68, 5)
-        box(north, "Wall", 0xB3A389, (l + r) * 0.5, 3.531, -0.114, r - l + 0.867, 7.166, 0.289)
-        box(north, "Iron", silver, (l + r) * 0.5, 3.555, 6.154, r - l + 0.92, 7.126, 0.11)
+        # Match both cuts. A continuous floor across the two bays would
+        # close the B1 opening behind the last glass return of Seijo.
+        deck = 3.938 if j in (4, 5) else 7.166
+        box(north, "Wall", 0xB3A389, (l + r) * 0.5, deck / 2 - .052, -.114, r - l + .867, deck, .289)
+        canopy = 3.886 if j in (4, 5) else 7.126
+        box(north, "Iron", silver, (l + r) * 0.5, canopy / 2 - 0.008, 6.154, r - l + 0.92, canopy, 0.11)
         for k in range(3):
             light(north, l + (k + 0.5) * (r - l) / 3, 1.396, 6.083, 43 if j < 5 else 0, warm)
         if j == 1:
@@ -751,30 +791,38 @@ def returns():
             for x in (m - 1.318, m + 1.318):
                 rod(north, "Iron", soot, (x, 1.361, 3.404), (x, 1.361, 6.117), 0.012)
                 box(north, "Iron", coal, x, 1.361, 6.086, 0.124, 0.122, 0.049)
-        if j in (2, 4, 5):
-            wall(north, l - 0.482, r + 0.432, 0x916643, 0.047, 6.195, 5.285, 0.147, "Oak")
+        if j == 5:
+            # The office core starts behind the last two piers.
+            wall(north, l, r, 0x363A40, .002, 6.125, .941, .063, "Iron")
+            for u in range(14):
+                box(north,"Iron",soot,l+.19+u*(r-l-.38)/13,.794,3.304,.052,.166,5.881)
+        if j in (2, 4):
+            # Move the complete western display together. Its timber
+            # back, boxes and shelf labels stay on the shop side of the lift.
+            fixture = north.at(0, -1.696) if j == 4 else north
+            wall(fixture, l - 0.482, r + 0.432, 0x916643, 0.047, 6.195, 5.285, 0.147, "Oak")
             m = (l + r) / 2
-            box(north, "Oak", teak, m, 4.777, 0.224, r - l - 0.096, 1.048, 0.396)
+            box(fixture, "Oak", teak, m, 4.777, 0.224, r - l - 0.096, 1.048, 0.396)
             for i in range(4):
                 u = l + 0.052 + i * (r - l - 0.104) / 3
-                box(north, "Oak", teak, u, 4.711, 1.566, 0.065, 1.168, 3.07)
+                box(fixture, "Oak", teak, u, 4.711, 1.566, 0.065, 1.168, 3.07)
             for h, z in enumerate((0.455, 1.131, 1.808, 2.485)):
-                box(north, "Oak", 0x573119, m, 4.696, z, r - l - 0.047, 1.209, 0.087)
+                box(fixture, "Oak", 0x573119, m, 4.696, z, r - l - 0.047, 1.209, 0.087)
                 for k in range(15):
                     x = l + (0.5 + k) * (r - l) / 15
                     group = (k // 3 + j + 2 * h) % 4
                     c = [0xE7DABF, 0x744427, 0xB1845B, 0x49502C][group]
                     height = [0.324, 0.432, 0.27, 0.386][group]
                     y = 4.33 + 0.047 * ((k * 13 + j + h) % 3)
-                    box(north, "Wall", c, x, y, z + 0.0435 + height / 2, 0.242, 0.271, height)
-                    pane(north, "Wall", pearl, x, y - 0.14, z + 0.199, 0.156, 0.148)
+                    casing(fixture, "Wall", c, x, y, z + 0.0435 + height / 2, 0.242, 0.271, height, (1, 2, 3, 4, 5))
+                    pane(fixture, "Wall", pearl, x, y - 0.14, z + 0.199, 0.156, 0.148)
                     if k % 3 == 1:
-                        sign(north, "tid" + str(group % 3), x, 4.086, z, 0.143, 0.079, "Tag")
+                        sign(fixture, "tid" + str(group % 3), x, 4.086, z, 0.143, 0.079, "Tag")
             for i in (l + 0.743, r - 0.718):
                 plaque(north, "signage", i, 1.043, 2.384, 0.832, 1.384, "Print", soot)
                 for x in (i - 0.291, i + 0.291):
                     rod(north, "Iron", soot, (x, 1.068, 3.058), (x, 1.068, 6.125), 0.009, 6)
-        if j in (3, 6):
+        if j == 3:
             m = (l + r) / 2
             storefront(north, l, r, 1.143, 4)
             box(north, "Wall", soot, m, 1.099, 2.762, r - l, 0.276, 0.237)
@@ -784,14 +832,22 @@ def returns():
                 rod(north, "Iron", silver, (u, 0.941, 0.83), (u, 0.941, 1.731), 0.019)
                 for h in (0.89, 1.66):
                     rod(north, "Iron", silver, (u, 0.931, h), (u, 1.162, h), 0.018)
-            plaque(north, "brand", m, 0.884, 3.257, 2.177, 0.457, "Lit", soot, 0.158)
-            wall(north, l, r, 0xA37D59, 0.032, 6.331, 7.019, 0.141, "Oak")
-            plaque(north, "floor", l + 1.181, 6.917, 1.384, 1.021, 1.716, "Lit", soot, 0.106)
-            for u in (r - 1.985, r - 1.289):
-                box(north, "Iron", 0x928F87, u, 6.933, 1.237, 0.682, 0.179, 2.479)
+            plaque(north, "entrance", m, 0.884, 3.257, 2.481, 0.342, "Lit", soot, 0.158)
+            # Keep a free, continuous sight line through the airlock to
+            # the main concourse. Only side panels carry directory signs.
+            box(north,"Wall",0xAF9B82,m,9.496,-.094,r-l,4.962,.244)
+            box(north,"Iron",soot,m,9.53,6.135,r-l,4.972,.179)
+            wall(north,l,r,0x74614B,.022,6.255,11.975,.17,"Oak")
+            for u in (l+.611,r-.611):
+                wall(north,u-.559,u+.559,0x9A765B,.028,6.27,5.74,.465,"Oak")
+                plaque(north,"floor",u,5.65,1.387,.938,1.573,"Lit",soot,.108)
+                light(north,u,8.31,5.957,27,warm)
+            plaque(north,"call",m,11.889,2.332,3.056,.582,"Lit")
+            for u in (l+1.316,r-1.316):
+                box(north, "Iron", 0x928F87, u, 5.864, 1.237, 0.682, 0.179, 2.479)
             box(north, "Twill", 0x584535, m, 2.281, 0.041, 3.151, 1.654, 0.017)
     # Ground line running past the Kinko's return, service doors and core.
-    for side in (2, 3, 4):
+    for side in (2, 3):
         f, w = frame(side)
         span = w + left / 0.654 if side == 2 else w
         wall(f, 0, span, 0xA8A7A4, -0.223, 6.625, 0.036, 0.357)
@@ -814,11 +870,13 @@ def returns():
                         8,
                     )
             plaque(f, "charge", 2.714, -0.053, 3.151, 1.376, 0.531, "Print", soot)
+    west_entry(*frame(4), north, nw, soffit)
     # Plate direction determines the intersection, so there is no reveal gap.
     wall(O, left - 0.041, left + 0.212, soot, -0.199, 6.354, front - 0.029, 0.29, "Iron")
 
 
 outlines.update(json.loads((output / "type-tower.json").read_text()))
+stairwell = well(frame(4)[0])
 high()
 cladding()
 foyer()
@@ -828,6 +886,12 @@ bakery(left, front)
 cellar()
 returns()
 views = {
+    "well": (frame(4)[0](5.08,-1.75,1.601), frame(4)[0](8.775,10.283,3.437), 56),
+    "service": (frame(4)[0](10.283,-4.971,1.649),frame(4)[0](16.759,.084,1.901),51),
+    "drive": (frame(4)[0](19.644,-8.965,1.66),frame(4)[0](24.702,0.412,2.422),63),
+    "lobby": (frame(4)[0](2.611,-2.648,1.562),frame(4)[0](4.754,4.723,2.477),66),
+    "west": (frame(4)[0](7.241,-12.46,1.633), frame(4)[0](6.187,.242,3.519), 63),
+    "azalea": (north(32.61,-10.86,1.644), north(25.63,.881,3.077), 75),
     "front": ((19.475, -27.876, 4.119), (14.675, 4.281, 8.123), 54),
     "detail": ((8.265, -4.698, 1.712), (14.936, 4.895, 2.389), 48),
     "wine": ((28.744, 3.314, 1.61), (30.621, 6.178, 1.408), 49),

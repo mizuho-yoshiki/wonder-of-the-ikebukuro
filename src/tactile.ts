@@ -21,6 +21,9 @@ import {
   west,
   localWest,
 } from './west.ts'
+import { kanameCrossings } from './kanamePlan.ts'
+import { collegeSide, northSide } from './kanameGarden.ts'
+import { atAnnex, annexYaw } from './shops/junctionSites.ts'
 import { avenueStairs, avenueCrossings } from './avenuePlan.ts'
 import { c9, hoods, parkStair } from './junctionAccess.ts'
 import {
@@ -80,12 +83,51 @@ const westFork: Point = [53.95, -102.04],
   northFork: Point = [55.59, -102.04]
 export const takeawayBend = gate9.head.at(-3.35, 8.72)
 // The station pavement passes on the shop side of all three hoods.
-// At 10 and 11 the same guide reaches opposite ends of the warning
-// strips because the landings face in opposite directions.
+// At exit 10 the rib turns at the brick lamp, then meets the centre
+// of the warning strip. At 11 and 12 it reaches the ends of the rows.
+const gate10 = avenueRows[2].head
+const lampTurn = gate10.at(0, -1.93)
 export const hopeTurns = [
-  avenueRows[2].head.at(-4.49, -0.73),
+  gate10.at(-4.49, -1.93),
   avenueRows[3].head.at(4.63, -0.73),
   avenueRows[4].head.at(4.34, -0.73),
+]
+const [hotelFork, collegeFork, officeFork, strixFork] = kanameCrossings
+const stairsTurn = atAnnex(1.575, -1.624)
+const veloceEnd = atAnnex(-11.025, -1.624)
+const hotelTurn = atAnnex(7.422, -1.624)
+const stairsLip = atAnnex(1.575, -0.31)
+const hotelLip = atAnnex(7.422, -0.31)
+const collegeBend: Point = [-169.24, -167.566]
+// C1b and the hotel share one entrance bay, two distinct warning
+// modules. Keep the brass strips under the canopy in the Blender file.
+// Drop a studded plate at every branch. No crossing of the service
+// drive at the ramen shop or speculative extension to C4.
+export const kanameRibs: Point[][] = [
+  [stairsLip, stairsTurn],
+  [hotelLip, hotelTurn],
+  [veloceEnd, stairsTurn],
+  [stairsTurn, hotelTurn],
+  [hotelTurn, hotelFork[0]],
+  [
+    hotelFork[1],
+    [-189.72, -181.166],
+    [-187.95, -180.55],
+    [-184.12, -178.265],
+    [-182.868, -176.22],
+    collegeFork[0],
+  ],
+  [collegeFork[1], collegeBend],
+  [collegeBend, [-166.56, -167.91], officeFork[0]],
+  [
+    collegeBend,
+    [-174.292, -165.599],
+    collegeSide(-189.44, false, 1.721),
+    collegeSide(-203.77, false, 1.721),
+  ],
+  [officeFork[1], [-156.51, -168.122], [-154.624, -167.585], [-152.979, -164.83]],
+  [strixFork[0], [-137.709, -187.26], northSide(-146.31, 2.676), northSide(-173.81, 2.702)],
+  [strixFork[1], [-126.174, -187.09], [-125.047, -184.023]],
 ]
 export const tactile: Point[][] = [
   [
@@ -134,7 +176,7 @@ export const tactile: Point[][] = [
   [theatreTurn, [theatreCrossing[0][0], -39.79]],
   [theatreCrossing[1], northWalk[0]],
   [[60.6, -101.58], rotaryCrossing[0], [59, -103.94], ...hopeTurns, avenueRows[4].tiles.at(-1)!],
-  [hopeTurns[0], avenueRows[2].tiles[0]],
+  [hopeTurns[0], lampTurn, gate10.outside],
   [hopeTurns[1], avenueRows[3].tiles.at(-1)!],
   // Landing and return from the unsignalled street to the arcade.
   [[23.12, 36.94], [22.67, 39.9], annexBend, glassDoor, clockBend, [15.41, 54.57]],
@@ -156,6 +198,7 @@ export const tactile: Point[][] = [
   [airJunction, airBoarding],
   [northFork, rotaryCrossing[0]],
   [arcadeBend, avenueCrossings[1][1]],
+  ...kanameRibs,
 ]
 // Both lanes of the wide entrances or the full width of the 2a flight.
 // Keep the half modules within the cheeks. The same grid drives the
@@ -170,6 +213,7 @@ export const gateRows = hoods.map((head) => {
 export const warning: Point[] = [
   ...avenueRows.flatMap((r) => r.tiles),
   ...hopeTurns,
+  lampTurn,
   takeawayBend,
   // Interior vertices of the long run need explicit plates. The two
   // ends (farLane and airBoarding) are already collected below.
@@ -207,13 +251,15 @@ const stationYaw = Math.atan2(
   stationCrossing[1][0] - stationCrossing[0][0],
 )
 export function landingYaw(p: Point) {
+  if ([stairsLip, hotelLip, stairsTurn, hotelTurn, veloceEnd].includes(p)) return annexYaw
   if (p === c9.outside) return c9.yaw - Math.PI / 2
   for (const pair of avenueCrossings)
     if (pair.includes(p)) return Math.atan2(pair[0][1] - pair[1][1], pair[1][0] - pair[0][0])
   for (const { head, tiles } of avenueRows) if (tiles.includes(p)) return head.yaw
+  if (p === lampTurn) return gate10.yaw
   if (hopeTurns.includes(p)) return avenueRows[hopeTurns.indexOf(p) + 2].head.yaw
   for (const { head, tiles } of gateRows) if (tiles.includes(p)) return head.yaw
-  for (const [a, b] of [...clockCrossings, ...junctionCrossings])
+  for (const [a, b] of [...clockCrossings, ...junctionCrossings, ...kanameCrossings])
     if (p === a || p === b) return Math.atan2(a[1] - b[1], b[0] - a[0])
   if (p === bankBend || northLandings.includes(p) || rideNodes.some((row) => row.includes(p)))
     return azaleaYaw

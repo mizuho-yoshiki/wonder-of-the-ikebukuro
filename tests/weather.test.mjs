@@ -14,7 +14,7 @@ import {
   twilight,
   waterLeft,
 } from '../src/streetWeather.ts'
-import { clipGround, pavementRuns, pavingMask } from '../src/pavementWater.ts'
+import { clipGround, pavementRuns, pavingMask, waterFrame } from '../src/pavementWater.ts'
 import { rainStops } from '../src/rainStops.ts'
 import { warning, tactile } from '../src/tactile.ts'
 import { bays, west, stationAt } from '../src/west.ts'
@@ -53,11 +53,15 @@ test('どの天気から始めても、ひと晩の雨がやみ、朝の路面�
   }
   assert.equal(cycleWater('morning', 0).water, 0)
   assert.equal(cycleWater('morning', 180).water, 0.81)
-  assert.deepEqual([0, dryingSeconds / 2, dryingSeconds, dryingSeconds + 10].map(waterLeft), [1, 0.5, 0, 0])
+  assert.deepEqual(
+    [0, dryingSeconds / 2, dryingSeconds, dryingSeconds + 10].map(waterLeft),
+    [1, 0.5, 0, 0],
+  )
 })
 
 test('雨上がりと乾燥中のリンクは時刻と残った水を保存し、不正な値を持ち越さない', () => {
-  for (const val of [null, '0', 'NaN', '1.22', '3', '.0011', '-8', 'x']) assert.equal(parseDamp(val), damp)
+  for (const val of [null, '0', 'NaN', '1.22', '3', '.0011', '-8', 'x'])
+    assert.equal(parseDamp(val), damp)
   const link = (sky, water) =>
     new URL(
       placeLink('https://test.invalid/?wet=88&bad=true', {
@@ -83,8 +87,11 @@ test('雨上がりと乾燥中のリンクは時刻と残った水を保存し�
 
 test('濡れマスクは屋根の下と隙間、信号待ちの警告ブロックと分岐を分ける', () => {
   const { data, width } = pavingMask(pavementRuns()).image
+  const { left, top, metres } = waterFrame
   const read = (x, z, k = 0) =>
-    data[2 * (width * Math.floor((z + 224) * 4) + Math.floor((x + 128) * 4)) + k]
+    data[2 * (width * Math.floor((z - top) / metres) + Math.floor((x - left) / metres)) + k]
+  assert.equal(read(-191.22, -205.98), 255)
+  assert.equal(read(-191.22, -201.76), 0)
   for (const stop of Object.values(rainStops))
     for (const p of stop.places) assert.equal(read(...p), 255, String(p))
   assert.equal(read(-5, -39), 255)
@@ -93,7 +100,8 @@ test('濡れマスクは屋根の下と隙間、信号待ちの警告ブロッ�
   assert.equal(read(...west(bays[0].u, bays[0].d)), 255)
   assert.equal(read(...stationAt(8, -2)), 255)
   assert.equal(read(...stationAt(8, 4)), 0)
-  for (const [x, z] of [...warning, ...tactile.flat()]) assert.equal(read(x, z, 1), 255, [x, z].join(','))
+  for (const [x, z] of [...warning, ...tactile.flat()])
+    assert.equal(read(x, z, 1), 255, [x, z].join(','))
 })
 
 test('水面からの反射では地下だけが近クリップ面より外になる', () => {

@@ -32,9 +32,15 @@ import { Bounds } from '../src/bounds.ts'
 
 function sheets(labels) {
   for (const [i, [x, y, w, h]] of labels.entries()) {
-    assert.ok(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= 2048 && y + h <= 1024, [x, y, w, h].join(','))
+    assert.ok(
+      x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= 2048 && y + h <= 1024,
+      [x, y, w, h].join(','),
+    )
     for (const [a, b, u, v] of labels.slice(0, i)) {
-      assert.ok(x + w <= a || a + u <= x || y + h <= b || b + v <= y, [x, y, w, h] + ' vs ' + [a, b, u, v])
+      assert.ok(
+        x + w <= a || a + u <= x || y + h <= b || b + v <= y,
+        [x, y, w, h] + ' vs ' + [a, b, u, v],
+      )
     }
   }
 }
@@ -105,6 +111,9 @@ test('店巡りの地区ボタンは全景に合わせ、営業前・閉店後�
       'tower',
       'seims',
       'stone',
+      'hotel-west',
+      'superhotel',
+      'daichiya',
     ],
   )
   for (const description of [
@@ -161,7 +170,8 @@ function checkAisle(shop, points, key) {
       const near = Math.min(xyz[a + 2], xyz[b + 2], xyz[c + 2]),
         far = Math.max(xyz[a + 2], xyz[b + 2], xyz[c + 2])
       for (const [u, v] of samples) {
-        if (l > u + clearance || r < u - clearance || near > v + clearance || far < v - clearance) continue
+        if (l > u + clearance || r < u - clearance || near > v + clearance || far < v - clearance)
+          continue
         const d = Math.hypot(Math.max(l - u, u - r, 0), Math.max(near - v, v - far, 0))
         assert.ok(d >= clearance, key + ' at ' + [u, v] + ' gap ' + d + ' m')
       }
@@ -249,7 +259,10 @@ for (const mobile of [false, true])
       } = shop
       assert.equal(probeFor(key, shop.position), shopProbes.length + westProbes.length + i)
       assert.equal(probeFor(key, { x: x + 10, z }), -1)
-      assert.ok(Math.hypot(x + 0.7 * Math.sin(y) - px, z + 0.7 * Math.cos(y) - pz) < 0.001, key + ' origin')
+      assert.ok(
+        Math.hypot(x + 0.7 * Math.sin(y) - px, z + 0.7 * Math.cos(y) - pz) < 0.001,
+        key + ' origin',
+      )
       assert.ok(Math.cos(t + y - Math.PI) > 0.999999, key + ' outward')
     }
     const file = readFileSync('src/models/foodStreet.webp')

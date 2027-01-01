@@ -1,3 +1,4 @@
+import { kanameCrossings, kanameWidths } from './kanamePlan.ts'
 import { avenueCrossings, avenueWidths, avenueStairs } from './avenuePlan.ts'
 import { atPharmacy } from './shops/drugPlan.ts'
 import { vestibule, porchEnd } from './theatreCourt.ts'
@@ -35,7 +36,16 @@ import {
   subway,
   foot,
 } from './west.ts'
-import { atOutfitter, outfitterLocal, itPodium, superseded } from './shops/junctionSites.ts'
+import { clockwise } from './shops/frontSites.ts'
+import {
+  atOutfitter,
+  atAnnex,
+  annexLocal,
+  outfitterLocal,
+  infillBuildings,
+  superseded,
+  facadeOutline,
+} from './shops/junctionSites.ts'
 import { overview as area, type Point } from './bounds.ts'
 import { door, foyer, hall, inCafe, inHall } from './district.ts'
 import { nearby, shots, spots, spotKey } from './shots.ts'
@@ -48,20 +58,21 @@ const minX = Math.floor(area.west) - 10,
 const mapWidth = 158 - minX,
   mapHeight = area.south + 10 - minZ
 const labels = [
-  ['駅西口', 'station', 115, -91],
-  ['ゲーム', 'taito', 54, -63],
-  ['大通り', 'avenue', 34, -115],
-  ['劇場', 'atrium', -83, -25],
-  ['バス停', 'bus', -16, -58],
-  ['路地', 'alley', 97, -27],
-  ['通り', 'ramen', 92, 19],
-  ['噴水', 'meet', -26, 24],
-  ['カフェ', 'counter', 29, 42],
-  ['五差路', 'gosaro', -69, -100],
+  ['駅西口', 'station', 112, -112],
+  ['ゲーム', 'taito', 31, -56],
+  ['大通り', 'avenue', 13, -129],
+  ['劇場', 'atrium', -109, -17],
+  ['バス停', 'bus', -51, -71],
+  ['路地', 'alley', 113, -37],
+  ['通り', 'ramen', 108, 34],
+  ['噴水', 'meet', -51, 37],
+  ['カフェ', 'counter', 24, 43],
+  ['五差路', 'gosaro', -74, -132],
+  ['二又', 'futamata', -168, -137],
 ] as const
 
-// At 320px viewport width the largest 3-character button fits in 56 x 31
-// map units. When a label covers the player, move its line and button together.
+// On a 320 px screen the widest pin fits in 70 x 38 map units.
+// Keep the tap padding and player marker clear as pins move.
 function mapLabels(x: number, z: number) {
   const pins = labels.map(([title, slug, u, v]) => ({
     title,
@@ -70,25 +81,37 @@ function mapLabels(x: number, z: number) {
     v: Number(v),
   }))
   for (const pin of pins) {
-    const visible = (a: number, b: number) => Math.abs(x - a) > 36 || Math.abs(z - b) > 24
+    const visible = (a: number, b: number) => Math.abs(x - a) > 46 || Math.abs(z - b) > 29
     if (visible(pin.u, pin.v)) continue
     let best = Infinity,
       chosen: Point | undefined
-    for (let dx = -90; dx <= 90; dx += 6)
-      for (let dz = -96; dz <= 96; dz += 6) {
-        const cost = dx * dx + dz * dz
+    for (let dx = -144; dx <= 144; dx += 6)
+      for (let dz = -144; dz <= 144; dz += 6) {
+        let cost = dx * dx + dz * dz
         if (cost >= best) continue
         const a = pin.u + dx,
           b = pin.v + dz
         if (
-          a < minX + 33 ||
-          a > minX + mapWidth - 33 ||
-          b < minZ + 19 ||
-          b > minZ + mapHeight - 19 ||
+          a < minX + 38 ||
+          a > minX + mapWidth - 38 ||
+          b < minZ + 24 ||
+          b > minZ + mapHeight - 24 ||
           !visible(a, b)
         )
           continue
-        if (pins.some((p) => p !== pin && Math.abs(a - p.u) < 58 && Math.abs(b - p.v) < 33)) continue
+        // Keep the visible buttons separate. Penalise a shared tap margin
+        // before moving a label across the whole neighbourhood.
+        for (const other of pins) {
+          if (other === pin) continue
+          const du = Math.abs(a - other.u),
+            dv = Math.abs(b - other.v)
+          if (du < 72 && dv < 41) {
+            cost = Infinity
+            break
+          }
+          if (du < 82 && dv < 53) cost += 900
+        }
+        if (cost >= best) continue
         best = cost
         chosen = [a, b]
       }
@@ -158,6 +181,7 @@ const groups = [
   ['西口公園の外周', ['parkfold', 'parkchain', 'ringwalk', 'westpark']],
   ['タクシーと広場', ['taxiline', 'islandflowers']],
   ['西口五差路', ['gosaro', 'it-tower', 'seims', 'excelsior', 'mizuki', 'taiyaki', 'capsule']],
+  ['五差路から二又交番へ', ['azalea-west', 'yokocho', 'kaneko', 'c1b', 'futamata', 'rikkyo', 'it-west']],
   ['豊島合同庁舎と南のカメラ店', ['cycles', 'tantan', 'film']],
   ['バスと横断歩道', ['boarding', 'waiting', 'junction']],
   ['北の細道', ['barber', 'parlor', 'bouquet', 'tsukemen', 'guitar']],
@@ -208,7 +232,16 @@ const groups = [
   ],
   [
     '劇場の館内と両側の通り',
-    ['atriumview', 'hallleft', 'hallright', 'wellside', 'westdoors', 'westwalk', 'eaststeps', 'eastlane'],
+    [
+      'atriumview',
+      'hallleft',
+      'hallright',
+      'wellside',
+      'westdoors',
+      'westwalk',
+      'eaststeps',
+      'eastlane',
+    ],
   ],
   ['劇場と公園', ['atrium', 'gallery', 'meet', 'appointment']],
   ['北の店と裏通り', ['sushi', 'produce', 'soba', 'service']],
@@ -240,6 +273,44 @@ function areaName(x: number, z: number) {
   if (z > -159 && z < -149 && x > -36 && x < -25) return '池袋駅　C9出口前'
   if (z < -159 && z > -181 && x > -35 && x < -10) return 'みずき通り'
   if (z <= -181 && x > -45 && x < -10) return '劇場通り　五差路北側'
+  if (x < -128.6 && z < -139) {
+    // Longitudinal and transverse distance along the north shopfronts.
+    const curb = z + 196.52 - 0.281 * (x + 163.1)
+    if (x < -180 && curb < 7) {
+      const [u, d] = annexLocal(x, z)
+      if (u >= -0.23 && u < 6.1 && d > -4.3) return '池袋駅　C1b出口前'
+      return u < 0 ? '要町通り　ベローチェ前' : 'スーパーホテル前'
+    }
+    // The triangular waiting area serves both zebras. Its shop-facing
+    // edge is set back from the two landings, not a line of constant Z.
+    const [ax, az] = kanameCrossings[1][1]
+    const [bx, bz] = kanameCrossings[2][0]
+    const u = Math.max(0, Math.min(1, (x - ax) / (bx - ax)))
+    if (Math.hypot(x - ax - u * (bx - ax), z - az - u * (bz - az)) < 2.45) return '池袋二又交番前'
+    if (x < -170 && z > -170.5 && z > -173.6 - 0.402 * (x + 186.2)) return '立教通り'
+    if (curb < 5.85) {
+      if (x < -175.45) return '池袋二丁目　ホテル脇の路地'
+      if (x < -171.66) return '要町通り　グレート・インディア前'
+      if (x < -163.42) return '要町通り　池袋商店前'
+      if (x < -154.64) return '要町通り　金子園前'
+      if (x < -148.32) return '要町通り　タケヤ前'
+      if (x < -136.57) return '要町通り　ドコモショップ前'
+      if (z < -188) return '池袋二丁目　ホテル脇の横丁'
+    }
+    if (x < -191 && z < -178 && z > -189) {
+      // Project onto the shared line of shopfronts. A world-x test
+      // moves the boundary by a metre at the kerb.
+      const along = -(x + 198.22) * 0.961524 - (z + 179.88) * 0.274721
+      if (along > 3.82) return '要町通り　ラーメン豚山前'
+      if (along > 0) return '要町通り　福しん前'
+      return '要町通り　日乃屋カレー前'
+    }
+    if (x < -161.7 && z < -171.5) return '池袋二又交番前'
+    if (x < -164.6 && z >= -171.5 && z < -158) return '立教通り　ランドセル館前'
+    if (z > -172 && x < -153) return 'IT tower TOKYO 西側'
+    if (z > -171) return '要町通り　IT tower TOKYO 北側'
+    return '要町通り'
+  }
   if (z < -172 && x < -79) {
     if (x < -113) return '要町通り　ホテルストリックス東京前'
     if (x < -100) return '要町通り　須藤石材前'
@@ -332,7 +403,7 @@ function base(city: District) {
   return (
     polygon(theatreApron, '#344353') +
     city.roads.map((o) => polygon(o.p, o.type.startsWith('車') ? '#121e2d' : '#344353')).join('') +
-    [...city.buildings, itPodium]
+    [...city.buildings, ...infillBuildings]
       .filter((b) => !entrances.has(b.id.slice(5, 13)) && !superseded.has(b.id.slice(5, 13)))
       .filter((b) =>
         b.p.some(
@@ -341,20 +412,32 @@ function base(city: District) {
       )
       .map((b) =>
         polygon(
-          b.p,
+          facadeOutline(b.id.slice(5, 13), clockwise(b.p)),
           ['b81b6dfb', '98b7ddab', '9de1668d'].includes(b.id.slice(5, 13)) ? '#506571' : '#374350',
         ),
       )
       .join('') +
     '<path d="M-35,-36 L18,-36 Q30,-35 29,-20 L26,20 Q25,29 17,29 L-27,29 Z" fill="#214a46" opacity=".82"/>' +
-    [...junctionCrossings, ...avenueCrossings, cornerCrossing, rotaryCrossing, stationCrossing]
+    [
+      ...junctionCrossings,
+      ...avenueCrossings,
+      ...kanameCrossings,
+      cornerCrossing,
+      rotaryCrossing,
+      stationCrossing,
+    ]
       .map(
         ([[x, z], [a, b]], i) =>
-          `<path d="M${x} ${z} L${a} ${b}" stroke="#7f99a4" stroke-width="${zebraWidths[i] ?? avenueWidths[i - junctionCrossings.length] ?? 3.8}" stroke-dasharray="1.28 .94"/>`,
+          `<path d="M${x} ${z} L${a} ${b}" stroke="#7f99a4" stroke-width="${zebraWidths[i] ?? avenueWidths[i - junctionCrossings.length] ?? kanameWidths[i - junctionCrossings.length - avenueCrossings.length] ?? 3.8}" stroke-dasharray="1.28 .94"/>`,
       )
       .join('') +
     polygon(
-      [atOutfitter(0.614, 0), atOutfitter(0.614, 4.28), atOutfitter(10.271, 4.28), atOutfitter(10.271, 0)],
+      [
+        atOutfitter(0.614, 0),
+        atOutfitter(0.614, 4.28),
+        atOutfitter(10.271, 4.28),
+        atOutfitter(10.271, 0),
+      ],
       '#344353',
     ) +
     polygon(
@@ -366,6 +449,18 @@ function base(city: District) {
       ],
       '#64b2b3',
     ) +
+    polygon(
+      [
+        atAnnex(0.16, 0),
+        atAnnex(5.93, 0),
+        atAnnex(5.93, 2.78),
+        atAnnex(3.4, 2.78),
+        atAnnex(3.4, 8.19),
+        atAnnex(0.16, 8.19),
+      ],
+      '#64b2b3',
+    ) +
+    '<text x="-190" y="-208" font-size="3.46" fill="#aaf6ea" text-anchor="middle">C1b</text>' +
     [...hoods, c9, ...avenueStairs]
       .map(({ width, run, at }) => {
         const d = width / 2
@@ -544,7 +639,7 @@ export function cartography(city: District) {
           )
         })
         .join('') +
-      '</div><div class="mapkey">地名を押すと移動します。金色の点線は公園から駅へ向かう2つの道です。劇場側で渡って北のバス停を通る道と、店沿いの道が駅前で合流します。水色の破線は広場の階段とエレベーターを結ぶ地下通路です。駅前の青は地下駐車場への階段、橙は地下通路の入口です。青緑は五差路のC6〜C9、公園前の1b・2a、駅前の8〜' +
+      '</div><div class="mapkey">地名を押すと移動します。金色の点線は公園から駅へ向かう2つの道です。劇場側で渡って北のバス停を通る道と、店沿いの道が駅前で合流します。水色の破線は広場の階段とエレベーターを結ぶ地下通路です。駅前の青は地下駐車場への階段、橙は地下通路の入口です。青緑は二又交番前のC1b、五差路のC6〜C9、公園前の1b・2a、駅前の8〜' +
       avenueStairs[avenueStairs.length - 1].code +
       '番です。各入口の地上部分まで歩けます。</div>'
     )

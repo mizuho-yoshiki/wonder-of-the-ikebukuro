@@ -11,7 +11,7 @@ const root = 'https://shop.invalid/assets/'
 
 // Use the real packaged GLBs, GLTFLoader and texture transforms. Only
 // substitute pixels for the browser's JPEG/WebP decoder.
-function browser(t, { transfer, decode } = {}) {
+function browser(t, { transfer, decode, beforeRead } = {}) {
   const requests = []
   const images = []
   const sizes = new Map([...bank.files].map(([name, bytes]) => [bytes.length, name.split('-')[1]]))
@@ -37,7 +37,10 @@ function browser(t, { transfer, decode } = {}) {
     delete globalThis.self
   })
   t.mock.method(globalThis, 'fetch', async (url, options) => {
-    if (String(url).startsWith('blob:')) return fetch(url, options)
+    if (String(url).startsWith('blob:')) {
+      if (beforeRead) await beforeRead(String(url))
+      return fetch(url, options)
+    }
     const name = String(url).split('/').pop()
     if (name.endsWith('.glb')) return new Response(name.startsWith('f_bank') ? bank.model : family.model)
     const data = bank.files.get(name)
@@ -209,5 +212,82 @@ test('先の棟が他の画像を待っている間でも次の棟が復号を�
     waiting.resolve()
     await initial
   }
+  assert.ok(images.every((i) => i.closed === 1))
+})
+
+test('閉じた棟の画像をブラウザがまだ開いていなくても、解放時に復号を壊さない', async (t) => {
+  // WebKit may start reading the blob one task later than GLTFLoader.
+  // Suspend exactly that handoff for one JPEG, before fetch opens the URL.
+  const pause = Promise.withResolvers(),
+    reading = Promise.withResolvers()
+  const create = URL.createObjectURL,
+    jpg = new Set()
+  const created = t.mock.method(URL, 'createObjectURL', (blob) => {
+    const url = create(blob)
+    if (blob.type === 'image/jpeg') jpg.add(url)
+    return url
+  })
+  const revoked = t.mock.method(URL, 'revokeObjectURL')
+  const consoleError = t.mock.method(console, 'error', () => {})
+  let first = true
+  const { images, requests, load } = browser(t, {
+    beforeRead(url) {
+      if (!first || !jpg.has(url)) return
+      first = false
+      reading.resolve(url)
+      return pause.promise
+    },
+  })
+  const ctl = new AbortController()
+  const previous = load('bank', ctl)
+  const held = await reading.promise
+  ctl.abort()
+  const early = revoked.mock.calls.some((c) => c.arguments[0] === held)
+  const current = await load('family')
+  pause.resolve()
+  await assert.rejects(previous, { name: 'AbortError' })
+  assert.equal(requests.length, 4)
+  assert.equal(current.twill.image.closed, 0)
+  current.dispose()
+  assert.equal(early, false, 'JPEG URL was revoked before WebKit could read it')
+  assert.equal(consoleError.mock.callCount(), 0)
+  assert.equal(revoked.mock.calls.filter((c) => c.arguments[0] === held).length, 1)
+  assert.equal(created.mock.callCount(), revoked.mock.callCount())
+  assert.ok(images.every((i) => i.closed === 1))
+})
+
+test('最後の店舗が離れても復号が停止したままなら旧URLを回収し、遅れて完了しても二重に解放しない', async (t) => {
+  const started = Promise.withResolvers(),
+    resume = Promise.withResolvers()
+  const { images, load } = browser(t, {
+    decode(name) {
+      if (name === 'grain') {
+        started.resolve()
+        return resume.promise
+      }
+    },
+  })
+  const created = t.mock.method(URL, 'createObjectURL')
+  const revoked = t.mock.method(URL, 'revokeObjectURL')
+  const controller = new AbortController()
+  const stale = load('bank', controller)
+  await started.promise
+  await new Promise(setImmediate)
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  controller.abort()
+  const grain = created.mock.calls.find(
+    (c) => c.arguments[0].size === [...bank.files].find(([n]) => n.startsWith('shop-grain'))[1].length,
+  ).result
+  const calls = () => revoked.mock.calls.filter((c) => c.arguments[0] === grain).length
+  try {
+    t.mock.timers.tick(119999)
+    assert.equal(calls(), 0)
+    t.mock.timers.tick(1)
+    assert.equal(calls(), 1)
+  } finally {
+    resume.resolve()
+    await assert.rejects(stale, { name: 'AbortError' })
+  }
+  assert.equal(calls(), 1)
   assert.ok(images.every((i) => i.closed === 1))
 })

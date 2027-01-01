@@ -4,6 +4,7 @@ Run in system Python with Pillow, numpy and fonttools before launching Blender.
 """
 
 import json
+from tempfile import TemporaryDirectory
 from functools import lru_cache
 from pathlib import Path
 import os
@@ -95,7 +96,25 @@ def badge(x, y, r, c, t, bg=paper):
     text(t, x, y, int(r * 1.2), bg, "sb", int(1.45 * r))
 
 
-def sheet(name, width, *, lossless=False, quality=94, chroma=0):
+def _fill_gaps(shelf, width):
+    """Fit tall blades beside shorter prints, including each 6px bleed."""
+    placed = {}
+    occupied = []
+    for key, (_, _, w, h) in shelf.items():
+        # Every possible leftmost placement touches a right edge or x=0.
+        # Settle on the highest intersecting top. Break ties to the left.
+        candidates = {0, *(r for _, r, _ in occupied)}
+        y, x = min(
+            (max((b for l, r, b in occupied if x < r and x + w + 12 > l), default=0), x)
+            for x in candidates
+            if x + w + 12 <= width
+        )
+        placed[key] = (x + 6, y + 6, w, h)
+        occupied.append((x, x + w + 12, y + h + 12))
+    return placed, max(b for _, _, b in occupied)
+
+
+def sheet(name, width, *, lossless=False, quality=94, chroma=0, compact=False):
     # Shelf packing with replicated border pixels, never neighbouring price labels.
     xy = {}
     x = y = bottom = 0
@@ -106,16 +125,33 @@ def sheet(name, width, *, lossless=False, quality=94, chroma=0):
         xy[key] = (x + 6, y + 6, img.width, img.height)
         bottom = max(bottom, y + img.height + 12)
         x += img.width + 12
+    if compact and xy:
+        dense, extent = _fill_gaps(xy, width)
+        # Preserve the original UVs if the padded texture would be just as tall.
+        if (extent + 31) // 32 < (bottom + 31) // 32:
+            xy, bottom = dense, extent
     atlas = Image.new("RGB", (width, ((bottom + 31) // 32) * 32), ink)
     for key, (x, y, w, h) in xy.items():
         pixels = np.pad(np.asarray(images[key]), ((6, 6), (6, 6), (0, 0)), mode="edge")
         atlas.paste(Image.fromarray(pixels), (x - 6, y - 6))
-    if lossless:
-        # Crisp flat artwork compresses better without JPEG ringing at the stroke edges.
-        atlas.save(out / (name + ".png"), optimize=True)
-    else:
-        atlas.save(out / (name + ".jpg"), quality=quality, subsampling=chroma, optimize=True)
-    (out / (name + ".json")).write_text(json.dumps(xy))
+    # Never truncate a plate shared with a cached build. Replace only the
+    # current output path after both the image and UV table are complete.
+    with TemporaryDirectory(dir=out) as folder:
+        image = Path(folder) / (name + (".png" if lossless else ".jpg"))
+        data = Path(folder) / (name + ".json")
+        if lossless:
+            atlas.save(image, optimize=True)
+        else:
+            atlas.save(image, quality=quality, subsampling=chroma, optimize=True)
+        data.write_text(json.dumps(xy))
+        # A pair of renames cannot be atomic as a unit. Retire the
+        # previous UV table first. An interrupted write now fails closed
+        # at the mandatory JSON read, never binding old UVs to new ink.
+        prior = out / data.name
+        if prior.exists():
+            prior.replace(Path(folder) / "previous.uv")
+        image.replace(out / image.name)
+        data.replace(prior)
     print(name, atlas.size, len(xy))
     images.clear()
 

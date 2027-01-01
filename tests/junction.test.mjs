@@ -1,6 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import city from '../public/city.json' with { type: 'json' }
+import raw from '../public/city.json' with { type: 'json' }
+import { newFootways } from '../src/kanamePlan.ts'
+const city = { ...raw, roads: newFootways(raw.roads) }
 import { Bounds, edgeDistance } from '../src/bounds.ts'
 import {
   theatreApron,
@@ -82,7 +84,7 @@ for (const { p, id } of city.buildings) {
   const lot = id.slice(5, 13)
   if (superseded.has(lot)) continue
   if (lot === parkLot) outfitterBounds(barriers, p)
-  else barriers.polygon(p)
+  else barriers.polygon(facadeOutline(lot, clockwise(p)))
   const site = byLot.get(lot)
   if (site) frontFixtures(barriers, site, facadeOutline(lot, clockwise(p)))
 }
@@ -324,7 +326,7 @@ test('五差路と公園前の9方向の停止線は手前の左車線。白線�
   assert.equal(stripeRuns(split).length, 19)
 })
 
-test('3車線で交差点ごとの入口と出口を分離。停止と進入の境目で赤中に車が滑り出さない', () => {
+test('4車線で交差点ごとの入口と出口を分離。停止と進入の境目で赤中に車が滑り出さない', () => {
   for (const mobile of [true, false]) {
     const w = network(mobile)
     const tracks = [...new Set(w.cars.map((c) => c.track))].filter((t) =>
@@ -333,9 +335,10 @@ test('3車線で交差点ごとの入口と出口を分離。停止と進入の�
     assert.deepEqual(
       tracks.map((t) => t.stops.map(({ g }) => g.i)),
       [
-        [6, 9, 15, 16, 5],
+        [17, 6, 9, 15, 16, 5],
         [7, 10, 12, 13],
         [13, 12, 10, 7],
+        [13, 12, 10, 6, 17, 17], // Painted stop bar and opposite zebra
       ],
     )
     assert.ok(w.queue.every((person) => person.g === w.signals[4]))
@@ -343,7 +346,7 @@ test('3車線で交差点ごとの入口と出口を分離。停止と進入の�
     // rear bumper must clear the preceding junction's exit and margin.
     for (const t of tracks)
       for (const exit of t.paired.values()) {
-        const next = t.stops[t.stops.indexOf(exit) + 1]
+        const next = t.stops.find((stop) => stop.s > exit.s)
         if (!next) continue
         const length = Math.max(...w.cars.filter((c) => c.track === t).map((c) => c.l))
         assert.ok(next.s - exit.s > 4.51 + length + 3.6, `${exit.g.i}→${next.g.i}`)
@@ -549,7 +552,9 @@ test('好日山荘と1b。ひさし下は両側から歩け、石柱・金属手
     assert.ok(!barriers.clear(...atOutfitter(u, 4.587), 0.17))
   }
   for (const u of [2.253, 3.672, 8.684]) assert.ok(barriers.clear(...atOutfitter(u, 4.164), 0.05))
-  sample([atOutfitter(1.64, 2.808), atOutfitter(9.47, 2.808)], (p) => assert.ok(barriers.clear(...p, 0.39)))
+  sample([atOutfitter(1.64, 2.808), atOutfitter(9.47, 2.808)], (p) =>
+    assert.ok(barriers.clear(...p, 0.39)),
+  )
   for (const [u, d] of [
     [5.63, 1.316],
     [1.684, 4.164],
@@ -562,7 +567,7 @@ test('好日山荘と1b。ひさし下は両側から歩け、石柱・金属手
   }
 })
 test('IT tower の二重の壁を残さず、庇下では店先のテーブル以外を通れる', () => {
-  assert.equal(superseded.size, 8)
+  assert.equal(superseded.size, 10)
   for (const id of superseded)
     assert.ok(
       city.buildings.some((b) => b.id.slice(5, 13) === id),
@@ -664,7 +669,8 @@ test('街区の奥壁は実際の外形の内側を通り、屋上にもセン�
 test('五差路の遮蔽は投影全体が壁の向こうにある箱だけ。反対側、縁、雨、移動後も確認', () => {
   const core = ['a', [-11, -90], [-31, -90], 29]
   const vol = partitionVolume(core)
-  const at = (x, z, y = 1) => new Box3(new Vector3(x - 1, y - 1, z - 1), new Vector3(x + 1, y + 1, z + 1))
+  const at = (x, z, y = 1) =>
+    new Box3(new Vector3(x - 1, y - 1, z - 1), new Vector3(x + 1, y + 1, z + 1))
   const eye = new Vector3(-21, 1.6, -120)
   vol.update(eye)
   assert.ok(vol.contains(at(-21, -71)))
@@ -813,7 +819,10 @@ test('合同庁舎の庇と雨の境目、双塔の前の街路樹は歩道に�
       assert.equal(covered(x, z), dry)
     }
   for (const [x, z] of [...courtLamps, ...courtPosts]) {
-    assert.ok(!walk.clear(x, z, 0) && road.clear(x, z, 0.11) && barriers.clear(x, z, 0.2), `post ${x},${z}`)
+    assert.ok(
+      !walk.clear(x, z, 0) && road.clear(x, z, 0.11) && barriers.clear(x, z, 0.2),
+      `post ${x},${z}`,
+    )
     for (const [u, v] of courtTrees) assert.ok(Math.hypot(x - u, z - v) > 0.85)
   }
   for (const [x, z] of courtTrees) {
@@ -862,7 +871,8 @@ test('新光ビル南端から合同庁舎までの植え込み・折板の見�
     shinkoScreen(batch, gate)
     assert.equal(batch.position.length, batch.color.length)
     assert.ok(batch.color.every(Number.isFinite))
-    let end = false, front = false
+    let end = false,
+      front = false
     for (let j = 0; j < batch.position.length; j += 3) {
       const [px, pz] = gate.at(batch.position[j], -batch.position[j + 2])
       const u = (px + 65) * Math.cos(yaw) - (pz + 108.3) * Math.sin(yaw)
@@ -896,7 +906,10 @@ test('2aの植え込み・案内板・曲線柵。車道に出ず、階段と誘
     for (const i of [-0.5, 0.5])
       for (const j of [-0.5, 0.5]) {
         const p = parkStair.at(u + width * i, d + length * j)
-        assert.ok(!walk.clear(...p, 0.001) && road.clear(...p, 0.075) && gate.clear(...p, 0.086), p.join())
+        assert.ok(
+          !walk.clear(...p, 0.001) && road.clear(...p, 0.075) && gate.clear(...p, 0.086),
+          p.join(),
+        )
       }
   for (const i of [-0.721, 0.721]) {
     const p = parkStair.at(wardPanel.u + i, wardPanel.d)
@@ -922,7 +935,8 @@ test('地図のボタン・引き出し線は同じ表示範囲。現在地と�
       ...html.matchAll(/<path d="M([-.0-9]+) ([-.0-9]+)L([-.0-9]+) ([-.0-9]+)" stroke="#ffdea5"/g),
     ]
     const pins = [...html.matchAll(/data-pin="(\d+)" style="left:([.\d]+)%;top:([.\d]+)%"/g)]
-    assert.equal(pins.length, 10)
+    assert.equal(pins.length, 11)
+    assert.ok(pins.some((p) => spotKey(+p[1]) === 'futamata'))
     assert.equal(leaders.length, pins.length)
     assert.ok(pins.some((p) => spotKey(+p[1]) === 'gosaro'))
     const placed = []
@@ -932,13 +946,20 @@ test('地図のボタン・引き出し線は同じ表示範囲。現在地と�
       assert.ok(Math.abs(a - Number(leaders[i][1])) < 1e-5 && Math.abs(b - Number(leaders[i][2])) < 1e-5)
       assert.deepEqual(leaders[i].slice(3).map(Number), [spots[index].x, spots[index].z])
       assert.ok(a >= l + 30 && a <= l + w - 30 && b >= t + 18 && b <= t + h - 18)
-      assert.ok(Math.abs(x - a) > 35 || Math.abs(z - b) > 22, `player ${x},${z} hidden by ${a},${b}`)
-      for (const [u, v] of placed) assert.ok(Math.abs(u - a) > 51 || Math.abs(v - b) > 31)
+      assert.ok(Math.abs(x - a) > 44 || Math.abs(z - b) > 28, `player ${x},${z} hidden by ${a},${b}`)
+      for (const [u, v] of placed) assert.ok(Math.abs(u - a) > 68 || Math.abs(v - b) > 38)
       placed.push([a, b])
     }
     return placed
   }
   for (const p of parse(-124.41, -184, '要町通り　ホテルストリックス東京前')) parse(...p)
+  parse(-189.556, -200.714, '池袋駅　C1b出口前')
+  parse(-166.037, -169.901, '池袋二又交番前')
+  parse(-152.61, -191.93, '要町通り　タケヤ前')
+  parse(-167.791, -195.98, '要町通り　池袋商店前')
+  parse(-174.6, -194.55, '要町通り　グレート・インディア前')
+  parse(-185.99, -174.61, '池袋二又交番前')
+  parse(-194, -159.1, '立教通り')
   parse(-74.7, -89.031, '豊島都税事務所前')
   parse(-31.64, -151.35, '池袋駅　C9出口前')
   parse(-33, -194, '劇場通り　五差路北側')

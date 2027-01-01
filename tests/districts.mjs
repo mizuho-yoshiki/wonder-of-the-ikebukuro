@@ -38,13 +38,43 @@ export async function checkDistricts(page, phone) {
     const crowd = find('residents'),
       road = find('traffic')
     check(walkers.length && coach, 'missing residents or bus')
-    // The West Center Building and the joint government offices replace
-    // four fictional shop groups. The permanent proxy holds one front
-    // index per building, even before any close-up GLB has loaded.
+    // The preserved bouquet and curry links now point to Katsuya and
+    // McDonald's. Neither may restore the old fictional shop group.
+    const expected = [
+      'bottles',
+      'books',
+      'bakery',
+      'gyoza',
+      'ramen',
+      'pottery',
+      'tea',
+      'sushi',
+      'parlor',
+      'produce',
+      'flowers',
+      'pharmacy',
+      'izakaya',
+      'mart',
+      'tsukemen',
+      'guitar',
+      'barber',
+      'rice',
+      'charcoal',
+      'records',
+      'noodles',
+      'soba',
+      'skewers',
+      'wok',
+      'film',
+      'restaurant',
+      'patisserie',
+    ]
     const tenants = new Set(shops.map((o) => o.name.slice(5)))
-    check(shops.length === 29 && tenants.size === 29, 'shop groups ' + [...tenants].join(','))
-    for (const key of ['taiyaki', 'capsule', 'cycles', 'tantan'])
+    for (const key of ['taiyaki', 'capsule', 'cycles', 'tantan', 'bouquet', 'curry'])
       check(!tenants.has(key), 'retired shop ' + key)
+    for (const key of expected) check(tenants.has(key), 'missing shop ' + key)
+    check(shops.length === expected.length, 'duplicate or unexpected shop ' + [...tenants].join(','))
+    // The permanent proxy must include every surveyed street building.
     const street = find('street/distant')
     const fronts = street?.geometry?.getAttribute('front')
     check(fronts && fronts.count === street.geometry.attributes.position.count, 'missing street faces')

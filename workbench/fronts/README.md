@@ -52,17 +52,41 @@
 
 [印刷面](junction_print.py)はゲーム専用に描く。庁舎の2つの塔など、建物全体を1つの高さで扱えない場所では[地上部と上層の断面](../../src/shops/junctionSites.ts)を定義し、[外壁の帯](ribbon.py)・面別画像・歩行用の形状を同じ原点から作る。タワーの北辺は低層階の後退に応じて遠景のUVを切り直す。1bは建物側に含め、2aなど独立した設備の屋根と手すりは[地上の街路設備](../../src/junctionGates.ts)として扱う。
 
+## v1.6.17　五差路と池袋二又交番前を結ぶ街路
+
+[実景で確かめた外観・配置と推定](../../design/references/kaname-west.md)。古い街区との境では建物を丸ごと再書き出しし、正面から曲がった先の印刷面・衝突形状・遠景と合わせる。店頭から見える動線の空きと什器の接地は [junction-rooms](../../tests/junction-rooms.test.mjs) と [fronts](../../tests/fronts.test.mjs) で検査する。
+
+| 見る向き | 編集用ファイル | 生成と確認 |
+| --- | --- | --- |
+| ストリックスから路地へ | [ホテル](strix.blend) | [西面・喫茶と玄関](gosaro_strix.py) |
+| 北歩道を西へ | [岸野](kishino.blend) ・ [金子](kaneko.blend) ・ [佐藤](sato.blend) | [携帯と事務機](kaname_kishino.py) ・ [茶舗](kaname_kaneko.py) ・ [カレーと家系](kaname_sato.py) |
+| C1bを正面に | [増築棟](superhotel.blend) ・ [喫茶](veloce.blend) | [地下の開口・ホテル入口](kaname_superhotel.py) ・ [客席と冷蔵ケース](kaname_veloce.py) |
+| 二又の鋭角と裏 | [交番](koban.blend) ・ [江沢](ezawa.blend) | [円弧のタイルとガラス](kaname_koban.py) ・ [カレーの厨房](kaname_ezawa.py) |
+| 江沢ビルの西隣 | [福しん](fukushin.blend) ・ [矢島](yajima.blend) | [客席の両脇](kaname_fukushin.py) ・ [券売機・厨房・2階への別階段](kaname_yajima.py) ・ [共通の什器](kaname_counters.py) |
+| 立教通りの南側 | [一平](kandaya.blend) ・ [書店と地下口](rikkyo.blend) ・ [梅本](campus.blend) | [ランドセル](kaname_kandaya.py) ・ [医院から逢鳥・書棚](kaname_rikkyo.py) ・ [飲食店の共用口](kaname_campus.py) |
+| C7から西の角を回り込む | [IT tower](tower.blend) | [西面・前室・エスカレーター](kaname_tower.py) |
+
+印刷は `printwork.py` から[北歩道](kaname_north_print.py)・[ホテルと喫茶](kaname_hotel_print.py)・[交番と立教通り](kaname_south_print.py)・[ラーメン店](kaname_counter_print.py)・[IT tower](tower_print.py)に振り分ける。C1bと逢鳥の階段はゲーム側の地面と同時に直す。ストリックスの休館部分は正面と西面で同じ扱いとし、茶舗・飲食店・医院など同一棟の別テナントは個別に消灯やシャッターを設定する。
+
 ## v1.6.15　大浦ビル・路地と街区のつなぎ目
 
 [実景写真・各面の対応表](../../design/reviews/v1.6.15.md)で対象の区画と資料を選ぶ。古い共有リンクとアセットのキーは維持。例えば `supper` は大浦ビルの「カレーの家」で、のとやビルのマクドナルドとは別。角の長さは [junctionSites.ts](../../src/shops/junctionSites.ts) の輪郭から取り出す。自転車や看板を動かすときは [frontSites.ts](../../src/shops/frontSites.ts) の通行幅も照合する。`bank`、`print`、`lanes` の地階は [junctionAccess.ts](../../src/junctionAccess.ts) の開口・踊り場とセットで点検する。
 
 - `katsu` は `EXTRA_VIEWS="wide street door basement detail counter drinks"`。駅側・角・小町通り側の順に `O`・`A`・`K` を配置。地上から見える最初の13段と `toriFlight` で切り取る舗装を合わせる。地下店、1階、ビルの仲介店、ビジョン、自販機の点灯を分ける。天板の重なり、卓上メニューの表裏や通路、段の頭上、看板脇の壁は復号後の検査対象。
 - `goko` は `EXTRA_VIEWS="detail corner side foyer hall sushi"`。交差する正面と小町通り側の軸を `O` と `K` に分けた。[路地側](goko.py)は手前1/3に階段を収め、残る2/3では既存店の上3.755mから外壁を始める。低層と上階の間に隙間が生じないように `frontStreet.ts` の遠景と合わせ、GLBの空き寸法と遠景の三角形を別に検査する。
-- 袖看板は正面の平行投影では小口しか写らない。五光ビルでは[寸法と取付位置](../../src/shops/gokoBoards.ts)から `node workbench/fronts/survey.mjs` で `survey.json` を再生成する。近景は `goko.py` が両面と腕を立体化。遠景は `atlas.py` が同じ店の印刷原稿から6種を切り出し、壁の余白に17×60pxずつ配置。遠景の9基は建物と同じ描画で、近景への移行中も文字を壁の画像で塗りつぶさない。位置を変更したら、[実際のGLBとの照合](../../tests/fronts.test.mjs)と[近づくときの表示](../../tests/street-approach.mjs)を確認する。
+- 袖看板は正面の平行投影では小口しか写らない。五光ビルとスーパーホテル増築棟の[寸法と取付位置](../../src/shops/gokoBoards.ts)から `node workbench/fronts/survey.mjs` で `survey.json` を再生成する。近景は `goko.py` と `kaname_superhotel.py` が両面と腕を立体化。遠景は `atlas.py` が各棟の印刷原稿から五光6種（17×60px）・ホテル（12×60px）・C1b（16×19px）を切り出し、壁の余白に配置。遠景の11基は建物と同じ描画で、近景への移行中も文字を壁の画像で塗りつぶさない。立教通りでは看板の脚元を空け、書店の屋上だけ3.487m奥の壁に投影。位置を変更したら、[実際のGLBとの照合](../../tests/fronts.test.mjs)と[近づくときの表示](../../tests/street-approach.mjs)を確認する。
 - `supper` は `EXTRA_VIEWS="detail menu west"`、`print` は `EXTRA_VIEWS="detail stairs"`、`bank` は `EXTRA_VIEWS="detail basement"` を付けると、店先と段を見比べられる。`lanes` の階段と路地は `EXTRA_VIEWS="detail stairs bar"`、養老乃瀧池袋ビル `arcade` のテラスと厨房は `EXTRA_VIEWS="detail counter"` で確認する。`milano en daio natori` は路地側の4棟。各棟に専用の什器・掲示を用意し、[路地の部品](alley_parts.py)は寸法を合わせて使う。
 - `export.sh` の `--ink` で印刷原稿を可逆変換し、`src/models/fronts` に自己完結する GLB を置く。Vite の本番ビルドだけが [街路の配信用変換](../../tools/street-materials.mjs)で同じ木・布の画像2枚を外に出し、ジオメトリを再圧縮する。異なる木目は各店に残す。画像変更時は SHA、`vercel.json` の対象ファイル、[配信検査](../../tools/bundle.mjs)を再確認する。
 - `node --test tests/street-materials.test.mjs tests/fronts.test.mjs tests/junction-rooms.test.mjs` で、元と復号後の頂点・法線・索引・画像、通信中断、キャッシュ設定、階段と通路を検査する。印刷面、夜間の照明、窓の反射、遠近のつなぎ目はゲームでも見比べる。
-- 本番相当のビルド後、`SAMPLES=7 node workbench/fronts/decode.mjs` で街路40棟の復号前後の一致と、1棟あたりのCPU処理時間を比較する。別の出力は `BASE` にディレクトリを指定。Node上での同期復号のみを測るため、通信時間・画像展開・実機のフレーム時間は別に確認する。
+- 本番相当のビルド後、`SAMPLES=7 node workbench/fronts/decode.mjs` で街路52棟の復号前後の一致と、1棟あたりのCPU処理時間を比較する。別の出力は `BASE` にディレクトリを指定。Node上での同期復号のみを測るため、通信時間・画像展開・実機のフレーム時間は別に確認する。
+
+## 画像を詰め直す場合
+
+印刷面は [artwork.py](../atelier/artwork.py) の `sheet(..., compact=True)` で縦看板の脇の空きも使える。元の絵柄の画素数と全周6pxの縁を維持し、32px単位で高さが小さくなるときだけ配置を変える。旧モデルの既定は従来どおり。UVも変わるため、必ずPNGとJSONを同時に作り、対応するBlender原本とGLBを再生成する。
+
+- `python3 workbench/fronts/check_prints.py` で、この区間の14棟の印刷面を一時フォルダに再生成する。任意の棟名も指定可。縁を含む画像が画素単位で一致し、重なりがなく、全体が元の範囲以内であることを確認する。
+- 出力後に `python3 workbench/fronts/check_prints.py --glb`。GLBに埋め込んだ可逆WebPの全画素と、復号・変換後のUVについて同じ三角形の頂点が一つの絵柄に収まることを調べる。
+- 同じカメラの実機相当画像でも確認する。圧縮後・遠方の見え方や、端末が同時に展開する画像の量はシートの面積だけでは決まらない。
 
 ## モデルと資料を再生成する
 
@@ -82,17 +106,19 @@ EXTRA_VIEWS="detail counter" bash workbench/fronts/export.sh arcade
 bash workbench/fronts/export.sh noodle steps quick phone lodge offices delivery
 bash workbench/fronts/export.sh milano en daio natori
 EXTRA_VIEWS=detail bash workbench/fronts/export.sh center sumitomo stone strix civic
-EXTRA_VIEWS="detail wine" bash workbench/fronts/export.sh tower
+EXTRA_VIEWS="detail wine west well azalea lobby drive" bash workbench/fronts/export.sh tower
 EXTRA_VIEWS="detail steps" bash workbench/fronts/export.sh wics
 EXTRA_VIEWS="detail counter" bash workbench/fronts/export.sh sugiyama
 EXTRA_VIEWS="detail stair through" bash workbench/fronts/export.sh westpark
+bash workbench/fronts/export.sh kishino kaneko sato superhotel veloce
+bash workbench/fronts/export.sh koban ezawa kandaya rikkyo campus
 python3 workbench/fronts/atlas.py
 blender -b -t 1 --factory-startup --disable-autoexec --python-exit-code 1 -P workbench/fronts/check_sources.py
 npm run survey
 ```
 
 - まず1棟ずつ `blender -b --factory-startup -t 2 --python-exit-code 1 --python workbench/fronts/build.py -- print fronts front detail proof` のように実行し、`workbench/fronts/output/` の正面・斜めのレンダーを資料と比較。`print` を対象名に置換する。タイル、角、隣の入口、床段差、窓越しの棚の順も確認する。
-- 40棟の壁をまとめるときは `survey.mjs` の面の高さ順で配置し、`atlas.py` で縁を延長。遠景はWebP品質87、上限4,096px。印刷面の圧縮とは別に実際のゲーム画面で切り替わりを点検する。
+- 52棟の壁をまとめるときは `survey.mjs` の面の高さ順で配置し、`atlas.py` で縁を延長。遠景はWebP品質87、上限4,096px。印刷面の圧縮とは別に実際のゲーム画面で切り替わりを点検する。
 - 修正時は対象名を `printwork.py` と `export.sh` の末尾に絞れる。`atlas.py` は全棟の面別レンダーが必要。画角や壁の寸法を変えたら必ず遠景も作り直す。追加した面のパディングが重なると処理を止める。
 - `Shut_` で始まる部材を閉じ切った位置で作る。ゲームで時刻に合わせて巻き取る。確認用レンダーは開店状態。PBR・ガラス・布・金属・木材の区別は配信後も部材名に残す。印刷面の文字はPNG、質感はJPEG、遠景の正射投影は1枚のWebPに集約。配信用の [GLB](../../src/models/fronts/) はMeshopt圧縮。ファミリーマートは小さな反復の結合で描画回数を抑え、他の棟では繰り返し部材にGPUインスタンスを活用する。
 - 編集データと配信モデルは通常のGitで管理する。複製される大容量ファイルや履歴の増加が問題になった段階でLFSを検討する。配信物にはGLBと遠景の画像だけを含め、作業用原稿、原型と比較画像を除く。

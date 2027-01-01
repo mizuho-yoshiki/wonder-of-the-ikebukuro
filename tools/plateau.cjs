@@ -236,13 +236,20 @@ mod
                 // Keep the asphalt under the two retreating views from Kaname-dori
                 // and Gekijo-dori to the far edge of the terrain.
                 (z < -230 && z > -302 && Math.abs(x + 52 + (z + 167) * .446) < 38) ||
-                (x < -166 && x > -305 && Math.abs(z + 163 - (x + 78) * .244) < 40)
+                (x < -166 && x > -305 && Math.abs(z + 163 - (x + 78) * .244) < 40) ||
+                // From the fork the Rikkyo-dori carriageway recedes to the
+                // southwest, outside both the station and Kaname-dori cuts.
+                (x < -218 && x > -300 && Math.abs(z + 166 + (x + 187) * .402) < 11) ||
+                // Narrow sight line along the side street by Hotel Strix.
+                (z < -245 && z > -305 && Math.abs(x + 131.6 + (z + 190.78) * .088) < 8)
               : hypot(x, z) < 296 ||
                 // Continue the three open views from the crossing to the
                 // distant fog. Use the source footprints, not a repeated block.
                 (z < -230 && z > -496 && Math.abs(x + 52 + (z + 167) * .446) < 64) ||
                 (x < -166 && x > -424 && Math.abs(z + 163 - (x + 78) * .244) < 62) ||
-                (x > 171 && x < 321 && Math.abs(z + 166) < 39),
+                (x > 171 && x < 321 && Math.abs(z + 166) < 39) ||
+                (x < -220 && x > -474 && Math.abs(z + 166 + (x + 187) * .402) < 36) ||
+                (z < -240 && z > -356 && Math.abs(x + 131.6 + (z + 190.78) * .088) < 16),
           )
         )
           continue

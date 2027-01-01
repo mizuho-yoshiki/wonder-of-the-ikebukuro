@@ -22,6 +22,8 @@ import { Following, dailyMenu, closeDay } from './follow'
 import { chapter, type Chapter } from './errand'
 import { gameContext, bootProblem, type BootStage } from './startup.ts'
 import { northStreet } from './northStreet.ts'
+import { newFootways } from './kanamePlan.ts'
+import { kanameFixtures } from './kanameFixtures.ts'
 import { junctionStreet } from './junctionStreet.ts'
 import { streetClock } from './streetClock.ts'
 import { approach } from './approach'
@@ -124,6 +126,8 @@ import { park } from './park'
 import { blocks } from './blocks'
 import { pavement, elevation } from './pavement'
 import { ground } from './ground'
+import { shopRoofs } from './shops/frontSites.ts'
+import { pavingMask } from './pavementWater.ts'
 import { actor } from './avatar/people'
 import { skinReady } from './avatar/complexion'
 import { atmosphere, type Weather } from './atmosphere'
@@ -139,6 +143,8 @@ import {
   meetIndex,
   isStore,
 } from './shots'
+
+declare const __PAVEMENT_RUNS__: readonly number[]
 
 const $ = <A extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id)! as A
 const icons = {
@@ -296,12 +302,14 @@ async function run() {
   bootStage = 'data'
   const city = JSON.parse(data)
   if (!Array.isArray(city?.buildings) || !Array.isArray(city?.roads)) throw Error('Invalid city.json')
+  city.roads = newFootways(city.roads)
   bootStage = 'scene'
   const w = new World(mobile || reduced),
     cam = new T.PerspectiveCamera(60, 1, 0.055, 515)
   await progress(2, '西池袋の街区を配置しています')
   if (module) w.cafeTrial = module.trialLighting(w)
-  const mood = atmosphere(w, renderer, cam)
+  const shelter = pavingMask(__PAVEMENT_RUNS__, shopRoofs(city.buildings))
+  const mood = atmosphere(w, renderer, cam, shelter)
   w.detailedShops = args.get('detail') !== 'flat'
   blocks(w, city, cam)
   const streetModels = mountFronts(w, cam, city.buildings)
@@ -316,7 +324,7 @@ async function run() {
   const shopOld = $('shopOld')
   const shopStops = shopCompare.querySelectorAll<HTMLButtonElement>('[data-shop-pose]')
   streetlife(w)
-  const mirror = ground(w, city)
+  const mirror = ground(w, city, shelter)
   await progress(4, '西口公園を組み立てています')
   stage(w)
   ring(w)
@@ -340,6 +348,7 @@ async function run() {
   changeSeason()
   pavement(w)
   junctionStreet(w)
+  kanameFixtures(w)
   streetClock(w)
   northStreet(w)
   railings(w)
@@ -379,7 +388,9 @@ async function run() {
   let remaining = !study && args.get('sky') === 'after' && !automatic ? parseDamp(args.get('wet')) : 0
   let drying: number | null = null
   const initialMinute =
-    study?.time ?? readMinute(args.get('at')) ?? (spotKey(i) === 'curtain' && !args.has('sky') ? 1120 : null)
+    study?.time ??
+    readMinute(args.get('at')) ??
+    (spotKey(i) === 'curtain' && !args.has('sky') ? 1120 : null)
   if (initialMinute !== null && !automatic && weather !== 'rain') weather = skyAt(initialMinute)
   w.minute = initialMinute ?? (remaining ? preset.rain : preset[weather])
   if (checkpoint) {
@@ -552,7 +563,9 @@ async function run() {
                   cam.aspect < 0.65
                   ? 94
                   : 88,
-                (2 * Math.atan((Math.tan((f * Math.PI) / 360) * 1.5) / Math.min(1.58, cam.aspect)) * 180) /
+                (2 *
+                  Math.atan((Math.tan((f * Math.PI) / 360) * 1.5) / Math.min(1.58, cam.aspect)) *
+                  180) /
                   Math.PI,
               )) + zoom,
           16,
@@ -935,7 +948,13 @@ async function run() {
       closedEntry(w.minute, 0, 0, requested.x, requested.z) ??
       (!trading('game', w.minute) && atGameShutter(requested.x, requested.z) ? 'game' : undefined)
     const outside =
-      closed === 'game' ? 'arcade' : closed === 'cafe' ? 'terrace' : closed === 'desk' ? 'brewery' : undefined
+      closed === 'game'
+        ? 'arcade'
+        : closed === 'cafe'
+          ? 'terrace'
+          : closed === 'desk'
+            ? 'brewery'
+            : undefined
     const destination = outside ? retailStop(outside)! : stop
     const camera =
       outside || !saved
@@ -1150,7 +1169,8 @@ async function run() {
     const [, start] = chapter(part)!
     const minute =
       part === 'bus' &&
-      (following?.chapter === 'late' || (!following && args.get('journey') === 'bus' && w.minute === 1320))
+      (following?.chapter === 'late' ||
+        (!following && args.get('journey') === 'bus' && w.minute === 1320))
         ? 1320
         : start
     resume ??= { minute: w.minute, weather, remaining, drying, automatic, populated, closingIn }
@@ -1395,7 +1415,8 @@ async function run() {
     }
     clock.oninput = () => {
       const m = readMinute(clock.value)
-      $('schedule').textContent = m === null ? '時刻を指定してください' : '噴水　' + fountainLabel(date, m)
+      $('schedule').textContent =
+        m === null ? '時刻を指定してください' : '噴水　' + fountainLabel(date, m)
     }
     $('applyTime').onclick = () => {
       const m = readMinute(clock.value)
@@ -1659,9 +1680,11 @@ async function run() {
   }
   window.onkeydown = (e) => {
     if (trial) {
-      if (e.code === 'Escape' && !e.repeat && !document.getElementById('cwBand')?.hidden) controls?.pause()
+      if (e.code === 'Escape' && !e.repeat && !document.getElementById('cwBand')?.hidden)
+        controls?.pause()
       if (!trial.running) return
-      if (trial.guided || !/^(Key[WASD]|Arrow(Up|Down|Left|Right)|Shift(Left|Right))$/.test(e.code)) return
+      if (trial.guided || !/^(Key[WASD]|Arrow(Up|Down|Left|Right)|Shift(Left|Right))$/.test(e.code))
+        return
     }
     if (e.target instanceof HTMLSelectElement || sheet.open || e.altKey || e.ctrlKey || e.metaKey) return
     if (following) {
@@ -1737,7 +1760,8 @@ async function run() {
     const ready = lift.canRide(x, z)
     if (liftButton.hidden === ready) {
       liftButton.hidden = !ready
-      if (ready) liftButton.textContent = (lift.basement ? '地上へ' : '地下1階へ') + (mobile ? '' : '　E')
+      if (ready)
+        liftButton.textContent = (lift.basement ? '地上へ' : '地下1階へ') + (mobile ? '' : '　E')
     }
     const input = (p: string, q: string) => Number(keys.has(p) || keys.has(q))
     const forward = sz + input('KeyW', 'ArrowUp') - input('KeyS', 'ArrowDown')
@@ -1926,7 +1950,8 @@ async function run() {
     first = true
   const opening = study ? scene.getObjectByName('closed/cafe') : undefined
   function place(mark: Mark) {
-    if (!trading('cafe', w.minute) && ['inside', 'bar', 'window', 'exchange'].includes(mark)) return false
+    if (!trading('cafe', w.minute) && ['inside', 'bar', 'window', 'exchange'].includes(mark))
+      return false
     const p = walkView(mark)
     if (life.visitor.inWay(x, z, p.x, p.z) || !w.clear(p.x, p.z, 0.31)) return false
     x = p.x
@@ -2191,7 +2216,8 @@ async function run() {
       }[checkpoint.reason] + (resumed ? '直前の位置から再開しました。' : '安全な地点から再開しました。')
   const demo = args.get('demo')
   if (spotKey(i) === 'records' && (demo === 'open' || demo === 'close')) replayStore(demo === 'open')
-  if (demo === 'exit' && ['counter', 'atrium'].includes(spotKey(i))) replayClosing(spotKey(i) === 'counter')
+  if (demo === 'exit' && ['counter', 'atrium'].includes(spotKey(i)))
+    replayClosing(spotKey(i) === 'counter')
   if (initialSplit) toggleComparison()
   else {
     const part = chapter(args.get('journey'))

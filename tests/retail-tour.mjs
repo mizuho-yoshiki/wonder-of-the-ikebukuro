@@ -2,7 +2,7 @@
 // framebuffer, with no dependence on an external site.
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { chromium } from 'playwright'
+import { chromium, webkit } from 'playwright'
 import city from '../public/city.json' with { type: 'json' }
 import { frontLayout } from '../src/shops/frontSites.ts'
 import { frontRange } from '../src/shops/frontStreet.ts'
@@ -88,10 +88,12 @@ const paths = [
   ...gameEntries.map((gate) => [front(gate, 1.847), front(gate, -7.254)]),
 ]
 const { sites } = frontLayout(city.buildings)
-const browser = await chromium.launch({
-  executablePath: process.env.CHROME || '/usr/bin/chromium',
-  args: ['--disable-dev-shm-usage', '--enable-unsafe-swiftshader'],
-})
+const browser = process.env.WEBKIT_EXECUTABLE_PATH
+  ? await webkit.launch({ executablePath: process.env.WEBKIT_EXECUTABLE_PATH })
+  : await chromium.launch({
+      executablePath: process.env.CHROME || '/usr/bin/chromium',
+      args: ['--disable-dev-shm-usage', '--enable-unsafe-swiftshader'],
+    })
 const out = process.env.OUT
 if (out) await mkdir(out, { recursive: true })
 // Keep the lens fixed on the same case and advance just the observer used

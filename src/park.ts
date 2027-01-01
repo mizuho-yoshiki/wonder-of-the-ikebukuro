@@ -26,6 +26,7 @@ import { fallenLeaves } from './fallenLeaves.ts'
 import { theatreLeaves } from './theatreGarden.ts'
 import { avenueTrees } from './azaleaPlan.ts'
 import { northTrees } from './northStreet.ts'
+import { kanameBeds, kanameTrees } from './kanameGarden.ts'
 import { crates, counterX, terraceAt } from './cafeDeck.ts'
 import { atDial, planeTrees, timepiece, dialShrub } from './clockWalk.ts'
 import { troughs } from './approachLayout.ts'
@@ -210,7 +211,8 @@ export function park(w: World) {
       c.restore()
     }
   })
-  const diodes: number[] = []
+  const diodes: number[] = [],
+    forkLights: number[] = []
   // Keep the rear streets out of the station view and vice versa. Batch
   // per neighbourhood so the renderer can cull the unseen crowns and wood.
   const grove = (name: string) => ({
@@ -225,7 +227,8 @@ export function park(w: World) {
     station = grove('Station'),
     south = grove('South street'),
     theatre = grove('Theatre'),
-    junction = grove('Gosaro')
+    junction = grove('Gosaro'),
+    fork = grove('Futamata')
   let section = parkTrees
   const group = new T.Group()
   // A contiguous tapered tube follows each leader and its offshoots.
@@ -375,7 +378,7 @@ export function park(w: World) {
   })
   // Wind a string of points around the actual tapered limb, not the tree's
   // bounding cylinder. Rendering the whole winter avenue takes a single call.
-  function garland(knots: T.Vector3[], rr: number[], pitch: number) {
+  function garland(bulbs: number[], knots: T.Vector3[], rr: number[], pitch: number) {
     let phase = 0
     for (let j = 1; j < knots.length; j++) {
       const a = knots[j - 1],
@@ -386,7 +389,7 @@ export function park(w: World) {
         const f = i / n,
           r = rr[j - 1] * (1 - f) + rr[j] * f + 0.024
         phase += 0.82
-        diodes.push(
+        bulbs.push(
           a.x + (b.x - a.x) * f + cos(phase) * r,
           a.y + (b.y - a.y) * f,
           a.z + (b.z - a.z) * f + sin(phase) * r,
@@ -402,23 +405,47 @@ export function park(w: World) {
     habit: Habit = 'bronze',
     spread = 1,
     pruned = false,
+    streetTree?: (typeof kanameTrees)[number],
   ) {
     const x = X(px),
       z = Z(pz)
     const radius = height * (0.014 + random() * 0.006)
-    w.disc(x, z, 0.61)
+    // At the fork the smaller pits and stakes use kanameBounds together
+    // with the other obstructions, even in the route tests without foliage.
+    if (!streetTree) w.disc(x, z, 0.61)
+    const bulbs = streetTree?.lights ? forkLights : road ? undefined : diodes
     const well = !road && pz < 700 && !(px > 1120 && pz > 395)
     const planter = !road && !well
     const roadBase = elevation(x, z)
     const ripening = ripeness(x, z)
-    sites.push({ x, z, habit, radius: well ? 1.04 : planter ? 0.64 : 0.824 })
+    const pit = streetTree?.well ?? (well ? 1.04 : planter ? 0.64 : 0.824)
+    sites.push({ x, z, habit, radius: pit })
     contact(x, z, 1.42, 1.42)
     const spray = (pt: T.Vector3, size: number, yaw: number, lift: number, color: T.Color) =>
-      frond(pt, size * Math.sqrt(spread), yaw, lift, color, habit, ripening, (pt.y / height - 0.37) * 1.59)
+      frond(
+        pt,
+        size * Math.sqrt(spread),
+        yaw,
+        lift,
+        color,
+        habit,
+        ripening,
+        (pt.y / height - 0.37) * 1.59,
+      )
 
-    if (!planter) {
-      disc(x, roadBase + 0.018, z, well ? 1.04 : 0.824, steel)
-      disc(x, roadBase + 0.022, z, well ? 1.013 : 0.799, well ? grate : gravel)
+    if (streetTree?.office) {
+      // The flush square collar and removable panels are in kanameFixtures.
+      disc(x, roadBase + 0.018, z, 0.212, gravel)
+    } else if (!planter) {
+      disc(x, roadBase + 0.018, z, pit, steel)
+      disc(
+        x,
+        roadBase + 0.022,
+        z,
+        streetTree ? pit - 0.024 : well ? 1.013 : 0.799,
+        well || streetTree ? grate : gravel,
+      )
+      if (streetTree) disc(x, roadBase + 0.024, z, pit * 0.449, soil)
       if (well) disc(x, 0.025, z, 0.461, soil)
     }
     const barkTone = new T.Color(habit === 'green' ? 0x918679 : 0xb4a495).multiplyScalar(
@@ -445,7 +472,7 @@ export function park(w: World) {
     ]
     const stemRadii = [radius * 1.52, radius * 1.09, radius, radius * 0.84, radius * 0.46]
     limb(stemPoints, stemRadii, barkTone, road ? 6 : 10)
-    if (!road) garland(stemPoints, stemRadii, 0.018)
+    if (bulbs) garland(bulbs, stemPoints, stemRadii, 0.018)
     const count = road ? 5 : 7
     const first = random() * tau
     for (let k = 0; k < count; k++) {
@@ -472,7 +499,8 @@ export function park(w: World) {
         barkTone,
         road ? 4 : 5,
       )
-      if (!road) garland([root, fork, elbow], [radius * (stem ? 0.84 : 0.43), radius * 0.32, 0.026], 0.036)
+      if (bulbs)
+        garland(bulbs, [root, fork, elbow], [radius * (stem ? 0.84 : 0.43), radius * 0.32, 0.026], 0.036)
       for (let i = 0; i < 3; i++) {
         const from = i === 2 ? elbow : fork
         const b = a + (i === 1 ? -1 : 1) * (0.62 + random() * 0.9)
@@ -485,7 +513,7 @@ export function park(w: World) {
           .lerp(peak, 0.48)
           .add(new V(delta() * 0.17, 0.22, delta() * 0.17))
         limb([from, knot, peak], [0.033, 0.02, 0.004], barkTone, 3)
-        if (!road && i !== 1) garland([from, knot, peak], [0.033, 0.02, 0.004], 0.064)
+        if (bulbs && i !== 1) garland(bulbs, [from, knot, peak], [0.033, 0.02, 0.004], 0.064)
         // Fine woody tips remain connected when the deciduous trees are bare.
         // No layout RNG here: winter garlands must follow the same forks.
         const split = knot.clone().lerp(peak, 0.46)
@@ -509,8 +537,20 @@ export function park(w: World) {
         spray(peak.clone().lerp(knot, 0.55), 1.84 + random() * 0.71, b, 1.25 + delta() * 0.35, tint)
       }
       spray(tip, 2.25 + random() * 0.9, a, delta() * 0.6, green)
-      spray(tip.clone().lerp(elbow, 0.16), 2.23 + random() * 0.9, a + 1.57, 0.48 + random() * 0.77, green)
-      spray(elbow, 2.61 + random() * 0.5, a + 0.71, 0.9 + delta() * 0.8, green.clone().multiplyScalar(0.59))
+      spray(
+        tip.clone().lerp(elbow, 0.16),
+        2.23 + random() * 0.9,
+        a + 1.57,
+        0.48 + random() * 0.77,
+        green,
+      )
+      spray(
+        elbow,
+        2.61 + random() * 0.5,
+        a + 0.71,
+        0.9 + delta() * 0.8,
+        green.clone().multiplyScalar(0.59),
+      )
     }
     if (pruned) {
       // The civic frontage has slim, column-shaped crowns. Carry foliage
@@ -528,7 +568,9 @@ export function park(w: World) {
             roadBase + h + 0.28 * Math.sin(yaw * 3.1),
             z + radius * sin(yaw),
           )
-          const tint = green.clone().multiplyScalar(0.529 + 0.298 * t + 0.138 * Math.cos(1.2 * row + yaw))
+          const tint = green
+            .clone()
+            .multiplyScalar(0.529 + 0.298 * t + 0.138 * Math.cos(1.2 * row + yaw))
           spray(
             at,
             3.16 + 0.38 * cos(1.317 * row + yaw),
@@ -539,6 +581,7 @@ export function park(w: World) {
         }
       }
     }
+    if (streetTree) return
     // Low, warm-coloured planting in the round tree wells.
     for (let k = 0; k < 12; k++) {
       const a = (k * tau) / 12,
@@ -575,9 +618,11 @@ export function park(w: World) {
   // furniture must not rearrange established canopies in other blocks.
   seed = 4269244038
   section = south
-  for (const [x, z] of planeTrees) tree(x * 11.27 + 860.5, z * 11.27 + 486.5, 5.46 + random() * 0.9, true)
+  for (const [x, z] of planeTrees)
+    tree(x * 11.27 + 860.5, z * 11.27 + 486.5, 5.46 + random() * 0.9, true)
   section = north
-  for (const [x, z] of northTrees) tree(x * 11.27 + 860.5, z * 11.27 + 486.5, 6.34 + random() * 1.45, true)
+  for (const [x, z] of northTrees)
+    tree(x * 11.27 + 860.5, z * 11.27 + 486.5, 6.34 + random() * 1.45, true)
   section = theatre
   // Beyond the park drawing, rows framing the west drop-off and the
   // east gallery. These are estimates from ground-level street views.
@@ -592,53 +637,57 @@ export function park(w: World) {
     const [x, z] = hall(u, v)
     tree(x * 11.27 + 860.5, z * 11.27 + 486.5, h, true, v > 50 ? 'gold' : 'green')
   }
-  // Cool blue seasonal lights in the district's winter photographs 019/020.
-  const stringGeo = new T.BufferGeometry()
-  stringGeo.setAttribute('position', new T.Float32BufferAttribute(diodes, 3))
-  const glow = new T.PointsMaterial({
-    map: texture(32, (c) => {
-      const g = c.createRadialGradient(16, 16, 0, 16, 16, 16)
-      g.addColorStop(0, '#fff')
-      g.addColorStop(0.16, '#d0ffff')
-      g.addColorStop(0.29, '#38deff')
-      g.addColorStop(0.56, '#2676bb66')
-      g.addColorStop(1, '#003b7400')
-      c.fillStyle = g
-      c.fillRect(0, 0, 32, 32)
-    }),
-    size: 0.246,
-    transparent: true,
-    depthWrite: false,
-    blending: T.AdditiveBlending,
-  })
-  // Preserve the white pinprick when a bulb is smaller than one pixel at
-  // mobile resolution. Attenuate the far side of the plaza to avoid a solid stripe.
-  glow.onBeforeCompile = (shader) => {
-    shader.vertexShader =
-      'varying float falloff;\n' +
-      shader.vertexShader
-        .replace(
-          '#include <project_vertex>',
-          '#include <project_vertex>\nfalloff=1.-smoothstep(25.,75.,-mvPosition.z);',
+  // Cool blue in the park (winter photographs 019/020), warm white at
+  // the two Rikkyo-dori corners (December 2026).
+  function stringLights(points: number[], warm: boolean) {
+    const stringGeo = new T.BufferGeometry()
+    stringGeo.setAttribute('position', new T.Float32BufferAttribute(points, 3))
+    const glow = new T.PointsMaterial({
+      map: texture(32, (c) => {
+        const g = c.createRadialGradient(16, 16, 0, 16, 16, 16)
+        g.addColorStop(0, '#fff')
+        g.addColorStop(0.16, warm ? '#fff5d9' : '#d0ffff')
+        g.addColorStop(0.29, warm ? '#ffd377' : '#38deff')
+        g.addColorStop(0.56, warm ? '#ffaa3766' : '#2676bb66')
+        g.addColorStop(1, warm ? '#ba5c1200' : '#003b7400')
+        c.fillStyle = g
+        c.fillRect(0, 0, 32, 32)
+      }),
+      size: 0.246,
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+    })
+    // Preserve the white pinprick when a bulb is smaller than one pixel at
+    // mobile resolution. Attenuate the far side of the plaza to avoid a solid stripe.
+    glow.onBeforeCompile = (shader) => {
+      shader.vertexShader =
+        'varying float falloff;\n' +
+        shader.vertexShader
+          .replace(
+            '#include <project_vertex>',
+            '#include <project_vertex>\nfalloff=1.-smoothstep(25.,75.,-mvPosition.z);',
+          )
+          .replace(
+            '#include <worldpos_vertex>',
+            'gl_PointSize = clamp(gl_PointSize, 3.6, 14.);\n#include <worldpos_vertex>',
+          )
+      shader.fragmentShader =
+        'varying float falloff;\n' +
+        shader.fragmentShader.replace(
+          '#include <opaque_fragment>',
+          'diffuseColor.a *= falloff;\n#include <opaque_fragment>',
         )
-        .replace(
-          '#include <worldpos_vertex>',
-          'gl_PointSize = clamp(gl_PointSize, 3.6, 14.);\n#include <worldpos_vertex>',
-        )
-    shader.fragmentShader =
-      'varying float falloff;\n' +
-      shader.fragmentShader.replace(
-        '#include <opaque_fragment>',
-        'diffuseColor.a *= falloff;\n#include <opaque_fragment>',
-      )
+    }
+    const strings = new T.Points(stringGeo, glow)
+    strings.name = warm ? 'Futamata / winter tree lights' : 'Park / winter tree lights'
+    w.scene.add(strings)
+    w.tick(() => {
+      strings.visible = w.winterView || winterLights(w.season, w.minute)
+      glow.opacity = w.winterView ? 0.93 : 0.45 + 0.45 * w.illumination
+    })
   }
-  const strings = new T.Points(stringGeo, glow)
-  strings.name = 'Park / winter tree lights'
-  w.scene.add(strings)
-  w.tick(() => {
-    strings.visible = w.winterView || winterLights(w.season, w.minute)
-    glow.opacity = w.winterView ? 0.93 : 0.45 + 0.45 * w.illumination
-  })
+  stringLights(diodes, false)
   section = parkTrees
   for (const bed of beds) {
     for (let i = 1; i < bed.length; i++) {
@@ -833,6 +882,45 @@ export function park(w: World) {
         )
     }
   }
+  section = fork
+  seed = 70428
+  for (const site of kanameTrees) {
+    const {
+      at: [x, z],
+      height,
+      habit,
+      spread,
+    } = site
+    tree(x * 11.27 + 860.5, z * 11.27 + 486.5, height, true, habit, spread, false, site)
+  }
+  stringLights(forkLights, true)
+  for (const {
+    at: [cx, cz],
+    yaw,
+    length,
+    width,
+    height,
+    rail,
+  } of kanameBeds) {
+    const low = rail === 'low'
+    const n = Math.ceil(length / (low ? 0.27 : 0.215))
+    const m = low ? 1 : 3
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < m; j++) {
+        const u = length * ((i + 0.5) / n - 0.5) + delta() * 0.044
+        const d = width * ((j + 0.5) / m - 0.5) * 0.83 + delta() * 0.05
+        const x = cx + u * cos(yaw) + d * sin(yaw)
+        const z = cz - u * sin(yaw) + d * cos(yaw)
+        const a = 2.37 * i + 1.21 * j
+        const shade = new T.Color([0x4c6c24, 0x314921, 0x5c7824, 0x536633][(i + 3 * j) % 4])
+        const base = elevation(x, z) + height * (0.7 + 0.12 * delta())
+        const p = new V(x, base, z)
+        frond(p, height * 1.09, a, 0.37, shade)
+        frond(p, height * 1.17, a + 1.32, -0.26, shade)
+        if (!low) frond(p.add(new V(0, 0.105, 0)), height, a + 1.21, 1.07, shade)
+      }
+    }
+  }
   seed = beforeGarden
   const wood = new T.MeshPhongMaterial({ map: bark, vertexColors: true, shininess: 3 })
   const leafMat = new T.MeshLambertMaterial({
@@ -898,7 +986,7 @@ export function park(w: World) {
     `,
         )
   }
-  const dress = [parkTrees, avenue, north, station, south, theatre, junction].map(
+  const dress = [parkTrees, avenue, north, station, south, theatre, junction, fork].map(
     ({ name, trunk, leaves, sprays }) => {
       const limbs = new T.Mesh(trunk.build(), wood)
       const crown = new T.Mesh(leaves.build(), leafMat)

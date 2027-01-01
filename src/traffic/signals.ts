@@ -1,3 +1,4 @@
+import { forkHeads, upperBeam, forkArms } from '../kanamePlan.ts'
 import { busArm, stationVehicleHead } from '../avenuePlan.ts'
 import * as T from 'three'
 import { Batch, metal } from '../shops/mesh.ts'
@@ -70,18 +71,61 @@ function buttonBox(b: Batch) {
   }
   ring.dispose()
 }
+function beamBox(b: Batch, beam: number, steel: number, braced: boolean) {
+  if (braced) b.rod(steel, [0, 3.81, 0], [beam * 0.59, 5.05, 0], 0.033, metal)
+  for (const y of [4.8, upperBeam]) {
+    b.rod(steel, [0, y, 0], [beam + 0.38, y, 0], 0.048, metal)
+    for (const u of [-0.35, 0.35]) b.rod(steel, [beam + u, y, 0], [beam + u, y - 0.29, 0.068], 0.032)
+  }
+  b.box(steel, beam, 4.576, 0.127, 1.255, 0.46, 0.223)
+  b.box(back, beam, 4.576, 0.245, 1.169, 0.388, 0.05)
+  for (const u of [-0.373, 0, 0.373]) {
+    b.box(back, beam + u, 4.736, 0.314, 0.321, 0.022, 0.16)
+    b.box(back, beam + u, 4.576, 0.274, 0.29, 0.286, 0.035)
+  }
+}
+function lights(pole: T.Object3D, beam: number) {
+  return [0, 1, 2].map((j) => {
+    const bulb = new T.Mesh(face, lamps[3])
+    bulb.position.set(beam + (j - 1) * 0.373, 4.565, 0.296)
+    pole.add(bulb)
+    return bulb
+  })
+}
+
+// The two end masts also carry heads, but their arms are *not* parallel
+// to the crosswalks. The eastern approach has only the overhead head.
+const brown = 0x554643
+function forkHead(
+  w: World,
+  g: Gate,
+  { at: [x, z], yaw, reach: len, stand }: (typeof forkHeads)[number],
+) {
+  const b = new Batch(0, w.mobile)
+  if (stand) {
+    w.disc(x, z, 0.13)
+    b.pot(brown, 0, 2.686, 0, 0.104, 5.372, 1, metal)
+    b.pot(back, 0, 0.292, 0, 0.145, 0.584, 1, metal)
+    for (const y of [0.12, 0.58, 1.82, 2.06, 4.97, 5.276])
+      b.pot(0x98958a, 0, y, 0, y < 0.6 ? 0.15 : 0.112, 0.04, 1, metal)
+  }
+  beamBox(b, len, brown, true)
+  const pole = finish(w, b, 'signals/kaname/' + g.i, [x, z], yaw, elevation(x, z))
+  return lights(pole, len)
+}
 export function install(w: World, g: Gate) {
   const ends = [0, 1].map((i) => {
     const a = i ? Math.PI : 0,
       [x, z] = signalPost(g, i),
-      steel = [0, 3, 4].includes(g.i) ? 0x58433a : 0x626a71
+      steel = forkArms(g.i) ? brown : [0, 3, 4].includes(g.i) ? 0x58433a : 0x626a71
     const shared = g.i === busArm && !i
-    const footOnly = !stationVehicleHead(g.i, i)
+    const footOnly = forkArms(g.i) || !stationVehicleHead(g.i, i)
+    const head = forkHeads.find((h) => h.arm === g.i && h.end === i)
     if (!shared) w.disc(x, z, 0.119)
     const b = new Batch(0, w.mobile)
     const beam = Math.min(g.length * 0.34, 4.18)
     if (!shared) {
-      const height = footOnly ? 3.29 : 5.29
+      const height = footOnly && (!head || head.stand) ? 3.29 : 5.29
       b.pot(steel, 0, height * 0.5, 0, 0.094, height, 1, metal)
       b.pot(back, 0, 0.268, 0, 0.132, 0.536)
       if (g.i === 3 || g.i === 4 || g.i >= 6) {
@@ -95,20 +139,7 @@ export function install(w: World, g: Gate) {
       b.box(0x9a9c97, -0.13, 1.52, 0, 0.21, 0.432, 0.286)
       if (g.i === 0 && i === 0) buttonBox(b)
     } else b.rod(back, [0, 3.64, 0], [0.238, 3.64, 0.185], 0.045)
-    if (!footOnly) {
-      if (g.i === 3 || g.i === 4 || g.i >= 6)
-        b.rod(steel, [0, 3.81, 0], [beam * 0.59, 5.05, 0], 0.033, metal)
-      for (const y of [4.8, 5.068]) {
-        b.rod(steel, [0, y, 0], [beam + 0.38, y, 0], 0.048, metal)
-        for (const u of [-0.35, 0.35]) b.rod(steel, [beam + u, y, 0], [beam + u, y - 0.29, 0.068], 0.032)
-      }
-      b.box(steel, beam, 4.576, 0.127, 1.255, 0.46, 0.223)
-      b.box(back, beam, 4.576, 0.245, 1.169, 0.388, 0.05)
-      for (const u of [-0.373, 0, 0.373]) {
-        b.box(back, beam + u, 4.736, 0.314, 0.321, 0.022, 0.16)
-        b.box(back, beam + u, 4.576, 0.274, 0.29, 0.286, 0.035)
-      }
-    }
+    if (!footOnly) beamBox(b, beam, steel, g.i === 3 || g.i === 4 || g.i >= 6)
     const lift = shared ? 0.85 : 0
     b.box(steel, 0.165, 2.71 + lift, 0.18, 0.182, 0.778, 0.39)
     for (const y of [2.717, 3.068]) b.box(back, 0.314, y + lift, 0.18, 0.185, 0.021, 0.366)
@@ -117,12 +148,8 @@ export function install(w: World, g: Gate) {
     man.position.set(0.26, 2.71 + lift, 0.18)
     man.rotation.y = Math.PI / 2
     pole.add(man)
-    const heads = (footOnly ? [] : [0, 1, 2]).map((j) => {
-      const bulb = new T.Mesh(face, lamps[3])
-      bulb.position.set(beam + (j - 1) * 0.373, 4.565, 0.296)
-      pole.add(bulb)
-      return bulb
-    })
+    const heads = footOnly ? [] : lights(pole, beam)
+    if (head) heads.push(...forkHead(w, g, head))
     return { man, heads }
   })
   return () => {

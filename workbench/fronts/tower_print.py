@@ -58,6 +58,65 @@ def draw(label):
     slate = "#272b34"
     label("exits", "IT tower      2F — 8F    ↑", slate, white, 316, 47, "sb")
     label("warning", "足もとにご注意ください", "#f1b64c", ink, 217, 37)
+    # Suspended guide beside the office lift. The three interchange
+    # symbols sit above the directions to the lift and escalators.
+    card("transit", 63, 413, "#e9ebed")
+    rect(0, 0, 63, 202, "#272d33")
+    rect(2, 1, 59, 42, "#077FAA")
+    text("M", 31, 23, 36, white, "b", 51)
+    for y, c, k, n in [(70, "#a25231", "F", "09"), (122, "#ce2e31", "M", "25"), (174, "#bd9b5d", "Y", "09")]:
+        circle(31, y, 25, c)
+        circle(31, y, 18, white)
+        text(k, 31, y - 7, 14, ink, "sb")
+        text(n, 31, y + 7, 14, ink, "sb")
+    for y, icon, arrow in [(239, "EV", "←"), (341, "↗", "→")]:
+        rect(5, y - 27, 53, 53, "#172126")
+        text(icon, 31, y, 31, white, "sb", 47)
+        text(arrow, 31, y + 50, 43, "#1d2025", "sb", 49)
+    # The pale panel behind the B1 comb plates. Use the confirmed
+    # destination and interchange symbols, omit unreadable small print.
+    card("down", 145, 77, "#fff9eb")
+    rect(4, 5, 28, 29, "#2b2d2a")
+    text("↘", 18, 19, 20, white, "sb")
+    text("B1F　池袋駅", 87, 14, 16, ink, "sb", 94)
+    text("Ikebukuro Sta.", 85, 30, 10, slate, "sb", 91)
+    rect(3, 41, 138, 2, "#c6beb0")
+    for j, tone in enumerate(("#a25231", "#ce2e31", "#bd9b5d")):
+        x = 21 + j * 44
+        circle(x, 59, 12, tone)
+        circle(x, 59, 7, white)
+        text("FMY"[j], x, 59, 10, ink, "sb")
+    card("park", 534, 39, "#32383d")
+    text("Ⓟ   ▼ IN", 63, 20, 26, white, "b", 101)
+    text("高さ制限", 204, 20, 16, white, "b", 69)
+    text("3.20m", 292, 20, 27, white, "b", 114)
+    text("OUT  ▲", 426, 20, 25, white, "b", 101)
+    circle(495, 19, 14, white)
+    rect(484, 16, 22, 6, "#32383d")
+    label("entrance", "北側エントランス   NORTH", slate, white, 288, 39, "sb", 0.52)
+    card("parkpanel", 103, 331, "#262930")
+    text("P", 37, 43, 64, white, "sb")
+    # Small accessible-bay symbol, including the open wheel.
+    art.d.arc((61, 43, 81, 63), 16, 248, white, 3)
+    circle(70, 35, 3, white)
+    for x, y, w, h in [
+        (70, 39, 71, 50),
+        (70, 44, 79, 44),
+        (71, 50, 82, 50),
+        (82, 50, 86, 59),
+        (86, 59, 89, 58),
+    ]:
+        line(x, y, w, h, 3, white)
+    for j, (t, v, c) in enumerate(
+        [("普通車", "空", "#83d564"), ("ハイルーフ", "空", "#7de068"), ("荷捌き", "閉", "#de4941")]
+    ):
+        y = 114 + j * 56
+        text(t, 27, y, 14, white, "sb", 46)
+        rect(52, y - 24, 46, 48, "#1b2122")
+        text(v, 74, y, 32, c, "b")
+    for y, t, h in [(269, "普通車", "1.55m"), (288, "ハイルーフ", "2.05m"), (307, "荷捌き", "3.20m")]:
+        text(t, 28, y, 10, white, "sb", 43)
+        text(h, 72, y, 13, white, "b", 48)
     label("charge", "駐車場　→　", slate, white, 158, 61)
     card("spine", 98, 796, "#133465")
     for j, c in enumerate("CITY BAKERY"):

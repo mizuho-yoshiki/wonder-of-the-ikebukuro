@@ -4,6 +4,7 @@ import { accessCovers, landingYaw, plazaTile, refugeTiles, relief, warning } fro
 import { approachKerbs, droppedKerbs } from './crosswalks.ts'
 import { southKerbs } from './southWalk.ts'
 import * as T from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { World } from './world'
 
 // Keep the mapped plaza level. Approximate the approach slope using the
@@ -15,6 +16,64 @@ export function elevation(x: number, z: number) {
   return north - south
 }
 
+type HalfPlate = { x: number; y: number; z: number; yaw: number; tint: T.Color }
+
+// Two halves per full landing, one on the narrow theatre refuge. Instance
+// an entire half, including its bevels, instead of merging thousands of
+// tiny box meshes into a city-wide draw. The yellow base remains at all
+// distances. Only the last 5mm of relief flatten as the dots become subpixel.
+function warningStuds(w: World, plates: HalfPlate[]) {
+  const peg = new T.CylinderGeometry(0.008, 0.012, 0.0058, 8)
+  // No underside. Embed the skirts in the plates. Lift from that fixed base.
+  const top = peg.groups[1]
+  peg.setIndex(Array.from(peg.index!.array.slice(0, top.start + top.count)))
+  peg.clearGroups()
+  peg.translate(0, 0.0029, 0)
+  const dots: T.BufferGeometry[] = []
+  for (let x = -4; x <= 4; x++)
+    for (let z = -2; z <= 2; z++) dots.push(peg.clone().translate(0.06 * x, 0, 0.064 * z))
+  const studs = new T.InstancedMesh(
+    mergeGeometries(dots),
+    new T.MeshPhongMaterial({ shininess: 19, emissive: 0x715226 }),
+    plates.length,
+  )
+  studs.name = 'Tactile / warning studs'
+  studs.castShadow = false
+  studs.receiveShadow = true
+  // Moving instance set, culled below using horizontal distance.
+  studs.frustumCulled = false
+  studs.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  const matrix = new T.Matrix4()
+  const tint = new T.Color()
+  let lastX = Infinity,
+    lastZ = Infinity
+  const update = () => {
+    const { x, z } = w.walker
+    if ((x - lastX) ** 2 + (z - lastZ) ** 2 < 0.04) return
+    lastX = x
+    lastZ = z
+    let n = 0
+    for (const t of plates) {
+      const d2 = (x - t.x) ** 2 + (z - t.z) ** 2
+      if (d2 >= 18 * 18) continue
+      const strength = 1 - T.MathUtils.smoothstep(d2, 9 * 9, 18 * 18)
+      matrix.makeRotationY(t.yaw).setPosition(t.x, t.y, t.z)
+      matrix.elements[5] = strength
+      studs.setMatrixAt(n, matrix)
+      studs.setColorAt(n++, tint.copy(t.tint).multiplyScalar(1 + 0.18 * strength))
+    }
+    studs.visible = n > 0
+    studs.count = n
+    studs.instanceMatrix.needsUpdate = true
+    if (studs.instanceColor) studs.instanceColor.needsUpdate = true
+  }
+  update()
+  w.tick(() => {
+    studs.material.emissiveIntensity = w.illumination * (0.4 + 0.66 * w.wetness)
+    update()
+  })
+  w.scene.add(studs)
+}
 export function pavement(w: World) {
   const g = new T.Group()
   const cube = new T.BoxGeometry()
@@ -110,27 +169,26 @@ export function pavement(w: World) {
       }
     }
   }
+  const plates: HalfPlate[] = []
   function plate(x: number, z: number, yaw: number, rows = 7) {
     const material = guideMaterial(x, z)
-    bar(material, x, z, 0.55, rows === 7 ? 0.64 : 0.32, 0.016, yaw, 0.011)
-    for (let a = -3; a <= 3; a++)
-      for (let b = -(rows - 1) / 2; b < rows / 2; b++)
-        bar(
-          material,
-          x + a * 0.077 * Math.cos(yaw) + b * 0.083 * Math.sin(yaw),
-          z + b * 0.083 * Math.cos(yaw) - a * 0.077 * Math.sin(yaw),
-          0.036,
-          0.036,
-          0.024,
-          yaw,
-          0.014,
-        )
+    const tile = bar(material, x, z, 0.55, rows === 7 ? 0.64 : 0.32, 0.016, yaw, 0.011)
+    for (const offset of rows === 7 ? [-0.16, 0.16] : [0]) {
+      plates.push({
+        x: x + offset * Math.sin(yaw),
+        z: z + offset * Math.cos(yaw),
+        y: tile.position.y + 0.005,
+        yaw,
+        tint: material.color,
+      })
+    }
   }
   for (const p of warning) {
     const [u, d] = localWest(...p)
     plate(...p, landingYaw(p) ?? (u >= -20 && u <= 46 && d >= -13 && d < 32 ? gateYaw : 0))
   }
   for (const { x, z, rows } of refugeTiles) plate(x, z, 0, rows)
+  warningStuds(w, plates)
   // Raised kerbs run on the pavement side of the road boundary and
   // stop before the openings, including the crossing by the theatre.
   function kerb(x: number, z: number, u: number, v: number, height = 0.094, width = 0.205) {
@@ -173,7 +231,8 @@ export function pavement(w: World) {
   kerb(31.24, 11, 29.03, 22.05)
   kerb(36.44, -43.94, 36.51, parkZ - 2.5)
   kerb(36.73, parkZ + 2.5, 37.22, -25.99)
-  for (const line of approachKerbs) for (let i = 1; i < line.length; i++) kerb(...line[i - 1], ...line[i])
+  for (const line of approachKerbs)
+    for (let i = 1; i < line.length; i++) kerb(...line[i - 1], ...line[i])
   for (const line of droppedKerbs)
     for (let i = 1; i < line.length; i++) kerb(...line[i - 1], ...line[i], 0.014)
   for (const { low, path, width } of southKerbs)

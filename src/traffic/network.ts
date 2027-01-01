@@ -1,5 +1,14 @@
 import { avenueCrossings, avenueMasts, busArm, diagonal, stationArms } from '../avenuePlan.ts'
-import { fiveWay, fourWay, stationWay, azaleaToStation, theatreRoute } from './junction.ts'
+import { kanameCrossings, kanameMasts, firstFork, forkArms, forkMedian } from '../kanamePlan.ts'
+import {
+  fiveWay,
+  fourWay,
+  stationWay,
+  forkWay,
+  azaleaToStation,
+  theatreRoute,
+  toKaname,
+} from './junction.ts'
 import {
   junctionMasts,
   junctionCrossings,
@@ -29,6 +38,7 @@ export const crossings: [Point, Point][] = [
   rotaryCrossing,
   ...junctionCrossings,
   ...avenueCrossings,
+  ...kanameCrossings.slice(0, kanameMasts.length),
 ]
 export function signal(i: number) {
   const [[x, z], [u, v]] = crossings[i],
@@ -73,6 +83,7 @@ export function signalPost(g: Signal, end: number): Point {
   // the straight pedestrian route would stand in a lane or on a guardrail.
   if (g.i === 3 && !end) return avenueMasts[0][0]
   if (g.i === busArm || g.i === diagonal) return avenueMasts[g.i - busArm][end]
+  if (forkArms(g.i)) return kanameMasts[g.i - firstFork][end]
   if (linkedArm(g.i)) return junctionMasts[g.i - firstArm][end]
   const h = end ? 2.6 : -2.6
   let s = end * g.length
@@ -145,6 +156,7 @@ const size = {
   bus: [10.6, 2.51, 6.5],
   bike: [1.84, 0.63, 4.65],
 }
+const stopDistance = 4.51
 function lane(points: Point[], ring: boolean, signals: Signal[]) {
   const spline = new CatmullRomCurve3(
     points.map(([x, z]) => new Vector3(x, 0, z)),
@@ -177,6 +189,27 @@ function lane(points: Point[], ring: boolean, signals: Signal[]) {
     if (!pair.length) continue
     if (pair.length !== 2) throw new Error('Incomplete junction in traffic lane')
     paired.set(pair[0], pair[1])
+  }
+  // No zebra on the east arm. Project the marked stop bar onto the
+  // spline. The upstream reference lies 4.51 m past the paint, so the
+  // same braking and commitment distances apply in both directions.
+  const west = stops.find((e) => e.g.i === firstFork)
+  if (west) {
+    const [[a, b], [x, z]] = forkMedian
+    const towardsWest = spline.getTangentAt(west.s / length).x < 0
+    let lo = towardsWest ? 0 : west.s,
+      hi = towardsWest ? west.s : length
+    for (let j = 0; j < 20; j++) {
+      const mid = (lo + hi) * 0.5
+      spline.getPointAt(mid / length, pos)
+      if ((pos.x - x) * (x - a) + (pos.z - z) * (z - b) < 0 === towardsWest) lo = mid
+      else hi = mid
+    }
+    const bar = { g: west.g, s: (lo + hi) * 0.5 + (towardsWest ? stopDistance : 0) }
+    if (towardsWest) {
+      stops.splice(stops.indexOf(west), 0, bar)
+      paired.set(bar, west)
+    } else paired.set(west, bar)
   }
   return { spline, length, stops, ring, paired }
 }
@@ -212,7 +245,10 @@ function vehicle(track: ReturnType<typeof lane>, kind: Kind, part: number) {
     clearance(x: number, z: number) {
       const u = x - p.x,
         v = z - p.z
-      return Math.max(Math.abs(dir.x * u + dir.z * v) - l / 2, Math.abs(dir.z * u - dir.x * v) - width / 2)
+      return Math.max(
+        Math.abs(dir.x * u + dir.z * v) - l / 2,
+        Math.abs(dir.z * u - dir.x * v) - width / 2,
+      )
     },
   }
   c.locate()
@@ -222,7 +258,10 @@ function pedestrian(g: Signal, i: number) {
   if (g.i === 4) return stationCommuter(g, i)
   if (g.i === 3) return cornerWalker(g, i)
   // Use the full width of the park crossing for passing with umbrellas.
-  const offset = (g.i === 0 ? [-0.59, 0.59, 1.77, -1.77] : [-0.62, 0.56, 1.43, -1.38])[i]
+  const officeTree = g.i === firstFork + 1 && !i
+  const offset = officeTree
+    ? -0.328
+    : (g.i === 0 ? [-0.59, 0.59, 1.77, -1.77] : [-0.62, 0.56, 1.43, -1.38])[i]
   const dir = i % 2 ? -1 : 1
   const home = dir === 1 ? 0 : g.length
   // Continue along the pavement after crossing. Stay behind the ends of
@@ -236,25 +275,33 @@ function pedestrian(g: Signal, i: number) {
           ? 0.762
           : g.i === 14
             ? 0.694
-            : linkedArm(g.i)
-              ? 1.22
-              : g.i === 5
-                ? 1.36
-                : i < 2
-                  ? 3.53
-                  : 5.18,
+            : officeTree
+              ? 0.07
+              : forkArms(g.i)
+                ? 0.66
+                : linkedArm(g.i)
+                  ? 1.22
+                  : g.i === 5
+                    ? 1.36
+                    : i < 2
+                      ? 3.53
+                      : 5.18,
     depth =
       g.i === busArm
         ? 0.34
         : g.i === diagonal
           ? 0.67
-          : linkedArm(g.i)
-            ? 0.67
-            : g.i === 0
-              ? 0.86
-              : i < 2
-                ? 0.78
-                : 1.11
+          : officeTree
+            ? 0.283
+            : forkArms(g.i)
+              ? 0.63
+              : linkedArm(g.i)
+                ? 0.67
+                : g.i === 0
+                  ? 0.86
+                  : i < 2
+                    ? 0.78
+                    : 1.11
   let away = 0,
     along = 0,
     rest = 0,
@@ -282,7 +329,8 @@ function pedestrian(g: Signal, i: number) {
       if (!this.active && !leg) this.delay = 0.12 + 0.23 * i + 0.106 * ((i + g.i + this.laps * 3) % 4)
       if (!this.active && !leg && g.walk && !g.flashing && g.elapsed >= this.delay && g.elapsed < 1.9)
         this.active = true
-      this.power += (Number(this.active || (leg > 0 && leg !== 3)) - this.power) * (1 - Math.exp(-dt * 9))
+      this.power +=
+        (Number(this.active || (leg > 0 && leg !== 3)) - this.power) * (1 - Math.exp(-dt * 9))
       let target = Math.atan2(-this.dir * g.dx, -this.dir * g.dz)
       const idle = !this.active && !leg && g.stage === 0 && g.elapsed < 11
       this.gesture = idle && !wet && (this.laps + i + g.i) % 3 === 0 ? 2 : 0
@@ -412,21 +460,20 @@ export function network(mobile = false) {
   }
   restartTaxi()
   const through = signals.slice(firstArm)
-  const lanes = [azaleaToStation, theatreRoute(1), theatreRoute(-1)].map((points) =>
+  const lanes = [azaleaToStation, theatreRoute(1), theatreRoute(-1), toKaname].map((points) =>
     lane(points, false, [...through, signals[5]]),
   )
   // Use a single commitment plane. A bumper before the plane may
   // stop. Once over it, that lane keeps all other movements red.
   const singleCommitment = 3.6
   const commitment = 4.44
-  const stopDistance = 4.51
   const throughCars = lanes.flatMap((road, i) => [
     vehicle(road, i === 1 ? 'cab' : 'car', 0.082 + i * 0.039),
     ...(mobile ? [] : [vehicle(road, i === 2 ? 'car' : 'cab', 0.804 + i * 0.019)]),
   ])
   cars.push(...throughCars)
-  const clocks = ([fiveArms, parkArms, stationArms] as const).map((match, i) => {
-    const advance = [fiveWay, fourWay, stationWay][i](signals)
+  const clocks = ([fiveArms, parkArms, stationArms, forkArms] as const).map((match, i) => {
+    const advance = [fiveWay, fourWay, stationWay, forkWay][i](signals)
     const spans = cars.flatMap((car) =>
       Array.from(car.track.paired)
         .filter(([entry]) => match(entry.g.i))
@@ -457,9 +504,11 @@ export function network(mobile = false) {
       advance(dt, occupied, match(extraCrossing) || pedestrians.some((a) => a.active && match(a.g.i)))
     }
     for (const g of signals) {
-      if (linkedArm(g.i) || stationArms(g.i)) continue
+      if (linkedArm(g.i) || stationArms(g.i) || forkArms(g.i)) continue
       const busy = cars.some((c) =>
-        c.track.stops.some((stop) => stop.g === g && Math.abs(stop.s - c.s) < c.l / 2 + singleCommitment),
+        c.track.stops.some(
+          (stop) => stop.g === g && Math.abs(stop.s - c.s) < c.l / 2 + singleCommitment,
+        ),
       )
       g.step(dt, busy, extraCrossing === g.i || pedestrians.some((a) => a.g === g && a.active))
     }
@@ -472,7 +521,7 @@ export function network(mobile = false) {
           gap = Math.min(gap, c.distance(other.s) - (l + other.l) / 2 - 1.85)
       for (const stop of track.stops) {
         const { s, g } = stop
-        if (linkedArm(g.i) || stationArms(g.i)) {
+        if (linkedArm(g.i) || stationArms(g.i) || forkArms(g.i)) {
           // Only the entry stop bar governs a through vehicle. Once
           // committed, it must keep going even if the signal changes.
           const exit = track.paired.get(stop)

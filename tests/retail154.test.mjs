@@ -1,4 +1,10 @@
-import { outfitterLocal, outfitterCover, towerCanopy } from '../src/shops/junctionSites.ts'
+import {
+  outfitterLocal,
+  outfitterCover,
+  towerCanopy,
+  annexCanopy,
+  annexLocal,
+} from '../src/shops/junctionSites.ts'
 import { frontLayout } from '../src/shops/frontSites.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -51,17 +57,18 @@ import { stockList, offer, sleeve, price } from '../src/shops/packaging.ts'
 import { metroMarket, metroDoor } from '../src/shops/metroMarket.ts'
 import { elevation } from '../src/pavement.ts'
 
+import { newFootways } from '../src/kanamePlan.ts'
 const city = JSON.parse(readFileSync('public/city.json', 'utf8'))
 const street = new Bounds()
 const roadway = new Bounds()
-for (const { type, p } of city.roads) {
+for (const { type, p } of newFootways(city.roads)) {
   if (type === '歩道部') street.polygon(p)
   if (type.startsWith('車道')) roadway.polygon(p)
 }
-test('店巡りは53か所×3距離。広場・歩道・細街路を検査し、車両の軌跡を外す', () => {
-  assert.equal(retailFronts.length, 53)
-  assert.equal(new Set(retailViews.map((v) => v.id)).size, 159)
-  assert.equal(retailViews.length, 159)
+test('店巡りは68か所×3距離。広場・歩道・細街路を検査し、車両の軌跡を外す', () => {
+  assert.equal(retailFronts.length, 68)
+  assert.equal(new Set(retailViews.map((v) => v.id)).size, 204)
+  assert.equal(retailViews.length, 204)
   const points = []
   const tracks = new Set(network(false).cars.map((car) => car.track))
   for (const track of tracks)
@@ -95,6 +102,14 @@ test('店巡りは53か所×3距離。広場・歩道・細街路を検査し、
       if (stop.spot === 'it-tower') {
         // The new forecourt extends inside the old construction plot.
         assert.ok(towerCanopy(x, z) || (x >= -98 && x <= -87 && z >= -148 && z <= -125), stop.id)
+      } else if (stop.id === 'c1b-stairs') {
+        // This public landing, like the tower, lies inside the new building.
+        // Stop between the handrails, three steps back from the first riser.
+        const [u, d] = annexLocal(x, z)
+        assert.ok(annexCanopy(x, z) && u > 0.81 && u < 2.76 && d > 0.4 && d < 1.85, stop.id)
+      } else if (front === 'it-office') {
+        // West podium forecourt lies inside the former construction site.
+        assert.ok(x > -160 && x < -154 && z < -155 && z > -166, stop.id)
       } else if (front === 'outdoor') {
         const [u, d] = outfitterLocal(x, z)
         assert.ok(u > 0.81 && u < 9.45, stop.id)
@@ -125,7 +140,7 @@ test('店巡りは53か所×3距離。広場・歩道・細街路を検査し、
     }
     assert.equal(current, stop)
     const menu = retailMenu(stop)
-    assert.equal((menu.match(/data-retail=/g) || []).length, 159)
+    assert.equal((menu.match(/data-retail=/g) || []).length, 204)
     assert.equal((menu.match(/aria-pressed="true"/g) || []).length, 1)
     assert.ok(menu.includes(stop.title + 'の' + retailLabel(stop.store, stop.range)))
   }
@@ -157,7 +172,10 @@ test('セイムスの陳列は縦横とも店頭の一対の棚を向き、搬�
     const { x, z, yaw, fov } = retailPose(stop, phone)
     const half = Math.atan((phone ? 390 / 844 : 1008 / 630) * Math.tan((fov * Math.PI) / 360))
     // First two pavement displays in workbench/fronts/gosaro_wics.py, section W04.
-    for (const [u, d] of [[8.846, 0.342], [10.017, 0.417]]) {
+    for (const [u, d] of [
+      [8.846, 0.342],
+      [10.017, 0.417],
+    ]) {
       const heading = Math.atan2(l[0] + u * dx + d * dz - x, z - (l[1] + u * dz - d * dx))
       assert.ok(Math.abs(heading - yaw) < half)
     }
@@ -196,7 +214,10 @@ test('3距離の共有は縦横で再構図し、歩いた時だけ実座標を�
         assert.ok(Math.abs(k === 'yaw' ? Math.atan2(Math.sin(d), Math.cos(d)) : d) < 0.00001, stop.id)
       }
       for (const change of [{ retail: '<unknown>' }, { spot: 'park' }])
-        assert.equal(new URL(placeLink(base, { ...values, ...change })).searchParams.has('retail'), false)
+        assert.equal(
+          new URL(placeLink(base, { ...values, ...change })).searchParams.has('retail'),
+          false,
+        )
     }
   }
 })
@@ -586,7 +607,11 @@ test('駅北の店先は歩道から看板の両端と入口を縦横とも画�
         [ends[1], depth, top],
         // The upper letters and crown of the doughnut shop also enter the tall frame.
         ...(aspect < 1 && name === 'donut'
-          ? [[0.89, 0.21, 3.07], [2.26, 0.2, 6.43], [7.18, 0.2, 5.8]]
+          ? [
+              [0.89, 0.21, 3.07],
+              [2.26, 0.2, 6.43],
+              [7.18, 0.2, 5.8],
+            ]
           : []),
         [door, name === 'donut' ? -0.254 : -0.125, 0],
       ]) {
